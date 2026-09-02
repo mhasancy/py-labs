@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Eye, LogOut, Power, Trash2 } from "lucide-react";
+import { AtSign, Eye, LogOut, Power, Trash2 } from "lucide-react";
 import {
   removeUser,
   revokeSessions,
@@ -9,11 +9,13 @@ import {
 } from "@/app/actions/admin";
 import { Button, ButtonLink } from "@/components/ui";
 import { ConfirmModal } from "@/components/confirm-modal";
+import { AdminEditUsernameModal } from "@/components/admin-edit-username-modal";
 
 type AdminUserActionsProps = {
   userId: number;
   active: boolean;
   name: string;
+  username?: string | null;
   /** False on the learner detail page, where the link points at the page itself. */
   showView?: boolean;
 };
@@ -22,12 +24,16 @@ export function AdminUserActions({
   userId,
   active,
   name,
+  username = null,
   showView = true,
 }: AdminUserActionsProps) {
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [editUsernameOpen, setEditUsernameOpen] = useState(false);
+  const [overrideUsername, setOverrideUsername] = useState<string | null>(null);
+  const activeUsername = overrideUsername ?? username;
 
   const invoke = (work: () => Promise<{ ok: boolean; message?: string }>) =>
     startTransition(async () => {
@@ -89,6 +95,18 @@ export function AdminUserActions({
       <Button
         type="button"
         size="sm"
+        variant="ghost"
+        disabled={pending}
+        onClick={() => setEditUsernameOpen(true)}
+        data-testid={`button-edit-username-${userId}`}
+        title="Change learner's username"
+      >
+        <AtSign size={14} />
+        Edit ID
+      </Button>
+      <Button
+        type="button"
+        size="sm"
         variant="danger"
         disabled={pending}
         onClick={() => setConfirmDelete(true)}
@@ -102,6 +120,18 @@ export function AdminUserActions({
           {message}
         </span>
       ) : null}
+
+      <AdminEditUsernameModal
+        open={editUsernameOpen}
+        onOpenChange={setEditUsernameOpen}
+        userId={userId}
+        name={name}
+        currentUsername={activeUsername}
+        onSuccess={(newUsername) => {
+          setOverrideUsername(newUsername);
+          setMessage(`Updated to @${newUsername}`);
+        }}
+      />
 
       <ConfirmModal
         open={confirmDelete}

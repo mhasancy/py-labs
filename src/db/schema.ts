@@ -429,3 +429,47 @@ export const feedback = sqliteTable(
   },
   (table) => [index("feedback_created_idx").on(table.createdAt)],
 );
+
+/** Platform-wide and targeted user notifications. */
+export const notifications = sqliteTable(
+  "notifications",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: integer("user_id").references(() => users.id, {
+      onDelete: "cascade",
+    }),
+    title: text("title").notNull(),
+    message: text("message").notNull(),
+    link: text("link"),
+    type: text("type").notNull().default("info"),
+    version: text("version"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [
+    index("notifications_user_created_idx").on(table.userId, table.createdAt),
+    index("notifications_created_idx").on(table.createdAt),
+  ],
+);
+
+/** Read status of notifications per user. */
+export const notificationReads = sqliteTable(
+  "notification_reads",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    notificationId: integer("notification_id")
+      .notNull()
+      .references(() => notifications.id, { onDelete: "cascade" }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    readAt: integer("read_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("notification_reads_unique").on(
+      table.notificationId,
+      table.userId,
+    ),
+    index("notification_reads_user_idx").on(table.userId),
+  ],
+);
+

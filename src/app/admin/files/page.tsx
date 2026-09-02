@@ -28,20 +28,15 @@ import {
 import { requireAdmin, signInPath } from "@/lib/session";
 import { formatBytes } from "@/lib/storage";
 
+import { formatDateTime } from "@/lib/date";
+
 export const metadata: Metadata = {
   title: "Stored files",
   description:
     "Aggregate storage use, Cloudflare R2 safety limits, and files learners explicitly shared with administrators.",
 };
 
-const dateLabel = (stamp: number | null) =>
-  stamp
-    ? new Intl.DateTimeFormat(undefined, {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }).format(new Date(stamp))
-    : "Never";
+const dateLabel = (stamp: number | null) => formatDateTime(stamp);
 
 export default async function AdminFilesPage() {
   try {

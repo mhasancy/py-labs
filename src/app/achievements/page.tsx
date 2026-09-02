@@ -75,12 +75,9 @@ const ACHIEVEMENT_ICONS = {
 
 type AchievementIconName = keyof typeof ACHIEVEMENT_ICONS;
 
-const formatDate = (stamp: number) =>
-  new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(stamp));
+import { formatDateTime } from "@/lib/date";
+
+const formatDate = (stamp: number) => formatDateTime(stamp);
 
 const percentage = (value: number, target: number) =>
   target ? Math.min(100, Math.round((value / target) * 100)) : 0;

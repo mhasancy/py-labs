@@ -21,15 +21,9 @@ export const metadata: Metadata = {
     "Revisit missed questions with a simple spaced-repetition schedule.",
 };
 
-const formatDue = (stamp: number | null) => {
-  if (!stamp) return "—";
-  return new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(stamp));
-};
+import { formatDateTime } from "@/lib/date";
+
+const formatDue = (stamp: number | null) => formatDateTime(stamp, "—");
 
 export default async function ReviewPage() {
   let user;

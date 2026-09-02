@@ -24,6 +24,8 @@ import { ACHIEVEMENT_BY_CODE } from "@/lib/achievements";
 import { adminLearnerProfile } from "@/lib/queries";
 import { requireAdmin } from "@/lib/session";
 import { formatBytes } from "@/lib/storage";
+import { ClientDate } from "@/components/client-date";
+import { formatDateTime } from "@/lib/date";
 
 export const metadata: Metadata = {
   title: "Learner detail",
@@ -32,14 +34,7 @@ export const metadata: Metadata = {
 
 const percent = (part: number, total: number) =>
   total ? Math.round((part / total) * 100) : 0;
-const dateLabel = (stamp: number | null) =>
-  stamp
-    ? new Intl.DateTimeFormat(undefined, {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }).format(new Date(stamp))
-    : "Never";
+const dateLabel = (stamp: number | null | undefined) => formatDateTime(stamp);
 const targetLabel = (scope: string, targetId: string) =>
   scope === "final"
     ? "Final exam"
@@ -129,10 +124,10 @@ export default async function AdminLearnerPage({
             {active ? "Active" : "Banned"}
           </Badge>
           <span className="text-sm text-muted-fg">
-            Joined {dateLabel(user.createdAt)}
+            Joined <ClientDate stamp={user.createdAt} />
           </span>
           <span className="text-sm text-muted-fg">
-            Last seen {dateLabel(user.lastSeenAt)}
+            Last seen <ClientDate stamp={user.lastSeenAt} />
           </span>
         </div>
         <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
@@ -573,6 +568,7 @@ export default async function AdminLearnerPage({
           <AdminUserActions
             userId={user.id}
             name={user.name}
+            username={user.username}
             active={active}
             showView={false}
           />

@@ -33,14 +33,11 @@ export const metadata: Metadata = {
   description: "Your MahadiLabs learning progress.",
 };
 
+import { formatDateTime } from "@/lib/date";
+
 const percent = (part: number, total: number) =>
   total ? Math.round((part / total) * 100) : 0;
-const formatDate = (stamp: number) =>
-  new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(stamp));
+const formatDate = (stamp: number) => formatDateTime(stamp);
 function targetLabel(scope: string, targetId: string) {
   if (scope === "final") return "Final exam";
   return scope === "module"

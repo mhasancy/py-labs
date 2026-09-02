@@ -17,13 +17,17 @@ import {
   fileIsSharedWithAdmin,
   logActivity,
   getUserById,
+  getUserByUsername,
+  getUserByIdentity,
+  setUserUsername,
   listFiles,
   approveAdminRecoveryRequest,
   rejectAdminRecoveryRequest,
 } from "@/lib/queries";
+import { USERNAME_PATTERN, normalizeUsername } from "@/lib/scoring";
 import { requireAdmin } from "@/lib/session";
 import { deleteObject } from "@/lib/storage";
-import { ADMIN_APPROVAL_TTL_MS } from "@/lib/recovery";
+import { ADMIN_APPROVAL_TTL_MS, placeholderEmail } from "@/lib/recovery";
 
 /** Admins may not lock themselves out of their own console. */
 function guardSelf(
@@ -183,4 +187,136 @@ export async function rejectRecovery(
   revalidatePath("/admin");
   revalidatePath("/admin/recovery");
   return { ok: true, message: "Request rejected." };
+}
+
+export type UsernameAvailabilityResult = {
+  ok: boolean;
+  available: boolean;
+  isCurrent?: boolean;
+  message: string;
+};
+
+/**
+ * Validates a username and checks availability in realtime for an administrator.
+ */
+export async function checkUsernameAvailability(
+  rawUsername: string,
+  currentUserId?: number,
+): Promise<UsernameAvailabilityResult> {
+  try {
+    await requireAdmin();
+  } catch {
+    return {
+      ok: false,
+      available: false,
+      message: "You must be an administrator to perform this check.",
+    };
+  }
+
+  const username = normalizeUsername(rawUsername);
+  if (!username || !USERNAME_PATTERN.test(username)) {
+    return {
+      ok: false,
+      available: false,
+      message:
+        "Usernames are 3–15 characters: lowercase letters, digits and underscores, starting with a letter.",
+    };
+  }
+
+  if (currentUserId) {
+    const target = await getUserById(currentUserId);
+    if (target?.username && normalizeUsername(target.username) === username) {
+      return {
+        ok: true,
+        available: true,
+        isCurrent: true,
+        message: "This is the learner's current username.",
+      };
+    }
+  }
+
+  const existing = await getUserByUsername(username);
+  if (existing && existing.id !== currentUserId) {
+    return {
+      ok: true,
+      available: false,
+      message: "That username is already taken by another user.",
+    };
+  }
+
+  const userWithPlaceholder = await getUserByIdentity(placeholderEmail(username));
+  if (userWithPlaceholder && userWithPlaceholder.id !== currentUserId) {
+    return {
+      ok: true,
+      available: false,
+      message: "That username is already taken.",
+    };
+  }
+
+  return {
+    ok: true,
+    available: true,
+    message: "Username is available.",
+  };
+}
+
+/**
+ * Updates a learner's username, keeping placeholder emails in sync and logging the change.
+ */
+export async function updateUserUsername(
+  userId: number,
+  newUsername: string,
+): Promise<{ ok: boolean; message?: string; username?: string }> {
+  const me = await requireAdmin();
+
+  const target = await getUserById(userId);
+  if (!target) {
+    return { ok: false, message: "That user no longer exists." };
+  }
+
+  const normalized = normalizeUsername(newUsername);
+  if (!normalized || !USERNAME_PATTERN.test(normalized)) {
+    return {
+      ok: false,
+      message:
+        "Usernames are 3–15 characters: lowercase letters, digits and underscores, starting with a letter.",
+    };
+  }
+
+  if (target.username && normalizeUsername(target.username) === normalized) {
+    return { ok: true, message: "Username is unchanged.", username: normalized };
+  }
+
+  const existing = await getUserByUsername(normalized);
+  if (existing && existing.id !== userId) {
+    return {
+      ok: false,
+      message: "That username is already taken by another user.",
+    };
+  }
+
+  const userWithPlaceholder = await getUserByIdentity(placeholderEmail(normalized));
+  if (userWithPlaceholder && userWithPlaceholder.id !== userId) {
+    return {
+      ok: false,
+      message: "That username is already taken.",
+    };
+  }
+
+  await setUserUsername(userId, normalized);
+  await logActivity(
+    me.id,
+    "admin-username",
+    `${userId} (${target.username ?? "none"}) → ${normalized}`,
+  );
+
+  revalidatePath("/admin");
+  revalidatePath(`/admin/users/${userId}`);
+  revalidatePath("/leaderboard");
+
+  return {
+    ok: true,
+    message: `Username updated to @${normalized}.`,
+    username: normalized,
+  };
 }

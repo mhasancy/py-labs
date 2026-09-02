@@ -32,15 +32,13 @@ export const metadata: Metadata = {
     "Store private files and explicitly share them with an administrator or another learner ID.",
 };
 
+import { formatDateTime } from "@/lib/date";
+
 // Matches the date formatting used elsewhere in the app. Stored stamps have been
 // written in both units over the life of the table, so anything that looks like
 // seconds is widened to milliseconds before formatting.
 const formatDate = (stamp: number) =>
-  new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(stamp < 1e12 ? stamp * 1000 : stamp));
+  formatDateTime(stamp < 1e12 ? stamp * 1000 : stamp);
 
 export default async function FilesPage() {
   // A banned or expired account can arrive with a cookie and no user, so the
