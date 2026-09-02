@@ -106,7 +106,7 @@ export default async function AdminLearnerPage({
       <PageHeader
         eyebrow="Learner detail"
         title={user.name}
-        lead={`@${user.username ?? user.email}${user.username ? ` · ${user.email}` : ""}`}
+        lead={`@ ${user.username ?? user.email}${user.username ? ` · ${user.email}` : ""}`}
         actions={
           <ButtonLink href="/admin" variant="outline" data-testid="link-admin">
             <ArrowLeft size={16} />

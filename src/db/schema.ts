@@ -473,3 +473,25 @@ export const notificationReads = sqliteTable(
   ],
 );
 
+export const notificationDismissals = sqliteTable(
+  "notification_dismissals",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    notificationId: integer("notification_id")
+      .notNull()
+      .references(() => notifications.id, { onDelete: "cascade" }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    dismissedAt: integer("dismissed_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("notification_dismissals_unique").on(
+      table.notificationId,
+      table.userId,
+    ),
+    index("notification_dismissals_user_idx").on(table.userId),
+  ],
+);
+
+

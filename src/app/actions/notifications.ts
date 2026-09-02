@@ -6,6 +6,8 @@ import {
   createNotification,
   markNotificationAsRead,
   markAllNotificationsAsRead,
+  dismissNotification,
+  dismissAllNotifications,
   adminDeleteNotification,
   getUserById,
 } from "@/lib/queries";
@@ -47,6 +49,40 @@ export async function markAllNotificationsReadAction(): Promise<ActionResult> {
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Failed to mark all as read" };
+  }
+}
+
+/**
+ * Dismisses/clears a single notification for the current user.
+ */
+export async function clearNotificationAction(
+  notificationId: number,
+): Promise<ActionResult> {
+  const user = await currentUser();
+  if (!user) return { ok: false, error: "Unauthenticated" };
+
+  try {
+    await dismissNotification(user.id, notificationId);
+    revalidatePath("/", "layout");
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Failed to clear notification" };
+  }
+}
+
+/**
+ * Clears all notifications for the current user.
+ */
+export async function clearAllNotificationsAction(): Promise<ActionResult> {
+  const user = await currentUser();
+  if (!user) return { ok: false, error: "Unauthenticated" };
+
+  try {
+    await dismissAllNotifications(user.id);
+    revalidatePath("/", "layout");
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Failed to clear all notifications" };
   }
 }
 
