@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useTransition } from "react";
 import Link from "next/link";
 import {
+  ArrowRight,
   Bell,
   Check,
   CheckCheck,
@@ -165,6 +166,16 @@ export function NotificationBell({
             </div>
 
             <div className="flex items-center gap-1.5">
+              <Link
+                href="/notifications"
+                onClick={() => setIsOpen(false)}
+                className="inline-flex items-center gap-0.5 rounded-md px-2 py-1 text-xs font-semibold text-primary hover:bg-primary/10 transition-colors"
+                title="View all notifications on full page"
+                data-testid="link-view-all-header"
+              >
+                <span>View all</span>
+              </Link>
+
               {unreadCount > 0 ? (
                 <button
                   type="button"
@@ -243,19 +254,19 @@ export function NotificationBell({
                         />
 
                         <div className="flex items-center gap-2">
-                          {item.link ? (
-                            <Link
-                              href={item.link}
-                              onClick={() => {
-                                if (!item.isRead) handleMarkRead(item.id);
-                                setIsOpen(false);
-                              }}
-                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
-                            >
-                              <span>View</span>
-                              <ExternalLink size={10} />
-                            </Link>
-                          ) : null}
+                          <Link
+                            href={item.link || `/notifications?id=${item.id}`}
+                            onClick={() => {
+                              if (!item.isRead) handleMarkRead(item.id);
+                              setIsOpen(false);
+                            }}
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+                            data-testid={`link-view-notification-${item.id}`}
+                            title="View notification"
+                          >
+                            <span>View</span>
+                            <ExternalLink size={10} />
+                          </Link>
 
                           {!item.isRead ? (
                             <button
@@ -296,12 +307,20 @@ export function NotificationBell({
           </div>
 
           {/* Popover Footer */}
-          <div className="flex items-center justify-between border-t border-border/80 bg-bg-subtle/50 px-4 py-2 text-[11px] text-muted-fg">
-            <span>Updates & alerts</span>
+          <div className="flex items-center justify-between border-t border-border/80 bg-bg-subtle/50 px-4 py-2.5 text-xs text-muted-fg">
+            <Link
+              href="/notifications"
+              onClick={() => setIsOpen(false)}
+              className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+              data-testid="link-view-all-footer"
+            >
+              <span>View all notifications</span>
+              <ArrowRight size={12} />
+            </Link>
             <Link
               href="/logs"
               onClick={() => setIsOpen(false)}
-              className="font-medium text-primary hover:underline"
+              className="font-medium text-muted-fg hover:text-fg hover:underline text-[11px]"
             >
               Release Logs →
             </Link>

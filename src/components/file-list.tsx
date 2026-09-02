@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Archive,
@@ -10,6 +11,7 @@ import {
   FileText,
   Image as ImageIcon,
   Pencil,
+  Play,
   Share2,
   ShieldCheck,
   Table2,
@@ -190,6 +192,18 @@ export function FileList({ files, emptyBody }: FileListProps) {
                   <Download size={14} />
                   Download
                 </a>
+                {file.name.toLowerCase().endsWith(".py") ||
+                file.kind === "code" ? (
+                  <Link
+                    href={`/playground?fileId=${file.id}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-primary hover:bg-primary/10 transition-colors"
+                    data-testid={`link-playground-${file.id}`}
+                    title="Open in Python Playground"
+                  >
+                    <Play size={14} />
+                    <span>Playground</span>
+                  </Link>
+                ) : null}
                 <Button
                   type="button"
                   size="sm"

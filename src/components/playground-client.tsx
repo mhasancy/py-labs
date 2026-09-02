@@ -8,36 +8,52 @@
  *   (one code path for mouse, touch and pen); arrow keys nudge it too.
  * - Below the lg breakpoint the panes stack vertically and the divider
  *   disappears, since stacking is the better mobile layout anyway.
- * - There is no separate input box. A program that calls input() stops at
- *   the prompt and asks for the value inside the output pane, the way a
- *   terminal does, instead of making the learner guess up front how many
- *   values their program will want and in what order.
- * - Fullscreen is a fixed full-viewport overlay, not the native Fullscreen
- *   API. The overlay is what actually produces the layout, so it behaves the
- *   same in every context: iOS Safari, and embedded iframes, where
- *   requestFullscreen() is refused unless the parent opted in with
- *   allow="fullscreen". Native fullscreen is then requested on top as a bonus
- *   to hide the browser chrome, and its failure changes nothing.
+ * - Interactive input() prompts right in the output terminal.
+ * - Cloud file saving & autosave into PyLabs Drive with duplicate detection.
+ * - "Open from Drive" modal to browse and switch between Python projects.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  AlertCircle,
+  AlertTriangle,
+  Check,
+  Copy,
+  CornerDownLeft,
+  FileCode,
+  FolderOpen,
+  HardDrive,
   Loader2,
   Maximize2,
   Minimize2,
   Minus,
+  Pencil,
   Play,
   Plus,
+  RefreshCw,
   RotateCcw,
-  CornerDownLeft,
+  Save,
   TerminalSquare,
   Trash2,
   Wand2,
 } from "lucide-react";
-import { Button } from "@/components/ui";
+import { Button, ButtonLink, Input } from "@/components/ui";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { RuntimeChip } from "@/components/code";
 import { loadCodeMirror, type CmEditor } from "@/lib/editor";
 import { prewarmPython, runPython, type InputRequest } from "@/lib/python";
 import { logPlaygroundRun } from "@/app/actions/learn";
+import {
+  listPlaygroundFiles,
+  loadPlaygroundFile,
+  savePlaygroundFile,
+} from "@/app/actions/playground";
 
 const START = `# The playground runs Python in your browser.\n# Press Ctrl+Enter (or Cmd+Enter) to run.\n\nnames = ["Ada", "Linus", "Grace"]\nfor i, name in enumerate(names, start=1):\n    print(i, name.upper())\n`;
 
@@ -69,10 +85,23 @@ const SAMPLES = [
   },
 ];
 
-export function PlaygroundClient() {
+function formatByteSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+export type PlaygroundClientProps = {
+  user?: { id: number; name: string; email: string } | null;
+  initialFile?: { id: number; name: string; code: string } | null;
+};
+
+export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<CmEditor | null>(null);
-  const sourceRef = useRef(START);
+  const initialCode = initialFile?.code ?? START;
+  const sourceRef = useRef(initialCode);
+  const lastSavedCode = useRef(initialCode);
   const promptRef = useRef<HTMLInputElement>(null);
   /** Answers already accepted by the current program, oldest first. */
   const answersRef = useRef<string[]>([]);
@@ -81,7 +110,7 @@ export function PlaygroundClient() {
   const draggingRef = useRef(false);
 
   const [ready, setReady] = useState(false);
-  const [source, setSource] = useState(START);
+  const [source, setSource] = useState(initialCode);
   const [output, setOutput] = useState("");
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -89,22 +118,46 @@ export function PlaygroundClient() {
   const [prompt, setPrompt] = useState<InputRequest | null>(null);
   const [reply, setReply] = useState("");
   /** Editor pane width as a percentage of the split row (lg+ only). */
-  const [split, setSplit] = useState(55);
+  const [split, setSplit] = useState(63);
   /** Full-viewport mode. Drives the layout on its own, with no API needed. */
   const [expanded, setExpanded] = useState(false);
-  const [editorFontSize, setEditorFontSize] = useState(
-    DEFAULT_EDITOR_FONT_SIZE,
-  );
+  const [editorFontSize, setEditorFontSize] = useState(DEFAULT_EDITOR_FONT_SIZE);
   const [fontPreferenceLoaded, setFontPreferenceLoaded] = useState(false);
+
+  // File identity & Cloud saving state
+  const [fileId, setFileId] = useState<number | null>(initialFile?.id ?? null);
+  const [filename, setFilename] = useState<string>(initialFile?.name ?? "main.py");
+  const [editingFilename, setEditingFilename] = useState(false);
+  const [filenameInput, setFilenameInput] = useState<string>(
+    initialFile?.name ?? "main.py",
+  );
+  const [saveStatus, setSaveStatus] = useState<
+    "saved" | "saving" | "unsaved" | "error"
+  >("saved");
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [autosave, setAutosave] = useState(true);
+
+  // Duplicate prompt dialog
+  const [duplicateModalOpen, setDuplicateModalOpen] = useState(false);
+  const [duplicateInfo, setDuplicateInfo] = useState<{
+    existingFileId: number;
+    filename: string;
+    suggestedName: string;
+  } | null>(null);
+  const [renameInput, setRenameInput] = useState("");
+
+  // Drive files modal
+  const [driveModalOpen, setDriveModalOpen] = useState(false);
+  const [driveFiles, setDriveFiles] = useState<
+    { id: number; name: string; size: number; createdAt: number }[]
+  >([]);
+  const [loadingDriveFiles, setLoadingDriveFiles] = useState(false);
 
   useEffect(() => {
     sourceRef.current = source;
   }, [source]);
 
   useEffect(() => {
-    // Read after hydration: the server has no localStorage, and scheduling the
-    // read avoids a mismatched first render while still restoring the choice
-    // before the learner is likely to interact with the editor.
     const timer = window.setTimeout(() => {
       try {
         const stored = Number.parseInt(
@@ -143,15 +196,6 @@ export function PlaygroundClient() {
     return () => window.cancelAnimationFrame(frame);
   }, [editorFontSize, fontPreferenceLoaded]);
 
-  /**
-   * Runs the buffer with the answers collected so far. A program that asks for
-   * more than it was given comes back with `needsInput`, and answering it runs
-   * the whole thing again with the list one longer. Replaying is what makes an
-   * asynchronous prompt possible against a synchronous interpreter; see the
-   * note on INPUT_SHIM in src/lib/python.ts. It also means the transcript is
-   * rebuilt from scratch each time, which is why the output is replaced rather
-   * than appended to.
-   */
   const runWith = useCallback(async (answers: string[]) => {
     setBusy(true);
     setFailed(false);
@@ -167,9 +211,6 @@ export function PlaygroundClient() {
           setOutput(chunks.join(""));
         },
       });
-      // Logged for the streak and the playground badge. Deliberately not
-      // awaited: the result is already on screen and a slow write should not
-      // hold the UI. Signed-out visitors are a no-op on the server.
       void logPlaygroundRun();
 
       if (result.needsInput) {
@@ -196,12 +237,112 @@ export function PlaygroundClient() {
     }
   }, []);
 
-  /** A fresh run always starts with no answers; the program re-asks for them. */
   const run = useCallback(() => runWith([]), [runWith]);
 
   const answer = useCallback(() => {
     void runWith([...answersRef.current, reply]);
   }, [reply, runWith]);
+
+  // Execute Save to Drive
+  const executeSave = useCallback(
+    async (opts?: {
+      overwrite?: boolean;
+      customFilename?: string;
+      targetFileId?: number;
+      isAutosave?: boolean;
+    }) => {
+      if (!user) return;
+      const targetName = opts?.customFilename ?? filename;
+      setSaveStatus("saving");
+      setSaveMessage(null);
+
+      const targetId =
+        opts?.targetFileId ?? (opts?.customFilename ? null : fileId);
+
+      try {
+        const res = await savePlaygroundFile({
+          fileId: targetId,
+          filename: targetName,
+          code: sourceRef.current,
+          overwrite: opts?.overwrite,
+        });
+
+        if (res.ok) {
+          setFileId(res.fileId);
+          setFilename(res.filename);
+          setFilenameInput(res.filename);
+          lastSavedCode.current = sourceRef.current;
+          setSaveStatus("saved");
+          setSaveMessage("Saved to PyLabs Drive");
+          setDuplicateModalOpen(false);
+          setDuplicateInfo(null);
+        } else if (res.duplicate) {
+          setSaveStatus("unsaved");
+          setDuplicateInfo({
+            existingFileId: res.existingFileId!,
+            filename: res.filename!,
+            suggestedName: res.suggestedName!,
+          });
+          setRenameInput("");
+
+          // Background autosave should not interrupt typing with an intrusive modal.
+          // Explicit save clicks (or Ctrl+S) open the duplicate resolution dialog.
+          if (!opts?.isAutosave) {
+            setDuplicateModalOpen(true);
+          } else {
+            setSaveMessage(
+              `"${res.filename}" already exists. Click Save to overwrite or rename.`,
+            );
+          }
+        } else {
+          setSaveStatus("error");
+          setSaveMessage(res.message);
+        }
+      } catch {
+        setSaveStatus("error");
+        setSaveMessage("Could not save to Drive.");
+      }
+    },
+    [user, fileId, filename],
+  );
+
+  const executeSaveRef = useRef(executeSave);
+  useEffect(() => {
+    executeSaveRef.current = executeSave;
+  }, [executeSave]);
+
+  // Autosave (1500ms debouncing, matching notes)
+  useEffect(() => {
+    if (!user || !autosave) return;
+    if (source === lastSavedCode.current) {
+      setSaveStatus("saved");
+      return;
+    }
+
+    setSaveStatus("unsaved");
+
+    const timer = window.setTimeout(() => {
+      if (!duplicateModalOpen) {
+        void executeSave({ isAutosave: true });
+      }
+    }, 1500);
+
+    return () => window.clearTimeout(timer);
+  }, [source, user, autosave, executeSave, duplicateModalOpen]);
+
+  // Global Ctrl+S / Cmd+S handler
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        if (user) {
+          void executeSave();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [user, executeSave]);
 
   useEffect(() => {
     if (prompt) promptRef.current?.focus();
@@ -223,7 +364,18 @@ export function PlaygroundClient() {
           matchBrackets: true,
           styleActiveLine: true,
           viewportMargin: 40,
-          extraKeys: { "Ctrl-Enter": () => run(), "Cmd-Enter": () => run() },
+          extraKeys: {
+            "Ctrl-Enter": () => run(),
+            "Cmd-Enter": () => run(),
+            "Ctrl-S": () => {
+              void executeSaveRef.current?.();
+              return false;
+            },
+            "Cmd-S": () => {
+              void executeSaveRef.current?.();
+              return false;
+            },
+          },
         });
         editor.on("change", () => setSource(editor.getValue()));
         editorRef.current = editor;
@@ -235,9 +387,6 @@ export function PlaygroundClient() {
     };
   }, [run]);
 
-  // Leaving native fullscreen by any route (Esc, F11, the browser's own exit
-  // affordance) should collapse the overlay with it, so the button label and
-  // the layout never disagree with what the user sees.
   useEffect(() => {
     const onChange = () => {
       if (!document.fullscreenElement) setExpanded(false);
@@ -246,8 +395,6 @@ export function PlaygroundClient() {
     return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
 
-  // Esc also leaves the overlay on its own, for the contexts where native
-  // fullscreen was refused and so no fullscreenchange event is coming.
   useEffect(() => {
     if (!expanded) return;
     const onKey = (event: KeyboardEvent) => {
@@ -257,9 +404,6 @@ export function PlaygroundClient() {
     return () => window.removeEventListener("keydown", onKey);
   }, [expanded]);
 
-  // The overlay covers the page, so the page behind it must not scroll.
-  // CodeMirror 5 measures once and caches, so it also needs a nudge after the
-  // panes change size or it keeps painting at the old dimensions.
   useEffect(() => {
     const previous = document.body.style.overflow;
     if (expanded) document.body.style.overflow = "hidden";
@@ -273,20 +417,15 @@ export function PlaygroundClient() {
   const toggleFullscreen = () => {
     const next = !expanded;
     setExpanded(next);
-    // Purely cosmetic: hide the browser's own chrome where we are allowed to.
-    // Every rejection here is expected and harmless, because the overlay has
-    // already done the real work.
     void (async () => {
       try {
         if (next) await workspaceRef.current?.requestFullscreen();
         else if (document.fullscreenElement) await document.exitFullscreen();
       } catch {
-        /* not permitted here; the overlay stands in for it */
+        /* not permitted here; overlay handles layout */
       }
     })();
   };
-
-  /* ---------------------------------------------------------- the divider */
 
   const onDividerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     draggingRef.current = true;
@@ -311,6 +450,61 @@ export function PlaygroundClient() {
     editorRef.current?.setValue(code);
   };
 
+  const loadFileIntoEditor = (file: { id: number; name: string; code: string }) => {
+    setFileId(file.id);
+    setFilename(file.name);
+    setFilenameInput(file.name);
+    lastSavedCode.current = file.code;
+    setSaveStatus("saved");
+    setSaveMessage("Loaded from Drive");
+    load(file.code);
+    setOutput("");
+    setDriveModalOpen(false);
+  };
+
+  const startNewFile = () => {
+    setFileId(null);
+    setFilename("main.py");
+    setFilenameInput("main.py");
+    lastSavedCode.current = START;
+    setSaveStatus("saved");
+    setSaveMessage(null);
+    load(START);
+    setOutput("");
+    setDriveModalOpen(false);
+  };
+
+  const handleOpenDriveModal = async () => {
+    setDriveModalOpen(true);
+    setLoadingDriveFiles(true);
+    try {
+      const files = await listPlaygroundFiles();
+      setDriveFiles(files);
+    } catch {
+      setDriveFiles([]);
+    } finally {
+      setLoadingDriveFiles(false);
+    }
+  };
+
+  const handleSelectDriveFile = async (targetFileId: number) => {
+    setLoadingDriveFiles(true);
+    try {
+      const res = await loadPlaygroundFile(targetFileId);
+      if (res.ok) {
+        loadFileIntoEditor({
+          id: res.fileId,
+          name: res.filename,
+          code: res.code,
+        });
+      }
+    } catch {
+      // Ignore
+    } finally {
+      setLoadingDriveFiles(false);
+    }
+  };
+
   return (
     <div
       ref={workspaceRef}
@@ -321,20 +515,31 @@ export function PlaygroundClient() {
       }
       data-testid="playground-workspace"
     >
-      {/* ------------------------------------------------------- toolbar */}
+      {/* ---------------------------------------------------- top bar */}
       <div className="flex flex-wrap items-center gap-2">
         <RuntimeChip />
-        {SAMPLES.map((sample) => (
-          <Button
-            key={sample.label}
-            size="sm"
-            variant="outline"
-            onClick={() => load(sample.code)}
-            title={`Load example: ${sample.label}`}
-          >
-            <Wand2 size={14} /> {sample.label}
-          </Button>
-        ))}
+
+        {/* Preset Samples */}
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <span className="flex items-center gap-1 text-muted-fg">
+            <Wand2 size={13} /> Samples:
+          </span>
+          {SAMPLES.map((sample) => (
+            <button
+              key={sample.label}
+              type="button"
+              onClick={() => {
+                load(sample.code);
+                setOutput("");
+              }}
+              className="rounded border border-border bg-card px-2 py-1 text-fg transition-colors hover:border-primary/50 hover:bg-bg-subtle"
+              data-testid={`sample-${sample.label.toLowerCase().replace(/\s+/g, "-")}`}
+            >
+              {sample.label}
+            </button>
+          ))}
+        </div>
+
         <Button
           size="sm"
           variant={expanded ? "outline" : "ghost"}
@@ -371,10 +576,117 @@ export function PlaygroundClient() {
           className="playground-editor-pane flex min-h-0 min-w-0 flex-col overflow-hidden rounded-t-xl border-b border-border bg-card max-lg:basis-auto lg:rounded-l-xl lg:rounded-tr-none lg:border-r-0"
           data-testid="pane-editor"
         >
-          <div className="flex items-center gap-2 border-b border-border bg-bg-subtle px-3 py-2">
-            <span className="min-w-0 flex-1 font-mono text-xs font-semibold text-muted-fg">
-              main.py
-            </span>
+          <div className="flex min-h-12 items-center gap-2 border-b border-border bg-bg-subtle px-3 py-1.5 lg:h-12 lg:py-0">
+            {/* Filename & Status */}
+            <div className="flex items-center gap-1.5 min-w-0 flex-1">
+              <FileCode size={15} className="text-primary shrink-0" />
+              {editingFilename ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    let cleaned = filenameInput.trim() || "main.py";
+                    if (!cleaned.toLowerCase().endsWith(".py")) {
+                      cleaned = `${cleaned}.py`;
+                    }
+                    setFilename(cleaned);
+                    setEditingFilename(false);
+                    if (cleaned !== filename) {
+                      setFileId(null);
+                      setSaveStatus("unsaved");
+                    }
+                  }}
+                  className="flex items-center gap-1"
+                >
+                  <Input
+                    value={filenameInput}
+                    onChange={(e) => setFilenameInput(e.target.value)}
+                    onBlur={() => {
+                      let cleaned = filenameInput.trim() || "main.py";
+                      if (!cleaned.toLowerCase().endsWith(".py")) {
+                        cleaned = `${cleaned}.py`;
+                      }
+                      setFilename(cleaned);
+                      setEditingFilename(false);
+                      if (cleaned !== filename) {
+                        setFileId(null);
+                        setSaveStatus("unsaved");
+                      }
+                    }}
+                    autoFocus
+                    className="h-6 w-32 px-1.5 py-0 text-xs font-mono"
+                    data-testid="input-filename"
+                  />
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (user) {
+                      setFilenameInput(filename);
+                      setEditingFilename(true);
+                    }
+                  }}
+                  className="group flex items-center gap-1 rounded px-1.5 py-0.5 hover:bg-card transition-colors text-xs font-mono font-medium text-foreground"
+                  title={
+                    user
+                      ? "Click to rename file"
+                      : "Sign in to name and save files to PyLabs Drive"
+                  }
+                  data-testid="button-filename"
+                >
+                  <span className="truncate max-w-[140px] sm:max-w-[200px]">
+                    {filename}
+                  </span>
+                  {user ? (
+                    <Pencil
+                      size={11}
+                      className="opacity-0 group-hover:opacity-60 transition-opacity"
+                    />
+                  ) : null}
+                </button>
+              )}
+
+              {/* Save Status Badge */}
+              {user ? (
+                <span
+                  className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full font-medium transition-colors ${
+                    saveStatus === "saving"
+                      ? "text-amber-600 dark:text-amber-400 bg-amber-500/10"
+                      : saveStatus === "saved"
+                        ? "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10"
+                        : saveStatus === "error"
+                          ? "text-rose-600 dark:text-rose-400 bg-rose-500/10"
+                          : "text-muted-fg bg-bg"
+                  }`}
+                  title={saveMessage ?? undefined}
+                  data-testid="badge-save-status"
+                >
+                  {saveStatus === "saving" ? (
+                    <>
+                      <Loader2 size={10} className="animate-spin" />
+                      <span>Saving</span>
+                    </>
+                  ) : saveStatus === "saved" ? (
+                    <>
+                      <Check size={10} />
+                      <span>Saved</span>
+                    </>
+                  ) : saveStatus === "error" ? (
+                    <>
+                      <AlertCircle size={10} />
+                      <span>Error</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                      <span>Unsaved</span>
+                    </>
+                  )}
+                </span>
+              ) : null}
+            </div>
+
+            {/* Font size control */}
             <div
               className="flex items-center rounded-md border border-border bg-card"
               role="group"
@@ -422,6 +734,68 @@ export function PlaygroundClient() {
                 <Plus size={13} />
               </Button>
             </div>
+
+            {/* Open / Drive Modal Button (Signed-in only) */}
+            {user ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={handleOpenDriveModal}
+                title="Open saved files from PyLabs Drive"
+                data-testid="button-open-drive"
+              >
+                <FolderOpen size={14} />
+                <span className="hidden sm:inline">Drive</span>
+              </Button>
+            ) : null}
+
+            {/* Save Button (Adjacent to Reset, Clear, Run) */}
+            {user ? (
+              <Button
+                size="sm"
+                variant={saveStatus === "unsaved" ? "primary" : "outline"}
+                onClick={() => executeSave()}
+                disabled={saveStatus === "saving"}
+                title="Save file to PyLabs Drive (Ctrl+S)"
+                data-testid="button-save-file"
+              >
+                {saveStatus === "saving" ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Save size={14} />
+                )}
+                <span>Save</span>
+              </Button>
+            ) : (
+              <ButtonLink
+                href="/signin?next=/playground"
+                size="sm"
+                variant="outline"
+                title="Sign in to save your files to PyLabs Drive"
+                data-testid="link-signin-save"
+              >
+                <Save size={14} />
+                <span className="hidden sm:inline">Save</span>
+              </ButtonLink>
+            )}
+
+            {/* Autosave Checkbox (Signed-in only) */}
+            {user ? (
+              <label
+                className="hidden xl:flex items-center gap-1.5 text-[11px] text-muted-fg cursor-pointer select-none px-1"
+                title="Automatically save changes to Drive"
+              >
+                <input
+                  type="checkbox"
+                  checked={autosave}
+                  onChange={(e) => setAutosave(e.target.checked)}
+                  className="rounded border-border text-primary focus:ring-primary h-3.5 w-3.5"
+                  data-testid="checkbox-autosave"
+                />
+                <span>Autosave</span>
+              </label>
+            ) : null}
+
             <Button
               size="sm"
               variant="ghost"
@@ -430,6 +804,7 @@ export function PlaygroundClient() {
                 setOutput("");
               }}
               title="Reset to starter code"
+              data-testid="button-reset"
             >
               <RotateCcw size={14} />
               <span className="hidden sm:inline">Reset</span>
@@ -439,11 +814,17 @@ export function PlaygroundClient() {
               variant="ghost"
               onClick={() => load("")}
               title="Clear the editor"
+              data-testid="button-clear"
             >
               <Trash2 size={14} />
               <span className="hidden sm:inline">Clear</span>
             </Button>
-            <Button size="sm" onClick={run} disabled={busy} data-testid="button-run">
+            <Button
+              size="sm"
+              onClick={run}
+              disabled={busy}
+              data-testid="button-run"
+            >
               {busy ? (
                 <Loader2 size={14} className="animate-spin" />
               ) : (
@@ -452,6 +833,7 @@ export function PlaygroundClient() {
               {busy ? "Running" : "Run"}
             </Button>
           </div>
+
           <div className="relative min-h-0 flex-1">
             <div
               ref={hostRef}
@@ -501,11 +883,14 @@ export function PlaygroundClient() {
           className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-b-xl border-t border-border bg-card lg:rounded-r-xl lg:rounded-bl-none lg:border-t-0"
           data-testid="pane-output"
         >
-          <div className="flex items-center gap-2 border-b border-border bg-bg-subtle px-3 py-2">
+          <div className="flex min-h-12 items-center justify-between gap-2 border-b border-border bg-bg-subtle px-3 py-1.5 lg:h-12 lg:py-0">
             <span className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-fg uppercase">
               <TerminalSquare size={13} /> Output
             </span>
-            <span className="ml-auto text-xs text-muted-fg" data-testid="text-run-state">
+            <span
+              className="ml-auto text-xs text-muted-fg"
+              data-testid="text-run-state"
+            >
               {busy
                 ? "Running…"
                 : prompt
@@ -525,13 +910,11 @@ export function PlaygroundClient() {
               } ${failed ? "text-bad" : "text-fg"}`}
               data-testid="text-output"
             >
-              {output || (prompt ? "" : "Nothing yet. Press Run to execute your code.")}
+              {output ||
+                (prompt ? "" : "Nothing yet. Press Run to execute your code.")}
             </pre>
 
             {prompt ? (
-              /* The prompt sits in the output flow rather than in a panel of
-                 its own, so the transcript reads top to bottom like a terminal:
-                 whatever the program printed, then what it is asking for. */
               <form
                 className="flex items-center gap-2 px-4 pt-0 pb-4 font-mono text-sm"
                 data-testid="form-input-prompt"
@@ -586,11 +969,227 @@ export function PlaygroundClient() {
 
       {!expanded ? (
         <p className="text-xs text-muted-fg">
-          Tip: drag the middle bar to resize the panes, or go fullscreen for a
-          distraction-free run. Press Ctrl+Enter to run without leaving the
-          keyboard.
+          Tip: drag the middle bar to resize panes, or go fullscreen. Press{" "}
+          <strong>Ctrl+Enter</strong> to run, and <strong>Ctrl+S</strong> to
+          save to PyLabs Drive.
         </p>
       ) : null}
+
+      {/* ----------------------------------- Duplicate Resolution Dialog */}
+      <Dialog
+        open={duplicateModalOpen}
+        onOpenChange={setDuplicateModalOpen}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
+              <AlertTriangle size={18} />
+              <DialogTitle>File Already Exists</DialogTitle>
+            </div>
+            <DialogDescription>
+              A file named{" "}
+              <strong className="text-foreground font-mono">
+                {duplicateInfo?.filename}
+              </strong>{" "}
+              already exists in your PyLabs Drive. Choose how to save this file:
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 py-2">
+            <div className="flex flex-col gap-2">
+              <Button
+                variant="outline"
+                className="justify-start text-left h-auto py-2.5 px-3 border-primary/30 hover:border-primary/60 hover:bg-primary/5"
+                onClick={() =>
+                  executeSave({
+                    customFilename: duplicateInfo?.suggestedName,
+                  })
+                }
+                data-testid="button-save-suggested"
+              >
+                <div>
+                  <div className="font-semibold text-primary flex items-center gap-1.5">
+                    <Copy size={14} />
+                    <span>
+                      Save as &ldquo;{duplicateInfo?.suggestedName}&rdquo;
+                      (Recommended)
+                    </span>
+                  </div>
+                  <div className="text-xs text-muted-fg mt-0.5">
+                    Keep the existing file and save your current code under an
+                    incremental name.
+                  </div>
+                </div>
+              </Button>
+
+              <Button
+                variant="outline"
+                className="justify-start text-left h-auto py-2.5 px-3 border-amber-500/40 hover:bg-amber-500/10 hover:border-amber-500/60"
+                onClick={() =>
+                  executeSave({
+                    overwrite: true,
+                    targetFileId: duplicateInfo?.existingFileId,
+                  })
+                }
+                data-testid="button-overwrite-file"
+              >
+                <div>
+                  <div className="font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+                    <RefreshCw size={14} />
+                    <span>Overwrite &ldquo;{duplicateInfo?.filename}&rdquo;</span>
+                  </div>
+                  <div className="text-xs text-muted-fg mt-0.5">
+                    Replace the content of the existing file in your Drive.
+                  </div>
+                </div>
+              </Button>
+            </div>
+
+            <div className="pt-2 border-t border-border">
+              <label className="text-xs font-semibold text-foreground mb-1.5 block">
+                Or enter a different filename:
+              </label>
+              <div className="flex items-center gap-2">
+                <Input
+                  value={renameInput}
+                  onChange={(e) => setRenameInput(e.target.value)}
+                  placeholder="e.g. my_script.py"
+                  className="h-8 text-xs font-mono"
+                  data-testid="input-rename-duplicate"
+                />
+                <Button
+                  size="sm"
+                  onClick={() =>
+                    executeSave({ customFilename: renameInput })
+                  }
+                  disabled={!renameInput.trim()}
+                  data-testid="button-save-renamed"
+                >
+                  Save
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setDuplicateModalOpen(false)}
+            >
+              Cancel
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* ---------------------------------------- Open from Drive Modal */}
+      <Dialog open={driveModalOpen} onOpenChange={setDriveModalOpen}>
+        <DialogContent className="sm:max-w-lg max-h-[85vh] flex flex-col">
+          <DialogHeader>
+            <div className="flex items-center gap-2 text-primary font-semibold">
+              <HardDrive size={18} />
+              <DialogTitle>PyLabs Drive Files</DialogTitle>
+            </div>
+            <DialogDescription>
+              Select any Python file from your Drive to open and run in the
+              playground.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex-1 overflow-y-auto min-h-0 py-2 space-y-2">
+            <div className="flex items-center justify-between pb-2 border-b border-border">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={startNewFile}
+                className="gap-1.5"
+                data-testid="button-new-file"
+              >
+                <Plus size={14} />
+                <span>New Blank File</span>
+              </Button>
+              <span className="text-xs text-muted-fg">
+                {driveFiles.length} file{driveFiles.length === 1 ? "" : "s"}
+              </span>
+            </div>
+
+            {loadingDriveFiles ? (
+              <div className="flex items-center justify-center py-8 text-muted-fg text-sm gap-2">
+                <Loader2 size={16} className="animate-spin text-primary" />
+                <span>Loading your files…</span>
+              </div>
+            ) : driveFiles.length === 0 ? (
+              <div className="text-center py-8 space-y-2">
+                <FileCode
+                  size={32}
+                  className="mx-auto text-muted-fg opacity-50"
+                />
+                <p className="text-sm font-medium text-foreground">
+                  No Python files yet
+                </p>
+                <p className="text-xs text-muted-fg max-w-xs mx-auto">
+                  Click the Save button in the playground to store your code in
+                  PyLabs Drive.
+                </p>
+              </div>
+            ) : (
+              <ul className="divide-y divide-border rounded-lg border border-border overflow-hidden">
+                {driveFiles.map((f) => {
+                  const isCurrent = f.id === fileId;
+                  return (
+                    <li
+                      key={f.id}
+                      className={`flex items-center justify-between p-3 transition-colors ${
+                        isCurrent
+                          ? "bg-primary/5 hover:bg-primary/10"
+                          : "hover:bg-card"
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1 pr-3">
+                        <div className="flex items-center gap-1.5">
+                          <FileCode size={14} className="text-primary shrink-0" />
+                          <span className="font-mono text-xs font-semibold text-foreground truncate">
+                            {f.name}
+                          </span>
+                          {isCurrent ? (
+                            <span className="text-[10px] bg-primary/15 text-primary px-1.5 py-0.2 rounded font-medium">
+                              Current
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className="mt-0.5 text-[11px] text-muted-fg">
+                          {formatByteSize(f.size)} ·{" "}
+                          {new Date(f.createdAt).toLocaleDateString()}
+                        </div>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant={isCurrent ? "outline" : "primary"}
+                        onClick={() => handleSelectDriveFile(f.id)}
+                        disabled={isCurrent}
+                        data-testid={`button-open-file-${f.id}`}
+                      >
+                        {isCurrent ? "Editing" : "Open"}
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setDriveModalOpen(false)}
+            >
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
