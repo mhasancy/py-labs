@@ -23,6 +23,7 @@ import {
   type RecoveryStart,
 } from "@/app/actions/auth";
 import { Button, Card, Field, Input } from "@/components/ui";
+import { UserHandle } from "@/components/user-handle";
 import { PasswordInput } from "@/components/password-input";
 import type { ActionResult, FormResult } from "@/lib/scoring";
 
@@ -274,8 +275,9 @@ export function ForgotForm() {
     <Shell>
       <header className="space-y-1.5">
         <h1 className="text-2xl font-semibold">Choose how to recover</h1>
-        <p className="text-sm text-muted-fg">
-          Recovery methods ready for <strong>@{start.username}</strong>.
+        <p className="text-sm text-muted-fg inline-flex items-center gap-1.5">
+          <span>Recovery methods ready for</span>
+          <UserHandle username={start.username} size="sm" />
         </p>
       </header>
 

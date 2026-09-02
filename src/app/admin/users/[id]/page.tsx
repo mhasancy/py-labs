@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { AdminFileActions } from "@/components/admin-file-actions";
 import { AdminUserActions } from "@/components/admin-user-actions";
+import { AdminLeaderboardToggle } from "@/components/admin-leaderboard-toggle";
+import { UserHandle } from "@/components/user-handle";
 import {
   Badge,
   ButtonLink,
@@ -106,7 +108,14 @@ export default async function AdminLearnerPage({
       <PageHeader
         eyebrow="Learner detail"
         title={user.name}
-        lead={`@ ${user.username ?? user.email}${user.username ? ` · ${user.email}` : ""}`}
+        lead={
+          <div className="flex flex-wrap items-center gap-2">
+            <UserHandle username={user.username} email={user.email} size="sm" />
+            {user.username && user.email ? (
+              <span className="text-muted-fg font-normal">· {user.email}</span>
+            ) : null}
+          </div>
+        }
         actions={
           <ButtonLink href="/admin" variant="outline" data-testid="link-admin">
             <ArrowLeft size={16} />
@@ -123,6 +132,13 @@ export default async function AdminLearnerPage({
           <Badge tone={active ? "good" : "bad"}>
             {active ? "Active" : "Banned"}
           </Badge>
+          <AdminLeaderboardToggle
+            userId={user.id}
+            initialIncluded={profile.showOnLeaderboard}
+            xp={profile.snapshot.xp}
+            userName={user.name}
+            size="sm"
+          />
           <span className="text-sm text-muted-fg">
             Joined <ClientDate stamp={user.createdAt} />
           </span>

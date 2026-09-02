@@ -6,6 +6,7 @@ import { Badge, ButtonLink, Card, PageHeader } from "@/components/ui";
 import { Crumbs } from "@/components/crumbs";
 import { AdminFeedbackDelete } from "@/components/admin-feedback-delete";
 import { AdminFeedbackSolutionModal } from "@/components/admin-feedback-solution-modal";
+import { UserHandle } from "@/components/user-handle";
 import { adminFeedbackList } from "@/lib/queries";
 import { requireAdmin, signInPath } from "@/lib/session";
 
@@ -73,9 +74,12 @@ export default async function AdminFeedbackPage() {
                   {item.userId ? (
                     <Link
                       href={`/admin/users/${item.userId}`}
-                      className="font-medium text-primary hover:underline"
+                      className="inline-flex flex-wrap items-center gap-1.5 font-medium text-primary hover:underline"
                     >
-                      {item.userName} (@ {item.userUsername ?? item.userEmail})
+                      <span>{item.userName}</span>
+                      <span className="text-muted-fg font-normal">
+                        (<UserHandle username={item.userUsername} email={item.userEmail} size="xs" />)
+                      </span>
                     </Link>
                   ) : (
                     <Badge tone="neutral">Anonymous visitor</Badge>

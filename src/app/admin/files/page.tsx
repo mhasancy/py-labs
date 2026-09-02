@@ -27,6 +27,7 @@ import {
 } from "@/lib/queries";
 import { requireAdmin, signInPath } from "@/lib/session";
 import { formatBytes } from "@/lib/storage";
+import { UserHandle } from "@/components/user-handle";
 
 import { formatDateTime } from "@/lib/date";
 
@@ -203,9 +204,9 @@ export default async function AdminFilesPage() {
                       >
                         {file.userName}
                       </Link>
-                      <p className="text-xs text-muted-fg">
-                        @{file.userUsername ?? `user${file.userId}`}
-                      </p>
+                      <div className="mt-0.5">
+                        <UserHandle username={file.userUsername} email={`user${file.userId}`} size="xs" />
+                      </div>
                     </td>
                     <td className="px-3 py-3 font-medium">{file.name}</td>
                     <td className="px-3 py-3">

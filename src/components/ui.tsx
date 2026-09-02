@@ -223,7 +223,7 @@ export function PageHeader({
 }: {
   eyebrow?: string;
   title: string;
-  lead?: string;
+  lead?: ReactNode;
   actions?: ReactNode;
 }) {
   return (
@@ -243,7 +243,7 @@ export function PageHeader({
           <span className="terminal-cursor inline-block w-2.5 h-[1.15em] bg-primary align-middle ml-1" />
         </h1>
         {lead ? (
-          <p className="max-w-2xl text-sm text-muted-fg sm:text-base leading-relaxed">{lead}</p>
+          <div className="max-w-2xl text-sm text-muted-fg sm:text-base leading-relaxed">{lead}</div>
         ) : null}
       </div>
       {actions ? (

@@ -23,6 +23,7 @@ import { ChangePasswordForm } from "@/components/change-password-form";
 import { DailyGoalForm } from "@/components/daily-goal-form";
 import { PhoneForm } from "@/components/phone-form";
 import { ProfileNameForm } from "@/components/profile-form";
+import { UserHandle } from "@/components/user-handle";
 import { SecurityQuestionsForm } from "@/components/security-questions-form";
 import {
   fileStorageSummary,
@@ -119,12 +120,12 @@ export default async function AccountPage({
                   </span>
                 )}
               </div>
-              <p
-                className="font-mono text-sm text-muted-fg"
+              <div
+                className="mt-1 flex items-center"
                 data-testid="text-account-username"
               >
-                @{user.username ?? user.email}
-              </p>
+                <UserHandle username={user.username} email={user.email} size="sm" />
+              </div>
               {user.school ? (
                 <p className="flex items-center gap-1.5 text-xs text-muted-fg">
                   <School size={13} className="text-primary/70" />
@@ -230,8 +231,8 @@ export default async function AccountPage({
               <dl className="space-y-3 text-sm">
                 <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
                   <dt className="text-xs font-medium text-muted-fg">Login Handle</dt>
-                  <dd className="font-mono text-xs font-semibold text-fg">
-                    @{user.username ?? user.email}
+                  <dd className="font-sans text-xs font-semibold text-fg">
+                    <UserHandle username={user.username} email={user.email} size="xs" />
                   </dd>
                 </div>
                 <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
