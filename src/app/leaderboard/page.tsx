@@ -21,6 +21,7 @@ export default async function LeaderboardPage() {
     position: index + 1,
     isYou: row.userId === user?.id,
   }));
+
   if (!rows.length)
     return (
       <div className="mx-auto max-w-5xl space-y-8">
@@ -35,6 +36,7 @@ export default async function LeaderboardPage() {
         />
       </div>
     );
+
   return (
     <div className="mx-auto max-w-6xl space-y-8">
       <PageHeader
@@ -42,6 +44,7 @@ export default async function LeaderboardPage() {
         title="Leaderboard"
         lead="Ranked by XP, then lessons completed and learner name."
       />
+
       <section className="grid gap-4 sm:grid-cols-3" aria-label="Top learners">
         {rows.slice(0, 3).map((row) => {
           const Icon = iconFor(row.position);
@@ -51,14 +54,14 @@ export default async function LeaderboardPage() {
           const podiumStyle = isFirst
             ? "border-amber-500/40 bg-gradient-to-b from-amber-500/10 via-card to-card shadow-lg shadow-amber-500/5"
             : isSecond
-              ? "border-zinc-400/35 bg-gradient-to-b from-zinc-400/10 via-card to-card"
-              : "border-orange-500/35 bg-gradient-to-b from-orange-500/10 via-card to-card";
+              ? "border-zinc-400/40 bg-gradient-to-b from-zinc-400/15 via-card to-card"
+              : "border-orange-500/40 bg-gradient-to-b from-orange-500/10 via-card to-card";
 
           const iconColor = isFirst
-            ? "text-amber-400"
+            ? "text-amber-600 dark:text-amber-400"
             : isSecond
-              ? "text-zinc-300"
-              : "text-orange-400";
+              ? "text-zinc-600 dark:text-zinc-300"
+              : "text-orange-600 dark:text-orange-400";
 
           return (
             <Card
@@ -69,10 +72,10 @@ export default async function LeaderboardPage() {
                 <span
                   className={`flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
                     isFirst
-                      ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                      ? "bg-amber-500/15 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-500/40"
                       : isSecond
-                        ? "bg-zinc-400/20 text-zinc-200 border border-zinc-400/30"
-                        : "bg-orange-500/20 text-orange-300 border border-orange-500/30"
+                        ? "bg-zinc-400/25 dark:bg-zinc-400/20 text-zinc-900 dark:text-zinc-200 border border-zinc-500/40"
+                        : "bg-orange-500/15 dark:bg-orange-500/20 text-orange-900 dark:text-orange-300 border border-orange-500/40"
                   }`}
                 >
                   #{row.position} {isFirst ? "Champion" : isSecond ? "Runner-up" : "Third"}
@@ -88,7 +91,7 @@ export default async function LeaderboardPage() {
                     <span className="ml-2 text-xs font-semibold text-primary rounded-md bg-primary/15 px-2 py-0.5">You</span>
                   ) : null}
                 </p>
-                <p className="mt-1 text-xs text-muted-fg">
+                <p className="mt-1 text-xs text-muted-fg font-medium">
                   {plural(row.lessonsCompleted, "lesson")} ·{" "}
                   {plural(row.exercisesPassed, "exercise")}
                 </p>
@@ -106,15 +109,15 @@ export default async function LeaderboardPage() {
       <Card className="overflow-hidden p-0">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-sm">
-            <thead className="bg-bg-subtle text-xs text-muted-fg">
+            <thead className="bg-bg-subtle text-xs font-semibold text-muted-fg">
               <tr>
-                <th className="px-4 py-3 font-medium">Rank</th>
-                <th className="px-4 py-3 font-medium">Name</th>
-                <th className="px-4 py-3 font-medium">XP</th>
-                <th className="px-4 py-3 font-medium">Lessons</th>
-                <th className="px-4 py-3 font-medium">Exercises</th>
-                <th className="px-4 py-3 font-medium">Quiz points</th>
-                <th className="px-4 py-3 font-medium">Accuracy</th>
+                <th className="px-4 py-3 font-semibold">Rank</th>
+                <th className="px-4 py-3 font-semibold">Name</th>
+                <th className="px-4 py-3 font-semibold">XP</th>
+                <th className="px-4 py-3 font-semibold">Lessons</th>
+                <th className="px-4 py-3 font-semibold">Exercises</th>
+                <th className="px-4 py-3 font-semibold">Quiz points</th>
+                <th className="px-4 py-3 font-semibold">Accuracy</th>
               </tr>
             </thead>
             <tbody>
@@ -135,7 +138,7 @@ export default async function LeaderboardPage() {
                       </Badge>
                     ) : null}
                   </td>
-                  <td className="px-4 py-3 tabular-nums">
+                  <td className="px-4 py-3 tabular-nums font-semibold">
                     {row.xp.toLocaleString()}
                   </td>
                   <td className="px-4 py-3 tabular-nums">

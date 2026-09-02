@@ -4,27 +4,25 @@
     "date": 1788371400000,
     "releaseDate": "Sep 2, 2026",
     "type": "minor",
-    "title": "Notification Center, Platform Versioning & Changelog Logs",
-    "summary": "Introduced an interactive notification system with unread count badges, dedicated release logs page, automated version updates, admin feedback solutions, and local browser GMT+6 date formatting.",
+    "title": "In-App Notifications, Version Logs & User Experience Enhancements",
+    "summary": "Introduced an interactive in-app notification center with unread count badges, a dedicated release logs page, direct notifications when reported feedback or issues are answered, local time display, and general usability refinements.",
     "features": [
-      "Interactive Notification Bell in header with unread badge counter (1, 2, 3...)",
-      "Dedicated Version Logs page (/logs) detailing features, fixes, and release history",
-      "Automated build and deployment version sync",
-      "Admin Notification Center: broadcast to all users or target specific learners",
-      "Direct Feedback Solution Notifications: reply to user bug reports with in-app solution notifications",
-      "Browser-local date and time formatting (GMT+6) across all platform dashboards and feeds",
-      "Official WhatsApp logo branding (#25D366) and standardized compact footer layout",
-      "Default username-only placeholder email domain updated to @mahadi.net"
+      "Interactive notification bell in header with unread count badge (1, 2, 3...)",
+      "Dedicated Version Logs page (/logs) detailing new features and platform improvements",
+      "In-app resolution notifications when your submitted feedback or issues are answered",
+      "Automatic browser-local date and time display (GMT+6) across learning dashboards and feeds",
+      "Standardized sleek footer layout with direct access to release logs and support",
+      "Support for custom learner user ID account creation"
     ],
     "improvements": [
-      "Reduced footer vertical padding to standard compact height",
-      "Optimized Server Component date formatting with zero layout shifts and zero hydration mismatch",
-      "Added no-transform Cache-Control headers to block edge ad-blocker script conflicts"
+      "Streamlined footer height and improved mobile responsiveness",
+      "Enhanced page rendering performance with zero layout shifts",
+      "Required maintenance"
     ],
     "fixes": [
-      "Fixed Next.js boundary issue when formatting dates in Server Components",
-      "Resolved Cloudflare beacon.min.js client ad-blocker error",
-      "Cleaned Permissions-Policy header warnings"
+      "Fixed date display consistency across user profiles and learning dashboards",
+      "Resolved script loading conflicts with browser extensions and ad blockers",
+      "General security updates and stability bug fixes"
     ]
   },
   {
@@ -32,20 +30,20 @@
     "date": 1788362400000,
     "releaseDate": "Sep 2, 2026",
     "type": "minor",
-    "title": "Admin Learner Management & Cloudflare Storage Shield",
-    "summary": "Added real-time username availability checks for administrators, Cloudflare Zero-Cost Storage Shield, and supervised account recovery.",
+    "title": "Account Security, Signup Reliability & Performance",
+    "summary": "Enhanced account registration reliability, improved username availability validation, and optimized storage performance.",
     "features": [
-      "Admin change learner username with instant debounced availability check",
-      "Cloudflare Zero-Cost Storage Shield tracking monthly R2 capacity and mutation quotas",
-      "Supervised password reset recovery with administrator approval queue"
+      "Instant username availability feedback during registration",
+      "Enhanced account recovery and password reset verification flow"
     ],
     "improvements": [
-      "Added visual badges for taken, current, and available usernames",
-      "Added activity logging for all learner profile and username updates"
+      "Improved form responsiveness and real-time validation guidance",
+      "Faster file access and storage response times",
+      "Maintenance"
     ],
     "fixes": [
-      "Fixed username signup flow on production Cloudflare D1 database",
-      "Added safe sanitization for custom user ID inputs"
+      "Resolved user ID account creation issues",
+      "Enhanced input validation and sanitization for custom user handles"
     ]
   },
   {
@@ -54,20 +52,20 @@
     "releaseDate": "Sep 1, 2026",
     "type": "major",
     "title": "Official Launch of PyLabs Education Platform",
-    "summary": "Comprehensive Python learning platform deployed on Cloudflare Workers edge architecture with D1 SQLite database and R2 storage.",
+    "summary": "Comprehensive Python learning platform featuring interactive curriculum, hands-on coding exercises, quizzes, and instant browser feedback.",
     "features": [
       "6 core curriculum modules with 29 comprehensive lessons",
       "290 interactive quiz questions with explanations and reference documentation",
       "53 hands-on Python coding exercises with instant browser feedback",
       "Interactive in-browser Python playground with code runner",
-      "Course completion certificate generator with verified completion snapshot"
+      "Course completion certificate generator with verified achievement credentials"
     ],
     "improvements": [
-      "Edge-first rendering with OpenNext and Cloudflare Workers",
-      "Accessible dark/light color themes with glassmorphic accents"
+      "High-speed edge delivery with instant page loads",
+      "Accessible dark and light themes with clear typography"
     ],
     "fixes": [
-      "Initial production release"
+      "Initial public release"
     ]
   }
 ]

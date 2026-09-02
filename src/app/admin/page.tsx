@@ -232,19 +232,26 @@ export default async function AdminPage({
                       data-testid={`row-admin-user-${row.id}`}
                     >
                       <td className="px-3 py-3 font-medium">
-                        <div className="flex flex-col">
+                        <div className="flex flex-col gap-0.5">
                           <Link
                             href={`/admin/users/${row.id}`}
-                            className="text-primary hover:underline"
+                            className="text-sm font-semibold text-fg hover:text-primary hover:underline transition-colors"
                             data-testid={`link-admin-user-${row.id}`}
                           >
                             {row.name}
                           </Link>
                           <span
-                            className="text-xs text-muted-fg font-mono"
+                            className="inline-flex items-center text-xs font-medium text-fg/80"
                             data-testid={`text-admin-username-${row.id}`}
                           >
-                            {row.username ? `@${row.username}` : "—"}
+                            {row.username ? (
+                              <>
+                                <span className="font-semibold text-primary">@ </span>
+                                <span className="font-sans font-medium text-fg/90">{row.username}</span>
+                              </>
+                            ) : (
+                              <span className="text-muted-fg">—</span>
+                            )}
                           </span>
                         </div>
                       </td>

@@ -52,7 +52,7 @@ import type {
   LeaderboardRow,
   QuizAttempt,
 } from "@/lib/scoring";
-import { and, count, desc, eq, gte, lte, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, like, lte, or, sql } from "drizzle-orm";
 import { isMastered, schedule } from "@/lib/review";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import type { AchievementStats } from "@/lib/achievements";
@@ -1017,6 +1017,7 @@ const LEADERBOARD_SQL = `
     ) GROUP BY user_id
   ) p ON p.user_id = u.id
   WHERE u.active = 1
+    AND (u.role != 'admin' OR u.role IS NULL)
 `;
 
 export async function leaderboard(limit = 50): Promise<LeaderboardRow[]> {
@@ -1050,6 +1051,7 @@ export async function leaderboard(limit = 50): Promise<LeaderboardRow[]> {
           row.quizPoints * XP.quizCorrect +
           row.perfect * XP.perfectQuizBonus,
       }))
+      .filter((row) => row.xp > 0)
       .sort(
         (a, b) =>
           b.xp - a.xp ||
@@ -1855,6 +1857,52 @@ export async function renameFile(id: number, name: string): Promise<void> {
   await (await getDb()).update(files).set({ name }).where(eq(files.id, id)).run();
 }
 
+/** Finds an existing file by user ID and exact filename. */
+export async function findUserFileByName(userId: number, name: string) {
+  return await (await getDb())
+    .select()
+    .from(files)
+    .where(and(eq(files.userId, userId), eq(files.name, name)))
+    .get();
+}
+
+/** Updates a file's storage key, size, and optionally its name. */
+export async function updateFileContent(
+  fileId: number,
+  userId: number,
+  newStorageKey: string,
+  newSize: number,
+  newName?: string,
+): Promise<void> {
+  const patch: { storageKey: string; size: number; name?: string } = {
+    storageKey: newStorageKey,
+    size: newSize,
+  };
+  if (newName) {
+    patch.name = newName;
+  }
+  await (await getDb())
+    .update(files)
+    .set(patch)
+    .where(and(eq(files.id, fileId), eq(files.userId, userId)))
+    .run();
+}
+
+/** Lists code files (.py or kind = 'code') owned by a user for the playground file browser. */
+export async function listUserCodeFiles(userId: number) {
+  return await (await getDb())
+    .select()
+    .from(files)
+    .where(
+      and(
+        eq(files.userId, userId),
+        or(eq(files.kind, "code"), like(files.name, "%.py")),
+      ),
+    )
+    .orderBy(desc(files.createdAt))
+    .all();
+}
+
 export type FileShareView = {
   fileId: number;
   shareKey: string;
@@ -2371,8 +2419,13 @@ export async function getUserNotifications(
      FROM notifications n
      LEFT JOIN notification_reads nr ON nr.notification_id = n.id AND nr.user_id = ?
      WHERE (n.user_id IS NULL OR n.user_id = ?)
+       AND NOT EXISTS (
+         SELECT 1 FROM notification_dismissals nd
+         WHERE nd.notification_id = n.id AND nd.user_id = ?
+       )
      ORDER BY n.created_at DESC
      LIMIT ?`,
+    userId,
     userId,
     userId,
     limit,
@@ -2400,13 +2453,75 @@ export async function getUnreadNotificationCount(userId: number): Promise<number
      FROM notifications n
      WHERE (n.user_id IS NULL OR n.user_id = ?)
        AND NOT EXISTS (
+         SELECT 1 FROM notification_dismissals nd
+         WHERE nd.notification_id = n.id AND nd.user_id = ?
+       )
+       AND NOT EXISTS (
          SELECT 1 FROM notification_reads nr
          WHERE nr.notification_id = n.id AND nr.user_id = ?
        )`,
     userId,
     userId,
+    userId,
   );
   return row?.count ?? 0;
+}
+
+/**
+ * Dismisses/clears a single notification from a user's feed.
+ */
+export async function dismissNotification(
+  userId: number,
+  notificationId: number,
+): Promise<void> {
+  const now = Date.now();
+  await Promise.all([
+    rawRun(
+      `INSERT INTO notification_dismissals (notification_id, user_id, dismissed_at)
+       VALUES (?, ?, ?)
+       ON CONFLICT(notification_id, user_id) DO NOTHING`,
+      notificationId,
+      userId,
+      now,
+    ),
+    rawRun(
+      `INSERT INTO notification_reads (notification_id, user_id, read_at)
+       VALUES (?, ?, ?)
+       ON CONFLICT(notification_id, user_id) DO NOTHING`,
+      notificationId,
+      userId,
+      now,
+    ),
+  ]);
+}
+
+/**
+ * Dismisses/clears all notifications currently visible to a user.
+ */
+export async function dismissAllNotifications(userId: number): Promise<void> {
+  const now = Date.now();
+  await Promise.all([
+    rawRun(
+      `INSERT INTO notification_dismissals (notification_id, user_id, dismissed_at)
+       SELECT n.id, ?, ?
+       FROM notifications n
+       WHERE (n.user_id IS NULL OR n.user_id = ?)
+       ON CONFLICT(notification_id, user_id) DO NOTHING`,
+      userId,
+      now,
+      userId,
+    ),
+    rawRun(
+      `INSERT INTO notification_reads (notification_id, user_id, read_at)
+       SELECT n.id, ?, ?
+       FROM notifications n
+       WHERE (n.user_id IS NULL OR n.user_id = ?)
+       ON CONFLICT(notification_id, user_id) DO NOTHING`,
+      userId,
+      now,
+      userId,
+    ),
+  ]);
 }
 
 /**
@@ -2559,4 +2674,5 @@ export async function ensureVersionNotification(entry: {
   });
   return true;
 }
+
 

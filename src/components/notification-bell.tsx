@@ -11,12 +11,15 @@ import {
   Info,
   AlertTriangle,
   MessageSquare,
+  Trash2,
   X,
 } from "lucide-react";
 import { ClientDate } from "@/components/client-date";
 import {
   markNotificationReadAction,
   markAllNotificationsReadAction,
+  clearNotificationAction,
+  clearAllNotificationsAction,
 } from "@/app/actions/notifications";
 import type { NotificationItem } from "@/lib/queries";
 
@@ -31,24 +34,29 @@ export function NotificationBell({
 }: NotificationBellProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [readIds, setReadIds] = useState<number[]>([]);
+  const [clearedIds, setClearedIds] = useState<number[]>([]);
   const [markedAllRead, setMarkedAllRead] = useState(false);
+  const [clearedAll, setClearedAll] = useState(false);
   const [isPending, startTransition] = useTransition();
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Derive notifications and unread count without state sync effects
   const readIdSet = new Set(readIds);
-  const notifications = initialNotifications.map((n) => ({
+  const clearedIdSet = new Set(clearedIds);
+
+  const activeNotifications = clearedAll
+    ? []
+    : initialNotifications.filter((n) => !clearedIdSet.has(n.id));
+
+  const notifications = activeNotifications.map((n) => ({
     ...n,
     isRead: n.isRead || markedAllRead || readIdSet.has(n.id),
   }));
 
-  const localReadCount = initialNotifications.filter(
-    (n) => !n.isRead && readIdSet.has(n.id),
-  ).length;
-
-  const unreadCount = markedAllRead
+  const localUnreadCount = notifications.filter((n) => !n.isRead).length;
+  const unreadCount = markedAllRead || clearedAll
     ? 0
-    : Math.max(0, initialUnreadCount - localReadCount);
+    : Math.min(localUnreadCount, Math.max(0, initialUnreadCount));
 
   // Click outside listener to close popover
   useEffect(() => {
@@ -78,6 +86,22 @@ export function NotificationBell({
 
     startTransition(async () => {
       await markAllNotificationsReadAction();
+    });
+  };
+
+  const handleClear = (id: number) => {
+    setClearedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+
+    startTransition(async () => {
+      await clearNotificationAction(id);
+    });
+  };
+
+  const handleClearAll = () => {
+    setClearedAll(true);
+
+    startTransition(async () => {
+      await clearAllNotificationsAction();
     });
   };
 
@@ -146,13 +170,28 @@ export function NotificationBell({
                   type="button"
                   onClick={handleMarkAllRead}
                   disabled={isPending}
-                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-fg transition-colors hover:bg-bg-subtle hover:text-fg"
+                  className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-muted-fg transition-colors hover:bg-bg-subtle hover:text-fg"
                   title="Mark all as read"
                 >
                   <CheckCheck size={13} className="text-primary" />
-                  <span className="hidden sm:inline">Mark all read</span>
+                  <span className="hidden sm:inline">Mark read</span>
                 </button>
               ) : null}
+
+              {notifications.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={handleClearAll}
+                  disabled={isPending}
+                  className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-muted-fg transition-colors hover:bg-bad/10 hover:text-bad"
+                  title="Clear all notifications"
+                  data-testid="button-clear-all-notifications"
+                >
+                  <Trash2 size={12} />
+                  <span>Clear all</span>
+                </button>
+              ) : null}
+
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
@@ -229,6 +268,17 @@ export function NotificationBell({
                               <span>Read</span>
                             </button>
                           ) : null}
+
+                          <button
+                            type="button"
+                            onClick={() => handleClear(item.id)}
+                            className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium text-muted-fg transition-colors hover:bg-bad/10 hover:text-bad"
+                            title="Clear notification"
+                            data-testid={`btn-clear-notification-${item.id}`}
+                          >
+                            <Trash2 size={10} />
+                            <span>Clear</span>
+                          </button>
                         </div>
                       </div>
                     </div>

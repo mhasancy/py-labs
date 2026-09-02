@@ -84,7 +84,7 @@ export function AdminFeedbackSolutionModal({
 
         <div className="rounded-lg bg-bg-subtle/90 border border-border/80 p-3 text-xs space-y-1">
           <p className="font-semibold text-fg">
-            Recipient: {userName ?? "Learner"} (@{userUsername ?? `user${userId}`})
+            Recipient: {userName ?? "Learner"} (@ {userUsername ?? `user${userId}`})
           </p>
           <p className="text-muted-fg line-clamp-2">
             <strong>Feedback:</strong> {feedbackMessage}

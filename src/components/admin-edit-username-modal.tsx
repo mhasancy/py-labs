@@ -165,8 +165,8 @@ function EditUsernameForm({
 
       <div className="rounded-lg bg-bg-subtle border border-border/70 p-3 text-xs flex items-center justify-between">
         <span className="text-muted-fg">Current username:</span>
-        <span className="font-mono font-medium text-foreground">
-          {currentUsername ? `@${currentUsername}` : "(No username set)"}
+        <span className="font-sans font-medium text-foreground">
+          {currentUsername ? `@ ${currentUsername}` : "(No username set)"}
         </span>
       </div>
 

@@ -75,7 +75,7 @@ export default async function AdminFeedbackPage() {
                       href={`/admin/users/${item.userId}`}
                       className="font-medium text-primary hover:underline"
                     >
-                      {item.userName} (@{item.userUsername ?? item.userEmail})
+                      {item.userName} (@ {item.userUsername ?? item.userEmail})
                     </Link>
                   ) : (
                     <Badge tone="neutral">Anonymous visitor</Badge>

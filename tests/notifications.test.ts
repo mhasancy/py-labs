@@ -150,4 +150,39 @@ describe("Notifications System", () => {
     expect(list[0].title).toBe("Update regarding your feedback");
     expect(list[0].message).toContain("Account creation issue is fixed!");
   });
+
+  it("clears a single notification and hides it from the feed", async () => {
+    const listBefore = await queries.getUserNotifications(testUser.id);
+    expect(listBefore.length).toBeGreaterThan(0);
+    const itemToClear = listBefore[0];
+
+    const res = await notificationActions.clearNotificationAction(itemToClear.id);
+    expect(res.ok).toBe(true);
+
+    const listAfter = await queries.getUserNotifications(testUser.id);
+    expect(listAfter.find((n) => n.id === itemToClear.id)).toBeUndefined();
+    expect(listAfter.length).toBe(listBefore.length - 1);
+  });
+
+  it("clears all notifications and makes list empty and count 0", async () => {
+    await queries.createNotification({
+      userId: testUser.id,
+      title: "Another Notification",
+      message: "Testing clear all",
+      type: "info",
+    });
+
+    const listBefore = await queries.getUserNotifications(testUser.id);
+    expect(listBefore.length).toBeGreaterThan(0);
+
+    const res = await notificationActions.clearAllNotificationsAction();
+    expect(res.ok).toBe(true);
+
+    const listAfter = await queries.getUserNotifications(testUser.id);
+    expect(listAfter.length).toBe(0);
+
+    const count = await queries.getUnreadNotificationCount(testUser.id);
+    expect(count).toBe(0);
+  });
 });
+
