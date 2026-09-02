@@ -1,0 +1,118 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { ArrowLeft, KeyRound, ShieldAlert } from "lucide-react";
+import { AdminRecoveryActions } from "@/components/admin-recovery-actions";
+import { Badge, ButtonLink, Card, PageHeader } from "@/components/ui";
+import { listAdminRecoveryRequests } from "@/lib/queries";
+import { requireAdmin, signInPath } from "@/lib/session";
+
+export const metadata: Metadata = {
+  title: "Recovery requests",
+  description: "Review supervised MahadiLabs password-reset requests.",
+};
+
+const dateTime = (stamp: number | null) =>
+  stamp
+    ? new Intl.DateTimeFormat(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      }).format(new Date(stamp))
+    : "—";
+
+const tone = (status: string): "good" | "warn" | "bad" | "neutral" =>
+  status === "approved" || status === "used"
+    ? "good"
+    : status === "pending"
+      ? "warn"
+      : status === "rejected"
+        ? "bad"
+        : "neutral";
+
+export default async function AdminRecoveryPage() {
+  try {
+    await requireAdmin();
+  } catch (error) {
+    if (error instanceof Error && error.message === "UNAUTHENTICATED") {
+      redirect(await signInPath("/admin/recovery"));
+    }
+    return (
+      <Card className="mx-auto max-w-xl p-6 text-center">
+        <ShieldAlert size={30} className="mx-auto text-warn" />
+        <h1 className="mt-4 text-2xl font-semibold">You need an admin account</h1>
+      </Card>
+    );
+  }
+
+  const requests = await listAdminRecoveryRequests();
+  return (
+    <div className="space-y-8">
+      <PageHeader
+        eyebrow="Account safety"
+        title="Recovery requests"
+        lead="Approve a supervised reset only after confirming the learner’s identity outside MahadiLabs. Approval unlocks a one-time reset in the requesting browser for 24 hours; no code needs to be shared."
+        actions={
+          <ButtonLink href="/admin" variant="outline">
+            <ArrowLeft size={16} /> Admin console
+          </ButtonLink>
+        }
+      />
+
+      {requests.length ? (
+        <div className="space-y-4">
+          {requests.map((request) => (
+            <Card
+              key={request.id}
+              className="p-5 sm:p-6"
+              data-testid={`card-recovery-request-${request.id}`}
+            >
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <KeyRound size={17} className="text-primary" />
+                    <h2 className="font-semibold">{request.name}</h2>
+                    <Badge tone={tone(request.status)}>{request.status}</Badge>
+                    {!request.active ? <Badge tone="bad">banned</Badge> : null}
+                  </div>
+                  <p className="mt-1 font-mono text-sm text-muted-fg">
+                    @{request.username}
+                  </p>
+                  <dl className="mt-3 grid gap-x-6 gap-y-2 text-xs text-muted-fg sm:grid-cols-3">
+                    <div>
+                      <dt className="font-medium uppercase">Requested</dt>
+                      <dd className="mt-0.5">{dateTime(request.createdAt)}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-medium uppercase">Reviewed</dt>
+                      <dd className="mt-0.5">{dateTime(request.reviewedAt)}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-medium uppercase">Expires</dt>
+                      <dd className="mt-0.5">{dateTime(request.expiresAt)}</dd>
+                    </div>
+                  </dl>
+                </div>
+                <div className="shrink-0 sm:max-w-md">
+                  <AdminRecoveryActions
+                    requestId={request.id}
+                    pendingRequest={request.status === "pending" && Boolean(request.active)}
+                  />
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <Card className="border-dashed p-8 text-center">
+          <KeyRound size={28} className="mx-auto text-muted-fg" />
+          <h2 className="mt-3 font-semibold">No recovery requests</h2>
+          <p className="mt-1 text-sm text-muted-fg">
+            Learners who cannot use another recovery method will appear here.
+          </p>
+        </Card>
+      )}
+    </div>
+  );
+}

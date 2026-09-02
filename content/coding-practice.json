@@ -1,0 +1,295 @@
+{
+  "basics": {
+    "labs": [
+      {
+        "id": "basics-lab-hello",
+        "title": "Say hello",
+        "prompt": "<p>Print exactly <code>Hello, Bangladesh!</code> on one line.</p>",
+        "starter": "# Print the greeting below\n",
+        "solution": "print(\"Hello, Bangladesh!\")\n",
+        "expectedOutput": "Hello, Bangladesh!",
+        "hints": [
+          "Use print() with your text inside double quotes."
+        ]
+      },
+      {
+        "id": "basics-lab-tickets",
+        "title": "Bus tickets",
+        "prompt": "<p>One Dhaka-to-Gazipur ticket costs <code>450</code> taka. Store the price and the number of tickets (<code>3</code>) in variables, then print the total.</p>",
+        "starter": "price = 450\ntickets = 3\n# print the total cost\n",
+        "solution": "price = 450\ntickets = 3\nprint(price * tickets)\n",
+        "expectedOutput": "1350",
+        "hints": [
+          "Multiplication uses the * symbol.",
+          "print(price * tickets) does everything you need."
+        ]
+      },
+      {
+        "id": "basics-lab-id-card",
+        "title": "Student ID line",
+        "prompt": "<p>Store the name <code>Mim</code> and age <code>17</code> in variables, then print them on ONE line separated by a space: <code>Mim 17</code>.</p>",
+        "starter": "name = \"Mim\"\nage = 17\n# print both, space-separated\n",
+        "solution": "name = \"Mim\"\nage = 17\nprint(name, age)\n",
+        "expectedOutput": "Mim 17",
+        "hints": [
+          "print() joins multiple values with spaces automatically."
+        ]
+      },
+      {
+        "id": "basics-lab-swap",
+        "title": "Swap two cups",
+        "prompt": "<p><code>a</code> holds \"tea\" and <code>b</code> holds \"coffee\". Swap their values so printing gives <code>coffee tea</code>.</p>",
+        "starter": "a = \"tea\"\nb = \"coffee\"\n# swap, then print(a, b)\n",
+        "solution": "a = \"tea\"\nb = \"coffee\"\na, b = b, a\nprint(a, b)\n",
+        "expectedOutput": "coffee tea",
+        "hints": [
+          "Python can assign to two names at once: x, y = y, x"
+        ]
+      }
+    ]
+  },
+  "flow": {
+    "labs": [
+      {
+        "id": "flow-lab-even-odd",
+        "title": "Even or odd?",
+        "prompt": "<p><code>number = 8</code>. Print <code>EVEN</code> if it divides by 2 with no remainder, otherwise <code>ODD</code>.</p>",
+        "starter": "number = 8\n# your if/else here\n",
+        "solution": "number = 8\nif number % 2 == 0:\n    print(\"EVEN\")\nelse:\n    print(\"ODD\")\n",
+        "expectedOutput": "EVEN",
+        "hints": [
+          "% gives the remainder of a division.",
+          "A remainder of 0 means the number is even."
+        ]
+      },
+      {
+        "id": "flow-lab-times-table",
+        "title": "Times table rows",
+        "prompt": "<p>Using a <code>for</code> loop over <code>range(1, 4)</code>, print:</p><pre>5 x 1 = 5\n5 x 2 = 10\n5 x 3 = 15</pre>",
+        "starter": "for i in range(1, 4):\n    # print each row\n",
+        "solution": "for i in range(1, 4):\n    print(f\"5 x {i} = {5 * i}\")\n",
+        "expectedOutput": "5 x 1 = 5\n5 x 2 = 10\n5 x 3 = 15",
+        "hints": [
+          "An f-string can hold expressions: f\"{i} times\" prints the value of i.",
+          "The loop variable runs 1, 2, 3 — never 4."
+        ]
+      },
+      {
+        "id": "flow-lab-pass-mark",
+        "title": "Pass mark check",
+        "prompt": "<p>Bangladesh's pass mark is <strong>33</strong>. For <code>marks = 38</code>, print <code>PASS</code> when marks is at least 33, else <code>FAIL</code>.</p>",
+        "starter": "marks = 38\n# PASS or FAIL?\n",
+        "solution": "marks = 38\nif marks >= 33:\n    print(\"PASS\")\nelse:\n    print(\"FAIL\")\n",
+        "expectedOutput": "PASS",
+        "hints": [
+          ">= means 'greater than or equal to'."
+        ]
+      },
+      {
+        "id": "flow-lab-countdown",
+        "title": "Exam countdown",
+        "prompt": "<p>Print a countdown from 3 down to 1, one number per line, using a <code>while</code> loop.</p>",
+        "starter": "days = 3\nwhile days > 0:\n    # print days, then decrease it\n",
+        "solution": "days = 3\nwhile days > 0:\n    print(days)\n    days -= 1\n",
+        "expectedOutput": "3\n2\n1",
+        "hints": [
+          "days -= 1 is short for days = days - 1.",
+          "Forgetting to decrease creates an infinite loop!"
+        ]
+      }
+    ]
+  },
+  "data-structures": {
+    "labs": [
+      {
+        "id": "data-structures-lab-basket",
+        "title": "Shopping basket",
+        "prompt": "<p>Starting from <code>[\"rice\", \"oil\"]</code>, append <code>\"dates\"</code>, then print the whole list followed by its length on one line — like <code>['rice', 'oil', 'dates'] 3</code>.</p>",
+        "starter": "basket = [\"rice\", \"oil\"]\n# append dates, then print list and length\n",
+        "solution": "basket = [\"rice\", \"oil\"]\nbasket.append(\"dates\")\nprint(basket, len(basket))\n",
+        "expectedOutput": "['rice', 'oil', 'dates'] 3",
+        "hints": [
+          "len() counts items; print() can take both values at once."
+        ]
+      },
+      {
+        "id": "data-structures-lab-top-score",
+        "title": "Top score",
+        "prompt": "<p>Cricket scores: <code>[88, 101, 45]</code>. Print the highest score without sorting the list manually — there is a built-in for that.</p>",
+        "starter": "scores = [88, 101, 45]\n# print the highest\n",
+        "solution": "scores = [88, 101, 45]\nprint(max(scores))\n",
+        "expectedOutput": "101",
+        "hints": [
+          "max() works on any list of numbers."
+        ]
+      },
+      {
+        "id": "data-structures-lab-unique-visitors",
+        "title": "Unique visitors",
+        "prompt": "<p>The log <code>[\"Mim\", \"Rafi\", \"Mim\"]</code> has repeats. Print how many UNIQUE visitors there are.</p>",
+        "starter": "log = [\"Mim\", \"Rafi\", \"Mim\"]\n# count unique names\n",
+        "solution": "log = [\"Mim\", \"Rafi\", \"Mim\"]\nprint(len(set(log)))\n",
+        "expectedOutput": "2",
+        "hints": [
+          "set() throws away duplicates before len() counts."
+        ]
+      },
+      {
+        "id": "data-structures-lab-marks-lookup",
+        "title": "Safe marks lookup",
+        "prompt": "<p>With <code>marks = {\"Mim\": 78}</code>, print Mim's marks AND Rafi's using <code>.get()</code> with default <code>0</code> — expecting <code>78 0</code>.</p>",
+        "starter": "marks = {\"Mim\": 78}\n# print both lookups safely\n",
+        "solution": "marks = {\"Mim\": 78}\nprint(marks.get(\"Mim\", 0), marks.get(\"Rafi\", 0))\n",
+        "expectedOutput": "78 0",
+        "hints": [
+          ".get(key, fallback) never raises KeyError."
+        ]
+      }
+    ]
+  },
+  "functions": {
+    "labs": [
+      {
+        "id": "functions-lab-double",
+        "title": "Write double()",
+        "prompt": "<p>Write a function <code>double(n)</code> that RETURNS n multiplied by 2, then print <code>double(21)</code>.</p>",
+        "starter": "def double(n):\n    # return the doubled value\n\nprint(double(21))\n",
+        "solution": "def double(n):\n    return n * 2\n\nprint(double(21))\n",
+        "expectedOutput": "42",
+        "hints": [
+          "Functions that RETURN can be printed by the caller."
+        ]
+      },
+      {
+        "id": "functions-lab-celsius",
+        "title": "Celsius to Fahrenheit",
+        "prompt": "<p>Write <code>to_f(c)</code> returning c × 9/5 + 32, rounded to 1 decimal. Print <code>to_f(37)</code>.</p>",
+        "starter": "def to_f(c):\n    # convert and round\n\nprint(to_f(37))\n",
+        "solution": "def to_f(c):\n    return round(c * 9 / 5 + 32, 1)\n\nprint(to_f(37))\n",
+        "expectedOutput": "98.6",
+        "hints": [
+          "round(value, 1) keeps one decimal place."
+        ]
+      },
+      {
+        "id": "functions-lab-greet-default",
+        "title": "Greeting with a default",
+        "prompt": "<p>Write <code>greet(name, greeting=\"Assalamu alaikum\")</code> returning <code>\"greeting, name!\"</code>. Print <code>greet(\"Mim\")</code> and then <code>greet(\"Rafi\", \"Hello\")</code> — two lines.</p>",
+        "starter": "def greet(name, greeting=\"Assalamu alaikum\"):\n    # return the combined string\n\nprint(greet(\"Mim\"))\nprint(greet(\"Rafi\", \"Hello\"))\n",
+        "solution": "def greet(name, greeting=\"Assalamu alaikum\"):\n    return f\"{greeting}, {name}!\"\n\nprint(greet(\"Mim\"))\nprint(greet(\"Rafi\", \"Hello\"))\n",
+        "expectedOutput": "Assalamu alaikum, Mim!\nHello, Rafi!",
+        "hints": [
+          "Default parameters kick in only when the caller omits them."
+        ]
+      },
+      {
+        "id": "functions-lab-sum-all",
+        "title": "Sum any number of bills",
+        "prompt": "<p>Write <code>total(*bills)</code> that accepts ANY count of amounts and returns their sum. Print <code>total(120, 80.5, 60)</code>.</p>",
+        "starter": "def total(*bills):\n    # return the sum\n\nprint(total(120, 80.5, 60))\n",
+        "solution": "def total(*bills):\n    return sum(bills)\n\nprint(total(120, 80.5, 60))\n",
+        "expectedOutput": "260.5",
+        "hints": [
+          "*bills collects arguments into a tuple; sum() adds it up."
+        ]
+      }
+    ]
+  },
+  "next-steps": {
+    "labs": [
+      {
+        "id": "next-steps-lab-safe-divide",
+        "title": "Divide without crashing",
+        "prompt": "<p>Divide <code>900</code> by <code>people = 0</code> inside try/except so that instead of a crash it prints <code>People must be more than zero</code>.</p>",
+        "starter": "total = 900\npeople = 0\n# try the division, catch ZeroDivisionError\n",
+        "solution": "total = 900\npeople = 0\ntry:\n    print(total / people)\nexcept ZeroDivisionError:\n    print(\"People must be more than zero\")\n",
+        "expectedOutput": "People must be more than zero",
+        "hints": [
+          "except ZeroDivisionError: catches exactly this failure."
+        ]
+      },
+      {
+        "id": "next-steps-lab-parse-guard",
+        "title": "Parse a number safely",
+        "prompt": "<p>The text <code>\"abc\"</code> should become a number. Convert it inside try/except ValueError; on failure print <code>not a number</code>.</p>",
+        "starter": "text = \"abc\"\n# int(text) will raise — handle it\n",
+        "solution": "text = \"abc\"\ntry:\n    print(int(text))\nexcept ValueError:\n    print(\"not a number\")\n",
+        "expectedOutput": "not a number",
+        "hints": [
+          "int(\"abc\") raises ValueError, not TypeError."
+        ]
+      },
+      {
+        "id": "next-steps-lab-dog-class",
+        "title": "A Dog class",
+        "prompt": "<p>Create class <code>Dog</code> whose <code>__init__</code> takes <code>name</code>, with method <code>bark()</code> returning <code>\"<name> says Woof\"</code>. Print <code>Dog(\"Rex\").bark()</code>.</name></p>",
+        "starter": "class Dog:\n    def __init__(self, name):\n        # store name\n\n    def bark(self):\n        # return the sentence\n\nprint(Dog(\"Rex\").bark())\n",
+        "solution": "class Dog:\n    def __init__(self, name):\n        self.name = name\n\n    def bark(self):\n        return f\"{self.name} says Woof\"\n\nprint(Dog(\"Rex\").bark())\n",
+        "expectedOutput": "Rex says Woof",
+        "hints": [
+          "self.name belongs to each individual dog.",
+          "f-strings drop attributes straight into text."
+        ]
+      },
+      {
+        "id": "next-steps-lab-animal-speak",
+        "title": "Inherit and override",
+        "prompt": "<p><code>Animal.speak()</code> returns <code>\"...\"</code>. Make <code>Cat(Animal)</code> override it to return <code>\"Meow\"</code>, then print <code>Cat().speak()</code>.</p>",
+        "starter": "class Animal:\n    def speak(self):\n        return \"...\"\n\nclass Cat(Animal):\n    # override speak\n\nprint(Cat().speak())\n",
+        "solution": "class Animal:\n    def speak(self):\n        return \"...\"\n\nclass Cat(Animal):\n    def speak(self):\n        return \"Meow\"\n\nprint(Cat().speak())\n",
+        "expectedOutput": "Meow",
+        "hints": [
+          "Defining the method again in the child overrides the parent version."
+        ]
+      }
+    ]
+  },
+  "projects": {
+    "labs": [
+      {
+        "id": "projects-lab-tip-split",
+        "title": "Tip and split",
+        "prompt": "<p>Dinner is <code>2400</code> taka with a 10% service charge, shared by 4 people. Print each person's share rounded to 2 decimals.</p>",
+        "starter": "bill = 2400\nservice_pct = 10\npeople = 4\n# compute total, then per-head share\n",
+        "solution": "bill = 2400\nservice_pct = 10\npeople = 4\ntotal = bill + bill * service_pct / 100\nprint(round(total / people, 2))\n",
+        "expectedOutput": "660.0",
+        "hints": [
+          "Service charge: bill * pct / 100 added to the bill."
+        ]
+      },
+      {
+        "id": "projects-lab-word-count",
+        "title": "Word counter",
+        "prompt": "<p>Count the words in <code>\"practice makes perfect every day\"</code>.</p>",
+        "starter": "text = \"practice makes perfect every day\"\n# print the number of words\n",
+        "solution": "text = \"practice makes perfect every day\"\nprint(len(text.split()))\n",
+        "expectedOutput": "5",
+        "hints": [
+          "split() cuts on whitespace and returns a list."
+        ]
+      },
+      {
+        "id": "projects-lab-pending-tasks",
+        "title": "Pending tasks",
+        "prompt": "<p>Given the tasks list below, print how many are NOT done.</p>",
+        "starter": "tasks = [\n    {\"title\": \"Homework\", \"done\": True},\n    {\"title\": \"Buy eggs\", \"done\": False},\n    {\"title\": \"Call aunt\", \"done\": False},\n]\n# print the pending count\n",
+        "solution": "tasks = [\n    {\"title\": \"Homework\", \"done\": True},\n    {\"title\": \"Buy eggs\", \"done\": False},\n    {\"title\": \"Call aunt\", \"done\": False},\n]\npending = [task for task in tasks if not task[\"done\"]]\nprint(len(pending))\n",
+        "expectedOutput": "2",
+        "hints": [
+          "A comprehension with `if not task[\"done\"]` filters for you."
+        ]
+      },
+      {
+        "id": "projects-lab-vowel-census",
+        "title": "Vowel census",
+        "prompt": "<p>Count the vowels (a, e, i, o, u) in <code>\"learning python\"</code>.</p>",
+        "starter": "text = \"learning python\"\n# print the vowel count\n",
+        "solution": "text = \"learning python\"\ncount = sum(1 for ch in text if ch in \"aeiou\")\nprint(count)\n",
+        "expectedOutput": "4",
+        "hints": [
+          "sum(1 for ch in text if ch in \"aeiou\") counts matches in one pass."
+        ]
+      }
+    ]
+  }
+}

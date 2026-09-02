@@ -1,0 +1,145 @@
+{
+  "lessonId": "project-word-stats",
+  "questions": [
+    {
+      "id": "project-word-stats-q1",
+      "q": "What does text.splitlines() produce?",
+      "options": [
+        "A list of lines",
+        "One longest word",
+        "A dictionary",
+        "A random order"
+      ],
+      "answer": 0,
+      "explain": "splitlines() separates a string into a list containing each line.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-word-stats-q2",
+      "q": "What does counts.get(word, 0) provide for a new word?",
+      "options": [
+        "The word length",
+        "A starting count of zero",
+        "The last word",
+        "An error"
+      ],
+      "answer": 1,
+      "explain": "get returns the stored count or zero when the word is not in the dictionary yet.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-word-stats-q3",
+      "q": "Which key sorts highest counts first, then words alphabetically?",
+      "options": [
+        "(item[1], item[0])",
+        "(-item[1], item[0])",
+        "(item[0], -item[1])",
+        "len(item)"
+      ],
+      "answer": 1,
+      "explain": "The negative count reverses numeric order while the word stays in ascending alphabetical order.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-word-stats-q4",
+      "q": "What does this print?<pre>text = 'one two\\nthree'\nprint(len(text.splitlines()))\nprint(len(text.split()))</pre>",
+      "options": [
+        "2\n2",
+        "3\n2",
+        "3\n3",
+        "2\n3"
+      ],
+      "answer": 3,
+      "explain": "There are two lines, while split separates the three whitespace-separated words.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-word-stats-q5",
+      "q": "What does this print?<pre>words = 'ant bear cat'.split()\nprint(max(words, key=len))</pre>",
+      "options": [
+        "ant",
+        "bear",
+        "cat",
+        "3"
+      ],
+      "answer": 1,
+      "explain": "max with key=len compares word lengths, and bear is the longest word in the list.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-word-stats-q6",
+      "q": "What does this print?<pre>counts = {}\nfor word in 'red red blue'.split():\n    counts[word] = counts.get(word, 0) + 1\nprint(counts['red'])</pre>",
+      "options": [
+        "2",
+        "1",
+        "red",
+        "3"
+      ],
+      "answer": 0,
+      "explain": "The loop sees red twice, starting at zero and increasing its count by one each time.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-word-stats-q7",
+      "q": "Which line is the bug if the goal is to increase each word's frequency?",
+      "options": [
+        "counts = {}",
+        "for word in words:",
+        "counts[word] = counts.get(word, 0)",
+        "print(counts)"
+      ],
+      "answer": 2,
+      "explain": "The assignment reads the current count but never adds one. It needs + 1 to record the new occurrence.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "project-word-stats-q8",
+      "q": "Which expression creates the lesson's deterministic ranking of count pairs?",
+      "options": [
+        "sorted(counts.items(), key=lambda item: (-item[1], item[0]))",
+        "sorted(counts, key=len)",
+        "counts.sort()",
+        "max(counts.items())"
+      ],
+      "answer": 3,
+      "explain": "Sorting items by negative count then word puts larger frequencies first and resolves ties alphabetically.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "project-word-stats-q9",
+      "q": "Why does the sort key use -item[1] rather than item[1] for a word count?",
+      "options": [
+        "It removes duplicate words",
+        "It turns counts into strings",
+        "It puts larger counts before smaller counts",
+        "It finds the longest word"
+      ],
+      "answer": 2,
+      "explain": "sorted normally places smaller numbers first. Negating counts reverses that order so the highest count comes first.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "project-word-stats-q10",
+      "q": "If two words have the same count, what part of (-item[1], item[0]) decides their order?",
+      "options": [
+        "The text length",
+        "The original list position",
+        "A random choice",
+        "The word itself alphabetically"
+      ],
+      "answer": 3,
+      "explain": "When the first key values tie, Python compares the second value, which is the word string.",
+      "difficulty": "hard",
+      "kind": "concept"
+    }
+  ]
+}

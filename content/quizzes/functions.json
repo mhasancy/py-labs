@@ -1,0 +1,145 @@
+{
+  "lessonId": "functions",
+  "questions": [
+    {
+      "id": "functions-q1",
+      "q": "What keyword starts a function definition?",
+      "options": [
+        "func",
+        "def",
+        "function",
+        "return"
+      ],
+      "answer": 1,
+      "explain": "Python uses def to begin a function definition.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "functions-q2",
+      "q": "In greet(\"Mina\"), what is \"Mina\"?",
+      "options": [
+        "A parameter",
+        "A docstring",
+        "An argument",
+        "A return value"
+      ],
+      "answer": 2,
+      "explain": "An argument is the actual value supplied in a function call.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "functions-q3",
+      "q": "What does return do in a function?",
+      "options": [
+        "Repeats the function",
+        "Sends a value back to the caller",
+        "Prints every variable",
+        "Creates a module"
+      ],
+      "answer": 1,
+      "explain": "return ends the function's work and provides a result to the calling code.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "functions-q4",
+      "q": "What does this print?<pre>def greet():\n    print('Hi')\n\ngreet()</pre>",
+      "options": [
+        "Hi",
+        "greet",
+        "None",
+        "An error"
+      ],
+      "answer": 0,
+      "explain": "Calling greet() runs its indented body, which prints Hi.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "functions-q5",
+      "q": "What does this print?<pre>def add(left, right):\n    return left + right\n\nprint(add(2, 5))</pre>",
+      "options": [
+        "25",
+        "2 + 5",
+        "7",
+        "None"
+      ],
+      "answer": 2,
+      "explain": "The function returns the sum of its two arguments, and print displays that returned value.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "functions-q6",
+      "q": "What does this print?<pre>def label(word):\n    return word + '!'\n\nresult = label('go')\nprint(result)</pre>",
+      "options": [
+        "go",
+        "word!",
+        "None",
+        "go!"
+      ],
+      "answer": 3,
+      "explain": "label returns a new string, which is stored in result and then printed.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "functions-q7",
+      "q": "Which line is the bug in this function definition?<pre>def double(number)\n    return number * 2</pre>",
+      "options": [
+        "def double(number)",
+        "    return number * 2",
+        "Both lines are wrong",
+        "There is no bug"
+      ],
+      "answer": 0,
+      "explain": "A function definition needs a colon after the closing parenthesis.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "functions-q8",
+      "q": "Which snippet correctly defines a function that has no parameters?",
+      "options": [
+        "def say_hi:\n    print('Hi')",
+        "function say_hi():\n    print('Hi')",
+        "def say_hi[]:\n    print('Hi')",
+        "def say_hi():\n    print('Hi')"
+      ],
+      "answer": 3,
+      "explain": "A function definition uses def, parentheses for parameters, and a colon.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "functions-q9",
+      "q": "What does this print?<pre>def split_pair():\n    return 'left', 'right'\n\na, b = split_pair()\nprint(b)</pre>",
+      "options": [
+        "left",
+        "right",
+        "('left', 'right')",
+        "An error"
+      ],
+      "answer": 1,
+      "explain": "Returning two values makes a tuple that can be unpacked into a and b.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    },
+    {
+      "id": "functions-q10",
+      "q": "Which description best fits a docstring?",
+      "options": [
+        "A short string explaining what a function does",
+        "A variable passed to a function",
+        "The final value from return",
+        "A list of imported modules"
+      ],
+      "answer": 0,
+      "explain": "A docstring is a string placed under a definition to describe the function's purpose.",
+      "difficulty": "hard",
+      "kind": "concept"
+    }
+  ]
+}

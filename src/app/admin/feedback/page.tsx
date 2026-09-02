@@ -1,0 +1,112 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ArrowLeft, MessageSquare, ShieldAlert } from "lucide-react";
+import { Badge, ButtonLink, Card, PageHeader } from "@/components/ui";
+import { Crumbs } from "@/components/crumbs";
+import { AdminFeedbackDelete } from "@/components/admin-feedback-delete";
+import { adminFeedbackList } from "@/lib/queries";
+import { requireAdmin, signInPath } from "@/lib/session";
+
+export const metadata: Metadata = {
+  title: "Learner feedback",
+  description: "Review feedback, bug reports, and suggestions submitted by users.",
+};
+
+const dateLabel = (stamp: number) =>
+  new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(stamp));
+
+export default async function AdminFeedbackPage() {
+  try {
+    await requireAdmin();
+  } catch (error) {
+    if (error instanceof Error && error.message === "UNAUTHENTICATED")
+      redirect(await signInPath("/admin/feedback"));
+    return (
+      <div className="mx-auto max-w-xl">
+        <Card className="p-6 text-center">
+          <ShieldAlert size={30} className="mx-auto text-warn" />
+          <h1 className="mt-4 text-2xl font-semibold">
+            You need an admin account
+          </h1>
+          <p className="mt-2 text-sm text-muted-fg">
+            This console is only available to administrators.
+          </p>
+        </Card>
+      </div>
+    );
+  }
+
+  const feedbackItems = await adminFeedbackList();
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-6">
+      <Crumbs
+        items={[
+          { label: "Admin console", href: "/admin" },
+          { label: "Learner feedback" },
+        ]}
+      />
+      <PageHeader
+        eyebrow="Moderation"
+        title="Learner feedback"
+        lead="Review bug reports, suggestions, and feedback sent by learners."
+        actions={
+          <ButtonLink href="/admin" variant="outline">
+            <ArrowLeft size={16} /> Admin console
+          </ButtonLink>
+        }
+      />
+
+      {feedbackItems.length ? (
+        <div className="space-y-4">
+          {feedbackItems.map((item) => (
+            <Card
+              key={item.id}
+              className="space-y-3 p-5 transition-colors hover:border-primary/45"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+                <div className="flex items-center gap-2">
+                  <MessageSquare size={16} className="text-primary" />
+                  {item.userId ? (
+                    <Link
+                      href={`/admin/users/${item.userId}`}
+                      className="font-medium text-primary hover:underline"
+                    >
+                      {item.userName} (@{item.userUsername ?? item.userEmail})
+                    </Link>
+                  ) : (
+                    <Badge tone="neutral">Anonymous visitor</Badge>
+                  )}
+                </div>
+                <div className="flex items-center gap-3">
+                  <time className="text-xs text-muted-fg tabular-nums">
+                    {dateLabel(item.createdAt)}
+                  </time>
+                  <AdminFeedbackDelete id={item.id} />
+                </div>
+              </div>
+              <p className="text-sm leading-relaxed whitespace-pre-wrap text-fg">
+                {item.message}
+              </p>
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <Card className="p-12 text-center">
+          <MessageSquare size={36} className="mx-auto text-muted-fg/40" />
+          <h2 className="mt-4 text-lg font-semibold">No feedback yet</h2>
+          <p className="mt-1 text-sm text-muted-fg">
+            When learners send feedback via the feedback button, their messages will show up here.
+          </p>
+        </Card>
+      )}
+    </div>
+  );
+}

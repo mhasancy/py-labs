@@ -1,0 +1,145 @@
+{
+  "lessonId": "iterators-generators",
+  "questions": [
+    {
+      "id": "iterators-generators-q1",
+      "q": "What does next() do with an iterator?",
+      "options": [
+        "Restarts it",
+        "Gets its next value",
+        "Sorts it",
+        "Turns it into a file"
+      ],
+      "answer": 1,
+      "explain": "next() returns the next available value and moves the iterator forward.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "iterators-generators-q2",
+      "q": "Which keyword makes a function a generator?",
+      "options": [
+        "return",
+        "yield",
+        "class",
+        "with"
+      ],
+      "answer": 1,
+      "explain": "A function with yield creates a generator.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "iterators-generators-q3",
+      "q": "Why can generators save memory?",
+      "options": [
+        "They store every result twice",
+        "They never produce values",
+        "They produce values only when needed",
+        "They remove all variables"
+      ],
+      "answer": 2,
+      "explain": "Generators do not need to build all their values in memory at once.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "iterators-generators-q4",
+      "q": "What does this print?<pre>numbers = [4, 5]\nit = iter(numbers)\nprint(next(it))\nprint(next(it))</pre>",
+      "options": [
+        "4\n5",
+        "5\n4",
+        "[4, 5]",
+        "StopIteration"
+      ],
+      "answer": 0,
+      "explain": "The iterator starts at the beginning and each next call moves forward one item.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "iterators-generators-q5",
+      "q": "What does this print?<pre>def pairs():\n    yield 'A'\n    yield 'B'\n\nfor letter in pairs():\n    print(letter)</pre>",
+      "options": [
+        "A B",
+        "['A', 'B']",
+        "Nothing",
+        "A\nB"
+      ],
+      "answer": 3,
+      "explain": "The generator yields A and then B, and the for loop prints each yielded value on its own line.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "iterators-generators-q6",
+      "q": "What does this print?<pre>squares = (n * n for n in range(3))\nprint(next(squares))\nprint(next(squares))</pre>",
+      "options": [
+        "0\n1",
+        "1\n4",
+        "0\n1\n4",
+        "[0, 1, 4]"
+      ],
+      "answer": 0,
+      "explain": "range(3) starts at 0. The generator expression produces 0 squared, then 1 squared when requested.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "iterators-generators-q7",
+      "q": "Which line is the bug if count_down should be a generator?\ndef count_down():\n    return 3\n    yield 2",
+      "options": [
+        "def count_down():",
+        "yield 2",
+        "return 3",
+        "No line is a bug"
+      ],
+      "answer": 2,
+      "explain": "return ends a function immediately, so the later yield can never provide a value. A generator should yield values instead.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "iterators-generators-q8",
+      "q": "Which expression creates a generator expression for doubled values?",
+      "options": [
+        "[n * 2 for n in range(3)]",
+        "{n * 2 for n in range(3)}",
+        "n * 2 for n in range(3)",
+        "(n * 2 for n in range(3))"
+      ],
+      "answer": 3,
+      "explain": "Parentheses around the comprehension make a generator expression. Square brackets would make a list.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "iterators-generators-q9",
+      "q": "What happens when next() is called after an iterator has no values left?",
+      "options": [
+        "It restarts at the first value",
+        "It returns None",
+        "It raises StopIteration",
+        "It sorts the iterator"
+      ],
+      "answer": 2,
+      "explain": "An exhausted iterator signals that it is finished by raising StopIteration.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "iterators-generators-q10",
+      "q": "When does a generator function continue after it has paused at yield?",
+      "options": [
+        "When its function is defined",
+        "When print is called",
+        "When it reaches return first",
+        "When another value is requested"
+      ],
+      "answer": 3,
+      "explain": "yield pauses the generator. It continues from that point when iteration requests the next value.",
+      "difficulty": "hard",
+      "kind": "concept"
+    }
+  ]
+}

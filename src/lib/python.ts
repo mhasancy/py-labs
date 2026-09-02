@@ -1,0 +1,382 @@
+/**
+ * Thin wrapper around Pyodide: real CPython compiled to WebAssembly, running in
+ * the browser tab. The interpreter is downloaded once and reused.
+ */
+
+/**
+ * Pyodide switched to a version scheme that tracks the interpreter it ships:
+ * v314.x means CPython 3.14. This pin is the current stable Python.
+ */
+const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.5/full/";
+export const PYTHON_VERSION = "3.14";
+
+type PyodideModule = {
+  runPython: (code: string, options?: { globals?: unknown }) => unknown;
+  setStdout: (options: { batched: (text: string) => void }) => void;
+  setStderr: (options: { batched: (text: string) => void }) => void;
+  setStdin: (options: { stdin: () => string }) => void;
+  globals: {
+    get: (name: string) => unknown;
+    set: (name: string, value: unknown) => void;
+    delete: (name: string) => void;
+  };
+  toPy: (value: unknown) => unknown;
+};
+
+declare global {
+  interface Window {
+    loadPyodide?: (options: { indexURL: string }) => Promise<PyodideModule>;
+  }
+}
+
+export type RuntimeState = "idle" | "loading" | "ready" | "running" | "error";
+
+let pyodide: PyodideModule | null = null;
+let loader: Promise<PyodideModule> | null = null;
+const listeners = new Set<(state: RuntimeState) => void>();
+let current: RuntimeState = "idle";
+
+export function onRuntimeState(
+  listener: (state: RuntimeState) => void,
+): () => void {
+  listeners.add(listener);
+  listener(current);
+  return () => listeners.delete(listener);
+}
+
+function setState(state: RuntimeState) {
+  current = state;
+  for (const listener of listeners) listener(state);
+}
+
+export function runtimeState(): RuntimeState {
+  return current;
+}
+
+function loadScript(src: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      `script[src="${src}"]`,
+    );
+    if (existing) {
+      if (existing.dataset.loaded === "1") resolve();
+      else {
+        existing.addEventListener("load", () => resolve());
+        existing.addEventListener("error", () =>
+          reject(new Error("Script failed to load")),
+        );
+      }
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    script.addEventListener("load", () => {
+      script.dataset.loaded = "1";
+      resolve();
+    });
+    script.addEventListener("error", () =>
+      reject(new Error("Script failed to load")),
+    );
+    document.head.append(script);
+  });
+}
+
+export async function getPython(): Promise<PyodideModule> {
+  if (pyodide) return pyodide;
+  if (loader) return loader;
+
+  setState("loading");
+  loader = (async () => {
+    await loadScript(`${PYODIDE_URL}pyodide.js`);
+    if (!window.loadPyodide) throw new Error("Pyodide failed to load");
+    const instance = await window.loadPyodide({ indexURL: PYODIDE_URL });
+    pyodide = instance;
+    setState("ready");
+    return instance;
+  })();
+
+  try {
+    return await loader;
+  } catch (error) {
+    loader = null;
+    setState("error");
+    throw error;
+  }
+}
+
+/** Warms the interpreter up in the background so the first Run feels instant. */
+export function prewarmPython(): void {
+  if (pyodide || loader) return;
+  const start = () => {
+    getPython().catch(() => setState("idle"));
+  };
+  const idle = (
+    window as unknown as { requestIdleCallback?: (cb: () => void) => void }
+  ).requestIdleCallback;
+  if (idle) idle(start);
+  else window.setTimeout(start, 1200);
+}
+
+/** Rewrites Pyodide's internal filenames so beginners see "your code". */
+export function cleanTraceback(raw: string): string {
+  const lines = raw.split("\n");
+  const kept: string[] = [];
+  for (const line of lines) {
+    if (line.includes("pyodide") || line.includes("/lib/python3")) continue;
+    if (line.trim().startsWith('File "<exec>"')) {
+      kept.push(line.replace('File "<exec>"', 'File "your code"'));
+      continue;
+    }
+    kept.push(line);
+  }
+  return kept
+    .join("\n")
+    .replace(/<exec>/g, "your code")
+    .trim();
+}
+
+/** Pulls the first line number reported inside the learner's own code. */
+export function errorLine(raw: string): number | null {
+  const matches = [...raw.matchAll(/File "(?:<exec>|your code)", line (\d+)/g)];
+  const last = matches.at(-1);
+  return last ? Number(last[1]) : null;
+}
+
+export type RunResult = {
+  ok: boolean;
+  output: string;
+  error: string;
+  errorLine: number | null;
+  /**
+   * Present when an interactive run stopped at an `input()` with no answer
+   * left. Push the learner's reply onto `answers` and run the same source
+   * again to carry on from the same place.
+   */
+  needsInput?: InputRequest;
+};
+
+/**
+ * Python injected before every run so `input()` talks to the page instead of a
+ * pre-filled buffer.
+ *
+ * Pyodide's stdin hook is synchronous and a prompt in the DOM is not: the
+ * answer only exists after the browser has painted and the learner has typed.
+ * Blocking a synchronous call on that needs SharedArrayBuffer and
+ * Atomics.wait on a worker, which needs cross-origin isolation, which would
+ * re-break both the embedded playground and the CDN the interpreter is served
+ * from.
+ *
+ * So the run gives up rather than blocks. `input()` takes the next answer the
+ * learner has already given; when there are none left it raises, the caller
+ * reports the prompt it stopped on, and the program is replayed from the top
+ * once that answer arrives. One replay per prompt is cheap because the
+ * interpreter stays warm, and the transcript matches a terminal session
+ * because the prompt and the answer are echoed on the way through.
+ */
+const INPUT_SHIM = [
+  "import builtins as _pq_builtins",
+  // Captured once. Re-running the shim must not capture the shim itself, or
+  // the stdin fallback becomes infinite recursion on the second run.
+  "if not hasattr(_pq_builtins, '_pq_real_input'):",
+  "    _pq_builtins._pq_real_input = _pq_builtins.input",
+  "class _PqNeedsInput(Exception):",
+  "    pass",
+  "def _pq_input(prompt='', /):",
+  "    text = '' if prompt is None else str(prompt)",
+  "    value = _pq_take_input(text)",
+  // False means the caller passed a stdin buffer instead of a prompt handler,
+  // which is how lesson exercises and their graders still run.
+  "    if value is False:",
+  "        return _pq_builtins._pq_real_input(text)",
+  "    if value is None:",
+  "        raise _PqNeedsInput(text)",
+  "    print(text + str(value))",
+  "    return str(value)",
+  "_pq_builtins.input = _pq_input",
+].join("\n");
+
+/** Where a run stopped because it asked for something nobody had typed yet. */
+export type InputRequest = {
+  /** The prompt string the program passed to `input()`, possibly empty. */
+  prompt: string;
+  /** How many answers had already been consumed when it asked. */
+  index: number;
+};
+
+export type RunOptions = {
+  stdin?: string;
+  /**
+   * Answers to earlier `input()` calls, oldest first. A run consumes them
+   * in order; running out is what produces `needsInput`.
+   */
+  answers?: string[];
+  /** Set to make an exhausted `input()` stop the run instead of reading "". */
+  interactive?: boolean;
+  onOutput?: (chunk: string) => void;
+  /** Extra Python evaluated after the main source in the same namespace. */
+  followUp?: string;
+  /** Values injected as globals before running. */
+  inject?: Record<string, unknown>;
+};
+
+export async function runPython(
+  source: string,
+  options: RunOptions = {},
+): Promise<RunResult> {
+  const python = await getPython();
+  setState("running");
+
+  const chunks: string[] = [];
+  const write = (text: string) => {
+    chunks.push(text);
+    options.onOutput?.(text);
+  };
+
+  python.setStdout({ batched: (text) => write(`${text}\n`) });
+  python.setStderr({ batched: (text) => write(`${text}\n`) });
+
+  const lines = (options.stdin ?? "").split("\n");
+  let cursor = 0;
+  python.setStdin({
+    stdin: () => (cursor < lines.length ? lines[cursor++] : ""),
+  });
+
+  // The shim reads through this. Returning undefined means "nobody has typed
+  // that one yet", which the Python side turns into _PqNeedsInput. The prompt
+  // is handed back through JS rather than parsed out of the traceback so that
+  // a prompt containing a newline or a colon still arrives intact.
+  const answers = options.answers ?? [];
+  let taken = 0;
+  let pending: InputRequest | null = null;
+  python.globals.set("_pq_take_input", (prompt: string) => {
+    if (taken < answers.length) return answers[taken++];
+    if (!options.interactive) return false;
+    pending = { prompt: typeof prompt === "string" ? prompt : "", index: taken };
+    return undefined;
+  });
+
+  const escape = (code: string) => JSON.stringify(code);
+
+  try {
+    const injected = Object.entries(options.inject ?? {})
+      .map(([key, value]) => `${key} = ${JSON.stringify(value)}\n`)
+      .join("");
+
+    python.runPython(
+      `import builtins\n${INPUT_SHIM}\n${injected}_ns = {"__name__": "__main__"}\n` +
+        `builtins.exec(compile(${escape(source)}, "<exec>", "exec"), _ns)\n`,
+    );
+
+    const output = chunks.join("");
+
+    if (options.followUp) {
+      python.runPython(
+        `_ns["OUTPUT"] = ${JSON.stringify(output)}\n` +
+          `_ns["LINES"] = ${JSON.stringify(
+            output
+              .replace(/\n$/, "")
+              .split("\n")
+              .filter((line) => line !== ""),
+          )}\n` +
+          `builtins.exec(compile(${escape(options.followUp)}, "<tests>", "exec"), _ns)\n`,
+      );
+    }
+
+    setState("ready");
+    return { ok: true, output, error: "", errorLine: null };
+  } catch (error) {
+    setState("ready");
+    const raw = error instanceof Error ? error.message : String(error);
+
+    // Not a failure: the program is waiting on the learner. Report the prompt
+    // and swallow the traceback, which is an implementation detail of how the
+    // run was stopped and would only be noise in the output pane.
+    if (pending && raw.includes("_PqNeedsInput")) {
+      return {
+        ok: false,
+        output: chunks.join(""),
+        error: "",
+        errorLine: null,
+        needsInput: pending,
+      };
+    }
+
+    return {
+      ok: false,
+      output: chunks.join(""),
+      error: cleanTraceback(raw),
+      errorLine: errorLine(raw),
+    };
+  } finally {
+    python.globals.delete("_pq_take_input");
+  }
+}
+
+export type GradeResult = {
+  passed: boolean;
+  output: string;
+  message: string;
+  errorLine: number | null;
+};
+
+/**
+ * Runs the learner's code, then the exercise's assertions in the same namespace
+ * with OUTPUT (captured stdout) and LINES (non-empty lines) available.
+ */
+export async function gradeExercise(
+  code: string,
+  options: { tests?: string; expectedOutput?: string; stdin?: string },
+): Promise<GradeResult> {
+  if (!code.replace(/#.*$/gm, "").trim()) {
+    return {
+      passed: false,
+      output: "",
+      message: "Write some code first, then run the checks.",
+      errorLine: null,
+    };
+  }
+
+  const result = await runPython(code, {
+    stdin: options.stdin,
+    followUp: options.tests,
+  });
+
+  if (!result.ok) {
+    const assertion = /AssertionError:\s*(.*)$/m.exec(result.error);
+    if (assertion) {
+      return {
+        passed: false,
+        output: result.output,
+        message: assertion[1] || "One of the checks did not pass yet.",
+        errorLine: null,
+      };
+    }
+    return {
+      passed: false,
+      output: result.output,
+      message: "Your code raised an error before the checks could run.",
+      errorLine: result.errorLine,
+    };
+  }
+
+  if (!options.tests && options.expectedOutput !== undefined) {
+    const got = result.output.trim();
+    const want = options.expectedOutput.trim();
+    if (got !== want) {
+      return {
+        passed: false,
+        output: result.output,
+        message: `Expected the output to be “${want}”, but it printed “${got || "nothing"}”.`,
+        errorLine: null,
+      };
+    }
+  }
+
+  return {
+    passed: true,
+    output: result.output,
+    message: "All checks passed! Nicely done.",
+    errorLine: null,
+  };
+}

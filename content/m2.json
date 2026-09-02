@@ -1,0 +1,419 @@
+{
+  "module": {
+    "id": "flow",
+    "title": "Operators and Control Flow",
+    "blurb": "Use operators and decisions to make your Python programs calculate, compare, and repeat work."
+  },
+  "lessons": [
+    {
+      "id": "operators",
+      "title": "Python Operators",
+      "summary": "You will use Python operators to calculate, compare values, and combine conditions.",
+      "minutes": 10,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Arithmetic operators"
+        },
+        {
+          "type": "table",
+          "headers": ["Operator", "Meaning", "Example"],
+          "rows": [["+", "Addition", "2 + 3 gives 5"], ["-", "Subtraction", "7 - 2 gives 5"], ["*", "Multiplication", "4 * 3 gives 12"], ["/", "Division", "7 / 2 gives 3.5"], ["//", "Floor division", "7 // 2 gives 3"], ["%", "Remainder", "7 % 2 gives 1"], ["**", "Power", "2 ** 3 gives 8"]]
+        },
+        {
+          "type": "code",
+          "code": "total = 17\npeople = 4\nprint(total // people)\nprint(total % people)\nprint(2 ** 5)\n",
+          "runnable": true,
+          "caption": "Arithmetic operators can split a total and calculate powers.",
+          "output": "4\n1\n32"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>17 // 4</code> keeps only the whole-number result, so it prints <code>4</code>. <code>17 % 4</code> prints the leftover <code>1</code>. Finally, <code>2 ** 5</code> means 2 to the fifth power, which is 32.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Assignment and comparison"
+        },
+        {
+          "type": "table",
+          "headers": ["Operator", "Meaning", "Example"],
+          "rows": [["=", "Assign a value", "score = 10"], ["+=", "Add, then assign", "score += 2"], ["-=", "Subtract, then assign", "score -= 2"], ["*=", "Multiply, then assign", "score *= 2"], ["/=", "Divide, then assign", "score /= 2"]]
+        },
+        {
+          "type": "table",
+          "headers": ["Operator", "Meaning", "Example"],
+          "rows": [["==", "Equal to", "5 == 5"], ["!=", "Not equal to", "5 != 3"], [">", "Greater than", "5 > 3"], ["<", "Less than", "3 < 5"], [">=", "Greater than or equal to", "5 >= 5"], ["<=", "Less than or equal to", "3 <= 5"]]
+        },
+        {
+          "type": "code",
+          "code": "score = 8\nscore += 4\nprint(score)\nprint(score >= 10)\nprint(score == 12)\n",
+          "runnable": true,
+          "caption": "Assignment updates a variable, and comparison operators produce Boolean values.",
+          "output": "12\nTrue\nTrue"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>+=</code> adds 4 to the current score, so the first line is 12. The next two comparisons ask whether 12 meets each condition. Both answers are <code>True</code>.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Logical membership and identity"
+        },
+        {
+          "type": "table",
+          "headers": ["Operator", "Meaning", "Example"],
+          "rows": [["and", "True when both conditions are true", "age >= 18 and has_ticket"], ["or", "True when either condition is true", "is_weekend or is_holiday"], ["not", "Reverses a Boolean value", "not is_closed"]]
+        },
+        {
+          "type": "table",
+          "headers": ["Operator", "Meaning", "Example"],
+          "rows": [["in", "Value appears in a collection", "'a' in 'cat'"], ["not in", "Value does not appear in a collection", "4 not in [1, 2, 3]"]]
+        },
+        {
+          "type": "table",
+          "headers": ["Operator", "Meaning", "Example"],
+          "rows": [["is", "Checks whether two names refer to the same object", "item is None"], ["is not", "Checks whether two names do not refer to the same object", "item is not None"]]
+        },
+        {
+          "type": "code",
+          "code": "age = 20\nhas_ticket = True\nword = 'python'\nvalue = None\nprint(age >= 18 and has_ticket)\nprint('py' in word)\nprint(value is None)\nprint(2 + 3 * 4)\n",
+          "runnable": true,
+          "caption": "Logical, membership, and identity operators help you test values.",
+          "output": "True\nTrue\nTrue\n14"
+        },
+        {
+          "type": "text",
+          "html": "<p>The first three tests are true: the age and ticket conditions both pass, <code>'py'</code> appears in the word, and the value is exactly <code>None</code>. Python follows precedence rules: multiplication happens before addition, so <code>2 + 3 * 4</code> is 14. Use parentheses when you want to make the order clear.</p>"
+        }
+      ],
+      "keyPoints": ["Use // for whole-number division and % for a remainder.", "Compound assignment updates a variable in place.", "Comparisons produce True or False.", "Use in for membership and is mainly for None.", "Parentheses make evaluation order clear."],
+      "quiz": [
+        {"q": "What does 14 // 3 return?", "options": ["4", "4.0", "2", "5"], "answer": 0, "explain": "Floor division keeps the whole-number quotient."},
+        {"q": "Which operator checks whether 'a' appears in 'cat'?", "options": ["is", "==", "in", "and"], "answer": 2, "explain": "The in operator checks membership in a string or other collection."},
+        {"q": "What is printed by 2 + 3 * 4?", "options": ["20", "14", "24", "11"], "answer": 1, "explain": "Multiplication has higher precedence than addition."}
+      ],
+      "exercise": {
+        "prompt": "<p>Set <code>apples</code> to 23 and <code>boxes</code> to 5. Print how many whole apples go in each box, then print the number left over.</p><p>Expected output:</p><p><code>4<br>3</code></p>",
+        "starter": "# Write your code below\n",
+        "solution": "apples = 23\nboxes = 5\nprint(apples // boxes)\nprint(apples % boxes)\n",
+        "expectedOutput": "4\n3",
+      "hints": ["Whole-number division and remainders use two different operators.", "Use // for the whole apples per box and % for what remains.", "Print apples // boxes, then print apples % boxes."],
+      "tests": "assert globals().get(\"apples\") == 23, \"Set apples to 23 before doing the division.\"\nassert globals().get(\"boxes\") == 5, \"Set boxes to 5 before doing the division.\"\nassert LINES == [\"4\", \"3\"], \"Print 4 first for the whole apples per box, then 3 for the apples left over.\"\n"
+      }
+    },
+    {
+      "id": "input-output",
+      "title": "Input, Output and f-strings",
+      "summary": "You will format output clearly and understand how text entered with input becomes a string.",
+      "minutes": 9,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Printing values"
+        },
+        {
+          "type": "code",
+          "code": "name = 'Mina'\npoints = 42\nprint('Player:', name, 'Points:', points)\nprint('Ready', end='!\\n')\n",
+          "runnable": true,
+          "caption": "print() can display several values and can change its ending.",
+          "output": "Player: Mina Points: 42\nReady!"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>print()</code> puts spaces between separate values, so the first line is easy to read. Its usual ending is a new line. Here <code>end='!\\n'</code> changes that ending to an exclamation mark and then a new line.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Formatting strings"
+        },
+        {
+          "type": "code",
+          "code": "item = 'notebook'\nprice = 3.5\nquantity = 4\nprint(f'{quantity} {item}s cost ${price * quantity:.2f}')\nprint(f'Next quantity: {quantity + 1}')\n",
+          "runnable": true,
+          "caption": "An f-string puts variables and expressions directly inside text.",
+          "output": "4 notebooks cost $14.00\nNext quantity: 5"
+        },
+        {
+          "type": "text",
+          "html": "<p>Put an <code>f</code> before a quoted string to make an f-string. Curly braces hold a value or expression. <code>:.2f</code> formats the price with exactly two digits after the decimal point.</p>"
+        },
+        {
+          "type": "code",
+          "code": "visitors = 1234567\ncity = 'Lima'\nprint(f'{city} had {visitors:,} visitors.')\nprint('{} has {} letters.'.format('Python', 6))\n",
+          "runnable": true,
+          "caption": "Formatting can add thousands separators, and str.format() is another option.",
+          "output": "Lima had 1,234,567 visitors.\nPython has 6 letters."
+        },
+        {
+          "type": "text",
+          "html": "<p>The <code>:</code> inside an f-string starts a format instruction. The <code>,</code> instruction adds thousands separators. You may also use <code>str.format()</code>, as in the second line, but f-strings are often easier to read.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Getting user input"
+        },
+        {
+          "type": "note",
+          "variant": "info",
+          "html": "<p><code>input()</code> pauses a program and returns what the user types as a <strong>string</strong>. This course runner cannot provide live typing, so examples use a variable such as <code>entered_age = '12'</code> instead. Convert text with <code>int()</code> when you need a whole number.</p>"
+        },
+        {
+          "type": "code",
+          "code": "entered_age = '12'\nage = int(entered_age)\nprint(f'Next year you will be {age + 1}.')\n",
+          "runnable": true,
+          "caption": "This simulates text that a user could have entered.",
+          "output": "Next year you will be 13."
+        },
+        {
+          "type": "text",
+          "html": "<p>The simulated value starts as text. <code>int()</code> changes <code>'12'</code> into the number 12, so Python can add 1 before printing the sentence.</p>"
+        }
+      ],
+      "keyPoints": ["print() displays values and normally starts a new line after them.", "F-strings use curly braces for values and expressions.", "Use :.2f for two decimal places and :, for thousands separators.", "str.format() is an older formatting style you may still see.", "Text returned by input() must be converted for numeric math."],
+      "quiz": [
+        {"q": "Which f-string format shows 3.5 as 3.50?", "options": ["{3.5:,}", "{3.5:.2f}", "{3.5:int}", "{3.5:2}"], "answer": 1, "explain": ":.2f formats a number with two digits after the decimal point."},
+        {"q": "What type of value does input() return?", "options": ["int", "float", "str", "bool"], "answer": 2, "explain": "input() returns the entered characters as a string."},
+        {"q": "What does the :, format instruction add to a large number?", "options": ["Decimal places", "Thousands separators", "A percent sign", "Leading zeroes"], "answer": 1, "explain": "The comma format instruction adds separators such as 1,000."}
+      ],
+      "exercise": {
+        "prompt": "<p>Set <code>name</code> to <code>'Kai'</code> and <code>score</code> to 12500. Use one f-string to print the sentence below with a thousands separator.</p><p>Expected output:</p><p><code>Kai scored 12,500 points.</code></p>",
+        "starter": "# Write your code below\n",
+        "solution": "name = 'Kai'\nscore = 12500\nprint(f'{name} scored {score:,} points.')\n",
+        "expectedOutput": "Kai scored 12,500 points.",
+      "hints": ["An f-string begins with f before its opening quote.", "Use {score:,} inside the f-string to add the comma.", "Use an f-string like f'{name} scored {score:,} points.'"],
+      "tests": "assert globals().get(\"name\") == \"Kai\", \"Set name to Kai.\"\nassert globals().get(\"score\") == 12500, \"Set score to 12500.\"\nassert OUTPUT.strip() == \"Kai scored 12,500 points.\", \"Print the sentence with the comma in 12,500 and the final period.\"\n"
+      }
+    },
+    {
+      "id": "if-else",
+      "title": "if...elif...else Statements",
+      "summary": "You will choose which code runs by writing conditions with if, elif, and else.",
+      "minutes": 10,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Basic if statements"
+        },
+        {
+          "type": "syntax",
+          "html": "<p>Start with <code>if</code>, put a colon after the condition, and indent the code that belongs to it.</p>",
+          "code": "if condition:\n    do_this()\nelse:\n    do_that()\n"
+        },
+        {
+          "type": "code",
+          "code": "temperature = 28\nif temperature > 30:\n    print('Hot day')\nelse:\n    print('Not a hot day')\n",
+          "runnable": true,
+          "caption": "An if statement runs one branch when its condition is true.",
+          "output": "Not a hot day"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>temperature &gt; 30</code> is false because 28 is not greater than 30. Python skips the indented <code>if</code> block and runs the <code>else</code> block instead.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Truthiness and elif"
+        },
+        {
+          "type": "text",
+          "html": "<p>A condition is something Python can treat as true or false. Non-empty strings and non-zero numbers are truthy; empty strings, zero, and <code>None</code> are falsy. You can use these values directly in a condition.</p>"
+        },
+        {
+          "type": "code",
+          "code": "score = 82\nif score >= 90:\n    grade = 'A'\nelif score >= 80:\n    grade = 'B'\nelif score >= 70:\n    grade = 'C'\nelse:\n    grade = 'D'\nprint(grade)\nprint('has text' if 'go' else 'empty')\n",
+          "runnable": true,
+          "caption": "Use elif for more choices and a conditional expression for a short choice.",
+          "output": "B\nhas text"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python tests an <code>if</code>/<code>elif</code> chain from top to bottom and runs the first matching branch. The one-line conditional expression reads as: choose <code>'has text'</code> if <code>'go'</code> is truthy; otherwise choose <code>'empty'</code>.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Nested conditions and match"
+        },
+        {
+          "type": "code",
+          "code": "member = True\nage = 16\nif member:\n    if age < 18:\n        print('Junior member')\n    else:\n        print('Adult member')\n\ncommand = 'start'\nmatch command:\n    case 'start':\n        print('Starting')\n    case 'stop':\n        print('Stopping')\n    case _:\n        print('Unknown command')\n",
+          "runnable": true,
+          "caption": "You can nest an if inside another if; match-case can select from fixed values.",
+          "output": "Junior member\nStarting"
+        },
+        {
+          "type": "text",
+          "html": "<p>The second <code>if</code> runs only because <code>member</code> is true. The <code>match</code> statement compares one value with cases; the underscore case is a fallback when no earlier case matches.</p>"
+        }
+      ],
+      "keyPoints": ["An if condition controls whether an indented block runs.", "Use elif to test another condition after if.", "else is the fallback when earlier conditions are false.", "Empty values and zero are falsy; many other values are truthy.", "A conditional expression makes a short two-way choice."],
+      "quiz": [
+        {"q": "Which keyword handles a condition between if and else?", "options": ["then", "elif", "match", "pass"], "answer": 1, "explain": "elif adds another condition to an if chain."},
+        {"q": "Which value is falsy?", "options": ["'hello'", "1", "[]", "True"], "answer": 2, "explain": "An empty list is falsy."},
+        {"q": "What does the underscore case usually mean in match-case?", "options": ["Repeat the match", "Fallback case", "A number", "Stop the program"], "answer": 1, "explain": "The underscore pattern is commonly used as the fallback case."}
+      ],
+      "exercise": {
+        "prompt": "<p>Set <code>number</code> to 7. Use an if/else statement to print <code>odd</code> when the number has a remainder of 1 after division by 2; otherwise print <code>even</code>.</p><p>Expected output:</p><p><code>odd</code></p>",
+        "starter": "# Write your code below\n",
+        "solution": "number = 7\nif number % 2 == 1:\n    print('odd')\nelse:\n    print('even')\n",
+        "expectedOutput": "odd",
+      "hints": ["Use % 2 to find whether a number leaves a remainder.", "When number % 2 equals 1, the number is odd.", "Set number = 7, then print 'odd' in the if branch."],
+      "tests": "assert globals().get(\"number\") == 7, \"Set number to 7 before checking it.\"\nassert OUTPUT.strip().lower() == \"odd\", \"Because 7 leaves a remainder of 1 when divided by 2, print odd.\"\nassert len(LINES) == 1, \"Print only the result for this number.\"\n"
+      }
+    },
+    {
+      "id": "for-loop",
+      "title": "for Loops and range()",
+      "summary": "You will repeat work over collections and number ranges with for loops.",
+      "minutes": 10,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Looping through items"
+        },
+        {
+          "type": "syntax",
+          "html": "<p>A <code>for</code> loop takes one item at a time from an iterable, such as a string, list, or range.</p>",
+          "code": "for item in collection:\n    print(item)\n"
+        },
+        {
+          "type": "code",
+          "code": "for letter in 'cat':\n    print(letter)\n\ncolors = ['red', 'blue']\nfor color in colors:\n    print(color)\n",
+          "runnable": true,
+          "caption": "A for loop can visit every character in a string and every item in a list.",
+          "output": "c\na\nt\nred\nblue"
+        },
+        {
+          "type": "text",
+          "html": "<p>The first loop gives <code>letter</code> one character at a time. The second loop gives <code>color</code> each list item in order.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Range enumerate and zip"
+        },
+        {
+          "type": "code",
+          "code": "for number in range(2, 8, 2):\n    print(number)\n\nfor index, fruit in enumerate(['pear', 'plum'], start=1):\n    print(index, fruit)\n\nfor name, score in zip(['Ana', 'Bo'], [9, 7]):\n    print(name, score)\n",
+          "runnable": true,
+          "caption": "range(), enumerate(), and zip() give a for loop useful values.",
+          "output": "2\n4\n6\n1 pear\n2 plum\nAna 9\nBo 7"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>range(2, 8, 2)</code> starts at 2, stops before 8, and steps by 2. <code>enumerate()</code> adds a position, while <code>zip()</code> pairs items from two collections until the shorter one ends.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Nested loops and else"
+        },
+        {
+          "type": "code",
+          "code": "for row in range(3):\n    line = ''\n    for column in range(row + 1):\n        line += '*'\n    print(line)\nelse:\n    print('Pattern complete')\n",
+          "runnable": true,
+          "caption": "Nested loops can build a pattern, and for can have an else clause.",
+          "output": "*\n**\n***\nPattern complete"
+        },
+        {
+          "type": "text",
+          "html": "<p>For each row, the inner loop adds the right number of stars to <code>line</code>. The <code>else</code> block runs after the outer loop finishes normally. It does not run if that loop ends with <code>break</code>.</p>"
+        },
+        {
+          "type": "note",
+          "variant": "tip",
+          "html": "<p>Remember that the stop value in <code>range()</code> is excluded. <code>range(3)</code> gives 0, 1, and 2.</p>"
+        }
+      ],
+      "keyPoints": ["A for loop visits items one at a time.", "range(start, stop, step) excludes the stop value.", "Use enumerate() when you also need positions.", "Use zip() to loop over paired collections.", "Nested loops repeat one loop inside another."],
+      "quiz": [
+        {"q": "Which values does range(1, 5) produce?", "options": ["1, 2, 3, 4", "1, 2, 3, 4, 5", "0, 1, 2, 3, 4", "2, 3, 4, 5"], "answer": 0, "explain": "range starts at 1 and stops before 5."},
+        {"q": "What does enumerate() add while looping?", "options": ["A second list", "An index and an item", "A random number", "A new string"], "answer": 1, "explain": "enumerate() supplies both a position and the current item."},
+        {"q": "When does a for loop's else block run?", "options": ["Before the loop", "After normal completion", "Only on the first item", "Only when there is an error"], "answer": 1, "explain": "The else block runs when the loop finishes without a break."}
+      ],
+      "exercise": {
+        "prompt": "<p>Use <code>range(1, 6)</code> in a for loop to print the numbers 1 through 5, one per line.</p><p>Expected output:</p><p><code>1<br>2<br>3<br>4<br>5</code></p>",
+        "starter": "# Write your code below\n",
+        "solution": "for number in range(1, 6):\n    print(number)\n",
+        "expectedOutput": "1\n2\n3\n4\n5",
+      "hints": ["A for loop repeats once for each value from range().", "range(1, 6) gives 1 through 5, but not 6.", "Write: for number in range(1, 6): then indent print(number)."],
+      "tests": "assert LINES == [\"1\", \"2\", \"3\", \"4\", \"5\"], \"Use range(1, 6) to print each number from 1 through 5 on its own line.\"\nassert len(LINES) == 5, \"The loop should produce five lines: one for each number from 1 to 5.\"\n"
+      }
+    },
+    {
+      "id": "while-break-continue",
+      "title": "while Loops, break and continue",
+      "summary": "You will repeat code while a condition is true and control a loop with break and continue.",
+      "minutes": 10,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Counter loops"
+        },
+        {
+          "type": "syntax",
+          "html": "<p>A <code>while</code> loop checks its condition before every repeat. Its body must change something so the condition can eventually become false.</p>",
+          "code": "while condition:\n    do_work()\n"
+        },
+        {
+          "type": "code",
+          "code": "count = 1\nwhile count <= 3:\n    print(count)\n    count += 1\n",
+          "runnable": true,
+          "caption": "A counter loop repeats while its counter meets the condition.",
+          "output": "1\n2\n3"
+        },
+        {
+          "type": "text",
+          "html": "<p>The condition is checked before each repeat. After printing a count, <code>count += 1</code> moves it closer to 4. When the count is 4, the condition is false and the loop stops.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Infinite loops and continue"
+        },
+        {
+          "type": "note",
+          "variant": "warning",
+          "html": "<p>Be careful: <code>while True</code> never stops by itself. This is called an infinite loop. Use a changing condition or a reachable <code>break</code> statement when you need such a loop.</p>"
+        },
+        {
+          "type": "code",
+          "code": "number = 1\ntotal = 0\nwhile number <= 5:\n    if number == 3:\n        number += 1\n        continue\n    total += number\n    number += 1\nprint(total)\n",
+          "runnable": true,
+          "caption": "continue skips the rest of the current loop repeat.",
+          "output": "12"
+        },
+        {
+          "type": "text",
+          "html": "<p>The loop adds 1, 2, 4, and 5. When the number is 3, it is increased first and <code>continue</code> skips the addition, so the final total is 12.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Break else and pass"
+        },
+        {
+          "type": "code",
+          "code": "number = 1\nwhile number <= 5:\n    if number == 4:\n        break\n    print(number)\n    number += 1\nelse:\n    print('Finished normally')\n\nif number == 4:\n    pass\n",
+          "runnable": true,
+          "caption": "break exits a loop early; pass is a placeholder that does nothing.",
+          "output": "1\n2\n3"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>break</code> stops the loop as soon as the number reaches 4, so the loop's <code>else</code> block does not run. <code>pass</code> lets you write an empty block while you plan its code; it produces no output.</p>"
+        }
+      ],
+      "keyPoints": ["A while loop repeats while its condition stays true.", "Update a counter or another value to avoid an infinite loop.", "Use += to accumulate a running total.", "break exits the nearest loop immediately; continue skips one repeat.", "while else runs only when the loop ends without break."],
+      "quiz": [
+        {"q": "What must a counter while loop usually do inside its body?", "options": ["Change the counter", "Import a module", "Create a class", "Use input()"], "answer": 0, "explain": "Changing the counter lets the condition eventually become false."},
+        {"q": "What does continue do in a loop?", "options": ["Ends the whole program", "Skips to the next repeat", "Repeats the same line forever", "Prints a value"], "answer": 1, "explain": "continue skips the remaining code in the current loop iteration."},
+        {"q": "When does while else run?", "options": ["After a break", "Before every loop", "After normal loop completion", "Only when the condition is true"], "answer": 2, "explain": "The else block runs when the while loop ends without break."}
+      ],
+      "exercise": {
+        "prompt": "<p>Set <code>number</code> to 1 and <code>total</code> to 0. Use a while loop to add the numbers 1 through 4 to <code>total</code>, then print it.</p><p>Expected output:</p><p><code>10</code></p>",
+        "starter": "# Write your code below\n",
+        "solution": "number = 1\ntotal = 0\nwhile number <= 4:\n    total += number\n    number += 1\nprint(total)\n",
+        "expectedOutput": "10",
+      "hints": ["Begin with total at zero and add one number each time.", "Keep looping while number is at most 4, then increase number.", "Inside the loop use total += number and number += 1."],
+      "tests": "assert globals().get(\"total\") == 10, \"After adding 1 through 4, total should be 10.\"\nassert OUTPUT.strip() == \"10\", \"Print the final total, 10, after the loop finishes.\"\nassert len(LINES) == 1, \"Print just the final total on one line.\"\n"
+      }
+    }
+  ]
+}

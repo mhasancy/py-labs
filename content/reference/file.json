@@ -1,0 +1,350 @@
+{
+  "category": "file",
+  "label": "File Methods",
+  "blurb": "Ways to read, write, move through, and manage open files.",
+  "entries": [
+    {
+      "id": "file-close",
+      "name": "close()",
+      "signature": "file.close()",
+      "summary": "Flush and close the open file handle.",
+      "description": "<p><code>file.close()</code> flushes any unwritten buffered data to the operating system and closes the file descriptor.</p><p>Once closed, any further read or write operations on the file object raise a <code>ValueError</code>.</p>",
+      "params": [],
+      "returns": "<code>None</code>.",
+      "example": "import tempfile\nwith tempfile.NamedTemporaryFile(mode='w+', delete=True) as f:\n    f.write('testing')\n    print('Closed before:', f.closed)\nf.close()\nprint('Closed after:', f.closed)",
+      "output": "Closed before: False\nClosed after: True",
+      "notes": [
+        "<strong>Automatic closing with context managers:</strong> Using <code>with open(...) as f:</code> ensures <code>close()</code> is called automatically, even if an exception occurs."
+      ],
+      "related": [
+        "builtin-open",
+        "file-flush",
+        "file-fileno"
+      ]
+    },
+    {
+      "id": "file-detach",
+      "name": "detach()",
+      "signature": "file.detach()",
+      "summary": "Separate the underlying binary buffer from the text stream and return it.",
+      "description": "<p><code>file.detach()</code> separates the underlying raw binary stream buffer from the text stream layer and returns the buffer.</p><p>Once detached, the original text stream is in an unusable state.</p>",
+      "params": [],
+      "returns": "The underlying raw binary stream buffer.",
+      "example": "import io\nbuffer = io.BytesIO(b'hello raw')\nwrapper = io.TextIOWrapper(buffer, encoding='utf-8')\nraw = wrapper.detach()\nprint(raw.getvalue())",
+      "output": "b'hello raw'",
+      "notes": [
+        "<strong>Text/Binary boundary:</strong> Detach is used in low-level I/O libraries to take ownership of the underlying raw byte buffer."
+      ],
+      "related": [
+        "file-close",
+        "file-fileno",
+        "builtin-open"
+      ]
+    },
+    {
+      "id": "file-fileno",
+      "name": "fileno()",
+      "signature": "file.fileno()",
+      "summary": "Return the integer file descriptor used by the underlying operating system.",
+      "description": "<p><code>file.fileno()</code> returns the integer file descriptor assigned to the open file by the OS.</p>",
+      "params": [],
+      "returns": "An integer representing the operating system file descriptor.",
+      "example": "import tempfile\nwith tempfile.NamedTemporaryFile(mode='w+', delete=True) as f:\n    fd = f.fileno()\n    print('Is integer FD:', isinstance(fd, int))",
+      "output": "Is integer FD: True",
+      "notes": [
+        "<strong>Low-level OS operations:</strong> File descriptors are used with the <code>os</code> module functions like <code>os.read()</code>, <code>os.write()</code>, and <code>os.fstat()</code>."
+      ],
+      "related": [
+        "file-isatty",
+        "file-close",
+        "builtin-open"
+      ]
+    },
+    {
+      "id": "file-flush",
+      "name": "flush()",
+      "signature": "file.flush()",
+      "summary": "Flush write buffers directly to disk without closing the file.",
+      "description": "<p><code>file.flush()</code> clears the internal I/O write buffer and forces all buffered text/bytes to be written immediately to the storage device.</p>",
+      "params": [],
+      "returns": "<code>None</code>.",
+      "example": "import tempfile\nwith tempfile.NamedTemporaryFile(mode='w+', delete=True) as f:\n    f.write('streaming log line\\n')\n    f.flush()\n    f.seek(0)\n    print(f.read().strip())",
+      "output": "streaming log line",
+      "notes": [
+        "<strong>Real-time logs & data safety:</strong> Essential when writing long-running service logs or critical transaction data so data is not lost during crashes."
+      ],
+      "related": [
+        "file-write",
+        "file-close",
+        "builtin-open"
+      ]
+    },
+    {
+      "id": "file-isatty",
+      "name": "isatty()",
+      "signature": "file.isatty()",
+      "summary": "Return True if the file stream is interactive (connected to a terminal device).",
+      "description": "<p><code>file.isatty()</code> returns <code>True</code> if the file stream is connected to a TTY-like interactive terminal device.</p>",
+      "params": [],
+      "returns": "<code>True</code> if connected to a terminal; otherwise <code>False</code>.",
+      "example": "import tempfile\nwith tempfile.NamedTemporaryFile(mode='w+', delete=True) as f:\n    print('Is disk file TTY:', f.isatty())",
+      "output": "Is disk file TTY: False",
+      "notes": [
+        "<strong>Color & interactive output:</strong> CLI applications often check <code>sys.stdout.isatty()</code> before printing ANSI color codes or interactive spinners."
+      ],
+      "related": [
+        "file-fileno",
+        "file-readable",
+        "builtin-print"
+      ]
+    },
+    {
+      "id": "file-read",
+      "name": "read()",
+      "signature": "file.read(size=-1)",
+      "summary": "Read at most size characters or bytes from the file.",
+      "description": "<p><code>file.read()</code> reads and returns up to <code>size</code> characters (or bytes in binary mode) from the current file stream position.</p><p>If <code>size</code> is negative or omitted, it reads the entire remaining content of the file.</p>",
+      "params": [
+        {
+          "name": "size",
+          "desc": "Optional maximum number of characters/bytes to read. Defaults to -1 (entire file)."
+        }
+      ],
+      "returns": "A string (or bytes) containing the read data. Returns an empty string/bytes at EOF.",
+      "example": "import tempfile\nwith tempfile.NamedTemporaryFile(mode='w+', delete=True) as f:\n    f.write('Python 3.14 Guide')\n    f.seek(0)\n    chunk = f.read(6)\n    rest = f.read()\n    print(f'Chunk: {chunk}, Rest: {rest}')",
+      "output": "Chunk: Python, Rest:  3.14 Guide",
+      "notes": [
+        "<strong>Memory efficiency:</strong> Reading very large multi-gigabyte files with <code>f.read()</code> loads everything into RAM. Read in chunks (e.g. <code>f.read(4096)</code>) or iterate line-by-line."
+      ],
+      "related": [
+        "file-readline",
+        "file-readlines",
+        "file-seek"
+      ]
+    },
+    {
+      "id": "file-readable",
+      "name": "readable()",
+      "signature": "file.readable()",
+      "summary": "Return True if the file stream can be read from.",
+      "description": "<p><code>file.readable()</code> checks whether the file object was opened in a readable mode (such as <code>'r'</code>, <code>'r+'</code>, <code>'w+'</code>, <code>'a+'</code>).</p>",
+      "params": [],
+      "returns": "<code>True</code> if readable; otherwise <code>False</code>.",
+      "example": "import tempfile\nwith tempfile.NamedTemporaryFile(mode='w', delete=True) as f:\n    print('Write-only readable:', f.readable())\nwith tempfile.NamedTemporaryFile(mode='r', delete=True) as f:\n    print('Read-only readable:', f.readable())",
+      "output": "Write-only readable: False\nRead-only readable: True",
+      "notes": [
+        "<strong>Mode validation:</strong> Attempting to call <code>read()</code> on a non-readable stream raises an <code>io.UnsupportedOperation</code> error."
+      ],
+      "related": [
+        "file-writable",
+        "file-seekable",
+        "builtin-open"
+      ]
+    },
+    {
+      "id": "file-readline",
+      "name": "readline()",
+      "signature": "file.readline(size=-1)",
+      "summary": "Read and return one line from the file.",
+      "description": "<p><code>file.readline()</code> reads characters from the current position up to and including the next newline (<code>\\n</code>).</p><p>Returns an empty string (<code>''</code>) when reaching End-Of-File (EOF).</p>",
+      "params": [
+        {
+          "name": "size",
+          "desc": "Optional maximum number of characters to read from the line."
+        }
+      ],
+      "returns": "A string containing the single line (including trailing newline, if present).",
+      "example": "import tempfile\nwith tempfile.NamedTemporaryFile(mode='w+', delete=True) as f:\n    f.write('Line 1\\nLine 2\\nLine 3')\n    f.seek(0)\n    print(f.readline().strip())\n    print(f.readline().strip())",
+      "output": "Line 1\nLine 2",
+      "notes": [
+        "<strong>Trailing newlines:</strong> The returned string includes the trailing <code>\\n</code> character, except on the last line if it lacks one. Use <code>.rstrip('\\n')</code> to clean it."
+      ],
+      "related": [
+        "file-readlines",
+        "file-read",
+        "builtin-open"
+      ]
+    },
+    {
+      "id": "file-readlines",
+      "name": "readlines()",
+      "signature": "file.readlines(hint=-1)",
+      "summary": "Read all remaining lines into a list of strings.",
+      "description": "<p><code>file.readlines()</code> reads from the current position until EOF and returns a list containing each line as a string element.</p>",
+      "params": [
+        {
+          "name": "hint",
+          "desc": "Optional byte threshold; lines will be read until the threshold is exceeded."
+        }
+      ],
+      "returns": "A list of strings representing the lines.",
+      "example": "import tempfile\nwith tempfile.NamedTemporaryFile(mode='w+', delete=True) as f:\n    f.write('apple\\nbanana\\ncherry')\n    f.seek(0)\n    lines = [line.strip() for line in f.readlines()]\n    print(lines)",
+      "output": "['apple', 'banana', 'cherry']",
+      "notes": [
+        "<strong>Idiomatic line iteration:</strong> Instead of <code>f.readlines()</code>, directly iterating over the file object (<code>for line in f:</code>) is more memory-efficient as it reads on demand."
+      ],
+      "related": [
+        "file-readline",
+        "file-read",
+        "file-writelines"
+      ]
+    },
+    {
+      "id": "file-seek",
+      "name": "seek()",
+      "signature": "file.seek(offset, whence=0)",
+      "summary": "Change the file stream position to the given offset.",
+      "description": "<p><code>file.seek()</code> repositions the stream pointer to <code>offset</code> bytes relative to <code>whence</code>.</p><p><code>whence</code> values: <code>0</code> (beginning of file), <code>1</code> (current position), <code>2</code> (end of file).</p>",
+      "params": [
+        {
+          "name": "offset",
+          "desc": "Number of bytes to move the stream pointer."
+        },
+        {
+          "name": "whence",
+          "desc": "Reference point: 0 (start), 1 (current), 2 (end). Defaults to 0."
+        }
+      ],
+      "returns": "The new absolute byte offset position as an integer.",
+      "example": "import tempfile\nwith tempfile.NamedTemporaryFile(mode='w+', delete=True) as f:\n    f.write('0123456789')\n    f.seek(4)\n    print('Read from pos 4:', f.read(3))",
+      "output": "Read from pos 4: 456",
+      "notes": [
+        "<strong>Rewinding:</strong> <code>f.seek(0)</code> resets the pointer back to the beginning of the file, allowing you to re-read the file without re-opening it."
+      ],
+      "related": [
+        "file-tell",
+        "file-seekable",
+        "file-read"
+      ]
+    },
+    {
+      "id": "file-seekable",
+      "name": "seekable()",
+      "signature": "file.seekable()",
+      "summary": "Return True if the file stream supports random access positioning.",
+      "description": "<p><code>file.seekable()</code> checks whether the file object supports random access seek operations (like <code>seek()</code>, <code>tell()</code>, and <code>truncate()</code>).</p><p>Disk files are seekable, while streams, pipes, and sockets are generally not.</p>",
+      "params": [],
+      "returns": "<code>True</code> if seekable; otherwise <code>False</code>.",
+      "example": "import tempfile\nwith tempfile.NamedTemporaryFile(mode='w+', delete=True) as f:\n    print('Is disk file seekable:', f.seekable())",
+      "output": "Is disk file seekable: True",
+      "notes": [
+        "<strong>Error prevention:</strong> Calling <code>seek()</code> on a non-seekable stream (like <code>sys.stdin</code>) raises an <code>io.UnsupportedOperation</code> exception."
+      ],
+      "related": [
+        "file-seek",
+        "file-tell",
+        "file-readable"
+      ]
+    },
+    {
+      "id": "file-tell",
+      "name": "tell()",
+      "signature": "file.tell()",
+      "summary": "Return the current stream position in the file.",
+      "description": "<p><code>file.tell()</code> returns the current file pointer position as an integer offset from the beginning of the file.</p>",
+      "params": [],
+      "returns": "An integer representing the current byte offset.",
+      "example": "import tempfile\nwith tempfile.NamedTemporaryFile(mode='w+', delete=True) as f:\n    f.write('Hello')\n    print('Position after write:', f.tell())",
+      "output": "Position after write: 5",
+      "notes": [
+        "<strong>Tracking progress:</strong> Useful for tracking read/write checkpoints, file sizes, or creating bookmarks in structured binary/text streams."
+      ],
+      "related": [
+        "file-seek",
+        "file-seekable",
+        "file-read"
+      ]
+    },
+    {
+      "id": "file-truncate",
+      "name": "truncate()",
+      "signature": "file.truncate(size=None)",
+      "summary": "Resize the file stream to the specified byte size.",
+      "description": "<p><code>file.truncate()</code> resizes the file to at most <code>size</code> bytes.</p><p>If <code>size</code> is omitted, it truncates the file at the current stream position (from <code>tell()</code>).</p>",
+      "params": [
+        {
+          "name": "size",
+          "desc": "Optional target size in bytes. Defaults to current file position."
+        }
+      ],
+      "returns": "The new file size in bytes.",
+      "example": "import tempfile\nwith tempfile.NamedTemporaryFile(mode='w+', delete=True) as f:\n    f.write('Hello World!')\n    f.truncate(5)\n    f.seek(0)\n    print(f.read())",
+      "output": "Hello",
+      "notes": [
+        "<strong>Requires write mode:</strong> The file must be opened in a mode that permits writing (e.g. <code>'r+'</code>, <code>'w'</code>, <code>'a'</code>)."
+      ],
+      "related": [
+        "file-write",
+        "file-seek",
+        "file-tell"
+      ]
+    },
+    {
+      "id": "file-writable",
+      "name": "writable()",
+      "signature": "file.writable()",
+      "summary": "Return True if the file stream can be written to.",
+      "description": "<p><code>file.writable()</code> checks whether the file was opened with write capabilities (e.g. <code>'w'</code>, <code>'a'</code>, <code>'r+'</code>, <code>'w+'</code>).</p>",
+      "params": [],
+      "returns": "<code>True</code> if writable; otherwise <code>False</code>.",
+      "example": "import tempfile\nwith tempfile.NamedTemporaryFile(mode='r', delete=True) as f:\n    print('Read-only writable:', f.writable())\nwith tempfile.NamedTemporaryFile(mode='w+', delete=True) as f:\n    print('Read-write writable:', f.writable())",
+      "output": "Read-only writable: False\nRead-write writable: True",
+      "notes": [
+        "<strong>Read-only guards:</strong> Attempting to call <code>write()</code> on a read-only stream raises an <code>io.UnsupportedOperation</code> exception."
+      ],
+      "related": [
+        "file-readable",
+        "file-write",
+        "builtin-open"
+      ]
+    },
+    {
+      "id": "file-write",
+      "name": "write()",
+      "signature": "file.write(string)",
+      "summary": "Write a string or bytes to the file stream.",
+      "description": "<p><code>file.write()</code> writes the contents of <code>string</code> to the file stream at the current position.</p><p>Returns the number of characters (or bytes in binary mode) written.</p>",
+      "params": [
+        {
+          "name": "string",
+          "desc": "The text or bytes string to write to the file."
+        }
+      ],
+      "returns": "The integer number of characters or bytes written.",
+      "example": "import tempfile\nwith tempfile.NamedTemporaryFile(mode='w+', delete=True) as f:\n    chars_written = f.write('PyQuest')\n    print('Characters written:', chars_written)",
+      "output": "Characters written: 7",
+      "notes": [
+        "<strong>No automatic newline:</strong> Unlike <code>print()</code>, <code>file.write()</code> does not append a newline character automatically; you must append <code>\\n</code> explicitly."
+      ],
+      "related": [
+        "file-writelines",
+        "file-flush",
+        "builtin-print"
+      ]
+    },
+    {
+      "id": "file-writelines",
+      "name": "writelines()",
+      "signature": "file.writelines(lines)",
+      "summary": "Write a sequence of string lines to the file.",
+      "description": "<p><code>file.writelines()</code> writes a sequence (list, tuple, generator) of strings to the file stream.</p>",
+      "params": [
+        {
+          "name": "lines",
+          "desc": "An iterable of strings to write to the file."
+        }
+      ],
+      "returns": "<code>None</code>.",
+      "example": "import tempfile\nwith tempfile.NamedTemporaryFile(mode='w+', delete=True) as f:\n    lines = ['First line\\n', 'Second line\\n']\n    f.writelines(lines)\n    f.seek(0)\n    print(f.read().strip())",
+      "output": "First line\nSecond line",
+      "notes": [
+        "<strong>No line separators added:</strong> <code>writelines()</code> does not insert line separators; each item in the iterable must already include its own trailing newline (<code>\\n</code>)."
+      ],
+      "related": [
+        "file-write",
+        "file-readlines",
+        "builtin-open"
+      ]
+    }
+  ]
+}

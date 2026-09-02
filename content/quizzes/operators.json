@@ -1,0 +1,145 @@
+{
+  "lessonId": "operators",
+  "questions": [
+    {
+      "id": "operators-q1",
+      "q": "What does 14 // 3 return?",
+      "options": [
+        "4",
+        "4.0",
+        "2",
+        "5"
+      ],
+      "answer": 0,
+      "explain": "Floor division keeps the whole-number quotient.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "operators-q2",
+      "q": "Which operator checks whether 'a' appears in 'cat'?",
+      "options": [
+        "is",
+        "==",
+        "in",
+        "and"
+      ],
+      "answer": 2,
+      "explain": "The in operator checks membership in a string or other collection.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "operators-q3",
+      "q": "What is printed by 2 + 3 * 4?",
+      "options": [
+        "20",
+        "14",
+        "24",
+        "11"
+      ],
+      "answer": 1,
+      "explain": "Multiplication has higher precedence than addition.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "operators-q4",
+      "q": "What does this print?<pre>print(2 ** 3)</pre>",
+      "options": [
+        "6",
+        "8.0",
+        "5",
+        "8"
+      ],
+      "answer": 3,
+      "explain": "** raises the left value to a power, so 2 to the third power is 8.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "operators-q5",
+      "q": "What does this print?<pre>print(10 % 4)</pre>",
+      "options": [
+        "2",
+        "4",
+        "2.5",
+        "0"
+      ],
+      "answer": 0,
+      "explain": "% gives the remainder after division; 10 divided by 4 leaves 2.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "operators-q6",
+      "q": "What does this print?<pre>age = 20\nhas_ticket = True\nprint(age >= 18 and has_ticket)</pre>",
+      "options": [
+        "False",
+        "True",
+        "20",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "Both conditions are true, so and produces True.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "operators-q7",
+      "q": "Which line has an operator error?",
+      "options": [
+        "score += 1",
+        "score == 1",
+        "score + = 1",
+        "score = score + 1"
+      ],
+      "answer": 2,
+      "explain": "The combined addition assignment operator must be written together as +=.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "operators-q8",
+      "q": "Which expression checks whether value is exactly None?",
+      "options": [
+        "value == \"None\"",
+        "None in value",
+        "value and None",
+        "value is None"
+      ],
+      "answer": 3,
+      "explain": "is checks identity, which is the usual test for the special value None.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "operators-q9",
+      "q": "Which expression makes addition happen before multiplication?",
+      "options": [
+        "2 + 3 * 4",
+        "2 + (3 * 4)",
+        "2 + 3 ** 4",
+        "(2 + 3) * 4"
+      ],
+      "answer": 3,
+      "explain": "Parentheses make Python evaluate 2 + 3 first, before multiplying by 4.",
+      "difficulty": "hard",
+      "kind": "syntax"
+    },
+    {
+      "id": "operators-q10",
+      "q": "What does this print?<pre>print(2 + 3 * 2)</pre>",
+      "options": [
+        "8",
+        "10",
+        "12",
+        "7"
+      ],
+      "answer": 0,
+      "explain": "Multiplication happens before addition, so Python first calculates 3 * 2.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "lessonId": "project-tip-calculator",
+  "questions": [
+    {
+      "id": "project-tip-calculator-q1",
+      "q": "What does :.2f do in an f-string?",
+      "options": [
+        "Rounds to two whole numbers",
+        "Shows a float with two decimal places",
+        "Adds two spaces",
+        "Turns a number into a list"
+      ],
+      "answer": 1,
+      "explain": ":.2f formats a number as a fixed-point value with two decimal places.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-tip-calculator-q2",
+      "q": "What should a total function return?",
+      "options": [
+        "The final calculated value",
+        "Only its own name",
+        "A printed table only",
+        "A random number"
+      ],
+      "answer": 0,
+      "explain": "A return statement sends a calculated value back to the code that called the function.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-tip-calculator-q3",
+      "q": "How do you find an equal share for three people?",
+      "options": [
+        "total * 3",
+        "total - 3",
+        "total / 3",
+        "3 / total"
+      ],
+      "answer": 2,
+      "explain": "Dividing the total by the number of people gives one equal share.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-tip-calculator-q4",
+      "q": "What does this print?<pre>bill = 20.0\ntip_rate = 0.15\ntip = bill * tip_rate\nprint(f'Tip: ${tip:.2f}')</pre>",
+      "options": [
+        "Tip: $3.00",
+        "Tip: $3",
+        "Tip: $35.00",
+        "Tip: $0.15"
+      ],
+      "answer": 0,
+      "explain": "15% of 20.0 is 3.0, and :.2f displays that value with two decimal places.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-tip-calculator-q5",
+      "q": "What does this print?<pre>def total_with_tip(bill, rate):\n    return round(bill + bill * rate, 2)\n\nprint(total_with_tip(10, 0.2))</pre>",
+      "options": [
+        "12",
+        "12.0",
+        "2.0",
+        "10.2"
+      ],
+      "answer": 1,
+      "explain": "The function adds a 20% tip of 2.0 to 10. round keeps the numerical result at 12.0.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-tip-calculator-q6",
+      "q": "What does this print?<pre>total = 31.5\npeople = 2\nshare = round(total / people, 2)\nprint(f'${share:.2f}')</pre>",
+      "options": [
+        "$15.50",
+        "$16.00",
+        "$15.75",
+        "$31.50"
+      ],
+      "answer": 2,
+      "explain": "31.5 divided equally between two people is 15.75, which already has two decimal places.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-tip-calculator-q7",
+      "q": "Which line is the bug if each person should pay an equal share?",
+      "options": [
+        "share = total / people",
+        "share = round(total / people, 2)",
+        "print(f'${share:.2f}')",
+        "share = total * people"
+      ],
+      "answer": 3,
+      "explain": "Multiplying the total by people makes the amount larger instead of splitting it. Equal shares use division.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "project-tip-calculator-q8",
+      "q": "Which f-string formats a number named total as money with two decimal places?",
+      "options": [
+        "f'${total:.2f}'",
+        "f'${total:2}'",
+        "f'${total}'",
+        "f'${total:.0f}'"
+      ],
+      "answer": 0,
+      "explain": "The .2f format specification displays a fixed-point number with exactly two digits after the decimal point.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "project-tip-calculator-q9",
+      "q": "Why can a function use return tip, total?",
+      "options": [
+        "It prints both values automatically",
+        "It turns both values into strings",
+        "It sends two values back for unpacking",
+        "It creates two functions"
+      ],
+      "answer": 1,
+      "explain": "Python returns the two values together, allowing code such as tip, total = total_with_tip(...).",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "project-tip-calculator-q10",
+      "q": "Why is round(value, 2) useful before splitting a calculated bill in this project?",
+      "options": [
+        "It chooses a random tip",
+        "It adds two people",
+        "It removes the currency sign",
+        "It keeps stored money values at two decimal places"
+      ],
+      "answer": 3,
+      "explain": "Rounding keeps the calculation aligned with cents before the results are displayed and divided.",
+      "difficulty": "hard",
+      "kind": "concept"
+    }
+  ]
+}

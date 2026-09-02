@@ -1,0 +1,145 @@
+{
+  "lessonId": "function-arguments",
+  "questions": [
+    {
+      "id": "function-arguments-q1",
+      "q": "Which call uses keyword arguments?",
+      "options": [
+        "paint(\"red\", 3)",
+        "paint(color=\"red\", coats=3)",
+        "paint(*colors)",
+        "paint()"
+      ],
+      "answer": 1,
+      "explain": "Keyword arguments use parameter names followed by equals signs.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "function-arguments-q2",
+      "q": "What does *args collect?",
+      "options": [
+        "Extra positional arguments",
+        "Only strings",
+        "Extra keyword arguments",
+        "Return values"
+      ],
+      "answer": 0,
+      "explain": "*args gathers extra positional arguments into a tuple.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "function-arguments-q3",
+      "q": "Why can a default [] be a problem?",
+      "options": [
+        "Lists cannot hold strings",
+        "It is shared between calls",
+        "It makes functions slow",
+        "It prevents return"
+      ],
+      "answer": 1,
+      "explain": "A mutable default object is made once and can keep changes from earlier calls.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "function-arguments-q4",
+      "q": "What does this print?<pre>def welcome(name, greeting='Hello'):\n    print(greeting, name)\n\nwelcome('Kai')</pre>",
+      "options": [
+        "Hello Kai",
+        "Kai Hello",
+        "Hello",
+        "An error"
+      ],
+      "answer": 0,
+      "explain": "Python uses the default greeting when no second argument is supplied.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "function-arguments-q5",
+      "q": "What does this print?<pre>def show(item, *extras):\n    print(extras)\n\nshow('book', 'pen', 'card')</pre>",
+      "options": [
+        "['pen', 'card']",
+        "('pen', 'card')",
+        "('book', 'pen', 'card')",
+        "'pen', 'card'"
+      ],
+      "answer": 1,
+      "explain": "The first argument fills item, and *extras collects the remaining positional arguments in a tuple.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "function-arguments-q6",
+      "q": "What does this print?<pre>def introduce(name, age):\n    print(name, age)\n\nintroduce(age=12, name='Mina')</pre>",
+      "options": [
+        "12 Mina",
+        "name age",
+        "An error",
+        "Mina 12"
+      ],
+      "answer": 3,
+      "explain": "Keyword names let Python match the values to parameters even when their written order changes.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "function-arguments-q7",
+      "q": "Which call is the bug because a positional argument appears after a keyword argument?",
+      "options": [
+        "paint('red', coats=2)",
+        "paint(color='red', coats=2)",
+        "paint('red', 2)",
+        "paint(color='red', 2)"
+      ],
+      "answer": 3,
+      "explain": "Positional arguments must come before keyword arguments in a function call.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "function-arguments-q8",
+      "q": "Which parameter definition gives times a default value of 2?",
+      "options": [
+        "def repeat(word, times):",
+        "def repeat(word, times == 2):",
+        "def repeat(word, times=2):",
+        "def repeat(word=, times=2):"
+      ],
+      "answer": 2,
+      "explain": "A default parameter uses one equals sign followed by its default value.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "function-arguments-q9",
+      "q": "What does this print?<pre>def add_item(item, items=[]):\n    items.append(item)\n    return items\n\nprint(add_item('tea'))\nprint(add_item('coffee'))</pre>",
+      "options": [
+        "['tea']\n['coffee']",
+        "['tea', 'coffee']\n['tea', 'coffee']",
+        "['tea']\n['tea', 'coffee']",
+        "An error"
+      ],
+      "answer": 2,
+      "explain": "The default list is created once, so the second call sees the item added by the first call.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    },
+    {
+      "id": "function-arguments-q10",
+      "q": "What does **details collect in a function definition?",
+      "options": [
+        "Extra positional arguments in a tuple",
+        "One named argument",
+        "Extra keyword arguments in a dictionary",
+        "All return values in a list"
+      ],
+      "answer": 2,
+      "explain": "**details gathers additional named arguments into a dictionary.",
+      "difficulty": "hard",
+      "kind": "concept"
+    }
+  ]
+}

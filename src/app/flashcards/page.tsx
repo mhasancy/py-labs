@@ -1,0 +1,41 @@
+import type { Metadata } from "next";
+import { Layers3 } from "lucide-react";
+import { FlashcardDeck } from "@/components/flashcard-deck";
+import { Badge, Card, PageHeader } from "@/components/ui";
+import { MODULES } from "@/content";
+import { currentUser } from "@/lib/session";
+
+export const metadata: Metadata = {
+  title: "Flashcards",
+  description: "A self-paced flashcard deck built from PyLabs quiz questions.",
+};
+
+export default async function FlashcardsPage() {
+  const user = await currentUser();
+  const decks = MODULES.map((courseModule) => ({
+    id: courseModule.id,
+    title: courseModule.title,
+    questions: courseModule.lessons.flatMap((lesson) => lesson.quiz),
+  }));
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-8">
+      <PageHeader
+        eyebrow="Self-paced practice"
+        title="Turn questions into recall"
+        lead="Choose a module or mix the whole course. Flip each card when you are ready to check your answer."
+      />
+      <Card className="flex items-start gap-3 border-primary/30 bg-primary/5 p-4 text-sm text-muted-fg">
+        <Layers3 size={18} className="mt-0.5 shrink-0 text-primary" />
+        <p>
+          <Badge tone="primary" className="mr-2 align-middle">
+            Keyboard ready
+          </Badge>
+          Use Space or Enter to flip a focused card, then Left and Right arrows
+          to move through the deck.
+        </p>
+      </Card>
+      <FlashcardDeck decks={decks} signedIn={Boolean(user)} />
+    </div>
+  );
+}

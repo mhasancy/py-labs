@@ -1,0 +1,29 @@
+node_modules/
+.next/
+*.db
+*.db-shm
+*.db-wal
+.env.local
+port-*.md
+storage/
+drive-ui-report.md
+admin-report.md
+tsconfig.tsbuildinfo
+
+# Playwright
+/test-results/
+/playwright-report/
+/.e2e-storage/
+/.qa-storage/
+.repo-map.json
+
+.env
+.venv/
+__pycache__/
+
+# OpenNext / Cloudflare build output
+.open-next/
+.wrangler/
+.dev.vars
+.data-import/
+release/

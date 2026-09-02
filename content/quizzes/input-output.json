@@ -1,0 +1,145 @@
+{
+  "lessonId": "input-output",
+  "questions": [
+    {
+      "id": "input-output-q1",
+      "q": "Which f-string format shows 3.5 as 3.50?",
+      "options": [
+        "{3.5:,}",
+        "{3.5:.2f}",
+        "{3.5:int}",
+        "{3.5:2}"
+      ],
+      "answer": 1,
+      "explain": ":.2f formats a number with two digits after the decimal point.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "input-output-q2",
+      "q": "What type of value does input() return?",
+      "options": [
+        "int",
+        "float",
+        "str",
+        "bool"
+      ],
+      "answer": 2,
+      "explain": "input() returns the entered characters as a string.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "input-output-q3",
+      "q": "What does the :, format instruction add to a large number?",
+      "options": [
+        "Decimal places",
+        "Thousands separators",
+        "A percent sign",
+        "Leading zeroes"
+      ],
+      "answer": 1,
+      "explain": "The comma format instruction adds separators such as 1,000.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "input-output-q4",
+      "q": "What does this print?<pre>price = 3.5\nprint(f'{price:.2f}')</pre>",
+      "options": [
+        "3.5",
+        "3,50",
+        "$3.50",
+        "3.50"
+      ],
+      "answer": 3,
+      "explain": ":.2f formats the float with exactly two digits after the decimal point.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "input-output-q5",
+      "q": "What does this print?<pre>visitors = 1234567\nprint(f'{visitors:,}')</pre>",
+      "options": [
+        "1,234,567",
+        "1234567",
+        "1.234.567",
+        "1,234,567.00"
+      ],
+      "answer": 0,
+      "explain": "The comma format instruction inserts thousands separators into the whole number.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "input-output-q6",
+      "q": "What does this print?<pre>print(\"Go\", end=\"!\\n\")\nprint(\"Now\")</pre>",
+      "options": [
+        "Go! Now",
+        "Go\nNow",
+        "Go!\nNow",
+        "Go!\n\nNow"
+      ],
+      "answer": 2,
+      "explain": "The chosen end adds an exclamation mark and one new line before the next print() call.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "input-output-q7",
+      "q": "Which line will not substitute the value of name into the text?",
+      "options": [
+        "print(f'Hello {name}')",
+        "print('Hello', name)",
+        "print('Hello ' + name)",
+        "print('Hello {name}')"
+      ],
+      "answer": 3,
+      "explain": "Without the f before the quoted text, braces are ordinary characters rather than a place for a value.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "input-output-q8",
+      "q": "Which f-string formats 7.0 with two decimal places?",
+      "options": [
+        "f'{7.0:.2f}'",
+        "f'{7.0:,}'",
+        "f'{7.0:int}'",
+        "f'{7.0:2}'"
+      ],
+      "answer": 0,
+      "explain": ":.2f is the format instruction for two digits after the decimal point.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "input-output-q9",
+      "q": "Why might you use int(entered_age) after reading an age?",
+      "options": [
+        "To add quotation marks",
+        "To make the text uppercase",
+        "To add thousands separators",
+        "To do number arithmetic with it"
+      ],
+      "answer": 3,
+      "explain": "Converting numeric text with int() lets Python use it in calculations such as age + 1.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "input-output-q10",
+      "q": "What does this print?<pre>print('{} has {} letters.'.format('Python', 6))</pre>",
+      "options": [
+        "Python has 6 letters.",
+        "{} has {} letters.",
+        "Python has six letters.",
+        "6 has Python letters."
+      ],
+      "answer": 0,
+      "explain": "format() replaces the braces in order with the values supplied to it.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    }
+  ]
+}

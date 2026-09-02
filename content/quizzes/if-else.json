@@ -1,0 +1,145 @@
+{
+  "lessonId": "if-else",
+  "questions": [
+    {
+      "id": "if-else-q1",
+      "q": "Which keyword handles a condition between if and else?",
+      "options": [
+        "then",
+        "elif",
+        "match",
+        "pass"
+      ],
+      "answer": 1,
+      "explain": "elif adds another condition to an if chain.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "if-else-q2",
+      "q": "Which value is falsy?",
+      "options": [
+        "'hello'",
+        "1",
+        "[]",
+        "True"
+      ],
+      "answer": 2,
+      "explain": "An empty list is falsy.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "if-else-q3",
+      "q": "What does the underscore case usually mean in match-case?",
+      "options": [
+        "Repeat the match",
+        "Fallback case",
+        "A number",
+        "Stop the program"
+      ],
+      "answer": 1,
+      "explain": "The underscore pattern is commonly used as the fallback case.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "if-else-q4",
+      "q": "What does this print?<pre>temperature = 35\nif temperature > 30:\n    print('Hot day')\nelse:\n    print('Not a hot day')</pre>",
+      "options": [
+        "Not a hot day",
+        "35",
+        "True",
+        "Hot day"
+      ],
+      "answer": 3,
+      "explain": "35 is greater than 30, so Python runs the indented if block.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "if-else-q5",
+      "q": "What does this print?<pre>score = 82\nif score >= 90:\n    print('A')\nelif score >= 80:\n    print('B')\nelse:\n    print('C')</pre>",
+      "options": [
+        "B",
+        "A",
+        "C",
+        "82"
+      ],
+      "answer": 0,
+      "explain": "The first condition is false and the elif condition is true, so the B branch runs.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "if-else-q6",
+      "q": "What does this print?<pre>message = ''\nif message:\n    print('has text')\nelse:\n    print('empty')</pre>",
+      "options": [
+        "has text",
+        "True",
+        "empty",
+        "Nothing"
+      ],
+      "answer": 2,
+      "explain": "An empty string is falsy, so Python selects the else block.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "if-else-q7",
+      "q": "Which line has a syntax problem?",
+      "options": [
+        "if score > 10:",
+        "elif score > 5:",
+        "else:",
+        "if score > 10"
+      ],
+      "answer": 3,
+      "explain": "An if condition must end with a colon before its indented block begins.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "if-else-q8",
+      "q": "Which is a valid match-case fallback?",
+      "options": [
+        "case _:\n    print('Unknown')",
+        "case else:\n    print('Unknown')",
+        "else case:\n    print('Unknown')",
+        "case default:\n    print('Unknown')"
+      ],
+      "answer": 0,
+      "explain": "case _ is the fallback pattern used when no earlier match case succeeds.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "if-else-q9",
+      "q": "What happens in an if/elif chain after Python finds a true condition?",
+      "options": [
+        "It runs every remaining branch",
+        "It restarts at if",
+        "It reports an error",
+        "It runs that branch and skips the rest"
+      ],
+      "answer": 3,
+      "explain": "Python tests from top to bottom and uses the first branch whose condition is true.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "if-else-q10",
+      "q": "What does this print?<pre>member = True\nage = 16\nif member:\n    if age < 18:\n        print('Junior member')\n    else:\n        print('Adult member')</pre>",
+      "options": [
+        "Junior member",
+        "Adult member",
+        "True",
+        "Nothing"
+      ],
+      "answer": 0,
+      "explain": "member is true and age is less than 18, so the nested if selects Junior member.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    }
+  ]
+}

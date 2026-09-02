@@ -1,0 +1,176 @@
+"use client";
+
+/**
+ * Add, replace or clear the optional recovery number. A number is not written
+ * to the account until its one-time verification code is confirmed.
+ */
+import { useActionState } from "react";
+import { CheckCircle2, Loader2 } from "lucide-react";
+import { Button, Field, Input } from "@/components/ui";
+import type { FormResult } from "@/lib/scoring";
+import {
+  confirmPhoneVerification,
+  removeMyPhone,
+  startPhoneVerification,
+  type PhoneVerificationStart,
+} from "@/app/actions/auth";
+
+export function PhoneForm({
+  currentPhone,
+  unverifiedPhone = null,
+}: {
+  currentPhone: string | null;
+  unverifiedPhone?: string | null;
+}) {
+  const [start, startSubmit, startPending] = useActionState<
+    PhoneVerificationStart | null,
+    FormData
+  >(
+    startPhoneVerification,
+    null,
+  );
+  const [confirm, confirmSubmit, confirmPending] = useActionState<
+    FormResult | null,
+    FormData
+  >(
+    confirmPhoneVerification,
+    null,
+  );
+  const [removed, removeSubmit, removePending] = useActionState<
+    FormResult | null,
+    FormData
+  >(
+    removeMyPhone,
+    null,
+  );
+
+  return (
+    <div className="space-y-4">
+      {currentPhone ? (
+        <p className="flex items-center gap-1.5 text-sm font-medium text-good">
+          <CheckCircle2 size={15} /> Verified recovery number
+        </p>
+      ) : null}
+      <form action={startSubmit} className="space-y-4">
+        <Field
+          label={currentPhone ? "Replace phone number" : "Recovery phone number"}
+          hint="Optional. Enter a number that can receive SMS. It becomes a recovery method only after you verify the code we send."
+        >
+          <Input
+            name="phone"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="+880 1712-345678"
+            defaultValue={currentPhone ?? unverifiedPhone ?? ""}
+            required
+            data-testid="input-phone"
+          />
+        </Field>
+        <p className="-mt-2 text-xs text-muted-fg">
+          Use an international number such as <span className="font-mono">+880 1712-345678</span>.
+          Standard SMS charges from your operator may apply.
+        </p>
+        <Button
+          type="submit"
+          size="sm"
+          disabled={startPending}
+          data-testid="button-save-phone"
+        >
+          {startPending ? <Loader2 size={14} className="animate-spin" /> : null}
+          Send verification code
+        </Button>
+      </form>
+
+      {!currentPhone && unverifiedPhone ? (
+        <p className="rounded-lg border border-warn/30 bg-warn/10 px-3 py-2 text-xs font-medium text-warn">
+          A number from an older version is on this profile but is not trusted
+          for recovery. Send and confirm a code to verify it.
+        </p>
+      ) : null}
+
+      {start ? (
+        <p
+          role={start.ok ? "status" : "alert"}
+          className={
+            start.ok
+              ? "rounded-lg border border-good/35 bg-good/10 px-3 py-2 text-sm font-medium text-good"
+              : "rounded-lg border border-bad/35 bg-bad/10 px-3 py-2 text-sm font-medium text-bad"
+          }
+          data-testid="text-phone-status"
+        >
+          {start.message}
+        </p>
+      ) : null}
+
+      {confirm?.ok ? (
+        <p
+          role="status"
+          className="rounded-lg border border-good/35 bg-good/10 px-3 py-2 text-sm font-medium text-good"
+          data-testid="text-phone-verify-status"
+        >
+          {confirm.message}
+        </p>
+      ) : start?.ok && start.stage === "code" ? (
+        <form action={confirmSubmit} className="space-y-3 rounded-lg border border-border bg-bg-subtle/40 p-4">
+          <Field
+            label="Verification code"
+            hint={`Six digits sent to ${start.maskedPhone}. The code expires in ten minutes.`}
+          >
+            <Input
+              name="code"
+              inputMode="numeric"
+              pattern="\d{6}"
+              maxLength={6}
+              required
+              placeholder="••••••"
+              className="tracking-[0.35em]"
+              data-testid="input-phone-otp"
+            />
+          </Field>
+          {confirm && !confirm.ok ? (
+            <p
+              role="alert"
+              className="text-sm font-medium text-bad"
+              data-testid="text-phone-verify-status"
+            >
+              {confirm.message}
+            </p>
+          ) : null}
+          <Button
+            type="submit"
+            size="sm"
+            disabled={confirmPending}
+            data-testid="button-verify-phone"
+          >
+            {confirmPending ? <Loader2 size={14} className="animate-spin" /> : null}
+            Verify number
+          </Button>
+        </form>
+      ) : null}
+
+      {currentPhone ? (
+        <form action={removeSubmit} className="space-y-2">
+          <Button
+            type="submit"
+            size="sm"
+            variant="ghost"
+            disabled={removePending}
+            data-testid="button-remove-phone"
+          >
+            {removePending ? <Loader2 size={14} className="animate-spin" /> : null}
+            Remove verified number
+          </Button>
+          {removed ? (
+            <p
+              role={removed.ok ? "status" : "alert"}
+              className={removed.ok ? "text-sm font-medium text-good" : "text-sm font-medium text-bad"}
+              data-testid="text-phone-remove-status"
+            >
+              {removed.message}
+            </p>
+          ) : null}
+        </form>
+      ) : null}
+    </div>
+  );
+}
