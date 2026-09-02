@@ -101,4 +101,50 @@ describe("Leaderboard Admin Exclusion", () => {
     expect(board[0].position).toBe(1);
     expect(board[0].userId).toBe(learnerOne.id);
   });
+
+  it("never displays users with 0 XP on the leaderboard even if included", async () => {
+    // learnerTwo has 0 XP
+    const board = await queries.leaderboard();
+    const learnerTwoEntry = board.find((entry) => entry.userId === learnerTwo.id);
+    expect(learnerTwoEntry).toBeUndefined();
+
+    // Even if explicitly toggled ON, 0 XP users are excluded
+    await queries.setLeaderboardOverride(learnerTwo.id, 1);
+    const boardAfterOverride = await queries.leaderboard();
+    expect(boardAfterOverride.find((entry) => entry.userId === learnerTwo.id)).toBeUndefined();
+  });
+
+  it("allows admin to toggle himself into the leaderboard if he has XP > 0", async () => {
+    // Admin initially excluded
+    let board = await queries.leaderboard();
+    expect(board.find((entry) => entry.userId === adminUser.id)).toBeUndefined();
+
+    // Admin toggles himself in
+    await queries.setLeaderboardOverride(adminUser.id, 1);
+    board = await queries.leaderboard();
+    const adminEntry = board.find((entry) => entry.userId === adminUser.id);
+    expect(adminEntry).toBeDefined();
+    expect(adminEntry?.name).toBe(adminUser.name);
+
+    // Admin toggles himself back out
+    await queries.setLeaderboardOverride(adminUser.id, 0);
+    board = await queries.leaderboard();
+    expect(board.find((entry) => entry.userId === adminUser.id)).toBeUndefined();
+  });
+
+  it("allows admin to toggle a learner out of the leaderboard", async () => {
+    // LearnerOne initially included
+    let board = await queries.leaderboard();
+    expect(board.find((entry) => entry.userId === learnerOne.id)).toBeDefined();
+
+    // Toggle learnerOne out
+    await queries.setLeaderboardOverride(learnerOne.id, 0);
+    board = await queries.leaderboard();
+    expect(board.find((entry) => entry.userId === learnerOne.id)).toBeUndefined();
+
+    // Toggle learnerOne back in
+    await queries.setLeaderboardOverride(learnerOne.id, 1);
+    board = await queries.leaderboard();
+    expect(board.find((entry) => entry.userId === learnerOne.id)).toBeDefined();
+  });
 });

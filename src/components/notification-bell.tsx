@@ -152,40 +152,31 @@ export function NotificationBell({
       {isOpen && (
         <div
           data-testid="popover-notifications"
-          className="absolute right-0 top-11 z-50 w-80 sm:w-96 rounded-2xl border border-border/90 bg-card/95 p-0 shadow-2xl backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150"
+          className="absolute right-0 top-11 z-50 w-[340px] sm:w-[390px] rounded-2xl border border-border/90 bg-card/95 p-0 shadow-2xl backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150 overflow-hidden"
         >
           {/* Popover Header */}
-          <div className="flex items-center justify-between border-b border-border/80 px-4 py-3">
-            <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between border-b border-border/80 px-4 py-3 bg-bg-subtle/40">
+            <div className="flex items-center gap-2 min-w-0">
               <h3 className="text-sm font-semibold text-fg">Notifications</h3>
               {unreadCount > 0 ? (
-                <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-bold text-primary">
+                <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-bold text-primary tabular-nums">
                   {unreadCount} new
                 </span>
               ) : null}
             </div>
 
-            <div className="flex items-center gap-1.5">
-              <Link
-                href="/notifications"
-                onClick={() => setIsOpen(false)}
-                className="inline-flex items-center gap-0.5 rounded-md px-2 py-1 text-xs font-semibold text-primary hover:bg-primary/10 transition-colors"
-                title="View all notifications on full page"
-                data-testid="link-view-all-header"
-              >
-                <span>View all</span>
-              </Link>
-
+            <div className="flex items-center gap-1 shrink-0">
               {unreadCount > 0 ? (
                 <button
                   type="button"
                   onClick={handleMarkAllRead}
                   disabled={isPending}
-                  className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-muted-fg transition-colors hover:bg-bg-subtle hover:text-fg"
+                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-fg transition-colors hover:bg-bg-subtle hover:text-fg whitespace-nowrap"
                   title="Mark all as read"
+                  data-testid="button-mark-all-read"
                 >
-                  <CheckCheck size={13} className="text-primary" />
-                  <span className="hidden sm:inline">Mark read</span>
+                  <CheckCheck size={14} className="text-primary shrink-0" />
+                  <span>Mark read</span>
                 </button>
               ) : null}
 
@@ -194,11 +185,11 @@ export function NotificationBell({
                   type="button"
                   onClick={handleClearAll}
                   disabled={isPending}
-                  className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-muted-fg transition-colors hover:bg-bad/10 hover:text-bad"
+                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-fg transition-colors hover:bg-bad/10 hover:text-bad whitespace-nowrap"
                   title="Clear all notifications"
                   data-testid="button-clear-all-notifications"
                 >
-                  <Trash2 size={12} />
+                  <Trash2 size={13} className="shrink-0" />
                   <span>Clear all</span>
                 </button>
               ) : null}
@@ -206,10 +197,10 @@ export function NotificationBell({
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="rounded-md p-1 text-muted-fg transition-colors hover:bg-bg-subtle hover:text-fg"
+                className="rounded-md p-1.5 text-muted-fg transition-colors hover:bg-bg-subtle hover:text-fg"
                 aria-label="Close"
               >
-                <X size={14} />
+                <X size={15} />
               </button>
             </div>
           </div>
@@ -228,10 +219,10 @@ export function NotificationBell({
                   }`}
                 >
                   <div className="flex items-start gap-2.5">
-                    <div className="mt-0.5">{getTypeIcon(item.type)}</div>
+                    <div className="mt-0.5 shrink-0">{getTypeIcon(item.type)}</div>
 
                     <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex items-center justify-between gap-1">
+                      <div className="flex items-center justify-between gap-1.5">
                         <h4 className="text-xs font-semibold text-fg truncate">
                           {item.title}
                         </h4>
@@ -243,17 +234,17 @@ export function NotificationBell({
                         ) : null}
                       </div>
 
-                      <p className="text-xs leading-relaxed text-muted-fg whitespace-pre-wrap line-clamp-3">
+                      <p className="text-xs leading-relaxed text-muted-fg line-clamp-2">
                         {item.message}
                       </p>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/40">
                         <ClientDate
                           stamp={item.createdAt}
                           className="text-[10px] text-muted-fg/80 tabular-nums"
                         />
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 shrink-0">
                           <Link
                             href={item.link || `/notifications?id=${item.id}`}
                             onClick={() => {
@@ -311,7 +302,7 @@ export function NotificationBell({
             <Link
               href="/notifications"
               onClick={() => setIsOpen(false)}
-              className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+              className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline"
               data-testid="link-view-all-footer"
             >
               <span>View all notifications</span>
@@ -320,7 +311,7 @@ export function NotificationBell({
             <Link
               href="/logs"
               onClick={() => setIsOpen(false)}
-              className="font-medium text-muted-fg hover:text-fg hover:underline text-[11px]"
+              className="text-[11px] font-medium text-muted-fg hover:text-fg hover:underline"
             >
               Release Logs →
             </Link>

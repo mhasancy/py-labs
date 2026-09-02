@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { Activity, BellRing, HardDrive, LifeBuoy, MessageSquare, Search, ShieldAlert } from "lucide-react";
 import { AdminCharts } from "@/components/admin-charts";
 import { AdminUserActions } from "@/components/admin-user-actions";
+import { AdminLeaderboardToggle } from "@/components/admin-leaderboard-toggle";
+import { UserHandle } from "@/components/user-handle";
 import {
   Badge,
   Button,
@@ -220,6 +222,7 @@ export default async function AdminPage({
                     <th className="px-2 py-3 font-medium text-right">XP</th>
                     <th className="px-2 py-3 font-medium text-right">Lessons</th>
                     <th className="px-2 py-3 font-medium text-right">Accuracy</th>
+                    <th className="px-3 py-3 font-medium text-center whitespace-nowrap">Leaderboard</th>
                     <th className="px-3 py-3 font-medium whitespace-nowrap">Last seen</th>
                     <th className="px-3 py-3 font-medium whitespace-nowrap">Actions</th>
                   </tr>
@@ -240,19 +243,12 @@ export default async function AdminPage({
                           >
                             {row.name}
                           </Link>
-                          <span
-                            className="inline-flex items-center text-xs font-medium text-fg/80"
+                          <div
+                            className="inline-flex items-center"
                             data-testid={`text-admin-username-${row.id}`}
                           >
-                            {row.username ? (
-                              <>
-                                <span className="font-semibold text-primary">@ </span>
-                                <span className="font-sans font-medium text-fg/90">{row.username}</span>
-                              </>
-                            ) : (
-                              <span className="text-muted-fg">—</span>
-                            )}
-                          </span>
+                            <UserHandle username={row.username} size="xs" />
+                          </div>
                         </div>
                       </td>
                       <td className="px-3 py-3 text-muted-fg">{row.email}</td>
@@ -274,6 +270,14 @@ export default async function AdminPage({
                       </td>
                       <td className="px-2 py-3 tabular-nums text-right">
                         {row.accuracy}%
+                      </td>
+                      <td className="px-3 py-3 text-center whitespace-nowrap">
+                        <AdminLeaderboardToggle
+                          userId={row.id}
+                          initialIncluded={row.showOnLeaderboard}
+                          xp={row.xp}
+                          userName={row.name}
+                        />
                       </td>
                       <td className="whitespace-nowrap px-3 py-3 text-muted-fg">
                         <ClientDate stamp={row.lastSeenAt} />

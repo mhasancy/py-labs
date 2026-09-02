@@ -10,6 +10,7 @@ import {
 } from "@/components/ui";
 import { FileList } from "@/components/file-list";
 import { FileUploader } from "@/components/file-uploader";
+import { UserHandle } from "@/components/user-handle";
 import {
   globalStorageStatus,
   listFiles,
@@ -148,9 +149,10 @@ export default async function FilesPage() {
                 >
                   <div className="min-w-0 flex-1">
                     <p className="font-medium break-all">{file.name}</p>
-                    <p className="mt-0.5 text-xs text-muted-fg">
-                      From @{file.ownerUsername ?? file.ownerName} ·{" "}
-                      {formatBytes(file.size)} · Added {formatDate(file.createdAt)}
+                    <p className="mt-0.5 text-xs text-muted-fg inline-flex items-center gap-1 flex-wrap">
+                      <span>From</span>
+                      <UserHandle username={file.ownerUsername} email={file.ownerName} size="xs" />
+                      <span>· {formatBytes(file.size)} · Added {formatDate(file.createdAt)}</span>
                     </p>
                   </div>
                   <a

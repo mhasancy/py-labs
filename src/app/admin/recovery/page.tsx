@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ArrowLeft, KeyRound, ShieldAlert } from "lucide-react";
 import { AdminRecoveryActions } from "@/components/admin-recovery-actions";
+import { UserHandle } from "@/components/user-handle";
 import { Badge, ButtonLink, Card, PageHeader } from "@/components/ui";
 import { listAdminRecoveryRequests } from "@/lib/queries";
 import { requireAdmin, signInPath } from "@/lib/session";
@@ -69,9 +70,9 @@ export default async function AdminRecoveryPage() {
                     <Badge tone={tone(request.status)}>{request.status}</Badge>
                     {!request.active ? <Badge tone="bad">banned</Badge> : null}
                   </div>
-                  <p className="mt-1 font-mono text-sm text-muted-fg">
-                    @{request.username}
-                  </p>
+                  <div className="mt-1">
+                    <UserHandle username={request.username} size="sm" />
+                  </div>
                   <dl className="mt-3 grid gap-x-6 gap-y-2 text-xs text-muted-fg sm:grid-cols-3">
                     <div>
                       <dt className="font-medium uppercase">Requested</dt>

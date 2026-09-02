@@ -23,6 +23,7 @@ import {
   listFiles,
   approveAdminRecoveryRequest,
   rejectAdminRecoveryRequest,
+  setLeaderboardOverride,
 } from "@/lib/queries";
 import { USERNAME_PATTERN, normalizeUsername } from "@/lib/scoring";
 import { requireAdmin } from "@/lib/session";
@@ -318,6 +319,36 @@ export async function updateUserUsername(
     ok: true,
     message: `Username updated to @${normalized}.`,
     username: normalized,
+  };
+}
+
+export async function toggleLeaderboardVisibility(
+  userId: number,
+  included: boolean,
+): Promise<{ ok: boolean; message?: string; included: boolean }> {
+  const me = await requireAdmin();
+  const target = await getUserById(userId);
+  if (!target) {
+    return { ok: false, message: "That user no longer exists.", included: !included };
+  }
+
+  await setLeaderboardOverride(userId, included ? 1 : 0);
+  await logActivity(
+    me.id,
+    "admin-leaderboard-toggle",
+    `${userId} (${target.name}) → ${included ? "included" : "hidden"}`,
+  );
+
+  revalidatePath("/admin");
+  revalidatePath(`/admin/users/${userId}`);
+  revalidatePath("/leaderboard");
+
+  return {
+    ok: true,
+    message: included
+      ? `${target.name} is now enabled for the leaderboard.`
+      : `${target.name} is now hidden from the leaderboard.`,
+    included,
   };
 }
 

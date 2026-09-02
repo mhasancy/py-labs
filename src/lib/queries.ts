@@ -993,6 +993,7 @@ const LEADERBOARD_SQL = `
     COALESCE(q.correct, 0) AS correct,
     COALESCE(p.perfect, 0) AS perfect
   FROM users u
+  LEFT JOIN leaderboard_overrides lo ON lo.user_id = u.id
   LEFT JOIN (
     SELECT user_id, COUNT(*) AS lessons FROM lesson_progress WHERE completed = 1 GROUP BY user_id
   ) l ON l.user_id = u.id
@@ -1017,7 +1018,7 @@ const LEADERBOARD_SQL = `
     ) GROUP BY user_id
   ) p ON p.user_id = u.id
   WHERE u.active = 1
-    AND (u.role != 'admin' OR u.role IS NULL)
+    AND COALESCE(lo.included, CASE WHEN u.role = 'admin' THEN 0 ELSE 1 END) = 1
 `;
 
 export async function leaderboard(limit = 50): Promise<LeaderboardRow[]> {
@@ -1062,6 +1063,37 @@ export async function leaderboard(limit = 50): Promise<LeaderboardRow[]> {
       // Positions are assigned after sorting so the caller never has to re-rank.
       .map((row, index) => ({ ...row, position: index + 1 }))
   );
+}
+
+/**
+ * Sets leaderboard visibility override for a user (1 = shown, 0 = hidden).
+ */
+export async function setLeaderboardOverride(
+  userId: number,
+  included: number,
+): Promise<void> {
+  const now = Date.now();
+  await rawRun(
+    `INSERT INTO leaderboard_overrides (user_id, included, updated_at)
+     VALUES (?, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET included = excluded.included, updated_at = excluded.updated_at`,
+    userId,
+    included,
+    now,
+  );
+}
+
+/**
+ * Gets leaderboard visibility override for a user (1, 0, or null if default).
+ */
+export async function getLeaderboardOverride(
+  userId: number,
+): Promise<number | null> {
+  const row = await rawGet<{ included: number }>(
+    `SELECT included FROM leaderboard_overrides WHERE user_id = ?`,
+    userId,
+  );
+  return row?.included ?? null;
 }
 
 /* ------------------------------------------------------------------ admin */
@@ -1137,6 +1169,7 @@ export type AdminUserListRow = {
   email: string;
   role: "learner" | "admin";
   active: boolean;
+  showOnLeaderboard: boolean;
   createdAt: number;
   lastSeenAt: number | null;
   xp: number;
@@ -1183,6 +1216,7 @@ export async function adminUsers(
     email: string;
     role: "learner" | "admin";
     active: number;
+    showOnLeaderboard: number;
     createdAt: number;
     lastSeenAt: number | null;
     lessonsCompleted: number;
@@ -1194,6 +1228,7 @@ export async function adminUsers(
     perfect: number;
   }>(
     `SELECT u.id, u.username, u.name, u.email, u.role, u.active,
+            COALESCE(lo.included, CASE WHEN u.role = 'admin' THEN 0 ELSE 1 END) AS showOnLeaderboard,
             u.created_at AS createdAt, u.last_seen_at AS lastSeenAt,
             COALESCE(l.lessons, 0) AS lessonsCompleted,
             COALESCE(e.exercises, 0) AS exercisesPassed,
@@ -1203,6 +1238,7 @@ export async function adminUsers(
             COALESCE(q.correct, 0) AS correct,
             COALESCE(p.perfect, 0) AS perfect
      FROM users u
+     LEFT JOIN leaderboard_overrides lo ON lo.user_id = u.id
      LEFT JOIN (
        SELECT user_id, COUNT(*) AS lessons FROM lesson_progress
        WHERE completed = 1 GROUP BY user_id
@@ -1243,6 +1279,7 @@ export async function adminUsers(
       email: row.email,
       role: row.role,
       active: row.active === 1,
+      showOnLeaderboard: Boolean(row.showOnLeaderboard),
       createdAt: row.createdAt,
       lastSeenAt: row.lastSeenAt,
       lessonsCompleted: row.lessonsCompleted,
@@ -2324,6 +2361,12 @@ export async function adminLearnerProfile(userId: number) {
     .orderBy(desc(sessions.createdAt))
     .all();
 
+  const leaderboardOverride = await getLeaderboardOverride(userId);
+  const showOnLeaderboard =
+    leaderboardOverride !== null
+      ? Boolean(leaderboardOverride)
+      : user.role !== "admin";
+
   return {
     user,
     snapshot,
@@ -2343,6 +2386,7 @@ export async function adminLearnerProfile(userId: number) {
     hasPassword: Boolean(user.passwordHash),
     dailyGoal: await dailyGoalProgress(userId),
     heatmap: await activityHeatmap(userId, 119),
+    showOnLeaderboard,
   };
 }
 
