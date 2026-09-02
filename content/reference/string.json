@@ -1,0 +1,1116 @@
+{
+  "category": "string",
+  "label": "String Methods",
+  "blurb": "Practical tools for finding, changing, checking, and splitting Python text.",
+  "entries": [
+    {
+      "id": "string-capitalize",
+      "name": "capitalize()",
+      "signature": "str.capitalize()",
+      "summary": "Return a copy with the first character uppercase and the rest lowercase.",
+      "description": "<p><code>str.capitalize()</code> returns a copy of the string with its first character converted to uppercase and all other cased characters converted to lowercase.</p><p>Non-alphabetical leading characters (such as digits or symbols) remain unchanged while the rest of the string is still lowercased.</p>",
+      "params": [],
+      "returns": "A new string with its first character capitalised and remaining cased characters lowercased.",
+      "example": "text = \"hELLO world\"\nprint(text.capitalize())\n",
+      "notes": [
+        "<strong>Only first character uppercase:</strong> Unlike <code>title()</code>, which capitalizes every word, <code>capitalize()</code> only capitalizes the very first letter of the entire string."
+      ],
+      "related": [
+        "string-lower",
+        "string-title",
+        "string-upper"
+      ],
+      "output": "Hello world"
+    },
+    {
+      "id": "string-casefold",
+      "name": "casefold()",
+      "signature": "str.casefold()",
+      "summary": "Return a very thorough lowercase version for case-insensitive text matching.",
+      "description": "<p><code>str.casefold()</code> returns a case-folded copy of the string designed for aggressive, caseless string matching.</p><p>Casefolding is similar to lowercasing, but handles international and Unicode characters (like converting German <code>'ß'</code> to <code>'ss'</code>) more thoroughly than <code>lower()</code>.</p>",
+      "params": [],
+      "returns": "A case-folded string.",
+      "example": "word = \"Straße\"\nprint(word.casefold())\n",
+      "notes": [
+        "<strong>Caseless equality checks:</strong> When comparing user input where case should be ignored across all languages, <code>text1.casefold() == text2.casefold()</code> is the recommended best practice."
+      ],
+      "related": [
+        "string-lower",
+        "string-upper",
+        "string-swapcase"
+      ],
+      "output": "strasse"
+    },
+    {
+      "id": "string-center",
+      "name": "center()",
+      "signature": "str.center(width, fillchar=' ')",
+      "summary": "Pad both sides so text is centred in a chosen width.",
+      "description": "<p><code>str.center()</code> returns a centered string of length <code>width</code>, padded with <code>fillchar</code> (default is a space).</p><p>If <code>width</code> is less than or equal to the string length, the original string is returned unaltered.</p>",
+      "params": [
+        {
+          "name": "width",
+          "desc": "The total width of the returned string."
+        },
+        {
+          "name": "fillchar",
+          "desc": "One character to use for padding; it defaults to a space."
+        }
+      ],
+      "returns": "A centred string, padded to the requested width.",
+      "example": "word = \"cat\"\nprint(word.center(7, \"-\"))\n",
+      "notes": [
+        "<strong>Single character fillchar:</strong> <code>fillchar</code> must be exactly one character long; passing an empty string or multi-character string raises <code>TypeError</code>."
+      ],
+      "related": [
+        "string-ljust",
+        "string-rjust",
+        "string-zfill"
+      ],
+      "output": "--cat--"
+    },
+    {
+      "id": "string-count",
+      "name": "count()",
+      "signature": "str.count(sub, start=0, end=len(str))",
+      "summary": "Count how many non-overlapping times some text appears.",
+      "description": "<p><code>str.count()</code> returns the number of non-overlapping occurrences of substring <code>sub</code> in the range <code>[start, end]</code>.</p>",
+      "params": [
+        {
+          "name": "sub",
+          "desc": "The text to count."
+        },
+        {
+          "name": "start",
+          "desc": "Optional starting position."
+        },
+        {
+          "name": "end",
+          "desc": "Optional position where the search stops."
+        }
+      ],
+      "returns": "An integer count.",
+      "example": "text = \"banana\"\nprint(text.count(\"an\"))\n",
+      "notes": [
+        "<strong>Non-overlapping matches:</strong> <code>'aaaa'.count('aa')</code> returns <code>2</code>, not <code>3</code>, because matched characters are not reused."
+      ],
+      "related": [
+        "string-find",
+        "string-replace",
+        "string-rfind"
+      ],
+      "output": "2"
+    },
+    {
+      "id": "string-encode",
+      "name": "encode()",
+      "signature": "str.encode(encoding='utf-8', errors='strict')",
+      "summary": "Turn text into bytes using an encoding such as UTF-8.",
+      "description": "<p><code>str.encode()</code> returns an encoded version of the string as a <code>bytes</code> object using the specified character encoding (default is <code>'utf-8'</code>).</p>",
+      "params": [
+        {
+          "name": "encoding",
+          "desc": "The character encoding to use; UTF-8 is the default."
+        },
+        {
+          "name": "errors",
+          "desc": "How to handle characters that cannot be encoded."
+        }
+      ],
+      "returns": "A bytes object.",
+      "example": "text = \"café\"\nprint(text.encode(\"utf-8\"))\n",
+      "notes": [
+        "<strong>Error handling strategies:</strong> The <code>errors</code> parameter controls behavior on unencodable characters: <code>'strict'</code> (raises <code>UnicodeEncodeError</code>), <code>'ignore'</code> (skips character), or <code>'replace'</code> (inserts <code>?</code>)."
+      ],
+      "related": [
+        "string-isascii",
+        "string-translate",
+        "string-format"
+      ],
+      "output": "b'caf\\xc3\\xa9'"
+    },
+    {
+      "id": "string-endswith",
+      "name": "endswith()",
+      "signature": "str.endswith(suffix, start=0, end=len(str))",
+      "summary": "Check whether text ends with a particular suffix.",
+      "description": "<p><code>str.endswith()</code> returns <code>True</code> if the string ends with the specified suffix; otherwise returns <code>False</code>.</p><p>The suffix can also be a tuple of string suffixes to look for.</p>",
+      "params": [
+        {
+          "name": "suffix",
+          "desc": "Text, or a tuple of text choices, to look for at the end."
+        },
+        {
+          "name": "start",
+          "desc": "Optional starting position."
+        },
+        {
+          "name": "end",
+          "desc": "Optional position where the check stops."
+        }
+      ],
+      "returns": "True or False.",
+      "example": "filename = \"report.txt\"\nprint(filename.endswith(\".txt\"))\n",
+      "notes": [
+        "<strong>Tuple of suffixes:</strong> Passing a tuple like <code>filename.endswith(('.png', '.jpg', '.gif'))</code> checks for multiple allowed extensions in a single readable call."
+      ],
+      "related": [
+        "string-startswith",
+        "string-removesuffix",
+        "string-find"
+      ],
+      "output": "True"
+    },
+    {
+      "id": "string-expandtabs",
+      "name": "expandtabs()",
+      "signature": "str.expandtabs(tabsize=8)",
+      "summary": "Replace tab characters with spaces up to the next tab stop.",
+      "description": "<p>Replace tab characters with spaces up to the next tab stop.</p>",
+      "params": [
+        {
+          "name": "tabsize",
+          "desc": "The number of spaces between tab stops."
+        }
+      ],
+      "returns": "A new string with tabs expanded.",
+      "example": "text = \"a\\tb\"\nprint(text.expandtabs(4))\n",
+      "notes": [],
+      "related": [
+        "string-replace",
+        "string-strip",
+        "string-split"
+      ],
+      "output": "a   b"
+    },
+    {
+      "id": "string-find",
+      "name": "find()",
+      "signature": "str.find(sub, start=0, end=len(str))",
+      "summary": "Find the first position of some text without raising an error when it is missing.",
+      "description": "<p><code>str.find()</code> returns the lowest index where substring <code>sub</code> is found within the slice <code>[start, end]</code>.</p><p>If <code>sub</code> is not found, it returns <code>-1</code> instead of raising an exception.</p>",
+      "params": [
+        {
+          "name": "sub",
+          "desc": "The text to look for."
+        },
+        {
+          "name": "start",
+          "desc": "Optional starting position."
+        },
+        {
+          "name": "end",
+          "desc": "Optional position where the search stops."
+        }
+      ],
+      "returns": "The first index, or -1 if the text is not found.",
+      "example": "text = \"banana\"\nprint(text.find(\"na\"))\n",
+      "notes": [
+        "<strong>find() vs index():</strong> Use <code>find()</code> when a missing substring should return <code>-1</code> for boolean checks; use <code>index()</code> if missing values should raise a <code>ValueError</code>."
+      ],
+      "related": [
+        "string-index",
+        "string-rfind",
+        "string-count"
+      ],
+      "output": "2"
+    },
+    {
+      "id": "string-format",
+      "name": "format()",
+      "signature": "str.format(*args, **kwargs)",
+      "summary": "Fill replacement fields in text with values.",
+      "description": "<p><code>str.format()</code> performs string formatting operations by substituting positional and keyword arguments into replacement fields delimited by curly braces <code>{}</code>.</p>",
+      "params": [
+        {
+          "name": "*args",
+          "desc": "Values used by numbered or empty replacement fields."
+        },
+        {
+          "name": "**kwargs",
+          "desc": "Named values used by named replacement fields."
+        }
+      ],
+      "returns": "A new formatted string.",
+      "example": "template = \"Hello, {}!\"\nprint(template.format(\"Sam\"))\n",
+      "notes": [
+        "<strong>f-strings vs format():</strong> In modern Python, f-strings (<code>f'{var}'</code>) are generally preferred for inline readability, but <code>str.format()</code> remains essential for reusable template strings."
+      ],
+      "related": [
+        "string-format_map",
+        "string-join",
+        "string-replace"
+      ],
+      "output": "Hello, Sam!"
+    },
+    {
+      "id": "string-format_map",
+      "name": "format_map()",
+      "signature": "str.format_map(mapping)",
+      "summary": "Fill named replacement fields from one mapping such as a dictionary.",
+      "description": "<p>Replace named fields such as <code>{name}</code> using values from one dictionary-like mapping.</p><p>This is useful when all replacement values are already collected in a dictionary.</p>",
+      "params": [
+        {
+          "name": "mapping",
+          "desc": "A dictionary-like object that supplies values for named fields."
+        }
+      ],
+      "returns": "A new formatted string.",
+      "example": "template = \"Hello, {name}!\"\nvalues = {\"name\": \"Ada\"}\nprint(template.format_map(values))\n",
+      "notes": [
+        "<code>format_map()</code> takes one mapping, while <code>format()</code> accepts separate positional and named values."
+      ],
+      "related": [
+        "string-format",
+        "string-join",
+        "string-replace"
+      ],
+      "output": "Hello, Ada!"
+    },
+    {
+      "id": "string-index",
+      "name": "index()",
+      "signature": "str.index(sub, start=0, end=len(str))",
+      "summary": "Find the first position of some text and raise an error if it is missing.",
+      "description": "<p><code>str.index()</code> is like <code>str.find()</code>, but raises a <code>ValueError</code> when the substring is not found instead of returning <code>-1</code>.</p>",
+      "params": [
+        {
+          "name": "sub",
+          "desc": "The text to look for."
+        },
+        {
+          "name": "start",
+          "desc": "Optional starting position."
+        },
+        {
+          "name": "end",
+          "desc": "Optional position where the search stops."
+        }
+      ],
+      "returns": "The first index where the text occurs.",
+      "example": "text = \"banana\"\nprint(text.index(\"na\"))\n",
+      "notes": [
+        "<strong>Exception safety:</strong> Wrap in <code>try...except ValueError</code> or use <code>in</code> before calling if the substring presence is uncertain."
+      ],
+      "related": [
+        "string-find",
+        "string-rindex",
+        "string-count"
+      ],
+      "output": "2"
+    },
+    {
+      "id": "string-isalnum",
+      "name": "isalnum()",
+      "signature": "str.isalnum()",
+      "summary": "Check whether every character is a letter or a number.",
+      "description": "<p>Check whether every character is a letter or a number.</p>",
+      "params": [],
+      "returns": "True when the string is non-empty and all characters are alphanumeric; otherwise False.",
+      "example": "text = \"Code123\"\nprint(text.isalnum())\n",
+      "notes": [],
+      "related": [
+        "string-isalpha",
+        "string-isdigit",
+        "string-isidentifier"
+      ],
+      "output": "True"
+    },
+    {
+      "id": "string-isalpha",
+      "name": "isalpha()",
+      "signature": "str.isalpha()",
+      "summary": "Check whether every character is a letter.",
+      "description": "<p>Check whether every character is a letter.</p>",
+      "params": [],
+      "returns": "True when the string is non-empty and all characters are alphabetic; otherwise False.",
+      "example": "text = \"Python\"\nprint(text.isalpha())\n",
+      "notes": [],
+      "related": [
+        "string-isalnum",
+        "string-isdigit",
+        "string-islower"
+      ],
+      "output": "True"
+    },
+    {
+      "id": "string-isascii",
+      "name": "isascii()",
+      "signature": "str.isascii()",
+      "summary": "Check whether every character is an ASCII character.",
+      "description": "<p>Check whether every character is an ASCII character.</p>",
+      "params": [],
+      "returns": "True if every character is ASCII, including the empty string; otherwise False.",
+      "example": "text = \"café\"\nprint(text.isascii())\n",
+      "notes": [],
+      "related": [
+        "string-encode",
+        "string-isprintable",
+        "string-isalpha"
+      ],
+      "output": "False"
+    },
+    {
+      "id": "string-isdecimal",
+      "name": "isdecimal()",
+      "signature": "str.isdecimal()",
+      "summary": "Check for characters used as base-10 decimal digits.",
+      "description": "<p>Check for characters used as base-10 decimal digits.</p>",
+      "params": [],
+      "returns": "True when the string is non-empty and all characters are decimal digits; otherwise False.",
+      "example": "text = \"123\"\nprint(text.isdecimal())\n",
+      "notes": [
+        "<code>isdecimal()</code> is the narrowest digit check. <code>isdigit()</code> also accepts some digit characters such as superscripts, and <code>isnumeric()</code> accepts still more numeric characters."
+      ],
+      "related": [
+        "string-isdigit",
+        "string-isnumeric",
+        "string-isalnum"
+      ],
+      "output": "True"
+    },
+    {
+      "id": "string-isdigit",
+      "name": "isdigit()",
+      "signature": "str.isdigit()",
+      "summary": "Check whether every character is a digit, including some special digit characters.",
+      "description": "<p>Check whether every character is a digit, including some special digit characters.</p>",
+      "params": [],
+      "returns": "True when the string is non-empty and all characters are digits; otherwise False.",
+      "example": "text = \"Â²\"\nprint(text.isdigit())\n",
+      "notes": [
+        "<code>isdigit()</code> accepts more characters than <code>isdecimal()</code>, such as superscript 2. <code>isnumeric()</code> accepts an even wider set."
+      ],
+      "related": [
+        "string-isdecimal",
+        "string-isnumeric",
+        "string-isalnum"
+      ],
+      "output": "True"
+    },
+    {
+      "id": "string-isidentifier",
+      "name": "isidentifier()",
+      "signature": "str.isidentifier()",
+      "summary": "Check whether text can be used as a Python identifier.",
+      "description": "<p>Check whether text can be used as a Python identifier.</p>",
+      "params": [],
+      "returns": "True if the string is a valid identifier; otherwise False.",
+      "example": "name = \"user_name\"\nprint(name.isidentifier())\n",
+      "notes": [
+        "A valid identifier may still be a Python keyword, so use <code>keyword.iskeyword()</code> when that distinction matters."
+      ],
+      "related": [
+        "string-isalnum",
+        "string-isalpha",
+        "string-islower"
+      ],
+      "output": "True"
+    },
+    {
+      "id": "string-islower",
+      "name": "islower()",
+      "signature": "str.islower()",
+      "summary": "Check whether all cased characters are lowercase.",
+      "description": "<p>Check whether all cased characters are lowercase.</p>",
+      "params": [],
+      "returns": "True when there is at least one cased character and all cased characters are lowercase; otherwise False.",
+      "example": "text = \"hello!\"\nprint(text.islower())\n",
+      "notes": [],
+      "related": [
+        "string-isupper",
+        "string-istitle",
+        "string-lower"
+      ],
+      "output": "True"
+    },
+    {
+      "id": "string-isnumeric",
+      "name": "isnumeric()",
+      "signature": "str.isnumeric()",
+      "summary": "Check whether every character has a numeric value.",
+      "description": "<p>Check whether every character has a numeric value.</p>",
+      "params": [],
+      "returns": "True when the string is non-empty and all characters are numeric; otherwise False.",
+      "example": "text = \"Â½\"\nprint(text.isnumeric())\n",
+      "notes": [
+        "<code>isnumeric()</code> is the broadest of the three common number checks. It accepts characters such as fractions that <code>isdigit()</code> and <code>isdecimal()</code> may reject."
+      ],
+      "related": [
+        "string-isdecimal",
+        "string-isdigit",
+        "string-isalnum"
+      ],
+      "output": "True"
+    },
+    {
+      "id": "string-isprintable",
+      "name": "isprintable()",
+      "signature": "str.isprintable()",
+      "summary": "Check whether all characters can be printed, apart from the empty string which also passes.",
+      "description": "<p>Check whether all characters can be printed, apart from the empty string which also passes.</p>",
+      "params": [],
+      "returns": "True if every character is printable or the string is empty; otherwise False.",
+      "example": "text = \"Hello\\n\"\nprint(text.isprintable())\n",
+      "notes": [],
+      "related": [
+        "string-isspace",
+        "string-isascii",
+        "string-strip"
+      ],
+      "output": "False"
+    },
+    {
+      "id": "string-isspace",
+      "name": "isspace()",
+      "signature": "str.isspace()",
+      "summary": "Check whether every character is whitespace.",
+      "description": "<p>Check whether every character is whitespace.</p>",
+      "params": [],
+      "returns": "True when the string is non-empty and all characters are whitespace; otherwise False.",
+      "example": "text = \" \\t\\n\"\nprint(text.isspace())\n",
+      "notes": [],
+      "related": [
+        "string-strip",
+        "string-split",
+        "string-isprintable"
+      ],
+      "output": "True"
+    },
+    {
+      "id": "string-istitle",
+      "name": "istitle()",
+      "signature": "str.istitle()",
+      "summary": "Check whether cased words follow title case.",
+      "description": "<p>Check whether cased words follow title case.</p>",
+      "params": [],
+      "returns": "True when the string has at least one cased character and each word follows title-case rules; otherwise False.",
+      "example": "text = \"The Quick Fox\"\nprint(text.istitle())\n",
+      "notes": [],
+      "related": [
+        "string-title",
+        "string-islower",
+        "string-isupper"
+      ],
+      "output": "True"
+    },
+    {
+      "id": "string-isupper",
+      "name": "isupper()",
+      "signature": "str.isupper()",
+      "summary": "Check whether all cased characters are uppercase.",
+      "description": "<p>Check whether all cased characters are uppercase.</p>",
+      "params": [],
+      "returns": "True when there is at least one cased character and all cased characters are uppercase; otherwise False.",
+      "example": "text = \"HELLO!\"\nprint(text.isupper())\n",
+      "notes": [],
+      "related": [
+        "string-islower",
+        "string-istitle",
+        "string-upper"
+      ],
+      "output": "True"
+    },
+    {
+      "id": "string-join",
+      "name": "join()",
+      "signature": "str.join(iterable)",
+      "summary": "Join several strings together using this string as the separator.",
+      "description": "<p><code>str.join()</code> returns a string concatenated from the elements of <code>iterable</code>, using the calling string as the delimiter between each item.</p>",
+      "params": [
+        {
+          "name": "iterable",
+          "desc": "An iterable containing strings, such as a list of words."
+        }
+      ],
+      "returns": "One combined string.",
+      "example": "words = [\"red\", \"green\", \"blue\"]\nprint(\", \".join(words))\n",
+      "notes": [
+        "<strong>Strings only:</strong> All items in the iterable must be strings. If any element is an int or other type, convert with <code>map(str, items)</code> or a generator before calling <code>join()</code>."
+      ],
+      "related": [
+        "string-split",
+        "string-rsplit",
+        "string-format"
+      ],
+      "output": "red, green, blue"
+    },
+    {
+      "id": "string-ljust",
+      "name": "ljust()",
+      "signature": "str.ljust(width, fillchar=' ')",
+      "summary": "Pad the right side so text reaches a chosen width.",
+      "description": "<p>Pad the right side so text reaches a chosen width.</p>",
+      "params": [
+        {
+          "name": "width",
+          "desc": "The total width of the returned string."
+        },
+        {
+          "name": "fillchar",
+          "desc": "One character to use for padding; it defaults to a space."
+        }
+      ],
+      "returns": "A left-justified string, padded to the requested width.",
+      "example": "word = \"cat\"\nprint(word.ljust(6, \".\"))\n",
+      "notes": [],
+      "related": [
+        "string-center",
+        "string-rjust",
+        "string-zfill"
+      ],
+      "output": "cat..."
+    },
+    {
+      "id": "string-lower",
+      "name": "lower()",
+      "signature": "str.lower()",
+      "summary": "Return a lowercase copy of text.",
+      "description": "<p><code>str.lower()</code> returns a copy of the string with all cased characters converted to lowercase.</p>",
+      "params": [],
+      "returns": "A new string with cased characters converted to lowercase.",
+      "example": "text = \"HeLLo\"\nprint(text.lower())\n",
+      "notes": [
+        "<strong>ASCII & Unicode:</strong> Converts both standard ASCII and Unicode characters to their lowercase equivalents."
+      ],
+      "related": [
+        "string-upper",
+        "string-casefold",
+        "string-swapcase"
+      ],
+      "output": "hello"
+    },
+    {
+      "id": "string-lstrip",
+      "name": "lstrip()",
+      "signature": "str.lstrip(chars=None)",
+      "summary": "Remove whitespace or chosen characters from the left end.",
+      "description": "<p><code>str.lstrip()</code> returns a copy of the string with leading characters removed.</p><p>If <code>chars</code> is omitted or <code>None</code>, all leading whitespace is stripped.</p>",
+      "params": [
+        {
+          "name": "chars",
+          "desc": "Optional characters to remove from the left end; it is not a literal prefix."
+        }
+      ],
+      "returns": "A new string with matching leading characters removed.",
+      "example": "text = \"  hello\"\nprint(\"[\" + text.lstrip() + \"]\")\n",
+      "notes": [
+        "<strong>Set of characters:</strong> The <code>chars</code> argument is a set of individual characters to strip, not a literal prefix. To strip a literal prefix, use <code>removeprefix()</code>."
+      ],
+      "related": [
+        "string-rstrip",
+        "string-strip",
+        "string-removeprefix"
+      ],
+      "output": "[hello]"
+    },
+    {
+      "id": "string-maketrans",
+      "name": "maketrans()",
+      "signature": "str.maketrans(x, y=None, z=None)",
+      "summary": "Create a translation table for use with translate().",
+      "description": "<p>Create a table that tells <code>translate()</code> how to change characters.</p><p>Call it on <code>str</code>, then pass the table to a string's <code>translate()</code> method.</p>",
+      "params": [
+        {
+          "name": "x",
+          "desc": "A mapping, or a string of characters to translate."
+        },
+        {
+          "name": "y",
+          "desc": "When x is a string, replacement characters of the same length."
+        },
+        {
+          "name": "z",
+          "desc": "Optional characters to delete."
+        }
+      ],
+      "returns": "A dictionary suitable for str.translate().",
+      "example": "table = str.maketrans(\"abc\", \"123\")\nprint(\"abc\".translate(table))\n",
+      "notes": [],
+      "related": [
+        "string-translate",
+        "string-replace",
+        "string-swapcase"
+      ],
+      "output": "123"
+    },
+    {
+      "id": "string-partition",
+      "name": "partition()",
+      "signature": "str.partition(sep)",
+      "summary": "Split text once at the first separator and keep the separator in the result.",
+      "description": "<p><code>str.partition()</code> splits the string at the first occurrence of <code>sep</code> and returns a 3-tuple: <code>(head, sep, tail)</code>.</p><p>If <code>sep</code> is not found, returns <code>(string, '', '')</code>.</p>",
+      "params": [
+        {
+          "name": "sep",
+          "desc": "The separator text to find; it cannot be empty."
+        }
+      ],
+      "returns": "A three-item tuple: text before the separator, the separator, and text after it.",
+      "example": "text = \"name=value\"\nprint(text.partition(\"=\"))\n",
+      "notes": [
+        "<strong>Always returns 3 elements:</strong> Guarantees a 3-tuple output, making it much easier to unpack safely than <code>split()</code>."
+      ],
+      "related": [
+        "string-rpartition",
+        "string-split",
+        "string-rsplit"
+      ],
+      "output": "('name', '=', 'value')"
+    },
+    {
+      "id": "string-removeprefix",
+      "name": "removeprefix()",
+      "signature": "str.removeprefix(prefix, /)",
+      "summary": "Remove one exact prefix if it is present.",
+      "description": "<p><code>str.removeprefix()</code> (Python 3.9+) returns a copy of the string with the specified exact prefix removed if present.</p>",
+      "params": [
+        {
+          "name": "prefix",
+          "desc": "The exact starting text to remove."
+        }
+      ],
+      "returns": "A new string with the prefix removed, or the original text if it does not start with that prefix.",
+      "example": "text = \"unhappy\"\nprint(text.removeprefix(\"un\"))\n",
+      "notes": [
+        "<strong>removeprefix() vs lstrip():</strong> <code>removeprefix('Test_')</code> removes the exact substring <code>'Test_'</code>, whereas <code>lstrip('Test_')</code> strips any leading combination of <code>'T'</code>, <code>'e'</code>, <code>'s'</code>, <code>'t'</code>, and <code>'_'</code>."
+      ],
+      "related": [
+        "string-removesuffix",
+        "string-lstrip",
+        "string-strip"
+      ],
+      "output": "happy"
+    },
+    {
+      "id": "string-removesuffix",
+      "name": "removesuffix()",
+      "signature": "str.removesuffix(suffix, /)",
+      "summary": "Remove one exact suffix if it is present.",
+      "description": "<p><code>str.removesuffix()</code> (Python 3.9+) returns a copy of the string with the specified exact suffix removed if present.</p>",
+      "params": [
+        {
+          "name": "suffix",
+          "desc": "The exact ending text to remove."
+        }
+      ],
+      "returns": "A new string with the suffix removed, or the original text if it does not end with that suffix.",
+      "example": "filename = \"report.txt\"\nprint(filename.removesuffix(\".txt\"))\n",
+      "notes": [
+        "<strong>Safe file extension trimming:</strong> Ideal for safely stripping file extensions like <code>filename.removesuffix('.py')</code>."
+      ],
+      "related": [
+        "string-removeprefix",
+        "string-rstrip",
+        "string-endswith"
+      ],
+      "output": "report"
+    },
+    {
+      "id": "string-replace",
+      "name": "replace()",
+      "signature": "str.replace(old, new, count=-1)",
+      "summary": "Replace matching text with new text.",
+      "description": "<p><code>str.replace()</code> returns a copy of the string with all occurrences of substring <code>old</code> replaced by <code>new</code>.</p><p>The optional <code>count</code> parameter limits the number of replacements performed from left to right.</p>",
+      "params": [
+        {
+          "name": "old",
+          "desc": "The text to replace."
+        },
+        {
+          "name": "new",
+          "desc": "Replacement text."
+        },
+        {
+          "name": "count",
+          "desc": "Optional maximum number of replacements; by default all matches are replaced."
+        }
+      ],
+      "returns": "A new string with replacements made.",
+      "example": "text = \"one fish two fish\"\nprint(text.replace(\"fish\", \"cat\", 1))\n",
+      "notes": [
+        "<strong>Immutability:</strong> Strings in Python are immutable; <code>replace()</code> always returns a new string and does not alter the original."
+      ],
+      "related": [
+        "string-translate",
+        "string-find",
+        "string-count"
+      ],
+      "output": "one cat two fish"
+    },
+    {
+      "id": "string-rfind",
+      "name": "rfind()",
+      "signature": "str.rfind(sub, start=0, end=len(str))",
+      "summary": "Find the last position of some text without raising an error when it is missing.",
+      "description": "<p>Find the last position of some text without raising an error when it is missing.</p>",
+      "params": [
+        {
+          "name": "sub",
+          "desc": "The text to look for."
+        },
+        {
+          "name": "start",
+          "desc": "Optional starting position."
+        },
+        {
+          "name": "end",
+          "desc": "Optional position where the search stops."
+        }
+      ],
+      "returns": "The highest index, or -1 if the text is not found.",
+      "example": "text = \"banana\"\nprint(text.rfind(\"na\"))\n",
+      "notes": [
+        "<code>rfind()</code> searches from the right for the last match; <code>find()</code> returns the first match."
+      ],
+      "related": [
+        "string-find",
+        "string-rindex",
+        "string-count"
+      ],
+      "output": "4"
+    },
+    {
+      "id": "string-rindex",
+      "name": "rindex()",
+      "signature": "str.rindex(sub, start=0, end=len(str))",
+      "summary": "Find the last position of some text and raise an error if it is missing.",
+      "description": "<p>Find the last position of some text and raise an error if it is missing.</p>",
+      "params": [
+        {
+          "name": "sub",
+          "desc": "The text to look for."
+        },
+        {
+          "name": "start",
+          "desc": "Optional starting position."
+        },
+        {
+          "name": "end",
+          "desc": "Optional position where the search stops."
+        }
+      ],
+      "returns": "The highest index where the text occurs.",
+      "example": "text = \"banana\"\nprint(text.rindex(\"na\"))\n",
+      "notes": [
+        "<code>rindex()</code> raises <code>ValueError</code> if the text is missing, while <code>rfind()</code> returns <code>-1</code>."
+      ],
+      "related": [
+        "string-index",
+        "string-rfind",
+        "string-find"
+      ],
+      "output": "4"
+    },
+    {
+      "id": "string-rjust",
+      "name": "rjust()",
+      "signature": "str.rjust(width, fillchar=' ')",
+      "summary": "Pad the left side so text reaches a chosen width.",
+      "description": "<p>Pad the left side so text reaches a chosen width.</p>",
+      "params": [
+        {
+          "name": "width",
+          "desc": "The total width of the returned string."
+        },
+        {
+          "name": "fillchar",
+          "desc": "One character to use for padding; it defaults to a space."
+        }
+      ],
+      "returns": "A right-justified string, padded to the requested width.",
+      "example": "word = \"cat\"\nprint(word.rjust(6, \".\"))\n",
+      "notes": [],
+      "related": [
+        "string-center",
+        "string-ljust",
+        "string-zfill"
+      ],
+      "output": "...cat"
+    },
+    {
+      "id": "string-rpartition",
+      "name": "rpartition()",
+      "signature": "str.rpartition(sep)",
+      "summary": "Split text once at the last separator and keep the separator in the result.",
+      "description": "<p>Split text once at the last separator and keep the separator in the result.</p>",
+      "params": [
+        {
+          "name": "sep",
+          "desc": "The separator text to find; it cannot be empty."
+        }
+      ],
+      "returns": "A three-item tuple: text before the separator, the separator, and text after it.",
+      "example": "text = \"name=value\"\nprint(text.rpartition(\"=\"))\n",
+      "notes": [
+        "<code>rpartition()</code> uses the last separator, while <code>partition()</code> uses the first. Both always return three items."
+      ],
+      "related": [
+        "string-partition",
+        "string-rsplit",
+        "string-split"
+      ],
+      "output": "('name', '=', 'value')"
+    },
+    {
+      "id": "string-rsplit",
+      "name": "rsplit()",
+      "signature": "str.rsplit(sep=None, maxsplit=-1)",
+      "summary": "Split text into a list, starting from the right when a limit is used.",
+      "description": "<p>Split text into a list, starting from the right when a limit is used.</p>",
+      "params": [
+        {
+          "name": "sep",
+          "desc": "The separator to split on; if omitted, whitespace is used."
+        },
+        {
+          "name": "maxsplit",
+          "desc": "Maximum number of splits; -1 means no limit."
+        }
+      ],
+      "returns": "A list of pieces from the string.",
+      "example": "text = \"a,b,c\"\nprint(text.rsplit(\",\", 1))\n",
+      "notes": [
+        "With a <code>maxsplit</code> limit, <code>rsplit()</code> keeps the left part together. <code>split()</code> applies the limit from the left instead."
+      ],
+      "related": [
+        "string-split",
+        "string-partition",
+        "string-rpartition"
+      ],
+      "output": "['a,b', 'c']"
+    },
+    {
+      "id": "string-rstrip",
+      "name": "rstrip()",
+      "signature": "str.rstrip(chars=None)",
+      "summary": "Remove whitespace or chosen characters from the right end.",
+      "description": "<p>Remove whitespace or chosen characters from the right end.</p>",
+      "params": [
+        {
+          "name": "chars",
+          "desc": "Optional characters to remove from the right end; it is not a literal suffix."
+        }
+      ],
+      "returns": "A new string with matching trailing characters removed.",
+      "example": "text = \"hello  \"\nprint(\"[\" + text.rstrip() + \"]\")\n",
+      "notes": [
+        "<code>rstrip(chars)</code> removes any matching characters repeatedly, not one exact suffix. Use <code>removesuffix()</code> for one exact suffix."
+      ],
+      "related": [
+        "string-lstrip",
+        "string-strip",
+        "string-removesuffix"
+      ],
+      "output": "[hello]"
+    },
+    {
+      "id": "string-split",
+      "name": "split()",
+      "signature": "str.split(sep=None, maxsplit=-1)",
+      "summary": "Split text into a list of pieces.",
+      "description": "<p><code>str.split()</code> splits the string into a list of substrings using <code>sep</code> as the delimiter.</p><p>If <code>sep</code> is omitted or <code>None</code>, any consecutive whitespace is treated as a delimiter and leading/trailing whitespace is discarded.</p>",
+      "params": [
+        {
+          "name": "sep",
+          "desc": "The separator to split on; if omitted, whitespace is used."
+        },
+        {
+          "name": "maxsplit",
+          "desc": "Maximum number of splits; -1 means no limit."
+        }
+      ],
+      "returns": "A list of pieces from the string.",
+      "example": "text = \"red,green,blue\"\nprint(text.split(\",\"))\n",
+      "notes": [
+        "<strong>Whitespace splitting:</strong> <code>'a  b   c'.split()</code> splits on arbitrary runs of spaces, tabs, and newlines into <code>['a', 'b', 'c']</code>."
+      ],
+      "related": [
+        "string-rsplit",
+        "string-partition",
+        "string-join"
+      ],
+      "output": "['red', 'green', 'blue']"
+    },
+    {
+      "id": "string-splitlines",
+      "name": "splitlines()",
+      "signature": "str.splitlines(keepends=False)",
+      "summary": "Split text at line boundaries.",
+      "description": "<p><code>str.splitlines()</code> returns a list of lines in the string, breaking at line boundaries (<code>\\n</code>, <code>\\r\\n</code>, <code>\\r</code>).</p>",
+      "params": [
+        {
+          "name": "keepends",
+          "desc": "If True, keep each line ending in the returned pieces."
+        }
+      ],
+      "returns": "A list of lines.",
+      "example": "text = \"first\\nsecond\"\nprint(text.splitlines())\n",
+      "notes": [
+        "<strong>keepends option:</strong> Passing <code>keepends=True</code> preserves the trailing newline characters in each item of the returned list."
+      ],
+      "related": [
+        "string-split",
+        "string-rsplit",
+        "string-strip"
+      ],
+      "output": "['first', 'second']"
+    },
+    {
+      "id": "string-startswith",
+      "name": "startswith()",
+      "signature": "str.startswith(prefix, start=0, end=len(str))",
+      "summary": "Check whether text starts with a particular prefix.",
+      "description": "<p><code>str.startswith()</code> returns <code>True</code> if the string starts with the specified prefix; otherwise returns <code>False</code>.</p>",
+      "params": [
+        {
+          "name": "prefix",
+          "desc": "Text, or a tuple of text choices, to look for at the start."
+        },
+        {
+          "name": "start",
+          "desc": "Optional starting position."
+        },
+        {
+          "name": "end",
+          "desc": "Optional position where the check stops."
+        }
+      ],
+      "returns": "True or False.",
+      "example": "text = \"Python\"\nprint(text.startswith(\"Py\"))\n",
+      "notes": [
+        "<strong>Tuple of prefixes:</strong> You can pass a tuple of candidate prefixes: <code>url.startswith(('https://', 'http://'))</code>."
+      ],
+      "related": [
+        "string-endswith",
+        "string-removeprefix",
+        "string-find"
+      ],
+      "output": "True"
+    },
+    {
+      "id": "string-strip",
+      "name": "strip()",
+      "signature": "str.strip(chars=None)",
+      "summary": "Remove whitespace or chosen characters from both ends.",
+      "description": "<p><code>str.strip()</code> returns a copy of the string with leading and trailing characters removed (whitespace by default).</p>",
+      "params": [
+        {
+          "name": "chars",
+          "desc": "Optional characters to remove from both ends; it is not a literal prefix or suffix."
+        }
+      ],
+      "returns": "A new string with matching leading and trailing characters removed.",
+      "example": "text = \"  hello  \"\nprint(\"[\" + text.strip() + \"]\")\n",
+      "notes": [
+        "<strong>Character set behavior:</strong> <code>'#hello!'.strip('#!')</code> strips both <code>#</code> and <code>!</code> from both ends."
+      ],
+      "related": [
+        "string-lstrip",
+        "string-rstrip",
+        "string-removeprefix",
+        "string-removesuffix"
+      ],
+      "output": "[hello]"
+    },
+    {
+      "id": "string-swapcase",
+      "name": "swapcase()",
+      "signature": "str.swapcase()",
+      "summary": "Return a copy with uppercase and lowercase letters swapped.",
+      "description": "<p>Return a copy with uppercase and lowercase letters swapped.</p>",
+      "params": [],
+      "returns": "A new string with the case of each cased character reversed.",
+      "example": "text = \"PyTHON\"\nprint(text.swapcase())\n",
+      "notes": [],
+      "related": [
+        "string-lower",
+        "string-upper",
+        "string-casefold"
+      ],
+      "output": "pYthon"
+    },
+    {
+      "id": "string-title",
+      "name": "title()",
+      "signature": "str.title()",
+      "summary": "Return a copy with words changed to title case.",
+      "description": "<p>Return a copy with words changed to title case.</p>",
+      "params": [],
+      "returns": "A new string with the first cased character of each word uppercase and the rest lowercase.",
+      "example": "text = \"hello world\"\nprint(text.title())\n",
+      "notes": [],
+      "related": [
+        "string-istitle",
+        "string-capitalize",
+        "string-lower"
+      ],
+      "output": "Hello World"
+    },
+    {
+      "id": "string-translate",
+      "name": "translate()",
+      "signature": "str.translate(table)",
+      "summary": "Replace or remove characters according to a translation table.",
+      "description": "<p>Replace or remove characters according to a translation table.</p>",
+      "params": [
+        {
+          "name": "table",
+          "desc": "A mapping from character code points to replacement text, code points, or None."
+        }
+      ],
+      "returns": "A new translated string.",
+      "example": "table = str.maketrans(\"abc\", \"123\")\nprint(\"cab\".translate(table))\n",
+      "notes": [],
+      "related": [
+        "string-maketrans",
+        "string-replace",
+        "string-encode"
+      ],
+      "output": "312"
+    },
+    {
+      "id": "string-upper",
+      "name": "upper()",
+      "signature": "str.upper()",
+      "summary": "Return an uppercase copy of text.",
+      "description": "<p><code>str.upper()</code> returns a copy of the string with all cased characters converted to uppercase.</p>",
+      "params": [],
+      "returns": "A new string with cased characters converted to uppercase.",
+      "example": "text = \"HeLLo\"\nprint(text.upper())\n",
+      "notes": [
+        "<strong>Case conversions:</strong> Non-alphabetical characters (numbers, punctuation) are unaffected."
+      ],
+      "related": [
+        "string-lower",
+        "string-casefold",
+        "string-swapcase"
+      ],
+      "output": "HELLO"
+    },
+    {
+      "id": "string-zfill",
+      "name": "zfill()",
+      "signature": "str.zfill(width)",
+      "summary": "Pad the left side with zeroes until text reaches a chosen width.",
+      "description": "<p><code>str.zfill()</code> pads the string on the left with ASCII <code>'0'</code> digits until it reaches the specified <code>width</code>.</p><p>Leading signs (<code>+</code> or <code>-</code>) are handled properly by inserting zeros after the sign.</p>",
+      "params": [
+        {
+          "name": "width",
+          "desc": "The total width of the returned string."
+        }
+      ],
+      "returns": "A zero-padded string; a leading plus or minus sign stays at the front.",
+      "example": "number = \"-42\"\nprint(number.zfill(5))\n",
+      "notes": [
+        "<strong>Numeric string formatting:</strong> <code>'-42'.zfill(5)</code> returns <code>'-0042'</code>, preserving the negative sign position."
+      ],
+      "related": [
+        "string-rjust",
+        "string-ljust",
+        "string-center"
+      ],
+      "output": "-0042"
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "lessonId": "strings",
+  "questions": [
+    {
+      "id": "strings-q1",
+      "q": "What does 'cat'[1] return?",
+      "options": [
+        "'c'",
+        "'a'",
+        "'t'",
+        "An error"
+      ],
+      "answer": 1,
+      "explain": "String indexes start at zero, so index 1 is 'a'.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "strings-q2",
+      "q": "What does strip() remove by default?",
+      "options": [
+        "All letters",
+        "Surrounding whitespace",
+        "Every space",
+        "Punctuation"
+      ],
+      "answer": 1,
+      "explain": "strip() removes whitespace at the beginning and end.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "strings-q3",
+      "q": "What does 'go' * 2 produce?",
+      "options": [
+        "'go 2'",
+        "'gogo'",
+        "'go go'",
+        "An error"
+      ],
+      "answer": 1,
+      "explain": "Multiplying a string repeats it.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "strings-q4",
+      "q": "What does this print?<pre>word = 'Python'\nprint(word[1:4])</pre>",
+      "options": [
+        "yth",
+        "Pyt",
+        "tho",
+        "ython"
+      ],
+      "answer": 0,
+      "explain": "A slice includes index 1 up to, but not including, index 4.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "strings-q5",
+      "q": "What does this print?<pre>text = '  hi  '\nprint(text.strip())</pre>",
+      "options": [
+        "hi",
+        "  hi",
+        "hi  ",
+        "  hi  "
+      ],
+      "answer": 0,
+      "explain": "strip() removes whitespace only from the beginning and end.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "strings-q6",
+      "q": "What does this print?<pre>words = 'red,blue'.split(',')\nprint(words)</pre>",
+      "options": [
+        "red,blue",
+        "['red blue']",
+        "['red', 'blue']",
+        "('red', 'blue')"
+      ],
+      "answer": 2,
+      "explain": "split(',') breaks the string at each comma and returns a list of pieces.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "strings-q7",
+      "q": "Which line is the bug if you want to keep the uppercase version in name?",
+      "options": [
+        "name = name.upper()",
+        "print(name.upper())",
+        "upper_name = name.upper()",
+        "name.upper()"
+      ],
+      "answer": 3,
+      "explain": "Strings are immutable, so calling upper() alone does not change the value stored in name.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "strings-q8",
+      "q": "Which snippet joins the strings in colors with a slash between them?",
+      "options": [
+        "colors.join(' / ')",
+        "join(colors, ' / ')",
+        "colors.split(' / ')",
+        "' / '.join(colors)"
+      ],
+      "answer": 3,
+      "explain": "join() is called on the separator string and takes a sequence of strings.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "strings-q9",
+      "q": "What does this print?<pre>print('banana'.find('na'))</pre>",
+      "options": [
+        "-1",
+        "1",
+        "2",
+        "4"
+      ],
+      "answer": 2,
+      "explain": "find() returns the first starting index of the text it finds, which is 2 here.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    },
+    {
+      "id": "strings-q10",
+      "q": "What does this print?<pre>name = 'Ada'\nfor letter in name:\n    print(letter)</pre>",
+      "options": [
+        "Ada",
+        "A d a",
+        "A\nd\na",
+        "['A', 'd', 'a']"
+      ],
+      "answer": 2,
+      "explain": "A for loop visits each character in the string and print writes each one on a new line.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    }
+  ]
+}

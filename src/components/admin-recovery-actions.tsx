@@ -1,0 +1,90 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { Check, Loader2, X } from "lucide-react";
+import {
+  approveRecovery,
+  rejectRecovery,
+  type AdminRecoveryDecision,
+} from "@/app/actions/admin";
+import { Button } from "@/components/ui";
+import { ConfirmModal } from "@/components/confirm-modal";
+
+export function AdminRecoveryActions({
+  requestId,
+  pendingRequest,
+}: {
+  requestId: number;
+  pendingRequest: boolean;
+}) {
+  const [pending, startTransition] = useTransition();
+  const [result, setResult] = useState<AdminRecoveryDecision | null>(null);
+  const [confirmReject, setConfirmReject] = useState(false);
+
+  const executeDecision = (decision: "approve" | "reject") => {
+    setConfirmReject(false);
+    startTransition(async () => {
+      const next =
+        decision === "approve"
+          ? await approveRecovery(requestId)
+          : await rejectRecovery(requestId);
+      setResult(next);
+    });
+  };
+
+  return (
+    <div className="space-y-3">
+      {pendingRequest && !result?.ok ? (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => executeDecision("approve")}
+            disabled={pending}
+            data-testid={`button-approve-recovery-${requestId}`}
+          >
+            {pending ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
+            Approve reset request
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => setConfirmReject(true)}
+            disabled={pending}
+            data-testid={`button-reject-recovery-${requestId}`}
+          >
+            <X size={14} /> Reject
+          </Button>
+        </div>
+      ) : null}
+
+      {result ? (
+        <div
+          role={result.ok ? "status" : "alert"}
+          className={
+            result.ok
+              ? "rounded-lg border border-good/30 bg-good/10 p-3 text-sm text-good"
+              : "rounded-lg border border-bad/30 bg-bad/10 p-3 text-sm text-bad"
+          }
+          data-testid={`text-recovery-decision-${requestId}`}
+        >
+          <p className="font-medium">{result.message}</p>
+        </div>
+      ) : null}
+
+      <ConfirmModal
+        open={confirmReject}
+        onOpenChange={setConfirmReject}
+        title="Reject password-reset request?"
+        description="Are you sure you want to reject this account recovery request?"
+        confirmText="Reject request"
+        cancelText="Cancel"
+        tone="danger"
+        pending={pending}
+        onConfirm={() => executeDecision("reject")}
+      />
+    </div>
+  );
+}
+

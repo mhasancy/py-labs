@@ -1,0 +1,111 @@
+import type { Block } from "@/content";
+import { CodeCard } from "@/components/code";
+
+export function Blocks({ blocks }: { blocks: Block[] }) {
+  return (
+    <>
+      {blocks.map((block, index) => {
+        switch (block.type) {
+          case "heading":
+            return (
+              <h2
+                key={index}
+                id={block.text.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
+                className="mt-9 mb-3 scroll-mt-20 text-xl font-semibold tracking-tight sm:text-2xl"
+              >
+                {block.text}
+              </h2>
+            );
+
+          case "text":
+            return (
+              <div
+                key={index}
+                className="prose-lesson"
+                dangerouslySetInnerHTML={{ __html: block.html }}
+              />
+            );
+
+          case "note":
+            return (
+              <aside
+                key={index}
+                className={`prose-lesson my-5 rounded-md border-l-4 bg-bg-subtle/40 px-4 py-3 text-[15px] ${
+                  block.tone === "warn" ? "border-warn" : "border-primary"
+                }`}
+                dangerouslySetInnerHTML={{ __html: block.html }}
+              />
+            );
+
+          case "syntax":
+            return (
+              <div key={index} className="my-5">
+                {block.caption && (
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-fg">
+                    {block.caption}
+                  </p>
+                )}
+                <pre className="overflow-x-auto rounded-md border border-dashed border-primary/40 bg-primary/5 p-3 font-mono text-[13px] leading-relaxed">
+                  {block.code}
+                </pre>
+              </div>
+            );
+
+          case "table":
+            return (
+              <figure key={index} className="my-6">
+                {block.caption && (
+                  <figcaption className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-fg">
+                    {block.caption}
+                  </figcaption>
+                )}
+                <div className="overflow-x-auto rounded-md border border-border">
+                  <table className="w-full border-collapse text-sm">
+                    <thead className="bg-bg-subtle/50">
+                      <tr>
+                        {block.headers.map((header) => (
+                          <th
+                            key={header}
+                            className="border-b border-border px-3 py-2 text-left font-semibold"
+                          >
+                            {header}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {block.rows.map((row, rowIndex) => (
+                        <tr key={rowIndex} className="odd:bg-bg-subtle/20">
+                          {row.map((cell, cellIndex) => (
+                            <td
+                              key={cellIndex}
+                              className="border-b border-border px-3 py-2 align-top last:border-0"
+                              dangerouslySetInnerHTML={{ __html: cell }}
+                            />
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </figure>
+            );
+
+          case "code":
+            return (
+              <CodeCard
+                key={index}
+                code={block.code}
+                caption={block.caption}
+                runnable={block.runnable !== false}
+                expectedOutput={block.output}
+              />
+            );
+
+          default:
+            return null;
+        }
+      })}
+    </>
+  );
+}

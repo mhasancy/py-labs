@@ -1,0 +1,41 @@
+"use client";
+
+/**
+ * A password field with a show/hide toggle. The eye button is type="button"
+ * so it never submits the surrounding form, and the input keeps every prop it
+ * was given (name, autoComplete, value, onChange, pattern, …).
+ */
+import { useId, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { Input } from "@/components/ui";
+
+export function PasswordInput({
+  className,
+  "data-testid": testId,
+  ...rest
+}: React.ComponentProps<typeof Input> & { "data-testid"?: string }) {
+  const [show, setShow] = useState(false);
+  const id = useId();
+
+  return (
+    <div className="relative">
+      <Input
+        {...rest}
+        type={show ? "text" : "password"}
+        data-testid={testId}
+        className={`pr-10 ${className ?? ""}`}
+      />
+      <button
+        type="button"
+        onClick={() => setShow((visible) => !visible)}
+        aria-label={show ? "Hide password" : "Show password"}
+        aria-pressed={show}
+        aria-controls={id}
+        className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1 text-muted-fg transition-colors hover:text-fg"
+        data-testid={testId ? `${testId}-toggle` : undefined}
+      >
+        {show ? <EyeOff size={16} /> : <Eye size={16} />}
+      </button>
+    </div>
+  );
+}

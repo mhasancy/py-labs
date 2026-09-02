@@ -1,0 +1,1672 @@
+{
+  "category": "builtin",
+  "label": "Built-in Functions",
+  "blurb": "Functions Python gives you everywhere — no import needed.",
+  "entries": [
+    {
+      "id": "builtin-abs",
+      "name": "abs()",
+      "signature": "abs(num)",
+      "summary": "Returns the absolute (non-negative) value of a number or magnitude of a complex number.",
+      "description": "<p>The <code>abs()</code> function returns the absolute value of a given number. If the argument is a complex number, it returns its magnitude (Euclidean distance from the origin).</p><p>In mathematics, the absolute value of a real number is its non-negative value regardless of its sign. For example, <code>abs(-15)</code> is <code>15</code>, and <code>abs(15)</code> is <code>15</code>.</p>",
+      "params": [
+        {
+          "name": "num",
+          "desc": "A numeric value. Can be an <code>int</code>, <code>float</code>, <code>complex</code> number, or any custom object that implements the <code>__abs__()</code> special method."
+        }
+      ],
+      "returns": "Returns the absolute value of <code>num</code>:<ul><li>For integers and floats, returns the non-negative value as the same type.</li><li>For complex numbers <code>a + bj</code>, returns its magnitude <code>sqrt(a² + b²)</code> as a float.</li></ul>",
+      "example": "# Absolute value of integers and floating-point numbers\nint_num = -25\nfloat_num = -55.85\n\nprint('abs(-25) =', abs(int_num))\nprint('abs(-55.85) =', abs(float_num))\nprint('abs(100) =', abs(100))\n",
+      "output": "abs(-25) = 25\nabs(-55.85) = 55.85\nabs(100) = 100",
+      "example2": "# Absolute value of a complex number and custom objects\ncomplex_num = 3 - 4j\nprint('Magnitude of 3 - 4j =', abs(complex_num))\n\n# Custom class defining __abs__\nclass Vector2D:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n    def __abs__(self):\n        return (self.x**2 + self.y**2) ** 0.5\n\nvec = Vector2D(6, 8)\nprint('Vector length =', abs(vec))\n",
+      "output2": "Magnitude of 3 - 4j = 5.0\nVector length = 10.0",
+      "notes": [
+        "<strong>TypeError:</strong> Passing a non-numeric type like a string or list (e.g. <code>abs(\"hello\")</code>) raises a <code>TypeError: bad operand type for abs()</code>.",
+        "<strong>Complex Numbers:</strong> For a complex number <code>z = x + yj</code>, <code>abs(z)</code> calculates <code>math.hypot(z.real, z.imag)</code>.",
+        "<strong>Custom Dunder Method:</strong> Custom classes can define their own absolute value behavior by implementing the <code>__abs__(self)</code> method."
+      ],
+      "related": [
+        "builtin-int",
+        "builtin-float",
+        "builtin-round",
+        "builtin-pow"
+      ]
+    },
+    {
+      "id": "builtin-all",
+      "name": "all()",
+      "signature": "all(iterable)",
+      "summary": "Check whether every item in an iterable is truthy.",
+      "description": "<p><code>all()</code> returns <code>True</code> if every element in the given iterable evaluates to truthy (or if the iterable is empty).</p><p>It short-circuits and returns <code>False</code> as soon as the first falsy element is encountered.</p>",
+      "params": [
+        {
+          "name": "iterable",
+          "desc": "A collection or other iterable of values to check."
+        }
+      ],
+      "returns": "<code>True</code> if every item is truthy; otherwise <code>False</code>.",
+      "example": "answers = [True, 1, \"yes\"]\nprint(all(answers))\n",
+      "output": "True",
+      "notes": [
+        "<strong>Vacuously True on empty iterables:</strong> <code>all([])</code> and <code>all({})</code> return <code>True</code>."
+      ],
+      "related": [
+        "builtin-any",
+        "builtin-bool"
+      ]
+    },
+    {
+      "id": "builtin-any",
+      "name": "any()",
+      "signature": "any(iterable)",
+      "summary": "Check whether at least one item in an iterable is truthy.",
+      "description": "<p><code>any()</code> returns <code>True</code> if at least one element in the iterable is truthy.</p><p>It short-circuits and returns <code>True</code> immediately upon encountering the first truthy element. Returns <code>False</code> on empty iterables.</p>",
+      "params": [
+        {
+          "name": "iterable",
+          "desc": "A collection or other iterable of values to check."
+        }
+      ],
+      "returns": "<code>True</code> if at least one item is truthy; otherwise <code>False</code>.",
+      "example": "answers = [0, \"\", False]\nprint(any(answers))\n",
+      "output": "False",
+      "notes": [
+        "<strong>Short-circuit efficiency:</strong> Does not evaluate subsequent items once a truthy element is found."
+      ],
+      "related": [
+        "builtin-all",
+        "builtin-bool"
+      ]
+    },
+    {
+      "id": "builtin-ascii",
+      "name": "ascii()",
+      "signature": "ascii(object)",
+      "summary": "Return a printable representation using ASCII escape sequences.",
+      "description": "<p><code>ascii()</code> is like <code>repr()</code>, but it replaces non-ASCII characters with escape sequences. This can make text safe to display in ASCII-only places.</p>",
+      "params": [
+        {
+          "name": "object",
+          "desc": "Any object to represent as an ASCII-only string."
+        }
+      ],
+      "returns": "A string containing an ASCII-safe representation of the object.",
+      "example": "word = \"café\"\nprint(ascii(word))\n",
+      "output": "'caf\\xe9'",
+      "notes": [],
+      "related": [
+        "builtin-format",
+        "builtin-bytes"
+      ]
+    },
+    {
+      "id": "builtin-bin",
+      "name": "bin()",
+      "signature": "bin(number)",
+      "summary": "Convert an integer to a binary string.",
+      "description": "<p><code>bin()</code> shows an integer in base 2. The result begins with <code>0b</code> to mark it as binary.</p>",
+      "params": [
+        {
+          "name": "number",
+          "desc": "An integer, or an object that defines integer conversion."
+        }
+      ],
+      "returns": "A binary string beginning with <code>0b</code>.",
+      "example": "number = 10\nprint(bin(number))\n",
+      "output": "0b1010",
+      "notes": [],
+      "related": [
+        "builtin-hex",
+        "builtin-int"
+      ]
+    },
+    {
+      "id": "builtin-bool",
+      "name": "bool()",
+      "signature": "bool(value=False)",
+      "summary": "Convert a value to True or False.",
+      "description": "<p><code>bool()</code> tests whether a value counts as true. Empty collections, zero, and an empty string are false; many other values are true.</p>",
+      "params": [
+        {
+          "name": "value",
+          "desc": "The value to test. If omitted, it defaults to false."
+        }
+      ],
+      "returns": "<code>True</code> or <code>False</code>.",
+      "example": "items = []\nprint(bool(items))\n",
+      "output": "False",
+      "notes": [],
+      "related": [
+        "builtin-all",
+        "builtin-any"
+      ]
+    },
+    {
+      "id": "builtin-bytearray",
+      "name": "bytearray()",
+      "signature": "bytearray(source=b\"\")",
+      "summary": "Create a mutable sequence of bytes.",
+      "description": "<p><code>bytearray()</code> stores byte values from 0 through 255. Unlike <code>bytes</code>, you can change individual byte values after creating it.</p>",
+      "params": [
+        {
+          "name": "source",
+          "desc": "Optional bytes, an iterable of integers, a string with an encoding, or a size."
+        }
+      ],
+      "returns": "A new mutable <code>bytearray</code> object.",
+      "example": "letters = bytearray(b\"cat\")\nletters[0] = 67\nprint(letters)\n",
+      "output": "bytearray(b'Cat')",
+      "notes": [],
+      "related": [
+        "builtin-bytes",
+        "builtin-chr"
+      ]
+    },
+    {
+      "id": "builtin-bytes",
+      "name": "bytes()",
+      "signature": "bytes(source=b\"\")",
+      "summary": "Create an immutable sequence of bytes.",
+      "description": "<p><code>bytes()</code> stores byte values from 0 through 255. Use it for binary data that should not be changed in place.</p>",
+      "params": [
+        {
+          "name": "source",
+          "desc": "Optional bytes, an iterable of integers, a string with an encoding, or a size."
+        }
+      ],
+      "returns": "A new immutable <code>bytes</code> object.",
+      "example": "codes = [65, 66]\ndata = bytes(codes)\nprint(data)\n",
+      "output": "b'AB'",
+      "notes": [],
+      "related": [
+        "builtin-bytearray",
+        "builtin-chr"
+      ]
+    },
+    {
+      "id": "builtin-callable",
+      "name": "callable()",
+      "signature": "callable(object)",
+      "summary": "Check whether an object can be called with parentheses.",
+      "description": "<p><code>callable()</code> helps you tell whether a value behaves like a function. Classes and many objects with a <code>__call__</code> method are also callable.</p>",
+      "params": [
+        {
+          "name": "object",
+          "desc": "The value to test."
+        }
+      ],
+      "returns": "<code>True</code> if the object appears callable; otherwise <code>False</code>.",
+      "example": "def greet():\n    return \"Hello\"\nprint(callable(greet))\n",
+      "output": "True",
+      "notes": [],
+      "related": [
+        "builtin-isinstance",
+        "builtin-classmethod"
+      ]
+    },
+    {
+      "id": "builtin-chr",
+      "name": "chr()",
+      "signature": "chr(i)",
+      "summary": "Turn a Unicode number into one character.",
+      "description": "<p><code>chr()</code> converts a Unicode code point to its matching character. It is the usual counterpart to <code>ord()</code>.</p>",
+      "params": [
+        {
+          "name": "i",
+          "desc": "A valid Unicode code point as an integer."
+        }
+      ],
+      "returns": "A one-character string.",
+      "example": "code_point = 65\nprint(chr(code_point))\n",
+      "output": "A",
+      "notes": [],
+      "related": [
+        "builtin-int",
+        "builtin-bytes"
+      ]
+    },
+    {
+      "id": "builtin-classmethod",
+      "name": "classmethod()",
+      "signature": "classmethod(function)",
+      "summary": "Make a method receive the class instead of an instance.",
+      "description": "<p>Use <code>@classmethod</code> above a method when the method should work with class-level information. Its first parameter conventionally has the name <code>cls</code>.</p>",
+      "params": [
+        {
+          "name": "function",
+          "desc": "The function to wrap as a class method."
+        }
+      ],
+      "returns": "A class method descriptor.",
+      "example": "class Temperature:\n    unit = \"C\"\n    @classmethod\n    def label(cls):\n        return f\"Degrees {cls.unit}\"\nprint(Temperature.label())\n",
+      "output": "Degrees C",
+      "notes": [],
+      "related": [
+        "builtin-callable",
+        "builtin-isinstance"
+      ]
+    },
+    {
+      "id": "builtin-compile",
+      "name": "compile()",
+      "signature": "compile(source, filename, mode)",
+      "summary": "Turn source code text into a code object.",
+      "description": "<p><code>compile()</code> prepares Python source stored in a string for <code>eval()</code> or <code>exec()</code>. Most beginners can write code directly, but compilation is useful when code starts as text.</p>",
+      "params": [
+        {
+          "name": "source",
+          "desc": "Python source code as a string or AST object."
+        },
+        {
+          "name": "filename",
+          "desc": "A name used in error messages, often a descriptive placeholder."
+        },
+        {
+          "name": "mode",
+          "desc": "Use <code>\"eval\"</code>, <code>\"exec\"</code>, or <code>\"single\"</code> depending on the source."
+        }
+      ],
+      "returns": "A code object that can be evaluated or executed.",
+      "example": "source = \"total = 2 + 3\"\ncode = compile(source, \"<string>\", \"exec\")\nscope = {}\nexec(code, scope)\nprint(scope[\"total\"])\n",
+      "output": "5",
+      "notes": [],
+      "related": [
+        "builtin-eval",
+        "builtin-exec"
+      ]
+    },
+    {
+      "id": "builtin-complex",
+      "name": "complex()",
+      "signature": "complex(real=0, imag=0)",
+      "summary": "Create a complex number.",
+      "description": "<p><code>complex()</code> creates a number with a real part and an imaginary part. Python writes the imaginary unit with <code>j</code>.</p>",
+      "params": [
+        {
+          "name": "real",
+          "desc": "The real part, or a string representing a complex number."
+        },
+        {
+          "name": "imag",
+          "desc": "The imaginary part when <code>real</code> is numeric."
+        }
+      ],
+      "returns": "A complex number.",
+      "example": "real_part = 2\nnumber = complex(real_part, 3)\nprint(number)\n",
+      "output": "(2+3j)",
+      "notes": [],
+      "related": [
+        "builtin-float",
+        "builtin-int"
+      ]
+    },
+    {
+      "id": "builtin-delattr",
+      "name": "delattr()",
+      "signature": "delattr(object, name)",
+      "summary": "Delete a named attribute from an object.",
+      "description": "<p><code>delattr()</code> removes an attribute whose name is stored in a string. It does the same job as <code>del object.name</code> when the attribute name is known in advance.</p>",
+      "params": [
+        {
+          "name": "object",
+          "desc": "The object or class that has the attribute."
+        },
+        {
+          "name": "name",
+          "desc": "The attribute name as a string."
+        }
+      ],
+      "returns": "<code>None</code>; the attribute is removed.",
+      "example": "class User:\n    active = True\ndelattr(User, \"active\")\nprint(hasattr(User, \"active\"))\n",
+      "output": "False",
+      "notes": [],
+      "related": [
+        "builtin-getattr",
+        "builtin-hasattr"
+      ]
+    },
+    {
+      "id": "builtin-dict",
+      "name": "dict()",
+      "signature": "dict(**kwargs)",
+      "summary": "Create a dictionary of key-value pairs.",
+      "description": "<p><code>dict()</code> creates a dictionary. You can pass named values, another mapping, or pairs of keys and values.</p>",
+      "params": [
+        {
+          "name": "kwargs",
+          "desc": "Optional named values to use as dictionary keys and values."
+        }
+      ],
+      "returns": "A new dictionary.",
+      "example": "scores = dict(ada=10, ben=8)\nprint(scores[\"ada\"])\n",
+      "output": "10",
+      "notes": [],
+      "related": [
+        "builtin-getattr",
+        "builtin-hasattr"
+      ]
+    },
+    {
+      "id": "builtin-dir",
+      "name": "dir()",
+      "signature": "dir(object=None)",
+      "summary": "List an object's available attribute names.",
+      "description": "<p><code>dir()</code> is a quick discovery tool. It returns names that you may be able to read, call, or otherwise use on an object.</p>",
+      "params": [
+        {
+          "name": "object",
+          "desc": "Optional object to inspect. Without one, it lists names in the current scope."
+        }
+      ],
+      "returns": "A sorted list of attribute names.",
+      "example": "class Book:\n    title = \"Python\"\nprint(\"title\" in dir(Book))\n",
+      "output": "True",
+      "notes": [],
+      "related": [
+        "builtin-getattr",
+        "builtin-help"
+      ]
+    },
+    {
+      "id": "builtin-divmod",
+      "name": "divmod()",
+      "signature": "divmod(a, b)",
+      "summary": "Get a quotient and remainder together.",
+      "description": "<p><code>divmod()</code> divides one number by another and returns two results at once: the whole-number quotient and the remainder.</p>",
+      "params": [
+        {
+          "name": "a",
+          "desc": "The number to divide."
+        },
+        {
+          "name": "b",
+          "desc": "The number to divide by."
+        }
+      ],
+      "returns": "A two-item tuple: <code>(quotient, remainder)</code>.",
+      "example": "quotient, remainder = divmod(17, 5)\nprint(quotient, remainder)\n",
+      "output": "3 2",
+      "notes": [],
+      "related": [
+        "builtin-int",
+        "builtin-float"
+      ]
+    },
+    {
+      "id": "builtin-enumerate",
+      "name": "enumerate()",
+      "signature": "enumerate(iterable, start=0)",
+      "summary": "Pair each item with a counter.",
+      "description": "<p><code>enumerate()</code> returns an enumerate object yielding <code>(index, item)</code> pairs for each element in the iterable.</p><p>The starting count can be adjusted with the optional <code>start</code> parameter (default 0).</p>",
+      "params": [
+        {
+          "name": "iterable",
+          "desc": "The sequence or other iterable to count through."
+        },
+        {
+          "name": "start",
+          "desc": "The first counter value; it defaults to 0."
+        }
+      ],
+      "returns": "An enumerate iterator that produces index-item pairs.",
+      "example": "names = [\"Ada\", \"Lin\"]\nfor index, name in enumerate(names, start=1):\n    print(index, name)\n",
+      "output": "1 Ada\n2 Lin",
+      "notes": [
+        "<strong>Custom start index:</strong> Pass <code>start=1</code> for 1-based numbering: <code>for i, item in enumerate(items, start=1):</code>."
+      ],
+      "related": [
+        "builtin-iter",
+        "builtin-filter"
+      ]
+    },
+    {
+      "id": "builtin-eval",
+      "name": "eval()",
+      "signature": "eval(source, globals=None, locals=None)",
+      "summary": "Evaluate a Python expression stored as text.",
+      "description": "<p><code>eval()</code> calculates one Python expression from a string and returns its value. Only use it with trusted text, because it can run unwanted code.</p>",
+      "params": [
+        {
+          "name": "source",
+          "desc": "A string or compiled code object containing one expression."
+        },
+        {
+          "name": "globals",
+          "desc": "Optional dictionary that supplies global names."
+        },
+        {
+          "name": "locals",
+          "desc": "Optional mapping that supplies local names."
+        }
+      ],
+      "returns": "The value produced by the expression.",
+      "example": "expression = \"3 * (4 + 1)\"\nanswer = eval(expression)\nprint(answer)\n",
+      "output": "15",
+      "notes": [
+        "Only evaluate text you trust."
+      ],
+      "related": [
+        "builtin-compile",
+        "builtin-exec"
+      ]
+    },
+    {
+      "id": "builtin-exec",
+      "name": "exec()",
+      "signature": "exec(source, globals=None, locals=None)",
+      "summary": "Execute Python statements stored as text.",
+      "description": "<p><code>exec()</code> runs Python statements from a string or code object. It is powerful, so only use trusted source text.</p>",
+      "params": [
+        {
+          "name": "source",
+          "desc": "A string or compiled code object containing Python statements."
+        },
+        {
+          "name": "globals",
+          "desc": "Optional dictionary that supplies global names."
+        },
+        {
+          "name": "locals",
+          "desc": "Optional mapping that supplies local names."
+        }
+      ],
+      "returns": "<code>None</code>; executed code may change a namespace.",
+      "example": "code = \"message = 'done'\"\nscope = {}\nexec(code, scope)\nprint(scope[\"message\"])\n",
+      "output": "done",
+      "notes": [
+        "Only execute text you trust."
+      ],
+      "related": [
+        "builtin-compile",
+        "builtin-eval"
+      ]
+    },
+    {
+      "id": "builtin-filter",
+      "name": "filter()",
+      "signature": "filter(function, iterable)",
+      "summary": "Keep items that pass a test.",
+      "description": "<p><code>filter()</code> constructs an iterator from elements of <code>iterable</code> for which <code>function</code> returns <code>True</code>.</p><p>If <code>function</code> is <code>None</code>, all falsy elements are removed.</p>",
+      "params": [
+        {
+          "name": "function",
+          "desc": "A function that returns true or false for each item, or <code>None</code> to keep truthy items."
+        },
+        {
+          "name": "iterable",
+          "desc": "The items to test."
+        }
+      ],
+      "returns": "A filter iterator containing the kept items.",
+      "example": "numbers = [1, 2, 3, 4]\nevens = filter(lambda n: n % 2 == 0, numbers)\nprint(list(evens))\n",
+      "output": "[2, 4]",
+      "notes": [
+        "<strong>Filtering falsy values:</strong> <code>list(filter(None, [0, 1, False, 2, '', 'hello']))</code> cleanly extracts <code>[1, 2, 'hello']</code>."
+      ],
+      "related": [
+        "builtin-iter",
+        "builtin-enumerate"
+      ]
+    },
+    {
+      "id": "builtin-float",
+      "name": "float()",
+      "signature": "float(number=0.0)",
+      "summary": "Convert a value to a decimal number.",
+      "description": "<p><code>float()</code> creates a number that can hold a decimal point. It can convert suitable numbers and numeric strings.</p>",
+      "params": [
+        {
+          "name": "number",
+          "desc": "A number or numeric string to convert. If omitted, it defaults to 0.0."
+        }
+      ],
+      "returns": "A floating-point number.",
+      "example": "text = \"3.5\"\nnumber = float(text)\nprint(number + 0.5)\n",
+      "output": "4.0",
+      "notes": [],
+      "related": [
+        "builtin-int",
+        "builtin-complex"
+      ]
+    },
+    {
+      "id": "builtin-format",
+      "name": "format()",
+      "signature": "format(value, format_spec=\"\")",
+      "summary": "Format a value as text using a format specification.",
+      "description": "<p><code>format()</code> turns a value into a string with a chosen display style. For example, <code>.2f</code> displays a number with two decimal places.</p>",
+      "params": [
+        {
+          "name": "value",
+          "desc": "The value to format."
+        },
+        {
+          "name": "format_spec",
+          "desc": "Optional formatting instructions as a string."
+        }
+      ],
+      "returns": "A formatted string.",
+      "example": "price = 7.5\nprint(format(price, \".2f\"))\n",
+      "output": "7.50",
+      "notes": [],
+      "related": [
+        "builtin-float",
+        "builtin-int"
+      ]
+    },
+    {
+      "id": "builtin-frozenset",
+      "name": "frozenset()",
+      "signature": "frozenset(iterable=())",
+      "summary": "Create an immutable set of unique values.",
+      "description": "<p><code>frozenset()</code> removes duplicates like <code>set()</code>, but the resulting collection cannot be changed. Its immutability allows it to be used as a dictionary key or as a set member.</p>",
+      "params": [
+        {
+          "name": "iterable",
+          "desc": "Optional iterable whose unique items become members."
+        }
+      ],
+      "returns": "A new immutable <code>frozenset</code>.",
+      "example": "tags = frozenset([\"red\", \"blue\", \"red\"])\nprint(len(tags))\n",
+      "output": "2",
+      "notes": [],
+      "related": [
+        "builtin-hash",
+        "builtin-bytes"
+      ]
+    },
+    {
+      "id": "builtin-getattr",
+      "name": "getattr()",
+      "signature": "getattr(object, name, default=None)",
+      "summary": "Read an attribute when its name is stored in a string.",
+      "description": "<p><code>getattr()</code> gets a named value from an object or class. A default can prevent an error when the attribute is missing.</p>",
+      "params": [
+        {
+          "name": "object",
+          "desc": "The object or class to inspect."
+        },
+        {
+          "name": "name",
+          "desc": "The attribute name as a string."
+        },
+        {
+          "name": "default",
+          "desc": "Optional value to return if the attribute is missing."
+        }
+      ],
+      "returns": "The attribute value, or the supplied default.",
+      "example": "class User:\n    name = \"Ada\"\nprint(getattr(User, \"name\"))\n",
+      "output": "Ada",
+      "notes": [],
+      "related": [
+        "builtin-hasattr",
+        "builtin-delattr"
+      ]
+    },
+    {
+      "id": "builtin-globals",
+      "name": "globals()",
+      "signature": "globals()",
+      "summary": "Return the current global namespace dictionary.",
+      "description": "<p><code>globals()</code> gives access to names defined at the top level of the current module. It is mainly useful for advanced dynamic code and inspection.</p>",
+      "params": [],
+      "returns": "A dictionary representing the current global namespace.",
+      "example": "project = \"PyQuest\"\nprint(globals()[\"project\"])\n",
+      "output": "PyQuest",
+      "notes": [],
+      "related": [
+        "builtin-id",
+        "builtin-hash"
+      ]
+    },
+    {
+      "id": "builtin-hasattr",
+      "name": "hasattr()",
+      "signature": "hasattr(object, name)",
+      "summary": "Check whether an object has a named attribute.",
+      "description": "<p><code>hasattr()</code> is a quick way to test for an attribute before trying to use it. It returns a boolean instead of the attribute value.</p>",
+      "params": [
+        {
+          "name": "object",
+          "desc": "The object or class to inspect."
+        },
+        {
+          "name": "name",
+          "desc": "The attribute name as a string."
+        }
+      ],
+      "returns": "<code>True</code> if the attribute exists; otherwise <code>False</code>.",
+      "example": "class User:\n    name = \"Ada\"\nprint(hasattr(User, \"age\"))\n",
+      "output": "False",
+      "notes": [],
+      "related": [
+        "builtin-getattr",
+        "builtin-delattr"
+      ]
+    },
+    {
+      "id": "builtin-hash",
+      "name": "hash()",
+      "signature": "hash(object)",
+      "summary": "Return an integer hash value for a hashable object.",
+      "description": "<p><code>hash()</code> returns a number Python uses to organize hashable values in sets and dictionaries. Equal hashable values should have the same hash within one run.</p>",
+      "params": [
+        {
+          "name": "object",
+          "desc": "A hashable object, such as an integer, string, or tuple of hashable values."
+        }
+      ],
+      "returns": "An integer hash value.",
+      "example": "number = 42\nprint(hash(number))\n",
+      "output": "42",
+      "notes": [],
+      "related": [
+        "builtin-frozenset",
+        "builtin-id"
+      ]
+    },
+    {
+      "id": "builtin-help",
+      "name": "help()",
+      "signature": "help(request=None)",
+      "summary": "Open Python's built-in help system for a topic.",
+      "description": "<p>In an interactive Python session, use a pattern such as <code>help(str)</code> to read documentation for a type, function, or module. It prints a help page rather than returning useful data.</p><p>The example stays non-interactive so it can run anywhere without printing a long help page.</p>",
+      "params": [
+        {
+          "name": "request",
+          "desc": "Optional object or topic name to look up."
+        }
+      ],
+      "returns": "<code>None</code>; help text is printed to the screen.",
+      "example": "topic = \"Use help(str) to learn about strings.\"\nprint(topic)\n",
+      "output": "Use help(str) to learn about strings.",
+      "notes": [],
+      "related": [
+        "builtin-dir",
+        "builtin-getattr"
+      ]
+    },
+    {
+      "id": "builtin-hex",
+      "name": "hex()",
+      "signature": "hex(number)",
+      "summary": "Convert an integer to a hexadecimal string.",
+      "description": "<p><code>hex()</code> shows an integer in base 16. The result begins with <code>0x</code> to mark it as hexadecimal.</p>",
+      "params": [
+        {
+          "name": "number",
+          "desc": "An integer, or an object that defines integer conversion."
+        }
+      ],
+      "returns": "A hexadecimal string beginning with <code>0x</code>.",
+      "example": "number = 255\nprint(hex(number))\n",
+      "output": "0xff",
+      "notes": [],
+      "related": [
+        "builtin-bin",
+        "builtin-int"
+      ]
+    },
+    {
+      "id": "builtin-id",
+      "name": "id()",
+      "signature": "id(object)",
+      "summary": "Return an object's identity number during this run.",
+      "description": "<p><code>id()</code> identifies a particular object while the program is running. It is useful for checking whether two names refer to the same object, not for storing a permanent identifier.</p>",
+      "params": [
+        {
+          "name": "object",
+          "desc": "The object whose identity to inspect."
+        }
+      ],
+      "returns": "An integer unique for the object during its lifetime in this Python run.",
+      "example": "item = []\nsame_item = item\nprint(id(item) == id(same_item))\n",
+      "output": "True",
+      "notes": [],
+      "related": [
+        "builtin-hash",
+        "builtin-isinstance"
+      ]
+    },
+    {
+      "id": "builtin-input",
+      "name": "input()",
+      "signature": "input(prompt=\"\")",
+      "summary": "Read a line of text typed by a user.",
+      "description": "<p>Use the pattern <code>name = input(\"Name: \")</code> when a program needs typed input. The function returns text, so convert it with <code>int()</code> or <code>float()</code> when you need a number.</p><p>The example uses a saved value instead of calling <code>input()</code>, so it runs without waiting for typing.</p>",
+      "params": [
+        {
+          "name": "prompt",
+          "desc": "Optional text shown before the user types."
+        }
+      ],
+      "returns": "The entered text as a string, without its ending newline.",
+      "example": "entered_name = \"Ada\"\nprint(f\"Hello, {entered_name}\")\n",
+      "output": "Hello, Ada",
+      "notes": [],
+      "related": [
+        "builtin-int",
+        "builtin-float"
+      ]
+    },
+    {
+      "id": "builtin-int",
+      "name": "int()",
+      "signature": "int(value=0, base=10)",
+      "summary": "Convert a value to an integer.",
+      "description": "<p><code>int()</code> converts a whole-number value or suitable numeric text to an integer. When converting text in another number base, provide the <code>base</code> argument.</p>",
+      "params": [
+        {
+          "name": "value",
+          "desc": "A number or numeric string to convert. If omitted, it defaults to 0."
+        },
+        {
+          "name": "base",
+          "desc": "The number base for a string value; it defaults to 10."
+        }
+      ],
+      "returns": "An integer.",
+      "example": "text = \"12\"\nnumber = int(text)\nprint(number + 3)\n",
+      "output": "15",
+      "notes": [],
+      "related": [
+        "builtin-float",
+        "builtin-bin"
+      ]
+    },
+    {
+      "id": "builtin-isinstance",
+      "name": "isinstance()",
+      "signature": "isinstance(object, classinfo)",
+      "summary": "Check whether a value is an instance of a type.",
+      "description": "<p><code>isinstance()</code> returns <code>True</code> if the <code>object</code> is an instance of <code>classinfo</code> or a subclass thereof.</p><p>Supports checking against a tuple or union (<code>int | str</code> in Python 3.10+) of multiple types.</p>",
+      "params": [
+        {
+          "name": "object",
+          "desc": "The value to test."
+        },
+        {
+          "name": "classinfo",
+          "desc": "A type, class, or tuple of types and classes."
+        }
+      ],
+      "returns": "<code>True</code> if the object matches the given type or class; otherwise <code>False</code>.",
+      "example": "value = 3\nprint(isinstance(value, int))\n",
+      "output": "True",
+      "notes": [
+        "<strong>isinstance vs type():</strong> Always prefer <code>isinstance(obj, Class)</code> over <code>type(obj) == Class</code> because <code>isinstance</code> correctly supports class inheritance and subclasses."
+      ],
+      "related": [
+        "builtin-issubclass",
+        "builtin-callable"
+      ]
+    },
+    {
+      "id": "builtin-issubclass",
+      "name": "issubclass()",
+      "signature": "issubclass(class, classinfo)",
+      "summary": "Check whether one class inherits from another.",
+      "description": "<p><code>issubclass()</code> works with classes, not ordinary object values. It returns true when the first class is the same as or inherits from the second class.</p>",
+      "params": [
+        {
+          "name": "class",
+          "desc": "The class to test."
+        },
+        {
+          "name": "classinfo",
+          "desc": "A class or tuple of classes to compare against."
+        }
+      ],
+      "returns": "<code>True</code> if the class inherits from or matches <code>classinfo</code>; otherwise <code>False</code>.",
+      "example": "class Dog:\n    pass\nprint(issubclass(Dog, object))\n",
+      "output": "True",
+      "notes": [],
+      "related": [
+        "builtin-isinstance",
+        "builtin-callable"
+      ]
+    },
+    {
+      "id": "builtin-iter",
+      "name": "iter()",
+      "signature": "iter(object, sentinel=None)",
+      "summary": "Return an iterator for a collection or other iterable.",
+      "description": "<p><code>iter()</code> creates an iterator that produces one item at a time. You can retrieve its next item with <code>next()</code>.</p>",
+      "params": [
+        {
+          "name": "object",
+          "desc": "An iterable object, or a callable when using the two-argument form."
+        },
+        {
+          "name": "sentinel",
+          "desc": "Optional stopping value for the two-argument callable form."
+        }
+      ],
+      "returns": "An iterator object.",
+      "example": "items = [\"a\", \"b\"]\niterator = iter(items)\nprint(next(iterator))\n",
+      "output": "a",
+      "notes": [],
+      "related": [
+        "builtin-enumerate",
+        "builtin-filter"
+      ]
+    },
+    {
+      "id": "builtin-len",
+      "name": "len()",
+      "signature": "len(object)",
+      "summary": "Count the items in a collection or the characters in a string.",
+      "description": "<p><code>len()</code> returns the number of items in an object (such as a string, list, tuple, dictionary, or set).</p>",
+      "params": [
+        {
+          "name": "object",
+          "desc": "A sized value such as a string, list, tuple, set, or dictionary."
+        }
+      ],
+      "returns": "An integer count.",
+      "example": "words = [\"red\", \"blue\", \"green\"]\nprint(len(words))\n",
+      "output": "3",
+      "related": [
+        "builtin-list",
+        "builtin-tuple",
+        "builtin-str"
+      ],
+      "notes": [
+        "<strong>Constant time O(1):</strong> For Python's built-in collections, <code>len()</code> reads an internal size counter in <code>O(1)</code> time without counting elements."
+      ]
+    },
+    {
+      "id": "builtin-list",
+      "name": "list()",
+      "signature": "list(iterable=())",
+      "summary": "Make a new list from an iterable value.",
+      "description": "<p><code>list()</code> turns values such as tuples, strings, ranges, and other iterables into a list.</p><p>With no argument, it makes an empty list.</p>",
+      "params": [
+        {
+          "name": "iterable",
+          "desc": "Optional value whose items should become list items."
+        }
+      ],
+      "returns": "A new list.",
+      "example": "numbers = (1, 2, 3)\nprint(list(numbers))\n",
+      "output": "[1, 2, 3]",
+      "related": [
+        "builtin-tuple",
+        "builtin-set",
+        "builtin-range"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-locals",
+      "name": "locals()",
+      "signature": "locals()",
+      "summary": "Get the local names currently available in this part of the code.",
+      "description": "<p><code>locals()</code> returns a dictionary of local variable names and their values.</p><p>It is mainly useful for inspecting code while learning or debugging.</p>",
+      "params": [],
+      "returns": "A dictionary of local names and values.",
+      "example": "number = 7\nprint(\"number\" in locals())\n",
+      "output": "True",
+      "related": [
+        "builtin-vars",
+        "builtin-setattr",
+        "builtin-type"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-map",
+      "name": "map()",
+      "signature": "map(function, *iterables)",
+      "summary": "Apply a function to each item in one or more iterables.",
+      "description": "<p><code>map()</code> returns an iterator that applies <code>function</code> to every item of <code>iterable</code>.</p>",
+      "params": [
+        {
+          "name": "function",
+          "desc": "The function to call for each item."
+        },
+        {
+          "name": "*iterables",
+          "desc": "One or more values to provide items from."
+        }
+      ],
+      "returns": "A map iterator.",
+      "example": "words = [\"sun\", \"moon\"]\nprint(list(map(str.upper, words)))\n",
+      "output": "['SUN', 'MOON']",
+      "related": [
+        "builtin-list",
+        "builtin-zip",
+        "builtin-str"
+      ],
+      "notes": [
+        "<strong>Multiple iterables:</strong> Can accept multiple iterables: <code>map(pow, [2, 3], [3, 2])</code> computes <code>[8, 9]</code>."
+      ]
+    },
+    {
+      "id": "builtin-max",
+      "name": "max()",
+      "signature": "max(iterable, *, key=None, default=...)",
+      "summary": "Find the largest item in an iterable.",
+      "description": "<p><code>max()</code> returns the largest item in an iterable or the largest of two or more arguments.</p><p>Supports custom comparison criteria via the <code>key</code> parameter and fallback values via <code>default</code> on empty iterables.</p>",
+      "params": [
+        {
+          "name": "iterable",
+          "desc": "Items to compare."
+        },
+        {
+          "name": "key",
+          "desc": "Optional function used to choose how items are compared."
+        },
+        {
+          "name": "default",
+          "desc": "Optional value returned for an empty iterable."
+        }
+      ],
+      "returns": "The largest item.",
+      "example": "scores = [14, 9, 21]\nprint(max(scores))\n",
+      "output": "21",
+      "related": [
+        "builtin-min",
+        "builtin-sorted",
+        "builtin-sum"
+      ],
+      "notes": [
+        "<strong>Safe default:</strong> <code>max([], default=0)</code> returns <code>0</code> without raising a <code>ValueError</code>."
+      ]
+    },
+    {
+      "id": "builtin-memoryview",
+      "name": "memoryview()",
+      "signature": "memoryview(object)",
+      "summary": "Create a view that can access binary data without copying it.",
+      "description": "<p><code>memoryview()</code> lets you work with bytes or a <code>bytearray</code> through a view of the same data.</p><p>This is an advanced tool, but a view of a <code>bytearray</code> can change the original data.</p>",
+      "params": [
+        {
+          "name": "object",
+          "desc": "An object that provides binary data, such as bytes or bytearray."
+        }
+      ],
+      "returns": "A memoryview object.",
+      "example": "data = bytearray([65, 66])\nview = memoryview(data)\nview[0] = 90\nprint(list(data))\n",
+      "output": "[90, 66]",
+      "related": [
+        "builtin-list",
+        "builtin-set",
+        "builtin-tuple"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-min",
+      "name": "min()",
+      "signature": "min(iterable, *, key=None, default=...)",
+      "summary": "Find the smallest item in an iterable.",
+      "description": "<p><code>min()</code> returns the smallest item in an iterable or the smallest of two or more arguments.</p>",
+      "params": [
+        {
+          "name": "iterable",
+          "desc": "Items to compare."
+        },
+        {
+          "name": "key",
+          "desc": "Optional function used to choose how items are compared."
+        },
+        {
+          "name": "default",
+          "desc": "Optional value returned for an empty iterable."
+        }
+      ],
+      "returns": "The smallest item.",
+      "example": "temperatures = [18, 12, 16]\nprint(min(temperatures))\n",
+      "output": "12",
+      "related": [
+        "builtin-max",
+        "builtin-sorted",
+        "builtin-sum"
+      ],
+      "notes": [
+        "<strong>Key function:</strong> <code>min(words, key=len)</code> finds the shortest string in a collection."
+      ]
+    },
+    {
+      "id": "builtin-next",
+      "name": "next()",
+      "signature": "next(iterator, default=...)",
+      "summary": "Get the next item from an iterator.",
+      "description": "<p><code>next()</code> moves an iterator forward by one item and returns that item.</p><p>If the iterator is empty, it raises an error unless you provide a default value.</p>",
+      "params": [
+        {
+          "name": "iterator",
+          "desc": "An iterator to get an item from."
+        },
+        {
+          "name": "default",
+          "desc": "Optional value returned when the iterator is finished."
+        }
+      ],
+      "returns": "The next item, or the default value.",
+      "example": "colours = iter([\"red\", \"blue\"])\nfirst = next(colours)\nprint(first)\n",
+      "output": "red",
+      "related": [
+        "builtin-range",
+        "builtin-map",
+        "builtin-list"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-object",
+      "name": "object()",
+      "signature": "object()",
+      "summary": "Create a simple base object.",
+      "description": "<p><code>object</code> is the basic parent type for Python classes.</p><p>Calling <code>object()</code> makes a plain object with no custom data or behaviour.</p>",
+      "params": [],
+      "returns": "A new plain object.",
+      "example": "item = object()\nprint(type(item) is object)\n",
+      "output": "True",
+      "related": [
+        "builtin-type",
+        "builtin-super",
+        "builtin-vars"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-oct",
+      "name": "oct()",
+      "signature": "oct(integer)",
+      "summary": "Convert an integer to an octal string.",
+      "description": "<p><code>oct()</code> returns a string that starts with <code>0o</code>.</p><p>Octal is a base-8 number system.</p>",
+      "params": [
+        {
+          "name": "integer",
+          "desc": "An integer to convert."
+        }
+      ],
+      "returns": "A string containing an octal number.",
+      "example": "number = 16\nprint(oct(number))\n",
+      "output": "0o20",
+      "related": [
+        "builtin-pow",
+        "builtin-round",
+        "builtin-str"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-open",
+      "name": "open()",
+      "signature": "open(file, mode='r', encoding=None)",
+      "summary": "Open a file so you can read from it or write to it.",
+      "description": "<p><code>open()</code> gives you a file object. A <code>with</code> statement closes the file automatically when its block ends.</p><p>Use mode <code>\"w\"</code> to write and the default mode <code>\"r\"</code> to read.</p>",
+      "params": [
+        {
+          "name": "file",
+          "desc": "The path of the file to open."
+        },
+        {
+          "name": "mode",
+          "desc": "How to open it, such as \"r\" for reading or \"w\" for writing."
+        },
+        {
+          "name": "encoding",
+          "desc": "Optional text encoding, often \"utf-8\" for text files."
+        }
+      ],
+      "returns": "A file object.",
+      "example": "import os, tempfile\nwith tempfile.TemporaryDirectory() as folder:\n    path = os.path.join(folder, \"note.txt\")\n    with open(path, \"w\") as file: file.write(\"hello\")\n    with open(path) as file: print(file.read())\n",
+      "output": "hello",
+      "related": [
+        "builtin-print",
+        "builtin-str",
+        "builtin-repr"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-ord",
+      "name": "ord()",
+      "signature": "ord(character)",
+      "summary": "Get the Unicode number for one character.",
+      "description": "<p><code>ord()</code> changes a single character into its Unicode code point.</p><p>It is the opposite of <code>chr()</code>.</p>",
+      "params": [
+        {
+          "name": "character",
+          "desc": "A string containing exactly one character."
+        }
+      ],
+      "returns": "An integer Unicode code point.",
+      "example": "letter = \"A\"\nprint(ord(letter))\n",
+      "output": "65",
+      "related": [
+        "builtin-str",
+        "builtin-repr",
+        "builtin-type"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-pow",
+      "name": "pow()",
+      "signature": "pow(base, exp, mod=None)",
+      "summary": "Raise a number to a power.",
+      "description": "<p><code>pow(base, exp)</code> gives the same result as using the <code>**</code> operator.</p><p>A third argument can calculate the result modulo another number.</p>",
+      "params": [
+        {
+          "name": "base",
+          "desc": "The number to raise."
+        },
+        {
+          "name": "exp",
+          "desc": "The power to use."
+        },
+        {
+          "name": "mod",
+          "desc": "Optional modulus for a modular power calculation."
+        }
+      ],
+      "returns": "The calculated number.",
+      "example": "base = 2\nprint(pow(base, 3))\n",
+      "output": "8",
+      "related": [
+        "builtin-round",
+        "builtin-sum",
+        "builtin-max"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-print",
+      "name": "print()",
+      "signature": "print(*objects, sep=' ', end='\\n', file=None, flush=False)",
+      "summary": "Print objects to the text stream file, separated by sep and followed by end.",
+      "description": "<p><code>print()</code> writes the string representations of one or more objects to a text stream (defaults to standard output <code>sys.stdout</code>), separated by <code>sep</code> and followed by <code>end</code>.</p><p>All non-keyword arguments are converted to strings like <code>str()</code> does and written to the stream. You can customize separators, change or omit trailing newlines, redirect output to files, or force immediate buffer flushing.</p>",
+      "params": [
+        {
+          "name": "*objects",
+          "desc": "One or more values or objects to display. Multiple items are separated by <code>sep</code>."
+        },
+        {
+          "name": "sep",
+          "desc": "Optional string inserted between values when multiple objects are passed. Defaults to a single space <code>' '</code>."
+        },
+        {
+          "name": "end",
+          "desc": "Optional string appended after the last value. Defaults to a newline <code>'\\n'</code>. Use <code>''</code> to keep the cursor on the same line, or <code>'\\r'</code> for carriage return."
+        },
+        {
+          "name": "file",
+          "desc": "Optional object with a <code>write(string)</code> method. Defaults to <code>sys.stdout</code> (the console)."
+        },
+        {
+          "name": "flush",
+          "desc": "Optional boolean. If <code>True</code>, the output stream is forcibly flushed immediately without waiting for buffer fills. Defaults to <code>False</code>."
+        }
+      ],
+      "returns": "<code>None</code> — <code>print()</code> outputs text to the stream but returns no value.",
+      "example": "items = [\"Python\", \"3.14\", \"Ready\"]\nprint(*items, sep=\" | \", end=\"!\\n\")\n",
+      "output": "Python | 3.14 | Ready!",
+      "example2": "for count in [1, 2, 3]:\n    print(count, end=\"... \")\nprint(\"Go!\")\n",
+      "output2": "1... 2... 3... Go!",
+      "notes": [
+        "<strong>Custom separators (sep):</strong> Pass any string such as <code>sep=','</code> or <code>sep=' -> '</code> to control how multiple values are joined.",
+        "<strong>Controlling line endings (end):</strong> Set <code>end=''</code> to prevent automatic newlines so subsequent prints continue on the same line.",
+        "<strong>Carriage return (\\r):</strong> Using <code>end='\\r'</code> returns the cursor to the beginning of the line, enabling in-place console animations, progress counters, and status updates.",
+        "<strong>Immediate output (flush=True):</strong> Standard output is buffered for efficiency. Passing <code>flush=True</code> forces characters to render on screen immediately, essential for real-time prompts and countdowns.",
+        "<strong>Writing to files (file):</strong> You can redirect output to a file object by passing <code>file=open('output.txt', 'w')</code>."
+      ],
+      "related": [
+        "builtin-format",
+        "builtin-input",
+        "builtin-open",
+        "builtin-repr",
+        "builtin-str"
+      ]
+    },
+    {
+      "id": "builtin-property",
+      "name": "property()",
+      "signature": "property(fget=None, fset=None, fdel=None, doc=None)",
+      "summary": "Create a managed attribute for a class.",
+      "description": "<p>A property lets code use an attribute-style name while a method does work behind the scenes.</p><p>The <code>@property</code> decorator is the common, readable way to make one.</p>",
+      "params": [
+        {
+          "name": "fget",
+          "desc": "Optional function that gets the value."
+        },
+        {
+          "name": "fset",
+          "desc": "Optional function that sets the value."
+        },
+        {
+          "name": "fdel",
+          "desc": "Optional function that deletes the value."
+        },
+        {
+          "name": "doc",
+          "desc": "Optional description for the property."
+        }
+      ],
+      "returns": "A property object.",
+      "example": "class Person:\n    def __init__(self, name): self._name = name\n    @property\n    def name(self): return self._name.title()\nprint(Person(\"ada\").name)\n",
+      "output": "Ada",
+      "related": [
+        "builtin-setattr",
+        "builtin-type",
+        "builtin-super"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-range",
+      "name": "range()",
+      "signature": "range(start, stop=None, step=1)",
+      "summary": "Make a sequence of evenly spaced integers.",
+      "description": "<p><code>range()</code> represents an immutable sequence of numbers commonly used for looping a specific number of times in <code>for</code> loops.</p><p>Accepts <code>start</code>, <code>stop</code> (exclusive), and <code>step</code> arguments.</p>",
+      "params": [
+        {
+          "name": "start",
+          "desc": "The first number, or the stop number when stop is omitted."
+        },
+        {
+          "name": "stop",
+          "desc": "The number to stop before."
+        },
+        {
+          "name": "step",
+          "desc": "How much to add or subtract each time."
+        }
+      ],
+      "returns": "A range object.",
+      "example": "numbers = list(range(1, 6, 2))\nprint(numbers)\n",
+      "output": "[1, 3, 5]",
+      "related": [
+        "builtin-list",
+        "builtin-reversed",
+        "builtin-slice"
+      ],
+      "notes": [
+        "<strong>Memory efficiency:</strong> A <code>range</code> object always takes the same small amount of memory regardless of the sequence size, computing items on demand."
+      ]
+    },
+    {
+      "id": "builtin-repr",
+      "name": "repr()",
+      "signature": "repr(object)",
+      "summary": "Get a detailed string representation of a value.",
+      "description": "<p><code>repr()</code> returns text that is useful for seeing a value clearly.</p><p>For strings, it includes quotes and shows special characters with escape notation.</p>",
+      "params": [
+        {
+          "name": "object",
+          "desc": "The value to represent as text."
+        }
+      ],
+      "returns": "A string representation.",
+      "example": "message = \"hi\\nthere\"\nprint(repr(message))\n",
+      "output": "'hi\\nthere'",
+      "related": [
+        "builtin-str",
+        "builtin-print",
+        "builtin-type"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-reversed",
+      "name": "reversed()",
+      "signature": "reversed(sequence)",
+      "summary": "Get an iterator that reads a sequence backwards.",
+      "description": "<p><code>reversed()</code> does not change the original sequence.</p><p>Turn its result into a list when you want to display all the items.</p>",
+      "params": [
+        {
+          "name": "sequence",
+          "desc": "A sequence such as a list, tuple, string, or range."
+        }
+      ],
+      "returns": "A reverse iterator.",
+      "example": "letters = [\"a\", \"b\", \"c\"]\nprint(list(reversed(letters)))\n",
+      "output": "['c', 'b', 'a']",
+      "related": [
+        "builtin-list",
+        "builtin-sorted",
+        "builtin-range"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-round",
+      "name": "round()",
+      "signature": "round(number, ndigits=None)",
+      "summary": "Round a number to a chosen number of digits.",
+      "description": "<p><code>round()</code> returns <code>number</code> rounded to <code>ndigits</code> precision after the decimal point.</p><p>Python uses half-to-even rounding (banker's rounding) to minimize statistical bias on exact halves (e.g. <code>round(2.5) == 2</code> and <code>round(3.5) == 4</code>).</p>",
+      "params": [
+        {
+          "name": "number",
+          "desc": "The number to round."
+        },
+        {
+          "name": "ndigits",
+          "desc": "Optional number of decimal places to keep."
+        }
+      ],
+      "returns": "A rounded number.",
+      "example": "price = 3.14159\nprint(round(price, 2))\n",
+      "output": "3.14",
+      "related": [
+        "builtin-pow",
+        "builtin-sum",
+        "builtin-max"
+      ],
+      "notes": [
+        "<strong>Banker's rounding:</strong> Exact halves round toward the nearest even integer rather than always rounding up."
+      ]
+    },
+    {
+      "id": "builtin-set",
+      "name": "set()",
+      "signature": "set(iterable=())",
+      "summary": "Make a collection that keeps only unique items.",
+      "description": "<p><code>set()</code> removes duplicate values from an iterable.</p><p>Sets do not keep a fixed order, so sort one before printing when order matters.</p>",
+      "params": [
+        {
+          "name": "iterable",
+          "desc": "Optional value whose unique items should become set members."
+        }
+      ],
+      "returns": "A new set.",
+      "example": "letters = [\"b\", \"a\", \"b\"]\nprint(sorted(set(letters)))\n",
+      "output": "['a', 'b']",
+      "related": [
+        "builtin-list",
+        "builtin-sorted",
+        "builtin-tuple"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-setattr",
+      "name": "setattr()",
+      "signature": "setattr(object, name, value)",
+      "summary": "Set an attribute on an object using its name as text.",
+      "description": "<p><code>setattr()</code> is like writing <code>object.name = value</code>, but the attribute name is a string.</p><p>It is useful when an attribute name is stored in a variable.</p>",
+      "params": [
+        {
+          "name": "object",
+          "desc": "The object to change."
+        },
+        {
+          "name": "name",
+          "desc": "The attribute name as a string."
+        },
+        {
+          "name": "value",
+          "desc": "The value to assign."
+        }
+      ],
+      "returns": "None.",
+      "example": "class Box: pass\nbox = Box()\nsetattr(box, \"colour\", \"blue\")\nprint(box.colour)\n",
+      "output": "blue",
+      "related": [
+        "builtin-vars",
+        "builtin-property",
+        "builtin-object"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-slice",
+      "name": "slice()",
+      "signature": "slice(start, stop=None, step=None)",
+      "summary": "Create a slice object for selecting part of a sequence.",
+      "description": "<p><code>slice()</code> stores the start, stop, and step used in slicing.</p><p>You can use the resulting object inside square brackets.</p>",
+      "params": [
+        {
+          "name": "start",
+          "desc": "Where the slice starts."
+        },
+        {
+          "name": "stop",
+          "desc": "Where the slice stops before."
+        },
+        {
+          "name": "step",
+          "desc": "Optional spacing between selected items."
+        }
+      ],
+      "returns": "A slice object.",
+      "example": "word = \"Python\"\nmiddle = slice(1, 5)\nprint(word[middle])\n",
+      "output": "ytho",
+      "related": [
+        "builtin-str",
+        "builtin-list",
+        "builtin-range"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-sorted",
+      "name": "sorted()",
+      "signature": "sorted(iterable, *, key=None, reverse=False)",
+      "summary": "Make a new list containing items in sorted order.",
+      "description": "<p><code>sorted()</code> returns a new sorted list from the items in any iterable without modifying the original collection.</p>",
+      "params": [
+        {
+          "name": "iterable",
+          "desc": "The items to sort."
+        },
+        {
+          "name": "key",
+          "desc": "Optional function used to choose a sorting value."
+        },
+        {
+          "name": "reverse",
+          "desc": "Use True to sort from largest to smallest."
+        }
+      ],
+      "returns": "A new sorted list.",
+      "example": "scores = [12, 5, 9]\nprint(sorted(scores))\n",
+      "output": "[5, 9, 12]",
+      "related": [
+        "builtin-reversed",
+        "builtin-min",
+        "builtin-max"
+      ],
+      "notes": [
+        "<strong>sorted() vs list.sort():</strong> <code>sorted()</code> works on any iterable (strings, tuples, sets, dicts) and returns a new list; <code>list.sort()</code> only works on lists in place."
+      ]
+    },
+    {
+      "id": "builtin-staticmethod",
+      "name": "staticmethod()",
+      "signature": "staticmethod(function)",
+      "summary": "Make a method that does not receive an object or class automatically.",
+      "description": "<p>A static method lives inside a class but does not need <code>self</code> or <code>cls</code>.</p><p>The <code>@staticmethod</code> decorator is the usual way to define one.</p>",
+      "params": [
+        {
+          "name": "function",
+          "desc": "The function to place in the class as a static method."
+        }
+      ],
+      "returns": "A static method descriptor.",
+      "example": "class Greeter:\n    @staticmethod\n    def hello(): return \"Hello\"\nprint(Greeter.hello())\n",
+      "output": "Hello",
+      "related": [
+        "builtin-property",
+        "builtin-super",
+        "builtin-type"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-str",
+      "name": "str()",
+      "signature": "str(object='')",
+      "summary": "Convert a value into readable text.",
+      "description": "<p><code>str()</code> is useful when you need text for a message or label.</p><p>With no argument, it returns an empty string.</p>",
+      "params": [
+        {
+          "name": "object",
+          "desc": "Optional value to convert to text."
+        }
+      ],
+      "returns": "A string.",
+      "example": "score = 42\nprint(\"Score: \" + str(score))\n",
+      "output": "Score: 42",
+      "related": [
+        "builtin-repr",
+        "builtin-print",
+        "builtin-type"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-sum",
+      "name": "sum()",
+      "signature": "sum(iterable, start=0)",
+      "summary": "Add the items in an iterable together.",
+      "description": "<p><code>sum()</code> sums the items of an iterable from left to right and returns the total.</p><p>An optional <code>start</code> value (default 0) is added to the sum.</p>",
+      "params": [
+        {
+          "name": "iterable",
+          "desc": "Numbers to add."
+        },
+        {
+          "name": "start",
+          "desc": "Optional starting value, which defaults to 0."
+        }
+      ],
+      "returns": "The total.",
+      "example": "costs = [4, 7, 3]\nprint(sum(costs))\n",
+      "output": "14",
+      "related": [
+        "builtin-min",
+        "builtin-max",
+        "builtin-pow"
+      ],
+      "notes": [
+        "<strong>Fastest string joining:</strong> Never use <code>sum()</code> to concatenate strings; use <code>''.join(sequence)</code> instead for performance."
+      ]
+    },
+    {
+      "id": "builtin-super",
+      "name": "super()",
+      "signature": "super(type, object_or_type)",
+      "summary": "Access a parent class from inside a child class.",
+      "description": "<p><code>super()</code> helps a child class reuse behaviour from its parent class.</p><p>Inside a method, the no-argument form <code>super()</code> is usually the easiest choice.</p>",
+      "params": [
+        {
+          "name": "type",
+          "desc": "The child class, supplied automatically by zero-argument super() in a method."
+        },
+        {
+          "name": "object_or_type",
+          "desc": "An instance or class related to the child class."
+        }
+      ],
+      "returns": "A proxy object that looks up parent class attributes.",
+      "example": "class Animal:\n    def speak(self): return \"sound\"\nclass Dog(Animal):\n    def speak(self): return super().speak() + \"!\"\nprint(Dog().speak())\n",
+      "output": "sound!",
+      "related": [
+        "builtin-object",
+        "builtin-type",
+        "builtin-property"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-tuple",
+      "name": "tuple()",
+      "signature": "tuple(iterable=())",
+      "summary": "Make a new tuple from an iterable value.",
+      "description": "<p><code>tuple()</code> turns values such as lists, strings, and ranges into a tuple.</p><p>Tuples are ordered, but you cannot change their items after creation.</p>",
+      "params": [
+        {
+          "name": "iterable",
+          "desc": "Optional value whose items should become tuple items."
+        }
+      ],
+      "returns": "A new tuple.",
+      "example": "letters = [\"a\", \"b\"]\nprint(tuple(letters))\n",
+      "output": "('a', 'b')",
+      "related": [
+        "builtin-list",
+        "builtin-set",
+        "builtin-range"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-type",
+      "name": "type()",
+      "signature": "type(object)",
+      "summary": "Find out what type of value an object is.",
+      "description": "<p><code>type()</code> tells you the class or built-in type of a value.</p><p>This is useful when you are checking what kind of data your code is handling.</p>",
+      "params": [
+        {
+          "name": "object",
+          "desc": "The value whose type you want to inspect."
+        }
+      ],
+      "returns": "The object's type.",
+      "example": "value = [1, 2]\nprint(type(value).__name__)\n",
+      "output": "list",
+      "related": [
+        "builtin-object",
+        "builtin-vars",
+        "builtin-str"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-vars",
+      "name": "vars()",
+      "signature": "vars(object=None)",
+      "summary": "Get an object's attribute dictionary when it has one.",
+      "description": "<p><code>vars()</code> returns the dictionary that stores an object's attributes.</p><p>With no argument, it returns the current local namespace.</p>",
+      "params": [
+        {
+          "name": "object",
+          "desc": "Optional object whose attribute dictionary you want."
+        }
+      ],
+      "returns": "A dictionary of attributes or local names.",
+      "example": "class Box: pass\nbox = Box()\nbox.colour = \"blue\"\nprint(vars(box))\n",
+      "output": "{'colour': 'blue'}",
+      "related": [
+        "builtin-locals",
+        "builtin-setattr",
+        "builtin-type"
+      ],
+      "notes": []
+    },
+    {
+      "id": "builtin-zip",
+      "name": "zip()",
+      "signature": "zip(*iterables, strict=False)",
+      "summary": "Pair items from two or more iterables.",
+      "description": "<p><code>zip()</code> iterates over several iterables in parallel, producing tuples with an item from each one.</p><p>Stops as soon as the shortest input iterable is exhausted (unless <code>strict=True</code> is passed in Python 3.10+).</p>",
+      "params": [
+        {
+          "name": "*iterables",
+          "desc": "Two or more iterables whose items should be grouped."
+        },
+        {
+          "name": "strict",
+          "desc": "Use True to raise an error when lengths do not match."
+        }
+      ],
+      "returns": "A zip iterator of tuples.",
+      "example": "names = [\"Ada\", \"Lin\"]\nscores = [9, 8]\nprint(list(zip(names, scores)))\n",
+      "output": "[('Ada', 9), ('Lin', 8)]",
+      "related": [
+        "builtin-map",
+        "builtin-list",
+        "builtin-tuple"
+      ],
+      "notes": [
+        "<strong>Strict mode:</strong> <code>zip(a, b, strict=True)</code> raises <code>ValueError</code> if iterables are not of equal length."
+      ]
+    }
+  ]
+}

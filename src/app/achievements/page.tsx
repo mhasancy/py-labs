@@ -1,0 +1,278 @@
+import type { Metadata } from "next";
+import {
+  Award,
+  BookOpen,
+  CalendarCheck,
+  Crosshair,
+  Flame,
+  FlaskConical,
+  GraduationCap,
+  Layers,
+  ListChecks,
+  NotebookPen,
+  PackageCheck,
+  Play,
+  RefreshCw,
+  Rocket,
+  Sparkles,
+  Target,
+  Terminal,
+  Trophy,
+  Wrench,
+  Zap,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import {
+  Badge,
+  ButtonLink,
+  Card,
+  PageHeader,
+  Progress,
+  Stat,
+} from "@/components/ui";
+import { MODULES } from "@/content";
+import { ACHIEVEMENTS } from "@/lib/achievements";
+import type { Achievement, AchievementStats } from "@/lib/achievements";
+import {
+  achievementStatsFor,
+  listNotes,
+  playgroundRunsCount,
+  progressSnapshot,
+  reviewStats,
+  syncAchievements,
+} from "@/lib/queries";
+import { currentUser } from "@/lib/session";
+
+export const metadata: Metadata = {
+  title: "Achievements",
+  description: "Track every PyLabs milestone and badge.",
+};
+
+// Content stores compact icon names, so this explicit map retains static imports
+// instead of looking up arbitrary exports from lucide-react at runtime.
+const ACHIEVEMENT_ICONS = {
+  Sparkles,
+  Play,
+  BookOpen,
+  GraduationCap,
+  Terminal,
+  Wrench,
+  ListChecks,
+  Target,
+  Crosshair,
+  PackageCheck,
+  Layers,
+  Award,
+  Flame,
+  CalendarCheck,
+  Trophy,
+  RefreshCw,
+  NotebookPen,
+  FlaskConical,
+  Zap,
+  Rocket,
+} satisfies Record<string, LucideIcon>;
+
+type AchievementIconName = keyof typeof ACHIEVEMENT_ICONS;
+
+const formatDate = (stamp: number) =>
+  new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date(stamp));
+
+const percentage = (value: number, target: number) =>
+  target ? Math.min(100, Math.round((value / target) * 100)) : 0;
+
+/** Mirrors the pure snapshot used by syncAchievements so progress stays accurate. */
+async function achievementProgressStats(userId: number): Promise<AchievementStats> {
+  const snapshot = await progressSnapshot(userId);
+  const quizzes = Object.values(snapshot.quizzes);
+  const [reviews, playgroundRuns, notes] = await Promise.all([
+    reviewStats(userId),
+    playgroundRunsCount(userId),
+    listNotes(userId),
+  ]);
+
+  return {
+    lessonsCompleted: Object.values(snapshot.lessons).filter(
+      (lesson) => lesson.completed,
+    ).length,
+    exercisesPassed: Object.values(snapshot.exercises).filter(
+      (exercise) => exercise.passed,
+    ).length,
+    quizzesTaken: quizzes.length,
+    perfectQuizzes: quizzes.filter(
+      (quiz) => quiz.best > 0 && quiz.best === quiz.total,
+    ).length,
+    modulesCompleted: MODULES.filter((courseModule) =>
+      courseModule.lessons.every(
+        (lesson) => snapshot.lessons[lesson.id]?.completed,
+      ),
+    ).length,
+    finalExamPassed: Boolean(
+      snapshot.quizzes["final:all"] &&
+      snapshot.quizzes["final:all"].best /
+        snapshot.quizzes["final:all"].total >=
+        0.7,
+    ),
+    streak: snapshot.streak,
+    xp: snapshot.xp,
+    reviewsCleared: reviews.reviewsCleared,
+    notesWritten: notes.length,
+    playgroundRuns,
+  };
+}
+
+function AchievementCard({
+  achievement,
+  earnedAt,
+  stats,
+}: {
+  achievement: Achievement;
+  earnedAt?: number;
+  stats?: AchievementStats;
+}) {
+  const Icon =
+    ACHIEVEMENT_ICONS[achievement.icon as AchievementIconName] ?? Award;
+  const progress = stats ? achievement.progress?.(stats) : undefined;
+  const earned = earnedAt !== undefined;
+
+  return (
+    <Card
+      className={`flex min-w-0 flex-col p-5 ${
+        earned ? "earned-badge-glow" : ""
+      } ${
+        !earned && stats ? "opacity-65" : ""
+      }`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div
+          className={`rounded-lg p-2.5 ${
+            earned ? "bg-accent text-primary" : "bg-bg-subtle text-muted-fg"
+          }`}
+        >
+          <Icon size={20} />
+        </div>
+        {earned ? (
+          <Badge tone="good">Earned {formatDate(earnedAt)}</Badge>
+        ) : stats ? (
+          <Badge tone="neutral">In progress</Badge>
+        ) : (
+          <Badge tone="neutral">Sign in to track</Badge>
+        )}
+      </div>
+      <h2 className="mt-4 text-lg font-semibold">{achievement.title}</h2>
+      <p className="mt-1 text-sm leading-6 text-muted-fg">{achievement.body}</p>
+      {stats ? (
+        <div className="mt-5 space-y-2">
+          {progress ? (
+            <>
+              <div className="flex justify-between gap-3 text-xs text-muted-fg">
+                <span>Progress</span>
+                <span className="tabular-nums">
+                  {progress.value.toLocaleString()}/
+                  {progress.target.toLocaleString()}
+                </span>
+              </div>
+              <Progress
+                value={percentage(progress.value, progress.target)}
+                label={`${achievement.title} progress`}
+              />
+            </>
+          ) : (
+            // The final-exam badge is intentionally binary, so it has no count
+            // for achievement.progress to expose before it is earned.
+            <Progress
+              value={earned ? 100 : 0}
+              label={`${achievement.title} progress`}
+            />
+          )}
+        </div>
+      ) : null}
+    </Card>
+  );
+}
+
+export default async function AchievementsPage() {
+  const user = await currentUser();
+
+  if (!user) {
+    const all = ACHIEVEMENTS;
+    return (
+      <div className="mx-auto max-w-6xl space-y-8">
+        <PageHeader
+          eyebrow="Achievement catalogue"
+          title="Milestones worth keeping"
+          lead="Browse every course badge, then sign in to track your own progress."
+          actions={
+            <ButtonLink href="/signin?next=/achievements" size="sm">
+              Sign in to track progress
+            </ButtonLink>
+          }
+        />
+        <Card className="border-primary/30 bg-primary/5 p-4 text-sm text-muted-fg">
+          You are viewing the full catalogue. Sign in to see earned dates and
+          progress toward each milestone.
+        </Card>
+        <section
+          className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+          aria-label="Achievement catalogue"
+        >
+          {all.map((achievement, i) => (
+            <div key={achievement.code} className={`float-up float-up-${(i % 9) + 1}`}>
+              <AchievementCard achievement={achievement} />
+            </div>
+          ))}
+        </section>
+      </div>
+    );
+  }
+
+  // Rechecking here repairs badges earned before a new definition was added.
+  await syncAchievements(user.id);
+  const { all, earned } = await achievementStatsFor(user.id);
+  const earnedByCode = new Map(earned.map((row) => [row.code, row.earnedAt]));
+  const stats = await achievementProgressStats(user.id);
+  const earnedCount = earnedByCode.size;
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-8">
+      <PageHeader
+        eyebrow="Your milestones"
+        title="Achievements"
+        lead="Each badge reflects a piece of the learning work you have put in."
+      />
+      <section
+        className="grid gap-3 sm:grid-cols-2"
+        aria-label="Achievement summary"
+      >
+        <Stat
+          label="Earned"
+          value={`${earnedCount}/${all.length}`}
+          hint="Milestones unlocked"
+        />
+        <Stat
+          label="Still ahead"
+          value={all.length - earnedCount}
+          hint="Keep practising to unlock more"
+        />
+      </section>
+      <section
+        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+        aria-label="Your achievements"
+      >
+        {all.map((achievement, i) => (
+          <div key={achievement.code} className={`float-up float-up-${(i % 9) + 1}`}>
+            <AchievementCard
+              achievement={achievement}
+              earnedAt={earnedByCode.get(achievement.code)}
+              stats={earnedByCode.has(achievement.code) ? undefined : stats}
+            />
+          </div>
+        ))}
+      </section>
+    </div>
+  );
+}

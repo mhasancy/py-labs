@@ -1,0 +1,121 @@
+"use client";
+
+import { useActionState } from "react";
+import { Loader2, ShieldQuestion } from "lucide-react";
+import { updateMySecurityQuestions } from "@/app/actions/auth";
+import { Button, Field, Input, inputClass } from "@/components/ui";
+import { PasswordInput } from "@/components/password-input";
+import { SECURITY_QUESTIONS } from "@/lib/security-questions";
+import type { FormResult } from "@/lib/scoring";
+
+export function SecurityQuestionsForm({
+  configuredKeys,
+  passwordEnabled,
+}: {
+  configuredKeys: string[];
+  passwordEnabled: boolean;
+}) {
+  const [state, submit, pending] = useActionState<FormResult | null, FormData>(
+    updateMySecurityQuestions,
+    null,
+  );
+  const first = configuredKeys[0] ?? SECURITY_QUESTIONS[0].key;
+  const second = configuredKeys[1] ?? SECURITY_QUESTIONS[1].key;
+
+  return (
+    <form action={submit} className="space-y-4">
+      <p className="flex items-start gap-2 rounded-lg border border-primary/20 bg-accent/55 px-3 py-2 text-sm text-muted-fg">
+        <ShieldQuestion size={16} className="mt-0.5 shrink-0 text-primary" />
+        Answers are stored as one-way hashes. Choose facts you will remember but
+        other people are unlikely to know.
+      </p>
+      <QuestionField index={1} defaultKey={first} />
+      <QuestionField index={2} defaultKey={second} />
+      {passwordEnabled ? (
+        <Field
+          label="Current password"
+          hint="Required before recovery answers can be replaced or removed."
+        >
+          <PasswordInput
+            name="current"
+            autoComplete="current-password"
+            required
+            data-testid="input-security-current-password"
+          />
+        </Field>
+      ) : null}
+
+      {state ? (
+        <p
+          role={state.ok ? "status" : "alert"}
+          className={
+            state.ok
+              ? "rounded-lg border border-good/30 bg-good/10 px-3 py-2 text-sm font-medium text-good"
+              : "rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-sm font-medium text-bad"
+          }
+          data-testid="text-security-question-status"
+        >
+          {state.message}
+        </p>
+      ) : null}
+
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="submit"
+          size="sm"
+          disabled={pending}
+          data-testid="button-save-security-questions"
+        >
+          {pending ? <Loader2 size={14} className="animate-spin" /> : null}
+          {configuredKeys.length ? "Replace questions" : "Save questions"}
+        </Button>
+        {configuredKeys.length ? (
+          <Button
+            type="submit"
+            size="sm"
+            variant="ghost"
+            name="remove"
+            value="1"
+            formNoValidate
+            disabled={pending}
+            data-testid="button-remove-security-questions"
+          >
+            Remove
+          </Button>
+        ) : null}
+      </div>
+    </form>
+  );
+}
+
+function QuestionField({ index, defaultKey }: { index: 1 | 2; defaultKey: string }) {
+  return (
+    <div className="space-y-3 rounded-lg border border-border p-3">
+      <Field label={`Question ${index}`}>
+        <select
+          name={`question${index}`}
+          defaultValue={defaultKey}
+          className={inputClass}
+          required
+          data-testid={`select-security-question-${index}`}
+        >
+          {SECURITY_QUESTIONS.map((question) => (
+            <option key={question.key} value={question.key}>
+              {question.prompt}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label={`Private answer ${index}`} hint="2–80 characters; capitalisation does not matter.">
+        <Input
+          name={`answer${index}`}
+          autoComplete="off"
+          minLength={2}
+          maxLength={80}
+          required
+          data-testid={`input-security-answer-${index}`}
+        />
+      </Field>
+    </div>
+  );
+}

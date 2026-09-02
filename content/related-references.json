@@ -1,0 +1,41 @@
+{
+  "lessons": {
+    "what-is-python": ["builtin-print", "builtin-type"],
+    "first-program": ["builtin-print", "builtin-str"],
+    "syntax-comments": ["builtin-help", "builtin-dir"],
+    "variables-constants": ["builtin-id", "builtin-type"],
+    "data-types-conversion": ["builtin-type", "builtin-int", "builtin-float", "builtin-str"],
+    "operators": ["builtin-pow", "builtin-abs", "builtin-round"],
+    "input-output": ["builtin-input", "builtin-print", "builtin-format"],
+    "if-else": ["builtin-bool", "builtin-all", "builtin-any"],
+    "for-loop": ["builtin-range", "builtin-enumerate", "builtin-zip"],
+    "while-break-continue": ["builtin-iter", "builtin-next", "builtin-bool"],
+    "lists": ["list-copy", "list-append", "list-pop"],
+    "tuples": ["tuple-count", "tuple-index"],
+    "strings": ["string-split", "string-strip", "string-replace"],
+    "sets-dicts": ["set-add", "set-union", "dict-get", "dict-items"],
+    "comprehensions": ["builtin-map", "builtin-filter", "builtin-enumerate"],
+    "functions": ["builtin-callable", "builtin-help"],
+    "function-arguments": ["builtin-zip", "builtin-map"],
+    "scope-recursion": ["builtin-globals", "builtin-locals"],
+    "lambda-builtins": ["builtin-sorted", "list-sort", "builtin-filter"],
+    "modules-packages": ["builtin-dir", "builtin-help", "builtin-vars"],
+    "errors-exceptions": ["builtin-isinstance", "builtin-issubclass"],
+    "file-handling": ["builtin-open", "file-read", "file-write", "file-close"],
+    "oop-classes": ["builtin-type", "builtin-property", "builtin-getattr", "builtin-setattr"],
+    "inheritance": ["builtin-super", "builtin-isinstance", "builtin-issubclass"],
+    "iterators-generators": ["builtin-iter", "builtin-next", "builtin-enumerate"],
+    "project-guessing-game": ["builtin-input", "builtin-int", "builtin-print"],
+    "project-tip-calculator": ["builtin-input", "builtin-float", "builtin-round"],
+    "project-word-stats": ["string-split", "dict-get", "dict-items"],
+    "project-todo-list": ["list-append", "list-copy", "list-sort"]
+  },
+  "modules": {
+    "basics": ["builtin-print", "builtin-input", "builtin-type"],
+    "flow": ["builtin-bool", "builtin-range", "builtin-enumerate"],
+    "data-structures": ["list-copy", "dict-get", "string-split", "set-union"],
+    "functions": ["builtin-callable", "builtin-locals", "builtin-sorted"],
+    "next-steps": ["builtin-open", "builtin-isinstance", "builtin-iter"],
+    "projects": ["builtin-input", "dict-get", "list-copy"]
+  }
+}

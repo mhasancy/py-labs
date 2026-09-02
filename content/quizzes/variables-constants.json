@@ -1,0 +1,145 @@
+{
+  "lessonId": "variables-constants",
+  "questions": [
+    {
+      "id": "variables-constants-q1",
+      "q": "What does x = 5 do?",
+      "options": [
+        "Compares x and 5",
+        "Gives x the value 5",
+        "Prints 5",
+        "Deletes x"
+      ],
+      "answer": 1,
+      "explain": "The equals sign performs assignment in this statement.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "variables-constants-q2",
+      "q": "Which is a valid Python variable name?",
+      "options": [
+        "2score",
+        "player-score",
+        "player_score",
+        "class"
+      ],
+      "answer": 2,
+      "explain": "player_score uses only allowed characters and does not start with a digit.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "variables-constants-q3",
+      "q": "What convention signals a constant?",
+      "options": [
+        "Write the name in ALL_CAPS",
+        "Start it with a number",
+        "Add a dash",
+        "Use quotation marks"
+      ],
+      "answer": 0,
+      "explain": "Python programmers commonly use ALL_CAPS names for values that should stay unchanged.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "variables-constants-q4",
+      "q": "What does this print?<pre>score = 7\nprint(score)</pre>",
+      "options": [
+        "score",
+        "\"score\"",
+        "Nothing",
+        "7"
+      ],
+      "answer": 3,
+      "explain": "score is a name pointing to the value 7, so printing the name displays 7.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "variables-constants-q5",
+      "q": "What does this print?<pre>level = 1\nlevel = 3\nprint(level)</pre>",
+      "options": [
+        "3",
+        "1",
+        "1 3",
+        "level"
+      ],
+      "answer": 0,
+      "explain": "The second assignment rebinds level, replacing its earlier value.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "variables-constants-q6",
+      "q": "What does this print?<pre>left, right = \"L\", \"R\"\nleft, right = right, left\nprint(left, right)</pre>",
+      "options": [
+        "L R",
+        "R L",
+        "left right",
+        "L\nR"
+      ],
+      "answer": 1,
+      "explain": "The values on the right are evaluated before they are assigned, so the two names swap values.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "variables-constants-q7",
+      "q": "Which name is not valid in Python?",
+      "options": [
+        "total_score",
+        "first2",
+        "2nd_place",
+        "MAX_LIVES"
+      ],
+      "answer": 2,
+      "explain": "A variable name may contain digits, but it cannot begin with one.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "variables-constants-q8",
+      "q": "Which assignment follows the usual constant naming convention?",
+      "options": [
+        "max_lives = 3",
+        "MaxLives = 3",
+        "3_MAX = lives",
+        "MAX_LIVES = 3"
+      ],
+      "answer": 3,
+      "explain": "ALL_CAPS is the common convention for a name whose value should not change.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "variables-constants-q9",
+      "q": "Which statement about score and Score is true?",
+      "options": [
+        "They are always the same name",
+        "Only Score can store a number",
+        "Neither can be printed",
+        "They are two different names"
+      ],
+      "answer": 3,
+      "explain": "Python names are case-sensitive, so changing a capital letter creates a different name.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "variables-constants-q10",
+      "q": "What does this print?<pre>name, age = \"Asha\", 12\nprint(name, age)</pre>",
+      "options": [
+        "Asha 12",
+        "name age",
+        "\"Asha\", 12",
+        "12 Asha"
+      ],
+      "answer": 0,
+      "explain": "Multiple assignment gives the first value to name and the second value to age.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    }
+  ]
+}

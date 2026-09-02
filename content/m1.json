@@ -1,0 +1,647 @@
+{
+  "module": {
+    "id": "basics",
+    "title": "Python Basics",
+    "blurb": "Start writing and running clear Python programs with confidence."
+  },
+  "lessons": [
+    {
+      "id": "what-is-python",
+      "title": "Introduction to Python",
+      "summary": "Explain what Python does, where it is used, and run code in the editor.",
+      "minutes": 7,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Meet Python"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Python</strong> is a programming language: a way to give a computer instructions. Its readable style makes it a popular first language.</p><p>You can use Python to build websites, analyze data, automate repetitive jobs, make games, work with artificial intelligence, and much more.</p>"
+        },
+        {
+          "type": "code",
+          "code": "print(\"Python is ready!\")\n",
+          "runnable": true,
+          "caption": "Example 1: Your first instruction",
+          "output": "Python is ready!"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>print()</code> asks Python to show text. The words inside the quotes are the text that appears in the output.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "How Python runs your code"
+        },
+        {
+          "type": "text",
+          "html": "<p>You write instructions in a file or editor. A Python program called the <em>interpreter</em> reads those instructions from top to bottom and performs them.</p><p>In this app, you can edit and run every example right in the page. Change a value, select Run, and see what happens.</p>"
+        },
+        {
+          "type": "code",
+          "code": "message = \"I can edit this code\"\nprint(message)\n",
+          "runnable": true,
+          "caption": "Example 2: Code runs in order",
+          "output": "I can edit this code"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python first stores the text in <code>message</code>. On the next line, it prints the stored text.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Experiment with code"
+        },
+        {
+          "type": "code",
+          "code": "print(\"Try changing this sentence.\")\nprint(2 + 3)\n",
+          "runnable": true,
+          "caption": "Example 3: Edit, then run",
+          "output": "Try changing this sentence.\n5"
+        },
+        {
+          "type": "text",
+          "html": "<p>The two instructions produce two output lines. Edit either line and run it again to test your own idea.</p>"
+        },
+        {
+          "type": "note",
+          "variant": "tip",
+          "html": "<p>Small experiments are a great way to learn. If an example surprises you, edit one part and run it again.</p>"
+        }
+      ],
+      "keyPoints": [
+        "Python gives computers instructions.",
+        "Python is used in many kinds of projects.",
+        "The interpreter runs code from top to bottom.",
+        "You can edit and run every example in this page."
+      ],
+      "quiz": [
+        {
+          "q": "What is Python?",
+          "options": [
+            "A programming language",
+            "A web browser",
+            "A computer part",
+            "A spreadsheet"
+          ],
+          "answer": 0,
+          "explain": "Python is a language used to write instructions for computers."
+        },
+        {
+          "q": "What does the Python interpreter do?",
+          "options": [
+            "Draws pictures",
+            "Reads and runs Python instructions",
+            "Only saves files",
+            "Turns off the computer"
+          ],
+          "answer": 1,
+          "explain": "The interpreter reads your Python code and carries out its instructions."
+        },
+        {
+          "q": "What can you do with an example in this app?",
+          "options": [
+            "Only read it",
+            "Only copy it",
+            "Edit it and run it in the page",
+            "Run it only once"
+          ],
+          "answer": 2,
+          "explain": "Every example has an editor where you can change and run the code."
+        }
+      ],
+      "exercise": {
+        "prompt": "<p>Use <code>print()</code> to display <strong>I am learning Python</strong>.</p>",
+        "starter": "# Write your code below\n",
+        "solution": "print(\"I am learning Python\")\n",
+        "expectedOutput": "I am learning Python",
+      "hints": ["Use print() to show the sentence.", "Put the exact words inside quotes and pass them to print().", "Try: print(\"I am learning Python\")"],
+      "tests": "assert OUTPUT.strip() == \"I am learning Python\", \"Use print() to display the exact sentence: I am learning Python.\"\nassert len(LINES) == 1, \"Print the sentence once on a single line.\"\n"
+      }
+    },
+    {
+      "id": "first-program",
+      "title": "Your First Python Program",
+      "summary": "Use print() to show text and values, including the sep and end arguments.",
+      "minutes": 8,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Print a message"
+        },
+        {
+          "type": "text",
+          "html": "<p>A program is a set of instructions. <code>print()</code> is one of the most useful first instructions because it displays a result.</p><p>Text must be inside quotes so Python knows it is text, not a name.</p>"
+        },
+        {
+          "type": "code",
+          "code": "print(\"Hello, World!\")\n",
+          "runnable": true,
+          "caption": "Example 1: Hello, World!",
+          "output": "Hello, World!"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python displays exactly the text between the quotes. This classic first program checks that your code can run.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Print more than one value"
+        },
+        {
+          "type": "code",
+          "code": "print(\"Score:\", 10)\nprint(3, 4, 5)\n",
+          "runnable": true,
+          "caption": "Example 2: Multiple values",
+          "output": "Score: 10\n3 4 5"
+        },
+        {
+          "type": "text",
+          "html": "<p>Separate values inside <code>print()</code> with commas. By default, Python puts one space between the values.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Control spaces and line endings"
+        },
+        {
+          "type": "text",
+          "html": "<p>The <code>sep</code> argument chooses the separator between values. The <code>end</code> argument chooses what comes after a printed line; by default it is a new line.</p>"
+        },
+        {
+          "type": "code",
+          "code": "print(\"2026\", \"08\", \"23\", sep=\"-\")\nprint(\"Loading\", end=\"... \")\nprint(\"done\")\n",
+          "runnable": true,
+          "caption": "Example 3: sep and end",
+          "output": "2026-08-23\nLoading... done"
+        },
+        {
+          "type": "text",
+          "html": "<p>The first line uses hyphens instead of spaces. The second <code>print()</code> ends with three dots and a space, so <code>done</code> stays on the same line.</p>"
+        },
+        {
+          "type": "note",
+          "variant": "tip",
+          "html": "<p>Use commas between separate values. Do not put a comma after a single value unless you mean to create a tuple later in the course.</p>"
+        }
+      ],
+      "keyPoints": [
+        "Use print() to display output.",
+        "Put text inside quotes.",
+        "Commas let print() show multiple values.",
+        "sep changes the separator and end changes the ending."
+      ],
+      "quiz": [
+        {
+          "q": "What does print(\"Hi\") do?",
+          "options": [
+            "Shows Hi",
+            "Stores Hi",
+            "Deletes Hi",
+            "Causes an error"
+          ],
+          "answer": 0,
+          "explain": "print() displays the value given to it."
+        },
+        {
+          "q": "What is the default separator between values in print(1, 2)?",
+          "options": [
+            "No character",
+            "One space",
+            "A comma",
+            "A new line"
+          ],
+          "answer": 1,
+          "explain": "print() places one space between values unless you change sep."
+        },
+        {
+          "q": "Which argument can keep the next print on the same line?",
+          "options": [
+            "start",
+            "sep",
+            "end",
+            "line"
+          ],
+          "answer": 2,
+          "explain": "The end argument controls what print() adds after its output."
+        }
+      ],
+      "exercise": {
+        "prompt": "<p>Print the values <strong>red</strong>, <strong>green</strong>, and <strong>blue</strong> on one line, separated by <code> | </code> (a space, vertical bar, and space).</p>",
+        "starter": "# Write your code below\n",
+        "solution": "print(\"red\", \"green\", \"blue\", sep=\" | \")\n",
+        "expectedOutput": "red | green | blue",
+      "hints": ["A single print() call can show several values.", "Use the sep argument to choose what goes between the colors.", "Try: print(\"red\", \"green\", \"blue\", sep=\" | \")"],
+      "tests": "assert LINES == [\"red | green | blue\"], \"Print red, green, and blue once, separated by a space, a vertical bar, and a space.\"\nassert OUTPUT.strip().count(\"|\") == 2, \"Use a vertical bar between each pair of colors.\"\n"
+      }
+    },
+    {
+      "id": "syntax-comments",
+      "title": "Python Syntax and Comments",
+      "summary": "Write correctly structured statements and add comments that explain your code.",
+      "minutes": 10,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Statements and syntax"
+        },
+        {
+          "type": "text",
+          "html": "<p>A <strong>statement</strong> is one instruction for Python to carry out. <strong>Syntax</strong> means the rules for writing that instruction correctly.</p><p>Most Python statements end at the end of a line, so clear line breaks matter.</p>"
+        },
+        {
+          "type": "code",
+          "code": "name = \"Mina\"\nprint(\"Hello\", name)\n",
+          "runnable": true,
+          "caption": "Example 1: Two statements",
+          "output": "Hello Mina"
+        },
+        {
+          "type": "text",
+          "html": "<p>The first statement saves text. The second statement prints a greeting using that saved value.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Python indentation"
+        },
+        {
+          "type": "text",
+          "html": "<p>Indentation is the blank space at the beginning of a line. Python uses it to show which statements belong inside a block, such as an <code>if</code> statement.</p>"
+        },
+        {
+          "type": "code",
+          "code": "if True:\n    print(\"This line is indented\")\nprint(\"This line is outside the if\")\n",
+          "runnable": true,
+          "caption": "Example 2: Correct indentation",
+          "output": "This line is indented\nThis line is outside the if"
+        },
+        {
+          "type": "text",
+          "html": "<p>The four spaces before the first <code>print()</code> place it inside the <code>if</code> block. The final line has no indentation, so it is outside the block.</p>"
+        },
+        {
+          "type": "code",
+          "code": "if True:\nprint(\"Missing spaces\")\n",
+          "runnable": true,
+          "caption": "Example 3: Missing indentation",
+          "output": "IndentationError: expected an indented block after 'if' statement on line 1",
+          "error": true
+        },
+        {
+          "type": "text",
+          "html": "<p>This code raises an <code>IndentationError</code> because the line after <code>if True:</code> needs indentation. Use four spaces for each indentation level.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Comments and continuation"
+        },
+        {
+          "type": "text",
+          "html": "<p>You can continue a long expression inside parentheses. Use <code>#</code> for a single-line comment. Triple-quoted strings are often used as multi-line comments, while a triple-quoted string placed first in a module, function, or class is a <strong>docstring</strong> that describes it.</p>"
+        },
+        {
+          "type": "code",
+          "code": "# Calculate a total across two lines\ntotal = (10 + 20 +\n         30)\n\"\"\"This text can span\nmultiple lines.\"\"\"\nprint(total)\n",
+          "runnable": true,
+          "caption": "Example 4: Continuation and comments",
+          "output": "60"
+        },
+        {
+          "type": "text",
+          "html": "<p>The parentheses let the addition continue onto the next line. The comment and triple-quoted text do not change the value that gets printed.</p>"
+        }
+      ],
+      "keyPoints": [
+        "A statement is one Python instruction.",
+        "Python uses indentation to define blocks.",
+        "Incorrect indentation causes IndentationError.",
+        "Use # for single-line comments.",
+        "Parentheses can continue a long expression."
+      ],
+      "quiz": [
+        {
+          "q": "Why does indentation matter in Python?",
+          "options": [
+            "It changes text color",
+            "It shows which code belongs in a block",
+            "It only makes code pretty",
+            "It adds extra output"
+          ],
+          "answer": 1,
+          "explain": "Python uses leading spaces to determine a block of code."
+        },
+        {
+          "q": "Which character starts a single-line comment?",
+          "options": [
+            "/",
+            "!",
+            "#",
+            "*"
+          ],
+          "answer": 2,
+          "explain": "Python ignores the rest of a line after # when it is a comment."
+        },
+        {
+          "q": "Where can a long expression continue naturally onto another line?",
+          "options": [
+            "Inside parentheses",
+            "Only after print",
+            "Only in comments",
+            "Never"
+          ],
+          "answer": 0,
+          "explain": "Open parentheses allow an expression to continue across lines."
+        }
+      ],
+      "exercise": {
+        "prompt": "<p>Write an <code>if True:</code> statement with an indented <code>print()</code> that displays <strong>Indented correctly</strong>.</p>",
+        "starter": "# Write your code below\n",
+        "solution": "if True:\n    print(\"Indented correctly\")\n",
+        "expectedOutput": "Indented correctly",
+      "hints": ["A colon starts the indented part of an if statement.", "Place print() on the next line and indent it with spaces.", "Write if True: and then indent print(\"Indented correctly\")."],
+      "tests": "assert OUTPUT.strip() == \"Indented correctly\", \"Make the indented print() display: Indented correctly.\"\nassert len(LINES) == 1, \"Print the message once on its own line.\"\n"
+      }
+    },
+    {
+      "id": "variables-constants",
+      "title": "Variables and Constants",
+      "summary": "Store, change, name, and swap values with variables and recognize constants by convention.",
+      "minutes": 10,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Store values in variables"
+        },
+        {
+          "type": "text",
+          "html": "<p>A <strong>variable</strong> is a name that points to a value. Use the equals sign (<code>=</code>) to assign a value to a name.</p><p>Think of a variable as a labeled box: the label is the name and the value is what the box currently holds.</p>"
+        },
+        {
+          "type": "code",
+          "code": "city = \"Dhaka\"\nprint(city)\n",
+          "runnable": true,
+          "caption": "Example 1: Assignment",
+          "output": "Dhaka"
+        },
+        {
+          "type": "text",
+          "html": "<p>This assignment gives the name <code>city</code> the text value <code>\"Dhaka\"</code>. Printing the variable shows its value.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Reassigning variables"
+        },
+        {
+          "type": "text",
+          "html": "<p>Giving a variable a new value is called <strong>rebinding</strong>. The name now points to the new value instead of the old one.</p>"
+        },
+        {
+          "type": "code",
+          "code": "level = 1\nlevel = 2\nprint(level)\n",
+          "runnable": true,
+          "caption": "Example 2: Rebinding",
+          "output": "2"
+        },
+        {
+          "type": "text",
+          "html": "<p>The first value is replaced when <code>level = 2</code> runs. Python therefore prints <code>2</code>.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Names and multiple assignment"
+        },
+        {
+          "type": "text",
+          "html": "<p>Variable names can use letters, digits, and underscores, but they cannot start with a digit. Names are case-sensitive, so <code>score</code> and <code>Score</code> are different names. Use descriptive lowercase names with underscores, such as <code>player_score</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "first_name, age = \"Asha\", 12\nleft, right = \"L\", \"R\"\nleft, right = right, left\nprint(first_name, age)\nprint(left, right)\n",
+          "runnable": true,
+          "caption": "Example 3: Multiple assignment and swapping",
+          "output": "Asha 12\nR L"
+        },
+        {
+          "type": "text",
+          "html": "<p>Multiple assignment gives several names values at once. The swap works because Python evaluates the values on the right before assigning them to the names on the left.</p>"
+        },
+        {
+          "type": "code",
+          "code": "MAX_LIVES = 3\npi_approximation = 3.14\nprint(MAX_LIVES)\nprint(pi_approximation)\n",
+          "runnable": true,
+          "caption": "Example 4: Constants and literals",
+          "output": "3\n3.14"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python does not enforce true constants. By convention, an ALL_CAPS name such as <code>MAX_LIVES</code> tells readers that the value should not change. The values <code>3</code> and <code>3.14</code> written directly in code are called <strong>literals</strong>.</p>"
+        }
+      ],
+      "keyPoints": [
+        "Assignment uses = to give a variable a value.",
+        "Rebinding gives an existing name a new value.",
+        "Names cannot start with a digit.",
+        "Multiple assignment can swap values.",
+        "ALL_CAPS names signal constants by convention."
+      ],
+      "quiz": [
+        {
+          "q": "What does x = 5 do?",
+          "options": [
+            "Compares x and 5",
+            "Gives x the value 5",
+            "Prints 5",
+            "Deletes x"
+          ],
+          "answer": 1,
+          "explain": "The equals sign performs assignment in this statement."
+        },
+        {
+          "q": "Which is a valid Python variable name?",
+          "options": [
+            "2score",
+            "player-score",
+            "player_score",
+            "class"
+          ],
+          "answer": 2,
+          "explain": "player_score uses only allowed characters and does not start with a digit."
+        },
+        {
+          "q": "What convention signals a constant?",
+          "options": [
+            "Write the name in ALL_CAPS",
+            "Start it with a number",
+            "Add a dash",
+            "Use quotation marks"
+          ],
+          "answer": 0,
+          "explain": "Python programmers commonly use ALL_CAPS names for values that should stay unchanged."
+        }
+      ],
+      "exercise": {
+        "prompt": "<p>Create variables <code>first</code> and <code>second</code> with values <code>\"sun\"</code> and <code>\"moon\"</code>. Swap them, then print <code>first</code> followed by <code>second</code>.</p>",
+        "starter": "# Write your code below\n",
+        "solution": "first = \"sun\"\nsecond = \"moon\"\nfirst, second = second, first\nprint(first, second)\n",
+        "expectedOutput": "moon sun",
+      "hints": ["Start by giving each variable its original value.", "You can swap two variables together with tuple assignment.", "Use: first, second = second, first"],
+      "tests": "assert globals().get(\"first\") == \"moon\", \"After the swap, first should hold 'moon'.\"\nassert globals().get(\"second\") == \"sun\", \"After the swap, second should hold 'sun'.\"\nassert OUTPUT.strip() == \"moon sun\", \"Print first and second in that order after swapping them.\"\n"
+      }
+    },
+    {
+      "id": "data-types-conversion",
+      "title": "Data Types and Type Conversion",
+      "summary": "Recognize common data types and convert values explicitly when your program needs it.",
+      "minutes": 11,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Values have types"
+        },
+        {
+          "type": "text",
+          "html": "<p>Every value in Python has a <strong>data type</strong>. A type tells Python what kind of value it is and which operations make sense for it.</p><p>You can ask Python for a value's type with <code>type()</code>.</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Type",
+            "Example",
+            "Use"
+          ],
+          "rows": [
+            [
+              "int",
+              "42",
+              "Whole numbers"
+            ],
+            [
+              "float",
+              "3.5",
+              "Numbers with a decimal point"
+            ],
+            [
+              "str",
+              "\"hello\"",
+              "Text"
+            ],
+            [
+              "bool",
+              "True",
+              "True or false values"
+            ],
+            [
+              "complex",
+              "2 + 3j",
+              "Numbers with real and imaginary parts"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "code": "print(type(42))\nprint(type(3.5))\nprint(type(\"hello\"))\n",
+          "runnable": true,
+          "caption": "Example 1: Check types",
+          "output": "<class 'int'>\n<class 'float'>\n<class 'str'>"
+        },
+        {
+          "type": "text",
+          "html": "<p>The output names the type of each value. An <code>int</code> has no decimal point, while a <code>float</code> has one.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Implicit conversion"
+        },
+        {
+          "type": "text",
+          "html": "<p>Sometimes Python converts a value for you. This is called <strong>implicit conversion</strong>. For example, mixing an integer and a float in arithmetic produces a float.</p>"
+        },
+        {
+          "type": "code",
+          "code": "whole_number = 4\ndecimal_number = 0.5\nresult = whole_number + decimal_number\nprint(result)\nprint(type(result))\n",
+          "runnable": true,
+          "caption": "Example 2: An automatic conversion",
+          "output": "4.5\n<class 'float'>"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python changes the integer <code>4</code> to a float so it can add it to <code>0.5</code>. The result is therefore a float.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Explicit conversion"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Explicit conversion</strong> means you ask Python to change a value yourself. Use <code>int()</code>, <code>float()</code>, <code>str()</code>, or <code>bool()</code> when the conversion makes sense.</p>"
+        },
+        {
+          "type": "code",
+          "code": "count_text = \"7\"\ncount = int(count_text)\nprice = float(\"2.5\")\nlabel = str(count)\nis_ready = bool(1)\nnumber = 0.1 + 0.2\ncomplex_number = 2 + 3j\nprint(count + 1)\nprint(price)\nprint(label)\nprint(is_ready)\nprint(number)\nprint(complex_number)\n",
+          "runnable": true,
+          "caption": "Example 3: Convert values yourself",
+          "output": "8\n2.5\n7\nTrue\n0.30000000000000004\n(2+3j)"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>int()</code> turns the numeric text <code>\"7\"</code> into a number. <code>bool(1)</code> is <code>True</code>; in general, zero and empty values are false, while many other values are true.</p><p>Computers store most floats in binary, so some decimal values cannot be represented exactly. That is why <code>0.1 + 0.2</code> prints <code>0.30000000000000004</code>. A complex number uses <code>j</code> for its imaginary part.</p>"
+        },
+        {
+          "type": "note",
+          "variant": "warning",
+          "html": "<p><code>int(\"2.5\")</code> raises an error because the text is not an integer. Convert it with <code>float(\"2.5\")</code> first if you need its decimal value.</p>"
+        }
+      ],
+      "keyPoints": [
+        "Common types include int, float, str, bool, and complex.",
+        "type() reports a value's type.",
+        "Python can convert some values implicitly.",
+        "Use int(), float(), str(), and bool() for explicit conversion.",
+        "Floating-point math can show tiny precision differences."
+      ],
+      "quiz": [
+        {
+          "q": "What type is the value \"42\"?",
+          "options": [
+            "int",
+            "float",
+            "str",
+            "bool"
+          ],
+          "answer": 2,
+          "explain": "Quotes make 42 a text string rather than a number."
+        },
+        {
+          "q": "What does int(\"8\") produce?",
+          "options": [
+            "The text 8",
+            "The integer 8",
+            "The float 8.0",
+            "An empty value"
+          ],
+          "answer": 1,
+          "explain": "int() converts numeric text with no decimal part into an integer."
+        },
+        {
+          "q": "Why can 0.1 + 0.2 print as 0.30000000000000004?",
+          "options": [
+            "Python adds incorrectly",
+            "The computer stores many decimals approximately in binary",
+            "0.1 is an integer",
+            "print() changes numbers"
+          ],
+          "answer": 1,
+          "explain": "Many decimal fractions cannot be represented exactly by binary floating-point values."
+        }
+      ],
+      "exercise": {
+        "prompt": "<p>Convert the text <code>\"12\"</code> to an integer, add <code>3</code>, and print the result.</p>",
+        "starter": "# Write your code below\n",
+        "solution": "number = int(\"12\")\nprint(number + 3)\n",
+        "expectedOutput": "15",
+      "hints": ["Text digits need converting before arithmetic.", "Pass \"12\" to int() before adding 3.", "Try: print(int(\"12\") + 3)"],
+      "tests": "assert OUTPUT.strip() == \"15\", \"Convert 12 to a number, add 3, and print 15.\"\nassert len(LINES) == 1, \"Print the result once on a single line.\"\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { AuthForm } from "@/components/auth-form";
+import { signIn } from "@/app/actions/auth";
+import { currentUser } from "@/lib/session";
+import { googleEnabled } from "@/lib/google";
+
+export const metadata: Metadata = { title: "Sign in" };
+
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    next?: string;
+    error?: string;
+    reset?: string;
+    reason?: string;
+  }>;
+}) {
+  if (await currentUser()) redirect("/dashboard");
+  const { next, error, reset, reason } = await searchParams;
+
+  return (
+    <div className="py-6 sm:py-12 slide-up">
+      {reset === "1" ? (
+        <div className="mx-auto mb-4 max-w-md">
+          <p
+            role="status"
+            className="rounded-lg border border-good/35 bg-good/10 px-3 py-2 text-sm font-medium text-good"
+            data-testid="text-reset-done"
+          >
+            Password updated. Sign in with your new password.
+          </p>
+        </div>
+      ) : null}
+      {reason === "session-expired" ? (
+        <div className="mx-auto mb-4 max-w-md">
+          <p
+            role="status"
+            className="rounded-lg border border-warn/35 bg-warn/10 px-3 py-2 text-sm font-medium text-warn"
+          >
+            Your session expired. Sign in again to continue where you left off.
+          </p>
+        </div>
+      ) : null}
+      <AuthForm
+        mode="signin"
+        action={signIn}
+        next={next}
+        googleEnabled={googleEnabled()}
+        error={error}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,297 @@
+/**
+ * The app-level UI kit, now built on shadcn/ui.
+ *
+ * Pages never import shadcn directly. They import these six or seven names, and
+ * this file is the single adapter between the app's vocabulary
+ * (`<Badge tone="good">`, `<Button variant="danger">`) and shadcn's
+ * (`variant="outline"`, `variant="destructive"`). Two reasons for the indirection:
+ *
+ *   1. shadcn components are copied into the repo, so they get regenerated. An
+ *      adapter means `shadcn add --overwrite` never touches call sites.
+ *   2. The app's tones are semantic — good / warn / bad map to grading outcomes,
+ *      not to a design-system variant list. Keeping that mapping in one place
+ *      stops it from drifting across 30 pages.
+ *
+ * Progress and the layout helpers stay hand-written on purpose: they render on
+ * the server with zero JavaScript, and the course page draws 29 of them.
+ */
+import type { ComponentProps, ReactNode } from "react";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { Button as ShadButton, buttonVariants } from "@/components/ui/button";
+import { Card as ShadCard } from "@/components/ui/card";
+import { Badge as ShadBadge } from "@/components/ui/badge";
+import { Input as ShadInput } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+/* --------------------------------------------------------------- buttons */
+
+const VARIANT_MAP = {
+  primary: "default",
+  outline: "outline",
+  ghost: "ghost",
+  danger: "destructive",
+} as const;
+
+const SIZE_MAP = {
+  sm: "sm",
+  md: "default",
+  lg: "lg",
+  icon: "icon",
+} as const;
+
+type ButtonStyle = {
+  variant?: keyof typeof VARIANT_MAP;
+  size?: keyof typeof SIZE_MAP;
+};
+
+/** For the rare element that must be an anchor or a label but look like a button. */
+export function buttonClass({
+  variant = "primary",
+  size = "md",
+}: ButtonStyle = {}) {
+  return buttonVariants({
+    variant: VARIANT_MAP[variant],
+    size: SIZE_MAP[size],
+  });
+}
+
+export function Button({
+  variant = "primary",
+  size = "md",
+  className,
+  ...rest
+}: Omit<ComponentProps<typeof ShadButton>, "variant" | "size"> & ButtonStyle) {
+  return (
+    <ShadButton
+      variant={VARIANT_MAP[variant]}
+      size={SIZE_MAP[size]}
+      className={className}
+      {...rest}
+    />
+  );
+}
+
+/**
+ * `asChild` lets shadcn's Button render the Next.js <Link>, so prefetching and
+ * client-side navigation survive the styling.
+ */
+export function ButtonLink({
+  variant = "primary",
+  size = "md",
+  className,
+  ...rest
+}: ComponentProps<typeof Link> & ButtonStyle) {
+  return (
+    <ShadButton
+      asChild
+      variant={VARIANT_MAP[variant]}
+      size={SIZE_MAP[size]}
+      className={className}
+    >
+      <Link {...rest} />
+    </ShadButton>
+  );
+}
+
+/* ----------------------------------------------------------------- card */
+
+export function Card({ className, ...rest }: ComponentProps<typeof ShadCard>) {
+  return (
+    <ShadCard
+      className={cn(
+        // shadcn's Card ships its own vertical rhythm (gap-6 py-6). The app
+        // controls padding per surface, so both are reset here.
+        "gap-0 border-border bg-card py-0 text-fg shadow-[var(--shadow-card)]",
+        "p-5 glow-card hover-lift",
+        className,
+      )}
+      {...rest}
+    />
+  );
+}
+
+/* ---------------------------------------------------------------- badge */
+
+const TONES = {
+  neutral: "bg-bg-subtle/80 text-muted-fg border-border/60",
+  primary: "bg-primary/10 text-primary border-primary/25 shadow-sm shadow-primary/5",
+  good: "bg-good/10 text-good border-good/25",
+  warn: "bg-warn/15 text-warn border-warn/30",
+  bad: "bg-bad/12 text-bad border-bad/25",
+} as const;
+
+export function Badge({
+  tone = "neutral",
+  className,
+  ...rest
+}: Omit<ComponentProps<typeof ShadBadge>, "variant"> & {
+  tone?: keyof typeof TONES;
+}) {
+  return (
+    <ShadBadge
+      variant="outline"
+      className={cn("rounded-full font-medium", TONES[tone], className)}
+      {...rest}
+    />
+  );
+}
+
+/* ------------------------------------------------------------- progress */
+
+/**
+ * Hand-written rather than shadcn's Radix progress: this renders inside server
+ * components (the course page draws one per module, the dashboard one per
+ * module again) and a Radix version would ship a client island for each.
+ */
+export function Progress({
+  value,
+  className,
+  label,
+}: {
+  value: number;
+  className?: string;
+  label?: string;
+}) {
+  const pct = Math.max(0, Math.min(100, Math.round(value)));
+  return (
+    <div
+      className={cn(
+        "h-2 w-full overflow-hidden rounded-full bg-bg-subtle progress-shimmer",
+        className,
+      )}
+      role="progressbar"
+      aria-valuenow={pct}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-label={label}
+    >
+      <div
+        className="h-full bg-primary transition-all duration-300"
+        style={{ width: `${pct}%` }}
+      />
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- forms */
+
+export function Field({
+  label,
+  htmlFor,
+  hint,
+  children,
+}: {
+  label: string;
+  htmlFor?: string;
+  hint?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={htmlFor} className="text-sm font-medium">
+        {label}
+      </Label>
+      {children}
+      {hint ? <p className="text-xs text-muted-fg">{hint}</p> : null}
+    </div>
+  );
+}
+
+export const inputClass =
+  "h-10 w-full rounded-lg border border-border bg-card px-3 text-sm outline-none placeholder:text-muted-fg/70 focus:border-primary focus:ring-2 focus:ring-primary/25";
+
+export function Input({
+  className,
+  ...rest
+}: ComponentProps<typeof ShadInput>) {
+  return (
+    <ShadInput
+      className={cn("h-10 rounded-lg border-border bg-card", className)}
+      {...rest}
+    />
+  );
+}
+
+/* --------------------------------------------------------------- layout */
+
+export function PageHeader({
+  eyebrow,
+  title,
+  lead,
+  actions,
+}: {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  actions?: ReactNode;
+}) {
+  return (
+    <header className="flex flex-col gap-4 border-b border-border/80 pb-6 sm:flex-row sm:items-end sm:justify-between float-up">
+      <div className="min-w-0 flex-1 space-y-2">
+        {eyebrow ? (
+          <p className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold tracking-wider text-primary uppercase backdrop-blur-md">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+            {eyebrow}
+          </p>
+        ) : null}
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl flex items-baseline gap-2">
+          <span className="font-mono text-primary text-xl sm:text-2xl select-none opacity-80 font-bold">
+            &gt;
+          </span>
+          <span className="gradient-heading">{title}</span>
+          <span className="terminal-cursor inline-block w-2.5 h-[1.15em] bg-primary align-middle ml-1" />
+        </h1>
+        {lead ? (
+          <p className="max-w-2xl text-sm text-muted-fg sm:text-base leading-relaxed">{lead}</p>
+        ) : null}
+      </div>
+      {actions ? (
+        <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:shrink-0 whitespace-nowrap">
+          {actions}
+        </div>
+      ) : null}
+    </header>
+  );
+}
+
+export function Stat({
+  label,
+  value,
+  hint,
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: string;
+}) {
+  return (
+    <Card className="space-y-1.5 p-5 sm:p-6 hover-lift card-glow-top bg-card/90 border-border/80">
+      <p className="text-xs font-mono font-semibold tracking-wider text-primary uppercase">
+        {"// "}
+        {label}
+      </p>
+      <p className="text-2xl font-bold tabular-nums font-mono text-fg">{value}</p>
+      {hint ? <p className="text-xs text-muted-fg leading-relaxed">{hint}</p> : null}
+    </Card>
+  );
+}
+
+export function EmptyState({
+  title,
+  body,
+  action,
+}: {
+  title: string;
+  body: string;
+  action?: ReactNode;
+}) {
+  return (
+    <Card className="flex flex-col items-center gap-3 py-12 text-center">
+      <p className="font-medium">{title}</p>
+      <p className="max-w-sm text-sm text-muted-fg">{body}</p>
+      {action}
+    </Card>
+  );
+}
+
+export { Label };
