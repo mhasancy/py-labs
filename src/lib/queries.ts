@@ -2445,6 +2445,43 @@ export async function getUserNotifications(
 }
 
 /**
+ * Fetches broadcast / public notifications for visitors who are not signed in.
+ */
+export async function getPublicNotifications(
+  limit = 50,
+): Promise<NotificationItem[]> {
+  const rows = await rawAll<{
+    id: number;
+    user_id: number | null;
+    title: string;
+    message: string;
+    link: string | null;
+    type: string;
+    version: string | null;
+    created_at: number;
+  }>(
+    `SELECT id, user_id, title, message, link, type, version, created_at
+     FROM notifications
+     WHERE user_id IS NULL
+     ORDER BY created_at DESC
+     LIMIT ?`,
+    limit,
+  );
+
+  return rows.map((r) => ({
+    id: r.id,
+    userId: r.user_id,
+    title: r.title,
+    message: r.message,
+    link: r.link,
+    type: r.type,
+    version: r.version,
+    createdAt: r.created_at,
+    isRead: false,
+  }));
+}
+
+/**
  * Counts unread notifications for the user (for the badge: 1, 2, 3...).
  */
 export async function getUnreadNotificationCount(userId: number): Promise<number> {

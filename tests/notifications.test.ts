@@ -184,5 +184,25 @@ describe("Notifications System", () => {
     const count = await queries.getUnreadNotificationCount(testUser.id);
     expect(count).toBe(0);
   });
+
+  it("fetches public notifications for guest visitors", async () => {
+    // Insert a public notification
+    await queries.createNotification({
+      userId: null,
+      title: "Public System Update",
+      message: "Version 1.2.0 is now live for all visitors.",
+      type: "update",
+      version: "v1.2.0",
+      link: "/logs",
+    });
+
+    const publicList = await queries.getPublicNotifications();
+    expect(publicList.length).toBeGreaterThan(0);
+    const pub = publicList.find((n) => n.title === "Public System Update");
+    expect(pub).toBeDefined();
+    expect(pub?.userId).toBeNull();
+    expect(pub?.version).toBe("v1.2.0");
+    expect(pub?.link).toBe("/logs");
+  });
 });
 

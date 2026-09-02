@@ -1233,7 +1233,7 @@ body {
    passed down as --pane from the client component. lg+ is side-by-side. */
 @media (min-width: 64rem) {
   .playground-editor-pane {
-    flex-basis: var(--pane, 55%);
+    flex-basis: var(--pane, 63%);
     flex-grow: 0;
     flex-shrink: 0;
   }
