@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Activity, HardDrive, LifeBuoy, MessageSquare, Search, ShieldAlert } from "lucide-react";
+import { Activity, BellRing, HardDrive, LifeBuoy, MessageSquare, Search, ShieldAlert } from "lucide-react";
 import { AdminCharts } from "@/components/admin-charts";
 import { AdminUserActions } from "@/components/admin-user-actions";
 import {
@@ -24,6 +24,7 @@ import {
   pendingAdminRecoveryCount,
 } from "@/lib/queries";
 import { requireAdmin, signInPath } from "@/lib/session";
+import { ClientDate } from "@/components/client-date";
 
 export const metadata: Metadata = {
   title: "Admin",
@@ -33,14 +34,6 @@ const titleCase = (value: string) =>
   value
     .replace(/([A-Z])/g, " $1")
     .replace(/^./, (letter) => letter.toUpperCase());
-const dateLabel = (stamp: number | null) =>
-  stamp
-    ? new Intl.DateTimeFormat(undefined, {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }).format(new Date(stamp))
-    : "Never";
 const targetLabel = (scope: string, targetId: string) =>
   scope === "final"
     ? "Final exam"
@@ -108,6 +101,14 @@ export default async function AdminPage({
             >
               <LifeBuoy size={16} />
               Recovery requests{recoveryRequests ? ` (${recoveryRequests})` : ""}
+            </ButtonLink>
+            <ButtonLink
+              href="/admin/notifications"
+              variant="outline"
+              data-testid="link-admin-notifications"
+            >
+              <BellRing size={16} />
+              Notifications
             </ButtonLink>
             <ButtonLink
               href="/admin/files"
@@ -190,14 +191,14 @@ export default async function AdminPage({
             </div>
             <form className="flex w-full gap-2 sm:w-auto">
               <label className="sr-only" htmlFor="user-search">
-                Search name or email
+                Search name, username or email
               </label>
               <Input
                 id="user-search"
                 name="q"
                 type="search"
                 defaultValue={search}
-                placeholder="Search name or email"
+                placeholder="Search name, username or email"
                 className="sm:w-72"
                 data-testid="input-user-search"
               />
@@ -231,13 +232,21 @@ export default async function AdminPage({
                       data-testid={`row-admin-user-${row.id}`}
                     >
                       <td className="px-3 py-3 font-medium">
-                        <Link
-                          href={`/admin/users/${row.id}`}
-                          className="text-primary hover:underline"
-                          data-testid={`link-admin-user-${row.id}`}
-                        >
-                          {row.name}
-                        </Link>
+                        <div className="flex flex-col">
+                          <Link
+                            href={`/admin/users/${row.id}`}
+                            className="text-primary hover:underline"
+                            data-testid={`link-admin-user-${row.id}`}
+                          >
+                            {row.name}
+                          </Link>
+                          <span
+                            className="text-xs text-muted-fg font-mono"
+                            data-testid={`text-admin-username-${row.id}`}
+                          >
+                            {row.username ? `@${row.username}` : "—"}
+                          </span>
+                        </div>
                       </td>
                       <td className="px-3 py-3 text-muted-fg">{row.email}</td>
                       <td className="px-2 py-3">
@@ -260,12 +269,13 @@ export default async function AdminPage({
                         {row.accuracy}%
                       </td>
                       <td className="whitespace-nowrap px-3 py-3 text-muted-fg">
-                        {dateLabel(row.lastSeenAt)}
+                        <ClientDate stamp={row.lastSeenAt} />
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap">
                         <AdminUserActions
                           userId={row.id}
                           name={row.name}
+                          username={row.username}
                           active={row.active}
                         />
                       </td>
@@ -338,9 +348,10 @@ export default async function AdminPage({
                       </span>
                     ) : null}
                   </div>
-                  <time className="whitespace-nowrap text-xs text-muted-fg">
-                    {dateLabel(event.createdAt)}
-                  </time>
+                  <ClientDate
+                    stamp={event.createdAt}
+                    className="whitespace-nowrap text-xs text-muted-fg"
+                  />
                 </li>
               ))}
             </ul>

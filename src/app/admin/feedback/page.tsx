@@ -5,6 +5,7 @@ import { ArrowLeft, MessageSquare, ShieldAlert } from "lucide-react";
 import { Badge, ButtonLink, Card, PageHeader } from "@/components/ui";
 import { Crumbs } from "@/components/crumbs";
 import { AdminFeedbackDelete } from "@/components/admin-feedback-delete";
+import { AdminFeedbackSolutionModal } from "@/components/admin-feedback-solution-modal";
 import { adminFeedbackList } from "@/lib/queries";
 import { requireAdmin, signInPath } from "@/lib/session";
 
@@ -13,14 +14,9 @@ export const metadata: Metadata = {
   description: "Review feedback, bug reports, and suggestions submitted by users.",
 };
 
-const dateLabel = (stamp: number) =>
-  new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(stamp));
+import { formatDateTime } from "@/lib/date";
+
+const dateLabel = (stamp: number) => formatDateTime(stamp);
 
 export default async function AdminFeedbackPage() {
   try {
@@ -85,10 +81,18 @@ export default async function AdminFeedbackPage() {
                     <Badge tone="neutral">Anonymous visitor</Badge>
                   )}
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   <time className="text-xs text-muted-fg tabular-nums">
                     {dateLabel(item.createdAt)}
                   </time>
+                  {item.userId ? (
+                    <AdminFeedbackSolutionModal
+                      userId={item.userId}
+                      userName={item.userName}
+                      userUsername={item.userUsername}
+                      feedbackMessage={item.message}
+                    />
+                  ) : null}
                   <AdminFeedbackDelete id={item.id} />
                 </div>
               </div>

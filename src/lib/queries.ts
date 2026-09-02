@@ -31,6 +31,7 @@ import {
   securityRecoveryLimits,
   adminRecoveryRequests,
   feedback,
+  notifications,
 } from "@/db/schema";
 import {
   USERNAME_MAX,
@@ -216,6 +217,21 @@ export async function setUserProfile(
   input: { name: string; school: string | null },
 ): Promise<void> {
   await (await getDb()).update(users).set(input).where(eq(users.id, id)).run();
+}
+
+/** Changes a learner's username and updates any associated placeholder email. */
+export async function setUserUsername(id: number, username: string): Promise<void> {
+  const normalized = normalizeUsername(username);
+  const user = await getUserById(id);
+  if (!user) throw new Error("User not found");
+
+  const updates: { username: string; email?: string } = {
+    username: normalized,
+  };
+  if (isPlaceholderEmail(user.email)) {
+    updates.email = placeholderEmail(normalized);
+  }
+  await (await getDb()).update(users).set(updates).where(eq(users.id, id)).run();
 }
 
 /** Replaces a placeholder address once a real one is verified via Google. */
@@ -1114,6 +1130,7 @@ export async function adminOverview() {
 
 export type AdminUserListRow = {
   id: number;
+  username: string | null;
   name: string;
   email: string;
   role: "learner" | "admin";
@@ -1146,8 +1163,9 @@ export async function adminUsers(
   const pattern = `%${term}%`;
   const totalRow = await rawGet<{ n: number }>(
     `SELECT COUNT(*) AS n FROM users
-     WHERE ? = '' OR lower(name) LIKE ? OR lower(email) LIKE ?`,
+     WHERE ? = '' OR lower(name) LIKE ? OR lower(email) LIKE ? OR lower(COALESCE(username, '')) LIKE ?`,
     term,
+    pattern,
     pattern,
     pattern,
   );
@@ -1158,6 +1176,7 @@ export async function adminUsers(
 
   const rows = await rawAll<{
     id: number;
+    username: string | null;
     name: string;
     email: string;
     role: "learner" | "admin";
@@ -1172,7 +1191,7 @@ export async function adminUsers(
     correct: number;
     perfect: number;
   }>(
-    `SELECT u.id, u.name, u.email, u.role, u.active,
+    `SELECT u.id, u.username, u.name, u.email, u.role, u.active,
             u.created_at AS createdAt, u.last_seen_at AS lastSeenAt,
             COALESCE(l.lessons, 0) AS lessonsCompleted,
             COALESCE(e.exercises, 0) AS exercisesPassed,
@@ -1204,9 +1223,10 @@ export async function adminUsers(
          GROUP BY user_id, scope, target_id
        ) GROUP BY user_id
      ) p ON p.user_id = u.id
-     WHERE ? = '' OR lower(u.name) LIKE ? OR lower(u.email) LIKE ?
+     WHERE ? = '' OR lower(u.name) LIKE ? OR lower(u.email) LIKE ? OR lower(COALESCE(u.username, '')) LIKE ?
      ORDER BY u.last_seen_at DESC, u.id DESC LIMIT ? OFFSET ?`,
     term,
+    pattern,
     pattern,
     pattern,
     pageSize,
@@ -1216,6 +1236,7 @@ export async function adminUsers(
   return {
     items: rows.map((row) => ({
       id: row.id,
+      username: row.username ?? null,
       name: row.name,
       email: row.email,
       role: row.role,
@@ -2312,3 +2333,230 @@ export async function adminFeedbackCount(): Promise<number> {
 export async function deleteFeedbackItem(id: number): Promise<void> {
   await (await getDb()).delete(feedback).where(eq(feedback.id, id)).run();
 }
+
+/* ----------------------------------------------------------- notifications */
+
+export type NotificationItem = {
+  id: number;
+  userId: number | null;
+  title: string;
+  message: string;
+  link: string | null;
+  type: string;
+  version: string | null;
+  createdAt: number;
+  isRead: boolean;
+};
+
+/**
+ * Returns notifications visible to the given user (global broadcast or targeted to user),
+ * joined with their read state.
+ */
+export async function getUserNotifications(
+  userId: number,
+  limit = 30,
+): Promise<NotificationItem[]> {
+  const rows = await rawAll<{
+    id: number;
+    user_id: number | null;
+    title: string;
+    message: string;
+    link: string | null;
+    type: string;
+    version: string | null;
+    created_at: number;
+    read_at: number | null;
+  }>(
+    `SELECT n.id, n.user_id, n.title, n.message, n.link, n.type, n.version, n.created_at, nr.read_at
+     FROM notifications n
+     LEFT JOIN notification_reads nr ON nr.notification_id = n.id AND nr.user_id = ?
+     WHERE (n.user_id IS NULL OR n.user_id = ?)
+     ORDER BY n.created_at DESC
+     LIMIT ?`,
+    userId,
+    userId,
+    limit,
+  );
+
+  return rows.map((r) => ({
+    id: r.id,
+    userId: r.user_id,
+    title: r.title,
+    message: r.message,
+    link: r.link,
+    type: r.type,
+    version: r.version,
+    createdAt: r.created_at,
+    isRead: r.read_at !== null,
+  }));
+}
+
+/**
+ * Counts unread notifications for the user (for the badge: 1, 2, 3...).
+ */
+export async function getUnreadNotificationCount(userId: number): Promise<number> {
+  const row = await rawGet<{ count: number }>(
+    `SELECT COUNT(*) AS count
+     FROM notifications n
+     WHERE (n.user_id IS NULL OR n.user_id = ?)
+       AND NOT EXISTS (
+         SELECT 1 FROM notification_reads nr
+         WHERE nr.notification_id = n.id AND nr.user_id = ?
+       )`,
+    userId,
+    userId,
+  );
+  return row?.count ?? 0;
+}
+
+/**
+ * Marks a single notification as read for a user.
+ */
+export async function markNotificationAsRead(
+  userId: number,
+  notificationId: number,
+): Promise<void> {
+  await rawRun(
+    `INSERT INTO notification_reads (notification_id, user_id, read_at)
+     VALUES (?, ?, ?)
+     ON CONFLICT(notification_id, user_id) DO NOTHING`,
+    notificationId,
+    userId,
+    Date.now(),
+  );
+}
+
+/**
+ * Marks all notifications currently visible to the user as read.
+ */
+export async function markAllNotificationsAsRead(userId: number): Promise<void> {
+  await rawRun(
+    `INSERT INTO notification_reads (notification_id, user_id, read_at)
+     SELECT n.id, ?, ?
+     FROM notifications n
+     WHERE (n.user_id IS NULL OR n.user_id = ?)
+       AND NOT EXISTS (
+         SELECT 1 FROM notification_reads nr
+         WHERE nr.notification_id = n.id AND nr.user_id = ?
+       )`,
+    userId,
+    Date.now(),
+    userId,
+    userId,
+  );
+}
+
+/**
+ * Creates a notification (broadcast if userId is null, or targeted to a specific user).
+ */
+export async function createNotification(input: {
+  userId?: number | null;
+  title: string;
+  message: string;
+  link?: string | null;
+  type?: string;
+  version?: string | null;
+}): Promise<number> {
+  const now = Date.now();
+  const db = await getDb();
+  const result = await db.insert(notifications).values({
+    userId: input.userId ?? null,
+    title: input.title,
+    message: input.message,
+    link: input.link ?? null,
+    type: input.type ?? "info",
+    version: input.version ?? null,
+    createdAt: now,
+  });
+  return rowsWritten(result);
+}
+
+/**
+ * Admin: List all dispatched notifications with read counts.
+ */
+export async function adminListNotifications(limit = 100): Promise<
+  Array<{
+    id: number;
+    userId: number | null;
+    targetName: string | null;
+    targetUsername: string | null;
+    title: string;
+    message: string;
+    link: string | null;
+    type: string;
+    version: string | null;
+    createdAt: number;
+    readCount: number;
+  }>
+> {
+  const rows = await rawAll<{
+    id: number;
+    user_id: number | null;
+    target_name: string | null;
+    target_username: string | null;
+    title: string;
+    message: string;
+    link: string | null;
+    type: string;
+    version: string | null;
+    created_at: number;
+    read_count: number;
+  }>(
+    `SELECT n.id, n.user_id, u.name AS target_name, u.username AS target_username,
+            n.title, n.message, n.link, n.type, n.version, n.created_at,
+            (SELECT COUNT(*) FROM notification_reads nr WHERE nr.notification_id = n.id) AS read_count
+     FROM notifications n
+     LEFT JOIN users u ON u.id = n.user_id
+     ORDER BY n.created_at DESC
+     LIMIT ?`,
+    limit,
+  );
+
+  return rows.map((r) => ({
+    id: r.id,
+    userId: r.user_id,
+    targetName: r.target_name,
+    targetUsername: r.target_username,
+    title: r.title,
+    message: r.message,
+    link: r.link,
+    type: r.type,
+    version: r.version,
+    createdAt: r.created_at,
+    readCount: r.read_count,
+  }));
+}
+
+/**
+ * Admin: Delete a notification.
+ */
+export async function adminDeleteNotification(id: number): Promise<void> {
+  await rawRun(`DELETE FROM notifications WHERE id = ?`, id);
+}
+
+/**
+ * Ensures a broadcast notification exists for a released version.
+ * If not already dispatched, creates a broadcast notification for all learners.
+ */
+export async function ensureVersionNotification(entry: {
+  version: string;
+  title: string;
+  summary: string;
+  type?: string;
+}): Promise<boolean> {
+  const existing = await rawGet<{ id: number }>(
+    `SELECT id FROM notifications WHERE version = ?`,
+    entry.version,
+  );
+  if (existing) return false;
+
+  await createNotification({
+    title: `PyLabs ${entry.version}: ${entry.title}`,
+    message: entry.summary,
+    link: `/logs#${entry.version}`,
+    type: "update",
+    version: entry.version,
+  });
+  return true;
+}
+

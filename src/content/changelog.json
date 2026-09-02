@@ -1,0 +1,73 @@
+[
+  {
+    "version": "v1.2.0",
+    "date": 1788371400000,
+    "releaseDate": "Sep 2, 2026",
+    "type": "minor",
+    "title": "Notification Center, Platform Versioning & Changelog Logs",
+    "summary": "Introduced an interactive notification system with unread count badges, dedicated release logs page, automated version updates, admin feedback solutions, and local browser GMT+6 date formatting.",
+    "features": [
+      "Interactive Notification Bell in header with unread badge counter (1, 2, 3...)",
+      "Dedicated Version Logs page (/logs) detailing features, fixes, and release history",
+      "Automated build and deployment version sync",
+      "Admin Notification Center: broadcast to all users or target specific learners",
+      "Direct Feedback Solution Notifications: reply to user bug reports with in-app solution notifications",
+      "Browser-local date and time formatting (GMT+6) across all platform dashboards and feeds",
+      "Official WhatsApp logo branding (#25D366) and standardized compact footer layout",
+      "Default username-only placeholder email domain updated to @mahadi.net"
+    ],
+    "improvements": [
+      "Reduced footer vertical padding to standard compact height",
+      "Optimized Server Component date formatting with zero layout shifts and zero hydration mismatch",
+      "Added no-transform Cache-Control headers to block edge ad-blocker script conflicts"
+    ],
+    "fixes": [
+      "Fixed Next.js boundary issue when formatting dates in Server Components",
+      "Resolved Cloudflare beacon.min.js client ad-blocker error",
+      "Cleaned Permissions-Policy header warnings"
+    ]
+  },
+  {
+    "version": "v1.1.0",
+    "date": 1788362400000,
+    "releaseDate": "Sep 2, 2026",
+    "type": "minor",
+    "title": "Admin Learner Management & Cloudflare Storage Shield",
+    "summary": "Added real-time username availability checks for administrators, Cloudflare Zero-Cost Storage Shield, and supervised account recovery.",
+    "features": [
+      "Admin change learner username with instant debounced availability check",
+      "Cloudflare Zero-Cost Storage Shield tracking monthly R2 capacity and mutation quotas",
+      "Supervised password reset recovery with administrator approval queue"
+    ],
+    "improvements": [
+      "Added visual badges for taken, current, and available usernames",
+      "Added activity logging for all learner profile and username updates"
+    ],
+    "fixes": [
+      "Fixed username signup flow on production Cloudflare D1 database",
+      "Added safe sanitization for custom user ID inputs"
+    ]
+  },
+  {
+    "version": "v1.0.0",
+    "date": 1788300000000,
+    "releaseDate": "Sep 1, 2026",
+    "type": "major",
+    "title": "Official Launch of PyLabs Education Platform",
+    "summary": "Comprehensive Python learning platform deployed on Cloudflare Workers edge architecture with D1 SQLite database and R2 storage.",
+    "features": [
+      "6 core curriculum modules with 29 comprehensive lessons",
+      "290 interactive quiz questions with explanations and reference documentation",
+      "53 hands-on Python coding exercises with instant browser feedback",
+      "Interactive in-browser Python playground with code runner",
+      "Course completion certificate generator with verified completion snapshot"
+    ],
+    "improvements": [
+      "Edge-first rendering with OpenNext and Cloudflare Workers",
+      "Accessible dark/light color themes with glassmorphic accents"
+    ],
+    "fixes": [
+      "Initial production release"
+    ]
+  }
+]

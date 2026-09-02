@@ -29,7 +29,15 @@ import { signOut } from "@/app/actions/auth";
 import { toggleTheme } from "@/app/actions/theme";
 import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
-import { progressSnapshot } from "@/lib/queries";
+import {
+  progressSnapshot,
+  getUnreadNotificationCount,
+  getUserNotifications,
+  ensureVersionNotification,
+} from "@/lib/queries";
+import type { NotificationItem } from "@/lib/queries";
+import { APP_VERSION, getLatestRelease } from "@/lib/version";
+import { NotificationBell } from "./notification-bell";
 import { cn } from "@/lib/utils";
 
 // The expanded learning links need the drawer until very wide screens so the
@@ -51,6 +59,19 @@ const DRAWER_PUBLIC_LINKS = PUBLIC_LINKS.filter(
 
 export async function Nav() {
   const [user, theme] = await Promise.all([currentUser(), getTheme()]);
+  let unreadCount = 0;
+  let userNotifications: NotificationItem[] = [];
+  if (user) {
+    try {
+      await ensureVersionNotification(getLatestRelease());
+      [unreadCount, userNotifications] = await Promise.all([
+        getUnreadNotificationCount(user.id),
+        getUserNotifications(user.id, 20),
+      ]);
+    } catch {
+      // Graceful fallback
+    }
+  }
   const [course, practice, quizzes, flashcards, ...resources] = PUBLIC_LINKS;
   const expandedLinks: { href: string; label: string; icon?: LucideIcon }[] = user
     ? [
@@ -216,6 +237,10 @@ export async function Nav() {
                 <Zap size={11} className="fill-primary text-primary" />
                 {(await progressSnapshot(user.id)).xp.toLocaleString()} XP
               </span>
+              <NotificationBell
+                initialNotifications={userNotifications}
+                initialUnreadCount={unreadCount}
+              />
               <NavTooltip label="Account and profile">
                 <ButtonLink
                   href="/account"
@@ -326,36 +351,59 @@ export async function Nav() {
 
 export function Footer() {
   return (
-    <footer className="border-t border-border/80 bg-card/85 backdrop-blur-md py-8 footer-gradient-top relative z-10">
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 text-sm text-muted-fg sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <footer className="border-t border-border/80 bg-card/85 backdrop-blur-md py-3.5 sm:py-4 footer-gradient-top relative z-10">
+      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 text-xs sm:text-sm text-muted-fg sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p className="flex items-center gap-2 font-medium">
-          <Logo size={18} className="text-primary" />
-          <span className="text-fg font-semibold">PyLabs</span> | Learn Python by writing it.
+          <Logo size={17} className="text-primary" />
+          <span className="text-fg font-semibold">PyLabs</span>
+          <span className="text-muted-fg/60">|</span>
+          <span>Learn Python by writing it.</span>
         </p>
-        <div className="flex flex-wrap items-center gap-4">
-          <p className="flex items-center gap-1.5 text-xs sm:text-sm">
-            Crafted with care by{" "}
-            <a
-              href="https://wa.me/+8801621737078"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-semibold text-emerald-400 hover:text-emerald-300 hover:underline transition-colors"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                width="16"
-                height="16"
-                fill="currentColor"
-                className="shrink-0 text-emerald-400"
-                aria-hidden="true"
-              >
-                <path d="M17.472 14.382c-.301-.15-1.78-.878-2.056-.979-.276-.1-.476-.15-.676.15-.2.301-.777.979-.953 1.18-.175.2-.351.226-.652.075-.301-.15-1.272-.469-2.423-1.496-.895-.799-1.5-1.786-1.675-2.087-.176-.301-.019-.464.132-.614.136-.135.301-.351.451-.527.151-.175.201-.301.302-.502.1-.2.05-.376-.025-.526-.075-.15-.677-1.633-.928-2.237-.245-.589-.494-.509-.677-.518-.175-.008-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.512c0 1.482 1.079 2.912 1.23 3.113.15.2 2.124 3.243 5.145 4.548.718.311 1.28.497 1.717.636.722.23 1.378.197 1.9.12.58-.088 1.78-.728 2.03-1.431.251-.703.251-1.305.176-1.431-.075-.126-.276-.201-.577-.351z" />
-                <path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2.05 21.95a.8.8 0 0 0 .999.999l4.782-1.388A9.957 9.957 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2a8.163 8.163 0 0 1-4.34-1.242.8.8 0 0 0-.582-.09l-3.328.965.965-3.328a.8.8 0 0 0-.09-.582A8.163 8.163 0 0 1 3.8 12C3.8 7.471 7.471 3.8 12 3.8s8.2 3.671 8.2 8.2-3.671 8.2-8.2 8.2z" />
-              </svg>
-              Mahadi
-            </a>
-          </p>
+
+        {/* Version & Logs */}
+        <div className="flex items-center gap-1.5 text-xs">
+          <span className="font-semibold text-fg/90">{APP_VERSION}</span>
+          <span className="text-muted-fg/60">·</span>
+          <Link
+            href="/logs"
+            className="font-medium text-primary hover:underline transition-colors"
+            data-testid="link-footer-logs"
+          >
+            Logs
+          </Link>
         </div>
+
+        <p className="flex items-center gap-1.5 text-xs">
+          Crafted with care by{" "}
+          <a
+            href="https://wa.me/+8801621737078"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-1.5 font-medium transition-colors"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              className="shrink-0 transition-transform group-hover:scale-110"
+              aria-hidden="true"
+            >
+              {/* Official WhatsApp Green Chat Bubble */}
+              <path
+                fill="#25D366"
+                d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.04 14.69 2 12.04 2Z"
+              />
+              {/* Official White Phone Handset */}
+              <path
+                fill="#FFFFFF"
+                d="M17.472 14.382c-.301-.15-1.78-.878-2.056-.979-.276-.1-.476-.15-.676.15-.2.301-.777.979-.953 1.18-.175.2-.351.226-.652.075-.301-.15-1.272-.469-2.423-1.496-.895-.799-1.5-1.786-1.675-2.087-.176-.301-.019-.464.132-.614.136-.135.301-.351.451-.527.151-.175.201-.301.302-.502.1-.2.05-.376-.025-.526-.075-.15-.677-1.633-.928-2.237-.245-.589-.494-.509-.677-.518-.175-.008-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.512c0 1.482 1.079 2.912 1.23 3.113.15.2 2.124 3.243 5.145 4.548.718.311 1.28.497 1.717.636.722.23 1.378.197 1.9.12.58-.088 1.78-.728 2.03-1.431.251-.703.251-1.305.176-1.431-.075-.126-.276-.201-.577-.351z"
+              />
+            </svg>
+            <span className="font-semibold text-primary group-hover:underline">
+              Mahadi
+            </span>
+          </a>
+        </p>
       </div>
     </footer>
   );

@@ -16,12 +16,9 @@ type NotesListProps = {
   notes: NoteListItem[];
 };
 
-const formatDate = (stamp: number) =>
-  new Intl.DateTimeFormat("en", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(stamp));
+import { formatDateTime } from "@/lib/date";
+
+const formatDate = (stamp: number) => formatDateTime(stamp);
 
 export function NotesList({ notes }: NotesListProps) {
   const [query, setQuery] = useState("");

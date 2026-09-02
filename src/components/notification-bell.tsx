@@ -1,0 +1,263 @@
+"use client";
+
+import { useState, useRef, useEffect, useTransition } from "react";
+import Link from "next/link";
+import {
+  Bell,
+  Check,
+  CheckCheck,
+  ExternalLink,
+  Sparkles,
+  Info,
+  AlertTriangle,
+  MessageSquare,
+  X,
+} from "lucide-react";
+import { ClientDate } from "@/components/client-date";
+import {
+  markNotificationReadAction,
+  markAllNotificationsReadAction,
+} from "@/app/actions/notifications";
+import type { NotificationItem } from "@/lib/queries";
+
+type NotificationBellProps = {
+  initialNotifications: NotificationItem[];
+  initialUnreadCount: number;
+};
+
+export function NotificationBell({
+  initialNotifications,
+  initialUnreadCount,
+}: NotificationBellProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [readIds, setReadIds] = useState<number[]>([]);
+  const [markedAllRead, setMarkedAllRead] = useState(false);
+  const [isPending, startTransition] = useTransition();
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Derive notifications and unread count without state sync effects
+  const readIdSet = new Set(readIds);
+  const notifications = initialNotifications.map((n) => ({
+    ...n,
+    isRead: n.isRead || markedAllRead || readIdSet.has(n.id),
+  }));
+
+  const localReadCount = initialNotifications.filter(
+    (n) => !n.isRead && readIdSet.has(n.id),
+  ).length;
+
+  const unreadCount = markedAllRead
+    ? 0
+    : Math.max(0, initialUnreadCount - localReadCount);
+
+  // Click outside listener to close popover
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isOpen]);
+
+  const handleMarkRead = (id: number) => {
+    setReadIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+
+    startTransition(async () => {
+      await markNotificationReadAction(id);
+    });
+  };
+
+  const handleMarkAllRead = () => {
+    setMarkedAllRead(true);
+
+    startTransition(async () => {
+      await markAllNotificationsReadAction();
+    });
+  };
+
+  const getTypeIcon = (type: string) => {
+    switch (type) {
+      case "update":
+      case "feature":
+        return <Sparkles size={14} className="text-primary shrink-0" />;
+      case "alert":
+        return <AlertTriangle size={14} className="text-warn shrink-0" />;
+      case "feedback_reply":
+        return <MessageSquare size={14} className="text-good shrink-0" />;
+      default:
+        return <Info size={14} className="text-muted-fg shrink-0" />;
+    }
+  };
+
+  return (
+    <div className="relative inline-block" ref={menuRef}>
+      {/* Bell Trigger Button */}
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        aria-label={`Notifications (${unreadCount} unread)`}
+        aria-expanded={isOpen}
+        data-testid="button-notification-bell"
+        className={`relative inline-flex size-9 items-center justify-center rounded-lg border transition-all focus:outline-none focus:ring-2 focus:ring-primary/40 ${
+          isOpen
+            ? "border-primary/50 bg-primary/10 text-primary shadow-sm"
+            : "border-border/80 bg-card hover:border-border hover:bg-bg-subtle text-fg"
+        }`}
+      >
+        <Bell size={16} className={unreadCount > 0 ? "text-primary" : "text-muted-fg"} />
+
+        {/* Dynamic Unread Badge (1, 2, 3...) */}
+        {unreadCount > 0 ? (
+          <span
+            data-testid="badge-notification-count"
+            className="absolute -top-1.5 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-extrabold text-white shadow-md ring-2 ring-card animate-pulse"
+          >
+            {unreadCount > 99 ? "99+" : unreadCount}
+          </span>
+        ) : null}
+      </button>
+
+      {/* Floating Notification Popover */}
+      {isOpen && (
+        <div
+          data-testid="popover-notifications"
+          className="absolute right-0 top-11 z-50 w-80 sm:w-96 rounded-2xl border border-border/90 bg-card/95 p-0 shadow-2xl backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150"
+        >
+          {/* Popover Header */}
+          <div className="flex items-center justify-between border-b border-border/80 px-4 py-3">
+            <div className="flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-fg">Notifications</h3>
+              {unreadCount > 0 ? (
+                <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-bold text-primary">
+                  {unreadCount} new
+                </span>
+              ) : null}
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              {unreadCount > 0 ? (
+                <button
+                  type="button"
+                  onClick={handleMarkAllRead}
+                  disabled={isPending}
+                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-fg transition-colors hover:bg-bg-subtle hover:text-fg"
+                  title="Mark all as read"
+                >
+                  <CheckCheck size={13} className="text-primary" />
+                  <span className="hidden sm:inline">Mark all read</span>
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                className="rounded-md p-1 text-muted-fg transition-colors hover:bg-bg-subtle hover:text-fg"
+                aria-label="Close"
+              >
+                <X size={14} />
+              </button>
+            </div>
+          </div>
+
+          {/* Notifications List */}
+          <div className="max-h-[380px] overflow-y-auto divide-y divide-border/60">
+            {notifications.length > 0 ? (
+              notifications.map((item) => (
+                <div
+                  key={item.id}
+                  data-testid={`notification-item-${item.id}`}
+                  className={`group relative p-3.5 transition-colors ${
+                    !item.isRead
+                      ? "bg-primary/5 hover:bg-primary/10"
+                      : "hover:bg-bg-subtle/70"
+                  }`}
+                >
+                  <div className="flex items-start gap-2.5">
+                    <div className="mt-0.5">{getTypeIcon(item.type)}</div>
+
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center justify-between gap-1">
+                        <h4 className="text-xs font-semibold text-fg truncate">
+                          {item.title}
+                        </h4>
+                        {!item.isRead ? (
+                          <span
+                            className="size-2 shrink-0 rounded-full bg-primary ring-2 ring-primary/20"
+                            title="Unread"
+                          />
+                        ) : null}
+                      </div>
+
+                      <p className="text-xs leading-relaxed text-muted-fg whitespace-pre-wrap line-clamp-3">
+                        {item.message}
+                      </p>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <ClientDate
+                          stamp={item.createdAt}
+                          className="text-[10px] text-muted-fg/80 tabular-nums"
+                        />
+
+                        <div className="flex items-center gap-2">
+                          {item.link ? (
+                            <Link
+                              href={item.link}
+                              onClick={() => {
+                                if (!item.isRead) handleMarkRead(item.id);
+                                setIsOpen(false);
+                              }}
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+                            >
+                              <span>View</span>
+                              <ExternalLink size={10} />
+                            </Link>
+                          ) : null}
+
+                          {!item.isRead ? (
+                            <button
+                              type="button"
+                              onClick={() => handleMarkRead(item.id)}
+                              className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium text-muted-fg transition-colors hover:bg-bg-subtle hover:text-fg"
+                              title="Mark as read"
+                            >
+                              <Check size={11} />
+                              <span>Read</span>
+                            </button>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="p-8 text-center">
+                <Bell size={24} className="mx-auto text-muted-fg/40" />
+                <p className="mt-2 text-xs font-medium text-muted-fg">
+                  No notifications right now
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Popover Footer */}
+          <div className="flex items-center justify-between border-t border-border/80 bg-bg-subtle/50 px-4 py-2 text-[11px] text-muted-fg">
+            <span>Updates & alerts</span>
+            <Link
+              href="/logs"
+              onClick={() => setIsOpen(false)}
+              className="font-medium text-primary hover:underline"
+            >
+              Release Logs →
+            </Link>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

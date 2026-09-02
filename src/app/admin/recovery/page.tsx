@@ -11,16 +11,9 @@ export const metadata: Metadata = {
   description: "Review supervised MahadiLabs password-reset requests.",
 };
 
-const dateTime = (stamp: number | null) =>
-  stamp
-    ? new Intl.DateTimeFormat(undefined, {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-      }).format(new Date(stamp))
-    : "—";
+import { formatDateTime } from "@/lib/date";
+
+const dateTime = (stamp: number | null) => formatDateTime(stamp, "—");
 
 const tone = (status: string): "good" | "warn" | "bad" | "neutral" =>
   status === "approved" || status === "used"

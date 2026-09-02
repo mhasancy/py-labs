@@ -9,7 +9,8 @@
 import { createHash, randomInt } from "node:crypto";
 
 /** Placeholder domain for accounts that have not linked an email yet. */
-export const PLACEHOLDER_EMAIL_SUFFIX = "@pyquest.local";
+export const PLACEHOLDER_EMAIL_SUFFIX = "@mahadi.net";
+export const LEGACY_PLACEHOLDER_EMAIL_SUFFIX = "@pyquest.local";
 
 /**
  * Normalises a phone number to digits with an optional leading +, tolerant of
@@ -83,7 +84,10 @@ export function placeholderEmail(username: string): string {
 }
 
 export function isPlaceholderEmail(email: string | null | undefined): boolean {
-  return Boolean(
-    email && email.toLowerCase().endsWith(PLACEHOLDER_EMAIL_SUFFIX),
+  if (!email) return false;
+  const lower = email.toLowerCase();
+  return (
+    lower.endsWith(PLACEHOLDER_EMAIL_SUFFIX) ||
+    lower.endsWith(LEGACY_PLACEHOLDER_EMAIL_SUFFIX)
   );
 }

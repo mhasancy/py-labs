@@ -96,12 +96,14 @@ describe("security-question answers", () => {
 
 describe("placeholder emails", () => {
   it("are reserved addresses derived from the username", () => {
-    expect(placeholderEmail("Ada")).toBe("ada@pyquest.local");
+    expect(placeholderEmail("Ada")).toBe("ada@mahadi.net");
   });
 
   it("are recognised wherever they appear — and never mistaken for real ones", () => {
     expect(isPlaceholderEmail(placeholderEmail("ada"))).toBe(true);
+    expect(isPlaceholderEmail("legacy@pyquest.local")).toBe(true);
     expect(isPlaceholderEmail("ada@gmail.com")).toBe(false);
+    expect(isPlaceholderEmail("fakemahadi.net")).toBe(false);
     expect(isPlaceholderEmail("fakyquest.local")).toBe(false);
     expect(isPlaceholderEmail("xpyquest.local")).toBe(false);
     expect(isPlaceholderEmail(null)).toBe(false);

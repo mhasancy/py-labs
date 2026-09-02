@@ -13,12 +13,9 @@ export const metadata: Metadata = {
   description: "Your PyLabs course completion certificate.",
 };
 
-const formatDate = (stamp: number) =>
-  new Intl.DateTimeFormat("en", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(stamp));
+import { formatDateTime } from "@/lib/date";
+
+const formatDate = (stamp: number) => formatDateTime(stamp);
 
 export default async function CertificatePage() {
   const user = await currentUser();
