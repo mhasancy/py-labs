@@ -18,6 +18,7 @@ import {
   UserRound,
   LayoutDashboard,
   Zap,
+  BookOpen,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Logo } from "./logo";
@@ -45,6 +46,7 @@ import { cn } from "@/lib/utils";
 const PUBLIC_LINKS = [
   { href: "/course", label: "Course" },
   { href: "/practice", label: "Practice", icon: Code2 },
+  { href: "/docs", label: "Docs", icon: BookOpen },
   { href: "/quizzes", label: "Quizzes" },
   { href: "/flashcards", label: "Flashcards" },
   { href: "/reference", label: "Reference" },
@@ -360,10 +362,32 @@ export function Footer() {
           <span>Learn Python by writing it.</span>
         </p>
 
-        {/* Version & Logs */}
-        <div className="flex items-center gap-1.5 text-xs">
-          <span className="font-semibold text-fg/90">{APP_VERSION}</span>
-          <span className="text-muted-fg/60">·</span>
+        {/* Version, Policy & Logs */}
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <Link
+            href="/docs"
+            className="font-medium text-muted-fg hover:text-fg hover:underline transition-colors"
+            data-testid="link-footer-docs"
+          >
+            Docs
+          </Link>
+          <span className="text-muted-fg/40">·</span>
+          <Link
+            href="/privacy"
+            className="font-medium text-muted-fg hover:text-fg hover:underline transition-colors"
+            data-testid="link-footer-privacy"
+          >
+            Privacy
+          </Link>
+          <span className="text-muted-fg/40">·</span>
+          <Link
+            href="/terms"
+            className="font-medium text-muted-fg hover:text-fg hover:underline transition-colors"
+            data-testid="link-footer-terms"
+          >
+            Terms
+          </Link>
+          <span className="text-muted-fg/40">·</span>
           <Link
             href="/logs"
             className="font-medium text-primary hover:underline transition-colors"
@@ -371,6 +395,8 @@ export function Footer() {
           >
             Logs
           </Link>
+          <span className="text-muted-fg/40">·</span>
+          <span className="font-semibold text-fg/80">{APP_VERSION}</span>
         </div>
 
         <p className="flex items-center gap-1.5 text-xs">

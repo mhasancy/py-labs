@@ -1,5 +1,32 @@
 [
   {
+    "version": "v1.3.0",
+    "date": 1788390600000,
+    "releaseDate": "Sep 3, 2026",
+    "type": "minor",
+    "title": "Platform Documentation, Privacy & Terms, Playground Cloud Save & UI Polish",
+    "summary": "Introduced an interactive documentation guide (/docs), official Privacy Policy and Terms of Service, in-browser Python Playground cloud saving with autosave, streamlined notification center, and high-contrast username styling.",
+    "features": [
+      "Comprehensive Platform Documentation portal (/docs) covering all courses, playground, drive, and shortcuts",
+      "Official Privacy Policy (/privacy) and Terms of Service (/terms) detailing data rights and safety",
+      "Python Playground Cloud File Saving: save scripts directly into your PyLabs Drive with optional autosave",
+      "Duplicate file resolution options (Overwrite or auto-increment e.g. main (1).py)",
+      "High-contrast universal username styling (@ username) across all platform surfaces",
+      "Full-page notification feed (/notifications) with filter tabs and auto-scroll highlighting"
+    ],
+    "improvements": [
+      "Equalized Python playground title bar heights and optimized default editor split ratio",
+      "Streamlined notification popover header and eliminated compact text wrapping",
+      "Enhanced navigation drawer and footer with direct links to docs, privacy, and terms",
+      "Required maintenance"
+    ],
+    "fixes": [
+      "Ensured public leaderboard rankings exclusively feature active accounts with earned XP",
+      "Fixed notification item action layout on compact viewports",
+      "General performance enhancements and security stability updates"
+    ]
+  },
+  {
     "version": "v1.2.0",
     "date": 1788371400000,
     "releaseDate": "Sep 2, 2026",
