@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import {
   ChevronDown,
+  Award,
   BookOpen,
   RotateCcw,
   Sparkles,
@@ -21,6 +22,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const ICON_MAP: Record<string, LucideIcon> = {
+  award: Award,
   "book-open": BookOpen,
   "rotate-ccw": RotateCcw,
   sparkles: Sparkles,

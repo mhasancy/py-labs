@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
+  Award,
   CheckCircle2,
   Flame,
   HardDrive,
@@ -91,18 +92,30 @@ export default async function AccountPage({
         title="Account & Profile"
         lead="Manage your public profile details, sign-in credentials, and account recovery options."
         actions={
-          <form action={signOut}>
-            <Button
+          <div className="flex items-center gap-2">
+            <ButtonLink
+              href="/certificate"
               variant="outline"
-              type="submit"
               size="sm"
-              className="text-bad hover:bg-bad/10 hover:text-bad border-border/80"
-              data-testid="button-account-signout"
+              className="border-border/80 text-fg"
+              data-testid="link-account-certificate"
             >
-              <LogOut size={15} />
-              <span>Sign Out</span>
-            </Button>
-          </form>
+              <Award size={14} className="text-primary" />
+              <span>Certificate</span>
+            </ButtonLink>
+            <form action={signOut}>
+              <Button
+                variant="outline"
+                type="submit"
+                size="sm"
+                className="text-bad hover:bg-bad/10 hover:text-bad border-border/80"
+                data-testid="button-account-signout"
+              >
+                <LogOut size={15} />
+                <span>Sign Out</span>
+              </Button>
+            </form>
+          </div>
         }
       />
 
@@ -150,7 +163,17 @@ export default async function AccountPage({
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <ButtonLink
+              href="/certificate"
+              size="sm"
+              variant="outline"
+              className="h-8 gap-1.5 border-primary/30 bg-primary/5 text-xs text-primary hover:bg-primary/10"
+              data-testid="button-hero-certificate"
+            >
+              <Award size={13} />
+              <span>Certificate</span>
+            </ButtonLink>
             <div className="flex items-center gap-1.5 rounded-xl border border-border/80 bg-bg-subtle/80 px-2.5 py-1.5">
               <Zap size={13} className="text-primary" />
               <span className="font-semibold text-fg tabular-nums">

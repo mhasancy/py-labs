@@ -13,10 +13,8 @@ import {
   Pencil,
   Play,
   Share2,
-  ShieldCheck,
   Table2,
   Trash2,
-  UserPlus,
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -29,14 +27,19 @@ import {
 } from "@/app/actions/files";
 import { Button, EmptyState, Input } from "@/components/ui";
 import { ConfirmModal } from "@/components/confirm-modal";
+import { ShareModal } from "@/components/share-modal";
+import { NavTooltip } from "@/components/nav-tooltip";
+import { ClientDate } from "@/components/client-date";
 import type { FileKind } from "@/lib/storage";
 
-type FileListItem = {
+export type FileListItem = {
   id: number;
   name: string;
   kind: FileKind;
+  size: number;
   sizeLabel: string;
-  dateLabel: string;
+  createdAt: number;
+  dateLabel?: string;
   shares: Array<{
     shareKey: string;
     recipientUsername: string | null;
@@ -64,11 +67,13 @@ export function FileList({ files, emptyBody }: FileListProps) {
   const [message, setMessage] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [draftName, setDraftName] = useState("");
-  const [sharingId, setSharingId] = useState<number | null>(null);
+  const [sharingFileId, setSharingFileId] = useState<number | null>(null);
   const [deletingFile, setDeletingFile] = useState<FileListItem | null>(null);
-  const [recipientDrafts, setRecipientDrafts] = useState<
-    Record<number, string>
-  >({});
+
+  const sharingFile =
+    sharingFileId !== null
+      ? files.find((f) => f.id === sharingFileId) ?? null
+      : null;
 
   const invoke = (work: () => Promise<{ ok: boolean; message?: string }>) =>
     startTransition(async () => {
@@ -97,243 +102,107 @@ export function FileList({ files, emptyBody }: FileListProps) {
     invoke(() => renameOwnFile(fileId, name));
   };
 
-  const shareWithLearner = (fileId: number) => {
-    const recipient = (recipientDrafts[fileId] ?? "").trim();
-    if (!recipient) {
-      setMessage("Enter the learner username you want to share with (e.g. @alice).");
-      return;
-    }
-    invoke(() => shareOwnFileWithUser(fileId, recipient));
-  };
-
   if (!files.length) {
     return <EmptyState title="No files yet" body={emptyBody} />;
   }
 
   return (
     <div className="space-y-3">
-      <ul className="space-y-3" role="list">
-        {files.map((file) => {
-          const Icon = KIND_ICONS[file.kind] ?? KIND_ICONS.other;
-          const editing = editingId === file.id;
-          const sharing = sharingId === file.id;
-          const sharedWithAdmin = file.shares.some(
-            (share) => share.shareKey === "admin",
-          );
-          return (
-            <li
-              key={file.id}
-              className="rounded-xl border border-border bg-card p-4 shadow-[var(--shadow-card)]"
-              data-testid={`file-row-${file.id}`}
-            >
-              <div className="flex items-start gap-3">
-                <Icon
-                  size={18}
-                  className="mt-0.5 shrink-0 text-primary"
-                  aria-hidden
-                />
-                <div className="min-w-0 flex-1 space-y-1">
-                  {editing ? (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <label className="min-w-0 flex-1">
-                        <span className="sr-only">Rename {file.name}</span>
-                        <Input
-                          value={draftName}
-                          onChange={(event) => setDraftName(event.target.value)}
-                          onKeyDown={(event) => {
-                            if (event.key === "Enter") {
-                              event.preventDefault();
-                              saveRename(file.id);
-                            }
-                            if (event.key === "Escape") setEditingId(null);
-                          }}
-                          autoFocus
-                          data-testid={`input-rename-${file.id}`}
-                        />
-                      </label>
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={pending}
-                        onClick={() => saveRename(file.id)}
-                        data-testid={`button-save-rename-${file.id}`}
-                      >
-                        Save
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setEditingId(null)}
-                      >
-                        Cancel
-                      </Button>
-                    </div>
-                  ) : (
-                    <p className="font-medium break-all">{file.name}</p>
-                  )}
-                  <p className="text-xs text-muted-fg">
-                    {file.sizeLabel} · Added {file.dateLabel}
-                  </p>
-                  {editing ? (
-                    <p className="text-xs text-muted-fg">
-                      Keep the same file extension, since it decides how the
-                      file is served.
-                    </p>
-                  ) : null}
-                </div>
-              </div>
-              <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                <a
-                  href={`/api/files/${file.id}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
-                  data-testid={`link-download-${file.id}`}
-                >
-                  <Download size={14} />
-                  Download
-                </a>
-                {file.name.toLowerCase().endsWith(".py") ||
-                file.kind === "code" ? (
-                  <Link
-                    href={`/playground?fileId=${file.id}`}
-                    className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-primary hover:bg-primary/10 transition-colors"
-                    data-testid={`link-playground-${file.id}`}
-                    title="Open in Python Playground"
-                  >
-                    <Play size={14} />
-                    <span>Playground</span>
-                  </Link>
-                ) : null}
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={pending}
-                  onClick={() => {
-                    setMessage(null);
-                    setSharingId(sharing ? null : file.id);
-                  }}
-                  aria-expanded={sharing}
-                  data-testid={`button-share-${file.id}`}
-                >
-                  <Share2 size={14} />
-                  Share
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  disabled={pending}
-                  onClick={() => startRename(file)}
-                  data-testid={`button-rename-${file.id}`}
-                >
-                  <Pencil size={14} />
-                  Rename
-                </Button>
-                {/*
-                  Ghost rather than a filled destructive button. One filled red
-                  button per row would out-shout Upload, which is the action the
-                  page actually wants people to take. The confirm dialog is what
-                  guards the delete, not the colour.
-                */}
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  className="text-bad hover:bg-bad/10 hover:text-bad"
-                  disabled={pending}
-                  onClick={() => setDeletingFile(file)}
-                  data-testid={`button-delete-${file.id}`}
-                >
-                  <Trash2 size={14} />
-                  Delete
-                </Button>
-              </div>
+      <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-[var(--shadow-card)]">
+        <table className="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr className="border-b border-border bg-bg-subtle/50 text-xs font-semibold text-muted-fg uppercase tracking-wider">
+              <th scope="col" className="py-3.5 px-4 w-12 text-center">SL</th>
+              <th scope="col" className="py-3.5 px-4">Filename</th>
+              <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Size</th>
+              <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Added</th>
+              <th scope="col" className="py-3.5 px-4">Shared with</th>
+              <th scope="col" className="py-3.5 px-4 text-right whitespace-nowrap">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border/60">
+            {files.map((file, index) => {
+              const Icon = KIND_ICONS[file.kind] ?? KIND_ICONS.other;
+              const editing = editingId === file.id;
+              const isPythonOrCode = file.name.toLowerCase().endsWith(".py") || file.kind === "code";
+              const normalizedStamp = file.createdAt < 1e12 ? file.createdAt * 1000 : file.createdAt;
 
-              {sharing ? (
-                <div
-                  className="mt-3 rounded-lg border border-primary/25 bg-primary/5 p-3"
-                  data-testid={`share-panel-${file.id}`}
+              return (
+                <tr
+                  key={file.id}
+                  className="transition-colors hover:bg-muted/30 even:bg-muted/10 group"
+                  data-testid={`file-row-${file.id}`}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-semibold">Share this file</p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-muted-fg">
-                        Administrators need no ID. For another learner, enter
-                        their PyLabs ID exactly.
-                      </p>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="-mt-1 -mr-1 h-7 w-7"
-                      onClick={() => setSharingId(null)}
-                      aria-label="Close sharing controls"
-                    >
-                      <X size={14} />
-                    </Button>
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={pending || sharedWithAdmin}
-                      onClick={() =>
-                        invoke(() => shareOwnFileWithAdmin(file.id))
-                      }
-                      data-testid={`button-share-admin-${file.id}`}
-                    >
-                      <ShieldCheck size={14} />
-                      {sharedWithAdmin ? "Shared with admin" : "Share with admin"}
-                    </Button>
-                  </div>
-
-                  <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                    <label className="min-w-0 flex-1">
-                      <span className="sr-only">Learner Username</span>
-                      <Input
-                        value={recipientDrafts[file.id] ?? ""}
-                        onChange={(event) =>
-                          setRecipientDrafts((current) => ({
-                            ...current,
-                            [file.id]: event.target.value,
-                          }))
-                        }
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter") {
-                            event.preventDefault();
-                            shareWithLearner(file.id);
-                          }
-                        }}
-                        placeholder="Learner Username (@username)"
-                        minLength={3}
-                        maxLength={15}
-                        pattern="[A-Za-z][A-Za-z0-9_]{2,14}"
-                        autoCapitalize="none"
-                        autoCorrect="off"
-                        data-testid={`input-share-id-${file.id}`}
+                  <td className="py-3.5 px-4 text-xs font-mono text-muted-fg text-center tabular-nums">
+                    {index + 1}
+                  </td>
+                  <td className="py-3.5 px-4">
+                    <div className="flex items-start gap-2.5 min-w-[200px]">
+                      <Icon
+                        size={17}
+                        className="mt-0.5 shrink-0 text-primary"
+                        aria-hidden
                       />
-                    </label>
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={pending}
-                      onClick={() => shareWithLearner(file.id)}
-                      data-testid={`button-share-id-${file.id}`}
-                    >
-                      <UserPlus size={14} /> Share by ID
-                    </Button>
-                  </div>
-
-                  <div className="mt-3 border-t border-primary/15 pt-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-fg">
-                      Who can access it
-                    </p>
+                      <div className="min-w-0 flex-1">
+                        {editing ? (
+                          <div className="flex flex-col gap-2 max-w-md">
+                            <div className="flex items-center gap-2">
+                              <label className="min-w-0 flex-1">
+                                <span className="sr-only">Rename {file.name}</span>
+                                <Input
+                                  value={draftName}
+                                  onChange={(event) => setDraftName(event.target.value)}
+                                  onKeyDown={(event) => {
+                                    if (event.key === "Enter") {
+                                      event.preventDefault();
+                                      saveRename(file.id);
+                                    }
+                                    if (event.key === "Escape") setEditingId(null);
+                                  }}
+                                  autoFocus
+                                  data-testid={`input-rename-${file.id}`}
+                                  className="h-8 text-xs"
+                                />
+                              </label>
+                              <Button
+                                type="button"
+                                size="sm"
+                                className="h-8 px-2.5 text-xs"
+                                disabled={pending}
+                                onClick={() => saveRename(file.id)}
+                                data-testid={`button-save-rename-${file.id}`}
+                              >
+                                Save
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                className="h-8 px-2 text-xs"
+                                onClick={() => setEditingId(null)}
+                              >
+                                Cancel
+                              </Button>
+                            </div>
+                            <p className="text-[11px] text-muted-fg leading-tight">
+                              Keep the same file extension, since it decides how the file is served.
+                            </p>
+                          </div>
+                        ) : (
+                          <span className="font-medium text-fg break-all">{file.name}</span>
+                        )}
+                      </div>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-4 text-xs text-muted-fg font-mono tabular-nums whitespace-nowrap">
+                    {file.sizeLabel}
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <ClientDate stamp={normalizedStamp} twoLine />
+                  </td>
+                  <td className="py-3.5 px-4">
                     {file.shares.length ? (
-                      <ul className="mt-2 flex flex-wrap gap-2">
+                      <ul className="flex flex-wrap items-center gap-1.5">
                         {file.shares.map((share) => {
                           const label =
                             share.shareKey === "admin"
@@ -342,44 +211,108 @@ export function FileList({ files, emptyBody }: FileListProps) {
                           return (
                             <li
                               key={share.shareKey}
-                              className="inline-flex items-center gap-1 rounded-full border border-primary/25 bg-card px-2 py-1 text-xs"
+                              className="inline-flex items-center gap-1 rounded-full border border-primary/25 bg-primary/5 px-2 py-0.5 text-xs font-medium text-primary"
                             >
                               <span>{label}</span>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className="h-5 w-5 rounded-full"
-                                disabled={pending}
-                                onClick={() =>
-                                   invoke(() =>
-                                    revokeOwnFileShare(
-                                      file.id,
-                                      share.shareKey,
-                                    ),
-                                  )
-                                }
-                                aria-label={`Stop sharing with ${label}`}
-                                data-testid={`button-revoke-share-${file.id}-${share.shareKey}`}
-                              >
-                                <X size={11} />
-                              </Button>
+                              <NavTooltip label={`Stop sharing with ${label}`} side="top">
+                                <button
+                                  type="button"
+                                  className="rounded-full p-0.5 text-primary/70 hover:text-primary hover:bg-primary/20 transition-colors cursor-pointer"
+                                  disabled={pending}
+                                  onClick={() =>
+                                    invoke(() =>
+                                      revokeOwnFileShare(
+                                        file.id,
+                                        share.shareKey,
+                                      ),
+                                    )
+                                  }
+                                  aria-label={`Stop sharing with ${label}`}
+                                  data-testid={`button-revoke-share-${file.id}-${share.shareKey}`}
+                                >
+                                  <X size={11} />
+                                </button>
+                              </NavTooltip>
                             </li>
                           );
                         })}
                       </ul>
                     ) : (
-                      <p className="mt-1 text-xs text-muted-fg">
-                        Private: only you can download it.
-                      </p>
+                      <span className="text-xs text-muted-fg italic">Private (only you)</span>
                     )}
-                  </div>
-                </div>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
+                  </td>
+                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center justify-end gap-1">
+                      <NavTooltip label="Download file" side="top">
+                        <a
+                          href={`/api/files/${file.id}`}
+                          aria-label="Download file"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+                          data-testid={`link-download-${file.id}`}
+                        >
+                          <Download size={18} />
+                        </a>
+                      </NavTooltip>
+                      {isPythonOrCode ? (
+                        <NavTooltip label="Open in Python Playground" side="top">
+                          <Link
+                            href={`/playground?fileId=${file.id}`}
+                            aria-label="Open in Python Playground"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-primary transition-colors hover:bg-primary/10"
+                            data-testid={`link-playground-${file.id}`}
+                          >
+                            <Play size={18} />
+                          </Link>
+                        </NavTooltip>
+                      ) : null}
+                      <NavTooltip label="Share file" side="top">
+                        <button
+                          type="button"
+                          aria-label="Share file"
+                          disabled={pending}
+                          onClick={() => {
+                            setMessage(null);
+                            setSharingFileId(file.id);
+                          }}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-accent hover:text-fg cursor-pointer"
+                          data-testid={`button-share-${file.id}`}
+                        >
+                          <Share2 size={18} />
+                        </button>
+                      </NavTooltip>
+                      <NavTooltip label="Rename file" side="top">
+                        <button
+                          type="button"
+                          aria-label="Rename file"
+                          disabled={pending}
+                          onClick={() => startRename(file)}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-accent hover:text-fg cursor-pointer"
+                          data-testid={`button-rename-${file.id}`}
+                        >
+                          <Pencil size={18} />
+                        </button>
+                      </NavTooltip>
+                      <NavTooltip label="Delete file" side="top">
+                        <button
+                          type="button"
+                          aria-label="Delete file"
+                          disabled={pending}
+                          onClick={() => setDeletingFile(file)}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-bad transition-colors hover:bg-bad/10 hover:text-bad cursor-pointer"
+                          data-testid={`button-delete-${file.id}`}
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                      </NavTooltip>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
       {message ? (
         <p
           className="text-xs text-muted-fg"
@@ -413,6 +346,24 @@ export function FileList({ files, emptyBody }: FileListProps) {
           setDeletingFile(null);
           invoke(() => removeFile(targetId));
         }}
+      />
+
+      <ShareModal
+        file={sharingFile}
+        open={Boolean(sharingFile)}
+        onOpenChange={(open) => {
+          if (!open) setSharingFileId(null);
+        }}
+        onShareWithAdmin={(fileId) => {
+          invoke(() => shareOwnFileWithAdmin(fileId));
+        }}
+        onShareWithUser={(fileId, username) => {
+          invoke(() => shareOwnFileWithUser(fileId, username));
+        }}
+        onRevokeShare={(fileId, shareKey) => {
+          invoke(() => revokeOwnFileShare(fileId, shareKey));
+        }}
+        pending={pending}
       />
     </div>
   );

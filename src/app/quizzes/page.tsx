@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GraduationCap, ListChecks } from "lucide-react";
+import { Award, GraduationCap, ListChecks } from "lucide-react";
 import { ButtonLink, Card, Badge, PageHeader, Stat } from "@/components/ui";
 import { FINAL_EXAM_SIZE, MODULE_EXAM_SIZE, MODULES, STATS } from "@/content";
 import { currentUser } from "@/lib/session";
@@ -52,12 +52,15 @@ export default async function QuizzesPage() {
               Answers stay hidden until the end.
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             {finalBest ? (
               <Badge tone="primary" className="tabular-nums">
                 Best {finalBest.best}/{finalBest.total}
               </Badge>
             ) : null}
+            <ButtonLink href="/certificate" variant="outline" data-testid="button-view-certificate">
+              <Award size={15} className="mr-1.5 text-primary" /> Certificate
+            </ButtonLink>
             <ButtonLink href="/exam/final" data-testid="button-final-exam" className="pulse-ring">
               Start final exam
             </ButtonLink>

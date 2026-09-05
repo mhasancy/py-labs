@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Award, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Award, BookOpen, CheckCircle2, GraduationCap } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { PrintCertificateButton } from "@/components/print-certificate-button";
-import { Card, PageHeader, Progress } from "@/components/ui";
+import { ButtonLink, Card, PageHeader, Progress } from "@/components/ui";
 import { LESSONS } from "@/content";
 import { latestLessonCompletionAt, progressSnapshot } from "@/lib/queries";
 import { currentUser, signInPath } from "@/lib/session";
@@ -34,6 +34,10 @@ export default async function CertificatePage() {
   const finalPassed = finalRatio >= 0.7;
   const eligible = courseComplete && finalPassed;
 
+  const nextIncompleteLesson = LESSONS.find(
+    (lesson) => !snapshot.lessons[lesson.id]?.completed,
+  );
+
   const completionAt = (await latestLessonCompletionAt(user.id)) ?? user.createdAt;
   const verificationId = `PQ-${user.id.toString(36).toUpperCase()}-${completionAt
     .toString(36)
@@ -53,8 +57,8 @@ export default async function CertificatePage() {
             <Card className="p-5 sm:p-6">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-semibold">
-                    Complete every lesson
+                  <h2 className="flex items-center gap-2 text-lg font-semibold">
+                    <BookOpen size={18} className="text-primary" /> Complete every lesson
                   </h2>
                   <p className="mt-1 text-sm text-muted-fg">
                     {LESSONS.length - lessonsCompleted} lesson
@@ -73,19 +77,32 @@ export default async function CertificatePage() {
                 label="Lessons completed"
                 className="mt-4"
               />
+              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border/60 pt-4">
+                <ButtonLink
+                  href={nextIncompleteLesson ? `/lesson/${nextIncompleteLesson.id}` : "/course"}
+                  size="sm"
+                  data-testid="button-resume-lesson"
+                >
+                  {nextIncompleteLesson ? `Resume: ${nextIncompleteLesson.title}` : "Go to lessons"}
+                  <ArrowRight size={14} className="ml-1.5" />
+                </ButtonLink>
+                <ButtonLink href="/course" variant="outline" size="sm">
+                  View course outline
+                </ButtonLink>
+              </div>
             </Card>
           ) : null}
           {!finalPassed ? (
             <Card className="p-5 sm:p-6">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-semibold">
-                    Score 70% on the final exam
+                  <h2 className="flex items-center gap-2 text-lg font-semibold">
+                    <GraduationCap size={18} className="text-primary" /> Score 70% on the final exam
                   </h2>
                   <p className="mt-1 text-sm text-muted-fg">
                     {finalExam
-                      ? `Your best score is ${finalExam.best}/${finalExam.total}.`
-                      : "Take the final exam after you finish the course."}
+                      ? `Your best score is ${finalExam.best}/${finalExam.total} (${finalScore}%). You need 70% to pass.`
+                      : "Take the 30-question final exam covering all six modules to certify your skills."}
                   </p>
                 </div>
                 <p className="text-sm font-medium tabular-nums">
@@ -97,6 +114,15 @@ export default async function CertificatePage() {
                 label="Final exam score"
                 className="mt-4"
               />
+              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border/60 pt-4">
+                <ButtonLink href="/exam/final" size="sm" data-testid="button-take-final-exam">
+                  {finalExam ? "Retake final exam" : "Take final exam"}
+                  <ArrowRight size={14} className="ml-1.5" />
+                </ButtonLink>
+                <ButtonLink href="/quizzes" variant="outline" size="sm">
+                  Practice quiz bank
+                </ButtonLink>
+              </div>
             </Card>
           ) : null}
         </div>

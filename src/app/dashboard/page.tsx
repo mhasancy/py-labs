@@ -85,6 +85,8 @@ export default async function DashboardPage() {
   const dailyGoal = await dailyGoalProgress(user.id);
   const heatmap = await activityHeatmap(user.id);
   const reviews = await reviewStats(user.id);
+  const finalExam = progress.quizzes["final:all"];
+  const finalPassed = Boolean(finalExam && finalExam.best / finalExam.total >= 0.7);
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -92,6 +94,12 @@ export default async function DashboardPage() {
         eyebrow="Your learning space"
         title={`Welcome back, ${user.name}.`}
         lead="A clear view of your progress through the course."
+        actions={
+          <ButtonLink href="/certificate" variant="outline" size="sm" data-testid="link-header-certificate">
+            <Award size={15} className="mr-1.5 text-primary" />
+            {finalPassed && completedLessons === STATS.lessons ? "View Certificate" : "Certificate"}
+          </ButtonLink>
+        }
       />
       <section
         className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 stagger-grid"
@@ -285,8 +293,24 @@ export default async function DashboardPage() {
               <p className="mt-4 text-sm text-muted-fg">
                 {nextLesson.minutes} minute lesson
               </p>
-              <ButtonLink href={`/lesson/${nextLesson.id}`} className="mt-5">
-                Continue lesson <ArrowRight size={16} />
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                <ButtonLink href={`/lesson/${nextLesson.id}`}>
+                  Continue lesson <ArrowRight size={16} />
+                </ButtonLink>
+                <ButtonLink href="/certificate" variant="outline" size="sm" className="text-xs">
+                  <Award size={14} className="mr-1 text-primary" /> Certificate
+                </ButtonLink>
+              </div>
+            </>
+          ) : finalPassed ? (
+            <>
+              <Award size={32} className="text-primary" />
+              <h2 className="mt-3 text-xl font-semibold">Course & Exam Complete!</h2>
+              <p className="mt-2 text-sm text-muted-fg">
+                Congratulations! You completed all {STATS.lessons} lessons and passed the final exam. Your official certificate is ready.
+              </p>
+              <ButtonLink href="/certificate" className="mt-5" data-testid="button-dashboard-certificate">
+                View Certificate <Award size={16} />
               </ButtonLink>
             </>
           ) : (
@@ -294,12 +318,16 @@ export default async function DashboardPage() {
               <CheckCircle2 size={30} className="text-primary" />
               <h2 className="mt-3 text-xl font-semibold">Course complete</h2>
               <p className="mt-2 text-sm text-muted-fg">
-                You have completed every lesson. Revisit a module or take the
-                final exam to sharpen your skills.
+                You have completed every lesson. Take the final exam with 70%+ to unlock your official course completion certificate.
               </p>
-              <ButtonLink href="/exam/final" className="mt-5">
-                Take final exam <Trophy size={16} />
-              </ButtonLink>
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                <ButtonLink href="/exam/final">
+                  Take final exam <Trophy size={16} />
+                </ButtonLink>
+                <ButtonLink href="/certificate" variant="outline">
+                  <Award size={15} className="mr-1 text-primary" /> Certificate
+                </ButtonLink>
+              </div>
             </>
           )}
         </Card>

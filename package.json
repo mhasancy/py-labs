@@ -22,6 +22,7 @@
     "db:migrate:d1": "wrangler d1 migrations apply mahadi-labs --remote",
     "import:sqlite": "node --import tsx script/import-sqlite.ts",
     "seed": "node --import tsx script/seed.ts",
+    "seed:learners": "node --import tsx script/seed-learners.ts",
     "seed:d1": "node --import tsx script/seed-d1.ts",
     "build:cf": "node script/clean-build.mjs && opennextjs-cloudflare build",
     "preview:cf": "pnpm build:cf && wrangler dev",

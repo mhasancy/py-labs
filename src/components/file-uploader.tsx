@@ -115,12 +115,17 @@ export function FileUploader({
   ) : null;
 
   return (
-    <Card className="space-y-4">
-      <div>
-        <h2 className="text-lg font-semibold">Upload a file</h2>
-        <p className="mt-1 text-sm text-muted-fg">
-          Drag a file onto the box, or choose one from your computer.
-        </p>
+    <Card className="space-y-4 hover-lift p-6 border-border/80 h-full flex flex-col justify-between">
+      <div className="flex items-start gap-3">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0 mt-0.5">
+          <UploadCloud size={18} />
+        </div>
+        <div>
+          <h2 className="text-lg font-bold text-fg">Upload a file</h2>
+          <p className="mt-0.5 text-sm text-muted-fg">
+            Drag a file onto the box, or choose one from your computer.
+          </p>
+        </div>
       </div>
 
       {isGlobalLimitReached ? (
@@ -156,45 +161,54 @@ export function FileUploader({
           formAction(formData);
           clear();
         }}
-        className="space-y-4"
+        className="flex-1 flex flex-col justify-between"
       >
-        <div
-          onDragOver={(event) => {
-            if (isGlobalLimitReached) return;
-            event.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={(event) => {
-            if (isGlobalLimitReached) return;
-            event.preventDefault();
-            setDragging(false);
-            if (inputRef.current && event.dataTransfer.files.length) {
-              inputRef.current.files = event.dataTransfer.files;
-              accept(event.dataTransfer.files);
-            }
-          }}
-          className={
-            isGlobalLimitReached
-              ? "cursor-not-allowed rounded-xl border border-dashed border-border/40 bg-bg-subtle/50 p-6 text-center opacity-60"
-              : dragging
-                ? "rounded-xl border border-dashed border-primary bg-accent p-6 text-center transition-colors"
-                : "rounded-xl border border-dashed border-border bg-bg-subtle p-6 text-center transition-colors hover:border-primary/50"
-          }
-          data-testid="dropzone"
-        >
-          <UploadCloud size={22} className="mx-auto text-primary" />
+        <div className="space-y-3">
           <label
+            onDragOver={(event) => {
+              if (isGlobalLimitReached) return;
+              event.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(event) => {
+              if (isGlobalLimitReached) return;
+              event.preventDefault();
+              setDragging(false);
+              if (inputRef.current && event.dataTransfer.files.length) {
+                inputRef.current.files = event.dataTransfer.files;
+                accept(event.dataTransfer.files);
+              }
+            }}
             className={
               isGlobalLimitReached
-                ? "mt-3 block cursor-not-allowed text-sm font-medium text-muted-fg"
-                : "mt-3 block cursor-pointer text-sm font-medium"
+                ? "block cursor-not-allowed rounded-xl border border-dashed border-border/40 bg-bg-subtle/50 py-3 px-4 text-center opacity-60"
+                : dragging
+                  ? "block cursor-pointer rounded-xl border border-dashed border-primary bg-accent py-3 px-4 text-center transition-colors"
+                  : "block cursor-pointer rounded-xl border border-dashed border-border bg-bg-subtle py-3 px-4 text-center transition-colors hover:border-primary/50"
             }
+            data-testid="dropzone"
           >
-            <span className={isGlobalLimitReached ? "" : "underline decoration-primary/40 underline-offset-4"}>
-              {isGlobalLimitReached ? "Uploads currently paused" : "Choose a file"}
-            </span>
-            {!isGlobalLimitReached ? <span className="text-muted-fg"> or drop it here</span> : null}
+            <UploadCloud size={20} className="mx-auto text-primary" />
+            <div
+              className={
+                isGlobalLimitReached
+                  ? "mt-1.5 block cursor-not-allowed text-xs sm:text-sm font-medium text-muted-fg"
+                  : "mt-1.5 block text-xs sm:text-sm font-semibold"
+              }
+            >
+              <span className={isGlobalLimitReached ? "" : "text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary"}>
+                {isGlobalLimitReached ? "Uploads currently paused" : "Choose a file"}
+              </span>
+              {!isGlobalLimitReached ? <span className="text-muted-fg font-normal"> or drop it here</span> : null}
+            </div>
+            <p className="mt-1 text-[11px] break-words text-muted-fg">
+              {isGlobalLimitReached
+                ? "Data Volume Lifetime Limit (9.8 GB cap) reached · Uploads paused"
+                : chosen
+                  ? `${chosen.name} (${formatSize(chosen.size)})`
+                  : `Up to ${maxFileLabel} per file`}
+            </p>
             <input
               ref={inputRef}
               type="file"
@@ -206,28 +220,22 @@ export function FileUploader({
               data-testid="input-file"
             />
           </label>
-          <p className="mt-2 text-xs break-words text-muted-fg">
-            {isGlobalLimitReached
-              ? "Data Volume Lifetime Limit (9.8 GB cap) reached · Uploads paused"
-              : chosen
-                ? `${chosen.name} (${formatSize(chosen.size)})`
-                : `Up to ${maxFileLabel} per file`}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button
-            type="submit"
-            size="sm"
-            disabled={isPending || Boolean(localError) || isGlobalLimitReached}
-            data-testid="button-upload"
-          >
-            {isPending ? "Uploading" : "Upload"}
-          </Button>
-          {chosen && !isGlobalLimitReached ? (
-            <Button type="button" size="sm" variant="ghost" onClick={clear}>
-              Clear
+          <div className="flex items-center gap-3 w-full">
+            <Button
+              type="submit"
+              size="md"
+              className="h-10 px-6 text-sm font-semibold shadow-sm w-full flex-1"
+              disabled={isPending || Boolean(localError) || isGlobalLimitReached}
+              data-testid="button-upload"
+            >
+              {isPending ? "Uploading…" : "Upload"}
             </Button>
-          ) : null}
+            {chosen && !isGlobalLimitReached ? (
+              <Button type="button" size="md" variant="ghost" className="h-10 px-4 shrink-0" onClick={clear}>
+                Clear
+              </Button>
+            ) : null}
+          </div>
         </div>
         {status}
       </form>
