@@ -5,6 +5,7 @@ import { SignupBenefits } from "@/components/signup-benefits";
 import { signUp } from "@/app/actions/auth";
 import { currentUser } from "@/lib/session";
 import { googleEnabled } from "@/lib/google";
+import { safeInternalDestination } from "@/lib/auth-navigation";
 
 export const metadata: Metadata = {
   title: "Create your ID",
@@ -17,8 +18,10 @@ export default async function SignUpPage({
 }: {
   searchParams: Promise<{ next?: string; error?: string }>;
 }) {
-  if (await currentUser()) redirect("/dashboard");
   const { next, error } = await searchParams;
+  if (await currentUser()) {
+    redirect(safeInternalDestination(next, "/account"));
+  }
 
   return (
     // The form leads on narrow screens and sits on the right on wide ones, so

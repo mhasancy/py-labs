@@ -236,11 +236,17 @@ export function PageHeader({
           </p>
         ) : null}
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl flex items-baseline gap-2">
-          <span className="font-mono text-primary text-xl sm:text-2xl select-none opacity-80 font-bold">
+          <span
+            className="font-mono text-primary text-xl sm:text-2xl select-none opacity-80 font-bold"
+            aria-hidden="true"
+          >
             &gt;
           </span>
           <span className="gradient-heading">{title}</span>
-          <span className="terminal-cursor inline-block w-2.5 h-[1.15em] bg-primary align-middle ml-1" />
+          <span
+            className="terminal-cursor inline-block w-2.5 h-[1.15em] bg-primary align-middle ml-1"
+            aria-hidden="true"
+          />
         </h1>
         {lead ? (
           <div className="max-w-2xl text-sm text-muted-fg sm:text-base leading-relaxed">{lead}</div>

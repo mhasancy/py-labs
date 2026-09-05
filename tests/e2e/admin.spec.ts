@@ -37,7 +37,7 @@ async function makeLearner(
   await signUp(page, username, GOOD_PASSWORD, name);
   await signOut(page);
   await signIn(page, ADMIN.username, ADMIN.password);
-  await page.goto("/admin");
+  await page.goto("/admin/learners");
   return { username, name };
 }
 
@@ -55,9 +55,17 @@ test("the console is closed to visitors and to learners", async ({ page }) => {
   ).toBeVisible();
   await expect(page.locator('[data-testid^="row-admin-user-"]')).toHaveCount(0);
 
-  // The same refusal has to hold on the two sub-pages, which carry the same
+  // The same refusal has to hold on sub-pages, which carry the same
   // data by another route.
   await page.goto("/admin/files");
+  await expect(
+    page.getByRole("heading", { name: /You need an admin account/i }),
+  ).toBeVisible();
+  await page.goto("/admin/learners");
+  await expect(
+    page.getByRole("heading", { name: /You need an admin account/i }),
+  ).toBeVisible();
+  await page.goto("/admin/activity");
   await expect(
     page.getByRole("heading", { name: /You need an admin account/i }),
   ).toBeVisible();
@@ -72,19 +80,19 @@ test("the console lists learners with their progress columns", async ({
 }) => {
   const { name } = await makeLearner(page, "listed");
 
+  // Overview dashboard checks
+  await page.goto("/admin");
   await expect(
     page.getByRole("heading", { name: "Admin console" }),
   ).toBeVisible();
   await expect(page.getByTestId("stat-storage")).toBeVisible();
-  // Signups always exist by the time this runs, so that chart is drawn. The
-  // learning-activity chart is replaced by a note when nobody has opened a
-  // lesson in the window, and whether that has happened depends on which specs
-  // ran first, so the card is asserted rather than the chart inside it.
   await expect(page.getByTestId("chart-signups")).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Learning activity" }),
   ).toBeVisible();
 
+  // Navigate to dedicated learners tab
+  await page.goto("/admin/learners");
   const row = page
     .locator('[data-testid^="row-admin-user-"]')
     .filter({ hasText: name });
@@ -161,7 +169,7 @@ test("banning a learner locks them out, and unbanning lets them back in", async 
   await expect(page.getByTestId("text-recovery-unknown")).toBeVisible();
 
   await signIn(page, ADMIN.username, ADMIN.password);
-  await page.goto("/admin");
+  await page.goto("/admin/learners");
   await page.getByTestId(`button-active-${id}`).click();
   await expect(page.getByTestId(`row-admin-user-${id}`)).toContainText(
     "Active",
@@ -193,7 +201,7 @@ test("a learner can be promoted to admin and demoted again", async ({
   // Put it back, so no test that follows inherits a second admin.
   await signOut(page);
   await signIn(page, ADMIN.username, ADMIN.password);
-  await page.goto("/admin");
+  await page.goto("/admin/learners");
   await expect(page.getByTestId(`button-role-${id}`)).toHaveText(/Demote/i);
   await page.getByTestId(`button-role-${id}`).click();
   await expect(page.getByTestId(`row-admin-user-${id}`)).toContainText(
@@ -254,7 +262,7 @@ test("an admin cannot ban, demote, delete or lock out their own account", async 
   page,
 }) => {
   await signIn(page, ADMIN.username, ADMIN.password);
-  await page.goto("/admin");
+  await page.goto("/admin/learners");
   const id = await rowIdFor(page, ADMIN.email);
   const row = page.getByTestId(`row-admin-user-${id}`);
 

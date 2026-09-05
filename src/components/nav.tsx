@@ -41,23 +41,71 @@ import { APP_VERSION, getLatestRelease } from "@/lib/version";
 import { NotificationBell } from "./notification-bell";
 import { cn } from "@/lib/utils";
 
-// The expanded learning links need the drawer until very wide screens so the
-// header never wraps into a second row around tablet and laptop widths.
-const PUBLIC_LINKS = [
-  { href: "/course", label: "Course" },
-  { href: "/practice", label: "Practice", icon: Code2 },
-  { href: "/docs", label: "Docs", icon: BookOpen },
-  { href: "/quizzes", label: "Quizzes" },
-  { href: "/flashcards", label: "Flashcards" },
-  { href: "/reference", label: "Reference" },
-  { href: "/cheatsheets", label: "Cheat sheets" },
-  { href: "/playground", label: "Playground" },
-  { href: "/leaderboard", label: "Leaderboard" },
+// Navigation links definition
+type NavLinkItem = { href: string; label: string; icon?: LucideIcon };
+
+const LINK_COURSE: NavLinkItem = { href: "/course", label: "Course" };
+const LINK_PRACTICE: NavLinkItem = { href: "/practice", label: "Practice", icon: Code2 };
+const LINK_DOCS: NavLinkItem = { href: "/docs", label: "Docs", icon: BookOpen };
+const LINK_QUIZZES: NavLinkItem = { href: "/quizzes", label: "Quizzes" };
+const LINK_REVIEW: NavLinkItem = { href: "/review", label: "Review" };
+const LINK_FLASHCARDS: NavLinkItem = { href: "/flashcards", label: "Flashcards" };
+const LINK_ACHIEVEMENTS: NavLinkItem = { href: "/achievements", label: "Achievements" };
+const LINK_REFERENCE: NavLinkItem = { href: "/reference", label: "Reference" };
+const LINK_CHEATSHEETS: NavLinkItem = { href: "/cheatsheets", label: "Cheat sheets" };
+const LINK_PLAYGROUND: NavLinkItem = { href: "/playground", label: "Playground", icon: TerminalSquare };
+const LINK_LEADERBOARD: NavLinkItem = { href: "/leaderboard", label: "Leaderboard" };
+
+// Public links for guests (Docs in top nav and drawer)
+const PUBLIC_EXPANDED_LINKS: NavLinkItem[] = [
+  LINK_COURSE,
+  LINK_PRACTICE,
+  LINK_DOCS,
+  LINK_QUIZZES,
+  LINK_FLASHCARDS,
+  LINK_REFERENCE,
+  LINK_CHEATSHEETS,
+  LINK_PLAYGROUND,
+  LINK_LEADERBOARD,
+  { href: "/signin?next=/files", label: "Drive", icon: HardDrive },
 ];
 
-const DRAWER_PUBLIC_LINKS = PUBLIC_LINKS.filter(
-  (link) => link.href !== "/practice" && link.href !== "/playground",
-);
+const PUBLIC_DRAWER_LINKS: NavLinkItem[] = [
+  LINK_COURSE,
+  LINK_DOCS,
+  LINK_QUIZZES,
+  LINK_FLASHCARDS,
+  LINK_REFERENCE,
+  LINK_CHEATSHEETS,
+  LINK_LEADERBOARD,
+];
+
+// Signed-in links: Docs is omitted from top nav, and appears only in menu & footer
+const USER_EXPANDED_LINKS: NavLinkItem[] = [
+  LINK_COURSE,
+  LINK_PRACTICE,
+  LINK_QUIZZES,
+  LINK_REVIEW,
+  LINK_FLASHCARDS,
+  LINK_ACHIEVEMENTS,
+  { href: "/files", label: "Drive", icon: HardDrive },
+  LINK_REFERENCE,
+  LINK_CHEATSHEETS,
+  LINK_PLAYGROUND,
+  LINK_LEADERBOARD,
+];
+
+const USER_DRAWER_LINKS: NavLinkItem[] = [
+  LINK_COURSE,
+  LINK_REVIEW,
+  LINK_QUIZZES,
+  LINK_FLASHCARDS,
+  LINK_ACHIEVEMENTS,
+  LINK_DOCS,
+  LINK_REFERENCE,
+  LINK_CHEATSHEETS,
+  LINK_LEADERBOARD,
+];
 
 export async function Nav() {
   const [user, theme] = await Promise.all([currentUser(), getTheme()]);
@@ -74,34 +122,9 @@ export async function Nav() {
       // Graceful fallback
     }
   }
-  const [course, practice, quizzes, flashcards, ...resources] = PUBLIC_LINKS;
-  const expandedLinks: { href: string; label: string; icon?: LucideIcon }[] = user
-    ? [
-        course,
-        practice,
-        quizzes,
-        { href: "/review", label: "Review" },
-        flashcards,
-        { href: "/achievements", label: "Achievements" },
-        { href: "/files", label: "Drive", icon: HardDrive },
-        ...resources,
-      ]
-    : [
-        ...PUBLIC_LINKS,
-        { href: "/signin?next=/files", label: "Drive", icon: HardDrive },
-      ];
-  const drawerLinks: { href: string; label: string; icon?: LucideIcon }[] = user
-    ? [
-        course,
-        quizzes,
-        { href: "/review", label: "Review" },
-        flashcards,
-        { href: "/achievements", label: "Achievements" },
-        ...DRAWER_PUBLIC_LINKS.filter(
-          (link) => !["/course", "/quizzes", "/flashcards"].includes(link.href),
-        ),
-      ]
-    : DRAWER_PUBLIC_LINKS;
+
+  const expandedLinks = user ? USER_EXPANDED_LINKS : PUBLIC_EXPANDED_LINKS;
+  const drawerLinks = user ? USER_DRAWER_LINKS : PUBLIC_DRAWER_LINKS;
 
   const themeButton = (
     <form action={toggleTheme}>

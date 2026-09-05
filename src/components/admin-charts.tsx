@@ -23,21 +23,23 @@ type ActivityPoint = {
 export function AdminCharts({
   signups,
   activity,
+  compact = false,
 }: {
   signups: SignupPoint[];
   activity: ActivityPoint[];
+  compact?: boolean;
 }) {
-  const axis = { fill: "var(--muted-fg)", fontSize: 12 };
+  const axis = { fill: "var(--muted-fg)", fontSize: 11 };
   const grid = "var(--border)";
   return (
-    <section className="grid gap-6 xl:grid-cols-2">
-      <Card className="p-5 sm:p-6">
-        <h2 className="text-xl font-semibold">New signups</h2>
-        <p className="mt-1 text-sm text-muted-fg">
+    <div className={compact ? "flex flex-col gap-5" : "grid gap-6 xl:grid-cols-2"}>
+      <Card className={compact ? "p-4 sm:p-5" : "p-5 sm:p-6"}>
+        <h2 className={compact ? "text-base font-semibold" : "text-xl font-semibold"}>New signups</h2>
+        <p className="mt-0.5 text-xs text-muted-fg">
           Daily accounts created over the last 30 days.
         </p>
         {signups.length ? (
-          <div className="mt-4 h-64" data-testid="chart-signups">
+          <div className={compact ? "mt-3 h-44" : "mt-4 h-64"} data-testid="chart-signups">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={signups}
@@ -79,13 +81,13 @@ export function AdminCharts({
           </p>
         )}
       </Card>
-      <Card className="p-5 sm:p-6">
-        <h2 className="text-xl font-semibold">Learning activity</h2>
-        <p className="mt-1 text-sm text-muted-fg">
+      <Card className={compact ? "p-4 sm:p-5" : "p-5 sm:p-6"}>
+        <h2 className={compact ? "text-base font-semibold" : "text-xl font-semibold"}>Learning activity</h2>
+        <p className="mt-0.5 text-xs text-muted-fg">
           Lesson views, quizzes, and exercise attempts over 14 days.
         </p>
         {activity.length ? (
-          <div className="mt-4 h-64" data-testid="chart-learning-activity">
+          <div className={compact ? "mt-3 h-44" : "mt-4 h-64"} data-testid="chart-learning-activity">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={activity}
@@ -145,6 +147,6 @@ export function AdminCharts({
           </p>
         )}
       </Card>
-    </section>
+    </div>
   );
 }
