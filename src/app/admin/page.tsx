@@ -1,53 +1,51 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Activity, BellRing, HardDrive, LifeBuoy, MessageSquare, Search, ShieldAlert } from "lucide-react";
-import { AdminCharts } from "@/components/admin-charts";
-import { AdminUserActions } from "@/components/admin-user-actions";
-import { AdminLeaderboardToggle } from "@/components/admin-leaderboard-toggle";
-import { UserHandle } from "@/components/user-handle";
 import {
-  Badge,
-  Button,
+  Activity,
+  ArrowRight,
+  BellRing,
+  HardDrive,
+  LifeBuoy,
+  MessageSquare,
+  ShieldAlert,
+  Users,
+} from "lucide-react";
+import { AdminCharts } from "@/components/admin-charts";
+import {
   ButtonLink,
   Card,
-  Input,
   PageHeader,
   Stat,
 } from "@/components/ui";
 import { getLesson, getModule } from "@/content";
 import {
-  adminActivity,
   adminFeedbackCount,
   adminOverview,
   adminStorageTotals,
-  adminUsers,
   globalStorageStatus,
   pendingAdminRecoveryCount,
 } from "@/lib/queries";
 import { requireAdmin, signInPath } from "@/lib/session";
-import { ClientDate } from "@/components/client-date";
 
 export const metadata: Metadata = {
-  title: "Admin",
-  description: "Manage MahadiLabs learners and review learning activity.",
+  title: "Admin console",
+  description: "PyLabs administrative overview, telemetry, and management.",
 };
-const titleCase = (value: string) =>
-  value
-    .replace(/([A-Z])/g, " $1")
-    .replace(/^./, (letter) => letter.toUpperCase());
-const targetLabel = (scope: string, targetId: string) =>
-  scope === "final"
-    ? "Final exam"
-    : scope === "module"
-      ? (getModule(targetId)?.title ?? targetId)
-      : (getLesson(targetId)?.title ?? targetId);
 
-export default async function AdminPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ q?: string | string[]; page?: string | string[] }>;
-}) {
+const titleCase = (text: string) =>
+  text
+    .replace(/([A-Z])/g, " $1")
+    .replace(/^./, (match) => match.toUpperCase());
+
+const targetLabel = (scope: string, id: string) => {
+  if (scope === "lesson") return getLesson(id)?.title ?? id;
+  if (scope === "module") return getModule(id)?.title ?? id;
+  if (scope === "exam" && id === "final") return "Course Final Exam";
+  return id;
+};
+
+export default async function AdminPage() {
   try {
     await requireAdmin();
   } catch (error) {
@@ -67,27 +65,37 @@ export default async function AdminPage({
       </div>
     );
   }
-  const params = await searchParams;
-  const rawQ = params.q;
-  const search = typeof rawQ === "string" ? rawQ : "";
-  const rawPage = typeof params.page === "string" ? Number(params.page) : 1;
-  const requestedPage = Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+
   const overview = await adminOverview();
-  const usersPage = await adminUsers(search, requestedPage, 25);
-  const users = usersPage.items;
-  const activity = await adminActivity();
   const storage = await adminStorageTotals();
   const globalStatus = await globalStorageStatus();
   const recoveryRequests = await pendingAdminRecoveryCount();
   const feedbackCount = await adminFeedbackCount();
+
   return (
     <div className="space-y-8">
       <PageHeader
         eyebrow="Platform controls"
         title="Admin console"
-        lead="Monitor course activity and manage learner access."
+        lead="Monitor course activity, analyze trends, and manage platform resources."
         actions={
           <div className="flex flex-wrap gap-2">
+            <ButtonLink
+              href="/admin/learners"
+              variant="outline"
+              data-testid="link-admin-learners"
+            >
+              <Users size={16} />
+              Learners
+            </ButtonLink>
+            <ButtonLink
+              href="/admin/activity"
+              variant="outline"
+              data-testid="link-admin-activity"
+            >
+              <Activity size={16} />
+              Recent activity
+            </ButtonLink>
             <ButtonLink
               href="/admin/feedback"
               variant="outline"
@@ -123,6 +131,8 @@ export default async function AdminPage({
           </div>
         }
       />
+
+      {/* Metrics Row */}
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {Object.entries(overview.totals).map(([label, value]) => (
           <Stat
@@ -143,234 +153,98 @@ export default async function AdminPage({
           />
         </Link>
       </section>
-      <AdminCharts
-        signups={overview.signups}
-        activity={overview.activityByDay}
-      />
-      <section className="grid gap-6 xl:grid-cols-2">
-        <DataList
-          title="Hardest quizzes"
-          lead="Lowest average scores across completed quizzes."
-          empty="No completed quizzes to compare yet."
-          headers={["Quiz", "Attempts", "Average"]}
-          rows={overview.hardestQuizzes.map((quiz) => [
-            targetLabel(quiz.scope, quiz.targetId),
-            quiz.attempts,
-            `${quiz.average}%`,
-          ])}
-        />
-        <DataList
-          title="Hardest exercises"
-          lead="Lowest pass rates across submitted exercises."
-          empty="No exercise attempts to compare yet."
-          headers={["Lesson", "Attempts", "Pass rate"]}
-          rows={overview.hardestExercises.map((exercise) => [
-            getLesson(exercise.lessonId)?.title ?? exercise.lessonId,
-            exercise.attempts,
-            `${exercise.passRate}%`,
-          ])}
-        />
-      </section>
-      <DataList
-        title="Most-viewed lessons"
-        lead="Most opened lessons, with completed lesson counts."
-        empty="No lesson progress has been recorded yet."
-        headers={["Lesson", "Learners", "Completions"]}
-        rows={overview.popularLessons.map((lesson) => [
-          getLesson(lesson.lessonId)?.title ?? lesson.lessonId,
-          lesson.learners,
-          lesson.completions,
-        ])}
-      />
-      <section>
-        <Card className="min-w-0 p-5 sm:p-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="text-xl font-semibold">Learners</h2>
-              <p className="mt-1 text-sm text-muted-fg">
-                Search learners and update account access.
-              </p>
-            </div>
-            <form className="flex w-full gap-2 sm:w-auto">
-              <label className="sr-only" htmlFor="user-search">
-                Search name, username or email
-              </label>
-              <Input
-                id="user-search"
-                name="q"
-                type="search"
-                defaultValue={search}
-                placeholder="Search name, username or email"
-                className="sm:w-72"
-                data-testid="input-user-search"
-              />
-              <Button type="submit" variant="outline">
-                <Search size={16} />
-                Search
-              </Button>
-            </form>
-          </div>
-          {users.length ? (
-            <div className="mt-5 overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-bg-subtle text-xs text-muted-fg">
-                  <tr>
-                    <th className="px-3 py-3 font-medium">Name</th>
-                    <th className="px-3 py-3 font-medium">Email</th>
-                    <th className="px-2 py-3 font-medium">Role</th>
-                    <th className="px-2 py-3 font-medium">Status</th>
-                    <th className="px-2 py-3 font-medium text-right">XP</th>
-                    <th className="px-2 py-3 font-medium text-right">Lessons</th>
-                    <th className="px-2 py-3 font-medium text-right">Accuracy</th>
-                    <th className="px-3 py-3 font-medium text-center whitespace-nowrap">Leaderboard</th>
-                    <th className="px-3 py-3 font-medium whitespace-nowrap">Last seen</th>
-                    <th className="px-3 py-3 font-medium whitespace-nowrap">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {users.map((row) => (
-                    <tr
-                      key={row.id}
-                      className="border-t border-border"
-                      data-testid={`row-admin-user-${row.id}`}
-                    >
-                      <td className="px-3 py-3 font-medium">
-                        <div className="flex flex-col gap-0.5">
-                          <Link
-                            href={`/admin/users/${row.id}`}
-                            className="text-sm font-semibold text-fg hover:text-primary hover:underline transition-colors"
-                            data-testid={`link-admin-user-${row.id}`}
-                          >
-                            {row.name}
-                          </Link>
-                          <div
-                            className="inline-flex items-center"
-                            data-testid={`text-admin-username-${row.id}`}
-                          >
-                            <UserHandle username={row.username} size="xs" />
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-3 py-3 text-muted-fg">{row.email}</td>
-                      <td className="px-2 py-3">
-                        <Badge
-                          tone={row.role === "admin" ? "primary" : "neutral"}
-                        >
-                          {row.role}
-                        </Badge>
-                      </td>
-                      <td className="px-2 py-3">
-                        <Badge tone={row.active ? "good" : "bad"}>
-                          {row.active ? "Active" : "Banned"}
-                        </Badge>
-                      </td>
-                      <td className="px-2 py-3 tabular-nums text-right">{row.xp}</td>
-                      <td className="px-2 py-3 tabular-nums text-right">
-                        {row.lessonsCompleted}
-                      </td>
-                      <td className="px-2 py-3 tabular-nums text-right">
-                        {row.accuracy}%
-                      </td>
-                      <td className="px-3 py-3 text-center whitespace-nowrap">
-                        <AdminLeaderboardToggle
-                          userId={row.id}
-                          initialIncluded={row.showOnLeaderboard}
-                          xp={row.xp}
-                          userName={row.name}
-                        />
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-3 text-muted-fg">
-                        <ClientDate stamp={row.lastSeenAt} />
-                      </td>
-                      <td className="px-3 py-3 whitespace-nowrap">
-                        <AdminUserActions
-                          userId={row.id}
-                          name={row.name}
-                          username={row.username}
-                          active={row.active}
-                        />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="mt-5 rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-fg">
-              No learners match this search.
-            </p>
-          )}
-          {usersPage.totalPages > 1 ? (
-            <nav
-              className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4"
-              aria-label="Learner pages"
-            >
-              <p className="text-sm text-muted-fg">
-                Page {usersPage.page} of {usersPage.totalPages} · {usersPage.total} learners
-              </p>
-              <div className="flex gap-2">
-                {usersPage.page > 1 ? (
-                  <ButtonLink
-                    variant="outline"
-                    href={`/admin?${new URLSearchParams({ q: search, page: String(usersPage.page - 1) })}`}
-                  >
-                    Previous
-                  </ButtonLink>
-                ) : null}
-                {usersPage.page < usersPage.totalPages ? (
-                  <ButtonLink
-                    variant="outline"
-                    href={`/admin?${new URLSearchParams({ q: search, page: String(usersPage.page + 1) })}`}
-                  >
-                    Next
-                  </ButtonLink>
-                ) : null}
+
+      {/* Main Workspace + Compact Charts Side Rail */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+        {/* Main Column: Quick Management & Learning Analytics */}
+        <div className="space-y-6 lg:col-span-8">
+          {/* Quick Management Links Card */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Card className="p-5 flex flex-col justify-between border-l-4 border-l-primary hover:bg-bg-subtle/30 transition-colors">
+              <div>
+                <div className="flex items-center gap-2 text-primary">
+                  <Users size={18} />
+                  <span className="text-xs font-bold uppercase tracking-wider">User Directory</span>
+                </div>
+                <h3 className="mt-2 text-lg font-semibold">Learners Management</h3>
+                <p className="mt-1 text-xs text-muted-fg leading-relaxed">
+                  Search learners, grant admin privileges, ban or unban accounts, and review profiles.
+                </p>
               </div>
-            </nav>
-          ) : null}
-        </Card>
-      </section>
-      <section>
-        <Card className="min-w-0 p-5 sm:p-6">
-          <div className="flex items-center gap-2">
-            <Activity size={18} className="text-primary" />
-            <div>
-              <h2 className="text-xl font-semibold">Recent activity</h2>
-              <p className="mt-1 text-sm text-muted-fg">
-                The latest learner and administrator events.
-              </p>
-            </div>
+              <div className="mt-4 pt-3 border-t border-border">
+                <ButtonLink href="/admin/learners" variant="outline" size="sm" className="w-full justify-between">
+                  <span>Open Learners</span>
+                  <ArrowRight size={14} />
+                </ButtonLink>
+              </div>
+            </Card>
+
+            <Card className="p-5 flex flex-col justify-between border-l-4 border-l-secondary hover:bg-bg-subtle/30 transition-colors">
+              <div>
+                <div className="flex items-center gap-2 text-secondary">
+                  <Activity size={18} />
+                  <span className="text-xs font-bold uppercase tracking-wider">Audit Trail</span>
+                </div>
+                <h3 className="mt-2 text-lg font-semibold">Recent Activity</h3>
+                <p className="mt-1 text-xs text-muted-fg leading-relaxed">
+                  Chronological event feed of learner registrations, logins, exercises, and system actions.
+                </p>
+              </div>
+              <div className="mt-4 pt-3 border-t border-border">
+                <ButtonLink href="/admin/activity" variant="outline" size="sm" className="w-full justify-between">
+                  <span>View Activity Log</span>
+                  <ArrowRight size={14} />
+                </ButtonLink>
+              </div>
+            </Card>
           </div>
-          {activity.length ? (
-            <ul className="mt-5 divide-y divide-border" role="list">
-              {activity.map((event) => (
-                <li
-                  key={event.id}
-                  className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge>{event.kind.replace(/-/g, " ")}</Badge>
-                    <span className="text-sm font-medium">
-                      {event.name ?? event.email ?? "System"}
-                    </span>
-                    {event.detail ? (
-                      <span className="text-sm text-muted-fg">
-                        {event.detail}
-                      </span>
-                    ) : null}
-                  </div>
-                  <ClientDate
-                    stamp={event.createdAt}
-                    className="whitespace-nowrap text-xs text-muted-fg"
-                  />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-5 text-sm text-muted-fg">No activity yet.</p>
-          )}
-        </Card>
-      </section>
+
+          <section className="grid gap-6 xl:grid-cols-2">
+            <DataList
+              title="Hardest quizzes"
+              lead="Lowest average scores across completed quizzes."
+              empty="No completed quizzes to compare yet."
+              headers={["Quiz", "Attempts", "Average"]}
+              rows={overview.hardestQuizzes.map((quiz) => [
+                targetLabel(quiz.scope, quiz.targetId),
+                quiz.attempts,
+                `${quiz.average}%`,
+              ])}
+            />
+            <DataList
+              title="Hardest exercises"
+              lead="Lowest pass rates across submitted exercises."
+              empty="No exercise attempts to compare yet."
+              headers={["Lesson", "Attempts", "Pass rate"]}
+              rows={overview.hardestExercises.map((exercise) => [
+                getLesson(exercise.lessonId)?.title ?? exercise.lessonId,
+                exercise.attempts,
+                `${exercise.passRate}%`,
+              ])}
+            />
+          </section>
+          <DataList
+            title="Most-viewed lessons"
+            lead="Most opened lessons, with completed lesson counts."
+            empty="No lesson progress has been recorded yet."
+            headers={["Lesson", "Learners", "Completions"]}
+            rows={overview.popularLessons.map((lesson) => [
+              getLesson(lesson.lessonId)?.title ?? lesson.lessonId,
+              lesson.learners,
+              lesson.completions,
+            ])}
+          />
+        </div>
+
+        {/* Side Column ("smaller side"): New signups & Learning activity charts */}
+        <div className="space-y-5 lg:col-span-4">
+          <AdminCharts
+            signups={overview.signups}
+            activity={overview.activityByDay}
+            compact
+          />
+        </div>
+      </div>
     </div>
   );
 }
@@ -394,7 +268,7 @@ function DataList({
       <p className="mt-1 text-sm text-muted-fg">{lead}</p>
       {rows.length ? (
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[420px] text-left text-sm">
+          <table className="w-full min-w-[380px] text-left text-sm">
             <thead className="text-xs text-muted-fg">
               <tr>
                 {headers.map((header) => (

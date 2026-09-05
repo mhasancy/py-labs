@@ -27,3 +27,4 @@ __pycache__/
 .dev.vars
 .data-import/
 release/
+scratch/

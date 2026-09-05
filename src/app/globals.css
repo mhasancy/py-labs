@@ -1287,3 +1287,39 @@ body {
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* ---- Admin Dashboard Layout Expansion ----------------------------------- */
+main:has(.admin-dashboard-shell) {
+  max-width: 100%;
+  width: 100%;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-top: 1rem;
+  padding-bottom: 2.5rem;
+}
+
+@media (min-width: 1024px) {
+  main:has(.admin-dashboard-shell) {
+    max-width: 1720px;
+    padding-left: 1rem;
+    padding-right: 2rem;
+    padding-top: 1.25rem;
+    padding-bottom: 3rem;
+  }
+
+  /* Real CMS Dashboard: public consumer footer is hidden on admin */
+  body:has(.admin-dashboard-shell) > footer {
+    display: none;
+  }
+
+  /* Offset top site header so it aligns with the full-height fixed sidebar */
+  body:has(.admin-dashboard-shell) > header {
+    padding-left: 16rem;
+    transition: padding-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  body:has(.admin-dashboard-shell.sidebar-collapsed) > header {
+    padding-left: 4.5rem;
+  }
+}
+

@@ -586,6 +586,7 @@ export default async function AdminLearnerPage({
             name={user.name}
             username={user.username}
             active={active}
+            role={user.role}
             showView={false}
           />
         </div>
