@@ -1,7 +1,7 @@
 /**
  * Site header. A server component: the links, the signed-in state and the theme
  * button all render on the server. Small client islands handle the mobile
- * drawer and the accessible hover/focus labels; account and theme mutations
+ * drawer, dropdowns, and the accessible hover/focus labels; account and theme mutations
  * still post directly to server actions.
  */
 import Link from "next/link";
@@ -13,18 +13,25 @@ import {
   HardDrive,
   Code2,
   TerminalSquare,
-  UserRound,
-  LayoutDashboard,
+  GraduationCap,
   Zap,
   BookOpen,
+  Sparkles,
+  RotateCcw,
+  Compass,
+  FileText,
+  Trophy,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Logo } from "./logo";
 import { HomeLogoLink } from "./home-logo-link";
 import { MobileMenu } from "./mobile-menu";
 import { NavTooltip } from "./nav-tooltip";
+import { NavDropdown } from "./nav-dropdown";
+import type { NavDropdownItem } from "./nav-dropdown";
+import { UserNavDropdown } from "./user-nav-dropdown";
 import { ThemeToggle } from "./theme-toggle";
-import { Button, ButtonLink, buttonClass, inputClass } from "./ui";
+import { ButtonLink, buttonClass, inputClass } from "./ui";
 import { signOut } from "@/app/actions/auth";
 import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
@@ -43,46 +50,14 @@ import { cn } from "@/lib/utils";
 type NavLinkItem = { href: string; label: string; icon?: LucideIcon };
 
 const LINK_COURSE: NavLinkItem = { href: "/course", label: "Course" };
-const LINK_PRACTICE: NavLinkItem = { href: "/practice", label: "Practice", icon: Code2 };
-const LINK_DOCS: NavLinkItem = { href: "/docs", label: "Docs", icon: BookOpen };
-const LINK_QUIZZES: NavLinkItem = { href: "/quizzes", label: "Quizzes" };
-const LINK_REVIEW: NavLinkItem = { href: "/review", label: "Review" };
-const LINK_FLASHCARDS: NavLinkItem = { href: "/flashcards", label: "Flashcards" };
-const LINK_ACHIEVEMENTS: NavLinkItem = { href: "/achievements", label: "Achievements" };
-const LINK_REFERENCE: NavLinkItem = { href: "/reference", label: "Reference" };
-const LINK_CHEATSHEETS: NavLinkItem = { href: "/cheatsheets", label: "Cheat sheets" };
-const LINK_PLAYGROUND: NavLinkItem = { href: "/playground", label: "Playground", icon: TerminalSquare };
-const LINK_LEADERBOARD: NavLinkItem = { href: "/leaderboard", label: "Leaderboard" };
-
-// Public links for guests (Docs in top nav and drawer)
-const PUBLIC_EXPANDED_LINKS: NavLinkItem[] = [
-  LINK_COURSE,
-  LINK_PRACTICE,
-  LINK_DOCS,
-  LINK_QUIZZES,
-  LINK_FLASHCARDS,
-  LINK_REFERENCE,
-  LINK_CHEATSHEETS,
-  LINK_PLAYGROUND,
-  LINK_LEADERBOARD,
-  { href: "/signin?next=/files", label: "Drive", icon: HardDrive },
-];
-
-
-// Signed-in links: Docs is omitted from top nav, and appears only in menu & footer
-const USER_EXPANDED_LINKS: NavLinkItem[] = [
-  LINK_COURSE,
-  LINK_PRACTICE,
-  LINK_QUIZZES,
-  LINK_REVIEW,
-  LINK_FLASHCARDS,
-  LINK_ACHIEVEMENTS,
-  { href: "/files", label: "Drive", icon: HardDrive },
-  LINK_REFERENCE,
-  LINK_CHEATSHEETS,
-  LINK_PLAYGROUND,
-  LINK_LEADERBOARD,
-];
+const LINK_DOCS: NavLinkItem = { href: "/docs", label: "Docs", icon: Compass };
+const LINK_QUIZZES: NavLinkItem = { href: "/quizzes", label: "Quizzes", icon: BookOpen };
+const LINK_REVIEW: NavLinkItem = { href: "/review", label: "Review", icon: RotateCcw };
+const LINK_FLASHCARDS: NavLinkItem = { href: "/flashcards", label: "Flashcards", icon: Sparkles };
+const LINK_ACHIEVEMENTS: NavLinkItem = { href: "/achievements", label: "Achievements", icon: Trophy };
+const LINK_REFERENCE: NavLinkItem = { href: "/reference", label: "Reference", icon: BookOpen };
+const LINK_CHEATSHEETS: NavLinkItem = { href: "/cheatsheets", label: "Cheat sheets", icon: FileText };
+const LINK_LEADERBOARD: NavLinkItem = { href: "/leaderboard", label: "Leaderboard", icon: Trophy };
 
 type DrawerSection = {
   title: string;
@@ -92,31 +67,24 @@ type DrawerSection = {
 function getDrawerSections(isLoggedIn: boolean): DrawerSection[] {
   return [
     {
-      title: "Learning",
-      links: [LINK_COURSE, LINK_PRACTICE, LINK_PLAYGROUND],
+      title: "Course & Learning",
+      links: [LINK_COURSE],
     },
     {
-      title: "Practice & Quiz",
+      title: "Practice & Quizzes",
       links: isLoggedIn
         ? [LINK_QUIZZES, LINK_REVIEW, LINK_FLASHCARDS]
         : [LINK_QUIZZES, LINK_FLASHCARDS],
     },
     {
-      title: "Reference & Docs",
+      title: "Reference & Guides",
       links: [LINK_REFERENCE, LINK_CHEATSHEETS, LINK_DOCS],
     },
     {
-      title: "Progress & Storage",
+      title: "Community",
       links: isLoggedIn
-        ? [
-            LINK_LEADERBOARD,
-            LINK_ACHIEVEMENTS,
-            { href: "/files", label: "Drive", icon: HardDrive },
-          ]
-        : [
-            LINK_LEADERBOARD,
-            { href: "/signin?next=/files", label: "Drive", icon: HardDrive },
-          ],
+        ? [LINK_LEADERBOARD, LINK_ACHIEVEMENTS]
+        : [LINK_LEADERBOARD],
     },
   ];
 }
@@ -137,37 +105,132 @@ export async function Nav() {
     }
   }
 
-  const expandedLinks = user ? USER_EXPANDED_LINKS : PUBLIC_EXPANDED_LINKS;
   const drawerSections = getDrawerSections(Boolean(user));
-
   const themeButton = <ThemeToggle initialTheme={theme} />;
 
+  const quizDropdownItems: NavDropdownItem[] = [
+    {
+      href: "/quizzes",
+      label: "Quizzes & Exams",
+      description: "Lesson checks, module exams & final exam",
+      iconName: "book-open",
+    },
+    ...(user
+      ? [
+          {
+            href: "/review",
+            label: "Spaced Review",
+            description: "Leitner repetition for missed questions",
+            iconName: "rotate-ccw",
+          },
+        ]
+      : []),
+    {
+      href: "/flashcards",
+      label: "Flashcards",
+      description: "Interactive bite-sized syntax memory cards",
+      iconName: "sparkles",
+    },
+  ];
+
+  const resourceDropdownItems: NavDropdownItem[] = [
+    {
+      href: "/reference",
+      label: "Python Reference",
+      description: "Built-in functions, data structures & methods",
+      iconName: "book-open",
+    },
+    {
+      href: "/cheatsheets",
+      label: "Cheat Sheets",
+      description: "Quick-reference syntax & recipe cards",
+      iconName: "file-text",
+    },
+    {
+      href: "/docs",
+      label: "Documentation",
+      description: "Platform guides & architectural overviews",
+      iconName: "compass",
+    },
+    {
+      href: "/leaderboard",
+      label: "Leaderboard",
+      description: "Learner streaks, XP & rank standings",
+      iconName: "trophy",
+    },
+  ];
+
   return (
-    <header className="sticky top-0 z-40 border-b border-border nav-glass nav-gradient-line">
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-border/80 nav-glass nav-gradient-line">
+      <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 sm:gap-3 px-3 sm:px-6">
         <HomeLogoLink />
 
+        {/* Zone 1: Left - Core Learning Anchors & Grouped Dropdowns */}
         <nav
-          className="ml-2 hidden items-center gap-0.5 2xl:flex"
+          className="ml-2 hidden lg:flex items-center gap-0.5"
           aria-label="Primary navigation"
         >
-          {expandedLinks.map((link) => (
-            <NavTooltip key={link.href} label={link.label}>
-              <Link
-                href={link.href}
-                className="nav-link-glow inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
-              >
-                {link.icon ? <link.icon size={15} /> : null}
-                {link.label}
-              </Link>
-            </NavTooltip>
-          ))}
+          <NavTooltip label="Curriculum overview">
+            <Link
+              href="/course"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+            >
+              <GraduationCap size={15} className="text-primary" />
+              <span>Course</span>
+            </Link>
+          </NavTooltip>
+
+          <NavTooltip label="Hands-on coding exercises">
+            <ButtonLink
+              href="/practice"
+              variant="ghost"
+              size="sm"
+              aria-label="Practice"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+              data-testid="link-practice"
+            >
+              <Code2 size={15} className="text-primary" />
+              <span>Practice</span>
+            </ButtonLink>
+          </NavTooltip>
+
+          <NavTooltip label="Interactive WebAssembly Python runner">
+            <ButtonLink
+              href="/playground"
+              variant="ghost"
+              size="sm"
+              aria-label="Playground"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+              data-testid="link-playground"
+            >
+              <TerminalSquare size={15} className="text-primary" />
+              <span>Playground</span>
+            </ButtonLink>
+          </NavTooltip>
+
+          <NavTooltip label="Cloud storage & code file management">
+            <ButtonLink
+              href={user ? "/files" : "/signin?next=/files"}
+              variant="ghost"
+              size="sm"
+              aria-label="Drive"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+              data-testid="link-drive"
+            >
+              <HardDrive size={15} className="text-primary" />
+              <span>Drive</span>
+            </ButtonLink>
+          </NavTooltip>
+
+          <NavDropdown label="Quizzes" items={quizDropdownItems} />
+          <NavDropdown label="Resources" items={resourceDropdownItems} />
         </nav>
 
-        <form action="/search" className="ml-auto hidden md:block">
+        {/* Zone 2: Center-Right - Search Bar */}
+        <form action="/search" className="ml-auto hidden xl:block">
           <div className="relative">
             <Search
-              size={15}
+              size={14}
               className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted-fg"
             />
             <input
@@ -175,152 +238,78 @@ export async function Nav() {
               type="search"
               placeholder="Search lessons, methods…"
               aria-label="Search the course"
-              className={cn(inputClass, "h-9 w-56 pl-8")}
+              className={cn(
+                inputClass,
+                "h-8.5 w-44 2xl:w-56 pl-8 pr-3 text-xs rounded-xl bg-bg-subtle/60 border-border/70 focus:bg-card transition-all",
+              )}
               data-testid="input-search"
             />
           </div>
         </form>
 
-        <div className="ml-auto flex items-center gap-1.5 md:ml-0">
-          <NavTooltip label="Practice">
-            <ButtonLink
-              href="/practice"
-              variant="outline"
-              size="sm"
-              aria-label="Practice"
-              className="size-9 px-0 xl:w-auto xl:px-2.5 2xl:hidden"
-              data-testid="link-practice"
-            >
-              <Code2 size={15} />
-              <span className="hidden xl:inline">Practice</span>
-            </ButtonLink>
-          </NavTooltip>
-          <NavTooltip label="Playground">
-            <ButtonLink
-              href="/playground"
-              variant="outline"
-              size="sm"
-              aria-label="Playground"
-              className="size-9 px-0 xl:w-auto xl:px-2.5 2xl:hidden"
-              data-testid="link-playground"
-            >
-              <TerminalSquare size={15} />
-              <span className="hidden xl:inline">Playground</span>
-            </ButtonLink>
-          </NavTooltip>
-          <NavTooltip label="Drive">
-            <ButtonLink
-              href={user ? "/files" : "/signin?next=/files"}
-              variant="outline"
-              size="sm"
-              aria-label="Drive"
-              className="size-9 px-0 xl:w-auto xl:px-2.5 2xl:hidden"
-              data-testid="link-drive"
-            >
-              <HardDrive size={15} />
-              <span className="hidden xl:inline">Drive</span>
-            </ButtonLink>
-          </NavTooltip>
+        {/* Zone 3: Right - Utilities & Personal Profile */}
+        <div className="ml-auto flex items-center gap-1.5 xl:ml-0">
           {themeButton}
 
           {user ? (
             <>
-              {user.role === "admin" ? (
-                <NavTooltip label="Admin console">
-                  <ButtonLink
-                    href="/admin"
-                    variant="ghost"
-                    size="sm"
-                    aria-label="Admin console"
-                    className="hidden size-9 px-0 sm:inline-flex xl:w-auto xl:px-2.5"
-                  >
-                    <Shield size={15} />
-                    <span className="hidden xl:inline">Admin</span>
-                  </ButtonLink>
-                </NavTooltip>
-              ) : null}
-              <NavTooltip label="Dashboard">
-                <ButtonLink
-                  href="/dashboard"
-                  variant="outline"
-                  size="sm"
-                  aria-label={`Dashboard for ${user.name}`}
-                  className="size-9 px-0 lg:w-auto lg:px-2.5"
-                  data-testid="link-dashboard"
+              <NavTooltip label={`${(await progressSnapshot(user.id)).xp.toLocaleString()} total XP earned`}>
+                <span
+                  className="hidden shrink-0 whitespace-nowrap items-center gap-1 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary sm:flex"
+                  aria-label={`${(await progressSnapshot(user.id)).xp.toLocaleString()} XP`}
                 >
-                  <LayoutDashboard size={15} className="lg:hidden" />
-                  <span className="hidden lg:inline">
-                    {user.name.split(" ")[0]}
-                  </span>
-                </ButtonLink>
+                  <Zap size={11} className="fill-primary text-primary" />
+                  <span>{(await progressSnapshot(user.id)).xp.toLocaleString()}</span>
+                </span>
               </NavTooltip>
-              <span className="hidden shrink-0 whitespace-nowrap items-center gap-1 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary sm:flex">
-                <Zap size={11} className="fill-primary text-primary" />
-                {(await progressSnapshot(user.id)).xp.toLocaleString()} XP
-              </span>
+
               <NotificationBell
                 initialNotifications={userNotifications}
                 initialUnreadCount={unreadCount}
               />
-              <NavTooltip label="Account and profile">
-                <ButtonLink
-                  href="/account"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Account and profile"
-                  data-testid="link-account"
-                >
-                  <UserRound size={16} />
-                </ButtonLink>
-              </NavTooltip>
-              <form action={signOut} className="hidden sm:block">
-                <NavTooltip label="Sign out">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    type="submit"
-                    aria-label="Sign out"
-                    data-testid="button-logout"
-                  >
-                    <LogOut size={16} />
-                  </Button>
-                </NavTooltip>
-              </form>
+
+              <UserNavDropdown user={user} />
             </>
           ) : (
             <>
-              <NavTooltip label="Sign in">
+              <NavTooltip label="Sign in to your account">
                 <ButtonLink
                   href="/signin"
                   variant="ghost"
                   size="sm"
-                  className="hidden sm:inline-flex"
+                  className="text-xs font-semibold text-muted-fg hover:text-fg h-8.5 px-2.5"
                 >
                   Sign in
                 </ButtonLink>
               </NavTooltip>
               <NavTooltip label="Create a free learner ID">
-                <ButtonLink href="/signup" size="sm" data-testid="link-signup">
+                <ButtonLink
+                  href="/signup"
+                  size="sm"
+                  className="text-xs font-semibold rounded-xl h-8.5 px-3 shadow-xs"
+                  data-testid="link-signup"
+                >
                   Start free
                 </ButtonLink>
               </NavTooltip>
             </>
           )}
 
-          <MobileMenu className="relative 2xl:hidden">
+          {/* Mobile and Tablet Menu Drawer */}
+          <MobileMenu className="relative lg:hidden">
             <summary
               className={cn(
                 buttonClass({ variant: "ghost", size: "icon" }),
-                "cursor-pointer list-none",
+                "cursor-pointer list-none h-8.5 w-8.5 rounded-xl border border-border/70 hover:bg-bg-subtle",
               )}
-              aria-label="Open menu"
+              aria-label="Open navigation menu"
               title="Navigation menu"
               data-testid="button-menu"
             >
-              <Menu size={18} />
+              <Menu size={17} />
             </summary>
             <div
-              className="card absolute right-0 mt-2 max-h-[calc(100dvh-4.5rem)] w-64 space-y-3 overflow-y-auto overscroll-contain p-2.5 text-left shadow-2xl border border-border bg-card"
+              className="card absolute right-0 mt-2 max-h-[calc(100dvh-4.5rem)] w-64 space-y-3 overflow-y-auto overscroll-contain p-2.5 text-left shadow-2xl border border-border bg-card rounded-2xl"
               data-testid="menu-panel"
             >
               {drawerSections.map((section, idx) => (
@@ -355,7 +344,7 @@ export async function Nav() {
                     <form action={signOut}>
                       <button
                         type="submit"
-                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-bad hover:bg-accent"
+                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-bad hover:bg-accent cursor-pointer"
                       >
                         <LogOut size={14} />
                         Sign out
