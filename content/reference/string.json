@@ -377,7 +377,7 @@
       "description": "<p>Check whether every character is a digit, including some special digit characters.</p>",
       "params": [],
       "returns": "True when the string is non-empty and all characters are digits; otherwise False.",
-      "example": "text = \"Â²\"\nprint(text.isdigit())\n",
+      "example": "text = \"²\"\nprint(text.isdigit())\n",
       "notes": [
         "<code>isdigit()</code> accepts more characters than <code>isdecimal()</code>, such as superscript 2. <code>isnumeric()</code> accepts an even wider set."
       ],
@@ -432,7 +432,7 @@
       "description": "<p>Check whether every character has a numeric value.</p>",
       "params": [],
       "returns": "True when the string is non-empty and all characters are numeric; otherwise False.",
-      "example": "text = \"Â½\"\nprint(text.isnumeric())\n",
+      "example": "text = \"½\"\nprint(text.isnumeric())\n",
       "notes": [
         "<code>isnumeric()</code> is the broadest of the three common number checks. It accepts characters such as fractions that <code>isdigit()</code> and <code>isdecimal()</code> may reject."
       ],

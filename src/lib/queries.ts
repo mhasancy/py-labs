@@ -2190,6 +2190,7 @@ export type GlobalStorageStatus = {
   activeBytes: number;
   activeLabel: string;
   activeCount: number;
+  activePercent: number;
   classAOperationsCount: number;
   classAMaxOps: number;
   classAPercent: number;
@@ -2205,7 +2206,7 @@ export type GlobalStorageStatus = {
 };
 
 /**
- * Calculates real-time global storage usage vs the 9.8 GB monthly safety threshold,
+ * Calculates real-time global storage usage vs the 9.8 GB lifetime and monthly safety threshold,
  * active storage volume, and Class A operations limit.
  */
 export async function globalStorageStatus(incomingBytes = 0): Promise<GlobalStorageStatus> {
@@ -2216,8 +2217,8 @@ export async function globalStorageStatus(incomingBytes = 0): Promise<GlobalStor
   const emergencyPaused = isEmergencyStoragePaused();
 
   // Dual Storage Ceiling Check:
-  // 1. Cumulative monthly upload turnover exceeds 9.8 GB
-  // 2. Total currently stored active bytes exceeds 9.8 GB
+  // 1. Total currently stored active bytes reaches or exceeds 9.8 GB Lifetime Cap
+  // 2. Cumulative monthly upload turnover exceeds 9.8 GB
   // 3. Class A write operations exceeds 900,000 / month
   const monthlyLimitExceeded = monthlyBytes >= MAX_GLOBAL_MONTHLY_BYTES;
   const activeLimitExceeded = totals.bytes >= MAX_GLOBAL_MONTHLY_BYTES;
@@ -2243,19 +2244,21 @@ export async function globalStorageStatus(incomingBytes = 0): Promise<GlobalStor
   let pauseReason: string | null = null;
   if (emergencyPaused) {
     pauseReason = "Storage has been manually locked by an administrator.";
-  } else if (monthlyLimitExceeded || activeLimitExceeded) {
+  } else if (activeLimitExceeded || wouldExceedActive) {
+    pauseReason = `Data Volume Lifetime Limit (${formatBytes(MAX_GLOBAL_MONTHLY_BYTES)}) has been reached. All uploads from users and admins are blocked to protect storage capacity.`;
+  } else if (monthlyLimitExceeded || wouldExceedMonthly) {
     pauseReason = `Monthly upload capacity limit (${formatBytes(MAX_GLOBAL_MONTHLY_BYTES)}) has been reached to protect free storage.`;
-  } else if (classALimitExceeded) {
+  } else if (classALimitExceeded || wouldExceedClassA) {
     pauseReason = `Monthly write operations limit (${MAX_GLOBAL_MONTHLY_CLASS_A_OPS.toLocaleString()} requests) reached to protect free tier.`;
   }
 
-  // Peak percent between active storage and monthly upload volume
+  // Active storage percentage vs 9.8 GB lifetime limit
+  const activePercent = Math.min(100, (totals.bytes / MAX_GLOBAL_MONTHLY_BYTES) * 100);
   const volumePercent = (monthlyBytes / MAX_GLOBAL_MONTHLY_BYTES) * 100;
-  const activePercent = (totals.bytes / MAX_GLOBAL_MONTHLY_BYTES) * 100;
   const percentUsed = Math.min(100, Math.max(volumePercent, activePercent));
   const remainingBytes = Math.max(
     0,
-    MAX_GLOBAL_MONTHLY_BYTES - Math.max(monthlyBytes, totals.bytes),
+    MAX_GLOBAL_MONTHLY_BYTES - totals.bytes,
   );
 
   const classAPercent = Math.min(
@@ -2273,6 +2276,7 @@ export async function globalStorageStatus(incomingBytes = 0): Promise<GlobalStor
     activeBytes: totals.bytes,
     activeLabel: formatBytes(totals.bytes),
     activeCount: totals.count,
+    activePercent,
     classAOperationsCount: classAOps,
     classAMaxOps: MAX_GLOBAL_MONTHLY_CLASS_A_OPS,
     classAPercent,

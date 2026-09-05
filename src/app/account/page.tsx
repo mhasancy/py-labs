@@ -17,8 +17,10 @@ import {
   Target,
   UserRound,
   Zap,
+  LogOut,
 } from "lucide-react";
-import { ButtonLink, Card, PageHeader } from "@/components/ui";
+import { Button, ButtonLink, Card, PageHeader } from "@/components/ui";
+import { signOut } from "@/app/actions/auth";
 import { ChangePasswordForm } from "@/components/change-password-form";
 import { DailyGoalForm } from "@/components/daily-goal-form";
 import { PhoneForm } from "@/components/phone-form";
@@ -89,6 +91,20 @@ export default async function AccountPage({
         eyebrow="Account Settings"
         title="Account & Profile"
         lead="Manage your public profile details, sign-in credentials, and account recovery options."
+        actions={
+          <form action={signOut}>
+            <Button
+              variant="outline"
+              type="submit"
+              size="sm"
+              className="text-bad hover:bg-bad/10 hover:text-bad border-border/80"
+              data-testid="button-account-signout"
+            >
+              <LogOut size={15} />
+              <span>Sign Out</span>
+            </Button>
+          </form>
+        }
       />
 
       {/* 1. Hero Profile Banner */}
@@ -525,6 +541,38 @@ export default async function AccountPage({
             >
               Recover your ID &rarr;
             </Link>
+          </div>
+        </Card>
+      </section>
+
+      {/* 5. Active Session & Sign Out */}
+      <section className="space-y-4">
+        <div>
+          <h2 className="text-lg font-semibold">Active Session</h2>
+          <p className="mt-1 text-sm text-muted-fg">
+            Manage your authenticated session on this browser.
+          </p>
+        </div>
+
+        <Card className="p-6 border-border/80">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-fg">Signed in as @{user.username || user.email}</p>
+              <p className="text-xs text-muted-fg">
+                Signing out ends your active session and removes your session token from this device.
+              </p>
+            </div>
+            <form action={signOut}>
+              <Button
+                variant="outline"
+                type="submit"
+                className="text-bad hover:bg-bad/10 hover:text-bad border-bad/30"
+                data-testid="button-account-signout-bottom"
+              >
+                <LogOut size={15} />
+                <span>Sign Out of PyLabs</span>
+              </Button>
+            </form>
           </div>
         </Card>
       </section>

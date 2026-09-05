@@ -80,7 +80,8 @@ export async function submitExercise(input: {
   passed: boolean;
   hintsUsed?: number;
   code: string;
-}): Promise<ActionResult<ProgressSnapshot>> {
+  solutionViewed?: boolean;
+}): Promise<ActionResult<ProgressSnapshot & { solutionViewed?: boolean; xpAwarded?: number }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   const parsed = exerciseSchema.safeParse({ hintsUsed: 0, ...input });
@@ -90,12 +91,19 @@ export async function submitExercise(input: {
     return { ok: false, message: "Unknown coding exercise." };
   }
 
-  const becamePassed = await recordExercise({ userId: me.id, ...parsed.data });
+  const effectivePassed = parsed.data.solutionViewed ? false : parsed.data.passed;
+  const becamePassed = await recordExercise({
+    userId: me.id,
+    lessonId: parsed.data.lessonId,
+    passed: effectivePassed,
+    hintsUsed: parsed.data.hintsUsed,
+    code: parsed.data.code,
+  });
   if (becamePassed) {
     await syncAchievements(me.id);
     await logActivity(me.id, "exercise-pass", parsed.data.lessonId);
   }
-  if (parsed.data.passed) {
+  if (parsed.data.passed && !parsed.data.solutionViewed) {
     revalidatePath("/dashboard");
     revalidatePath("/leaderboard");
     revalidatePath("/practice");
@@ -103,7 +111,18 @@ export async function submitExercise(input: {
     revalidatePath("/module/[id]", "page");
     revalidatePath("/lesson/[id]", "page");
   }
-  return { ok: true, data: await progressSnapshot(me.id) };
+  const snapshot = await progressSnapshot(me.id);
+  return {
+    ok: true,
+    data: {
+      ...snapshot,
+      solutionViewed: Boolean(parsed.data.solutionViewed),
+      xpAwarded: becamePassed ? 25 : 0,
+    },
+    message: parsed.data.solutionViewed
+      ? "Checks passed, but 0 XP was awarded because the solution was viewed. Solve on your own to earn 25 XP!"
+      : undefined,
+  };
 }
 
 export async function submitQuiz(input: {

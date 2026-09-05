@@ -184,7 +184,9 @@
     font-variant-ligatures: none;
   }
   ::selection {
-    background: var(--accent);
+    background: var(--primary);
+    color: var(--primary-fg);
+    -webkit-text-fill-color: var(--primary-fg);
   }
 }
 
@@ -1300,7 +1302,9 @@ main:has(.admin-dashboard-shell) {
 
 @media (min-width: 1024px) {
   main:has(.admin-dashboard-shell) {
-    max-width: 1720px;
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
     padding-left: 1rem;
     padding-right: 2rem;
     padding-top: 1.25rem;
@@ -1321,5 +1325,12 @@ main:has(.admin-dashboard-shell) {
   body:has(.admin-dashboard-shell.sidebar-collapsed) > header {
     padding-left: 4.5rem;
   }
+}
+
+/* Ensure admin sidebar never renders horizontal scrollbar in any browser/zoom */
+.admin-dashboard-sidebar,
+.admin-dashboard-sidebar nav {
+  overflow-x: hidden !important;
+  scrollbar-width: thin;
 }
 

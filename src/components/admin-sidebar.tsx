@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { NavTooltip } from "@/components/nav-tooltip";
 
 export interface AdminSidebarProps {
   feedbackCount?: number;
@@ -137,7 +138,7 @@ export function AdminSidebar({
       label: "Feedback",
       icon: MessageSquare,
       badge: feedbackCount > 0 ? feedbackCount : undefined,
-      badgeTone: feedbackCount > 0 ? "warn" : "neutral",
+      badgeTone: "bad",
       section: "Moderation",
     },
     {
@@ -145,7 +146,7 @@ export function AdminSidebar({
       label: "Recovery",
       icon: KeyRound,
       badge: recoveryCount > 0 ? recoveryCount : undefined,
-      badgeTone: recoveryCount > 0 ? "bad" : "neutral",
+      badgeTone: "bad",
       section: "Moderation",
     },
     {
@@ -158,8 +159,12 @@ export function AdminSidebar({
       href: "/admin/files",
       label: "Files & Quota",
       icon: HardDrive,
-      badge: `${storagePercent.toFixed(0)}%`,
-      badgeTone: isEmergencyPaused ? "bad" : storagePercent > 80 ? "warn" : "neutral",
+      badge: isEmergencyPaused
+        ? "PAUSED"
+        : storagePercent >= 80
+          ? `${storagePercent.toFixed(0)}%`
+          : undefined,
+      badgeTone: isEmergencyPaused ? "bad" : "warn",
       section: "Platform",
     },
   ];
@@ -272,11 +277,11 @@ export function AdminSidebar({
                       {item.badge !== undefined && (
                         <span
                           className={cn(
-                            "rounded-full px-2 py-0.5 text-[11px] font-semibold",
-                            item.badgeTone === "warn"
-                              ? "bg-warn/15 text-warn"
-                              : item.badgeTone === "bad"
-                                ? "bg-bad/15 text-bad"
+                            "rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums shadow-xs",
+                            item.badgeTone === "bad"
+                              ? "bg-red-500 text-white animate-pulse"
+                              : item.badgeTone === "warn"
+                                ? "bg-warn/15 text-warn"
                                 : "bg-bg-subtle text-muted-fg",
                           )}
                         >
@@ -313,12 +318,29 @@ export function AdminSidebar({
       {/* Desktop Sidebar (Collapsible, Full-Height Top to Bottom) */}
       <aside
         className={cn(
-          "admin-dashboard-sidebar hidden lg:flex flex-col fixed inset-y-0 left-0 z-40 h-dvh border-r border-border/80 bg-card/95 backdrop-blur-xl shadow-xs transition-all duration-300 ease-in-out select-none",
+          "admin-dashboard-sidebar hidden lg:flex flex-col fixed inset-y-0 left-0 z-40 h-dvh border-r border-border/80 bg-card/95 backdrop-blur-xl shadow-xs transition-all duration-300 ease-in-out select-none overflow-x-hidden",
           collapsed ? "w-[4.5rem] p-2.5" : "w-64 p-4",
         )}
         aria-label="Admin sidebar"
         data-hydrated={mounted ? "true" : undefined}
       >
+        {/* Border Floating Collapse/Expand Toggle Button (Matches user screenshot) */}
+        <NavTooltip
+          label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          side="right"
+          sideOffset={10}
+        >
+          <button
+            type="button"
+            onClick={toggleCollapse}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="absolute -right-3.5 top-5 z-50 hidden lg:flex size-7 items-center justify-center rounded-full border border-border/80 bg-card text-muted-fg shadow-sm hover:bg-accent hover:text-fg hover:border-primary/50 transition-all cursor-pointer"
+            data-testid="button-collapse-sidebar"
+          >
+            {collapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
+          </button>
+        </NavTooltip>
+
         {/* Sidebar Header */}
         <div
           className={cn(
@@ -340,28 +362,18 @@ export function AdminSidebar({
               </div>
             </div>
           ) : (
-            <div
-              className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary"
-              title="Admin Console"
-            >
-              <Shield size={18} />
-            </div>
+            <NavTooltip label="Admin Console" side="right" sideOffset={12}>
+              <div
+                className="flex size-8 mx-auto items-center justify-center rounded-lg bg-primary/10 text-primary cursor-default"
+              >
+                <Shield size={18} />
+              </div>
+            </NavTooltip>
           )}
-
-          <button
-            type="button"
-            onClick={toggleCollapse}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-fg hover:bg-accent hover:text-fg transition-colors"
-            data-testid="button-collapse-sidebar"
-          >
-            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
-          </button>
         </div>
 
         {/* Navigation Items */}
-        <nav className="mt-3.5 flex-1 space-y-4 overflow-y-auto pr-0.5" aria-label="Admin console navigation">
+        <nav className="mt-3.5 flex-1 space-y-4 overflow-y-auto overflow-x-hidden pr-0.5" aria-label="Admin console navigation">
           {sections.map((section) => (
             <div key={section} className="space-y-1">
               {!collapsed ? (
@@ -380,32 +392,30 @@ export function AdminSidebar({
 
                   if (collapsed) {
                     return (
-                      <div key={item.href} className="group relative flex justify-center">
-                        <Link
-                          href={item.href}
-                          aria-label={item.label}
-                          className={cn(
-                            "flex size-10 items-center justify-center rounded-xl transition-colors relative",
-                            active
-                              ? "bg-primary text-primary-fg shadow-xs"
-                              : "text-muted-fg hover:bg-accent hover:text-fg",
-                          )}
+                      <div key={item.href} className="flex justify-center">
+                        <NavTooltip
+                          label={`${item.label}${item.badge !== undefined ? ` (${item.badge})` : ""}`}
+                          side="right"
+                          sideOffset={12}
                         >
-                          <Icon size={18} />
-                          {item.badge !== undefined && (
-                            <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-warn text-[9px] font-bold text-warn-fg">
-                              {typeof item.badge === "number" && item.badge > 9 ? "9+" : item.badge}
-                            </span>
-                          )}
-                        </Link>
-
-                        {/* Hover Tooltip in collapsed mode */}
-                        <div className="pointer-events-none absolute left-full top-1/2 ml-2.5 -translate-y-1/2 z-50 hidden rounded-md bg-fg px-2.5 py-1 text-xs font-medium text-bg shadow-md whitespace-nowrap group-hover:block transition-all">
-                          <span>{item.label}</span>
-                          {item.badge !== undefined && (
-                            <span className="ml-1.5 font-bold opacity-80">({item.badge})</span>
-                          )}
-                        </div>
+                          <Link
+                            href={item.href}
+                            aria-label={item.label}
+                            className={cn(
+                              "flex size-10 items-center justify-center rounded-xl transition-colors relative",
+                              active
+                                ? "bg-primary text-primary-fg shadow-xs"
+                                : "text-muted-fg hover:bg-accent hover:text-fg",
+                            )}
+                          >
+                            <Icon size={18} />
+                            {item.badge !== undefined && (
+                              <span className="absolute -top-1.5 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-extrabold text-white shadow-md ring-2 ring-card animate-pulse">
+                                {typeof item.badge === "number" && item.badge > 99 ? "99+" : item.badge}
+                              </span>
+                            )}
+                          </Link>
+                        </NavTooltip>
                       </div>
                     );
                   }
@@ -428,11 +438,11 @@ export function AdminSidebar({
                       {item.badge !== undefined && (
                         <span
                           className={cn(
-                            "rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums",
-                            item.badgeTone === "warn"
-                              ? "bg-warn/15 text-warn"
-                              : item.badgeTone === "bad"
-                                ? "bg-bad/15 text-bad"
+                            "rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums shadow-xs",
+                            item.badgeTone === "bad"
+                              ? "bg-red-500 text-white animate-pulse"
+                              : item.badgeTone === "warn"
+                                ? "bg-warn/15 text-warn"
                                 : "bg-bg-subtle text-muted-fg",
                           )}
                         >
@@ -489,7 +499,7 @@ export function AdminSidebar({
             </>
           ) : (
             <div className="flex flex-col items-center gap-2">
-              <div className="group relative flex justify-center">
+              <NavTooltip label="Exit to Learner App" side="right" sideOffset={12}>
                 <Link
                   href="/dashboard"
                   aria-label="Exit to Learner App"
@@ -497,10 +507,7 @@ export function AdminSidebar({
                 >
                   <ArrowLeft size={16} />
                 </Link>
-                <div className="pointer-events-none absolute left-full top-1/2 ml-2.5 -translate-y-1/2 z-50 hidden rounded-md bg-fg px-2.5 py-1 text-xs font-medium text-bg shadow-md whitespace-nowrap group-hover:block">
-                  Exit to Learner App
-                </div>
-              </div>
+              </NavTooltip>
             </div>
           )}
         </div>

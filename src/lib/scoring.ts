@@ -194,6 +194,7 @@ export const exerciseSchema = z.object({
   passed: z.boolean(),
   hintsUsed: z.number().int().min(0).max(10).default(0),
   code: z.string().max(20000),
+  solutionViewed: z.boolean().optional(),
 });
 
 export const quizSubmitSchema = z.object({
@@ -272,7 +273,9 @@ export const EMPTY_PROGRESS: ProgressSnapshot = {
 
 /** Result envelope every server action returns, so forms can render errors. */
 export type ActionResult<T = undefined> =
-  | ({ ok: true } & (T extends undefined ? { data?: undefined } : { data: T }))
+  | ({ ok: true; message?: string } & (T extends undefined
+      ? { data?: undefined }
+      : { data: T }))
   | { ok: false; message: string };
 
 /** Signup/sign-in return a destination for the hydrated client to enter. */

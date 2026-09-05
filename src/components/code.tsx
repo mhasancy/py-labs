@@ -32,6 +32,8 @@ type EditorProps = {
   minHeight?: number;
   readOnly?: boolean;
   errorLine?: number | null;
+  allowPaste?: boolean;
+  onPasteBlocked?: () => void;
 };
 
 function useEditor({
@@ -40,6 +42,8 @@ function useEditor({
   onRun,
   readOnly,
   errorLine,
+  allowPaste = true,
+  onPasteBlocked,
 }: EditorProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<CmEditor | null>(null);
@@ -47,11 +51,13 @@ function useEditor({
   const [failedToLoad, setFailedToLoad] = useState(false);
   const runRef = useRef(onRun);
   const changeRef = useRef(onChange);
+  const onPasteBlockedRef = useRef(onPasteBlocked);
 
   useEffect(() => {
     runRef.current = onRun;
     changeRef.current = onChange;
-  }, [onRun, onChange]);
+    onPasteBlockedRef.current = onPasteBlocked;
+  }, [onRun, onChange, onPasteBlocked]);
 
   useEffect(() => {
     let cancelled = false;
@@ -79,6 +85,12 @@ function useEditor({
               ).execCommand("insertSoftTab"),
           },
         });
+        if (!allowPaste) {
+          editor.on("paste", (_cm: unknown, e: unknown) => {
+            (e as Event).preventDefault();
+            onPasteBlockedRef.current?.();
+          });
+        }
         editor.on("change", () => changeRef.current?.(editor.getValue()));
         editorRef.current = editor;
         setReady(true);
@@ -344,6 +356,7 @@ type ExerciseCardProps = {
     passed: boolean;
     hintsUsed: number;
     code: string;
+    solutionViewed?: boolean;
   }) => void | Promise<void>;
 };
 
@@ -364,6 +377,13 @@ export function ExerciseCard({
   } | null>(null);
   const [line, setLine] = useState<number | null>(null);
   const [showSolution, setShowSolution] = useState(false);
+  const [solutionEverRevealed, setSolutionEverRevealed] = useState(false);
+  const [pasteBlockedNotice, setPasteBlockedNotice] = useState(false);
+
+  const handlePasteBlocked = useCallback(() => {
+    setPasteBlockedNotice(true);
+    window.setTimeout(() => setPasteBlockedNotice(false), 4000);
+  }, []);
 
   const check = useCallback(async () => {
     setBusy(true);
@@ -384,6 +404,7 @@ export function ExerciseCard({
           passed: result.passed,
           hintsUsed: hintsShown,
           code: source,
+          solutionViewed: solutionEverRevealed,
         });
       } catch {
         // The code was still graded correctly. Its parent owns the separate
@@ -398,13 +419,15 @@ export function ExerciseCard({
     } finally {
       setBusy(false);
     }
-  }, [source, exercise, hintsShown, onResult]);
+  }, [source, exercise, hintsShown, solutionEverRevealed, onResult]);
 
   const { hostRef, ready, failedToLoad } = useEditor({
     value: source,
     onChange: setSource,
     onRun: check,
     errorLine: line,
+    allowPaste: false,
+    onPasteBlocked: handlePasteBlocked,
   });
 
   return (
@@ -421,6 +444,11 @@ export function ExerciseCard({
           </Badge>
         ) : (
           <Badge>Not passed yet</Badge>
+        )}
+        {solutionEverRevealed && (
+          <Badge tone="warn" className="text-xs">
+            Solution viewed (0 XP)
+          </Badge>
         )}
       </div>
 
@@ -444,6 +472,10 @@ export function ExerciseCard({
             <textarea
               value={source}
               onChange={(event) => setSource(event.target.value)}
+              onPaste={(event) => {
+                event.preventDefault();
+                handlePasteBlocked();
+              }}
               rows={Math.max(6, source.split("\n").length + 2)}
               aria-label={`${title} code`}
               className="w-full resize-y rounded-md border border-border bg-bg p-3 font-mono text-[13px] leading-relaxed text-fg"
@@ -452,7 +484,20 @@ export function ExerciseCard({
         ) : null}
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-2">
+      {pasteBlockedNotice && (
+        <div className="mt-2 flex items-center gap-2 rounded-md border border-warn/40 bg-warn/10 p-2.5 text-xs text-fg animate-in fade-in">
+          <CircleAlert className="h-4 w-4 shrink-0 text-warn" />
+          <span>
+            <strong>Pasting is disabled</strong> in practice exercises to help you learn by typing. You can still paste in the Playground!
+          </span>
+        </div>
+      )}
+
+      <p className="mt-3 mb-2 text-xs text-muted-fg">
+        Tip: Make sure variable names and printed values match the prompt instructions.
+      </p>
+
+      <div className="flex flex-wrap gap-2">
         <Button
           type="button"
           onClick={check}
@@ -498,7 +543,14 @@ export function ExerciseCard({
           <Button
             type="button"
             variant="ghost"
-            onClick={() => setShowSolution((prev) => !prev)}
+            onClick={() => {
+              if (!showSolution) {
+                setSolutionEverRevealed(true);
+                setShowSolution(true);
+              } else {
+                setShowSolution(false);
+              }
+            }}
           >
             {showSolution ? "Hide solution" : "Show solution"}
           </Button>
@@ -536,7 +588,11 @@ export function ExerciseCard({
             ) : (
               <CircleAlert className="h-4 w-4 text-bad" />
             )}
-            {verdict.ok ? "All checks passed! Nicely done." : "Not quite yet."}
+            {verdict.ok
+              ? solutionEverRevealed
+                ? "All checks passed! (0 XP awarded because the solution was viewed)"
+                : "All checks passed! Nicely done. (+25 XP)"
+              : "Not quite yet."}
           </p>
           {!verdict.ok && (
             <p className="mt-1 mb-0 text-muted-fg">{verdict.message}</p>
@@ -551,8 +607,16 @@ export function ExerciseCard({
 
       {showSolution && (
         <div className="mt-4">
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-fg">
-            One possible solution
+          <div className="mb-2 flex items-center justify-between">
+            <p className="m-0 text-xs font-semibold uppercase tracking-wide text-muted-fg">
+              One possible solution
+            </p>
+            <Badge tone="warn" className="text-xs">
+              0 XP for this attempt
+            </Badge>
+          </div>
+          <p className="mb-2 text-xs text-muted-fg">
+            Viewing the solution forfeits the 25 XP reward for this exercise. You can reset and solve on your own to earn 25 XP!
           </p>
           <pre className="overflow-x-auto rounded-md bg-code-bg p-3 font-mono text-[13px] text-fg">
             {exercise.solution}

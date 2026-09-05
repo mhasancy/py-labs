@@ -10,6 +10,10 @@ import {
   dismissAllNotifications,
   adminDeleteNotification,
   getUserById,
+  getUserByUsername,
+  getUnreadNotificationCount,
+  getUserNotifications,
+  type NotificationItem,
 } from "@/lib/queries";
 
 export type ActionResult = {
@@ -99,22 +103,31 @@ export async function adminSendNotificationAction(
   const link = (formData.get("link") as string)?.trim() || null;
   const type = (formData.get("type") as string)?.trim() || "info";
   const targetType = formData.get("targetType") as string;
-  const targetUserIdRaw = formData.get("targetUserId") as string;
+  const targetUsernameRaw = (
+    (formData.get("targetUsername") as string) ||
+    (formData.get("targetUserId") as string)
+  )?.trim();
 
   if (!title) return { ok: false, error: "Title is required." };
   if (!message) return { ok: false, error: "Message is required." };
 
   let targetUserId: number | null = null;
   if (targetType === "specific") {
-    const parsedId = Number(targetUserIdRaw);
-    if (!parsedId || isNaN(parsedId)) {
-      return { ok: false, error: "Valid target learner ID is required." };
+    if (!targetUsernameRaw) {
+      return { ok: false, error: "Target learner username is required." };
     }
-    const targetUser = await getUserById(parsedId);
+    const cleanUsername = targetUsernameRaw.replace(/^@/, "").toLowerCase();
+    const targetUser = await getUserByUsername(cleanUsername);
     if (!targetUser) {
-      return { ok: false, error: `User ID ${parsedId} does not exist.` };
+      const parsedId = Number(targetUsernameRaw);
+      const userById = !isNaN(parsedId) && parsedId > 0 ? await getUserById(parsedId) : null;
+      if (!userById) {
+        return { ok: false, error: `No active learner found with username "@${cleanUsername}".` };
+      }
+      targetUserId = userById.id;
+    } else {
+      targetUserId = targetUser.id;
     }
-    targetUserId = parsedId;
   }
 
   try {
@@ -197,5 +210,25 @@ export async function adminDeleteNotificationAction(
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Failed to delete notification" };
+  }
+}
+
+/**
+ * Fetches the latest notifications and unread count for the current user in real time.
+ */
+export async function getLatestNotificationsAction(): Promise<{
+  notifications: NotificationItem[];
+  unreadCount: number;
+}> {
+  const user = await currentUser();
+  if (!user) return { notifications: [], unreadCount: 0 };
+  try {
+    const [unreadCount, notifications] = await Promise.all([
+      getUnreadNotificationCount(user.id),
+      getUserNotifications(user.id, 20),
+    ]);
+    return { notifications, unreadCount };
+  } catch {
+    return { notifications: [], unreadCount: 0 };
   }
 }

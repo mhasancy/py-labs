@@ -16,8 +16,8 @@
  * hydration — and the localStorage read is a lazy ref initialisation during
  * render, which is stable across re-renders and StrictMode double-invocation.
  */
-import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
-import { MessageSquarePlus, X, Send, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { MessageSquarePlus, X, Send, Loader2, Camera, Trash2 } from "lucide-react";
 import { submitFeedback } from "@/app/actions/feedback";
 
 const LS_KEY = "MahadiLabs_feedback_seen";
@@ -27,39 +27,69 @@ const subscribe = () => () => {};
 const hydratedSnapshot = () => true;
 const serverSnapshot = () => false;
 
+/** Resizes image via canvas to stay lightweight and within quota limits */
+function processImageFile(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1200;
+        let width = img.width;
+        let height = img.height;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(e.target?.result as string);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", 0.8));
+      };
+      img.onerror = () => reject(new Error("Failed to process image"));
+      img.src = e.target?.result as string;
+    };
+    reader.onerror = () => reject(new Error("Failed to read file"));
+    reader.readAsDataURL(file);
+  });
+}
+
 export function FeedbackButton() {
   const hydrated = useSyncExternalStore(subscribe, hydratedSnapshot, serverSnapshot);
 
-  // Read localStorage exactly once, via a lazy initialiser. This runs during
-  // the first client render only, so it is neither an effect-driven cascading
-  // render nor a ref mutation during render (both of which the React compiler
-  // rejects, correctly). On the server the initialiser still runs but `window`
-  // is absent, so it resolves to `false` and the component renders nothing
-  // until `hydrated` flips.
   const [firstVisit] = useState(() => {
     if (typeof window === "undefined") return false;
     try {
       return window.localStorage.getItem(LS_KEY) === null;
     } catch {
-      // Private-mode browsers can throw on localStorage access. Treat the
-      // visitor as returning so the prompt stays out of the way.
       return false;
     }
   });
 
-  // `null` = the visitor has not toggled the panel yet, so fall back to the
-  // first-visit default. A concrete boolean is an explicit user choice.
   const [override, setOverride] = useState<boolean | null>(null);
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState("");
+  const [screenshot, setScreenshot] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!firstVisit) return;
     try {
       window.localStorage.setItem(LS_KEY, "1");
     } catch {
-      // Non-fatal: the prompt will simply appear again next visit.
+      // Non-fatal
     }
   }, [firstVisit]);
 
@@ -67,13 +97,45 @@ export function FeedbackButton() {
 
   const open = override ?? firstVisit;
 
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !file.type.startsWith("image/")) return;
+    try {
+      const dataUrl = await processImageFile(file);
+      setScreenshot(dataUrl);
+    } catch {
+      // Ignore image processing error
+    }
+  };
+
+  const handlePaste = async (e: React.ClipboardEvent) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type.startsWith("image/")) {
+        const file = items[i].getAsFile();
+        if (file) {
+          e.preventDefault();
+          try {
+            const dataUrl = await processImageFile(file);
+            setScreenshot(dataUrl);
+          } catch {
+            // Ignore error
+          }
+          break;
+        }
+      }
+    }
+  };
+
   function handleSubmit() {
     const trimmed = message.trim();
     if (!trimmed) return;
     startTransition(async () => {
-      await submitFeedback(trimmed);
+      await submitFeedback(trimmed, screenshot ?? undefined);
       setSent(true);
       setMessage("");
+      setScreenshot(null);
       setTimeout(() => {
         setOverride(false);
         setSent(false);
@@ -105,7 +167,7 @@ export function FeedbackButton() {
   // Expanded panel
   return (
     <div
-      className="fixed right-4 bottom-4 z-50 w-72 rounded-xl border border-border bg-card p-4 shadow-lg"
+      className="fixed right-4 bottom-4 z-50 w-80 rounded-xl border border-border bg-card p-4 shadow-xl"
       data-testid="panel-feedback"
     >
       <div className="flex items-center justify-between">
@@ -127,16 +189,57 @@ export function FeedbackButton() {
           <textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="What could be better?"
+            onPaste={handlePaste}
+            placeholder="What could be better? (You can paste screenshots here)"
             className="mt-3 w-full resize-none rounded-lg border border-border bg-bg px-3 py-2 text-sm outline-none transition-colors focus:border-primary"
             rows={3}
             maxLength={1000}
             data-testid="input-feedback"
           />
+
+          <input
+            type="file"
+            accept="image/*"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            className="hidden"
+          />
+
+          {screenshot ? (
+            <div className="relative mt-2 overflow-hidden rounded-lg border border-border bg-bg p-1">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={screenshot}
+                alt="Screenshot preview"
+                className="max-h-28 w-full rounded object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => setScreenshot(null)}
+                className="absolute top-2 right-2 rounded-full bg-bg/80 p-1 text-bad hover:bg-bg shadow-sm"
+                title="Remove screenshot"
+              >
+                <Trash2 size={12} />
+              </button>
+            </div>
+          ) : (
+            <div className="mt-1 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1 text-xs text-muted-fg transition-colors hover:text-primary"
+              >
+                <Camera size={13} />
+                <span>Attach screenshot</span>
+              </button>
+              <span className="text-[10px] text-muted-fg">or paste image</span>
+            </div>
+          )}
+
           <button
             onClick={handleSubmit}
             disabled={isPending || !message.trim()}
-            className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-fg transition-colors hover:bg-primary-hover disabled:opacity-50"
+            className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-fg transition-colors hover:bg-primary-hover disabled:opacity-50"
             data-testid="button-feedback-submit"
           >
             {isPending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}

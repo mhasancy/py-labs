@@ -148,7 +148,7 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
               Correct answer
             </p>
             <div
-              className="quiz-prompt mt-2 text-xl font-bold text-fg"
+              className="quiz-prompt mt-2 text-xl font-bold text-fg whitespace-pre-wrap font-mono leading-relaxed"
               dangerouslySetInnerHTML={{
                 __html: currentCard.options[currentCard.answer],
               }}

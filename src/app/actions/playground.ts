@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import {
   findUserFileByName,
   getFile,
+  globalStorageStatus,
   insertFile,
   listUserCodeFiles,
   storageUsed,
@@ -62,6 +63,17 @@ export async function savePlaygroundFile(input: {
     return {
       ok: false,
       message: "File exceeds 10MB limit.",
+    };
+  }
+
+  // Global safety ceiling check: 9.8 GB Lifetime Cap
+  const globalStatus = await globalStorageStatus(bytes.byteLength);
+  if (globalStatus.wouldExceed || globalStatus.isExceeded) {
+    return {
+      ok: false,
+      message:
+        globalStatus.pauseReason ??
+        `Data Volume Lifetime Limit (${globalStatus.maxLabel}) has been reached. All uploads from users and admins are blocked to protect storage capacity.`,
     };
   }
 

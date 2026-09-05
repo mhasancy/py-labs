@@ -89,4 +89,11 @@ describe("monthly storage quota & safety limits", () => {
     const count = await recentUserUploadsCount(999999);
     expect(count).toBe(0);
   });
+
+  it("blocks uploads when incoming bytes would reach or exceed 9.8 GB lifetime limit", async () => {
+    const status = await globalStorageStatus(MAX_GLOBAL_MONTHLY_BYTES);
+    expect(status.wouldExceed).toBe(true);
+    expect(status.pauseReason).toContain("Data Volume Lifetime Limit");
+    expect(status.pauseReason).toContain("9.80 GB");
+  });
 });

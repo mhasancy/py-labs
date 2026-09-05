@@ -15,15 +15,19 @@ import {
 export function NavTooltip({
   label,
   children,
+  side = "bottom",
+  sideOffset = 7,
 }: {
   label: string;
   children: ReactNode;
+  side?: "top" | "right" | "bottom" | "left";
+  sideOffset?: number;
 }) {
   return (
-    <TooltipProvider delayDuration={350} skipDelayDuration={100}>
+    <TooltipProvider delayDuration={250} skipDelayDuration={100}>
       <Tooltip>
         <TooltipTrigger asChild>{children}</TooltipTrigger>
-        <TooltipContent side="bottom" sideOffset={7}>
+        <TooltipContent side={side} sideOffset={sideOffset}>
           {label}
         </TooltipContent>
       </Tooltip>

@@ -61,15 +61,19 @@ export function Quiz({
   best,
   onFinish,
 }: QuizProps) {
+  const [done, setDone] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [activeQuestions, setActiveQuestions] = useState<QuizQuestion[]>(questions);
+  const [prevQuestions, setPrevQuestions] = useState(questions);
+  if (questions !== prevQuestions && !started && !done) {
+    setPrevQuestions(questions);
+    setActiveQuestions(questions);
+  }
+  const [finalOutcome, setFinalOutcome] = useState<QuizOutcome | null>(null);
+
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<Record<string, number>>({});
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
-  const [done, setDone] = useState(false);
-  /**
-   * The clock is gated on an explicit user action: nothing ticks until the
-   * learner presses "Start quiz", so reading time never eats into the timer.
-   */
-  const [started, setStarted] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const finishedRef = useRef(false);
 
@@ -82,24 +86,26 @@ export function Quiz({
     return () => window.clearInterval(timer);
   }, [started, done]);
 
-  const question = questions[index];
+  const question = activeQuestions[index];
   const answeredCount = Object.keys(picked).length;
 
   const outcome = useMemo<QuizOutcome>(() => {
-    const answers: QuizAnswer[] = questions.map((item) => {
+    if (finalOutcome) return finalOutcome;
+    const answers: QuizAnswer[] = activeQuestions.map((item) => {
       const chosen = picked[item.id] ?? -1;
       return { questionId: item.id, chosen, correct: chosen === item.answer };
     });
     return {
       score: answers.filter((answer) => answer.correct).length,
-      total: questions.length,
+      total: activeQuestions.length,
       seconds,
       answers,
     };
-  }, [questions, picked, seconds]);
+  }, [activeQuestions, picked, seconds, finalOutcome]);
 
   const finish = useCallback(() => {
     setDone(true);
+    setFinalOutcome(outcome);
     if (!finishedRef.current) {
       finishedRef.current = true;
       onFinish?.(outcome);
@@ -116,6 +122,8 @@ export function Quiz({
 
   const restart = () => {
     finishedRef.current = false;
+    setFinalOutcome(null);
+    setActiveQuestions(questions);
     setIndex(0);
     setPicked({});
     setRevealed({});
@@ -200,7 +208,7 @@ export function Quiz({
         <Progress value={percent} className="mt-4" />
 
         <ol className="mt-5 space-y-4">
-          {questions.map((item, position) => {
+          {activeQuestions.map((item, position) => {
             const chosen = picked[item.id] ?? -1;
             const correct = chosen === item.answer;
             return (
@@ -220,12 +228,12 @@ export function Quiz({
                 </div>
                 <p className="m-0 text-sm">
                   <span className="text-muted-fg">Correct answer: </span>
-                  <span className="font-mono">{item.options[item.answer]}</span>
+                  <span className="font-mono whitespace-pre-wrap">{item.options[item.answer]}</span>
                 </p>
                 {chosen >= 0 && !correct && (
                   <p className="m-0 text-sm">
                     <span className="text-muted-fg">You chose: </span>
-                    <span className="font-mono">{item.options[chosen]}</span>
+                    <span className="font-mono whitespace-pre-wrap">{item.options[chosen]}</span>
                   </p>
                 )}
                 {chosen < 0 && (
@@ -299,7 +307,7 @@ export function Quiz({
 
           return (
             <button
-              key={option}
+              key={`${optionIndex}-${option}`}
               type="button"
               onClick={() => choose(optionIndex)}
               className={`flex w-full items-start gap-3 rounded-md border px-3 py-2.5 text-left text-sm transition-colors ${tone}`}
@@ -308,7 +316,7 @@ export function Quiz({
               <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[11px] font-semibold">
                 {String.fromCharCode(65 + optionIndex)}
               </span>
-              <span className="min-w-0 flex-1 break-words font-mono text-[13px]">
+              <span className="min-w-0 flex-1 break-words font-mono text-[13px] whitespace-pre-wrap leading-relaxed">
                 {option}
               </span>
               {showFeedback && isAnswer && (

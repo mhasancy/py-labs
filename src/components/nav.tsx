@@ -7,8 +7,6 @@
 import Link from "next/link";
 import {
   Menu,
-  Moon,
-  Sun,
   Search,
   LogOut,
   Shield,
@@ -25,9 +23,9 @@ import { Logo } from "./logo";
 import { HomeLogoLink } from "./home-logo-link";
 import { MobileMenu } from "./mobile-menu";
 import { NavTooltip } from "./nav-tooltip";
+import { ThemeToggle } from "./theme-toggle";
 import { Button, ButtonLink, buttonClass, inputClass } from "./ui";
 import { signOut } from "@/app/actions/auth";
-import { toggleTheme } from "@/app/actions/theme";
 import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
 import {
@@ -70,15 +68,6 @@ const PUBLIC_EXPANDED_LINKS: NavLinkItem[] = [
   { href: "/signin?next=/files", label: "Drive", icon: HardDrive },
 ];
 
-const PUBLIC_DRAWER_LINKS: NavLinkItem[] = [
-  LINK_COURSE,
-  LINK_DOCS,
-  LINK_QUIZZES,
-  LINK_FLASHCARDS,
-  LINK_REFERENCE,
-  LINK_CHEATSHEETS,
-  LINK_LEADERBOARD,
-];
 
 // Signed-in links: Docs is omitted from top nav, and appears only in menu & footer
 const USER_EXPANDED_LINKS: NavLinkItem[] = [
@@ -95,17 +84,42 @@ const USER_EXPANDED_LINKS: NavLinkItem[] = [
   LINK_LEADERBOARD,
 ];
 
-const USER_DRAWER_LINKS: NavLinkItem[] = [
-  LINK_COURSE,
-  LINK_REVIEW,
-  LINK_QUIZZES,
-  LINK_FLASHCARDS,
-  LINK_ACHIEVEMENTS,
-  LINK_DOCS,
-  LINK_REFERENCE,
-  LINK_CHEATSHEETS,
-  LINK_LEADERBOARD,
-];
+type DrawerSection = {
+  title: string;
+  links: NavLinkItem[];
+};
+
+function getDrawerSections(isLoggedIn: boolean): DrawerSection[] {
+  return [
+    {
+      title: "Learning",
+      links: [LINK_COURSE, LINK_PRACTICE, LINK_PLAYGROUND],
+    },
+    {
+      title: "Practice & Quiz",
+      links: isLoggedIn
+        ? [LINK_QUIZZES, LINK_REVIEW, LINK_FLASHCARDS]
+        : [LINK_QUIZZES, LINK_FLASHCARDS],
+    },
+    {
+      title: "Reference & Docs",
+      links: [LINK_REFERENCE, LINK_CHEATSHEETS, LINK_DOCS],
+    },
+    {
+      title: "Progress & Storage",
+      links: isLoggedIn
+        ? [
+            LINK_LEADERBOARD,
+            LINK_ACHIEVEMENTS,
+            { href: "/files", label: "Drive", icon: HardDrive },
+          ]
+        : [
+            LINK_LEADERBOARD,
+            { href: "/signin?next=/files", label: "Drive", icon: HardDrive },
+          ],
+    },
+  ];
+}
 
 export async function Nav() {
   const [user, theme] = await Promise.all([currentUser(), getTheme()]);
@@ -124,27 +138,9 @@ export async function Nav() {
   }
 
   const expandedLinks = user ? USER_EXPANDED_LINKS : PUBLIC_EXPANDED_LINKS;
-  const drawerLinks = user ? USER_DRAWER_LINKS : PUBLIC_DRAWER_LINKS;
+  const drawerSections = getDrawerSections(Boolean(user));
 
-  const themeButton = (
-    <form action={toggleTheme}>
-      <NavTooltip
-        label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-      >
-        <Button
-          variant="ghost"
-          size="icon"
-          type="submit"
-          aria-label={
-            theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
-          }
-          data-testid="button-theme"
-        >
-          {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
-        </Button>
-      </NavTooltip>
-    </form>
-  );
+  const themeButton = <ThemeToggle initialTheme={theme} />;
 
   return (
     <header className="sticky top-0 z-40 border-b border-border nav-glass nav-gradient-line">
@@ -258,7 +254,7 @@ export async function Nav() {
                   </span>
                 </ButtonLink>
               </NavTooltip>
-              <span className="hidden items-center gap-1 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary sm:flex">
+              <span className="hidden shrink-0 whitespace-nowrap items-center gap-1 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary sm:flex">
                 <Zap size={11} className="fill-primary text-primary" />
                 {(await progressSnapshot(user.id)).xp.toLocaleString()} XP
               </span>
@@ -324,35 +320,44 @@ export async function Nav() {
               <Menu size={18} />
             </summary>
             <div
-              className="card absolute right-0 mt-2 max-h-[calc(100dvh-4.5rem)] w-60 space-y-1 overflow-y-auto overscroll-contain p-2"
+              className="card absolute right-0 mt-2 max-h-[calc(100dvh-4.5rem)] w-64 space-y-3 overflow-y-auto overscroll-contain p-2.5 text-left shadow-2xl border border-border bg-card"
               data-testid="menu-panel"
             >
-              {drawerLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-fg hover:bg-accent hover:text-fg"
-                >
-                  {link.icon ? <link.icon size={15} /> : null}
-                  {link.label}
-                </Link>
+              {drawerSections.map((section, idx) => (
+                <div key={section.title} className={cn("space-y-0.5", idx > 0 && "border-t border-border/60 pt-2")}>
+                  <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted-fg/70">
+                    {section.title}
+                  </div>
+                  {section.links.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+                    >
+                      {link.icon ? <link.icon size={14} className="shrink-0 text-primary" /> : null}
+                      <span>{link.label}</span>
+                    </Link>
+                  ))}
+                </div>
               ))}
-              <div className="border-t border-border pt-1">
+              <div className="border-t border-border pt-2">
                 {user ? (
                   <>
                     {user.role === "admin" ? (
                       <Link
                         href="/admin"
-                        className="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent"
+                        className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-accent"
                       >
+                        <Shield size={14} />
                         Admin console
                       </Link>
                     ) : null}
                     <form action={signOut}>
                       <button
                         type="submit"
-                        className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-bad hover:bg-accent"
+                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-bad hover:bg-accent"
                       >
+                        <LogOut size={14} />
                         Sign out
                       </button>
                     </form>
@@ -360,7 +365,7 @@ export async function Nav() {
                 ) : (
                   <Link
                     href="/signin"
-                    className="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent"
+                    className="block rounded-lg px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-accent"
                   >
                     Sign in
                   </Link>
