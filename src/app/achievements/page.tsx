@@ -188,6 +188,20 @@ function AchievementCard({
           )}
         </div>
       ) : null}
+      {achievement.code === "final-exam" ? (
+        <div className="mt-3.5 pt-2 border-t border-border/60">
+          <ButtonLink
+            href="/certificate"
+            size="sm"
+            variant="outline"
+            className="w-full text-xs gap-1.5"
+            data-testid="link-badge-certificate"
+          >
+            <Award size={13} className="text-primary" />
+            <span>{earned ? "View Certificate" : "Certificate Requirements"}</span>
+          </ButtonLink>
+        </div>
+      ) : null}
     </Card>
   );
 }
@@ -204,9 +218,14 @@ export default async function AchievementsPage() {
           title="Milestones worth keeping"
           lead="Browse every course badge, then sign in to track your own progress."
           actions={
-            <ButtonLink href="/signin?next=/achievements" size="sm">
-              Sign in to track progress
-            </ButtonLink>
+            <div className="flex items-center gap-2">
+              <ButtonLink href="/certificate" variant="outline" size="sm">
+                <Award size={14} /> Certificate
+              </ButtonLink>
+              <ButtonLink href="/signin?next=/achievements" size="sm">
+                Sign in to track progress
+              </ButtonLink>
+            </div>
           }
         />
         <Card className="border-primary/30 bg-primary/5 p-4 text-sm text-muted-fg">
@@ -240,6 +259,11 @@ export default async function AchievementsPage() {
         eyebrow="Your milestones"
         title="Achievements"
         lead="Each badge reflects a piece of the learning work you have put in."
+        actions={
+          <ButtonLink href="/certificate" variant="outline" size="sm">
+            <Award size={14} /> Course Certificate
+          </ButtonLink>
+        }
       />
       <section
         className="grid gap-3 sm:grid-cols-2"

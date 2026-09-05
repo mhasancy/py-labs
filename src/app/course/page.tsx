@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  Award,
   BookOpen,
   CheckCircle2,
   Code2,
@@ -39,6 +40,9 @@ export default async function CoursePage() {
             <ButtonLink href="/practice">
               <Code2 size={16} /> Coding practice
             </ButtonLink>
+            <ButtonLink href="/certificate" variant="outline">
+              <Award size={16} /> Certificate
+            </ButtonLink>
             <ButtonLink href="/playground" variant="outline">
               Open playground
             </ButtonLink>
@@ -47,12 +51,17 @@ export default async function CoursePage() {
       />
 
       {user ? (
-        <Card className="space-y-2">
+        <Card className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <span className="font-medium">Your course progress</span>
-            <span className="tabular-nums text-muted-fg">
-              {completed}/{LESSONS.length} lessons
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="tabular-nums text-muted-fg">
+                {completed}/{LESSONS.length} lessons
+              </span>
+              <ButtonLink href="/certificate" size="sm" variant="outline">
+                <Award size={14} /> Course Certificate
+              </ButtonLink>
+            </div>
           </div>
           <Progress
             value={(completed / LESSONS.length) * 100}
@@ -199,6 +208,34 @@ export default async function CoursePage() {
           );
         })}
       </ol>
+
+      {/* Capstone Graduation & Certificate Card */}
+      <Card className="overflow-hidden border-primary/30 bg-gradient-to-r from-card via-card to-primary/10 p-5 sm:p-6 shadow-sm">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3.5">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary border border-primary/25">
+              <Award size={22} />
+            </span>
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg font-bold text-fg">PyLabs Course Certificate</h2>
+                <Badge tone="primary">Capstone & Graduation</Badge>
+              </div>
+              <p className="text-xs leading-relaxed text-muted-fg max-w-xl">
+                Complete all 29 lessons across 6 modules and pass the Comprehensive Final Exam with 80%+ to earn your verified PyLabs certificate.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+            <ButtonLink href="/exam/final" variant="outline" size="sm">
+              <GraduationCap size={15} /> Final Exam
+            </ButtonLink>
+            <ButtonLink href="/certificate" size="sm">
+              <Award size={15} /> View Certificate
+            </ButtonLink>
+          </div>
+        </div>
+      </Card>
     </div>
   );
 }

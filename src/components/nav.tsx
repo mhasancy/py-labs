@@ -20,6 +20,7 @@ import {
   Compass,
   FileText,
   Trophy,
+  Award,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Logo } from "./logo";
@@ -58,6 +59,7 @@ const LINK_ACHIEVEMENTS: NavLinkItem = { href: "/achievements", label: "Achievem
 const LINK_REFERENCE: NavLinkItem = { href: "/reference", label: "Reference", icon: BookOpen };
 const LINK_CHEATSHEETS: NavLinkItem = { href: "/cheatsheets", label: "Cheat sheets", icon: FileText };
 const LINK_LEADERBOARD: NavLinkItem = { href: "/leaderboard", label: "Leaderboard", icon: Trophy };
+const LINK_CERTIFICATE: NavLinkItem = { href: "/certificate", label: "Certificate", icon: Award };
 
 type DrawerSection = {
   title: string;
@@ -68,7 +70,7 @@ function getDrawerSections(isLoggedIn: boolean): DrawerSection[] {
   return [
     {
       title: "Course & Learning",
-      links: [LINK_COURSE],
+      links: isLoggedIn ? [LINK_COURSE, LINK_CERTIFICATE] : [LINK_COURSE],
     },
     {
       title: "Practice & Quizzes",
@@ -157,6 +159,12 @@ export async function Nav() {
       label: "Leaderboard",
       description: "Learner streaks, XP & rank standings",
       iconName: "trophy",
+    },
+    {
+      href: "/certificate",
+      label: "Course Certificate",
+      description: "Verified course completion & credentials",
+      iconName: "award",
     },
   ];
 
@@ -365,6 +373,14 @@ export function Footer() {
 
         {/* Version, Policy & Logs */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
+          <Link
+            href="/certificate"
+            className="font-medium text-muted-fg hover:text-fg hover:underline transition-colors"
+            data-testid="link-footer-certificate"
+          >
+            Certificate
+          </Link>
+          <span className="text-muted-fg/40">·</span>
           <Link
             href="/docs"
             className="font-medium text-muted-fg hover:text-fg hover:underline transition-colors"

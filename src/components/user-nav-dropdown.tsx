@@ -15,6 +15,7 @@ import {
   LayoutDashboard,
   HardDrive,
   Trophy,
+  Award,
   Shield,
   LogOut,
   ChevronDown,
@@ -133,11 +134,22 @@ export function UserNavDropdown({ user }: UserNavDropdownProps) {
           </Link>
         </DropdownMenuItem>
 
+        <DropdownMenuItem
+          asChild
+          className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-accent focus:text-fg transition-colors"
+          style={{ animationDelay: "130ms" }}
+        >
+          <Link href="/certificate" className="flex items-center gap-2.5 w-full" data-testid="link-dropdown-certificate">
+            <Award size={15} className="text-primary" />
+            <span>Course Certificate</span>
+          </Link>
+        </DropdownMenuItem>
+
         {user.role === "admin" && (
           <DropdownMenuItem
             asChild
             className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-semibold text-primary focus:bg-primary/10 transition-colors"
-            style={{ animationDelay: "140ms" }}
+            style={{ animationDelay: "155ms" }}
           >
             <Link href="/admin" className="flex items-center gap-2.5 w-full">
               <Shield size={15} />
