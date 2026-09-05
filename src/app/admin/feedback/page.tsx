@@ -6,6 +6,7 @@ import { Badge, ButtonLink, Card, PageHeader } from "@/components/ui";
 import { Crumbs } from "@/components/crumbs";
 import { AdminFeedbackDelete } from "@/components/admin-feedback-delete";
 import { AdminFeedbackSolutionModal } from "@/components/admin-feedback-solution-modal";
+import { AdminFeedbackImage } from "@/components/admin-feedback-image";
 import { UserHandle } from "@/components/user-handle";
 import { adminFeedbackList } from "@/lib/queries";
 import { requireAdmin, signInPath } from "@/lib/session";
@@ -43,7 +44,7 @@ export default async function AdminFeedbackPage() {
   const feedbackItems = await adminFeedbackList();
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="space-y-6">
       <Crumbs
         items={[
           { label: "Admin console", href: "/admin" },
@@ -94,15 +95,27 @@ export default async function AdminFeedbackPage() {
                       userId={item.userId}
                       userName={item.userName}
                       userUsername={item.userUsername}
-                      feedbackMessage={item.message}
+                      feedbackMessage={item.message.split("\n\n<!--SCREENSHOT-->\n")[0]}
                     />
                   ) : null}
                   <AdminFeedbackDelete id={item.id} />
                 </div>
               </div>
-              <p className="text-sm leading-relaxed whitespace-pre-wrap text-fg">
-                {item.message}
-              </p>
+              {(() => {
+                const [messageText, screenshotUrl] = item.message.split(
+                  "\n\n<!--SCREENSHOT-->\n",
+                );
+                return (
+                  <>
+                    <p className="text-sm leading-relaxed whitespace-pre-wrap text-fg">
+                      {messageText}
+                    </p>
+                    {screenshotUrl ? (
+                      <AdminFeedbackImage src={screenshotUrl} />
+                    ) : null}
+                  </>
+                );
+              })()}
             </Card>
           ))}
         </div>

@@ -2,29 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  Activity,
   ArrowRight,
-  BellRing,
-  HardDrive,
-  LifeBuoy,
-  MessageSquare,
   ShieldAlert,
   Users,
+  Activity,
 } from "lucide-react";
 import { AdminCharts } from "@/components/admin-charts";
 import {
-  ButtonLink,
   Card,
   PageHeader,
   Stat,
+  ButtonLink,
 } from "@/components/ui";
 import { getLesson, getModule } from "@/content";
 import {
-  adminFeedbackCount,
   adminOverview,
   adminStorageTotals,
   globalStorageStatus,
-  pendingAdminRecoveryCount,
 } from "@/lib/queries";
 import { requireAdmin, signInPath } from "@/lib/session";
 
@@ -69,8 +63,6 @@ export default async function AdminPage() {
   const overview = await adminOverview();
   const storage = await adminStorageTotals();
   const globalStatus = await globalStorageStatus();
-  const recoveryRequests = await pendingAdminRecoveryCount();
-  const feedbackCount = await adminFeedbackCount();
 
   return (
     <div className="space-y-8">
@@ -78,58 +70,6 @@ export default async function AdminPage() {
         eyebrow="Platform controls"
         title="Admin console"
         lead="Monitor course activity, analyze trends, and manage platform resources."
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <ButtonLink
-              href="/admin/learners"
-              variant="outline"
-              data-testid="link-admin-learners"
-            >
-              <Users size={16} />
-              Learners
-            </ButtonLink>
-            <ButtonLink
-              href="/admin/activity"
-              variant="outline"
-              data-testid="link-admin-activity"
-            >
-              <Activity size={16} />
-              Recent activity
-            </ButtonLink>
-            <ButtonLink
-              href="/admin/feedback"
-              variant="outline"
-              data-testid="link-admin-feedback"
-            >
-              <MessageSquare size={16} />
-              Feedback{feedbackCount ? ` (${feedbackCount})` : ""}
-            </ButtonLink>
-            <ButtonLink
-              href="/admin/recovery"
-              variant="outline"
-              data-testid="link-admin-recovery"
-            >
-              <LifeBuoy size={16} />
-              Recovery requests{recoveryRequests ? ` (${recoveryRequests})` : ""}
-            </ButtonLink>
-            <ButtonLink
-              href="/admin/notifications"
-              variant="outline"
-              data-testid="link-admin-notifications"
-            >
-              <BellRing size={16} />
-              Notifications
-            </ButtonLink>
-            <ButtonLink
-              href="/admin/files"
-              variant="outline"
-              data-testid="link-admin-files"
-            >
-              <HardDrive size={16} />
-              Stored files & Quota
-            </ButtonLink>
-          </div>
-        }
       />
 
       {/* Metrics Row */}

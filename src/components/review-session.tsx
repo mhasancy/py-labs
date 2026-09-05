@@ -124,21 +124,21 @@ export function ReviewSession({ cards }: ReviewSessionProps) {
 
           return (
             <Button
-              key={option}
+              key={`${optionIndex}-${option}`}
               type="button"
               variant="outline"
-              className={`h-auto min-h-11 w-full justify-start whitespace-normal px-4 py-3 text-left ${revealStyle}`}
+              className={`h-auto min-h-11 w-full items-start justify-start px-4 py-3 text-left ${revealStyle}`}
               aria-pressed={isSelected}
               disabled={selected !== null || saving}
               onClick={() => chooseOption(optionIndex)}
               data-testid={`option-${optionIndex}`}
             >
-              <span className="mr-3 shrink-0 font-semibold">
+              <span className="mr-3 shrink-0 font-semibold mt-0.5">
                 {String.fromCharCode(65 + optionIndex)}
               </span>
-              {/* Options may contain inline code markup, as in the quiz. */}
+              {/* Options may contain code or multi-line output */}
               <span
-                className="quiz-prompt"
+                className="quiz-prompt min-w-0 flex-1 break-words font-mono text-[13px] whitespace-pre-wrap leading-relaxed"
                 dangerouslySetInnerHTML={{ __html: option }}
               />
             </Button>

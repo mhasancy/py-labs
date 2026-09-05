@@ -100,7 +100,7 @@ export function FileList({ files, emptyBody }: FileListProps) {
   const shareWithLearner = (fileId: number) => {
     const recipient = (recipientDrafts[fileId] ?? "").trim();
     if (!recipient) {
-      setMessage("Enter the learner ID you want to share with.");
+      setMessage("Enter the learner username you want to share with (e.g. @alice).");
       return;
     }
     invoke(() => shareOwnFileWithUser(fileId, recipient));
@@ -293,7 +293,7 @@ export function FileList({ files, emptyBody }: FileListProps) {
 
                   <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                     <label className="min-w-0 flex-1">
-                      <span className="sr-only">Learner ID</span>
+                      <span className="sr-only">Learner Username</span>
                       <Input
                         value={recipientDrafts[file.id] ?? ""}
                         onChange={(event) =>
@@ -308,7 +308,7 @@ export function FileList({ files, emptyBody }: FileListProps) {
                             shareWithLearner(file.id);
                           }
                         }}
-                        placeholder="Learner ID"
+                        placeholder="Learner Username (@username)"
                         minLength={3}
                         maxLength={15}
                         pattern="[A-Za-z][A-Za-z0-9_]{2,14}"

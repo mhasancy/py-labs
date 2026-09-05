@@ -118,12 +118,16 @@ export function prewarmPython(): void {
   else window.setTimeout(start, 1200);
 }
 
-/** Rewrites Pyodide's internal filenames so beginners see "your code". */
 export function cleanTraceback(raw: string): string {
   const lines = raw.split("\n");
   const kept: string[] = [];
   for (const line of lines) {
-    if (line.includes("pyodide") || line.includes("/lib/python3")) continue;
+    if (
+      line.includes("pyodide") ||
+      line.includes("/lib/python3") ||
+      line.includes("_pq_trace_guard")
+    )
+      continue;
     if (line.trim().startsWith('File "<exec>"')) {
       kept.push(line.replace('File "<exec>"', 'File "your code"'));
       continue;
@@ -133,6 +137,7 @@ export function cleanTraceback(raw: string): string {
   return kept
     .join("\n")
     .replace(/<exec>/g, "your code")
+    .replace(/_PqInfiniteLoopError:/g, "TimeoutError:")
     .trim();
 }
 
@@ -228,7 +233,21 @@ export async function runPython(
   setState("running");
 
   const chunks: string[] = [];
+  let totalOutputBytes = 0;
+  const MAX_OUTPUT_BYTES = 120 * 1024;
+  let outputCapped = false;
+
   const write = (text: string) => {
+    if (outputCapped) return;
+    if (totalOutputBytes + text.length > MAX_OUTPUT_BYTES) {
+      outputCapped = true;
+      const overflowMsg =
+        "\n[Output limit reached (120KB). Output truncated.]\n";
+      chunks.push(overflowMsg);
+      options.onOutput?.(overflowMsg);
+      return;
+    }
+    totalOutputBytes += text.length;
     chunks.push(text);
     options.onOutput?.(text);
   };
@@ -264,8 +283,26 @@ export async function runPython(
       .join("");
 
     python.runPython(
-      `import builtins\n${INPUT_SHIM}\n${injected}_ns = {"__name__": "__main__"}\n` +
-        `builtins.exec(compile(${escape(source)}, "<exec>", "exec"), _ns)\n`,
+      `import builtins, sys as _pq_sys, time as _pq_time\n` +
+        `${INPUT_SHIM}\n` +
+        `${injected}_ns = {"__name__": "__main__"}\n` +
+        `class _PqInfiniteLoopError(RuntimeError):\n` +
+        `    pass\n` +
+        `_pq_start_t = _pq_time.time()\n` +
+        `_pq_steps = 0\n` +
+        `_pq_max_secs = 5.0\n` +
+        `def _pq_trace_guard(frame, event, arg):\n` +
+        `    global _pq_steps\n` +
+        `    _pq_steps += 1\n` +
+        `    if _pq_steps % 400 == 0:\n` +
+        `        if _pq_time.time() - _pq_start_t > _pq_max_secs:\n` +
+        `            raise _PqInfiniteLoopError("Execution timed out (5.0s limit). If your program has a loop (e.g. 'while True:'), make sure it has a break condition or terminates.")\n` +
+        `    return _pq_trace_guard\n` +
+        `_pq_sys.settrace(_pq_trace_guard)\n` +
+        `try:\n` +
+        `    builtins.exec(compile(${escape(source)}, "<exec>", "exec"), _ns)\n` +
+        `finally:\n` +
+        `    _pq_sys.settrace(None)\n`,
     );
 
     const output = chunks.join("");

@@ -26,6 +26,13 @@ export function AdminNotificationForm() {
         setError(res.error ?? "Failed to send notification");
       } else {
         setSuccess(true);
+        try {
+          const bc = new BroadcastChannel("pylabs_notifications");
+          bc.postMessage("sync");
+          bc.close();
+        } catch {
+          // Ignore
+        }
         form.reset();
         setTargetType("broadcast");
         setTimeout(() => setSuccess(false), 4000);
@@ -70,7 +77,7 @@ export function AdminNotificationForm() {
               }`}
             >
               <User size={14} />
-              <span>Specific Learner ID</span>
+              <span>Specific Learner (@username)</span>
             </button>
           </div>
         </div>
@@ -78,13 +85,15 @@ export function AdminNotificationForm() {
         {targetType === "specific" && (
           <div className="space-y-1.5 animate-in fade-in duration-150">
             <label className="text-xs font-semibold text-fg">
-              Learner User ID (e.g. 5, 8, 14)
+              Learner Username (e.g. @john_doe or alice)
             </label>
             <Input
-              name="targetUserId"
-              type="number"
+              name="targetUsername"
+              type="text"
               required
-              placeholder="Enter numeric User ID"
+              placeholder="Enter learner username (e.g. alice)"
+              autoCapitalize="none"
+              autoCorrect="off"
             />
           </div>
         )}

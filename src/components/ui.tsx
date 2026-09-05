@@ -227,11 +227,11 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-4 border-b border-border/80 pb-6 sm:flex-row sm:items-end sm:justify-between float-up">
+    <header className="flex flex-col gap-4 border-b border-border/80 pb-6 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0 flex-1 space-y-2">
         {eyebrow ? (
           <p className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold tracking-wider text-primary uppercase backdrop-blur-md">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
             {eyebrow}
           </p>
         ) : null}
@@ -243,10 +243,6 @@ export function PageHeader({
             &gt;
           </span>
           <span className="gradient-heading">{title}</span>
-          <span
-            className="terminal-cursor inline-block w-2.5 h-[1.15em] bg-primary align-middle ml-1"
-            aria-hidden="true"
-          />
         </h1>
         {lead ? (
           <div className="max-w-2xl text-sm text-muted-fg sm:text-base leading-relaxed">{lead}</div>

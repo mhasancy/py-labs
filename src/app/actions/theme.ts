@@ -1,10 +1,9 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { revalidatePath } from "next/cache";
-import { THEME_COOKIE } from "@/lib/theme";
+import { THEME_COOKIE, type Theme } from "@/lib/theme";
 
-/** Flips the theme cookie and re-renders the current layout with the new class. */
+/** Flips the theme cookie (legacy/fallback). */
 export async function toggleTheme(): Promise<void> {
   const store = await cookies();
   const current = store.get(THEME_COOKIE)?.value ?? "dark";
@@ -14,5 +13,14 @@ export async function toggleTheme(): Promise<void> {
     maxAge: 60 * 60 * 24 * 365,
     sameSite: "lax",
   });
-  revalidatePath("/", "layout");
+}
+
+/** Non-blocking cookie persistence for instant client-side theme switching. */
+export async function setThemeCookieAction(next: Theme): Promise<void> {
+  const store = await cookies();
+  store.set(THEME_COOKIE, next, {
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: "lax",
+  });
 }

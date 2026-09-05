@@ -21,6 +21,7 @@ import {
   markAllNotificationsReadAction,
   clearNotificationAction,
   clearAllNotificationsAction,
+  getLatestNotificationsAction,
 } from "@/app/actions/notifications";
 import type { NotificationItem } from "@/lib/queries";
 
@@ -34,6 +35,9 @@ export function NotificationBell({
   initialUnreadCount,
 }: NotificationBellProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [liveNotifications, setLiveNotifications] =
+    useState<NotificationItem[]>(initialNotifications);
+  const [liveUnreadCount, setLiveUnreadCount] = useState(initialUnreadCount);
   const [readIds, setReadIds] = useState<number[]>([]);
   const [clearedIds, setClearedIds] = useState<number[]>([]);
   const [markedAllRead, setMarkedAllRead] = useState(false);
@@ -41,13 +45,69 @@ export function NotificationBell({
   const [isPending, startTransition] = useTransition();
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Derive notifications and unread count without state sync effects
+  // Sync state across browser tabs in real time without page reload
+  useEffect(() => {
+    let bc: BroadcastChannel | null = null;
+    try {
+      bc = new BroadcastChannel("pylabs_notifications");
+      bc.onmessage = (event) => {
+        if (event.data === "sync") {
+          void refreshNotifications();
+        }
+      };
+    } catch {
+      // BroadcastChannel unavailable
+    }
+
+    let lastSync = Date.now();
+    const refreshNotifications = async () => {
+      try {
+        const res = await getLatestNotificationsAction();
+        setLiveNotifications(res.notifications);
+        setLiveUnreadCount(res.unreadCount);
+        setReadIds([]);
+        setClearedIds([]);
+        setMarkedAllRead(false);
+        setClearedAll(false);
+        lastSync = Date.now();
+      } catch {
+        // Silently catch background errors
+      }
+    };
+
+    const handleFocus = () => {
+      if (
+        document.visibilityState === "visible" &&
+        Date.now() - lastSync > 30000
+      ) {
+        void refreshNotifications();
+      }
+    };
+
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void refreshNotifications();
+      }
+    }, 60000);
+
+    window.addEventListener("focus", handleFocus);
+    document.addEventListener("visibilitychange", handleFocus);
+
+    return () => {
+      bc?.close();
+      window.clearInterval(timer);
+      window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("visibilitychange", handleFocus);
+    };
+  }, []);
+
+  // Derive notifications and unread count
   const readIdSet = new Set(readIds);
   const clearedIdSet = new Set(clearedIds);
 
   const activeNotifications = clearedAll
     ? []
-    : initialNotifications.filter((n) => !clearedIdSet.has(n.id));
+    : liveNotifications.filter((n) => !clearedIdSet.has(n.id));
 
   const notifications = activeNotifications.map((n) => ({
     ...n,
@@ -57,7 +117,7 @@ export function NotificationBell({
   const localUnreadCount = notifications.filter((n) => !n.isRead).length;
   const unreadCount = markedAllRead || clearedAll
     ? 0
-    : Math.min(localUnreadCount, Math.max(0, initialUnreadCount));
+    : Math.min(localUnreadCount, Math.max(0, liveUnreadCount));
 
   // Click outside listener to close popover
   useEffect(() => {
@@ -74,11 +134,22 @@ export function NotificationBell({
     };
   }, [isOpen]);
 
+  const postSync = () => {
+    try {
+      const bc = new BroadcastChannel("pylabs_notifications");
+      bc.postMessage("sync");
+      bc.close();
+    } catch {
+      // Ignore
+    }
+  };
+
   const handleMarkRead = (id: number) => {
     setReadIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
 
     startTransition(async () => {
       await markNotificationReadAction(id);
+      postSync();
     });
   };
 
@@ -87,6 +158,7 @@ export function NotificationBell({
 
     startTransition(async () => {
       await markAllNotificationsReadAction();
+      postSync();
     });
   };
 
@@ -95,6 +167,7 @@ export function NotificationBell({
 
     startTransition(async () => {
       await clearNotificationAction(id);
+      postSync();
     });
   };
 
@@ -103,6 +176,7 @@ export function NotificationBell({
 
     startTransition(async () => {
       await clearAllNotificationsAction();
+      postSync();
     });
   };
 

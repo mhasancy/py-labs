@@ -69,7 +69,12 @@ export function LessonClient({
   }, [signedIn, lessonId]);
 
   const onExerciseResult = useCallback(
-    async (result: { passed: boolean; hintsUsed: number; code: string }) => {
+    async (result: {
+      passed: boolean;
+      hintsUsed: number;
+      code: string;
+      solutionViewed?: boolean;
+    }) => {
       if (!signedIn) {
         setNote("Sign in to save exercise results and earn XP.");
         return;
@@ -77,6 +82,7 @@ export function LessonClient({
       try {
         const res = await submitExercise({ lessonId, ...result });
         if (!res.ok) setNote(res.message);
+        else if (res.message) setNote(res.message);
         else setNote(null);
       } catch {
         setNote(

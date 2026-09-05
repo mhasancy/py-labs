@@ -208,7 +208,7 @@ export function FileUploader({
           </label>
           <p className="mt-2 text-xs break-words text-muted-fg">
             {isGlobalLimitReached
-              ? `Safety cap reached · Resets on ${globalResetDate ?? "next month"}`
+              ? "Data Volume Lifetime Limit (9.8 GB cap) reached · Uploads paused"
               : chosen
                 ? `${chosen.name} (${formatSize(chosen.size)})`
                 : `Up to ${maxFileLabel} per file`}

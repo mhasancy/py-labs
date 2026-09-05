@@ -79,7 +79,7 @@ export async function uploadFile(
       ok: false,
       message:
         globalStatus.pauseReason ??
-        `Monthly upload capacity limit reached (${globalStatus.maxLabel} safety cap to protect free storage). Uploads from all users are temporarily paused and will automatically resume on ${globalStatus.resetDateFormatted}.`,
+        `Data Volume Lifetime Limit (${globalStatus.maxLabel}) has been reached. All uploads from users and admins are blocked to protect storage capacity.`,
     };
   }
 

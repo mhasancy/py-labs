@@ -8,7 +8,6 @@ import {
   Cloud,
   HardDrive,
   ShieldAlert,
-  Timer,
 } from "lucide-react";
 import { AdminFileActions } from "@/components/admin-file-actions";
 import {
@@ -119,12 +118,12 @@ export default async function AdminFilesPage() {
         <div className="space-y-4">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium">
-              <span>Monthly Data Volume (9.8 GB Free Tier Buffer)</span>
+              <span>Data Volume Lifetime Limit  (Maximum Cap 9.8 GB)</span>
               <span className="tabular-nums text-muted-fg">
-                {globalStatus.monthlyLabel} / {globalStatus.maxLabel} ({globalStatus.percentUsed.toFixed(1)}%)
+                {globalStatus.activeLabel} / {globalStatus.maxLabel} ({globalStatus.activePercent.toFixed(1)}%)
               </span>
             </div>
-            <Progress value={globalStatus.percentUsed} label="Monthly quota used" />
+            <Progress value={globalStatus.activePercent} label="Data Volume Lifetime Limit used" />
           </div>
 
           <div className="space-y-1.5">
@@ -152,12 +151,8 @@ export default async function AdminFilesPage() {
             <p className="font-semibold text-fg">30 uploads / hr / user</p>
           </div>
           <div>
-            <span className="flex items-center gap-1 text-muted-fg">
-              <Timer size={12} /> Next reset:
-            </span>
-            <p className="font-semibold text-fg" title={globalStatus.resetDateFormatted}>
-              in {globalStatus.daysRemaining} days (1st of month)
-            </p>
+            <span className="text-muted-fg">Storage Policy:</span>
+            <p className="font-semibold text-fg">Permanent Cap (9.8 GB)</p>
           </div>
         </div>
       </Card>
