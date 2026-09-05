@@ -185,13 +185,17 @@ export async function Nav() {
             aria-label="Primary navigation"
           >
             <NavTooltip label="Curriculum overview">
-              <Link
+              <ButtonLink
                 href="/course"
+                variant="ghost"
+                size="sm"
+                aria-label="Course"
                 className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+                data-testid="link-course"
               >
                 <GraduationCap size={15} className="text-primary" />
                 <span>Course</span>
-              </Link>
+              </ButtonLink>
             </NavTooltip>
 
             <NavTooltip label="Hands-on coding exercises">

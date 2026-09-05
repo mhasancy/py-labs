@@ -12,6 +12,7 @@ import {
   Lightbulb,
   CircleCheck,
   CircleAlert,
+  AlertTriangle,
 } from "lucide-react";
 import { loadCodeMirror, type CmEditor } from "@/lib/editor";
 import {
@@ -21,6 +22,7 @@ import {
   type RuntimeState,
 } from "@/lib/python";
 import { Button, Badge } from "@/components/ui";
+import { ConfirmModal } from "@/components/confirm-modal";
 import type { Exercise } from "@/content";
 
 /* --------------------------------------------------------------- editor */
@@ -378,6 +380,7 @@ export function ExerciseCard({
   const [line, setLine] = useState<number | null>(null);
   const [showSolution, setShowSolution] = useState(false);
   const [solutionEverRevealed, setSolutionEverRevealed] = useState(false);
+  const [confirmSolutionOpen, setConfirmSolutionOpen] = useState(false);
   const [pasteBlockedNotice, setPasteBlockedNotice] = useState(false);
 
   const handlePasteBlocked = useCallback(() => {
@@ -545,12 +548,16 @@ export function ExerciseCard({
             variant="ghost"
             onClick={() => {
               if (!showSolution) {
-                setSolutionEverRevealed(true);
-                setShowSolution(true);
+                if (!solutionEverRevealed) {
+                  setConfirmSolutionOpen(true);
+                } else {
+                  setShowSolution(true);
+                }
               } else {
                 setShowSolution(false);
               }
             }}
+            data-testid="button-toggle-solution"
           >
             {showSolution ? "Hide solution" : "Show solution"}
           </Button>
@@ -623,6 +630,22 @@ export function ExerciseCard({
           </pre>
         </div>
       )}
+
+      <ConfirmModal
+        open={confirmSolutionOpen}
+        onOpenChange={setConfirmSolutionOpen}
+        title="Reveal Solution?"
+        description="Viewing the solution will forfeit XP for this exercise (0 XP will be awarded). Are you sure you want to reveal the official solution?"
+        confirmText="Reveal solution (0 XP)"
+        cancelText="Keep trying"
+        tone="warn"
+        icon={AlertTriangle}
+        onConfirm={() => {
+          setSolutionEverRevealed(true);
+          setShowSolution(true);
+          setConfirmSolutionOpen(false);
+        }}
+      />
     </section>
   );
 }
