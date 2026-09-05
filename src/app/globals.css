@@ -155,6 +155,8 @@
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+    scrollbar-gutter: stable;
   }
   body {
     background: var(--bg);
@@ -162,6 +164,7 @@
     font-family: var(--font-sans);
     font-feature-settings: "cv11", "ss01";
     text-rendering: optimizeLegibility;
+    overflow-x: clip;
   }
   h1,
   h2,
@@ -249,6 +252,21 @@
 @keyframes cursor-blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }
+}
+
+@keyframes dropdown-item-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-dropdown-item {
+  animation: dropdown-item-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes scan-line {

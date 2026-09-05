@@ -53,7 +53,7 @@ export default async function PlaygroundPage({
       <PageHeader
         eyebrow="Playground"
         title="A blank file and a Run button"
-        lead="Code on the left, output on the right. If your program calls input(), it asks you for the value in the output pane. Drag the divider to resize, or go fullscreen to focus."
+        lead="Code on the left, output on the right. If your program calls input(), it asks you for the value in the output pane. Drag the divider to resize, or press F for fullscreen."
       />
       <PlaygroundClient
         user={user ? { id: user.id, name: user.name, email: user.email } : null}

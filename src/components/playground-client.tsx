@@ -395,14 +395,55 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
     return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
 
+  const toggleFullscreen = useCallback(() => {
+    setExpanded((prev) => {
+      const next = !prev;
+      void (async () => {
+        try {
+          if (next) await workspaceRef.current?.requestFullscreen();
+          else if (document.fullscreenElement) await document.exitFullscreen();
+        } catch {
+          /* not permitted here; overlay handles layout */
+        }
+      })();
+      return next;
+    });
+  }, []);
+
   useEffect(() => {
-    if (!expanded) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setExpanded(false);
+      // Escape closes fullscreen
+      if (event.key === "Escape" && expanded) {
+        setExpanded(false);
+        if (document.fullscreenElement) {
+          void document.exitFullscreen().catch(() => undefined);
+        }
+        return;
+      }
+
+      // 'f' or 'F' opens/toggles fullscreen when not typing in an input or code editor
+      if (
+        (event.key === "f" || event.key === "F") &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
+        const target = event.target as HTMLElement | null;
+        const isTyping =
+          target instanceof HTMLInputElement ||
+          target instanceof HTMLTextAreaElement ||
+          target?.isContentEditable ||
+          target?.closest(".CodeMirror") != null;
+
+        if (!isTyping) {
+          event.preventDefault();
+          toggleFullscreen();
+        }
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [expanded]);
+  }, [expanded, toggleFullscreen]);
 
   useEffect(() => {
     const previous = document.body.style.overflow;
@@ -413,19 +454,6 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
       window.clearTimeout(timer);
     };
   }, [expanded]);
-
-  const toggleFullscreen = () => {
-    const next = !expanded;
-    setExpanded(next);
-    void (async () => {
-      try {
-        if (next) await workspaceRef.current?.requestFullscreen();
-        else if (document.fullscreenElement) await document.exitFullscreen();
-      } catch {
-        /* not permitted here; overlay handles layout */
-      }
-    })();
-  };
 
   const onDividerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     draggingRef.current = true;
@@ -543,19 +571,22 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
         <Button
           size="sm"
           variant={expanded ? "outline" : "ghost"}
-          className="ml-auto"
+          className="ml-auto gap-1.5"
           onClick={toggleFullscreen}
-          title={expanded ? "Leave fullscreen (Esc)" : "Fill the whole window"}
+          title={expanded ? "Exit fullscreen (Esc)" : "Enter fullscreen (Press F)"}
           data-testid="button-fullscreen"
         >
           {expanded ? (
             <>
-              <Minimize2 size={14} /> Exit fullscreen
-              <span className="hidden text-xs text-muted-fg sm:inline">Esc</span>
+              <Minimize2 size={14} />
+              <span>Exit fullscreen</span>
+              <kbd className="hidden text-[10px] font-mono font-semibold bg-bg-subtle px-1.5 py-0.5 rounded border border-border/70 text-muted-fg sm:inline">Esc</kbd>
             </>
           ) : (
             <>
-              <Maximize2 size={14} /> Fullscreen
+              <Maximize2 size={14} />
+              <span>Fullscreen</span>
+              <kbd className="hidden text-[10px] font-mono font-semibold bg-bg-subtle px-1.5 py-0.5 rounded border border-border/70 text-muted-fg sm:inline">F</kbd>
             </>
           )}
         </Button>
@@ -782,14 +813,15 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             {/* Autosave Checkbox (Signed-in only) */}
             {user ? (
               <label
-                className="hidden xl:flex items-center gap-1.5 text-[11px] text-muted-fg cursor-pointer select-none px-1"
+                className="hidden xl:flex items-center gap-1.5 text-[11px] font-medium text-muted-fg hover:text-fg cursor-pointer select-none px-1.5 py-0.5 rounded hover:bg-bg-subtle transition-colors"
                 title="Automatically save changes to Drive"
               >
                 <input
                   type="checkbox"
                   checked={autosave}
                   onChange={(e) => setAutosave(e.target.checked)}
-                  className="rounded border-border text-primary focus:ring-primary h-3.5 w-3.5"
+                  style={{ accentColor: "var(--primary)" }}
+                  className="size-3.5 rounded border border-border text-primary accent-primary cursor-pointer transition-colors"
                   data-testid="checkbox-autosave"
                 />
                 <span>Autosave</span>
@@ -969,7 +1001,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
 
       {!expanded ? (
         <p className="text-xs text-muted-fg">
-          Tip: drag the middle bar to resize panes, or go fullscreen. Press{" "}
+          Tip: drag the middle bar to resize panes, or press <strong>F</strong> for fullscreen (<strong>Esc</strong> to exit). Press{" "}
           <strong>Ctrl+Enter</strong> to run, and <strong>Ctrl+S</strong> to
           save to PyLabs Drive.
         </p>
@@ -980,15 +1012,15 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
         open={duplicateModalOpen}
         onOpenChange={setDuplicateModalOpen}
       >
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md bg-card text-card-foreground border border-border shadow-2xl">
           <DialogHeader>
             <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
-              <AlertTriangle size={18} />
-              <DialogTitle>File Already Exists</DialogTitle>
+              <AlertTriangle size={20} className="shrink-0" />
+              <DialogTitle className="text-base sm:text-lg font-bold">File Already Exists</DialogTitle>
             </div>
-            <DialogDescription>
+            <DialogDescription className="text-xs sm:text-sm text-muted-fg mt-1">
               A file named{" "}
-              <strong className="text-foreground font-mono">
+              <strong className="text-foreground font-mono font-bold">
                 {duplicateInfo?.filename}
               </strong>{" "}
               already exists in your PyLabs Drive. Choose how to save this file:
@@ -997,9 +1029,9 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
 
           <div className="space-y-3 py-2">
             <div className="flex flex-col gap-2">
-              <Button
-                variant="outline"
-                className="justify-start text-left h-auto py-2.5 px-3 border-primary/30 hover:border-primary/60 hover:bg-primary/5"
+              <button
+                type="button"
+                className="w-full text-left rounded-xl border border-primary/40 bg-primary/5 p-3 hover:border-primary/80 hover:bg-primary/10 transition-all cursor-pointer group focus:outline-hidden focus:ring-2 focus:ring-primary/40"
                 onClick={() =>
                   executeSave({
                     customFilename: duplicateInfo?.suggestedName,
@@ -1007,24 +1039,23 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 }
                 data-testid="button-save-suggested"
               >
-                <div>
-                  <div className="font-semibold text-primary flex items-center gap-1.5">
-                    <Copy size={14} />
-                    <span>
-                      Save as &ldquo;{duplicateInfo?.suggestedName}&rdquo;
-                      (Recommended)
-                    </span>
-                  </div>
-                  <div className="text-xs text-muted-fg mt-0.5">
-                    Keep the existing file and save your current code under an
-                    incremental name.
-                  </div>
+                <div className="flex items-center justify-between font-semibold text-sm text-primary">
+                  <span className="flex items-center gap-2">
+                    <Copy size={15} className="shrink-0" />
+                    <span>Save as &ldquo;{duplicateInfo?.suggestedName}&rdquo;</span>
+                  </span>
+                  <span className="text-[10px] font-bold text-primary bg-primary/15 px-2 py-0.5 rounded-full">
+                    Recommended
+                  </span>
                 </div>
-              </Button>
+                <p className="text-xs text-muted-fg mt-1 pl-5.5">
+                  Keep the existing file and save your current code under an incremental name.
+                </p>
+              </button>
 
-              <Button
-                variant="outline"
-                className="justify-start text-left h-auto py-2.5 px-3 border-amber-500/40 hover:bg-amber-500/10 hover:border-amber-500/60"
+              <button
+                type="button"
+                className="w-full text-left rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 hover:border-amber-500/80 hover:bg-amber-500/10 transition-all cursor-pointer group focus:outline-hidden focus:ring-2 focus:ring-amber-500/40"
                 onClick={() =>
                   executeSave({
                     overwrite: true,
@@ -1033,19 +1064,17 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 }
                 data-testid="button-overwrite-file"
               >
-                <div>
-                  <div className="font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
-                    <RefreshCw size={14} />
-                    <span>Overwrite &ldquo;{duplicateInfo?.filename}&rdquo;</span>
-                  </div>
-                  <div className="text-xs text-muted-fg mt-0.5">
-                    Replace the content of the existing file in your Drive.
-                  </div>
+                <div className="flex items-center gap-2 font-semibold text-sm text-amber-700 dark:text-amber-400">
+                  <RefreshCw size={15} className="shrink-0" />
+                  <span>Overwrite &ldquo;{duplicateInfo?.filename}&rdquo;</span>
                 </div>
-              </Button>
+                <p className="text-xs text-muted-fg mt-1 pl-5.5">
+                  Replace the content of the existing file in your Drive.
+                </p>
+              </button>
             </div>
 
-            <div className="pt-2 border-t border-border">
+            <div className="pt-3 border-t border-border">
               <label className="text-xs font-semibold text-foreground mb-1.5 block">
                 Or enter a different filename:
               </label>
@@ -1054,11 +1083,12 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                   value={renameInput}
                   onChange={(e) => setRenameInput(e.target.value)}
                   placeholder="e.g. my_script.py"
-                  className="h-8 text-xs font-mono"
+                  className="h-9 flex-1 min-w-0 text-xs font-mono"
                   data-testid="input-rename-duplicate"
                 />
                 <Button
                   size="sm"
+                  className="h-9 shrink-0 px-4 text-xs font-semibold"
                   onClick={() =>
                     executeSave({ customFilename: renameInput })
                   }
@@ -1071,7 +1101,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             </div>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="mt-2 flex items-center justify-end">
             <Button
               variant="ghost"
               size="sm"
@@ -1085,7 +1115,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
 
       {/* ---------------------------------------- Open from Drive Modal */}
       <Dialog open={driveModalOpen} onOpenChange={setDriveModalOpen}>
-        <DialogContent className="sm:max-w-lg max-h-[85vh] flex flex-col">
+        <DialogContent className="sm:max-w-lg max-h-[85vh] flex flex-col bg-card text-card-foreground border border-border shadow-2xl">
           <DialogHeader>
             <div className="flex items-center gap-2 text-primary font-semibold">
               <HardDrive size={18} />
