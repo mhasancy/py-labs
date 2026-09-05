@@ -7,7 +7,7 @@ import { progressSnapshot } from "@/lib/queries";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 
 export const metadata: Metadata = {
-  title: "Quizzes",
+  title: "Quizzes & Examinations",
   description:
     "Practice lesson quizzes, take module exams, and prepare for the final exam.",
 };
@@ -23,8 +23,8 @@ export default async function QuizzesPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       <PageHeader
-        eyebrow="Quiz hub"
-        title="Test what stuck"
+        eyebrow="Knowledge Checks"
+        title="Quizzes & Examinations"
         lead={`${STATS.questions} questions across ${STATS.lessons} lesson quizzes, ${STATS.modules} module exams, and one final exam. Lesson quizzes show explanations as you go; exams wait until you finish.`}
       />
 

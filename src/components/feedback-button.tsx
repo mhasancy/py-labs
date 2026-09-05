@@ -19,6 +19,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { MessageSquarePlus, X, Send, Loader2, Camera, Trash2 } from "lucide-react";
 import { submitFeedback } from "@/app/actions/feedback";
+import { cn } from "@/lib/utils";
 
 const LS_KEY = "MahadiLabs_feedback_seen";
 
@@ -78,6 +79,7 @@ export function FeedbackButton() {
   });
 
   const [override, setOverride] = useState<boolean | null>(null);
+  const [isClosing, setIsClosing] = useState(false);
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState("");
   const [screenshot, setScreenshot] = useState<string | null>(null);
@@ -92,6 +94,14 @@ export function FeedbackButton() {
       // Non-fatal
     }
   }, [firstVisit]);
+
+  function handleClose() {
+    setIsClosing(true);
+    setTimeout(() => {
+      setOverride(false);
+      setIsClosing(false);
+    }, 220);
+  }
 
   if (!hydrated) return null;
 
@@ -143,12 +153,8 @@ export function FeedbackButton() {
     });
   }
 
-  function handleClose() {
-    setOverride(false);
-  }
-
   // Collapsed: small round button
-  if (!open) {
+  if (!open && !isClosing) {
     return (
       <button
         onClick={() => {
@@ -167,7 +173,10 @@ export function FeedbackButton() {
   // Expanded panel
   return (
     <div
-      className="fixed right-4 bottom-4 z-50 w-80 rounded-xl border border-border bg-card p-4 shadow-xl"
+      className={cn(
+        "fixed right-4 bottom-4 z-50 w-80 rounded-xl border border-border bg-card p-4 shadow-xl",
+        isClosing ? "animate-feedback-out" : "animate-feedback-in",
+      )}
       data-testid="panel-feedback"
     >
       <div className="flex items-center justify-between">

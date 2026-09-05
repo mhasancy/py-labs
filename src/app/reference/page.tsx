@@ -5,7 +5,7 @@ import { Badge, Card, PageHeader, inputClass } from "@/components/ui";
 import { REFERENCE, STATS } from "@/content";
 
 export const metadata: Metadata = {
-  title: "Reference library",
+  title: "Python Reference Library",
   description:
     "A searchable reference for Python built-ins and common methods, with runnable examples.",
 };
@@ -23,8 +23,8 @@ export default function ReferencePage() {
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       <PageHeader
-        eyebrow="Reference"
-        title="Functions and methods"
+        eyebrow="Standard Library & Built-ins"
+        title="Python Reference Library"
         lead={`${STATS.referenceEntries} entries with plain-English explanations, signatures and runnable examples.`}
       />
 

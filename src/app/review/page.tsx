@@ -16,7 +16,7 @@ import { intervalLabel, MASTERED_BOX } from "@/lib/review";
 import { requireUser, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {
-  title: "Review",
+  title: "Spaced Memory Review",
   description:
     "Revisit missed questions with a simple spaced-repetition schedule.",
 };
@@ -59,10 +59,10 @@ export default async function ReviewPage() {
     : "Miss a question in a lesson quiz and it appears here straight away, ready to answer.";
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
+    <div className="mx-auto max-w-5xl space-y-8">
       <PageHeader
-        eyebrow="Spaced review"
-        title="Bring tricky ideas back"
+        eyebrow="Leitner Recall System"
+        title="Spaced Memory Review"
         lead="Review cards are created from missed lesson-quiz questions, then return at useful intervals."
       />
 

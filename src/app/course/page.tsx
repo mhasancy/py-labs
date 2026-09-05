@@ -16,7 +16,7 @@ import { progressSnapshot } from "@/lib/queries";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 
 export const metadata: Metadata = {
-  title: "Course outline",
+  title: "Course Curriculum & Outline",
   description:
     "Browse all PyLabs modules, lessons, cheat sheets and module exams.",
 };
@@ -31,8 +31,8 @@ export default async function CoursePage() {
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       <PageHeader
-        eyebrow="Course"
-        title="The full course outline"
+        eyebrow="Course Curriculum"
+        title="Course Curriculum & Outline"
         lead="Six modules that move from your first expressions to programs you can structure, test and improve."
         actions={
           <>

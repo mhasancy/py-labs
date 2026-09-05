@@ -138,37 +138,37 @@ function AchievementCard({
 
   return (
     <Card
-      className={`flex min-w-0 flex-col p-5 ${
+      className={`flex min-w-0 flex-col p-4 ${
         earned ? "earned-badge-glow" : ""
       } ${
         !earned && stats ? "opacity-65" : ""
       }`}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-2.5">
         <div
-          className={`rounded-lg p-2.5 ${
+          className={`rounded-lg p-2 ${
             earned ? "bg-accent text-primary" : "bg-bg-subtle text-muted-fg"
           }`}
         >
-          <Icon size={20} />
+          <Icon size={18} />
         </div>
         {earned ? (
           <Badge tone="good">Earned {formatDate(earnedAt)}</Badge>
         ) : stats ? (
           <Badge tone="neutral">In progress</Badge>
         ) : (
-          <Badge tone="neutral">Sign in to track</Badge>
+          <Badge tone="neutral">Sign in</Badge>
         )}
       </div>
-      <h2 className="mt-4 text-lg font-semibold">{achievement.title}</h2>
-      <p className="mt-1 text-sm leading-6 text-muted-fg">{achievement.body}</p>
+      <h2 className="mt-2.5 text-sm font-semibold">{achievement.title}</h2>
+      <p className="mt-0.5 text-xs leading-relaxed text-muted-fg line-clamp-2">{achievement.body}</p>
       {stats ? (
-        <div className="mt-5 space-y-2">
+        <div className="mt-3 space-y-1.5">
           {progress ? (
             <>
-              <div className="flex justify-between gap-3 text-xs text-muted-fg">
+              <div className="flex justify-between gap-3 text-[11px] text-muted-fg">
                 <span>Progress</span>
-                <span className="tabular-nums">
+                <span className="tabular-nums font-medium">
                   {progress.value.toLocaleString()}/
                   {progress.target.toLocaleString()}
                 </span>
@@ -198,7 +198,7 @@ export default async function AchievementsPage() {
   if (!user) {
     const all = ACHIEVEMENTS;
     return (
-      <div className="mx-auto max-w-6xl space-y-8">
+      <div className="mx-auto max-w-5xl space-y-8">
         <PageHeader
           eyebrow="Achievement catalogue"
           title="Milestones worth keeping"
@@ -214,7 +214,7 @@ export default async function AchievementsPage() {
           progress toward each milestone.
         </Card>
         <section
-          className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+          className="grid gap-3 sm:grid-cols-2 md:grid-cols-3"
           aria-label="Achievement catalogue"
         >
           {all.map((achievement, i) => (
@@ -235,7 +235,7 @@ export default async function AchievementsPage() {
   const earnedCount = earnedByCode.size;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8">
+    <div className="mx-auto max-w-5xl space-y-8">
       <PageHeader
         eyebrow="Your milestones"
         title="Achievements"
@@ -257,7 +257,7 @@ export default async function AchievementsPage() {
         />
       </section>
       <section
-        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+        className="grid gap-3.5 sm:grid-cols-2 md:grid-cols-3"
         aria-label="Your achievements"
       >
         {all.map((achievement, i) => (

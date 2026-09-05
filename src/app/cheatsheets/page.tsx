@@ -5,17 +5,17 @@ import { Badge, Card, PageHeader } from "@/components/ui";
 import { CHEATSHEETS, getModule, STATS } from "@/content";
 
 export const metadata: Metadata = {
-  title: "Cheat sheets",
+  title: "Python Cheat Sheets",
   description:
     "Six concise Python cheat sheets, organized to match the course modules.",
 };
 
 export default function CheatSheetsPage() {
   return (
-    <div className="mx-auto max-w-4xl space-y-7">
+    <div className="mx-auto max-w-5xl space-y-8">
       <PageHeader
-        eyebrow="Cheat sheets"
-        title="One page per module"
+        eyebrow="Quick Reference"
+        title="Python Cheat Sheets"
         lead={`${STATS.cheatsheetRows} quick-reference rows you can keep open while you write code.`}
       />
       <div className="grid gap-3 sm:grid-cols-2">

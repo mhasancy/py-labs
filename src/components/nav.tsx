@@ -7,7 +7,6 @@
 import Link from "next/link";
 import {
   Menu,
-  Search,
   LogOut,
   Shield,
   HardDrive,
@@ -31,7 +30,8 @@ import { NavDropdown } from "./nav-dropdown";
 import type { NavDropdownItem } from "./nav-dropdown";
 import { UserNavDropdown } from "./user-nav-dropdown";
 import { ThemeToggle } from "./theme-toggle";
-import { ButtonLink, buttonClass, inputClass } from "./ui";
+import { SearchTypewriter } from "./search-typewriter";
+import { ButtonLink, buttonClass } from "./ui";
 import { signOut } from "@/app/actions/auth";
 import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
@@ -163,92 +163,76 @@ export async function Nav() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 nav-glass nav-gradient-line">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 sm:gap-3 px-3 sm:px-6">
+        {/* 1. Pylabs Logo */}
         <HomeLogoLink />
 
-        {/* Zone 1: Left - Core Learning Anchors & Grouped Dropdowns */}
-        <nav
-          className="ml-2 hidden lg:flex items-center gap-0.5"
-          aria-label="Primary navigation"
-        >
-          <NavTooltip label="Curriculum overview">
-            <Link
-              href="/course"
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
-            >
-              <GraduationCap size={15} className="text-primary" />
-              <span>Course</span>
-            </Link>
-          </NavTooltip>
+        {/* 2. Gap before search (ml-auto) & right navigation group */}
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+          {/* 3. Search */}
+          <SearchTypewriter />
 
-          <NavTooltip label="Hands-on coding exercises">
-            <ButtonLink
-              href="/practice"
-              variant="ghost"
-              size="sm"
-              aria-label="Practice"
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
-              data-testid="link-practice"
-            >
-              <Code2 size={15} className="text-primary" />
-              <span>Practice</span>
-            </ButtonLink>
-          </NavTooltip>
+          {/* 4-9. Core Learning Anchors: Course, Practice, Playground, Drive, Quizzes, Resources */}
+          <nav
+            className="hidden lg:flex items-center gap-0.5"
+            aria-label="Primary navigation"
+          >
+            <NavTooltip label="Curriculum overview">
+              <Link
+                href="/course"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+              >
+                <GraduationCap size={15} className="text-primary" />
+                <span>Course</span>
+              </Link>
+            </NavTooltip>
 
-          <NavTooltip label="Interactive WebAssembly Python runner">
-            <ButtonLink
-              href="/playground"
-              variant="ghost"
-              size="sm"
-              aria-label="Playground"
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
-              data-testid="link-playground"
-            >
-              <TerminalSquare size={15} className="text-primary" />
-              <span>Playground</span>
-            </ButtonLink>
-          </NavTooltip>
+            <NavTooltip label="Hands-on coding exercises">
+              <ButtonLink
+                href="/practice"
+                variant="ghost"
+                size="sm"
+                aria-label="Practice"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+                data-testid="link-practice"
+              >
+                <Code2 size={15} className="text-primary" />
+                <span>Practice</span>
+              </ButtonLink>
+            </NavTooltip>
 
-          <NavTooltip label="Cloud storage & code file management">
-            <ButtonLink
-              href={user ? "/files" : "/signin?next=/files"}
-              variant="ghost"
-              size="sm"
-              aria-label="Drive"
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
-              data-testid="link-drive"
-            >
-              <HardDrive size={15} className="text-primary" />
-              <span>Drive</span>
-            </ButtonLink>
-          </NavTooltip>
+            <NavTooltip label="Interactive WebAssembly Python runner">
+              <ButtonLink
+                href="/playground"
+                variant="ghost"
+                size="sm"
+                aria-label="Playground"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+                data-testid="link-playground"
+              >
+                <TerminalSquare size={15} className="text-primary" />
+                <span>Playground</span>
+              </ButtonLink>
+            </NavTooltip>
 
-          <NavDropdown label="Quizzes" items={quizDropdownItems} />
-          <NavDropdown label="Resources" items={resourceDropdownItems} />
-        </nav>
+            <NavTooltip label="Cloud storage & code file management">
+              <ButtonLink
+                href={user ? "/files" : "/signin?next=/files"}
+                variant="ghost"
+                size="sm"
+                aria-label="Drive"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+                data-testid="link-drive"
+              >
+                <HardDrive size={15} className="text-primary" />
+                <span>Drive</span>
+              </ButtonLink>
+            </NavTooltip>
 
-        {/* Zone 2: Center-Right - Search Bar */}
-        <form action="/search" className="ml-auto hidden xl:block">
-          <div className="relative">
-            <Search
-              size={14}
-              className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted-fg"
-            />
-            <input
-              name="q"
-              type="search"
-              placeholder="Search lessons, methods…"
-              aria-label="Search the course"
-              className={cn(
-                inputClass,
-                "h-8.5 w-44 2xl:w-56 pl-8 pr-3 text-xs rounded-xl bg-bg-subtle/60 border-border/70 focus:bg-card transition-all",
-              )}
-              data-testid="input-search"
-            />
-          </div>
-        </form>
+            <NavDropdown label="Quizzes" items={quizDropdownItems} />
+            <NavDropdown label="Resources" items={resourceDropdownItems} />
+          </nav>
 
-        {/* Zone 3: Right - Utilities & Personal Profile */}
-        <div className="ml-auto flex items-center gap-1.5 xl:ml-0">
+          {/* 10. Mode (Theme Toggle) */}
           {themeButton}
 
           {user ? (

@@ -919,20 +919,39 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             <span className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-fg uppercase">
               <TerminalSquare size={13} /> Output
             </span>
-            <span
-              className="ml-auto text-xs text-muted-fg"
-              data-testid="text-run-state"
-            >
-              {busy
-                ? "Running…"
-                : prompt
-                  ? "Waiting for input"
-                  : failed
-                    ? "Finished with errors"
-                    : output
-                      ? "Done"
-                      : "Idle"}
-            </span>
+            <div className="ml-auto flex items-center gap-2">
+              <span
+                className="text-xs text-muted-fg"
+                data-testid="text-run-state"
+              >
+                {busy
+                  ? "Running…"
+                  : prompt
+                    ? "Waiting for input"
+                    : failed
+                      ? "Finished with errors"
+                      : output
+                        ? "Done"
+                        : "Idle"}
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setOutput("");
+                  setFailed(false);
+                  setPrompt(null);
+                }}
+                disabled={busy || (!output && !failed && !prompt)}
+                className="h-7 px-2 text-xs text-muted-fg hover:text-fg gap-1 rounded-md"
+                title="Clear output console"
+                data-testid="button-clear-output"
+              >
+                <Trash2 size={12} />
+                <span>Clear</span>
+              </Button>
+            </div>
           </div>
 
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">

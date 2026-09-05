@@ -6,7 +6,7 @@ import { MODULES } from "@/content";
 import { currentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
-  title: "Flashcards",
+  title: "Interactive Flashcards",
   description: "A self-paced flashcard deck built from PyLabs quiz questions.",
 };
 
@@ -19,10 +19,10 @@ export default async function FlashcardsPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
+    <div className="mx-auto max-w-5xl space-y-8">
       <PageHeader
-        eyebrow="Self-paced practice"
-        title="Turn questions into recall"
+        eyebrow="Syntax & Concept Recall"
+        title="Interactive Flashcards"
         lead="Choose a module or mix the whole course. Flip each card when you are ready to check your answer."
       />
       <Card className="flex items-start gap-3 border-primary/30 bg-primary/5 p-4 text-sm text-muted-fg">

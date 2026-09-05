@@ -87,7 +87,7 @@ export default async function DashboardPage() {
   const reviews = await reviewStats(user.id);
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-5xl space-y-6">
       <PageHeader
         eyebrow="Your learning space"
         title={`Welcome back, ${user.name}.`}
