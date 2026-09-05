@@ -36,8 +36,8 @@ export default async function PracticePage() {
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       <PageHeader
-        eyebrow="Hands-on Exercises"
-        title="Python Coding Practice"
+        eyebrow="Practice"
+        title="Learn Python by writing Python"
         lead="Choose a module, edit real code, run automatic checks, reveal hints one at a time and keep every pass on your ID."
         actions={
           <ButtonLink href="/playground" variant="outline">

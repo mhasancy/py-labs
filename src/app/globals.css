@@ -180,6 +180,15 @@
     outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [type="button"]:not(:disabled),
+  [type="submit"]:not(:disabled),
+  [type="reset"]:not(:disabled),
+  a[href],
+  summary {
+    cursor: pointer;
+  }
   code,
   pre,
   kbd {
@@ -294,22 +303,22 @@
 @keyframes dialog-content-in {
   from {
     opacity: 0;
-    transform: translate(-50%, -46%) scale(0.95);
+    scale: 0.96;
   }
   to {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    scale: 1;
   }
 }
 
 @keyframes dialog-content-out {
   from {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    scale: 1;
   }
   to {
     opacity: 0;
-    transform: translate(-50%, -47%) scale(0.96);
+    scale: 0.96;
   }
 }
 
@@ -1393,6 +1402,11 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .terminal-cursor {
+    animation: none !important;
+    opacity: 1 !important;
   }
 }
 

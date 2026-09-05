@@ -340,6 +340,7 @@ export async function toggleLeaderboardVisibility(
   );
 
   revalidatePath("/admin");
+  revalidatePath("/admin/learners");
   revalidatePath(`/admin/users/${userId}`);
   revalidatePath("/leaderboard");
 

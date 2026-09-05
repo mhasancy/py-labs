@@ -51,16 +51,16 @@ export function AdminLeaderboardToggle({
       title={statusTooltip}
       disabled={isPending}
       onClick={handleToggle}
-      className={`group relative inline-flex items-center gap-1.5 rounded-full border font-medium transition-all duration-150 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+      className={`group relative inline-flex items-center gap-1.5 rounded-full border font-medium transition-all duration-150 select-none cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
         size === "sm"
-          ? "px-2 py-0.5 text-xs"
+          ? "px-2.5 py-0.5 text-xs"
           : "px-3 py-1 text-xs sm:text-sm"
       } ${
         included
           ? isVisibleOnBoard
             ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-400"
             : "border-amber-500/30 bg-amber-500/10 text-amber-700 hover:bg-amber-500/20 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-400"
-          : "border-border bg-bg-subtle text-muted-fg hover:border-fg/20 hover:text-fg"
+          : "border-border bg-bg-subtle text-muted-fg hover:border-fg/20 hover:text-fg dark:bg-card dark:hover:bg-bg-subtle"
       }`}
       data-testid={`toggle-leaderboard-${userId}`}
     >
