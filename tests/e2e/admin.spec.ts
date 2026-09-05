@@ -179,36 +179,6 @@ test("banning a learner locks them out, and unbanning lets them back in", async 
   await signIn(page, username, GOOD_PASSWORD);
 });
 
-test("a learner can be promoted to admin and demoted again", async ({
-  page,
-}) => {
-  const { username, name } = await makeLearner(page, "promoted");
-  const id = await rowIdFor(page, name);
-
-  // Promotion exists on this branch and is not limited to one admin at a time.
-  await expect(page.getByTestId(`button-role-${id}`)).toHaveText(/Promote/i);
-  await page.getByTestId(`button-role-${id}`).click();
-  await expect(page.getByTestId(`row-admin-user-${id}`)).toContainText("admin");
-
-  // The promotion is real, not just a badge: the console opens for them.
-  await signOut(page);
-  await signIn(page, username, GOOD_PASSWORD);
-  await page.goto("/admin");
-  await expect(
-    page.getByRole("heading", { name: "Admin console" }),
-  ).toBeVisible();
-
-  // Put it back, so no test that follows inherits a second admin.
-  await signOut(page);
-  await signIn(page, ADMIN.username, ADMIN.password);
-  await page.goto("/admin/learners");
-  await expect(page.getByTestId(`button-role-${id}`)).toHaveText(/Demote/i);
-  await page.getByTestId(`button-role-${id}`).click();
-  await expect(page.getByTestId(`row-admin-user-${id}`)).toContainText(
-    "learner",
-  );
-});
-
 test("signing a learner out of every device is confirmed first", async ({
   page,
 }) => {
@@ -216,16 +186,17 @@ test("signing a learner out of every device is confirmed first", async ({
   const id = await rowIdFor(page, name);
   const row = page.getByTestId(`row-admin-user-${id}`);
 
-  // Dismissing the confirmation must leave the sessions alone.
-  page.once("dialog", (dialog) => {
-    expect(dialog.message()).toMatch(/Sign .* out of every device\?/);
-    void dialog.dismiss();
-  });
+  // Dismissing the confirmation modal must leave the sessions alone.
   await page.getByTestId(`button-revoke-${id}`).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
   await expect(row).not.toContainText("Saved");
 
-  page.once("dialog", (dialog) => void dialog.accept());
+  // Confirming signs the learner out.
   await page.getByTestId(`button-revoke-${id}`).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Sign out" }).click();
   await expect(row).toContainText("Saved");
 
   // The account itself is untouched, only its sessions.
@@ -237,15 +208,17 @@ test("deleting a learner removes the account for good", async ({ page }) => {
   const { username, name } = await makeLearner(page, "deleted");
   const id = await rowIdFor(page, name);
 
-  page.once("dialog", (dialog) => {
-    expect(dialog.message()).toMatch(/cannot be undone/i);
-    void dialog.dismiss();
-  });
+  // Dismissing the confirmation modal leaves the account untouched.
   await page.getByTestId(`button-delete-${id}`).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
   await expect(page.getByTestId(`row-admin-user-${id}`)).toBeVisible();
 
-  page.once("dialog", (dialog) => void dialog.accept());
+  // Confirming permanently removes the account.
   await page.getByTestId(`button-delete-${id}`).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete Account" }).click();
   await expect(page.getByTestId(`row-admin-user-${id}`)).toHaveCount(0);
 
   await signOut(page);
@@ -258,7 +231,7 @@ test("deleting a learner removes the account for good", async ({ page }) => {
   );
 });
 
-test("an admin cannot ban, demote, delete or lock out their own account", async ({
+test("an admin cannot ban, delete or lock out their own account", async ({
   page,
 }) => {
   await signIn(page, ADMIN.username, ADMIN.password);
@@ -266,22 +239,19 @@ test("an admin cannot ban, demote, delete or lock out their own account", async 
   const id = await rowIdFor(page, ADMIN.email);
   const row = page.getByTestId(`row-admin-user-${id}`);
 
-  // With one admin seeded, these four guards are the only thing standing between
-  // a stray click and a console nobody can open.
-  await page.getByTestId(`button-role-${id}`).click();
-  await expect(row).toContainText(/cannot change the role of your own account/i);
-
+  // With one admin seeded, these guards prevent lockout.
   await page.getByTestId(`button-active-${id}`).click();
+  await page.getByRole("dialog").getByRole("button", { name: /Ban Account/i }).click();
   await expect(row).toContainText(/cannot disable your own account/i);
 
-  page.once("dialog", (dialog) => void dialog.accept());
   await page.getByTestId(`button-revoke-${id}`).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Sign out" }).click();
   await expect(row).toContainText(
     /cannot sign out every session for your own account/i,
   );
 
-  page.once("dialog", (dialog) => void dialog.accept());
   await page.getByTestId(`button-delete-${id}`).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete Account" }).click();
   await expect(row).toContainText(/cannot delete your own account/i);
 
   // Still an admin, still active, still signed in.

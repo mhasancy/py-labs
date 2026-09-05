@@ -33,3 +33,38 @@ export function formatDateTime(
     return new Date(stamp).toLocaleString();
   }
 }
+
+export function formatDateOnly(
+  stamp: number | null | undefined,
+  fallback = "Never",
+  timeZone = "Asia/Dhaka",
+): string {
+  if (!stamp) return fallback;
+  try {
+    return new Intl.DateTimeFormat("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone,
+    }).format(new Date(stamp));
+  } catch {
+    return new Date(stamp).toLocaleDateString();
+  }
+}
+
+export function formatTimeOnly(
+  stamp: number | null | undefined,
+  timeZone = "Asia/Dhaka",
+): string {
+  if (!stamp) return "";
+  try {
+    return new Intl.DateTimeFormat("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone,
+      timeZoneName: "short",
+    }).format(new Date(stamp));
+  } catch {
+    return new Date(stamp).toLocaleTimeString();
+  }
+}
