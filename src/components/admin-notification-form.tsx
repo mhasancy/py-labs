@@ -135,17 +135,6 @@ export function AdminNotificationForm() {
           />
         </div>
 
-        {/* Optional Link */}
-        <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-fg">
-            Destination Link (Optional)
-          </label>
-          <Input
-            name="link"
-            placeholder="e.g. /logs, /exam/final, /practice"
-          />
-        </div>
-
         {error && (
           <div className="flex items-center gap-1.5 rounded-lg border border-bad/30 bg-bad/10 p-2.5 text-xs text-bad">
             <AlertCircle size={14} />

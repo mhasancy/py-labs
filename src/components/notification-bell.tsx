@@ -8,6 +8,7 @@ import {
   Check,
   CheckCheck,
   ExternalLink,
+  Eye,
   Sparkles,
   Info,
   AlertTriangle,
@@ -16,6 +17,14 @@ import {
   X,
 } from "lucide-react";
 import { ClientDate } from "@/components/client-date";
+import { Button, ButtonLink } from "@/components/ui";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import {
   markNotificationReadAction,
   markAllNotificationsReadAction,
@@ -42,8 +51,17 @@ export function NotificationBell({
   const [clearedIds, setClearedIds] = useState<number[]>([]);
   const [markedAllRead, setMarkedAllRead] = useState(false);
   const [clearedAll, setClearedAll] = useState(false);
+  const [detailedItem, setDetailedItem] = useState<NotificationItem | null>(null);
   const [isPending, startTransition] = useTransition();
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const handleOpenDetail = (item: NotificationItem) => {
+    if (!item.isRead) {
+      handleMarkRead(item.id);
+    }
+    setDetailedItem(item);
+    setIsOpen(false);
+  };
 
   // Sync state across browser tabs in real time without page reload
   useEffect(() => {
@@ -295,9 +313,13 @@ export function NotificationBell({
                   <div className="flex items-start gap-2.5">
                     <div className="mt-0.5 shrink-0">{getTypeIcon(item.type)}</div>
 
-                    <div className="min-w-0 flex-1 space-y-1">
+                    <div
+                      className="min-w-0 flex-1 space-y-1 cursor-pointer"
+                      onClick={() => handleOpenDetail(item)}
+                      title="Click to view notification details"
+                    >
                       <div className="flex items-center justify-between gap-1.5">
-                        <h4 className="text-xs font-semibold text-fg truncate">
+                        <h4 className="text-xs font-semibold text-fg truncate hover:text-primary transition-colors">
                           {item.title}
                         </h4>
                         {!item.isRead ? (
@@ -318,20 +340,17 @@ export function NotificationBell({
                           className="text-[10px] text-muted-fg/80 tabular-nums"
                         />
 
-                        <div className="flex items-center gap-2 shrink-0">
-                          <Link
-                            href={item.link || `/notifications?id=${item.id}`}
-                            onClick={() => {
-                              if (!item.isRead) handleMarkRead(item.id);
-                              setIsOpen(false);
-                            }}
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+                        <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenDetail(item)}
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer"
                             data-testid={`link-view-notification-${item.id}`}
-                            title="View notification"
+                            title="View notification in detail"
                           >
                             <span>View</span>
-                            <ExternalLink size={10} />
-                          </Link>
+                            <Eye size={11} />
+                          </button>
 
                           {!item.isRead ? (
                             <button
@@ -391,6 +410,77 @@ export function NotificationBell({
             </Link>
           </div>
         </div>
+      )}
+
+      {/* Detailed Notification Modal */}
+      {detailedItem && (
+        <Dialog
+          open={Boolean(detailedItem)}
+          onOpenChange={(open) => !open && setDetailedItem(null)}
+        >
+          <DialogContent className="sm:max-w-lg border border-border bg-card/95 backdrop-blur-xl p-6 shadow-2xl">
+            <DialogHeader className="space-y-2 border-b border-border/70 pb-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                  {getTypeIcon(detailedItem.type)}
+                  <span className="capitalize">{detailedItem.type.replace(/_/g, " ")}</span>
+                </span>
+                {detailedItem.version && (
+                  <span className="rounded-md border border-border bg-bg-subtle px-2 py-0.5 text-[11px] font-mono text-muted-fg">
+                    {detailedItem.version}
+                  </span>
+                )}
+                <span className="ml-auto text-xs text-muted-fg">
+                  <ClientDate stamp={detailedItem.createdAt} />
+                </span>
+              </div>
+              <DialogTitle className="text-base sm:text-lg font-bold text-fg leading-snug">
+                {detailedItem.title}
+              </DialogTitle>
+            </DialogHeader>
+
+            <div className="py-4">
+              <div className="text-sm leading-relaxed text-fg/90 whitespace-pre-wrap rounded-xl bg-bg-subtle/50 p-4 border border-border/50 max-h-[300px] overflow-y-auto">
+                {detailedItem.message}
+              </div>
+            </div>
+
+            <DialogFooter className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border/70 sm:justify-between">
+              <Link
+                href={`/notifications?id=${detailedItem.id}`}
+                onClick={() => setDetailedItem(null)}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-fg hover:text-primary transition-colors"
+                data-testid="link-view-in-full-page"
+              >
+                <span>Open in Notifications page</span>
+                <ArrowRight size={12} />
+              </Link>
+
+              <div className="flex items-center gap-2">
+                {detailedItem.link ? (
+                  <ButtonLink
+                    href={detailedItem.link}
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setDetailedItem(null)}
+                    className="text-xs gap-1.5"
+                  >
+                    <span>Visit Related Link</span>
+                    <ExternalLink size={12} />
+                  </ButtonLink>
+                ) : null}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setDetailedItem(null)}
+                  className="text-xs"
+                >
+                  Close
+                </Button>
+              </div>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );
