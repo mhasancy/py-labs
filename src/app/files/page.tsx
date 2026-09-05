@@ -28,7 +28,7 @@ import {
 import type { FileKind } from "@/lib/storage";
 
 export const metadata: Metadata = {
-  title: "My drive",
+  title: "PyLabs Drive",
   description:
     "Store private files and explicitly share them with an administrator or another learner ID.",
 };
@@ -67,59 +67,61 @@ export default async function FilesPage() {
   const globalStatus = await globalStorageStatus();
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
+    <div className="mx-auto max-w-5xl space-y-8">
       <PageHeader
-        eyebrow="Drive"
-        title="My drive"
+        eyebrow="Cloud Storage"
+        title="PyLabs Drive"
         lead="Your uploads are private by default. Download them again anytime, or explicitly share one with administrators or another learner ID."
       />
 
-      <Card className="space-y-4 hover-lift p-6 border-border/80" data-testid="storage-meter">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <HardDrive size={18} />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <Card className="space-y-4 hover-lift p-6 border-border/80" data-testid="storage-meter">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <div className="flex items-center gap-2">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <HardDrive size={18} />
+              </div>
+              <h2 className="text-lg font-bold text-fg">Storage Quota</h2>
             </div>
-            <h2 className="text-lg font-bold text-fg">Storage Quota</h2>
+            <p className="text-sm font-semibold tabular-nums text-muted-fg">
+              {formatBytes(used)} of {formatBytes(MAX_TOTAL_BYTES)} used
+            </p>
           </div>
-          <p className="text-sm font-semibold tabular-nums text-muted-fg">
-            {formatBytes(used)} of {formatBytes(MAX_TOTAL_BYTES)} used
-          </p>
-        </div>
-        <Progress value={usedPercent} label="Storage used" className="progress-shimmer" />
-        <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
-          <div>
-            <dt className="text-xs font-medium tracking-wide text-muted-fg uppercase">
-              Files
-            </dt>
-            <dd className="mt-1 font-medium tabular-nums">{files.length}</dd>
-          </div>
-          <div>
-            <dt className="text-xs font-medium tracking-wide text-muted-fg uppercase">
-              Space left
-            </dt>
-            <dd className="mt-1 font-medium tabular-nums">
-              {formatBytes(remaining)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs font-medium tracking-wide text-muted-fg uppercase">
-              Per file
-            </dt>
-            <dd className="mt-1 font-medium tabular-nums">
-              {formatBytes(MAX_FILE_BYTES)}
-            </dd>
-          </div>
-        </dl>
-      </Card>
+          <Progress value={usedPercent} label="Storage used" className="progress-shimmer" />
+          <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
+            <div>
+              <dt className="text-xs font-medium tracking-wide text-muted-fg uppercase">
+                Files
+              </dt>
+              <dd className="mt-1 font-medium tabular-nums">{files.length}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium tracking-wide text-muted-fg uppercase">
+                Space left
+              </dt>
+              <dd className="mt-1 font-medium tabular-nums">
+                {formatBytes(remaining)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium tracking-wide text-muted-fg uppercase">
+                Per file
+              </dt>
+              <dd className="mt-1 font-medium tabular-nums">
+                {formatBytes(MAX_FILE_BYTES)}
+              </dd>
+            </div>
+          </dl>
+        </Card>
 
-      <FileUploader
-        maxFileBytes={MAX_FILE_BYTES}
-        maxFileLabel={formatBytes(MAX_FILE_BYTES)}
-        extensions={ALLOWED_EXTENSIONS}
-        isGlobalLimitReached={globalStatus.isExceeded}
-        globalResetDate={globalStatus.resetDateFormatted}
-      />
+        <FileUploader
+          maxFileBytes={MAX_FILE_BYTES}
+          maxFileLabel={formatBytes(MAX_FILE_BYTES)}
+          extensions={ALLOWED_EXTENSIONS}
+          isGlobalLimitReached={globalStatus.isExceeded}
+          globalResetDate={globalStatus.resetDateFormatted}
+        />
+      </div>
 
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">Your files</h2>

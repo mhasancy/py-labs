@@ -38,7 +38,7 @@ export default async function LeaderboardPage() {
     );
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8">
+    <div className="mx-auto max-w-5xl space-y-8">
       <PageHeader
         eyebrow="Community progress"
         title="Leaderboard"
