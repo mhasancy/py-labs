@@ -23,6 +23,7 @@ import {
   activityHeatmap,
   dailyGoalProgress,
   progressSnapshot,
+  rankForUser,
   recentQuizAttempts,
   reviewStats,
 } from "@/lib/queries";
@@ -49,7 +50,10 @@ export default async function DashboardPage() {
   const user = await currentUser();
   if (!user) redirect(await signInPath("/dashboard"));
 
-  const progress = await progressSnapshot(user.id);
+  const [progress, userRank] = await Promise.all([
+    progressSnapshot(user.id),
+    rankForUser(user.id),
+  ]);
   const completedLessons = Object.values(progress.lessons).filter(
     (lesson) => lesson.completed,
   ).length;
@@ -112,9 +116,9 @@ export default async function DashboardPage() {
         />
         <Stat
           label="Leaderboard rank"
-          value={progress.rank ? `#${progress.rank}` : "—"}
+          value={userRank ? `#${userRank}` : "—"}
           hint={
-            progress.rank
+            userRank
               ? "Your current course rank"
               : "Complete an activity to rank"
           }

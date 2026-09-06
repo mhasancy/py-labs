@@ -95,16 +95,24 @@ export default async function AdminFeedbackPage() {
                       userId={item.userId}
                       userName={item.userName}
                       userUsername={item.userUsername}
-                      feedbackMessage={item.message.split("\n\n<!--SCREENSHOT-->\n")[0]}
+                      feedbackMessage={
+                        item.message.includes("<!--SCREENSHOT-->")
+                          ? item.message.split(/\r?\n*<!--SCREENSHOT-->\r?\n*/)[0].trim()
+                          : item.message
+                      }
                     />
                   ) : null}
                   <AdminFeedbackDelete id={item.id} />
                 </div>
               </div>
               {(() => {
-                const [messageText, screenshotUrl] = item.message.split(
-                  "\n\n<!--SCREENSHOT-->\n",
-                );
+                let messageText = item.message;
+                let screenshotUrl: string | undefined;
+                if (item.message.includes("<!--SCREENSHOT-->")) {
+                  const parts = item.message.split(/\r?\n*<!--SCREENSHOT-->\r?\n*/);
+                  messageText = parts[0]?.trim() ?? "";
+                  screenshotUrl = parts[1]?.trim();
+                }
                 return (
                   <>
                     <p className="text-sm leading-relaxed whitespace-pre-wrap text-fg">

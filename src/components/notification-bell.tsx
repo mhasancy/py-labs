@@ -66,6 +66,20 @@ export function NotificationBell({
   // Sync state across browser tabs in real time without page reload
   useEffect(() => {
     let bc: BroadcastChannel | null = null;
+    const refreshNotifications = async () => {
+      try {
+        const res = await getLatestNotificationsAction();
+        setLiveNotifications(res.notifications);
+        setLiveUnreadCount(res.unreadCount);
+        setReadIds([]);
+        setClearedIds([]);
+        setMarkedAllRead(false);
+        setClearedAll(false);
+      } catch {
+        // Silently catch background errors
+      }
+    };
+
     try {
       bc = new BroadcastChannel("pylabs_notifications");
       bc.onmessage = (event) => {
@@ -77,45 +91,8 @@ export function NotificationBell({
       // BroadcastChannel unavailable
     }
 
-    let lastSync = Date.now();
-    const refreshNotifications = async () => {
-      try {
-        const res = await getLatestNotificationsAction();
-        setLiveNotifications(res.notifications);
-        setLiveUnreadCount(res.unreadCount);
-        setReadIds([]);
-        setClearedIds([]);
-        setMarkedAllRead(false);
-        setClearedAll(false);
-        lastSync = Date.now();
-      } catch {
-        // Silently catch background errors
-      }
-    };
-
-    const handleFocus = () => {
-      if (
-        document.visibilityState === "visible" &&
-        Date.now() - lastSync > 30000
-      ) {
-        void refreshNotifications();
-      }
-    };
-
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") {
-        void refreshNotifications();
-      }
-    }, 60000);
-
-    window.addEventListener("focus", handleFocus);
-    document.addEventListener("visibilitychange", handleFocus);
-
     return () => {
       bc?.close();
-      window.clearInterval(timer);
-      window.removeEventListener("focus", handleFocus);
-      document.removeEventListener("visibilitychange", handleFocus);
     };
   }, []);
 
