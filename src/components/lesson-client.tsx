@@ -17,6 +17,7 @@ import { Quiz, type QuizOutcome } from "@/components/quiz";
 import { Badge, Button, ButtonLink, Progress } from "@/components/ui";
 import { prewarmPython } from "@/lib/python";
 import { touchLesson, submitExercise, submitQuiz } from "@/app/actions/learn";
+import { XP } from "@/lib/scoring";
 import type { Exercise, QuizQuestion } from "@/content";
 
 type Props = {
@@ -95,8 +96,13 @@ export function LessonClient({
 
   const onQuizFinish = useCallback(
     async (outcome: QuizOutcome) => {
+      const earnedXp =
+        outcome.score * XP.quizCorrect +
+        (outcome.score === outcome.total && outcome.total > 0 ? XP.perfectQuizBonus : 0);
       if (!signedIn) {
-        setNote("Sign in to save quiz marks and climb the leaderboard.");
+        setNote(
+          `You scored ${outcome.score}/${outcome.total} (+${earnedXp} XP)! Sign in to save your marks and climb the leaderboard.`,
+        );
         return;
       }
       const res = await submitQuiz({
@@ -108,6 +114,7 @@ export function LessonClient({
         setNote(res.message);
         return;
       }
+      setNote(`Quiz completed! You earned +${earnedXp} XP.`);
       const saved = res.data.quizzes[`lesson:${lessonId}`];
       if (saved) setBest({ best: saved.best, total: saved.total });
     },
@@ -162,6 +169,7 @@ export function LessonClient({
             exercise={exercise}
             exerciseId={lessonId}
             passed={exercisePassed}
+            signedIn={signedIn}
             onResult={onExerciseResult}
           />
           <div className="-mt-4 mb-8 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-bg-subtle/30 px-3 py-2.5 text-sm">
@@ -186,6 +194,7 @@ export function LessonClient({
           questions={questions}
           title={`${lessonTitle} quiz`}
           best={best}
+          signedIn={signedIn}
           onFinish={onQuizFinish}
         />
       </section>

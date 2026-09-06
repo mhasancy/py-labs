@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import {
   Play,
   RotateCcw,
@@ -13,6 +14,7 @@ import {
   CircleCheck,
   CircleAlert,
   AlertTriangle,
+  Lock,
 } from "lucide-react";
 import { loadCodeMirror, type CmEditor } from "@/lib/editor";
 import {
@@ -354,6 +356,7 @@ type ExerciseCardProps = {
   exerciseId: string;
   title?: string;
   passed: boolean;
+  signedIn?: boolean;
   onResult: (result: {
     passed: boolean;
     hintsUsed: number;
@@ -367,8 +370,11 @@ export function ExerciseCard({
   exerciseId,
   title = "Practice exercise",
   passed,
+  signedIn = true,
   onResult,
 }: ExerciseCardProps) {
+  const router = useRouter();
+  const pathname = usePathname();
   const [source, setSource] = useState(exercise.starter);
   const [hintsShown, setHintsShown] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -381,6 +387,7 @@ export function ExerciseCard({
   const [showSolution, setShowSolution] = useState(false);
   const [solutionEverRevealed, setSolutionEverRevealed] = useState(false);
   const [confirmSolutionOpen, setConfirmSolutionOpen] = useState(false);
+  const [signInRequiredOpen, setSignInRequiredOpen] = useState(false);
   const [pasteBlockedNotice, setPasteBlockedNotice] = useState(false);
 
   const handlePasteBlocked = useCallback(() => {
@@ -456,7 +463,8 @@ export function ExerciseCard({
       </div>
 
       <div
-        className="prose-lesson text-[15px]"
+        className="prose-lesson text-[15px] select-none"
+        onCopy={(e) => e.preventDefault()}
         dangerouslySetInnerHTML={{ __html: exercise.prompt }}
       />
 
@@ -547,6 +555,10 @@ export function ExerciseCard({
             type="button"
             variant="ghost"
             onClick={() => {
+              if (!signedIn) {
+                setSignInRequiredOpen(true);
+                return;
+              }
               if (!showSolution) {
                 if (!solutionEverRevealed) {
                   setConfirmSolutionOpen(true);
@@ -612,7 +624,7 @@ export function ExerciseCard({
         </div>
       )}
 
-      {showSolution && (
+      {showSolution && signedIn && (
         <div className="mt-4">
           <div className="mb-2 flex items-center justify-between">
             <p className="m-0 text-xs font-semibold uppercase tracking-wide text-muted-fg">
@@ -625,7 +637,10 @@ export function ExerciseCard({
           <p className="mb-2 text-xs text-muted-fg">
             Viewing the solution forfeits the 25 XP reward for this exercise. You can reset and solve on your own to earn 25 XP!
           </p>
-          <pre className="overflow-x-auto rounded-md bg-code-bg p-3 font-mono text-[13px] text-fg">
+          <pre
+            className="overflow-x-auto rounded-md bg-code-bg p-3 font-mono text-[13px] text-fg select-none"
+            onCopy={(e) => e.preventDefault()}
+          >
             {exercise.solution}
           </pre>
         </div>
@@ -644,6 +659,20 @@ export function ExerciseCard({
           setSolutionEverRevealed(true);
           setShowSolution(true);
           setConfirmSolutionOpen(false);
+        }}
+      />
+
+      <ConfirmModal
+        open={signInRequiredOpen}
+        onOpenChange={setSignInRequiredOpen}
+        title="Sign In to Reveal Solution"
+        description="Official solutions are protected for registered learners. Sign in to reveal solutions, save your code, and claim XP."
+        confirmText="Sign in to view solution"
+        cancelText="Keep trying"
+        tone="primary"
+        icon={Lock}
+        onConfirm={() => {
+          router.push(`/signin?next=${encodeURIComponent(pathname || "/course")}`);
         }}
       />
     </section>

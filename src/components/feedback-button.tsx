@@ -94,7 +94,17 @@ export function FeedbackButton() {
     } catch {
       // Non-fatal
     }
-  }, [firstVisit]);
+    const timer = window.setTimeout(() => {
+      if (override === null && !message.trim()) {
+        setIsClosing(true);
+        window.setTimeout(() => {
+          setOverride(false);
+          setIsClosing(false);
+        }, 220);
+      }
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [firstVisit, override, message]);
 
   function handleClose() {
     setIsClosing(true);
