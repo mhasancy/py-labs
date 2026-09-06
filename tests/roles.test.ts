@@ -27,6 +27,18 @@ describe("operatorEmail", () => {
       "operator@example.com",
     );
   });
+
+  it("resolves from Cloudflare context symbol if process.env is unset", () => {
+    const sym = Symbol.for("__cloudflare-context__");
+    const g = globalThis as unknown as Record<symbol, unknown>;
+    g[sym] = { env: { ADMIN_EMAIL: "cf-operator@example.com" } };
+    try {
+      expect(operatorEmail()).toBe("cf-operator@example.com");
+      expect(isAdminEmail("cf-operator@example.com")).toBe(true);
+    } finally {
+      delete g[sym];
+    }
+  });
 });
 
 describe("roleForNewAccount", () => {

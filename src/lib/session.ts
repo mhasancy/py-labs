@@ -16,9 +16,11 @@ import {
   createSession,
   deleteSession,
   pruneExpiredSessions,
+  setUserRole,
   toAuthUser,
   touchUser,
 } from "./queries";
+import { isAdminEmail } from "./roles";
 import {
   hashPassword,
   passwordHashNeedsUpgrade,
@@ -52,6 +54,10 @@ export const currentUser = cache(async (): Promise<AuthUser | null> => {
   if (token) {
     const user = await getSessionUser(token);
     if (user) {
+      if (user.email && isAdminEmail(user.email) && user.role !== "admin") {
+        await setUserRole(user.id, "admin");
+        user.role = "admin";
+      }
       // Throttle activity writes to at most once every 5 minutes (300s)
       // to avoid synchronous DB writes on every single page transition.
       const fiveMinutesAgo = Math.floor(Date.now() / 1000) - 300;
