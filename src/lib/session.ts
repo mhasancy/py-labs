@@ -52,7 +52,12 @@ export const currentUser = cache(async (): Promise<AuthUser | null> => {
   if (token) {
     const user = await getSessionUser(token);
     if (user) {
-      await touchUser(user.id);
+      // Throttle activity writes to at most once every 5 minutes (300s)
+      // to avoid synchronous DB writes on every single page transition.
+      const fiveMinutesAgo = Math.floor(Date.now() / 1000) - 300;
+      if (!user.lastSeenAt || user.lastSeenAt < fiveMinutesAgo) {
+        await touchUser(user.id);
+      }
       return toAuthUser(user);
     }
   }

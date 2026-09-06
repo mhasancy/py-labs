@@ -130,6 +130,17 @@ In React 19, avoid calling `setState()` synchronously within `useEffect()`:
 * Use semantic variables: `bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary`, `text-primary-foreground`.
 * Always test UI changes in both dark and light modes.
 
+### 4.4 Navigation Performance & Session Throttling
+* **Throttled Session Touch**: `currentUser()` in `src/lib/session.ts` updates `lastSeenAt` at most once every 5 minutes (`now() - 300s`) to prevent blocking `UPDATE` queries on every page transition.
+* **Targeted Queries in Layouts**: Layout and navigation components must only request isolated metrics (such as `xpForUser`) rather than computing full leaderboards or deep progress trees (`progressSnapshot`).
+* **Broadcast Notification Memoization**: Release check queries (`ensureVersionNotification`) are memoized in-memory with a `Set` to eliminate repetitive `SELECT` statements during navigation.
+
+### 4.5 Route Skeletons & Button Component Consistency
+* **Authentic Skeletons**: Route-level `loading.tsx` skeletons must mirror the actual layout of their respective pages (e.g. drive quota and file table for `/files`, flashcards and stat blocks for `/review`, telemetry grids for `/admin`) rather than generic card placeholders.
+* **Instant Top Progress Bar**: Global page navigation transitions provide 0ms visual feedback via `<NavigationProgress />` (`src/components/navigation-progress.tsx`).
+* **Button Component Discipline**: Always use `<Button>` or `<ButtonLink>` from `src/components/ui.tsx`. Confirmation modal cancel buttons must use `variant="ghost"`. Primary CTAs ("Start free") must include `pulse-ring`.
+* **Footer Navigation Policy**: The certificate link is omitted from the footer navigation and preserved in the learner completion flow and profile menus.
+
 ---
 
 ## 5. Testing & Quality Assurance

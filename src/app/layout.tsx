@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Nav, Footer } from "@/components/nav";
+import { NavigationProgress } from "@/components/navigation-progress";
 import { FeedbackButton } from "@/components/feedback-button";
 import { getTheme } from "@/lib/theme";
 import "./globals.css";
@@ -138,6 +139,7 @@ export default async function RootLayout({
         >
           Skip to content
         </a>
+        <NavigationProgress />
         <Nav />
         <main
           id="main"

@@ -8,6 +8,7 @@ PyLabs implements a server-authoritative, opaque session token architecture rath
 1. **Instant Revocation**: When a session is revoked (upon logout, password change, account deactivation, or admin action), deleting the corresponding row in the `sessions` table revokes access immediately across all edge locations. A signed JWT cannot be reliably revoked without maintaining an edge-wide blocklist.
 2. **Zero Client Storage Leakage**: The session token is stored in an `httpOnly`, `SameSite=Lax`, `Secure` cookie named `MahadiLabs_session`. Client-side JavaScript cannot read or exfiltrate the token.
 3. **Memoized Request Resolution**: `currentUser()` wraps user lookup with React's `cache()`. Even if multiple server components, layouts, and page headers invoke `currentUser()`, the database query is executed only once per HTTP request.
+4. **Throttled Activity Touches**: `currentUser()` updates the user's `lastSeenAt` timestamp at most once every 5 minutes (300 seconds). This eliminates synchronous `UPDATE users SET lastSeenAt` writes on every intra-site link click, keeping page navigations completely read-only on the database layer.
 
 ```mermaid
 sequenceDiagram

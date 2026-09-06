@@ -2734,6 +2734,8 @@ export async function adminDeleteNotification(id: number): Promise<void> {
   await rawRun(`DELETE FROM notifications WHERE id = ?`, id);
 }
 
+const verifiedVersionNotifications = new Set<string>();
+
 /**
  * Ensures a broadcast notification exists for a released version.
  * If not already dispatched, creates a broadcast notification for all learners.
@@ -2744,11 +2746,18 @@ export async function ensureVersionNotification(entry: {
   summary: string;
   type?: string;
 }): Promise<boolean> {
+  if (verifiedVersionNotifications.has(entry.version)) {
+    return false;
+  }
+
   const existing = await rawGet<{ id: number }>(
     `SELECT id FROM notifications WHERE version = ?`,
     entry.version,
   );
-  if (existing) return false;
+  if (existing) {
+    verifiedVersionNotifications.add(entry.version);
+    return false;
+  }
 
   await createNotification({
     title: `PyLabs ${entry.version}: ${entry.title}`,
@@ -2757,6 +2766,7 @@ export async function ensureVersionNotification(entry: {
     type: "update",
     version: entry.version,
   });
+  verifiedVersionNotifications.add(entry.version);
   return true;
 }
 
