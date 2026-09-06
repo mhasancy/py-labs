@@ -63,9 +63,10 @@ export function DocsClient() {
                   Username-First Account
                 </h4>
                 <p className="mt-1.5 text-xs text-muted-fg">
-                  You can register with just a unique username and password. An
-                  email address is entirely optional, putting your privacy and
-                  simplicity first.
+                  You can register with just a unique username (5–12 characters:
+                  lowercase letters, digits, and underscores, starting with a letter)
+                  and a password. An email address is entirely optional, putting your
+                  privacy and simplicity first.
                 </p>
               </div>
               <div className="rounded-xl border border-border/80 bg-bg-subtle/50 p-4">
@@ -86,9 +87,10 @@ export function DocsClient() {
               </div>
             </div>
             <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-xs">
-              <strong className="font-semibold text-fg">Tip:</strong> You can link
-              Google OAuth at any time to your existing username account for seamless
-              one-click sign-in without losing any of your saved progress.
+              <strong className="font-semibold text-fg">Tip:</strong> Google Sign-In
+              is also available at the bottom of the sign-in and registration forms as a
+              convenient one-click option. You can also link Google OAuth to your username
+              at any time from Account Settings.
             </div>
           </div>
         ),
@@ -224,7 +226,7 @@ export function DocsClient() {
               <Link href="/certificate" className="text-primary hover:underline font-medium">
                 Certificate Portal
               </Link>
-              .
+              , or access it directly from your learner profile menu in the navigation bar.
             </p>
           </div>
         ),
@@ -450,6 +452,10 @@ export function DocsClient() {
               {
                 q: "Do I need to install Python on my computer?",
                 a: "No. PyLabs executes Python directly in your web browser via Pyodide WebAssembly. You can write and run code on Windows, macOS, Linux, Chromebooks, and even mobile devices.",
+              },
+              {
+                q: "What are the requirements for choosing a username?",
+                a: "Your username serves as your unique login ID across PyLabs. It must be between 5 and 12 characters long, start with a letter, and contain only lowercase letters, digits, and underscores (e.g., alex_dev, py_coder).",
               },
               {
                 q: "Can I save my progress without creating an account?",

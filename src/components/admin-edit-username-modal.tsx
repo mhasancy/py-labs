@@ -76,7 +76,7 @@ function EditUsernameForm({
             ok: false,
             available: false,
             message:
-              "Usernames are 3–15 characters: lowercase letters, digits and underscores, starting with a letter.",
+              "Usernames are 5–12 characters: lowercase letters, digits and underscores, starting with a letter.",
           }
         : serverAvailability;
 
@@ -192,7 +192,7 @@ function EditUsernameForm({
             onChange={(e) => setUsername(e.target.value.toLowerCase())}
             placeholder="new_username"
             className="pl-8 font-mono text-sm"
-            maxLength={15}
+            maxLength={12}
             disabled={isPending}
             data-testid="input-edit-username"
           />
@@ -228,7 +228,7 @@ function EditUsernameForm({
             </div>
           ) : (
             <p className="text-muted-fg">
-              3–15 characters: letters, digits and underscores, starting with a
+              5–12 characters: letters, digits and underscores, starting with a
               letter.
             </p>
           )}

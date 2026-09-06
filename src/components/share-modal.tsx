@@ -95,9 +95,9 @@ export function ShareModal({
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
                 placeholder="Learner Username (@username)"
-                minLength={3}
-                maxLength={15}
-                pattern="[A-Za-z][A-Za-z0-9_]{2,14}"
+                minLength={5}
+                maxLength={12}
+                pattern="[A-Za-z][A-Za-z0-9_]{4,11}"
                 autoCapitalize="none"
                 autoCorrect="off"
                 data-testid={`input-share-id-${file.id}`}

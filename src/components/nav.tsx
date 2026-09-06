@@ -192,7 +192,7 @@ export async function Nav() {
                 variant="ghost"
                 size="sm"
                 aria-label="Course"
-                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
                 data-testid="link-course"
               >
                 <GraduationCap size={15} className="text-primary" />
@@ -206,7 +206,7 @@ export async function Nav() {
                 variant="ghost"
                 size="sm"
                 aria-label="Practice"
-                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
                 data-testid="link-practice"
               >
                 <Code2 size={15} className="text-primary" />
@@ -220,7 +220,7 @@ export async function Nav() {
                 variant="ghost"
                 size="sm"
                 aria-label="Playground"
-                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
                 data-testid="link-playground"
               >
                 <TerminalSquare size={15} className="text-primary" />
@@ -234,7 +234,7 @@ export async function Nav() {
                 variant="ghost"
                 size="sm"
                 aria-label="Drive"
-                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
                 data-testid="link-drive"
               >
                 <HardDrive size={15} className="text-primary" />
@@ -298,7 +298,7 @@ export async function Nav() {
             <summary
               className={cn(
                 buttonClass({ variant: "ghost", size: "icon" }),
-                "cursor-pointer list-none h-8.5 w-8.5 rounded-xl border border-border/70 hover:bg-bg-subtle",
+                "cursor-pointer list-none h-8.5 w-8.5 rounded-md border border-border/70 hover:bg-bg-subtle",
               )}
               aria-label="Open navigation menu"
               title="Navigation menu"
@@ -319,7 +319,7 @@ export async function Nav() {
                     <Link
                       key={link.href}
                       href={link.href}
-                      className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+                      className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
                     >
                       {link.icon ? <link.icon size={14} className="shrink-0 text-primary" /> : null}
                       <span>{link.label}</span>
@@ -333,7 +333,7 @@ export async function Nav() {
                     {user.role === "admin" ? (
                       <Link
                         href="/admin"
-                        className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-accent"
+                        className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-accent"
                       >
                         <Shield size={14} />
                         Admin console

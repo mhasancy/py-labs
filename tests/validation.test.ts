@@ -35,17 +35,17 @@ describe("signupSchema", () => {
     if (parsed.success) expect(parsed.data.username).toBe("ada_99_x");
   });
 
-  it("enforces the 3–15 character ID window", () => {
-    for (const handle of ["a", "ab", "a".repeat(16)]) {
+  it("enforces the 5–12 character ID window", () => {
+    for (const handle of ["a", "ab", "abc", "abcd", "a".repeat(13)]) {
       expect(
         signupSchema.safeParse({ ...base, username: handle }).success,
       ).toBe(false);
     }
     expect(
-      signupSchema.safeParse({ ...base, username: "abc" }).success,
+      signupSchema.safeParse({ ...base, username: "a".repeat(5) }).success,
     ).toBe(true);
     expect(
-      signupSchema.safeParse({ ...base, username: "a".repeat(15) }).success,
+      signupSchema.safeParse({ ...base, username: "a".repeat(12) }).success,
     ).toBe(true);
   });
 
