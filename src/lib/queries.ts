@@ -900,15 +900,12 @@ export async function progressSnapshot(userId: number): Promise<ProgressSnapshot
     };
   }
 
-  const board = await leaderboard(500);
-  const rankIndex = board.findIndex((entry) => entry.userId === userId);
-
   return {
     lessons,
     exercises,
     quizzes,
     xp: await xpForUser(userId),
-    rank: rankIndex === -1 ? null : rankIndex + 1,
+    rank: null,
     streak: await streakForUser(userId),
   };
 }
@@ -1021,7 +1018,27 @@ const LEADERBOARD_SQL = `
     AND COALESCE(lo.included, CASE WHEN u.role = 'admin' THEN 0 ELSE 1 END) = 1
 `;
 
+let leaderboardCache: {
+  timestamp: number;
+  data: LeaderboardRow[];
+} | null = null;
+
+const LEADERBOARD_CACHE_TTL_MS = 60_000;
+
+/** Clears the in-memory leaderboard cache (for tests or following role/visibility overrides). */
+export function invalidateLeaderboardCache(): void {
+  leaderboardCache = null;
+}
+
 export async function leaderboard(limit = 50): Promise<LeaderboardRow[]> {
+  const now = Date.now();
+  if (
+    leaderboardCache &&
+    now - leaderboardCache.timestamp < LEADERBOARD_CACHE_TTL_MS
+  ) {
+    return leaderboardCache.data.slice(0, limit);
+  }
+
   const rows = await rawAll(LEADERBOARD_SQL) as {
     userId: number;
     name: string;
@@ -1034,35 +1051,45 @@ export async function leaderboard(limit = 50): Promise<LeaderboardRow[]> {
     perfect: number;
   }[];
 
-  return (
-    rows
-      .map((row) => ({
-        userId: row.userId,
-        name: row.name,
-        lessonsCompleted: row.lessonsCompleted,
-        exercisesPassed: row.exercisesPassed,
-        quizPoints: row.quizPoints,
-        quizzesTaken: row.quizzesTaken,
-        accuracy: row.answered
-          ? Math.round((row.correct / row.answered) * 100)
-          : 0,
-        xp:
-          row.lessonsCompleted * XP.lessonCompleted +
-          row.exercisesPassed * XP.exercisePassed +
-          row.quizPoints * XP.quizCorrect +
-          row.perfect * XP.perfectQuizBonus,
-      }))
-      .filter((row) => row.xp > 0)
-      .sort(
-        (a, b) =>
-          b.xp - a.xp ||
-          b.lessonsCompleted - a.lessonsCompleted ||
-          a.name.localeCompare(b.name),
-      )
-      .slice(0, limit)
-      // Positions are assigned after sorting so the caller never has to re-rank.
-      .map((row, index) => ({ ...row, position: index + 1 }))
-  );
+  const fullLeaderboard = rows
+    .map((row) => ({
+      userId: row.userId,
+      name: row.name,
+      lessonsCompleted: row.lessonsCompleted,
+      exercisesPassed: row.exercisesPassed,
+      quizPoints: row.quizPoints,
+      quizzesTaken: row.quizzesTaken,
+      accuracy: row.answered
+        ? Math.round((row.correct / row.answered) * 100)
+        : 0,
+      xp:
+        row.lessonsCompleted * XP.lessonCompleted +
+        row.exercisesPassed * XP.exercisePassed +
+        row.quizPoints * XP.quizCorrect +
+        row.perfect * XP.perfectQuizBonus,
+    }))
+    .filter((row) => row.xp > 0)
+    .sort(
+      (a, b) =>
+        b.xp - a.xp ||
+        b.lessonsCompleted - a.lessonsCompleted ||
+        a.name.localeCompare(b.name),
+    )
+    .map((row, index) => ({ ...row, position: index + 1 }));
+
+  leaderboardCache = {
+    timestamp: now,
+    data: fullLeaderboard,
+  };
+
+  return fullLeaderboard.slice(0, limit);
+}
+
+/** Returns a user's course rank, or null if unranked (0 XP). */
+export async function rankForUser(userId: number): Promise<number | null> {
+  const board = await leaderboard(1000);
+  const entry = board.find((e) => e.userId === userId);
+  return entry ? entry.position : null;
 }
 
 /**
@@ -1072,6 +1099,7 @@ export async function setLeaderboardOverride(
   userId: number,
   included: number,
 ): Promise<void> {
+  invalidateLeaderboardCache();
   const now = Date.now();
   await rawRun(
     `INSERT INTO leaderboard_overrides (user_id, included, updated_at)
