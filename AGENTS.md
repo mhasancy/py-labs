@@ -54,6 +54,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 * **RULE**: Single Admin via `ADMIN_EMAIL`.
   * Only the exact email matching `process.env.ADMIN_EMAIL` receives the `admin` role (`src/lib/roles.ts`).
   * The first visitor to sign in does NOT become admin.
+* **RULE**: Throttled User Activity Writes (`touchUser`).
+  * `currentUser()` in `src/lib/session.ts` throttles `touchUser` activity writes to at most once per 5 minutes per user (`Math.floor(Date.now() / 1000) - 300`).
+  * Never re-introduce unthrottled synchronous `UPDATE users SET lastSeenAt` database writes on every page navigation.
+* **RULE**: Navigation Query Efficiency & In-Memory Memoization.
+  * Never call heavy multi-table aggregations or global ranking queries (e.g. `progressSnapshot` or `leaderboard(500)`) in layout or navigation bars. Use targeted, isolated queries (e.g. `xpForUser`).
+  * In-memory memoization (`verifiedVersionNotifications` set in `src/lib/queries.ts`) must be maintained for broadcast notification checks to avoid redundant `SELECT` queries on every navigation.
 
 ### 1.4 Client-Side Execution & CORS
 * **RULE**: Python code executes 100% in the learner's browser tab via Pyodide v314 (CPython 3.14 WebAssembly).
@@ -191,6 +197,15 @@ Testing: Vitest 4.1.11 (unit/integration) | Playwright 1.62.1 (E2E)
    Reuse components from `src/components/ui/` (button, card, dialog, table, badge, etc.).
 3. **Support Dark and Light Modes**:
    Use Tailwind classes (`bg-card`, `text-foreground`, `border-border`, `bg-muted`).
+4. **Accurate Page Loading Skeletons & Navigation Progress**:
+   - Navigation transitions provide instant visual feedback via the 0ms top progress bar (`src/components/navigation-progress.tsx`).
+   - Page loading skeletons (`loading.tsx`) must **accurately mirror the specific page's actual visual structure** (e.g., storage meter + uploader + files table for `/files`; Leitner card + stat cards for `/review`; telemetry stat grid + charts for `/admin`). Never use a generic one-size-fits-all card grid for pages with distinct layouts.
+5. **Button Consistency & Design System Tokens**:
+   - All interactive triggers must use `<Button>` or `<ButtonLink>` from `src/components/ui.tsx`. Never use raw `<button>` elements with ad-hoc styling.
+   - Confirmation modal cancel buttons must always use `variant="ghost"`.
+   - Active counter badges must use `text-primary-fg bg-primary-fg/20 font-bold` for high contrast across themes.
+   - Primary "Start free" call-to-action buttons must maintain the `pulse-ring` halo effect.
+   - The Certificate link is omitted from the global footer and preserved in the course completion flow and learner menus.
 
 ### 4.4 Managing Content
 1. Course content lives in `content/*.json` (`m1.json` through `m6.json`, `quizzes/`, `reference/`, `cheatsheets.json`).

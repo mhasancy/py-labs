@@ -177,3 +177,6 @@ Protected by strict role verification (`requireAdmin()` in `src/lib/session.ts`)
    * Upload mutations are throttled to 30 uploads per user per hour.
    * Wrong security question answers trigger progressive lockouts via `security_recovery_limits`.
    * SMS OTP codes are hashed with SHA-256 and burned after 3 invalid attempts.
+5. **Throttled Session Touches & Navigation Efficiency**:
+   * `currentUser()` throttles `touchUser` activity updates to at most once per 5 minutes (`now() - 300s`), eliminating synchronous database writes during active route transitions while preserving accurate user telemetry.
+   * Global transitions leverage `<NavigationProgress />` for instant visual feedback, while route skeletons mirror precise page layouts.

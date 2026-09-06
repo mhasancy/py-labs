@@ -37,7 +37,7 @@ import { signOut } from "@/app/actions/auth";
 import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
 import {
-  progressSnapshot,
+  xpForUser,
   getUnreadNotificationCount,
   getUserNotifications,
   ensureVersionNotification,
@@ -95,12 +95,14 @@ export async function Nav() {
   const [user, theme] = await Promise.all([currentUser(), getTheme()]);
   let unreadCount = 0;
   let userNotifications: NotificationItem[] = [];
+  let userXp = 0;
   if (user) {
     try {
       await ensureVersionNotification(getLatestRelease());
-      [unreadCount, userNotifications] = await Promise.all([
+      [unreadCount, userNotifications, userXp] = await Promise.all([
         getUnreadNotificationCount(user.id),
         getUserNotifications(user.id, 20),
+        xpForUser(user.id),
       ]);
     } catch {
       // Graceful fallback
@@ -249,13 +251,13 @@ export async function Nav() {
 
           {user ? (
             <>
-              <NavTooltip label={`${(await progressSnapshot(user.id)).xp.toLocaleString()} total XP earned`}>
+              <NavTooltip label={`${userXp.toLocaleString()} total XP earned`}>
                 <span
                   className="hidden shrink-0 whitespace-nowrap items-center gap-1 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary sm:flex"
-                  aria-label={`${(await progressSnapshot(user.id)).xp.toLocaleString()} XP`}
+                  aria-label={`${userXp.toLocaleString()} XP`}
                 >
                   <Zap size={11} className="fill-primary text-primary" />
-                  <span>{(await progressSnapshot(user.id)).xp.toLocaleString()}</span>
+                  <span>{userXp.toLocaleString()}</span>
                 </span>
               </NavTooltip>
 
@@ -387,14 +389,6 @@ export function Footer() {
 
         {/* Version, Policy & Logs */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <Link
-            href="/certificate"
-            className="font-medium text-muted-fg hover:text-fg hover:underline transition-colors"
-            data-testid="link-footer-certificate"
-          >
-            Certificate
-          </Link>
-          <span className="text-muted-fg/40">·</span>
           <Link
             href="/docs"
             className="font-medium text-muted-fg hover:text-fg hover:underline transition-colors"
