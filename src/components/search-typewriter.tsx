@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { inputClass } from "./ui";
@@ -21,6 +21,21 @@ export function SearchTypewriter() {
   const [suggestionIndex, setSuggestionIndex] = useState(0);
   const [displayedText, setDisplayedText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (
+        (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) &&
+        !["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName)
+      ) {
+        e.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   useEffect(() => {
     const currentSuggestion = SEARCH_SUGGESTIONS[suggestionIndex];
@@ -55,9 +70,10 @@ export function SearchTypewriter() {
       <div className="relative flex items-center">
         <Search
           size={14}
-          className="pointer-events-none absolute left-2.5 text-muted-fg/80 transition-colors"
+          className="pointer-events-none absolute left-2.5 text-muted-fg/80 dark:text-zinc-300 transition-colors"
         />
         <input
+          ref={inputRef}
           name="q"
           type="search"
           autoComplete="off"
@@ -69,10 +85,19 @@ export function SearchTypewriter() {
           aria-label="Search the course"
           className={cn(
             inputClass,
-            "h-8.5 w-36 lg:w-40 xl:w-48 2xl:w-56 pl-8 pr-3 text-xs rounded-xl bg-bg-subtle/70 border-border/70 focus:bg-card focus:border-primary/60 transition-all placeholder:text-muted-fg/75",
+            "h-8.5 w-36 lg:w-40 xl:w-48 2xl:w-56 pl-8 pr-8 text-xs rounded-xl",
+            "bg-bg-subtle/70 border-border/70 placeholder:text-muted-fg/75",
+            "dark:bg-white/[0.08] dark:hover:bg-white/[0.12] dark:border-white/20 dark:hover:border-white/35 dark:text-zinc-100 dark:placeholder:text-zinc-400",
+            "focus:bg-card dark:focus:bg-white/[0.12] focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all shadow-xs",
           )}
           data-testid="input-search"
         />
+        <kbd
+          className="pointer-events-none absolute right-2.5 hidden xl:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono font-medium text-muted-fg/80 dark:text-zinc-400 bg-black/5 dark:bg-white/10 rounded border border-border/80 dark:border-white/15"
+          aria-hidden="true"
+        >
+          /
+        </kbd>
       </div>
     </form>
   );

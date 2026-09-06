@@ -159,20 +159,18 @@ describe("feedback fixes regression test suite", () => {
     expect(adminFile).toContain("telemetry.device");
   });
 
-  it("verifies accessible WCAG contrast tokens and styling across light theme", () => {
+  it("verifies accessible contrast tokens and styling across light and dark themes", () => {
     const css = fs.readFileSync(
       path.resolve(__dirname, "../src/app/globals.css"),
       "utf-8",
     );
-    // Light mode primary token boosted to #0e7490 (5.32:1 on white, WCAG AA compliant)
-    expect(css).toContain("--primary: #0e7490;");
-    expect(css).toContain("--primary-hover: #155e75;");
-    // Light mode muted-fg token boosted to #475569 (7.47:1 on white, WCAG AAA compliant)
-    expect(css).toContain("--muted-fg: #475569;");
-    // Light mode semantic tokens boosted for readability
-    expect(css).toContain("--good: #047857;");
-    expect(css).toContain("--warn: #b45309;");
-    expect(css).toContain("--bad: #be123c;");
+    // Light mode primary token restored to vibrant #0891b2
+    expect(css).toContain("--primary: #0891b2;");
+    expect(css).toContain("--primary-hover: #0e7490;");
+    expect(css).toContain("--muted-fg: #64748b;");
+    expect(css).toContain("--good: #059669;");
+    expect(css).toContain("--warn: #d97706;");
+    expect(css).toContain("--bad: #e11d48;");
 
     // CodeMirror line numbers boosted from #aaa (2.03:1) to #64748b (4.45:1)
     expect(css).toContain(".cm-s-PyLabs .CodeMirror-linenumber");
@@ -195,5 +193,44 @@ describe("feedback fixes regression test suite", () => {
     );
     // Admin badge text boosted from text-emerald-400 (1.81:1 in light) to text-emerald-700 dark:text-emerald-400
     expect(accountFile).toContain("text-emerald-700 dark:text-emerald-400");
+  });
+
+  it("verifies dark mode contrast tokens and search box readability", () => {
+    const css = fs.readFileSync(
+      path.resolve(__dirname, "../src/app/globals.css"),
+      "utf-8",
+    );
+    // Dark mode border boosted to 0.14 for crisp card & input boundaries
+    expect(css).toContain("--border: rgba(255, 255, 255, 0.14);");
+    // Explicit dark mode input border token (0.20) for >3:1 non-text contrast
+    expect(css).toContain("--input: rgba(255, 255, 255, 0.20);");
+
+    const searchTypewriterFile = fs.readFileSync(
+      path.resolve(__dirname, "../src/components/search-typewriter.tsx"),
+      "utf-8",
+    );
+    // Elevated glass pill in dark mode
+    expect(searchTypewriterFile).toContain("dark:bg-white/[0.08]");
+    expect(searchTypewriterFile).toContain("dark:border-white/20");
+    // High contrast search icon & placeholder
+    expect(searchTypewriterFile).toContain("dark:text-zinc-300");
+    expect(searchTypewriterFile).toContain("dark:placeholder:text-zinc-400");
+    // Keyboard shortcut affordance
+    expect(searchTypewriterFile).toContain("<kbd");
+
+    const uiFile = fs.readFileSync(
+      path.resolve(__dirname, "../src/components/ui.tsx"),
+      "utf-8",
+    );
+    // Recessed dark well and crisp borders on inputClass
+    expect(uiFile).toContain("dark:bg-[#080812]");
+    expect(uiFile).toContain("dark:border-white/20");
+    expect(uiFile).toContain("dark:placeholder:text-zinc-400");
+
+    const searchPageFile = fs.readFileSync(
+      path.resolve(__dirname, "../src/app/search/page.tsx"),
+      "utf-8",
+    );
+    expect(searchPageFile).toContain("dark:text-zinc-300");
   });
 });

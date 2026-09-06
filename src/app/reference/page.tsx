@@ -38,7 +38,7 @@ export default function ReferencePage() {
         <div className="relative min-w-0 flex-1">
           <Search
             size={16}
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-fg"
+            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-500 dark:text-zinc-300"
           />
           <input
             id="reference-search"

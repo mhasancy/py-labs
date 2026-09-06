@@ -200,7 +200,7 @@ export function Field({
 }
 
 export const inputClass =
-  "h-10 w-full rounded-lg border border-border bg-card px-3 text-sm outline-none placeholder:text-muted-fg/70 focus:border-primary focus:ring-2 focus:ring-primary/25";
+  "h-10 w-full rounded-lg border border-border dark:border-white/20 bg-card dark:bg-[#080812] px-3 text-sm outline-none placeholder:text-muted-fg/70 dark:placeholder:text-zinc-400 focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors";
 
 export function Input({
   className,
@@ -208,7 +208,10 @@ export function Input({
 }: ComponentProps<typeof ShadInput>) {
   return (
     <ShadInput
-      className={cn("h-10 rounded-lg border-border bg-card", className)}
+      className={cn(
+        "h-10 rounded-lg border-border dark:border-white/20 bg-card dark:bg-[#080812] placeholder:text-muted-fg/70 dark:placeholder:text-zinc-400",
+        className,
+      )}
       {...rest}
     />
   );
