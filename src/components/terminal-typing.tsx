@@ -252,7 +252,7 @@ export function TerminalTyping() {
 
         {/* Terminal Output or Status */}
         {output ? (
-          <div className="mt-3 rounded-xl border border-primary/25 bg-primary/10 px-4 py-2.5 font-mono text-xs text-cyan-800 dark:text-primary shadow-inner">
+          <div className="mt-3 rounded-xl border border-primary/25 bg-primary/10 px-4 py-2.5 font-mono text-xs text-primary shadow-inner">
             <div className="flex items-center gap-2">
               <span className="select-none text-slate-600 dark:text-muted-fg font-bold">⇒</span>
               <span className="font-semibold">{output}</span>
