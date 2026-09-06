@@ -186,7 +186,7 @@ export async function shareOwnFileWithUser(
     return {
       ok: false,
       message:
-        "Enter a valid learner ID: 3–15 letters, digits or underscores, starting with a letter.",
+        "Enter a valid learner ID: 5–12 letters, digits or underscores, starting with a letter.",
     };
   }
   const recipient = await getUserByUsername(username);

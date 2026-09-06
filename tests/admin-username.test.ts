@@ -66,12 +66,12 @@ describe("checkUsernameAvailability", () => {
     expect(r1.ok).toBe(false);
     expect(r1.available).toBe(false);
 
-    // Too short (< 3 chars)
-    const r2 = await adminActions.checkUsernameAvailability("ab");
+    // Too short (< 5 chars)
+    const r2 = await adminActions.checkUsernameAvailability("abcd");
     expect(r2.ok).toBe(false);
 
-    // Too long (> 15 chars)
-    const r3 = await adminActions.checkUsernameAvailability("toolongusername123");
+    // Too long (> 12 chars)
+    const r3 = await adminActions.checkUsernameAvailability("toolonguser123");
     expect(r3.ok).toBe(false);
 
     // Special characters/dashes

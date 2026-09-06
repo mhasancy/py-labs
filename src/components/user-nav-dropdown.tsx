@@ -48,7 +48,7 @@ export function UserNavDropdown({ user }: UserNavDropdownProps) {
     <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
       <DropdownMenuTrigger
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-xl border border-border/70 bg-card/90 px-2 py-1 text-xs font-semibold text-fg shadow-xs transition-all hover:border-border hover:bg-bg-subtle focus:outline-hidden focus:ring-2 focus:ring-primary/30 cursor-pointer select-none",
+          "inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-card/90 px-2 py-1 text-xs font-semibold text-fg shadow-xs transition-all hover:border-border hover:bg-bg-subtle focus:outline-hidden focus:ring-2 focus:ring-primary/30 cursor-pointer select-none",
           open && "border-primary/50 bg-primary/5",
         )}
         data-testid="link-account"

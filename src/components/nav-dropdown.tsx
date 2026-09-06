@@ -59,7 +59,7 @@ export function NavDropdown({
     <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
       <DropdownMenuTrigger
         className={cn(
-          "inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors outline-hidden cursor-pointer select-none",
+          "inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors outline-hidden cursor-pointer select-none",
           active || open
             ? "text-primary bg-primary/10 font-semibold"
             : "text-muted-fg hover:bg-accent hover:text-fg",
@@ -87,7 +87,7 @@ export function NavDropdown({
             <DropdownMenuItem
               key={item.href}
               asChild
-              className="animate-dropdown-item cursor-pointer rounded-lg p-2 focus:bg-accent focus:text-fg transition-colors"
+              className="animate-dropdown-item cursor-pointer rounded-md p-2 focus:bg-accent focus:text-fg transition-colors"
               style={{ animationDelay: `${idx * 45}ms` }}
             >
               <Link href={item.href} className="flex items-start gap-2.5 w-full">

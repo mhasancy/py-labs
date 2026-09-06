@@ -29,11 +29,11 @@ export const XP = {
  * Username rules.
  *
  * The username IS the login ID, so it stays conservative and typed easily:
- * lowercase letters, digits, underscores, starting with a letter, 3–15 long.
+ * lowercase letters, digits, underscores, starting with a letter, 5–12 long.
  */
-export const USERNAME_MIN = 3;
-export const USERNAME_MAX = 15;
-export const USERNAME_PATTERN = /^[a-z][a-z0-9_]{2,14}$/;
+export const USERNAME_MIN = 5;
+export const USERNAME_MAX = 12;
+export const USERNAME_PATTERN = /^[a-z][a-z0-9_]{4,11}$/;
 
 export const normalizeUsername = (raw: string): string =>
   raw.trim().toLowerCase();

@@ -25,7 +25,12 @@ import {
   rejectAdminRecoveryRequest,
   setLeaderboardOverride,
 } from "@/lib/queries";
-import { USERNAME_PATTERN, normalizeUsername } from "@/lib/scoring";
+import {
+  USERNAME_PATTERN,
+  USERNAME_MIN,
+  USERNAME_MAX,
+  normalizeUsername,
+} from "@/lib/scoring";
 import { requireAdmin } from "@/lib/session";
 import { deleteObject } from "@/lib/storage";
 import { ADMIN_APPROVAL_TTL_MS, placeholderEmail } from "@/lib/recovery";
@@ -220,7 +225,7 @@ export async function checkUsernameAvailability(
       ok: false,
       available: false,
       message:
-        "Usernames are 3–15 characters: lowercase letters, digits and underscores, starting with a letter.",
+        `Usernames are ${USERNAME_MIN}–${USERNAME_MAX} characters: lowercase letters, digits and underscores, starting with a letter.`,
     };
   }
 
@@ -280,7 +285,7 @@ export async function updateUserUsername(
     return {
       ok: false,
       message:
-        "Usernames are 3–15 characters: lowercase letters, digits and underscores, starting with a letter.",
+        `Usernames are ${USERNAME_MIN}–${USERNAME_MAX} characters: lowercase letters, digits and underscores, starting with a letter.`,
     };
   }
 

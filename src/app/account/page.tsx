@@ -15,7 +15,6 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
-  Target,
   UserRound,
   Zap,
   LogOut,
@@ -23,7 +22,6 @@ import {
 import { Button, ButtonLink, Card, PageHeader } from "@/components/ui";
 import { signOut } from "@/app/actions/auth";
 import { ChangePasswordForm } from "@/components/change-password-form";
-import { DailyGoalForm } from "@/components/daily-goal-form";
 import { PhoneForm } from "@/components/phone-form";
 import { ProfileNameForm } from "@/components/profile-form";
 import { UserHandle } from "@/components/user-handle";
@@ -235,9 +233,9 @@ export default async function AccountPage({
 
       {/* 3. Main 2-Column Responsive Settings Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-        {/* Left Column: Identity & Profile Details */}
+        {/* Left Column: Edit Profile, Change Password, Account Identity, Authentication & Session Security */}
         <div className="space-y-6">
-          {/* Edit Profile Form */}
+          {/* 1. Edit Profile Form */}
           <Card className="p-5 space-y-3.5">
             <div className="flex items-center gap-2">
               <UserRound size={16} className="text-primary" />
@@ -255,7 +253,21 @@ export default async function AccountPage({
             />
           </Card>
 
-          {/* Account Identity */}
+          {/* 2. Change Password Form */}
+          <Card className="p-5 space-y-3.5">
+            <div className="flex items-center gap-2">
+              <KeyRound size={16} className="text-primary" />
+              <div>
+                <h3 className="text-sm font-semibold">Change Password</h3>
+                <p className="text-xs text-muted-fg">
+                  Updates secure PBKDF2 hash and signs out other devices.
+                </p>
+              </div>
+            </div>
+            <ChangePasswordForm />
+          </Card>
+
+          {/* 3. Account Identity */}
           <Card className="p-5 space-y-3">
             <div>
               <h3 className="text-sm font-semibold">Account Identity</h3>
@@ -302,38 +314,7 @@ export default async function AccountPage({
             </dl>
           </Card>
 
-          {/* Daily Goal */}
-          <Card className="p-5 space-y-3">
-            <div className="flex items-center gap-2">
-              <Target size={16} className="text-primary" />
-              <div>
-                <h3 className="text-sm font-semibold">Daily Learning Target</h3>
-                <p className="text-xs text-muted-fg">
-                  Set daily completed activities goal.
-                </p>
-              </div>
-            </div>
-            <DailyGoalForm initialGoal={user.dailyGoal} />
-          </Card>
-        </div>
-
-        {/* Right Column: Password, Security & Recovery */}
-        <div className="space-y-6">
-          {/* Change Password Form */}
-          <Card className="p-5 space-y-3.5">
-            <div className="flex items-center gap-2">
-              <KeyRound size={16} className="text-primary" />
-              <div>
-                <h3 className="text-sm font-semibold">Change Password</h3>
-                <p className="text-xs text-muted-fg">
-                  Updates secure PBKDF2 hash and signs out other devices.
-                </p>
-              </div>
-            </div>
-            <ChangePasswordForm />
-          </Card>
-
-          {/* Sign-in Methods Overview */}
+          {/* 4. Authentication & Session Security */}
           <Card className="p-5 space-y-3">
             <div>
               <h3 className="text-sm font-semibold">Authentication & Session Security</h3>
@@ -377,6 +358,10 @@ export default async function AccountPage({
               </div>
             </dl>
           </Card>
+        </div>
+
+        {/* Right Column: Account Recovery (“Ways Back In”) */}
+        <div className="space-y-6">
 
           {/* Self-Service Recovery Center */}
           <Card className="p-5 space-y-4">

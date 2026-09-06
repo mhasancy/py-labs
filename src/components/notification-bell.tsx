@@ -221,7 +221,7 @@ export function NotificationBell({
         aria-label={`Notifications (${unreadCount} unread)`}
         aria-expanded={isOpen}
         data-testid="button-notification-bell"
-        className={`relative inline-flex size-9 items-center justify-center rounded-lg border transition-all focus:outline-none focus:ring-2 focus:ring-primary/40 ${
+        className={`relative inline-flex size-9 items-center justify-center rounded-md border transition-all focus:outline-none focus:ring-2 focus:ring-primary/40 ${
           isOpen
             ? "border-primary/50 bg-primary/10 text-primary shadow-sm"
             : "border-border/80 bg-card hover:border-border hover:bg-bg-subtle text-fg"

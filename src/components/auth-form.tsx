@@ -110,27 +110,6 @@ export function AuthForm({
         </p>
       ) : null}
 
-      {googleEnabled ? (
-        <>
-          <a
-            href={`/api/auth/google${next ? `?next=${encodeURIComponent(next)}` : ""}`}
-            className={
-              buttonClass({ variant: "outline", size: "lg" }) + " w-full"
-            }
-            data-testid="button-google"
-          >
-            <GoogleMark />
-            Continue with Google
-          </a>
-
-          <div className="flex items-center gap-3 text-xs text-muted-fg">
-            <span className="h-px flex-1 bg-border" />
-            {isSignup ? "or create an ID" : "or use your ID"}
-            <span className="h-px flex-1 bg-border" />
-          </div>
-        </>
-      ) : null}
-
       <form action={submit} className="space-y-4">
         {next ? <input type="hidden" name="next" value={next} /> : null}
 
@@ -138,14 +117,14 @@ export function AuthForm({
           <>
             <Field
               label="Username"
-              hint="3–15 characters: letters, digits and underscores, starting with a letter. This is your login."
+              hint="5–12 characters: letters, digits and underscores, starting with a letter. This is your login."
             >
               <Input
                 name="username"
                 autoComplete="username"
-                pattern="[A-Za-z][A-Za-z0-9_]{2,14}"
-                minLength={3}
-                maxLength={15}
+                pattern="[A-Za-z][A-Za-z0-9_]{4,11}"
+                minLength={5}
+                maxLength={12}
                 required
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
@@ -276,6 +255,27 @@ export function AuthForm({
               : "Sign in"}
         </Button>
       </form>
+
+      {googleEnabled ? (
+        <>
+          <div className="flex items-center gap-3 text-xs text-muted-fg">
+            <span className="h-px flex-1 bg-border" />
+            or continue with
+            <span className="h-px flex-1 bg-border" />
+          </div>
+
+          <a
+            href={`/api/auth/google${next ? `?next=${encodeURIComponent(next)}` : ""}`}
+            className={
+              buttonClass({ variant: "outline", size: "lg" }) + " w-full"
+            }
+            data-testid="button-google"
+          >
+            <GoogleMark />
+            Continue with Google
+          </a>
+        </>
+      ) : null}
 
       {!isSignup ? (
         <p className="text-center text-sm text-muted-fg">
