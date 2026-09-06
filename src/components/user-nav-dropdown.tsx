@@ -92,55 +92,55 @@ export function UserNavDropdown({ user }: UserNavDropdownProps) {
 
         <DropdownMenuItem
           asChild
-          className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-accent focus:text-fg transition-colors"
+          className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium text-fg focus:bg-accent focus:text-fg transition-colors"
           style={{ animationDelay: "0ms" }}
         >
           <Link href="/dashboard" className="flex items-center gap-2.5 w-full">
-            <LayoutDashboard size={15} className="text-primary" />
+            <LayoutDashboard size={15} className="text-muted-fg shrink-0" />
             <span>Dashboard</span>
           </Link>
         </DropdownMenuItem>
 
         <DropdownMenuItem
           asChild
-          className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-accent focus:text-fg transition-colors"
+          className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium text-fg focus:bg-accent focus:text-fg transition-colors"
           style={{ animationDelay: "35ms" }}
         >
           <Link href="/account" className="flex items-center gap-2.5 w-full">
-            <UserRound size={15} className="text-muted-fg" />
+            <UserRound size={15} className="text-muted-fg shrink-0" />
             <span>Account & Profile</span>
           </Link>
         </DropdownMenuItem>
 
         <DropdownMenuItem
           asChild
-          className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-accent focus:text-fg transition-colors"
+          className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium text-fg focus:bg-accent focus:text-fg transition-colors"
           style={{ animationDelay: "70ms" }}
         >
           <Link href="/files" className="flex items-center gap-2.5 w-full">
-            <HardDrive size={15} className="text-muted-fg" />
+            <HardDrive size={15} className="text-muted-fg shrink-0" />
             <span>My Drive</span>
           </Link>
         </DropdownMenuItem>
 
         <DropdownMenuItem
           asChild
-          className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-accent focus:text-fg transition-colors"
+          className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium text-fg focus:bg-accent focus:text-fg transition-colors"
           style={{ animationDelay: "105ms" }}
         >
           <Link href="/achievements" className="flex items-center gap-2.5 w-full">
-            <Trophy size={15} className="text-muted-fg" />
+            <Trophy size={15} className="text-muted-fg shrink-0" />
             <span>Achievements</span>
           </Link>
         </DropdownMenuItem>
 
         <DropdownMenuItem
           asChild
-          className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-accent focus:text-fg transition-colors"
+          className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium text-fg focus:bg-accent focus:text-fg transition-colors"
           style={{ animationDelay: "130ms" }}
         >
           <Link href="/certificate" className="flex items-center gap-2.5 w-full" data-testid="link-dropdown-certificate">
-            <Award size={15} className="text-primary" />
+            <Award size={15} className="text-muted-fg shrink-0" />
             <span>Course Certificate</span>
           </Link>
         </DropdownMenuItem>
@@ -148,11 +148,11 @@ export function UserNavDropdown({ user }: UserNavDropdownProps) {
         {user.role === "admin" && (
           <DropdownMenuItem
             asChild
-            className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-semibold text-primary focus:bg-primary/10 transition-colors"
+            className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium text-fg focus:bg-accent focus:text-fg transition-colors"
             style={{ animationDelay: "155ms" }}
           >
             <Link href="/admin" className="flex items-center gap-2.5 w-full">
-              <Shield size={15} />
+              <Shield size={15} className="text-muted-fg shrink-0" />
               <span>Admin Console</span>
             </Link>
           </DropdownMenuItem>

@@ -233,4 +233,20 @@ describe("feedback fixes regression test suite", () => {
     );
     expect(searchPageFile).toContain("dark:text-zinc-300");
   });
+
+  it("verifies user dropdown menu items have consistent icon and text colors", () => {
+    const dropdownFile = fs.readFileSync(
+      path.resolve(__dirname, "../src/components/user-nav-dropdown.tsx"),
+      "utf-8",
+    );
+    // All items should have text-muted-fg on their icons (no ad-hoc text-primary on Dashboard or Certificate)
+    expect(dropdownFile).not.toContain('<LayoutDashboard size={15} className="text-primary"');
+    expect(dropdownFile).not.toContain('<Award size={15} className="text-primary"');
+    expect(dropdownFile).toContain('<LayoutDashboard size={15} className="text-muted-fg shrink-0"');
+    expect(dropdownFile).toContain('<Award size={15} className="text-muted-fg shrink-0"');
+    expect(dropdownFile).toContain('<UserRound size={15} className="text-muted-fg shrink-0"');
+    expect(dropdownFile).toContain('<HardDrive size={15} className="text-muted-fg shrink-0"');
+    expect(dropdownFile).toContain('<Trophy size={15} className="text-muted-fg shrink-0"');
+    expect(dropdownFile).toContain('<Shield size={15} className="text-muted-fg shrink-0"');
+  });
 });
