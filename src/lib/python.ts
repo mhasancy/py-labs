@@ -361,6 +361,16 @@ export type GradeResult = {
  * Runs the learner's code, then the exercise's assertions in the same namespace
  * with OUTPUT (captured stdout) and LINES (non-empty lines) available.
  */
+function normalizeOutput(text: string): string {
+  return text
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .split("\n")
+    .map((line) => line.trimEnd())
+    .join("\n")
+    .trim();
+}
+
 export async function gradeExercise(
   code: string,
   options: { tests?: string; expectedOutput?: string; stdin?: string },
@@ -389,6 +399,19 @@ export async function gradeExercise(
         errorLine: null,
       };
     }
+    const isTestError =
+      result.error.includes("<tests>") || result.error.includes('File "<tests>"');
+    if (isTestError) {
+      const errMatch = /(?:[A-Za-z_]+Error|Exception):\s*(.*)$/m.exec(result.error);
+      return {
+        passed: false,
+        output: result.output,
+        message: errMatch
+          ? `Check error: ${errMatch[0]}`
+          : "One of the checks encountered an issue. Check variable names and types.",
+        errorLine: null,
+      };
+    }
     return {
       passed: false,
       output: result.output,
@@ -398,8 +421,8 @@ export async function gradeExercise(
   }
 
   if (!options.tests && options.expectedOutput !== undefined) {
-    const got = result.output.trim();
-    const want = options.expectedOutput.trim();
+    const got = normalizeOutput(result.output);
+    const want = normalizeOutput(options.expectedOutput);
     if (got !== want) {
       return {
         passed: false,

@@ -253,6 +253,37 @@ export default async function AchievementsPage() {
   const stats = await achievementProgressStats(user.id);
   const earnedCount = earnedByCode.size;
 
+  const earnedList: Achievement[] = [];
+  const inProgressList: Achievement[] = [];
+  const lockedList: Achievement[] = [];
+
+  for (const achievement of all) {
+    if (earnedByCode.has(achievement.code)) {
+      earnedList.push(achievement);
+    } else {
+      const p = achievement.progress?.(stats);
+      if (p && p.value > 0) {
+        inProgressList.push(achievement);
+      } else {
+        lockedList.push(achievement);
+      }
+    }
+  }
+
+  // Most recently earned at the top
+  earnedList.sort(
+    (a, b) => (earnedByCode.get(b.code) ?? 0) - (earnedByCode.get(a.code) ?? 0),
+  );
+
+  // Highest completion percentage first among in-progress
+  inProgressList.sort((a, b) => {
+    const pa = a.progress?.(stats);
+    const pb = b.progress?.(stats);
+    const pctA = pa ? percentage(pa.value, pa.target) : 0;
+    const pctB = pb ? percentage(pb.value, pb.target) : 0;
+    return pctB - pctA;
+  });
+
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       <PageHeader
@@ -280,20 +311,81 @@ export default async function AchievementsPage() {
           hint="Keep practising to unlock more"
         />
       </section>
-      <section
-        className="grid gap-3.5 sm:grid-cols-2 md:grid-cols-3"
-        aria-label="Your achievements"
-      >
-        {all.map((achievement, i) => (
-          <div key={achievement.code} className={`float-up float-up-${(i % 9) + 1}`}>
-            <AchievementCard
-              achievement={achievement}
-              earnedAt={earnedByCode.get(achievement.code)}
-              stats={earnedByCode.has(achievement.code) ? undefined : stats}
-            />
+
+      {/* 1. Unlocked Milestones (Top tier) */}
+      {earnedList.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <h3 className="text-base font-semibold">Unlocked milestones</h3>
+            <Badge tone="good" className="text-xs font-bold">
+              {earnedList.length}
+            </Badge>
           </div>
-        ))}
-      </section>
+          <section
+            className="grid gap-3.5 sm:grid-cols-2 md:grid-cols-3"
+            aria-label="Unlocked achievements"
+          >
+            {earnedList.map((achievement, i) => (
+              <div key={achievement.code} className={`float-up float-up-${(i % 9) + 1}`}>
+                <AchievementCard
+                  achievement={achievement}
+                  earnedAt={earnedByCode.get(achievement.code)}
+                />
+              </div>
+            ))}
+          </section>
+        </div>
+      )}
+
+      {/* 2. In Progress (Middle tier) */}
+      {inProgressList.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <h3 className="text-base font-semibold">In progress</h3>
+            <Badge tone="primary" className="text-xs font-bold">
+              {inProgressList.length}
+            </Badge>
+          </div>
+          <section
+            className="grid gap-3.5 sm:grid-cols-2 md:grid-cols-3"
+            aria-label="In-progress achievements"
+          >
+            {inProgressList.map((achievement, i) => (
+              <div key={achievement.code} className={`float-up float-up-${(i % 9) + 1}`}>
+                <AchievementCard
+                  achievement={achievement}
+                  stats={stats}
+                />
+              </div>
+            ))}
+          </section>
+        </div>
+      )}
+
+      {/* 3. Locked Milestones (Bottom tier) */}
+      {lockedList.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <h3 className="text-base font-semibold text-muted-fg">Still ahead</h3>
+            <Badge tone="neutral" className="text-xs">
+              {lockedList.length}
+            </Badge>
+          </div>
+          <section
+            className="grid gap-3.5 sm:grid-cols-2 md:grid-cols-3"
+            aria-label="Locked achievements"
+          >
+            {lockedList.map((achievement, i) => (
+              <div key={achievement.code} className={`float-up float-up-${(i % 9) + 1}`}>
+                <AchievementCard
+                  achievement={achievement}
+                  stats={stats}
+                />
+              </div>
+            ))}
+          </section>
+        </div>
+      )}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Award } from "lucide-react";
 import { submitQuiz } from "@/app/actions/learn";
 import { Quiz, type QuizOutcome } from "@/components/quiz";
+import { XP } from "@/lib/scoring";
 import type { QuizQuestion } from "@/content";
 
 type QuizRunnerProps = {
@@ -32,8 +33,11 @@ export function QuizRunner({
   async function handleFinish(outcome: QuizOutcome) {
     setLastOutcome(outcome);
     if (!signedIn) {
+      const earnedXp =
+        outcome.score * XP.quizCorrect +
+        (outcome.score === outcome.total ? XP.perfectQuizBonus : 0);
       setNote(
-        "Sign in to save your marks and keep your progress in one place.",
+        `You scored ${outcome.score}/${outcome.total} (+${earnedXp} XP)! Sign in to keep your marks, claim your XP, and climb the leaderboard.`,
       );
       return;
     }
@@ -81,6 +85,7 @@ export function QuizRunner({
         title={title}
         mode={mode}
         best={best}
+        signedIn={signedIn}
         onFinish={handleFinish}
       />
     </div>

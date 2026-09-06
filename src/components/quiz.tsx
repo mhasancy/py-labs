@@ -9,8 +9,10 @@ import {
   Trophy,
   ArrowRight,
   ArrowLeft,
+  Lock,
 } from "lucide-react";
-import { Button, Badge, Progress } from "@/components/ui";
+import { Button, ButtonLink, Badge, Progress } from "@/components/ui";
+import { XP } from "@/lib/scoring";
 import type { QuizQuestion } from "@/content";
 
 export type QuizAnswer = {
@@ -33,6 +35,7 @@ type QuizProps = {
   mode?: "practice" | "exam";
   best?: { best: number; total: number } | null;
   onFinish?: (outcome: QuizOutcome) => void;
+  signedIn?: boolean;
 };
 
 const DIFFICULTY_TONE = {
@@ -54,12 +57,43 @@ function formatClock(seconds: number) {
   return `${mins}:${String(secs).padStart(2, "0")}`;
 }
 
+/**
+ * Renders quiz option text with visible whitespace tokens (␣) when leading,
+ * trailing, or multiple consecutive spaces are present so they don't blend
+ * invisibly into the dark/light button background.
+ */
+export function renderQuizOptionText(text: string) {
+  if (!text || (!/^\s|\s$/.test(text) && !/\s{2,}/.test(text))) {
+    return text;
+  }
+  return (
+    <span className="inline-flex flex-wrap items-center">
+      {Array.from(text).map((char, i) => {
+        if (char === " ") {
+          return (
+            <span
+              key={i}
+              className="inline-flex items-center justify-center rounded px-1 py-0.5 mx-[1.5px] bg-primary/20 text-primary text-[11px] font-mono leading-none border border-primary/40 select-none shadow-sm"
+              title="Space character"
+              aria-label="space"
+            >
+              ␣
+            </span>
+          );
+        }
+        return <span key={i}>{char}</span>;
+      })}
+    </span>
+  );
+}
+
 export function Quiz({
   questions,
   title,
   mode = "practice",
   best,
   onFinish,
+  signedIn = true,
 }: QuizProps) {
   const [done, setDone] = useState(false);
   const [started, setStarted] = useState(false);
@@ -159,9 +193,16 @@ export function Quiz({
             Your best so far:{" "}
             <span className="font-medium text-fg">
               {best.best}/{best.total}
+            </span>{" "}
+            <span className="font-semibold text-primary">
+              (+{best.best * XP.quizCorrect + (best.best === best.total && best.total > 0 ? XP.perfectQuizBonus : 0)} XP)
             </span>
           </p>
-        ) : null}
+        ) : (
+          <p className="mt-1 text-xs text-muted-fg">
+            Earn up to <span className="font-semibold text-primary">+{questions.length * XP.quizCorrect + XP.perfectQuizBonus} XP</span>
+          </p>
+        )}
         <Button
           size="lg"
           className="mt-4"
@@ -185,9 +226,14 @@ export function Quiz({
             ? "Good start! A quick review will lock it in."
             : "Worth another pass through the lesson.";
 
+    const earnedXp =
+      outcome.score * XP.quizCorrect +
+      (outcome.score === outcome.total ? XP.perfectQuizBonus : 0);
+
     return (
       <div
-        className="rounded-lg border border-border bg-card p-5"
+        className="rounded-lg border border-border bg-card p-5 select-none"
+        onCopy={(e) => e.preventDefault()}
         data-testid="quiz-results"
       >
         <div className="flex flex-wrap items-center gap-3">
@@ -196,7 +242,17 @@ export function Quiz({
             <h3 className="m-0 text-lg font-semibold">
               {outcome.score} / {outcome.total} correct ({percent}%)
             </h3>
-            <p className="m-0 text-sm text-muted-fg">
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <Badge tone="good" className="text-xs font-semibold">
+                +{earnedXp} XP earned
+              </Badge>
+              {outcome.score === outcome.total && (
+                <span className="text-xs text-primary font-medium">
+                  Includes +15 XP perfect score bonus!
+                </span>
+              )}
+            </div>
+            <p className="mt-1 mb-0 text-sm text-muted-fg">
               {verdict} Finished in {formatClock(outcome.seconds)}.
               {best && best.best > outcome.score
                 ? ` Your best is still ${best.best}/${best.total}.`
@@ -207,45 +263,60 @@ export function Quiz({
 
         <Progress value={percent} className="mt-4" />
 
-        <ol className="mt-5 space-y-4">
-          {activeQuestions.map((item, position) => {
-            const chosen = picked[item.id] ?? -1;
-            const correct = chosen === item.answer;
-            return (
-              <li key={item.id} className="rounded-md border border-border p-3">
-                <div className="mb-2 flex items-start gap-2">
-                  {correct ? (
-                    <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  ) : (
-                    <CircleX className="mt-0.5 h-4 w-4 shrink-0 text-bad" />
-                  )}
-                  <div
-                    className="quiz-prompt min-w-0 flex-1 text-sm font-medium"
-                    dangerouslySetInnerHTML={{
-                      __html: `${position + 1}. ${item.q}`,
-                    }}
-                  />
-                </div>
-                <p className="m-0 text-sm">
-                  <span className="text-muted-fg">Correct answer: </span>
-                  <span className="font-mono whitespace-pre-wrap">{item.options[item.answer]}</span>
-                </p>
-                {chosen >= 0 && !correct && (
+        {mode === "exam" && !signedIn ? (
+          <div className="mt-5 rounded-lg border border-warn/40 bg-warn/5 p-4 text-center">
+            <div className="flex items-center justify-center gap-2 font-medium text-fg">
+              <Lock className="h-4 w-4 text-warn" />
+              <span>Exam answers and explanations are protected</span>
+            </div>
+            <p className="mt-1 text-sm text-muted-fg max-w-md mx-auto">
+              Sign in to unlock question-by-question review, save your score, and qualify for your verified certificate.
+            </p>
+            <ButtonLink href="/signin" size="sm" className="mt-3">
+              Sign in to view answers
+            </ButtonLink>
+          </div>
+        ) : (
+          <ol className="mt-5 space-y-4">
+            {activeQuestions.map((item, position) => {
+              const chosen = picked[item.id] ?? -1;
+              const correct = chosen === item.answer;
+              return (
+                <li key={item.id} className="rounded-md border border-border p-3">
+                  <div className="mb-2 flex items-start gap-2">
+                    {correct ? (
+                      <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    ) : (
+                      <CircleX className="mt-0.5 h-4 w-4 shrink-0 text-bad" />
+                    )}
+                    <div
+                      className="quiz-prompt min-w-0 flex-1 text-sm font-medium"
+                      dangerouslySetInnerHTML={{
+                        __html: `${position + 1}. ${item.q}`,
+                      }}
+                    />
+                  </div>
                   <p className="m-0 text-sm">
-                    <span className="text-muted-fg">You chose: </span>
-                    <span className="font-mono whitespace-pre-wrap">{item.options[chosen]}</span>
+                    <span className="text-muted-fg">Correct answer: </span>
+                    <span className="font-mono whitespace-pre-wrap">{renderQuizOptionText(item.options[item.answer])}</span>
                   </p>
-                )}
-                {chosen < 0 && (
-                  <p className="m-0 text-sm text-muted-fg">Not answered.</p>
-                )}
-                <p className="mt-2 mb-0 text-sm text-muted-fg">
-                  {item.explain}
-                </p>
-              </li>
-            );
-          })}
-        </ol>
+                  {chosen >= 0 && !correct && (
+                    <p className="m-0 text-sm">
+                      <span className="text-muted-fg">You chose: </span>
+                      <span className="font-mono whitespace-pre-wrap">{renderQuizOptionText(item.options[chosen])}</span>
+                    </p>
+                  )}
+                  {chosen < 0 && (
+                    <p className="m-0 text-sm text-muted-fg">Not answered.</p>
+                  )}
+                  <p className="mt-2 mb-0 text-sm text-muted-fg">
+                    {item.explain}
+                  </p>
+                </li>
+              );
+            })}
+          </ol>
+        )}
 
         <Button
           className="mt-5"
@@ -264,7 +335,8 @@ export function Quiz({
 
   return (
     <div
-      className="rounded-lg border border-border bg-card p-4 sm:p-5"
+      className="rounded-lg border border-border bg-card p-4 sm:p-5 select-none"
+      onCopy={(e) => e.preventDefault()}
       data-testid="quiz"
     >
       <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -317,7 +389,7 @@ export function Quiz({
                 {String.fromCharCode(65 + optionIndex)}
               </span>
               <span className="min-w-0 flex-1 break-words font-mono text-[13px] whitespace-pre-wrap leading-relaxed">
-                {option}
+                {renderQuizOptionText(option)}
               </span>
               {showFeedback && isAnswer && (
                 <CircleCheck className="h-4 w-4 shrink-0 text-good" />

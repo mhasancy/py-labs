@@ -21,6 +21,7 @@ import {
   FileText,
   Trophy,
   Award,
+  Medal,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Logo } from "./logo";
@@ -50,12 +51,12 @@ import { cn } from "@/lib/utils";
 // Navigation links definition
 type NavLinkItem = { href: string; label: string; icon?: LucideIcon };
 
-const LINK_COURSE: NavLinkItem = { href: "/course", label: "Course" };
+const LINK_COURSE: NavLinkItem = { href: "/course", label: "Course", icon: GraduationCap };
 const LINK_DOCS: NavLinkItem = { href: "/docs", label: "Docs", icon: Compass };
 const LINK_QUIZZES: NavLinkItem = { href: "/quizzes", label: "Quizzes", icon: BookOpen };
 const LINK_REVIEW: NavLinkItem = { href: "/review", label: "Review", icon: RotateCcw };
 const LINK_FLASHCARDS: NavLinkItem = { href: "/flashcards", label: "Flashcards", icon: Sparkles };
-const LINK_ACHIEVEMENTS: NavLinkItem = { href: "/achievements", label: "Achievements", icon: Trophy };
+const LINK_ACHIEVEMENTS: NavLinkItem = { href: "/achievements", label: "Achievements", icon: Medal };
 const LINK_REFERENCE: NavLinkItem = { href: "/reference", label: "Reference", icon: BookOpen };
 const LINK_CHEATSHEETS: NavLinkItem = { href: "/cheatsheets", label: "Cheat sheets", icon: FileText };
 const LINK_LEADERBOARD: NavLinkItem = { href: "/leaderboard", label: "Leaderboard", icon: Trophy };
@@ -171,8 +172,9 @@ export async function Nav() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 nav-glass nav-gradient-line">
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 sm:gap-3 px-3 sm:px-6">
+    <>
+      <header className="fixed top-0 left-0 right-0 z-50 w-full border-b border-border/80 nav-glass nav-gradient-line">
+        <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 sm:gap-3 px-3 sm:px-6">
         {/* 1. Pylabs Logo */}
         <HomeLogoLink />
 
@@ -373,6 +375,8 @@ export async function Nav() {
         </div>
       </div>
     </header>
+      <div className="h-14 w-full shrink-0" aria-hidden="true" />
+    </>
   );
 }
 

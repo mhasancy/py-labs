@@ -116,12 +116,12 @@ export function ForgotForm() {
         <Notice tone="bad" icon="warn" testid="text-recovery-unknown">
           {start.message}
         </Notice>
-        <Link
+        <a
           href="/forgot"
           className="block text-center text-sm font-medium text-primary hover:underline"
         >
           Try another ID
-        </Link>
+        </a>
       </Shell>
     );
   }
@@ -447,12 +447,12 @@ export function ForgotForm() {
         ) : null}
       </div>
 
-      <Link
+      <a
         href="/forgot"
         className="block text-center text-sm font-medium text-primary hover:underline"
       >
         Start over with another ID
-      </Link>
+      </a>
     </Shell>
   );
 }

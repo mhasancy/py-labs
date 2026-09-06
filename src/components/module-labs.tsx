@@ -106,6 +106,7 @@ export function ExerciseCollection({
           exerciseId={item.progressId}
           title={item.title}
           passed={Boolean(passed[item.progressId])}
+          signedIn={signedIn}
           onResult={async (result) => {
             if (result.passed) {
               setPassed((previous) => ({

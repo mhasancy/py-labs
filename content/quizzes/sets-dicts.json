@@ -91,7 +91,7 @@
       "options": [
         "colors.append('green')",
         "colors.add('green')",
-        "colors = {'green'}",
+        "colors |= {'green'}",
         "colors.update(['green'])"
       ],
       "answer": 0,

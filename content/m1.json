@@ -485,7 +485,7 @@
         "solution": "first = \"sun\"\nsecond = \"moon\"\nfirst, second = second, first\nprint(first, second)\n",
         "expectedOutput": "moon sun",
       "hints": ["Start by giving each variable its original value.", "You can swap two variables together with tuple assignment.", "Use: first, second = second, first"],
-      "tests": "assert globals().get(\"first\") == \"moon\", \"After the swap, first should hold 'moon'.\"\nassert globals().get(\"second\") == \"sun\", \"After the swap, second should hold 'sun'.\"\nassert OUTPUT.strip() == \"moon sun\", \"Print first and second in that order after swapping them.\"\n"
+      "tests": "assert globals().get(\"first\") == \"moon\", \"After the swap, first should hold 'moon'.\"\nassert globals().get(\"second\") == \"sun\", \"After the swap, second should hold 'sun'.\"\nassert OUTPUT.strip().split() == [\"moon\", \"sun\"], \"Print first and second in that order after swapping them.\"\n"
       }
     },
     {
