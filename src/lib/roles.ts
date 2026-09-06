@@ -12,9 +12,22 @@ export type Role = "admin" | "learner";
 
 /** The one address allowed to be an administrator. */
 export function operatorEmail(configured?: string): string {
-  return (configured ?? process.env.ADMIN_EMAIL ?? "")
-    .trim()
-    .toLowerCase();
+  if (configured) return configured.trim().toLowerCase();
+
+  const envVal = process.env.ADMIN_EMAIL;
+  if (envVal) return envVal.trim().toLowerCase();
+
+  try {
+    const g = globalThis as unknown as {
+      [key: symbol]: { env?: { ADMIN_EMAIL?: string } } | undefined;
+    };
+    const cfEnv = g[Symbol.for("__cloudflare-context__")]?.env?.ADMIN_EMAIL;
+    if (cfEnv) return cfEnv.trim().toLowerCase();
+  } catch {
+    // Ignore runtime lookup failures outside Cloudflare
+  }
+
+  return "";
 }
 
 export function isAdminEmail(email: string, configured?: string): boolean {

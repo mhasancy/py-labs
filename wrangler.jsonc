@@ -13,6 +13,10 @@
       "custom_domain": true
     }
   ],
+  "vars": {
+    "ADMIN_EMAIL": "mhasancy@gmail.com",
+    "NEXT_PUBLIC_APP_URL": "https://mahadi.net"
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
