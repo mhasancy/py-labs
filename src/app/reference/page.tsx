@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Library, Search } from "lucide-react";
-import { Badge, Card, PageHeader, inputClass } from "@/components/ui";
+import { Badge, Button, Card, PageHeader, inputClass } from "@/components/ui";
 import { REFERENCE, STATS } from "@/content";
 
 export const metadata: Metadata = {
@@ -49,12 +49,9 @@ export default function ReferencePage() {
             data-testid="input-search"
           />
         </div>
-        <button
-          type="submit"
-          className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-fg hover:bg-primary-hover"
-        >
+        <Button type="submit" size="md" className="h-10 px-4">
           Search
-        </button>
+        </Button>
       </form>
 
       <section>

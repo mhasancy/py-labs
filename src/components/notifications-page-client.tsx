@@ -228,7 +228,7 @@ export function NotificationsPageClient({
             <span>All</span>
             <span
               className={`rounded-full px-1.5 py-0.2 text-[10px] ${
-                filter === "all" ? "bg-white/20 text-white" : "bg-muted text-muted-fg"
+                filter === "all" ? "bg-primary-fg/20 text-primary-fg font-bold" : "bg-muted text-muted-fg"
               }`}
             >
               {notifications.length}
@@ -249,7 +249,7 @@ export function NotificationsPageClient({
             {unreadCount > 0 ? (
               <span
                 className={`rounded-full px-1.5 py-0.2 text-[10px] ${
-                  filter === "unread" ? "bg-white/20 text-white" : "bg-primary/20 text-primary"
+                  filter === "unread" ? "bg-primary-fg/20 text-primary-fg font-bold" : "bg-primary/20 text-primary"
                 }`}
               >
                 {unreadCount}

@@ -234,8 +234,12 @@ export default async function HomePage() {
                 device. The course itself stays open without an account.
               </p>
             </div>
-            <ButtonLink href="/signup" data-testid="button-signup-benefits" className="bg-primary text-primary-fg font-semibold hover:bg-primary-hover shadow-md shadow-primary/20">
-              Create your free ID <ArrowRight size={16} />
+            <ButtonLink
+              href="/signup"
+              data-testid="button-signup-benefits"
+              className="pulse-ring"
+            >
+              Create a free ID <ArrowRight size={16} />
             </ButtonLink>
           </div>
           <div className="mt-6">

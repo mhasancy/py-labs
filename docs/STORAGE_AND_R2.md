@@ -120,3 +120,20 @@ export async function deleteObject(key: string): Promise<void>;
 * Authenticates the user session.
 * Verifies file ownership or active `file_shares` grant (or admin status).
 * Streams the object body directly from R2 using `Response(object.body, { headers })`.
+
+---
+
+## 6. User Interface & Sharing Controls (`/files`)
+
+* **Rebalanced Storage Layout**:
+  * **Storage Quota Card (45% width)**: Real-time visual gauge of personal 100 MB allowance, total files stored, and per-file limits.
+  * **Upload File Card (55% width)**: Standard-height drag-and-drop zone where clicking anywhere opens the native file selector.
+* **Interactive File Sharing Dialog Modal (`ShareModal`)**:
+  * Accessible directly from the "Actions" column in the "Your files" table.
+  * Share by `@username` or numerical User ID with instant validation.
+  * Live collaborator list with one-click revocation (`revokeFileShareAction`).
+  * Quick shareable link copy to clipboard.
+* **Dual File Tables**:
+  * **Your files**: Personal uploads with size, upload date, active share badges, and action controls.
+  * **Shared with you**: Files shared by other learners, featuring owner attribution, instant download, and direct "Open in Playground" loading.
+

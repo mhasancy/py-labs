@@ -300,8 +300,8 @@ export function Quiz({
           const isChosen = chosen === optionIndex;
           const isAnswer = question.answer === optionIndex;
           let tone = "border-border hover:border-primary/60 hover:bg-primary/5";
-          if (showFeedback && isAnswer) tone = "border-primary bg-primary/10";
-          else if (showFeedback && isChosen) tone = "border-bad bg-bad/10";
+          if (showFeedback && isAnswer) tone = "border-good bg-good/10 text-good";
+          else if (showFeedback && isChosen) tone = "border-bad bg-bad/10 text-bad";
           else if (!showFeedback && isChosen)
             tone = "border-primary bg-primary/10";
 
@@ -320,7 +320,7 @@ export function Quiz({
                 {option}
               </span>
               {showFeedback && isAnswer && (
-                <CircleCheck className="h-4 w-4 shrink-0 text-primary" />
+                <CircleCheck className="h-4 w-4 shrink-0 text-good" />
               )}
               {showFeedback && isChosen && !isAnswer && (
                 <CircleX className="h-4 w-4 shrink-0 text-bad" />

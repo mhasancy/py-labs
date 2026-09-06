@@ -133,3 +133,13 @@ export const XP = {
   * `'module_1_complete'` ... `'module_6_complete'`
   * `'course_completed'`
 * Earned achievements are recorded in the `achievements` table and showcased on `/achievements` and `/certificate`.
+
+### 5.4 Practice Solutions & Course Certification
+* **Solution Reveal Warning Guard**:
+  * In practice exercises (`src/components/code.tsx`), viewing the official solution forfeits the 25 XP reward for that challenge.
+  * A modal confirmation (`ConfirmModal`) warns the learner before revealing the code.
+* **Course Completion & Certification Requirements (`/certificate`)**:
+  * Complete all 29 core lessons across the 6 modules.
+  * Pass the Comprehensive Final Exam with a score of $\ge 80\%$.
+  * Earns the official verified certificate with a unique tamper-proof ID (e.g., `PQ-1Z-B...`), learner name, completion timestamp, and PDF/print export capabilities.
+

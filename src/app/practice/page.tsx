@@ -67,7 +67,10 @@ export default async function PracticePage() {
               XP and your place across devices.
             </p>
           </div>
-          <ButtonLink href="/signup?next=/practice" className="sm:shrink-0">
+          <ButtonLink
+            href="/signup?next=/practice"
+            className="sm:shrink-0 pulse-ring"
+          >
             Create a free ID <ArrowRight size={16} />
           </ButtonLink>
         </Card>

@@ -84,7 +84,7 @@ export function AdminConfirmModal({
         <DialogFooter className="mt-4 gap-2 sm:gap-2">
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             disabled={pending}
             onClick={() => onOpenChange(false)}
             className="cursor-pointer"

@@ -19,6 +19,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { MessageSquarePlus, X, Send, Loader2, Camera, Trash2 } from "lucide-react";
 import { submitFeedback } from "@/app/actions/feedback";
+import { Button } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 const LS_KEY = "MahadiLabs_feedback_seen";
@@ -245,15 +246,16 @@ export function FeedbackButton() {
             </div>
           )}
 
-          <button
+          <Button
+            type="button"
             onClick={handleSubmit}
             disabled={isPending || !message.trim()}
-            className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-fg transition-colors hover:bg-primary-hover disabled:opacity-50"
+            className="mt-3 w-full"
             data-testid="button-feedback-submit"
           >
             {isPending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
             {isPending ? "Sending…" : "Send"}
-          </button>
+          </Button>
         </>
       )}
     </div>

@@ -28,6 +28,7 @@ import { Label } from "@/components/ui/label";
 
 const VARIANT_MAP = {
   primary: "default",
+  secondary: "secondary",
   outline: "outline",
   ghost: "ghost",
   danger: "destructive",
