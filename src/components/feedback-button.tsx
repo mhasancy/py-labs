@@ -153,7 +153,15 @@ export function FeedbackButton() {
     const trimmed = message.trim();
     if (!trimmed) return;
     startTransition(async () => {
-      await submitFeedback(trimmed, screenshot ?? undefined);
+      const clientMeta = {
+        url: typeof window !== "undefined" ? window.location.href : undefined,
+        screen: typeof window !== "undefined" ? `${window.screen.width}x${window.screen.height}` : undefined,
+        viewport: typeof window !== "undefined" ? `${window.innerWidth}x${window.innerHeight}` : undefined,
+        language: typeof navigator !== "undefined" ? navigator.language : undefined,
+        timezone: typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined,
+        platform: typeof navigator !== "undefined" ? ((navigator as unknown as { userAgentData?: { platform?: string } }).userAgentData?.platform || navigator.platform) : undefined,
+      };
+      await submitFeedback(trimmed, screenshot ?? undefined, clientMeta);
       setSent(true);
       setMessage("");
       setScreenshot(null);

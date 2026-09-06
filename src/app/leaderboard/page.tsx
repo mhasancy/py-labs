@@ -58,10 +58,10 @@ export default async function LeaderboardPage() {
               : "border-orange-500/40 bg-gradient-to-b from-orange-500/10 via-card to-card";
 
           const iconColor = isFirst
-            ? "text-amber-600 dark:text-amber-400"
+            ? "text-amber-700 dark:text-amber-400"
             : isSecond
               ? "text-zinc-600 dark:text-zinc-300"
-              : "text-orange-600 dark:text-orange-400";
+              : "text-orange-700 dark:text-orange-400";
 
           return (
             <Card

@@ -137,4 +137,63 @@ describe("feedback fixes regression test suite", () => {
     expect(css).toContain(".quiz-prompt pre");
     expect(css).toContain(".quiz-prompt code");
   });
+
+  it("verifies feedback captures anonymous visitor telemetry including IP, location, device, URL", () => {
+    const actionFile = fs.readFileSync(
+      path.resolve(__dirname, "../src/app/actions/feedback.ts"),
+      "utf-8",
+    );
+    expect(actionFile).toContain("cf-connecting-ip");
+    expect(actionFile).toContain("cf-ipcountry");
+    expect(actionFile).toContain("cf-ipcity");
+    expect(actionFile).toContain("parseUserAgent");
+    expect(actionFile).toContain("<!--CLIENT_META-->");
+
+    const adminFile = fs.readFileSync(
+      path.resolve(__dirname, "../src/app/admin/feedback/page.tsx"),
+      "utf-8",
+    );
+    expect(adminFile).toContain("parseFeedbackMessage");
+    expect(adminFile).toContain("telemetry.ip");
+    expect(adminFile).toContain("telemetry.city");
+    expect(adminFile).toContain("telemetry.device");
+  });
+
+  it("verifies accessible WCAG contrast tokens and styling across light theme", () => {
+    const css = fs.readFileSync(
+      path.resolve(__dirname, "../src/app/globals.css"),
+      "utf-8",
+    );
+    // Light mode primary token boosted to #0e7490 (5.32:1 on white, WCAG AA compliant)
+    expect(css).toContain("--primary: #0e7490;");
+    expect(css).toContain("--primary-hover: #155e75;");
+    // Light mode muted-fg token boosted to #475569 (7.47:1 on white, WCAG AAA compliant)
+    expect(css).toContain("--muted-fg: #475569;");
+    // Light mode semantic tokens boosted for readability
+    expect(css).toContain("--good: #047857;");
+    expect(css).toContain("--warn: #b45309;");
+    expect(css).toContain("--bad: #be123c;");
+
+    // CodeMirror line numbers boosted from #aaa (2.03:1) to #64748b (4.45:1)
+    expect(css).toContain(".cm-s-PyLabs .CodeMirror-linenumber");
+    expect(css).toContain("color: #64748b;");
+    // CodeMirror comments boosted
+    expect(css).toContain("color: #2e6161;");
+
+    const terminalFile = fs.readFileSync(
+      path.resolve(__dirname, "../src/components/terminal-typing.tsx"),
+      "utf-8",
+    );
+    // Terminal comments boosted from text-slate-400 to text-slate-600
+    expect(terminalFile).toContain("text-slate-600 dark:text-zinc-400 italic");
+    // Terminal strings boosted from text-amber-600 to text-amber-700
+    expect(terminalFile).toContain("text-amber-700 dark:text-[#fde047]");
+
+    const accountFile = fs.readFileSync(
+      path.resolve(__dirname, "../src/app/account/page.tsx"),
+      "utf-8",
+    );
+    // Admin badge text boosted from text-emerald-400 (1.81:1 in light) to text-emerald-700 dark:text-emerald-400
+    expect(accountFile).toContain("text-emerald-700 dark:text-emerald-400");
+  });
 });
