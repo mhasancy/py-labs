@@ -1,5 +1,31 @@
 [
   {
+    "version": "v1.5.0",
+    "date": 1788730000000,
+    "releaseDate": "Sep 7, 2026",
+    "type": "minor",
+    "title": "Quiz XP Rewards, Exam Defense Gate, Anonymous Feedback Telemetry & Contrast Polish",
+    "summary": "Platform enhancement and polish release introducing post-quiz XP earned breakdown, exam answer key defense gate, anonymous feedback device telemetry, persistent sticky navigation, unified user menu styling, code grader whitespace resilience, and comprehensive light/dark contrast enhancements.",
+    "features": [
+      "Post-Quiz XP Earned Badges: Instant visual feedback displaying earned XP (+25 XP, +50 XP) upon quiz and exam completion",
+      "Exam Solution Defense Gate: Authentication requirement guard preventing unauthenticated access to official exam answer keys",
+      "Anonymous Feedback Telemetry: Automatic capture of client IP, device OS, browser user agent, and screen resolution for anonymous feedback submissions to expedite debugging"
+    ],
+    "improvements": [
+      "Sticky Top Navigation Bar: Persistent header navigation during page scrolling with blurred translucent backdrop",
+      "Universal User Navigation Menu: Unified icon and text styling across all profile items (Dashboard, Certificates, Achievements, Settings, Administration console, Sign Out) maintenance",
+      "Theme & Font Contrast Polish: Elevated contrast for search boxes, input wells, and placeholders in dark mode while preserving vibrant cyan brand accents in light mode",
+      "Code Evaluation Whitespace Resilience: Enhanced string normalization and whitespace rendering in coding exercise grader and diff viewer",
+      "Auto-Fading Feedback Button: Non-intrusive floating feedback button that gently fades after 3 seconds of interaction"
+    ],
+    "fixes": [
+      "Fixed Python set operation syntax in learning content (colors |= {'green'})",
+      "Fixed background contrast obscuring whitespace characters in the interactive coding editor",
+      "Fixed navigation menu icon color discrepancy between Dashboard and Certificate links",
+      "Fixed coding exercise evaluation false negatives caused by trailing whitespace or newline discrepancies"
+    ]
+  },
+  {
     "version": "v1.4.0",
     "date": 1788640000000,
     "releaseDate": "Sep 6, 2026",

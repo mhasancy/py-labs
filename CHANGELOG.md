@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.5.0] - 2026-09-07
+
+### Added
+- **Instant Quiz Completion XP Feedback**: Quizzes and exams display total XP earned on the completion celebration card (e.g. `+25 XP`, `+50 XP`) alongside score and accuracy metrics.
+- **Exam Answer Key Defense Gate**: Unauthenticated users attempting to view solutions or explanations on exams are safely blocked with an authentication defense modal.
+- **Anonymous Feedback Telemetry**: Client IP (via Cloudflare headers), browser user agent, screen resolution, and OS metadata are captured on feedback submissions to accelerate issue diagnosis.
+
+### Changed
+- **Sticky Top Navigation (`Nav`)**: Pinned header with blurred translucent backdrop (`sticky top-0 z-40 backdrop-blur-md`) for persistent navigation across long pages.
+- **Unified Profile Navigation Menu**: Harmonized all 6 menu item icons and text styling (`Dashboard`, `Certificates`, `Achievements`, `Account Settings`, `Administration`, `Sign out`) with uniform muted icons (`text-muted-fg shrink-0`) and unified contrast hierarchy maintenance.
+- **Elevated Dark Mode Contrast**: Increased contrast on header search input wells, borders, and placeholders so inputs are crisp and readable without eye strain.
+- **Refined Light Mode Aesthetics**: Preserved vivid cyan identity (`#0891b2`) with sharp text contrast ratios satisfying WCAG AA requirements.
+- **Non-Intrusive Floating Feedback Trigger**: Automatically fades after 3 seconds of user interaction, with immediate hover restoration.
+
+### Fixed
+- Fixed Python set operation syntax in course content from assignment `colors = {'green'}` to in-place union `colors |= {'green'}`.
+- Fixed interactive coding exercise test runner where correct solutions were failing string equality checks due to trailing whitespace.
+- Fixed whitespace visibility in code editor and diff viewer by tuning background tone contrasts.
+- Fixed color discrepancy in user dropdown menu where Dashboard and Certificate links had mismatched icon hues.
+
+---
+
 ## [1.4.0] - 2026-09-06
 
 ### Added
