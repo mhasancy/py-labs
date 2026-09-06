@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { Button } from "@/components/ui";
 
 export default function ErrorPage({
   error,
@@ -21,13 +22,13 @@ export default function ErrorPage({
         <p className="mt-3 text-sm text-muted-fg">
           Your data was not changed. Try the request again.
         </p>
-        <button
+        <Button
           type="button"
           onClick={retry}
-          className="mt-6 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-fg"
+          className="mt-6"
         >
           Try again
-        </button>
+        </Button>
         {error.digest ? (
           <p className="mt-4 text-xs text-muted-fg">Reference: {error.digest}</p>
         ) : null}

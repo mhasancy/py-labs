@@ -220,7 +220,7 @@ export default async function AccountPage({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <ButtonLink href="/admin" size="sm" variant="primary" className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs">
+              <ButtonLink href="/admin" size="sm" variant="primary" className="text-xs">
                 <Shield size={13} />
                 Admin Console
               </ButtonLink>

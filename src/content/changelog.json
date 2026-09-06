@@ -1,5 +1,44 @@
 [
   {
+    "version": "v1.4.0",
+    "date": 1788640000000,
+    "releaseDate": "Sep 6, 2026",
+    "type": "minor",
+    "title": "Universal Course Certificates, Drive File Sharing, Enhanced Navigation & Learning Polish",
+    "summary": "Major user experience release introducing official verified Course Certificates with extensive discovery links, interactive Drive file sharing with collaborator management, in-place notification detail inspection, exercise solution XP forfeiture warning guard, dedicated user profile and navigation dropdowns, dynamic search typewriter, localized date formatting, and comprehensive UI polish.",
+    "features": [
+      "Universal Course Certificate system (/certificate) featuring verified credential ID, completion statistics, print/PDF export, and extensive platform discovery links",
+      "Direct Certificate access points across Top Navigation, User Profile menu, Mobile drawer, Global Footer, Dashboard, Course outline, Quizzes hub, Final Exam runner, Achievements, and Profile settings",
+      "Interactive File Sharing Dialog Modal (/files) supporting instant learner sharing by @username or user ID with live collaborator management and revoke controls",
+      "Dedicated 'Shared With You' Drive table separating personal uploads from files shared with you, complete with owner attribution, direct downloads, and playground loading",
+      "Practice Exercise Solution Warning Modal: protects learners by warning of 0 XP forfeiture before revealing official solutions",
+      "Dedicated In-App Notification Detail Dialog Modal in the header bell, allowing full message inspection without leaving active learning pages",
+      "Redesigned User Profile dropdown menu with avatar, stats, streak counter, quick links, and theme toggle",
+      "Sleek Radix-based navigation dropdown menus for Quizzes and Resources with rich previews and smooth transitions",
+      "Interactive Feedback modal supporting user issue reports and optional screenshot attachments",
+      "Search bar with dynamic typewriter animation rotating through key Python topics and methods"
+    ],
+    "improvements": [
+      "Rebalanced Drive storage metrics: 45% storage quota card and 55% upload card with standard-height dropzone and larger action touch targets",
+      "Click-anywhere file dropzone: clicking anywhere inside the dashed upload zone immediately triggers the system file selector",
+      "Cleaned up file storage limits display with center-aligned space left badge and right-aligned per-file quota",
+      "Unified Course navigation link with ButtonLink micro-interactions matching Practice, Playground, and Drive",
+      "Browser-local client date formatting with timezone awareness and relative timestamps",
+      "Enhanced Python Playground client split ratio, output styling, and Pyodide WebAssembly runner resilience",
+      "Synchronized navigation tooltips with the main application theme and styling tokens",
+      "Added Capstone Graduation and Certificate banner at the conclusion of Module 6 in the curriculum outline",
+      "Notification panel maintenance: streamlined message fields and removed unused destination link input"
+    ],
+    "fixes": [
+      "Ensured consistent icon hover zoom, lift, and active states across all primary desktop navigation items",
+      "Fixed notification 'View' link behavior to focus strictly on detailed notification inspection instead of navigating away",
+      "Preserved exercise completion and editor code state when toggling solution views",
+      "Fixed upload dropzone hit bounds to ensure reliable file dialog invocation across all viewport sizes",
+      "Fixed cross-tab notification read state synchronization and unread badge counts",
+      "General platform performance, type safety, and security maintenance"
+    ]
+  },
+  {
     "version": "v1.3.0",
     "date": 1788390600000,
     "releaseDate": "Sep 3, 2026",

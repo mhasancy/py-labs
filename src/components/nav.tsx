@@ -273,7 +273,7 @@ export async function Nav() {
                   href="/signin"
                   variant="ghost"
                   size="sm"
-                  className="text-xs font-semibold text-muted-fg hover:text-fg h-8.5 px-2.5"
+                  className="text-muted-fg hover:text-fg"
                 >
                   Sign in
                 </ButtonLink>
@@ -282,7 +282,7 @@ export async function Nav() {
                 <ButtonLink
                   href="/signup"
                   size="sm"
-                  className="text-xs font-semibold rounded-xl h-8.5 px-3 shadow-xs"
+                  className="pulse-ring"
                   data-testid="link-signup"
                 >
                   Start free
@@ -340,7 +340,7 @@ export async function Nav() {
                     <form action={signOut}>
                       <button
                         type="submit"
-                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-bad hover:bg-accent cursor-pointer"
+                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-bad hover:bg-bad/10 transition-colors cursor-pointer"
                       >
                         <LogOut size={14} />
                         Sign out
@@ -348,12 +348,22 @@ export async function Nav() {
                     </form>
                   </>
                 ) : (
-                  <Link
-                    href="/signin"
-                    className="block rounded-lg px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-accent"
-                  >
-                    Sign in
-                  </Link>
+                  <div className="flex flex-col gap-2 pt-1">
+                    <ButtonLink
+                      href="/signup"
+                      size="sm"
+                      className="pulse-ring w-full justify-center"
+                      data-testid="link-mobile-signup"
+                    >
+                      Start free
+                    </ButtonLink>
+                    <Link
+                      href="/signin"
+                      className="block text-center rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-fg hover:text-fg hover:bg-accent transition-colors"
+                    >
+                      Sign in
+                    </Link>
+                  </div>
                 )}
               </div>
             </div>

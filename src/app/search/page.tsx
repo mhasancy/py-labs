@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import {
   Badge,
+  Button,
   Card,
   EmptyState,
   PageHeader,
@@ -63,12 +64,9 @@ export default async function SearchPage({
             data-testid="input-search"
           />
         </div>
-        <button
-          type="submit"
-          className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-fg hover:bg-primary-hover"
-        >
+        <Button type="submit" size="md" className="h-10 px-4">
           Search
-        </button>
+        </Button>
       </form>
 
       {!query ? (

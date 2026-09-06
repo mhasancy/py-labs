@@ -56,9 +56,20 @@ pnpm db:migrate:local
 # 4. Seed database with initial admin account
 ADMIN_EMAIL=mahadi.gphis@gmail.com ADMIN_PASSWORD='strongPass1@' pnpm seed
 
-# 5. Start dev server
+# 5. (Optional) Seed multi-tier test personas for full feature preview
+pnpm seed:learners
+
+# 6. Start dev server
 pnpm dev
 ```
+
+### Feature Highlights (v1.4.0)
+
+* **Verified Course Certificates (`/certificate`)**: Automatically generated certificates with unique verification IDs, PDF/print exports, and direct discovery links across all platform views.
+* **Drive File Sharing (`/files`)**: Interactive modal dialog for sharing Python scripts with other learners by `@username` or ID, collaborator management, and one-click revoke.
+* **Practice Solution Warning Guard**: Modal confirmation preventing accidental XP loss when viewing official exercise solutions.
+* **In-App Notification Center**: Popover notification bell with in-place detail view modal and dedicated `/notifications` management feed.
+* **Drive Workspace Rebalance & UI Polish**: 45%/55% storage layout, click-anywhere dropzone, uniform navigation micro-interactions, and synchronized tooltips.
 
 ---
 

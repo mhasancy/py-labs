@@ -55,6 +55,9 @@ pnpm db:migrate:local
 
 # 2. Seed database with initial administrator and course baseline
 ADMIN_EMAIL=mahadi.gphis@gmail.com ADMIN_PASSWORD='strongPassword1@' pnpm seed
+
+# 3. (Optional) Seed multi-tier test personas for previewing all features
+pnpm seed:learners
 ```
 
 ### 2.4 Start Development Server
