@@ -75,13 +75,13 @@ function highlightPythonLine(line: string) {
 
   while (remaining.length > 0) {
     if (remaining.startsWith("#")) {
-      tokens.push({ text: remaining, color: "text-slate-400 dark:text-zinc-500 italic" });
+      tokens.push({ text: remaining, color: "text-slate-600 dark:text-zinc-400 italic" });
       break;
     }
 
     const strMatch = remaining.match(/^(?:f)?(["'])(?:(?=(\\?))\2.)*?\1/);
     if (strMatch) {
-      tokens.push({ text: strMatch[0], color: "text-amber-600 dark:text-[#fde047]" });
+      tokens.push({ text: strMatch[0], color: "text-amber-700 dark:text-[#fde047]" });
       remaining = remaining.slice(strMatch[0].length);
       continue;
     }
@@ -113,7 +113,7 @@ function highlightPythonLine(line: string) {
       const isOp = /^[=+\-*/%<>!&|^~:]+$/.test(char.trim());
       tokens.push({
         text: char,
-        color: isOp ? "text-rose-600 dark:text-[#f43f5e]" : "text-slate-600 dark:text-zinc-300",
+        color: isOp ? "text-rose-600 dark:text-[#f43f5e]" : "text-slate-700 dark:text-zinc-300",
       });
       remaining = remaining.slice(char.length);
       continue;
@@ -252,14 +252,14 @@ export function TerminalTyping() {
 
         {/* Terminal Output or Status */}
         {output ? (
-          <div className="mt-3 rounded-xl border border-primary/25 bg-primary/10 px-4 py-2.5 font-mono text-xs text-primary shadow-inner">
+          <div className="mt-3 rounded-xl border border-primary/25 bg-primary/10 px-4 py-2.5 font-mono text-xs text-cyan-800 dark:text-primary shadow-inner">
             <div className="flex items-center gap-2">
-              <span className="select-none text-slate-500 dark:text-muted-fg font-bold">⇒</span>
+              <span className="select-none text-slate-600 dark:text-muted-fg font-bold">⇒</span>
               <span className="font-semibold">{output}</span>
             </div>
           </div>
         ) : (
-          <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400 dark:text-muted-fg/60 select-none font-mono">
+          <div className="mt-3 flex items-center justify-between text-[11px] text-slate-600 dark:text-muted-fg select-none font-mono">
             <span># Instant CPython 3.14</span>
             <span>WebAssembly Engine</span>
           </div>

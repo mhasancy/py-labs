@@ -364,7 +364,7 @@ export function AdminLearnersTable({
               onClick={() => setLeaderboardFilter("shown")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
                 leaderboardFilter === "shown"
-                  ? "bg-card text-emerald-600 dark:text-emerald-400 shadow-xs font-semibold"
+                  ? "bg-card text-emerald-700 dark:text-emerald-400 shadow-xs font-semibold"
                   : "text-muted-fg hover:text-fg"
               }`}
             >
@@ -375,7 +375,7 @@ export function AdminLearnersTable({
               onClick={() => setLeaderboardFilter("off")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
                 leaderboardFilter === "off"
-                  ? "bg-card text-amber-600 dark:text-amber-400 shadow-xs font-semibold"
+                  ? "bg-card text-amber-700 dark:text-amber-400 shadow-xs font-semibold"
                   : "text-muted-fg hover:text-fg"
               }`}
             >

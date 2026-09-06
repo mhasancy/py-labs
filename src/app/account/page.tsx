@@ -135,7 +135,7 @@ export default async function AccountPage({
                   {user.name}
                 </h1>
                 {user.role === "admin" ? (
-                  <span className="flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-400">
+                  <span className="flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
                     <Sparkles size={11} />
                     Admin
                   </span>
@@ -210,7 +210,7 @@ export default async function AccountPage({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
-                <ShieldCheck size={16} className="text-emerald-400" />
+                <ShieldCheck size={16} className="text-emerald-700 dark:text-emerald-400" />
                 <h2 className="text-sm font-semibold text-fg">Administrator Controls Active</h2>
               </div>
               <p className="text-xs text-muted-fg">

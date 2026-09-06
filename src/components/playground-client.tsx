@@ -682,9 +682,9 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 <span
                   className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full font-medium transition-colors ${
                     saveStatus === "saving"
-                      ? "text-amber-600 dark:text-amber-400 bg-amber-500/10"
+                      ? "text-amber-700 dark:text-amber-400 bg-amber-500/10"
                       : saveStatus === "saved"
-                        ? "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10"
+                        ? "text-emerald-700 dark:text-emerald-400 bg-emerald-500/10"
                         : saveStatus === "error"
                           ? "text-rose-600 dark:text-rose-400 bg-rose-500/10"
                           : "text-muted-fg bg-bg"
@@ -1033,7 +1033,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
       >
         <DialogContent className="sm:max-w-md bg-card text-card-foreground border border-border shadow-2xl">
           <DialogHeader>
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
+            <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400">
               <AlertTriangle size={20} className="shrink-0" />
               <DialogTitle className="text-base sm:text-lg font-bold">File Already Exists</DialogTitle>
             </div>

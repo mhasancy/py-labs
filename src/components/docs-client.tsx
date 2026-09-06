@@ -202,7 +202,7 @@ export function DocsClient() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-border/80 bg-bg-subtle/50 p-4">
                 <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-emerald-500" />
+                  <CheckCircle2 size={16} className="text-emerald-700 dark:text-emerald-400" />
                   Lesson Quizzes
                 </h4>
                 <p className="mt-1 text-xs text-muted-fg">
@@ -291,7 +291,7 @@ export function DocsClient() {
               </div>
               <div className="rounded-xl border border-border/80 bg-card p-4 shadow-xs">
                 <h4 className="font-semibold text-fg text-sm flex items-center gap-1.5">
-                  <Zap size={16} className="text-amber-500" />
+                  <Zap size={16} className="text-amber-700 dark:text-amber-400" />
                   Spaced Repetition Flashcards
                 </h4>
                 <p className="mt-1.5 text-xs text-muted-fg">
@@ -342,7 +342,7 @@ export function DocsClient() {
                   </tr>
                   <tr>
                     <td className="p-2.5 font-medium text-fg">Spotless Quiz Bonus</td>
-                    <td className="p-2.5 font-bold text-emerald-500">+5 XP</td>
+                    <td className="p-2.5 font-bold text-emerald-700 dark:text-emerald-400">+5 XP</td>
                     <td className="p-2.5 text-muted-fg">Awarded for achieving 10/10 on a quiz</td>
                   </tr>
                 </tbody>
