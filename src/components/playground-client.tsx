@@ -892,6 +892,9 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
           role="separator"
           aria-orientation="vertical"
           aria-label="Drag to resize the code and output panes"
+          aria-valuenow={Math.round(split)}
+          aria-valuemin={20}
+          aria-valuemax={80}
           tabIndex={0}
           onPointerDown={onDividerDown}
           onPointerMove={onDividerMove}
@@ -921,6 +924,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             </span>
             <div className="ml-auto flex items-center gap-2">
               <span
+                aria-live="polite"
                 className="text-xs text-muted-fg"
                 data-testid="text-run-state"
               >

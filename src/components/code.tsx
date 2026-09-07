@@ -292,10 +292,14 @@ export function CodeCard({
 
       {runnable && needsStdin && (
         <div className="border-t border-border px-3 py-2">
-          <label className="text-xs font-semibold uppercase tracking-wide text-muted-fg">
+          <label
+            htmlFor={`stdin-input-${caption ? caption.replace(/\s+/g, "-").toLowerCase() : "code"}`}
+            className="text-xs font-semibold uppercase tracking-wide text-muted-fg"
+          >
             Input for input() (one value per line)
           </label>
           <textarea
+            id={`stdin-input-${caption ? caption.replace(/\s+/g, "-").toLowerCase() : "code"}`}
             value={stdin}
             onChange={(event) => setStdin(event.target.value)}
             rows={2}
@@ -324,6 +328,7 @@ export function CodeCard({
             </Button>
           </div>
           <pre
+            aria-live="polite"
             className={`overflow-x-auto whitespace-pre-wrap px-4 pb-4 font-mono text-[13px] leading-relaxed ${
               failed ? "text-bad" : "text-fg"
             }`}
@@ -594,6 +599,7 @@ export function ExerciseCard({
 
       {verdict && (
         <div
+          aria-live="polite"
           className={`mt-4 rounded-md border px-3 py-3 text-sm ${
             verdict.ok
               ? "border-primary/40 bg-primary/10 text-fg"

@@ -57,7 +57,9 @@ import {
   consumeAdminRecoveryGrant,
   createAdminRecoveryRequest,
   deleteSessionsForUser,
+  deleteRecoveryCodesForUser,
 } from "@/lib/queries";
+import { checkAuthRateLimit, checkSmsRateLimit } from "@/lib/rate-limit";
 import {
   hashPassword,
   passwordHashNeedsUpgrade,
@@ -112,6 +114,11 @@ export async function signUp(
 
     const { username, name, password } = parsed.data;
 
+    const rate = checkAuthRateLimit(username);
+    if (!rate.allowed) {
+      return { ok: false, message: "Too many registration attempts. Please try again in a few minutes." };
+    }
+
     if (await getUserByUsername(username)) {
       return {
         ok: false,
@@ -161,6 +168,11 @@ export async function signIn(
       password: formData.get("password"),
     });
     if (!parsed.success) return { ok: false, message: firstIssue(parsed.error) };
+
+    const rate = checkAuthRateLimit(parsed.data.identity);
+    if (!rate.allowed) {
+      return { ok: false, message: "Too many sign-in attempts. Please try again in a few minutes." };
+    }
 
     const user = await getUserByIdentity(parsed.data.identity);
     // One message for both branches: revealing whether an identifier exists
@@ -231,6 +243,7 @@ export async function changePassword(
     return { ok: false, message: "Your current password is not correct." };
   }
   await setUserPassword(me.id, await hashPassword(parsed.data.next));
+  await deleteRecoveryCodesForUser(me.id);
   // Every other device is signed out; the current cookie is re-issued below.
   await deleteSessionsForUser(me.id);
   await startSession(me.id);
@@ -264,6 +277,15 @@ export async function startPhoneVerification(
       ok: false,
       stage: "error",
       message: "That verified number already belongs to another MahadiLabs ID.",
+    };
+  }
+
+  const smsRate = checkSmsRateLimit(phone);
+  if (!smsRate.allowed) {
+    return {
+      ok: false,
+      stage: "error",
+      message: "Too many verification codes requested. Please wait an hour before trying again.",
     };
   }
 
@@ -350,6 +372,7 @@ export async function removeMyPhone(): Promise<FormResult> {
   const me = await requireUser();
   await setUserPhone(me.id, null);
   await deletePhoneVerificationCodes(me.id);
+  await deleteRecoveryCodesForUser(me.id);
   await logActivity(me.id, "phone-remove", "");
   revalidatePath("/account");
   return { ok: true, message: "Recovery number removed." };
@@ -542,6 +565,14 @@ export async function sendRecoveryPhoneCode(
     return { ok: false, message: "That recovery method is no longer available." };
   }
 
+  const smsRate = checkSmsRateLimit(user.phone);
+  if (!smsRate.allowed) {
+    return {
+      ok: false,
+      message: "Too many recovery attempts. Please wait an hour before requesting another code.",
+    };
+  }
+
   const code = generateOtp();
   await createRecoveryCode(user.id, hashCode(code), OTP_TTL_MS);
   try {
@@ -621,6 +652,7 @@ async function finishPasswordReset(
   method: "phone" | "questions" | "admin",
 ): Promise<void> {
   await setUserPassword(userId, await hashPassword(password));
+  await deleteRecoveryCodesForUser(userId);
   await deleteSessionsForUser(userId);
   await logActivity(userId, "password-reset", method);
 }

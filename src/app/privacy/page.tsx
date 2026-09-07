@@ -75,9 +75,9 @@ export default function PrivacyPolicyPage() {
           <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-xs text-muted-fg leading-relaxed">
             <strong className="text-fg font-semibold flex items-center gap-1.5 mb-1">
               <CheckCircle2 size={14} className="text-emerald-500" />
-              100% In-Browser Privacy
+              Local WebAssembly Execution
             </strong>
-            When you write and run code in lessons or the Playground, the Python interpreter runs in your local browser memory. Your code is not transmitted to external computing servers or AI training pipelines.
+            When you run code in lessons or the Playground, the Python interpreter runs 100% locally in your browser memory via WebAssembly (Pyodide). Your code is never sent to third-party execution servers or AI training pipelines. When you explicitly choose to save files to PyLabs Drive or submit graded exercises, your code, progress records, and diagnostics are safely stored in our encrypted cloud storage and database.
           </div>
         </section>
 

@@ -16,6 +16,9 @@ import "server-only";
 export async function sendSms(to: string, body: string): Promise<void> {
   const url = process.env.SMS_API_URL;
   if (!url) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("SMS service is not configured.");
+    }
     console.log(`[sms] (console transport) to=${to} body=${body}`);
     return;
   }

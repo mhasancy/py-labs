@@ -51,6 +51,9 @@ describe("fresh database migration", () => {
       "security_questions",
       "security_recovery_limits",
       "admin_recovery_requests",
+      "leaderboard_overrides",
+      "storage_operations_ledger",
+      "certificate_issuances",
     ]) {
       expect(tables, table).toContain(table);
     }

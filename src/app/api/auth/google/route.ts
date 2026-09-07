@@ -13,6 +13,8 @@ import {
   googleEnabled,
 } from "@/lib/google";
 
+import { safeInternalDestination } from "@/lib/auth-navigation";
+
 export async function GET(request: NextRequest) {
   const origin = request.nextUrl.origin;
 
@@ -22,12 +24,10 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const rawNext = request.nextUrl.searchParams.get("next") ?? "/dashboard";
-  // Only allow same-site destinations, so `?next=` cannot be used as an open redirect.
-  const next =
-    rawNext.startsWith("/") && !rawNext.startsWith("//")
-      ? rawNext
-      : "/dashboard";
+  const next = safeInternalDestination(
+    request.nextUrl.searchParams.get("next"),
+    "/dashboard",
+  );
 
   // `mode=link` attaches the Google identity to the signed-in account instead
   // of signing in / creating one. It is only reachable from /account.

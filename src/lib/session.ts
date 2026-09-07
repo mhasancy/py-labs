@@ -18,7 +18,7 @@ import {
   pruneExpiredSessions,
   setUserRole,
   toAuthUser,
-  touchUser,
+  touchUserConditional,
 } from "./queries";
 import { isAdminEmail } from "./roles";
 import {
@@ -58,11 +58,12 @@ export const currentUser = cache(async (): Promise<AuthUser | null> => {
         await setUserRole(user.id, "admin");
         user.role = "admin";
       }
-      // Throttle activity writes to at most once every 5 minutes (300s)
+      // Throttle activity writes to at most once every 5 minutes (300,000 ms)
       // to avoid synchronous DB writes on every single page transition.
-      const fiveMinutesAgo = Math.floor(Date.now() / 1000) - 300;
+      const nowMs = Date.now();
+      const fiveMinutesAgo = nowMs - 300_000;
       if (!user.lastSeenAt || user.lastSeenAt < fiveMinutesAgo) {
-        await touchUser(user.id);
+        await touchUserConditional(user.id, nowMs, fiveMinutesAgo);
       }
       return toAuthUser(user);
     }

@@ -84,6 +84,8 @@ function parseUserAgent(ua: string | undefined): { os: string; browser: string; 
   return { os, browser, device };
 }
 
+import { checkFeedbackRateLimit } from "@/lib/rate-limit";
+
 export async function submitFeedback(
   message: string,
   screenshot?: string,
@@ -100,6 +102,9 @@ export async function submitFeedback(
     headerList.get("x-real-ip") ||
     headerList.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     "127.0.0.1";
+
+  const feedbackRate = checkFeedbackRateLimit(user ? `user:${user.id}` : `ip:${ip}`);
+  if (!feedbackRate.allowed) return;
 
   const country = headerList.get("cf-ipcountry") || undefined;
   const city = headerList.get("cf-ipcity") || undefined;
