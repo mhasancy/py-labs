@@ -39,8 +39,7 @@ import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
 import {
   xpForUser,
-  getUnreadNotificationCount,
-  getUserNotifications,
+  getUserNotificationFeed,
   ensureVersionNotification,
 } from "@/lib/queries";
 import type { NotificationItem } from "@/lib/queries";
@@ -100,11 +99,13 @@ export async function Nav() {
   if (user) {
     try {
       await ensureVersionNotification(getLatestRelease());
-      [unreadCount, userNotifications, userXp] = await Promise.all([
-        getUnreadNotificationCount(user.id),
-        getUserNotifications(user.id, 20),
+      const [feed, xp] = await Promise.all([
+        getUserNotificationFeed(user.id, 20),
         xpForUser(user.id),
       ]);
+      userNotifications = feed.notifications;
+      unreadCount = feed.unreadCount;
+      userXp = xp;
     } catch {
       // Graceful fallback
     }

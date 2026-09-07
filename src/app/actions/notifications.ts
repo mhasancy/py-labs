@@ -11,8 +11,7 @@ import {
   adminDeleteNotification,
   getUserById,
   getUserByUsername,
-  getUnreadNotificationCount,
-  getUserNotifications,
+  getUserNotificationFeed,
   type NotificationItem,
 } from "@/lib/queries";
 
@@ -223,11 +222,7 @@ export async function getLatestNotificationsAction(): Promise<{
   const user = await currentUser();
   if (!user) return { notifications: [], unreadCount: 0 };
   try {
-    const [unreadCount, notifications] = await Promise.all([
-      getUnreadNotificationCount(user.id),
-      getUserNotifications(user.id, 20),
-    ]);
-    return { notifications, unreadCount };
+    return await getUserNotificationFeed(user.id, 20);
   } catch {
     return { notifications: [], unreadCount: 0 };
   }

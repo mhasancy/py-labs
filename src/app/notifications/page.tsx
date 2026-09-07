@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { currentUser } from "@/lib/session";
 import {
-  getUserNotifications,
-  getUnreadNotificationCount,
+  getUserNotificationFeed,
   getPublicNotifications,
   ensureVersionNotification,
 } from "@/lib/queries";
@@ -31,12 +30,16 @@ export default async function NotificationsPage({
   if (user) {
     try {
       await ensureVersionNotification(getLatestRelease());
-      [notifications, unreadCount] = await Promise.all([
-        getUserNotifications(user.id, 100),
-        getUnreadNotificationCount(user.id),
-      ]);
+      const feed = await getUserNotificationFeed(user.id, 100);
+      notifications = feed.notifications;
+      unreadCount = feed.unreadCount;
     } catch {
-      notifications = await getUserNotifications(user.id, 100).catch(() => []);
+      const feed = await getUserNotificationFeed(user.id, 100).catch(() => ({
+        notifications: [],
+        unreadCount: 0,
+      }));
+      notifications = feed.notifications;
+      unreadCount = feed.unreadCount;
     }
   } else {
     notifications = await getPublicNotifications(50).catch(() => []);
