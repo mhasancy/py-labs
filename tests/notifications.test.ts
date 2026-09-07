@@ -204,5 +204,29 @@ describe("Notifications System", () => {
     expect(pub?.version).toBe("v1.2.0");
     expect(pub?.link).toBe("/logs");
   });
+
+  it("getUserNotificationFeed returns both notifications and accurate unread count in a single call", async () => {
+    await queries.createNotification({
+      userId: testUser.id,
+      title: "Feed Test Notification",
+      message: "Testing unified feed query",
+      type: "info",
+    });
+
+    const expectedUnread = await queries.getUnreadNotificationCount(testUser.id);
+    const feed = await queries.getUserNotificationFeed(testUser.id);
+    expect(feed.notifications.length).toBeGreaterThan(0);
+    expect(feed.unreadCount).toBe(expectedUnread);
+    expect(feed.notifications[0].title).toBe("Feed Test Notification");
+  });
+
+  it("applies notifications_version_unique index to prevent duplicate version broadcasts", () => {
+    const indexes = sqlite
+      .prepare(
+        "SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'notifications_version_unique'",
+      )
+      .all() as Array<{ name: string }>;
+    expect(indexes.length).toBe(1);
+  });
 });
 

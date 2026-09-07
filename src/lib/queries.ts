@@ -3,6 +3,7 @@
  * setup moved into `src/db/client.ts` so the Next.js server owns one handle.
  */
 import "server-only";
+import { cache } from "react";
 import {
   getDb,
   rawAll,
@@ -837,9 +838,9 @@ export async function recordQuiz(input: {
     .get();
 }
 
-/** XP for one user, computed from their own rows. */
-export async function xpForUser(userId: number): Promise<number> {
-  const row = await rawGet(`SELECT
+const xpForUserCached = cache(async (userId: number): Promise<number> => {
+  const row = (await rawGet(
+    `SELECT
          (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ? AND completed = 1) AS lessons,
          (SELECT COUNT(DISTINCT lesson_id) FROM exercise_attempts WHERE user_id = ? AND passed = 1) AS exercises,
          (SELECT COALESCE(SUM(best), 0) FROM (
@@ -849,7 +850,12 @@ export async function xpForUser(userId: number): Promise<number> {
          (SELECT COUNT(*) FROM (
             SELECT 1 FROM quiz_attempts WHERE user_id = ? AND score = total
             GROUP BY scope, target_id
-          )) AS perfect`, userId, userId, userId, userId) as {
+          )) AS perfect`,
+    userId,
+    userId,
+    userId,
+    userId,
+  )) as {
     lessons: number;
     exercises: number;
     quizPoints: number;
@@ -861,53 +867,71 @@ export async function xpForUser(userId: number): Promise<number> {
     row.quizPoints * XP.quizCorrect +
     row.perfect * XP.perfectQuizBonus
   );
+});
+
+/** XP for one user, computed from their own rows (cached per request). */
+export async function xpForUser(userId: number): Promise<number> {
+  return xpForUserCached(userId);
 }
 
+const progressSnapshotCached = cache(
+  async (userId: number): Promise<ProgressSnapshot> => {
+    const lessons: ProgressSnapshot["lessons"] = {};
+    for (const row of await (await getDb())
+      .select()
+      .from(lessonProgress)
+      .where(eq(lessonProgress.userId, userId))
+      .all()) {
+      lessons[row.lessonId] = {
+        completed: row.completed === 1,
+        viewedAt: row.viewedAt,
+      };
+    }
+
+    const exercises: ProgressSnapshot["exercises"] = {};
+    for (const row of (await rawAll(
+      `SELECT lesson_id AS lessonId, MAX(passed) AS passed, COUNT(*) AS attempts
+       FROM exercise_attempts WHERE user_id = ? GROUP BY lesson_id`,
+      userId,
+    )) as { lessonId: string; passed: number; attempts: number }[]) {
+      exercises[row.lessonId] = {
+        passed: row.passed === 1,
+        attempts: row.attempts,
+      };
+    }
+
+    const quizzes: ProgressSnapshot["quizzes"] = {};
+    for (const row of (await rawAll(
+      `SELECT scope, target_id AS targetId, MAX(score) AS best, MAX(total) AS total, COUNT(*) AS attempts
+       FROM quiz_attempts WHERE user_id = ? GROUP BY scope, target_id`,
+      userId,
+    )) as {
+      scope: string;
+      targetId: string;
+      best: number;
+      total: number;
+      attempts: number;
+    }[]) {
+      quizzes[`${row.scope}:${row.targetId}`] = {
+        best: row.best,
+        total: row.total,
+        attempts: row.attempts,
+      };
+    }
+
+    return {
+      lessons,
+      exercises,
+      quizzes,
+      xp: await xpForUser(userId),
+      rank: null,
+      streak: await streakForUser(userId),
+    };
+  },
+);
+
 export async function progressSnapshot(userId: number): Promise<ProgressSnapshot> {
-  const lessons: ProgressSnapshot["lessons"] = {};
-  for (const row of await (await getDb()).select()
-    .from(lessonProgress)
-    .where(eq(lessonProgress.userId, userId))
-    .all()) {
-    lessons[row.lessonId] = {
-      completed: row.completed === 1,
-      viewedAt: row.viewedAt,
-    };
-  }
-
-  const exercises: ProgressSnapshot["exercises"] = {};
-  for (const row of await rawAll(`SELECT lesson_id AS lessonId, MAX(passed) AS passed, COUNT(*) AS attempts
-       FROM exercise_attempts WHERE user_id = ? GROUP BY lesson_id`, userId) as { lessonId: string; passed: number; attempts: number }[]) {
-    exercises[row.lessonId] = {
-      passed: row.passed === 1,
-      attempts: row.attempts,
-    };
-  }
-
-  const quizzes: ProgressSnapshot["quizzes"] = {};
-  for (const row of await rawAll(`SELECT scope, target_id AS targetId, MAX(score) AS best, MAX(total) AS total, COUNT(*) AS attempts
-       FROM quiz_attempts WHERE user_id = ? GROUP BY scope, target_id`, userId) as {
-    scope: string;
-    targetId: string;
-    best: number;
-    total: number;
-    attempts: number;
-  }[]) {
-    quizzes[`${row.scope}:${row.targetId}`] = {
-      best: row.best,
-      total: row.total,
-      attempts: row.attempts,
-    };
-  }
-
-  return {
-    lessons,
-    exercises,
-    quizzes,
-    xp: await xpForUser(userId),
-    rank: null,
-    streak: await streakForUser(userId),
-  };
+  return progressSnapshotCached(userId);
 }
 
 export type RecentQuizAttempt = {
@@ -953,13 +977,17 @@ export async function playgroundRunsCount(userId: number): Promise<number> {
   return row?.n ?? 0;
 }
 
-/** Consecutive days (ending today or yesterday) with any recorded activity. */
-export async function streakForUser(userId: number): Promise<number> {
-  const rows = await rawAll(`SELECT DISTINCT date(created_at / 1000, 'unixepoch') AS day FROM (
+const streakForUserCached = cache(async (userId: number): Promise<number> => {
+  const rows = (await rawAll(
+    `SELECT DISTINCT date(created_at / 1000, 'unixepoch') AS day FROM (
          SELECT created_at FROM exercise_attempts WHERE user_id = ?
          UNION ALL SELECT created_at FROM quiz_attempts WHERE user_id = ?
          UNION ALL SELECT viewed_at AS created_at FROM lesson_progress WHERE user_id = ?
-       ) ORDER BY day DESC`, userId, userId, userId) as { day: string }[];
+       ) ORDER BY day DESC`,
+    userId,
+    userId,
+    userId,
+  )) as { day: string }[];
   if (rows.length === 0) return 0;
 
   const days = rows.map((row) => row.day);
@@ -976,6 +1004,11 @@ export async function streakForUser(userId: number): Promise<number> {
     else break;
   }
   return streak;
+});
+
+/** Consecutive days (ending today or yesterday) with any recorded activity (cached per request). */
+export async function streakForUser(userId: number): Promise<number> {
+  return streakForUserCached(userId);
 }
 
 const LEADERBOARD_SQL = `
@@ -1023,7 +1056,7 @@ let leaderboardCache: {
   data: LeaderboardRow[];
 } | null = null;
 
-const LEADERBOARD_CACHE_TTL_MS = 60_000;
+const LEADERBOARD_CACHE_TTL_MS = 300_000; // 5 minutes (reduced D1 full-table scans)
 
 /** Clears the in-memory leaderboard cache (for tests or following role/visibility overrides). */
 export function invalidateLeaderboardCache(): void {
@@ -2472,52 +2505,72 @@ export type NotificationItem = {
   isRead: boolean;
 };
 
+const getUserNotificationsCached = cache(
+  async (userId: number, limit: number): Promise<NotificationItem[]> => {
+    const rows = await rawAll<{
+      id: number;
+      user_id: number | null;
+      title: string;
+      message: string;
+      link: string | null;
+      type: string;
+      version: string | null;
+      created_at: number;
+      read_at: number | null;
+    }>(
+      `SELECT n.id, n.user_id, n.title, n.message, n.link, n.type, n.version, n.created_at, nr.read_at
+       FROM notifications n
+       LEFT JOIN notification_reads nr ON nr.notification_id = n.id AND nr.user_id = ?
+       WHERE (n.user_id IS NULL OR n.user_id = ?)
+         AND NOT EXISTS (
+           SELECT 1 FROM notification_dismissals nd
+           WHERE nd.notification_id = n.id AND nd.user_id = ?
+         )
+       ORDER BY n.created_at DESC
+       LIMIT ?`,
+      userId,
+      userId,
+      userId,
+      limit,
+    );
+
+    return rows.map((r) => ({
+      id: r.id,
+      userId: r.user_id,
+      title: r.title,
+      message: r.message,
+      link: r.link,
+      type: r.type,
+      version: r.version,
+      createdAt: r.created_at,
+      isRead: r.read_at !== null,
+    }));
+  },
+);
+
 /**
  * Returns notifications visible to the given user (global broadcast or targeted to user),
- * joined with their read state.
+ * joined with their read state. (Cached per request).
  */
 export async function getUserNotifications(
   userId: number,
   limit = 30,
 ): Promise<NotificationItem[]> {
-  const rows = await rawAll<{
-    id: number;
-    user_id: number | null;
-    title: string;
-    message: string;
-    link: string | null;
-    type: string;
-    version: string | null;
-    created_at: number;
-    read_at: number | null;
-  }>(
-    `SELECT n.id, n.user_id, n.title, n.message, n.link, n.type, n.version, n.created_at, nr.read_at
-     FROM notifications n
-     LEFT JOIN notification_reads nr ON nr.notification_id = n.id AND nr.user_id = ?
-     WHERE (n.user_id IS NULL OR n.user_id = ?)
-       AND NOT EXISTS (
-         SELECT 1 FROM notification_dismissals nd
-         WHERE nd.notification_id = n.id AND nd.user_id = ?
-       )
-     ORDER BY n.created_at DESC
-     LIMIT ?`,
-    userId,
-    userId,
-    userId,
-    limit,
-  );
+  return getUserNotificationsCached(userId, limit);
+}
 
-  return rows.map((r) => ({
-    id: r.id,
-    userId: r.user_id,
-    title: r.title,
-    message: r.message,
-    link: r.link,
-    type: r.type,
-    version: r.version,
-    createdAt: r.created_at,
-    isRead: r.read_at !== null,
-  }));
+/**
+ * Combined notification feed + unread count query.
+ * Reuses the notifications result set to compute unread count in a single D1 query,
+ * eliminating the duplicate full-table notification scan on page loads.
+ */
+export async function getUserNotificationFeed(
+  userId: number,
+  limit = 20,
+): Promise<{ notifications: NotificationItem[]; unreadCount: number }> {
+  const notifications = await getUserNotifications(userId, limit);
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
+  return { notifications, unreadCount };
 }
 
 /**

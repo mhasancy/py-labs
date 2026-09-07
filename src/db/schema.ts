@@ -448,6 +448,7 @@ export const notifications = sqliteTable(
   (table) => [
     index("notifications_user_created_idx").on(table.userId, table.createdAt),
     index("notifications_created_idx").on(table.createdAt),
+    uniqueIndex("notifications_version_unique").on(table.version),
   ],
 );
 
