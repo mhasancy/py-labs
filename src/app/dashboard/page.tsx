@@ -90,7 +90,7 @@ export default async function DashboardPage() {
   const heatmap = await activityHeatmap(user.id);
   const reviews = await reviewStats(user.id);
   const finalExam = progress.quizzes["final:all"];
-  const finalPassed = Boolean(finalExam && finalExam.best / finalExam.total >= 0.7);
+  const finalPassed = Boolean(finalExam && finalExam.best / finalExam.total >= 0.8);
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -322,7 +322,7 @@ export default async function DashboardPage() {
               <CheckCircle2 size={30} className="text-primary" />
               <h2 className="mt-3 text-xl font-semibold">Course complete</h2>
               <p className="mt-2 text-sm text-muted-fg">
-                You have completed every lesson. Take the final exam with 70%+ to unlock your official course completion certificate.
+                You have completed every lesson. Take the final exam with 80%+ to unlock your official course completion certificate.
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-2.5">
                 <ButtonLink href="/exam/final">

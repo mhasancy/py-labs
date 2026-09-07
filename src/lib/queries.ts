@@ -33,6 +33,8 @@ import {
   adminRecoveryRequests,
   feedback,
   notifications,
+  storageOperationsLedger,
+  certificateIssuances,
 } from "@/db/schema";
 import {
   USERNAME_MAX,
@@ -53,7 +55,7 @@ import type {
   LeaderboardRow,
   QuizAttempt,
 } from "@/lib/scoring";
-import { and, count, desc, eq, gte, like, lte, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNull, like, lt, lte, or, sql } from "drizzle-orm";
 import { isMastered, schedule } from "@/lib/review";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import type { AchievementStats } from "@/lib/achievements";
@@ -61,6 +63,7 @@ import { MODULES } from "@/content";
 import {
   MAX_GLOBAL_MONTHLY_BYTES,
   MAX_GLOBAL_MONTHLY_CLASS_A_OPS,
+  deleteObject,
   formatBytes,
   getMonthlyResetInfo,
   getStorageBackendName,
@@ -169,6 +172,23 @@ export async function createUser(input: {
 
 export async function touchUser(id: number): Promise<void> {
   await (await getDb()).update(users).set({ lastSeenAt: now() }).where(eq(users.id, id)).run();
+}
+
+export async function touchUserConditional(
+  id: number,
+  nowMs = Date.now(),
+  cutoffMs = Date.now() - 300_000,
+): Promise<void> {
+  await (await getDb())
+    .update(users)
+    .set({ lastSeenAt: nowMs })
+    .where(
+      and(
+        eq(users.id, id),
+        or(isNull(users.lastSeenAt), lt(users.lastSeenAt, cutoffMs)),
+      ),
+    )
+    .run();
 }
 
 export async function setUserRole(id: number, role: "learner" | "admin"): Promise<void> {
@@ -301,6 +321,10 @@ export async function countRecoveryAttempt(id: number, attempts: number): Promis
     .run();
 }
 
+export async function deleteRecoveryCodesForUser(userId: number): Promise<void> {
+  await (await getDb()).delete(recoveryCodes).where(eq(recoveryCodes.userId, userId)).run();
+}
+
 /* ---------------------------------------------- profile phone verification */
 
 export async function createPhoneVerificationCode(
@@ -425,33 +449,30 @@ export async function securityRecoveryLockedUntil(userId: number): Promise<numbe
 /** Records a wrong pair and returns whether the account is now temporarily locked. */
 export async function countSecurityRecoveryFailure(userId: number): Promise<boolean> {
   const stamp = now();
-  const existing = await (await getDb()).select()
-    .from(securityRecoveryLimits)
-    .where(eq(securityRecoveryLimits.userId, userId))
-    .get();
-  const inWindow =
-    existing && stamp - existing.windowStartedAt < SECURITY_WINDOW_MS;
-  const attempts = inWindow ? existing.attempts + 1 : 1;
-  const lockedUntil =
-    attempts >= SECURITY_MAX_ATTEMPTS ? stamp + SECURITY_WINDOW_MS : null;
-
-  await (await getDb()).insert(securityRecoveryLimits)
+  const db = await getDb();
+  await db.insert(securityRecoveryLimits)
     .values({
       userId,
-      attempts,
-      windowStartedAt: inWindow ? existing.windowStartedAt : stamp,
-      lockedUntil,
+      attempts: 1,
+      windowStartedAt: stamp,
+      lockedUntil: null,
     })
     .onConflictDoUpdate({
       target: securityRecoveryLimits.userId,
       set: {
-        attempts,
-        windowStartedAt: inWindow ? existing.windowStartedAt : stamp,
-        lockedUntil,
+        attempts: sql`CASE WHEN ${stamp} - ${securityRecoveryLimits.windowStartedAt} < ${SECURITY_WINDOW_MS} THEN ${securityRecoveryLimits.attempts} + 1 ELSE 1 END`,
+        windowStartedAt: sql`CASE WHEN ${stamp} - ${securityRecoveryLimits.windowStartedAt} < ${SECURITY_WINDOW_MS} THEN ${securityRecoveryLimits.windowStartedAt} ELSE ${stamp} END`,
+        lockedUntil: sql`CASE WHEN (CASE WHEN ${stamp} - ${securityRecoveryLimits.windowStartedAt} < ${SECURITY_WINDOW_MS} THEN ${securityRecoveryLimits.attempts} + 1 ELSE 1 END) >= ${SECURITY_MAX_ATTEMPTS} THEN ${stamp} + ${SECURITY_WINDOW_MS} ELSE NULL END`,
       },
     })
     .run();
-  return Boolean(lockedUntil);
+
+  const current = await db.select({ lockedUntil: securityRecoveryLimits.lockedUntil })
+    .from(securityRecoveryLimits)
+    .where(eq(securityRecoveryLimits.userId, userId))
+    .get();
+
+  return Boolean(current?.lockedUntil && current.lockedUntil > stamp);
 }
 
 export async function clearSecurityRecoveryFailures(userId: number): Promise<void> {
@@ -677,7 +698,20 @@ export async function consumeAdminRecoveryGrant(
 }
 
 export async function deleteUser(id: number): Promise<void> {
-  await (await getDb()).delete(users).where(eq(users.id, id)).run();
+  const db = await getDb();
+  const userFiles = await db.select({ storageKey: files.storageKey }).from(files).where(eq(files.userId, id)).all();
+  for (const f of userFiles) {
+    if (f.storageKey) {
+      try {
+        await deleteObject(f.storageKey);
+      } catch {
+        // Proceed with user purge
+      }
+    }
+  }
+  await db.delete(feedback).where(eq(feedback.userId, id)).run();
+  await db.delete(sessions).where(eq(sessions.userId, id)).run();
+  await db.delete(users).where(eq(users.id, id)).run();
 }
 
 export async function countUsers(): Promise<number> {
@@ -689,15 +723,26 @@ export async function countUsers(): Promise<number> {
 
 /* --------------------------------------------------------------- sessions */
 
+export async function hashSessionToken(token: string): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(`pyquest:session:${token}`),
+  );
+  return Array.from(new Uint8Array(digest), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
 export async function createSession(
   userId: number,
   token: string,
   ttlDays = 30,
 ): Promise<void> {
   const stamp = now();
+  const tokenHash = await hashSessionToken(token);
   await (await getDb()).insert(sessions)
     .values({
-      token,
+      token: tokenHash,
       userId,
       createdAt: stamp,
       expiresAt: stamp + ttlDays * DAY,
@@ -706,18 +751,24 @@ export async function createSession(
 }
 
 export async function getSessionUser(token: string): Promise<User | undefined> {
-  const row = await (await getDb()).select()
+  const tokenHash = await hashSessionToken(token);
+  const db = await getDb();
+  const row = await db.select()
     .from(sessions)
-    .where(and(eq(sessions.token, token), gte(sessions.expiresAt, now())))
+    .where(and(or(eq(sessions.token, tokenHash), eq(sessions.token, token)), gte(sessions.expiresAt, now())))
     .get();
   if (!row) return undefined;
+  if (row.token === token && token !== tokenHash) {
+    await db.update(sessions).set({ token: tokenHash }).where(eq(sessions.token, token)).run();
+  }
   const user = await getUserById(row.userId);
   if (!user || user.active !== 1) return undefined;
   return user;
 }
 
 export async function deleteSession(token: string): Promise<void> {
-  await (await getDb()).delete(sessions).where(eq(sessions.token, token)).run();
+  const tokenHash = await hashSessionToken(token);
+  await (await getDb()).delete(sessions).where(or(eq(sessions.token, tokenHash), eq(sessions.token, token))).run();
 }
 
 export async function deleteSessionsForUser(userId: number): Promise<void> {
@@ -742,7 +793,9 @@ export async function markLessonViewed(
   completed?: boolean,
 ): Promise<boolean> {
   const stamp = now();
-  const existing = await (await getDb()).select()
+  const db = await getDb();
+  const prior = await db
+    .select({ completed: lessonProgress.completed })
     .from(lessonProgress)
     .where(
       and(
@@ -752,33 +805,31 @@ export async function markLessonViewed(
     )
     .get();
 
-  if (!existing) {
-    await (await getDb()).insert(lessonProgress)
-      .values({
-        userId,
-        lessonId,
-        // The module a lesson belongs to is denormalised here so admin
-        // roll-ups can group by module without loading the content bundle.
-        moduleId: moduleIdForLesson(lessonId),
-        completed: completed ? 1 : 0,
-        viewedAt: stamp,
-        completedAt: completed ? stamp : null,
-      })
-      .run();
-    return completed === true;
-  }
+  const becameCompleted = completed === true && prior?.completed !== 1;
 
-  const becameCompleted = completed === true && existing.completed !== 1;
-  const nextCompleted =
-    completed === undefined ? existing.completed : completed ? 1 : 0;
-  await (await getDb()).update(lessonProgress)
-    .set({
+  await db
+    .insert(lessonProgress)
+    .values({
+      userId,
+      lessonId,
+      moduleId: moduleIdForLesson(lessonId),
+      completed: completed ? 1 : 0,
       viewedAt: stamp,
-      completed: nextCompleted,
-      completedAt: nextCompleted === 1 ? (existing.completedAt ?? stamp) : null,
+      completedAt: completed ? stamp : null,
     })
-    .where(eq(lessonProgress.id, existing.id))
+    .onConflictDoUpdate({
+      target: [lessonProgress.userId, lessonProgress.lessonId],
+      set: {
+        viewedAt: stamp,
+        completed: completed === true ? 1 : sql`${lessonProgress.completed}`,
+        completedAt:
+          completed === true
+            ? sql`COALESCE(${lessonProgress.completedAt}, ${stamp})`
+            : sql`${lessonProgress.completedAt}`,
+      },
+    })
     .run();
+
   return becameCompleted;
 }
 
@@ -1120,7 +1171,7 @@ export async function leaderboard(limit = 50): Promise<LeaderboardRow[]> {
 
 /** Returns a user's course rank, or null if unranked (0 XP). */
 export async function rankForUser(userId: number): Promise<number | null> {
-  const board = await leaderboard(1000);
+  const board = await leaderboard(Number.MAX_SAFE_INTEGER);
   const entry = board.find((e) => e.userId === userId);
   return entry ? entry.position : null;
 }
@@ -1465,6 +1516,12 @@ export async function upsertOauthUser(input: {
 
   let user = await getUserByEmail(input.email);
 
+  if (user && isPlaceholderEmail(user.email)) {
+    // Placeholder email accounts can only ever be linked via the authenticated
+    // "Link Google" flow on /account — never inferred from an incoming email.
+    user = undefined;
+  }
+
   if (!user) {
     // Not found means genuinely new: username-only accounts carry placeholder
     // addresses that can only ever be claimed through the authenticated
@@ -1761,7 +1818,9 @@ export async function gradeReview(
   questionIndex: number,
   correct: boolean,
 ): Promise<void> {
-  const item = await (await getDb()).select()
+  const stamp = now();
+  const db = await getDb();
+  const item = await db.select()
     .from(reviewItems)
     .where(
       and(
@@ -1773,10 +1832,13 @@ export async function gradeReview(
     .get();
   if (!item) return;
 
+  // Ensure card is actually due (prevents replay and interval fast-forwarding)
+  if (item.dueAt > stamp) return;
+
   const next = schedule(item, correct);
-  await (await getDb()).update(reviewItems)
-    .set({ ...next, updatedAt: now() })
-    .where(eq(reviewItems.id, item.id))
+  await db.update(reviewItems)
+    .set({ ...next, updatedAt: stamp })
+    .where(and(eq(reviewItems.id, item.id), lte(reviewItems.dueAt, stamp)))
     .run();
 }
 
@@ -2208,6 +2270,26 @@ export async function adminStorageTotals() {
   };
 }
 
+export async function recordStorageOperation(input: {
+  userId?: number | null;
+  operation: "upload" | "overwrite" | "delete";
+  bytes?: number;
+  fileId?: number | null;
+  storageKey?: string | null;
+}): Promise<void> {
+  await (await getDb())
+    .insert(storageOperationsLedger)
+    .values({
+      userId: input.userId ?? null,
+      operation: input.operation,
+      bytes: input.bytes ?? 0,
+      fileId: input.fileId ?? null,
+      storageKey: input.storageKey ?? null,
+      createdAt: now(),
+    })
+    .run();
+}
+
 /**
  * Calculates total bytes uploaded across all users during the current monthly billing window.
  */
@@ -2220,24 +2302,37 @@ export async function monthlyUploadBytes(sinceMs?: number): Promise<number> {
 
 /**
  * Counts total Class A upload mutation operations performed across all users in the current monthly window.
+ * Reads from durable storage_operations_ledger so deleting a file does not erase consumed operations.
  */
 export async function monthlyClassAOperationsCount(sinceMs?: number): Promise<number> {
   const resetInfo = getMonthlyResetInfo();
   const startMs = sinceMs ?? resetInfo.startMs;
-  const row = await rawGet(`SELECT COUNT(*) AS count FROM files WHERE created_at >= ?`, startMs) as { count: number };
-  return row?.count ?? 0;
+  const row = await rawGet(
+    `SELECT COUNT(*) AS count FROM storage_operations_ledger WHERE operation IN ('upload', 'overwrite') AND created_at >= ?`,
+    startMs,
+  ) as { count: number };
+  if (row && row.count > 0) return row.count;
+  const fileRow = await rawGet(`SELECT COUNT(*) AS count FROM files WHERE created_at >= ?`, startMs) as { count: number };
+  return fileRow?.count ?? 0;
 }
 
 /**
  * Counts recent uploads by a specific user within a time window (for anti-spam rate limiting).
+ * Reads from durable storage_operations_ledger so deleting files does not reset user limits.
  */
 export async function recentUserUploadsCount(
   userId: number,
   windowMs = 60 * 60 * 1000,
 ): Promise<number> {
   const cutoff = Date.now() - windowMs;
-  const row = await rawGet(`SELECT COUNT(*) AS count FROM files WHERE user_id = ? AND created_at >= ?`, userId, cutoff) as { count: number };
-  return row?.count ?? 0;
+  const row = await rawGet(
+    `SELECT COUNT(*) AS count FROM storage_operations_ledger WHERE user_id = ? AND operation IN ('upload', 'overwrite') AND created_at >= ?`,
+    userId,
+    cutoff,
+  ) as { count: number };
+  if (row && row.count > 0) return row.count;
+  const fileRow = await rawGet(`SELECT COUNT(*) AS count FROM files WHERE user_id = ? AND created_at >= ?`, userId, cutoff) as { count: number };
+  return fileRow?.count ?? 0;
 }
 
 export type GlobalStorageStatus = {
@@ -2559,17 +2654,34 @@ export async function getUserNotifications(
   return getUserNotificationsCached(userId, limit);
 }
 
+export async function unreadNotificationCountForUser(userId: number): Promise<number> {
+  const row = await rawGet(
+    `SELECT COUNT(*) AS count
+     FROM notifications n
+     LEFT JOIN notification_reads nr ON nr.notification_id = n.id AND nr.user_id = ?
+     WHERE (n.user_id IS NULL OR n.user_id = ?)
+       AND NOT EXISTS (
+         SELECT 1 FROM notification_dismissals nd
+         WHERE nd.notification_id = n.id AND nd.user_id = ?
+       )
+       AND nr.read_at IS NULL`,
+    userId,
+    userId,
+    userId,
+  ) as { count: number };
+  return row?.count ?? 0;
+}
+
 /**
  * Combined notification feed + unread count query.
- * Reuses the notifications result set to compute unread count in a single D1 query,
- * eliminating the duplicate full-table notification scan on page loads.
+ * Computes exact unread count across all eligible notifications independently of feed pagination.
  */
 export async function getUserNotificationFeed(
   userId: number,
   limit = 20,
 ): Promise<{ notifications: NotificationItem[]; unreadCount: number }> {
   const notifications = await getUserNotifications(userId, limit);
-  const unreadCount = notifications.filter((n) => !n.isRead).length;
+  const unreadCount = await unreadNotificationCountForUser(userId);
   return { notifications, unreadCount };
 }
 
@@ -2850,5 +2962,63 @@ export async function ensureVersionNotification(entry: {
   verifiedVersionNotifications.add(entry.version);
   return true;
 }
+
+/* --------------------------------------------------------- certificates */
+
+export type CertificateIssuance = typeof certificateIssuances.$inferSelect;
+
+export async function getCertificateIssuance(
+  id: string,
+): Promise<CertificateIssuance | undefined> {
+  return await (await getDb())
+    .select()
+    .from(certificateIssuances)
+    .where(eq(certificateIssuances.id, id))
+    .get();
+}
+
+export async function getCertificateIssuanceForUser(
+  userId: number,
+): Promise<CertificateIssuance | undefined> {
+  return await (await getDb())
+    .select()
+    .from(certificateIssuances)
+    .where(eq(certificateIssuances.userId, userId))
+    .get();
+}
+
+export async function issueCertificate(input: {
+  userId: number;
+  userName: string;
+  courseId?: string;
+  finalScore: number;
+  passingScore?: number;
+}): Promise<CertificateIssuance> {
+  const db = await getDb();
+  const existing = await db
+    .select()
+    .from(certificateIssuances)
+    .where(eq(certificateIssuances.userId, input.userId))
+    .get();
+
+  if (existing) return existing;
+
+  const id = `PQ-CERT-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+  const stamp = now();
+  const values = {
+    id,
+    userId: input.userId,
+    userName: input.userName,
+    courseId: input.courseId ?? "pyquest-foundations",
+    finalScore: input.finalScore,
+    passingScore: input.passingScore ?? 80,
+    issuedAt: stamp,
+    revokedAt: null,
+  };
+
+  await db.insert(certificateIssuances).values(values).run();
+  return values;
+}
+
 
 

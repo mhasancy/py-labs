@@ -11,6 +11,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { GOOGLE_STATE_COOKIE, exchangeCode, googleEnabled } from "@/lib/google";
 import { linkOauthToUser, logActivity, upsertOauthUser } from "@/lib/queries";
 import { currentUser, startSession } from "@/lib/session";
+import { safeInternalDestination } from "@/lib/auth-navigation";
 
 type Pending = {
   state: string;
@@ -100,9 +101,8 @@ export async function GET(request: NextRequest) {
     if (!user.active) return fail("/signin", "account-disabled");
 
     await startSession(user.id);
-    await logActivity(user.id, "login", "google");
-
-    return NextResponse.redirect(new URL(pending.next, origin));
+    const safeNext = safeInternalDestination(pending.next, "/dashboard");
+    return NextResponse.redirect(new URL(safeNext, origin));
   } catch {
     return fail("/signin", "google-failed");
   }

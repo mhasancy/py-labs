@@ -4,7 +4,7 @@
  * a request scope.
  */
 const FORMAT = "pbkdf2_sha256";
-const ITERATIONS = 25_000;
+const ITERATIONS = 100_000;
 const SALT_BYTES = 16;
 const HASH_BYTES = 32;
 

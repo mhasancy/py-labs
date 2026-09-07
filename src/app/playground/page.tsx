@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui";
 import { PlaygroundClient } from "@/components/playground-client";
 import { currentUser } from "@/lib/session";
-import { getFile } from "@/lib/queries";
+import { canDownloadFile, getFile } from "@/lib/queries";
 import { readObject } from "@/lib/storage";
 
 export const metadata: Metadata = {
@@ -24,7 +24,11 @@ export default async function PlaygroundPage({
 
   if (user && rawFileId && Number.isInteger(rawFileId)) {
     const file = await getFile(rawFileId);
-    if (file && file.userId === user.id) {
+    const permitted =
+      file &&
+      (file.userId === user.id ||
+        (await canDownloadFile(file, { id: user.id, role: user.role })));
+    if (file && permitted) {
       try {
         const obj = await readObject(file.storageKey);
         if (obj) {

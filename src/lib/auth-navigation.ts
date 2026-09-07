@@ -15,7 +15,12 @@ export function safeInternalDestination(
 ): string {
   const candidate = typeof raw === "string" ? raw.trim() : "";
 
-  if (!candidate.startsWith("/") || candidate.startsWith("//")) {
+  if (
+    !candidate.startsWith("/") ||
+    candidate.startsWith("//") ||
+    candidate.includes("\\") ||
+    /[\x00-\x1f\x7f]/.test(candidate)
+  ) {
     return fallback;
   }
 

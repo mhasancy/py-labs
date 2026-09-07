@@ -225,10 +225,90 @@ export type RunOptions = {
   inject?: Record<string, unknown>;
 };
 
+let activeWorker: Worker | null = null;
+
+function getExecutionWorker(): Worker | null {
+  if (typeof window === "undefined" || typeof Worker === "undefined") return null;
+  if (!activeWorker) {
+    try {
+      activeWorker = new Worker("/pyodide-worker.js");
+      activeWorker.postMessage({ type: "init" });
+    } catch {
+      activeWorker = null;
+    }
+  }
+  return activeWorker;
+}
+
+export function terminateExecutionWorker(): void {
+  if (activeWorker) {
+    activeWorker.terminate();
+    activeWorker = null;
+  }
+}
+
 export async function runPython(
   source: string,
   options: RunOptions = {},
 ): Promise<RunResult> {
+  const worker = getExecutionWorker();
+  if (worker) {
+    setState("running");
+    const runId = Math.random().toString(36).slice(2);
+    return new Promise<RunResult>((resolve) => {
+      let timeoutId: ReturnType<typeof setTimeout> | null = null;
+
+      const cleanup = () => {
+        if (timeoutId) clearTimeout(timeoutId);
+        worker.removeEventListener("message", onMessage);
+      };
+
+      const onMessage = (event: MessageEvent) => {
+        const msg = event.data;
+        if (!msg || msg.id !== runId) return;
+
+        if (msg.type === "output") {
+          options.onOutput?.(msg.text);
+        } else if (msg.type === "result") {
+          cleanup();
+          setState("ready");
+          resolve({
+            ok: msg.ok,
+            output: msg.output,
+            error: msg.error,
+            errorLine: msg.errorLine,
+            needsInput: msg.needsInput,
+          });
+        }
+      };
+
+      worker.addEventListener("message", onMessage);
+
+      // 6.0s hard watchdog termination
+      timeoutId = setTimeout(() => {
+        cleanup();
+        terminateExecutionWorker();
+        setState("ready");
+        resolve({
+          ok: false,
+          output: "",
+          error: "Execution timed out (6.0s limit). Worker was terminated to protect browser responsiveness.",
+          errorLine: null,
+        });
+      }, 6000);
+
+      worker.postMessage({
+        type: "run",
+        id: runId,
+        source,
+        stdin: options.stdin,
+        answers: options.answers,
+        inject: options.inject,
+        followUp: options.followUp,
+      });
+    });
+  }
+
   const python = await getPython();
   setState("running");
 

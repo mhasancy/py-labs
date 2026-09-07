@@ -8,6 +8,7 @@ import {
   globalStorageStatus,
   insertFile,
   recentUserUploadsCount,
+  recordStorageOperation,
   revokeFileShare,
   renameFile,
   shareFileWithAdmin,
@@ -100,7 +101,7 @@ export async function uploadFile(
   }
 
   const storageKey = await putObject(bytes, described.mime);
-  await insertFile({
+  const created = await insertFile({
     userId: user.id,
     name,
     // The browser's Content-Type is a hint, not evidence. The extension decided
@@ -109,6 +110,13 @@ export async function uploadFile(
     size: bytes.byteLength,
     storageKey,
     kind: described.kind,
+  });
+  await recordStorageOperation({
+    userId: user.id,
+    operation: "upload",
+    bytes: bytes.byteLength,
+    fileId: created?.id,
+    storageKey,
   });
 
   revalidatePath("/files");
@@ -126,6 +134,13 @@ export async function removeFile(fileId: number): Promise<ActionResult> {
   }
   await deleteFileRow(file.id);
   await deleteObject(file.storageKey);
+  await recordStorageOperation({
+    userId: user.id,
+    operation: "delete",
+    bytes: file.size,
+    fileId: file.id,
+    storageKey: file.storageKey,
+  });
   revalidatePath("/files");
   return { ok: true };
 }

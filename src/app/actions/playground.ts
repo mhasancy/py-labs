@@ -2,11 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import {
+  canDownloadFile,
   findUserFileByName,
   getFile,
   globalStorageStatus,
   insertFile,
   listUserCodeFiles,
+  recordStorageOperation,
   storageUsed,
   updateFileContent,
 } from "@/lib/queries";
@@ -131,6 +133,13 @@ export async function savePlaygroundFile(input: {
         bytes.byteLength,
         cleanName,
       );
+      await recordStorageOperation({
+        userId: user.id,
+        operation: "overwrite",
+        bytes: bytes.byteLength,
+        fileId: targetFile.id,
+        storageKey: newStorageKey,
+      });
       if (targetFile.storageKey !== newStorageKey) {
         await deleteObject(targetFile.storageKey).catch(() => {});
       }
@@ -155,6 +164,13 @@ export async function savePlaygroundFile(input: {
     storageKey,
     kind: "code",
   });
+  await recordStorageOperation({
+    userId: user.id,
+    operation: "upload",
+    bytes: bytes.byteLength,
+    fileId: created.id,
+    storageKey,
+  });
 
   revalidatePath("/files");
   revalidatePath("/playground");
@@ -176,7 +192,11 @@ export async function loadPlaygroundFile(fileId: number): Promise<
   }
 
   const file = await getFile(fileId);
-  if (!file || file.userId !== user.id) {
+  const permitted =
+    file &&
+    (file.userId === user.id ||
+      (await canDownloadFile(file, { id: user.id, role: user.role })));
+  if (!file || !permitted) {
     return { ok: false, message: "File not found or access denied." };
   }
 

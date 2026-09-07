@@ -62,7 +62,7 @@ export async function GET(
       "Content-Length": String(file.size),
       "Content-Disposition": `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(file.name)}`,
       "X-Content-Type-Options": "nosniff",
-      "Cache-Control": "private, max-age=3600, must-revalidate",
+      "Cache-Control": "private, no-cache, no-store, must-revalidate",
       ETag: `"${file.storageKey}"`,
     },
   });

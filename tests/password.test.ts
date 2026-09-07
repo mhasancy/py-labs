@@ -11,11 +11,16 @@ describe("Worker-native password migration", () => {
     const first = await hashPassword("Correct-Horse-7!");
     const second = await hashPassword("Correct-Horse-7!");
 
-    expect(first).toMatch(/^pbkdf2_sha256\$25000\$/);
+    expect(first).toMatch(/^pbkdf2_sha256\$100000\$/);
     expect(first).not.toBe(second);
     expect(await verifyPassword("Correct-Horse-7!", first)).toBe(true);
     expect(await verifyPassword("wrong", first)).toBe(false);
     expect(passwordHashNeedsUpgrade(first)).toBe(false);
+
+    // Older 25,000 work factor hashes must verify successfully but trigger upgrade
+    const olderPbkdf2 =
+      "pbkdf2_sha256$25000$W19iZWRsaWZmX3NhbHRd$47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=";
+    expect(passwordHashNeedsUpgrade(olderPbkdf2)).toBe(true);
   });
 
   it("verifies bcrypt only as a legacy format and marks it for upgrade", async () => {

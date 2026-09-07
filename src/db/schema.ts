@@ -57,7 +57,10 @@ export const sessions = sqliteTable(
     createdAt: integer("created_at").notNull(),
     expiresAt: integer("expires_at").notNull(),
   },
-  (table) => [index("sessions_user_idx").on(table.userId)],
+  (table) => [
+    index("sessions_user_idx").on(table.userId),
+    index("sessions_expires_idx").on(table.expiresAt),
+  ],
 );
 
 export const lessonProgress = sqliteTable(
@@ -91,7 +94,10 @@ export const exerciseAttempts = sqliteTable(
     code: text("code"),
     createdAt: integer("created_at").notNull(),
   },
-  (table) => [index("exercise_user_idx").on(table.userId)],
+  (table) => [
+    index("exercise_user_idx").on(table.userId),
+    index("exercise_attempts_user_created_idx").on(table.userId, table.createdAt),
+  ],
 );
 
 export const quizAttempts = sqliteTable(
@@ -111,6 +117,7 @@ export const quizAttempts = sqliteTable(
   },
   (table) => [
     index("quiz_user_idx").on(table.userId, table.scope, table.targetId),
+    index("quiz_attempts_user_created_idx").on(table.userId, table.createdAt),
   ],
 );
 
@@ -125,7 +132,10 @@ export const activity = sqliteTable(
     detail: text("detail"),
     createdAt: integer("created_at").notNull(),
   },
-  (table) => [index("activity_created_idx").on(table.createdAt)],
+  (table) => [
+    index("activity_created_idx").on(table.createdAt),
+    index("activity_user_kind_idx").on(table.userId, table.kind),
+  ],
 );
 
 /**
@@ -494,5 +504,50 @@ export const notificationDismissals = sqliteTable(
     index("notification_dismissals_user_idx").on(table.userId),
   ],
 );
+
+export const leaderboardOverrides = sqliteTable("leaderboard_overrides", {
+  userId: integer("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  included: integer("included").notNull(),
+  updatedAt: integer("updated_at").notNull(),
+});
+
+export const storageOperationsLedger = sqliteTable(
+  "storage_operations_ledger",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: integer("user_id").references(() => users.id, {
+      onDelete: "cascade",
+    }),
+    operation: text("operation").notNull(),
+    bytes: integer("bytes").notNull().default(0),
+    fileId: integer("file_id"),
+    storageKey: text("storage_key"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [
+    index("storage_ledger_created_idx").on(table.createdAt),
+    index("storage_ledger_user_idx").on(table.userId, table.createdAt),
+  ],
+);
+
+export const certificateIssuances = sqliteTable(
+  "certificate_issuances",
+  {
+    id: text("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    userName: text("user_name").notNull(),
+    courseId: text("course_id").notNull().default("pyquest-foundations"),
+    finalScore: integer("final_score").notNull(),
+    passingScore: integer("passing_score").notNull().default(80),
+    issuedAt: integer("issued_at").notNull(),
+    revokedAt: integer("revoked_at"),
+  },
+  (table) => [index("certificate_issuances_user_idx").on(table.userId)],
+);
+
 
 

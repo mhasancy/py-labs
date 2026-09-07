@@ -197,6 +197,8 @@ export const exerciseSchema = z.object({
   solutionViewed: z.boolean().optional(),
 });
 
+export const CERTIFICATE_PASSING_PERCENT = 80;
+
 export const quizSubmitSchema = z.object({
   scope: z.enum(["lesson", "module", "final"]),
   targetId: z.string().min(1),
@@ -208,7 +210,7 @@ export const quizSubmitSchema = z.object({
       z.object({
         questionId: z.string(),
         chosen: z.number().int().min(-1).max(3),
-        correct: z.boolean(),
+        correct: z.boolean().optional(),
       }),
     )
     .max(200)
