@@ -67,36 +67,28 @@ self.onmessage = async (event) => {
       let totalBytes = 0;
       const MAX_BYTES = 120 * 1024;
 
-      python.setStdout({
-        batched: (text) => {
-          if (outputCapped) return;
-          if (totalBytes + text.length > MAX_BYTES) {
-            outputCapped = true;
-            const overflow = "\n[Output limit reached (120KB). Truncated.]\n";
-            chunks.push(overflow);
-            self.postMessage({ type: "output", id, text: overflow });
-            return;
-          }
-          totalBytes += text.length;
-          chunks.push(text);
-          self.postMessage({ type: "output", id, text });
-        },
-      });
+      const write = (rawText) => {
+        const text = `${rawText}\n`;
+        if (outputCapped) return;
+        if (totalBytes + text.length > MAX_BYTES) {
+          outputCapped = true;
+          const overflow = "\n[Output limit reached (120KB). Truncated.]\n";
+          chunks.push(overflow);
+          self.postMessage({ type: "output", id, text: overflow });
+          return;
+        }
+        totalBytes += text.length;
+        chunks.push(text);
+        self.postMessage({ type: "output", id, text });
+      };
 
-      python.setStderr({
-        batched: (text) => {
-          if (outputCapped) return;
-          if (totalBytes + text.length > MAX_BYTES) {
-            outputCapped = true;
-            const overflow = "\n[Output limit reached (120KB). Truncated.]\n";
-            chunks.push(overflow);
-            self.postMessage({ type: "output", id, text: overflow });
-            return;
-          }
-          totalBytes += text.length;
-          chunks.push(text);
-          self.postMessage({ type: "output", id, text });
-        },
+      python.setStdout({ batched: write });
+      python.setStderr({ batched: write });
+
+      const stdinLines = (stdin ?? "").split("\n");
+      let stdinCursor = 0;
+      python.setStdin({
+        stdin: () => (stdinCursor < stdinLines.length ? stdinLines[stdinCursor++] : ""),
       });
 
       let pending = null;
