@@ -28,3 +28,19 @@ __pycache__/
 .data-import/
 release/
 scratch/
+
+# Release containment: SQLite backups, credential files, generated runner assets
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.pem
+*.key
+.env.*
+!.env.example
+.dev.vars*
+coverage/
+runner/public/pyodide/
+runner/vendor/
+
+artifacts/

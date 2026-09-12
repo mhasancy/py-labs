@@ -1,33 +1,22 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import {
-  deleteFileRow,
-  getUserByUsername,
-  getFile,
-  globalStorageStatus,
-  insertFile,
-  recentUserUploadsCount,
-  recordStorageOperation,
-  revokeFileShare,
-  renameFile,
-  shareFileWithAdmin,
-  shareFileWithUser,
-  storageUsed,
-} from "@/lib/queries";
+import { getUserByUsername } from "@/db/queries/users";
+import { getFile, revokeFileShare, renameFile, shareFileWithAdmin, shareFileWithUser } from "@/db/queries/files";
+import { deleteFileWithReconciliation, writeFileWithReservation, storageErrorMessage } from "@/lib/storage-accounting";
 import { requireUser } from "@/lib/session";
+import { boundedUploadStream } from "@/lib/upload-stream";
 import { normalizeUsername, USERNAME_PATTERN } from "@/lib/scoring";
 import {
   ALLOWED_EXTENSIONS,
   MAX_FILE_BYTES,
-  MAX_TOTAL_BYTES,
-  MAX_UPLOADS_PER_USER_PER_HOUR,
-  deleteObject,
   describeExtension,
   formatBytes,
-  putObject,
   sanitizeName,
+  uploadPolicy,
 } from "@/lib/storage";
+import { awardOneTimeReward } from "@/lib/xp/service";
+import { ONE_TIME_REWARDS } from "@/lib/xp/contracts";
 
 type ActionResult = { ok: boolean; message?: string };
 
@@ -36,7 +25,8 @@ type ActionResult = { ok: boolean; message?: string };
  *
  * Validation order matters and is deliberate: identity, then declared size, then
  * extension, then rate limit, then global safety capacity limit, then personal quota,
- * and only then are the bytes read into memory. A refused upload costs minimal resources.
+ * and only then is the body consumed by storage. Next has already parsed this
+ * compatibility action's bounded multipart request; Drive uses the raw upload route.
  */
 export async function uploadFile(
   _prev: unknown,
@@ -64,66 +54,22 @@ export async function uploadFile(
     };
   }
 
-  // Anti-spam upload rate limit (max 30 uploads per user per hour to protect Class A operations)
-  const recentCount = await recentUserUploadsCount(user.id, 60 * 60 * 1000);
-  if (recentCount >= MAX_UPLOADS_PER_USER_PER_HOUR) {
-    return {
-      ok: false,
-      message: `Upload rate limit reached (max ${MAX_UPLOADS_PER_USER_PER_HOUR} uploads per hour). Please wait before uploading more files.`,
-    };
-  }
-
-  // Global safety ceiling check: dual active/monthly cap (9.8 GB) & Class A operation limit
-  const globalStatus = await globalStorageStatus(entry.size);
-  if (globalStatus.wouldExceed || globalStatus.isExceeded) {
-    return {
-      ok: false,
-      message:
-        globalStatus.pauseReason ??
-        `Data Volume Lifetime Limit (${globalStatus.maxLabel}) has been reached. All uploads from users and admins are blocked to protect storage capacity.`,
-    };
-  }
-
-  const used = await storageUsed(user.id);
-  if (used + entry.size > MAX_TOTAL_BYTES) {
-    return {
-      ok: false,
-      message: `Not enough space. You have ${formatBytes(MAX_TOTAL_BYTES - used)} left of ${formatBytes(MAX_TOTAL_BYTES)}.`,
-    };
-  }
-
-  const bytes = Buffer.from(await entry.arrayBuffer());
-  if (
-    bytes.byteLength > MAX_FILE_BYTES ||
-    used + bytes.byteLength > MAX_TOTAL_BYTES
-  ) {
-    return { ok: false, message: "That file is larger than it reported." };
-  }
-
-  const storageKey = await putObject(bytes, described.mime);
-  const created = await insertFile({
-    userId: user.id,
-    name,
-    // The browser's Content-Type is a hint, not evidence. The extension decided
-    // the type on the way in, so it decides what is served on the way out too.
-    mimeType: described.mime,
-    size: bytes.byteLength,
-    storageKey,
-    kind: described.kind,
-  });
-  await recordStorageOperation({
-    userId: user.id,
-    operation: "upload",
-    bytes: bytes.byteLength,
-    fileId: created?.id,
-    storageKey,
-  });
+  const policy = uploadPolicy(name);
+  if (!policy.allowed) return { ok: false, message: policy.reason };
+  try {
+    await writeFileWithReservation({ userId: user.id, name, mimeType: described.mime, size: entry.size, kind: described.kind, body: () => boundedUploadStream(entry.stream(), entry.size) });
+    try {
+      await awardOneTimeReward(user.id, ONE_TIME_REWARDS.FIRST_FILE_UPLOAD, 5, "First file uploaded");
+    } catch {
+      // Ancillary reward failure must not abort file upload
+    }
+  } catch (error) { return { ok: false, message: storageErrorMessage(error) }; }
 
   revalidatePath("/files");
   return { ok: true, message: `${name} uploaded.` };
 }
 
-/** Deletes metadata and bytes, in that order, and only for the owner. */
+/** Atomically remove access and queue physical deletion; retain capacity until confirmed cleanup. */
 export async function removeFile(fileId: number): Promise<ActionResult> {
   const user = await requireUser();
   const file = await getFile(fileId);
@@ -132,15 +78,8 @@ export async function removeFile(fileId: number): Promise<ActionResult> {
   if (!file || file.userId !== user.id) {
     return { ok: false, message: "That file is not available." };
   }
-  await deleteFileRow(file.id);
-  await deleteObject(file.storageKey);
-  await recordStorageOperation({
-    userId: user.id,
-    operation: "delete",
-    bytes: file.size,
-    fileId: file.id,
-    storageKey: file.storageKey,
-  });
+  try { await deleteFileWithReconciliation(user.id, file.id); }
+  catch (error) { return { ok: false, message: storageErrorMessage(error) }; }
   revalidatePath("/files");
   return { ok: true };
 }
@@ -151,6 +90,7 @@ export async function renameOwnFile(
   rawName: string,
 ): Promise<ActionResult> {
   const user = await requireUser();
+  if (typeof rawName !== "string" || !rawName.trim()) return { ok: false, message: "Enter a name." };
   const file = await getFile(fileId);
   if (!file || file.userId !== user.id) {
     return { ok: false, message: "That file is not available." };
@@ -174,7 +114,7 @@ export async function shareOwnFileWithAdmin(
 ): Promise<ActionResult> {
   const user = await requireUser();
   const file = await getFile(fileId);
-  if (!file || file.userId !== user.id) {
+  if (!file || file.userId !== user.id || file.quarantined) {
     return { ok: false, message: "That file is not available." };
   }
 
@@ -192,7 +132,7 @@ export async function shareOwnFileWithUser(
 ): Promise<ActionResult> {
   const user = await requireUser();
   const file = await getFile(fileId);
-  if (!file || file.userId !== user.id) {
+  if (!file || file.userId !== user.id || file.quarantined) {
     return { ok: false, message: "That file is not available." };
   }
 
@@ -201,7 +141,7 @@ export async function shareOwnFileWithUser(
     return {
       ok: false,
       message:
-        "Enter a valid learner ID: 5–12 letters, digits or underscores, starting with a letter.",
+        "Enter a valid learner ID: 4–15 letters, digits, dots, hyphens or underscores, starting with a letter.",
     };
   }
   const recipient = await getUserByUsername(username);
@@ -244,4 +184,35 @@ export async function revokeOwnFileShare(
     revalidatePath(`/admin/users/${user.id}`);
   }
   return { ok: true, message: "Sharing removed." };
+}
+
+/** A report can be filed only by an owner or a current recipient, never by guessing IDs. */
+export async function reportFile(fileId: number, reason: string): Promise<ActionResult> {
+  const user = await requireUser();
+  if (!Number.isSafeInteger(fileId) || typeof reason !== "string" || reason.trim().length < 10 || reason.length > 500) return {ok:false,message:"Describe the concern in 10–500 characters."};
+  const { canDownloadFile } = await import("@/db/queries/files");
+  const { rawRun } = await import("@/db/client");
+  const file = await getFile(fileId);
+  if (!file || !await canDownloadFile(file,user)) return {ok:false,message:"That file is not available."};
+  try {
+    await rawRun("INSERT INTO file_reports(file_id,reporter_id,reason,created_at) VALUES(?,?,?,?) ON CONFLICT(file_id,reporter_id) DO NOTHING",fileId,user.id,reason.trim(),Date.now());
+    revalidatePath("/admin/reports");
+    return {ok:true,message:"Report received. An administrator will review it."};
+  } catch { return {ok:false,message:"The report could not be saved. Try again later."}; }
+}
+
+/** Moderation changes access without exposing unshared contents to administrators. */
+export async function setFileQuarantine(fileId: number, quarantined: boolean): Promise<ActionResult> {
+  const { requireAdmin } = await import("@/lib/session");
+  const admin = await requireAdmin();
+  if (!Number.isSafeInteger(fileId) || typeof quarantined !== "boolean") return {ok:false,message:"Invalid file."};
+  const { rawRun } = await import("@/db/client");
+  try {
+    await rawRun("UPDATE files SET quarantined=?,version=version+1 WHERE id=? AND EXISTS(SELECT 1 FROM file_reports WHERE file_id=?)",quarantined?1:0,fileId,fileId);
+    await rawRun("UPDATE file_reports SET resolved_at=? WHERE file_id=?",Date.now(),fileId);
+    const { logActivity } = await import("@/db/queries/learning");
+    await logActivity(admin.id,"file-moderation",`file ${fileId}: ${quarantined ? "quarantined" : "released"}`);
+    revalidatePath("/admin/reports"); revalidatePath("/files");
+    return {ok:true,message:quarantined?"File quarantined. Downloads and sharing are blocked.":"Quarantine lifted after review."};
+  } catch { return {ok:false,message:"Moderation could not be saved. Try again later."}; }
 }

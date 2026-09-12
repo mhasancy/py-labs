@@ -20,6 +20,7 @@ import {
   Copy,
   CornerDownLeft,
   FileCode,
+  FilePlus2,
   FolderOpen,
   HardDrive,
   Loader2,
@@ -32,9 +33,9 @@ import {
   RefreshCw,
   RotateCcw,
   Save,
+  Square,
   TerminalSquare,
   Trash2,
-  Wand2,
 } from "lucide-react";
 import { Button, ButtonLink, Input } from "@/components/ui";
 import {
@@ -47,43 +48,24 @@ import {
 } from "@/components/ui/dialog";
 import { RuntimeChip } from "@/components/code";
 import { loadCodeMirror, type CmEditor } from "@/lib/editor";
-import { prewarmPython, runPython, type InputRequest } from "@/lib/python";
+import { TerminalText } from "@/components/terminal-text";
+import { isPythonPrepared, prewarmPython, runPython, submitPythonInput, type InputRequest } from "@/lib/python";
 import { logPlaygroundRun } from "@/app/actions/learn";
+import { DocumentSaveQueue } from "@/lib/document-save-queue";
+import { markDriveDirty } from "@/lib/drive-refresh";
+import { createOutputBatcher, type OutputBatcher } from "@/lib/output-batcher";
 import {
   listPlaygroundFiles,
   loadPlaygroundFile,
   savePlaygroundFile,
 } from "@/app/actions/playground";
 
-const START = `# The playground runs Python in your browser.\n# Press Ctrl+Enter (or Cmd+Enter) to run.\n\nnames = ["Ada", "Linus", "Grace"]\nfor i, name in enumerate(names, start=1):\n    print(i, name.upper())\n`;
+const START = `# The playground runs Python in your browser.\n# Press Ctrl+Enter (or Cmd+Enter) to run.\n\nprint("Hello, PyLabs!")\n\nname = "Ada"\nage = 10\n\nprint(f"{name} is {age} years old.")\nprint(f"Next year, {name} will be {age + 1}.")\n`;
 
 const DEFAULT_EDITOR_FONT_SIZE = 14;
 const MIN_EDITOR_FONT_SIZE = 12;
 const MAX_EDITOR_FONT_SIZE = 24;
 const FONT_SIZE_STORAGE_KEY = "pylabs-playground-font-size";
-
-const SAMPLES = [
-  {
-    label: "User input",
-    code: `name = input("What is your name? ")\nage = int(input("How old are you? "))\n\nprint(f"Hello, {name}! Next year you will be {age + 1}.")\n`,
-  },
-  {
-    label: "FizzBuzz",
-    code: `for n in range(1, 21):\n    if n % 15 == 0:\n        print("FizzBuzz")\n    elif n % 3 == 0:\n        print("Fizz")\n    elif n % 5 == 0:\n        print("Buzz")\n    else:\n        print(n)\n`,
-  },
-  {
-    label: "Word counter",
-    code: `text = "the quick brown fox jumps over the lazy dog the fox"\ncounts = {}\nfor word in text.split():\n    counts[word] = counts.get(word, 0) + 1\n\nfor word, count in sorted(counts.items(), key=lambda pair: -pair[1]):\n    print(f"{word:<6} {count}")\n`,
-  },
-  {
-    label: "Dataclass",
-    code: `from dataclasses import dataclass\n\n@dataclass\nclass Book:\n    title: str\n    pages: int\n\n    def summary(self):\n        return f"{self.title} ({self.pages} pages)"\n\nfor book in [Book("Dune", 412), Book("Emma", 474)]:\n    print(book.summary())\n`,
-  },
-  {
-    label: "Generator",
-    code: `def fib():\n    a, b = 0, 1\n    while True:\n        yield a\n        a, b = b, a + b\n\nfrom itertools import islice\nprint(list(islice(fib(), 12)))\n`,
-  },
-];
 
 function formatByteSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -93,7 +75,7 @@ function formatByteSize(bytes: number): string {
 
 export type PlaygroundClientProps = {
   user?: { id: number; name: string; email: string } | null;
-  initialFile?: { id: number; name: string; code: string } | null;
+  initialFile?: { id: number; name: string; code: string; version?: number; readOnly?: boolean } | null;
 };
 
 export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
@@ -102,9 +84,17 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
   const initialCode = initialFile?.code ?? START;
   const sourceRef = useRef(initialCode);
   const lastSavedCode = useRef(initialCode);
+  const lastSavedName = useRef(initialFile?.name ?? "main.py");
+  const [saveQueue] = useState(() => new DocumentSaveQueue());
+  const fileLoadGeneration = useRef(0);
   const promptRef = useRef<HTMLInputElement>(null);
-  /** Answers already accepted by the current program, oldest first. */
-  const answersRef = useRef<string[]>([]);
+  const terminalRef = useRef<HTMLDivElement>(null);
+  const followOutputRef = useRef(true);
+  const pendingInputRef = useRef<InputRequest | null>(null);
+  const activeRunRef = useRef<AbortController | null>(null);
+  const outputBatchRef = useRef<OutputBatcher | null>(null);
+  const runGenerationRef = useRef(0);
+  const runRef = useRef<() => Promise<void>>(async () => {});
   const workspaceRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
@@ -112,11 +102,15 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
   const [ready, setReady] = useState(false);
   const [source, setSource] = useState(initialCode);
   const [output, setOutput] = useState("");
+  const [showPreviousOutput, setShowPreviousOutput] = useState(false);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [stopped, setStopped] = useState(false);
   /** Set while a run is parked on an input() the learner has not answered. */
   const [prompt, setPrompt] = useState<InputRequest | null>(null);
   const [reply, setReply] = useState("");
+  const [inputError, setInputError] = useState<string | null>(null);
   /** Editor pane width as a percentage of the split row (lg+ only). */
   const [split, setSplit] = useState(63);
   /** Full-viewport mode. Drives the layout on its own, with no API needed. */
@@ -125,7 +119,13 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
   const [fontPreferenceLoaded, setFontPreferenceLoaded] = useState(false);
 
   // File identity & Cloud saving state
-  const [fileId, setFileId] = useState<number | null>(initialFile?.id ?? null);
+  const [fileId, setFileId] = useState<number | null>(initialFile?.readOnly ? null : initialFile?.id ?? null);
+  const fileIdentity = useRef({
+    id: initialFile?.readOnly ? null : initialFile?.id ?? null,
+    version: initialFile?.version ?? 1,
+    name: initialFile?.name ?? "main.py",
+  });
+  const [sharedSource, setSharedSource] = useState(initialFile?.readOnly ?? false);
   const [filename, setFilename] = useState<string>(initialFile?.name ?? "main.py");
   const [editingFilename, setEditingFilename] = useState(false);
   const [filenameInput, setFilenameInput] = useState<string>(
@@ -135,12 +135,13 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
     "saved" | "saving" | "unsaved" | "error"
   >("saved");
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
-  const [autosave, setAutosave] = useState(true);
+  const [autosave, setAutosave] = useState(!initialFile?.readOnly);
 
   // Duplicate prompt dialog
   const [duplicateModalOpen, setDuplicateModalOpen] = useState(false);
   const [duplicateInfo, setDuplicateInfo] = useState<{
     existingFileId: number;
+    existingVersion: number;
     filename: string;
     suggestedName: string;
   } | null>(null);
@@ -156,6 +157,15 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
   useEffect(() => {
     sourceRef.current = source;
   }, [source]);
+
+  useEffect(() => {
+    saveQueue.activate();
+    const loadGeneration = fileLoadGeneration;
+    return () => {
+      saveQueue.dispose();
+      loadGeneration.current++;
+    };
+  }, [saveQueue]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -196,52 +206,166 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
     return () => window.cancelAnimationFrame(frame);
   }, [editorFontSize, fontPreferenceLoaded]);
 
-  const runWith = useCallback(async (answers: string[]) => {
-    setBusy(true);
-    setFailed(false);
+  const stopRun = useCallback(() => {
+    const controller = activeRunRef.current;
+    if (!controller) return;
+    // Commit the last received text before the run's UI guard is invalidated.
+    outputBatchRef.current?.flush();
+    outputBatchRef.current?.dispose();
+    outputBatchRef.current = null;
+    ++runGenerationRef.current;
+    activeRunRef.current = null;
+    pendingInputRef.current = null;
+    controller.abort();
     setPrompt(null);
-    setOutput("");
+    setReply("");
+    setInputError(null);
+    setBusy(false);
+    setFailed(false);
+    setStopped(true);
+  }, []);
+
+  const run = useCallback(async () => {
+    // Keyboard shortcuts and rapid clicks cannot create competing logical runs.
+    if (activeRunRef.current) return;
+    const controller = new AbortController();
+    const generation = ++runGenerationRef.current;
+    activeRunRef.current = controller;
+    const isCurrent = () => runGenerationRef.current === generation && activeRunRef.current === controller;
+    const frozenSource = sourceRef.current;
+    let logged = false;
+    const stream = createOutputBatcher((snapshot) => {
+      if (!isCurrent()) return;
+      setShowPreviousOutput(false);
+      setOutput(snapshot);
+    });
+    outputBatchRef.current = stream;
+    const recordStartedRun = () => {
+      if (logged) return;
+      logged = true;
+      // Recording progress never interrupts a live interpreter or loses output.
+      void logPlaygroundRun().catch(() => undefined);
+    };
+    const dispatchedAt = Date.now();
+    let settled = false;
+    setBusy(true);
+    // A prepared interpreter can dispatch immediately; only a cold Run shows
+    // startup. Progress accounting still waits for the actual started message.
+    setStarted(isPythonPrepared());
+    setStopped(false);
+    setFailed(false);
+    pendingInputRef.current = null;
+    setPrompt(null);
+    setReply("");
+    setInputError(null);
+    // Keep the previous result visible until this run supplies new content.
+    // Clearing on click paints an empty terminal during every cold/warm start.
+    // A prepared interpreter dispatches within a frame, so only a genuinely
+    // cold start shows the retention note — warm re-runs look exactly like the
+    // first run instead of flashing it.
+    setShowPreviousOutput(!isPythonPrepared());
+    followOutputRef.current = true;
     try {
-      const chunks: string[] = [];
-      const result = await runPython(sourceRef.current, {
-        answers,
+      const result = await runPython(frozenSource, {
         interactive: true,
+        signal: controller.signal,
+        onStarted: () => {
+          if (!isCurrent()) return;
+          setStarted(true);
+          recordStartedRun();
+        },
+        onInput: (request) => {
+          if (!isCurrent()) return;
+          stream.flush();
+          setShowPreviousOutput(false);
+          if (!stream.snapshot()) setOutput("");
+          pendingInputRef.current = request;
+          setPrompt(request);
+          setReply("");
+          setInputError(null);
+        },
         onOutput: (chunk) => {
-          chunks.push(chunk);
-          setOutput(chunks.join(""));
+          if (!isCurrent()) return;
+          stream.append(chunk);
         },
       });
-      void logPlaygroundRun();
-
-      if (result.needsInput) {
-        answersRef.current = answers;
+      if (!isCurrent()) return;
+      stream.flush();
+      if (result.started) recordStartedRun();
+      setStopped(result.cancelled === true);
+      setShowPreviousOutput(false);
+      if (result.inputUnavailable) {
         setFailed(false);
-        setOutput(result.output);
-        setPrompt(result.needsInput);
-        setReply("");
-        return;
+        setOutput(
+          `${result.output ? `${result.output.replace(/\n+$/, "")}\n\n` : ""}This browser does not support live input, so the program could not read from input().`,
+        );
+      } else {
+        setFailed(!result.ok && !result.cancelled);
+        setOutput(
+          result.ok
+            ? result.output || "(no output)"
+            : `${result.output}${result.error}`,
+        );
       }
-
-      answersRef.current = answers;
-      setFailed(!result.ok);
-      setOutput(
-        result.ok
-          ? result.output || "(no output)"
-          : `${result.output}${result.error}`,
-      );
+      settled = !result.cancelled;
     } catch {
+      if (!isCurrent()) return;
+      const streamedOutput = stream.snapshot();
+      stream.flush();
+      setShowPreviousOutput(false);
       setFailed(true);
-      setOutput("Python could not start. Check your connection and try again.");
+      setOutput(`${streamedOutput}${streamedOutput && !streamedOutput.endsWith("\n") ? "\n" : ""}Python could not complete this run. Check the runner connection and try again.`);
+      settled = true;
     } finally {
-      setBusy(false);
+      stream.dispose();
+      if (outputBatchRef.current === stream) outputBatchRef.current = null;
+      if (isCurrent()) {
+        activeRunRef.current = null;
+        pendingInputRef.current = null;
+        setPrompt(null);
+        setReply("");
+        setInputError(null);
+        // An instant warm run would flash Running for a single frame. Hold the
+        // busy indicator briefly so the feedback reads as deliberate; a stopped
+        // run releases immediately so Stop stays responsive.
+        const holdMs = settled ? Math.max(0, 320 - (Date.now() - dispatchedAt)) : 0;
+        if (holdMs <= 0) setBusy(false);
+        else window.setTimeout(() => { if (activeRunRef.current === null) setBusy(false); }, holdMs);
+      }
     }
   }, []);
 
-  const run = useCallback(() => runWith([]), [runWith]);
+  useEffect(() => { runRef.current = run; }, [run]);
+  useEffect(() => () => {
+    outputBatchRef.current?.dispose();
+    outputBatchRef.current = null;
+    ++runGenerationRef.current;
+    pendingInputRef.current = null;
+    activeRunRef.current?.abort();
+    activeRunRef.current = null;
+  }, []);
 
   const answer = useCallback(() => {
-    void runWith([...answersRef.current, reply]);
-  }, [reply, runWith]);
+    const request = pendingInputRef.current;
+    const controller = activeRunRef.current;
+    if (!request || request !== prompt || !controller) return;
+    // Clear synchronously: a second Enter from the same rendered form is stale.
+    pendingInputRef.current = null;
+    let accepted = false;
+    try { accepted = submitPythonInput(request, reply); } catch { /* Keep a usable prompt when submission fails. */ }
+    if (!accepted) {
+      if (activeRunRef.current === controller && pendingInputRef.current === null) {
+        pendingInputRef.current = request;
+        setInputError("This input could not be sent. Use a shorter, single-line answer, or stop and run again.");
+      }
+      return;
+    }
+    if (pendingInputRef.current === null) {
+      setPrompt(null);
+      setReply("");
+      setInputError(null);
+    }
+  }, [prompt, reply]);
 
   // Execute Save to Drive
   const executeSave = useCallback(
@@ -249,61 +373,65 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
       overwrite?: boolean;
       customFilename?: string;
       targetFileId?: number;
+      targetVersion?: number;
       isAutosave?: boolean;
     }) => {
       if (!user) return;
-      const targetName = opts?.customFilename ?? filename;
-      setSaveStatus("saving");
-      setSaveMessage(null);
-
-      const targetId =
-        opts?.targetFileId ?? (opts?.customFilename ? null : fileId);
-
-      try {
-        const res = await savePlaygroundFile({
-          fileId: targetId,
-          filename: targetName,
-          code: sourceRef.current,
-          overwrite: opts?.overwrite,
-        });
-
-        if (res.ok) {
-          setFileId(res.fileId);
-          setFilename(res.filename);
-          setFilenameInput(res.filename);
-          lastSavedCode.current = sourceRef.current;
-          setSaveStatus("saved");
-          setSaveMessage("Saved to PyLabs Drive");
-          setDuplicateModalOpen(false);
-          setDuplicateInfo(null);
-        } else if (res.duplicate) {
-          setSaveStatus("unsaved");
-          setDuplicateInfo({
-            existingFileId: res.existingFileId!,
-            filename: res.filename!,
-            suggestedName: res.suggestedName!,
+      await saveQueue.enqueue(async ({ isCurrent }) => {
+        // Read after any earlier save commits: queued saves need its returned
+        // file ID/version and the newest draft, never a stale React closure.
+        const identity = fileIdentity.current;
+        const targetName = opts?.customFilename ?? identity.name;
+        const savingCode = sourceRef.current;
+        if (opts?.isAutosave && savingCode === lastSavedCode.current && targetName === lastSavedName.current) return;
+        const targetId = opts?.targetFileId ?? (opts?.customFilename ? null : identity.id);
+        setSaveStatus("saving");
+        setSaveMessage(null);
+        try {
+          const res = await savePlaygroundFile({
+            fileId: targetId,
+            filename: targetName,
+            code: savingCode,
+            overwrite: opts?.overwrite,
+            expectedVersion: targetId ? opts?.targetVersion ?? identity.version : undefined,
           });
-          setRenameInput("");
-
-          // Background autosave should not interrupt typing with an intrusive modal.
-          // Explicit save clicks (or Ctrl+S) open the duplicate resolution dialog.
-          if (!opts?.isAutosave) {
-            setDuplicateModalOpen(true);
+          if (res.ok) markDriveDirty(); // Even a stale editor response represents a real saved file.
+          if (!isCurrent()) return;
+          if (res.ok) {
+            fileIdentity.current = { id: res.fileId, version: res.version, name: res.filename };
+            setFileId(res.fileId);
+            setSharedSource(false);
+            setFilename(res.filename);
+            setFilenameInput(res.filename);
+            lastSavedCode.current = savingCode;
+            lastSavedName.current = res.filename;
+            setSaveStatus(sourceRef.current === savingCode ? "saved" : "unsaved");
+            setSaveMessage("Saved to PyLabs Drive");
+            setDuplicateModalOpen(false);
+            setDuplicateInfo(null);
+          } else if (res.duplicate) {
+            setSaveStatus("unsaved");
+            setDuplicateInfo({
+              existingFileId: res.existingFileId!,
+              existingVersion: res.existingVersion!,
+              filename: res.filename!,
+              suggestedName: res.suggestedName!,
+            });
+            setRenameInput("");
+            if (!opts?.isAutosave) setDuplicateModalOpen(true);
+            else setSaveMessage(`"${res.filename}" already exists. Click Save to overwrite or rename.`);
           } else {
-            setSaveMessage(
-              `"${res.filename}" already exists. Click Save to overwrite or rename.`,
-            );
+            setSaveStatus("error");
+            setSaveMessage(res.message);
           }
-        } else {
+        } catch {
+          if (!isCurrent()) return;
           setSaveStatus("error");
-          setSaveMessage(res.message);
+          setSaveMessage("Could not save to Drive.");
         }
-      } catch {
-        setSaveStatus("error");
-        setSaveMessage("Could not save to Drive.");
-      }
+      }, opts?.isAutosave ? 0 : 1);
     },
-    [user, fileId, filename],
+    [user, saveQueue],
   );
 
   const executeSaveRef = useRef(executeSave);
@@ -314,12 +442,9 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
   // Autosave (1500ms debouncing, matching notes)
   useEffect(() => {
     if (!user || !autosave) return;
-    if (source === lastSavedCode.current) {
-      setSaveStatus("saved");
+    if (source === lastSavedCode.current && filename === lastSavedName.current) {
       return;
     }
-
-    setSaveStatus("unsaved");
 
     const timer = window.setTimeout(() => {
       if (!duplicateModalOpen) {
@@ -328,7 +453,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
     }, 1500);
 
     return () => window.clearTimeout(timer);
-  }, [source, user, autosave, executeSave, duplicateModalOpen]);
+  }, [source, filename, fileId, user, autosave, executeSave, duplicateModalOpen, saveQueue]);
 
   // Global Ctrl+S / Cmd+S handler
   useEffect(() => {
@@ -345,11 +470,26 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
   }, [user, executeSave]);
 
   useEffect(() => {
-    if (prompt) promptRef.current?.focus();
+    // Follow streaming output only while the learner is at the terminal bottom.
+    // Scrolling up to inspect earlier output must not pull them back down.
+    const terminal = terminalRef.current;
+    if (terminal && followOutputRef.current) terminal.scrollTop = terminal.scrollHeight;
+  }, [output]);
+
+  useEffect(() => {
+    // Focusing a prompt must not scroll the whole page away from the editor.
+    if (prompt) {
+      // Long transcripts can put the input below the terminal's fold. Scroll
+      // this viewport only, keeping the page and editor in their current place.
+      const terminal = terminalRef.current;
+      followOutputRef.current = true;
+      if (terminal) terminal.scrollTop = terminal.scrollHeight;
+      promptRef.current?.focus({ preventScroll: true });
+    }
   }, [prompt]);
 
   useEffect(() => {
-    prewarmPython();
+    const releasePython = prewarmPython();
     let cancelled = false;
     loadCodeMirror()
       .then((CodeMirror) => {
@@ -357,6 +497,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
         const editor = CodeMirror(hostRef.current, {
           value: sourceRef.current,
           mode: "python",
+          screenReaderLabel: "Python code editor. Press Escape to leave the editor.",
           theme: "PyLabs",
           lineNumbers: true,
           indentUnit: 4,
@@ -365,8 +506,9 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
           styleActiveLine: true,
           viewportMargin: 40,
           extraKeys: {
-            "Ctrl-Enter": () => run(),
-            "Cmd-Enter": () => run(),
+            Esc: () => document.querySelector<HTMLButtonElement>('[data-testid="button-run"]')?.focus(),
+            "Ctrl-Enter": () => { void runRef.current(); },
+            "Cmd-Enter": () => { void runRef.current(); },
             "Ctrl-S": () => {
               void executeSaveRef.current?.();
               return false;
@@ -377,15 +519,24 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             },
           },
         });
-        editor.on("change", () => setSource(editor.getValue()));
+        editor.getInputField().setAttribute("role", "textbox");
+        editor.getInputField().setAttribute("aria-multiline", "true");
+        editor.on("change", () => {
+          sourceRef.current = editor.getValue();
+          setSource(sourceRef.current);
+          if (!saveQueue.currentBusy) setSaveStatus(
+            sourceRef.current === lastSavedCode.current && fileIdentity.current.name === lastSavedName.current ? "saved" : "unsaved",
+          );
+        });
         editorRef.current = editor;
         setReady(true);
       })
       .catch(() => undefined);
     return () => {
       cancelled = true;
+      releasePython();
     };
-  }, [run]);
+  }, [saveQueue]);
 
   useEffect(() => {
     const onChange = () => {
@@ -474,62 +625,106 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
   };
 
   const load = (code: string) => {
+    stopRun();
+    setShowPreviousOutput(false);
+    setStopped(false);
+    setFailed(false);
+    sourceRef.current = code;
     setSource(code);
+    if (!saveQueue.currentBusy) setSaveStatus(code === lastSavedCode.current && fileIdentity.current.name === lastSavedName.current ? "saved" : "unsaved");
     editorRef.current?.setValue(code);
   };
 
-  const loadFileIntoEditor = (file: { id: number; name: string; code: string }) => {
-    setFileId(file.id);
+  const invalidateDocument = () => {
+    saveQueue.invalidate();
+    fileLoadGeneration.current++;
+    setDuplicateModalOpen(false);
+    setDuplicateInfo(null);
+    setEditingFilename(false);
+  };
+
+  const commitFilename = () => {
+    let cleaned = filenameInput.trim() || "main.py";
+    if (!cleaned.toLowerCase().endsWith(".py")) cleaned += ".py";
+    setEditingFilename(false);
+    setFilenameInput(cleaned);
+    if (cleaned === fileIdentity.current.name) return;
+    invalidateDocument();
+    fileIdentity.current = { id: null, version: 1, name: cleaned };
+    setFilename(cleaned);
+    setFileId(null);
+    setSaveStatus("unsaved");
+    setSaveMessage(null);
+  };
+
+  const loadFileIntoEditor = (file: { id: number; name: string; code: string; version: number; readOnly: boolean }) => {
+    invalidateDocument();
+    fileIdentity.current = { id: file.readOnly ? null : file.id, version: file.version, name: file.name };
+    setFileId(file.readOnly ? null : file.id);
+    setSharedSource(file.readOnly);
+    if (file.readOnly) setAutosave(false);
     setFilename(file.name);
     setFilenameInput(file.name);
     lastSavedCode.current = file.code;
+    lastSavedName.current = file.name;
     setSaveStatus("saved");
     setSaveMessage("Loaded from Drive");
     load(file.code);
     setOutput("");
     setDriveModalOpen(false);
+    setLoadingDriveFiles(false);
   };
 
   const startNewFile = () => {
+    invalidateDocument();
+    fileIdentity.current = { id: null, version: 1, name: "main.py" };
     setFileId(null);
+    setSharedSource(false);
     setFilename("main.py");
     setFilenameInput("main.py");
     lastSavedCode.current = START;
+    lastSavedName.current = "main.py";
     setSaveStatus("saved");
     setSaveMessage(null);
     load(START);
     setOutput("");
     setDriveModalOpen(false);
+    setLoadingDriveFiles(false);
   };
 
   const handleOpenDriveModal = async () => {
+    const generation = ++fileLoadGeneration.current;
     setDriveModalOpen(true);
     setLoadingDriveFiles(true);
     try {
       const files = await listPlaygroundFiles();
+      if (generation !== fileLoadGeneration.current) return;
       setDriveFiles(files);
     } catch {
-      setDriveFiles([]);
+      if (generation === fileLoadGeneration.current) setDriveFiles([]);
     } finally {
-      setLoadingDriveFiles(false);
+      if (generation === fileLoadGeneration.current) setLoadingDriveFiles(false);
     }
   };
 
   const handleSelectDriveFile = async (targetFileId: number) => {
+    const generation = ++fileLoadGeneration.current;
     setLoadingDriveFiles(true);
     try {
       const res = await loadPlaygroundFile(targetFileId);
-      if (res.ok) {
+      if (res.ok && generation === fileLoadGeneration.current) {
         loadFileIntoEditor({
           id: res.fileId,
           name: res.filename,
           code: res.code,
+          version: res.version,
+          readOnly: res.readOnly,
         });
       }
     } catch {
       // Ignore
     } finally {
-      setLoadingDriveFiles(false);
+      if (generation === fileLoadGeneration.current) setLoadingDriveFiles(false);
     }
   };
 
@@ -543,30 +738,10 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
       }
       data-testid="playground-workspace"
     >
+      {sharedSource && <p role="status" className="rounded-lg bg-muted p-3 text-sm">Shared file: you have read-only access to the original. Edits stay in this editor; Save creates your own copy.</p>}
       {/* ---------------------------------------------------- top bar */}
       <div className="flex flex-wrap items-center gap-2">
-        <RuntimeChip />
-
-        {/* Preset Samples */}
-        <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="flex items-center gap-1 text-muted-fg">
-            <Wand2 size={13} /> Samples:
-          </span>
-          {SAMPLES.map((sample) => (
-            <button
-              key={sample.label}
-              type="button"
-              onClick={() => {
-                load(sample.code);
-                setOutput("");
-              }}
-              className="rounded border border-border bg-card px-2 py-1 text-fg transition-colors hover:border-primary/50 hover:bg-bg-subtle"
-              data-testid={`sample-${sample.label.toLowerCase().replace(/\s+/g, "-")}`}
-            >
-              {sample.label}
-            </button>
-          ))}
-        </div>
+        <RuntimeChip stableWidth />
 
         <Button
           size="sm"
@@ -598,53 +773,37 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
         className={
           expanded
             ? "flex min-h-0 flex-1 flex-col lg:flex-row"
-            : "flex h-[34rem] flex-col lg:h-[70vh] lg:flex-row"
+            : "flex h-[min(34rem,68dvh)] flex-col lg:h-[70vh] lg:flex-row"
         }
         style={{ "--pane": `${split}%` } as React.CSSProperties}
       >
         {/* ---------------------------------------------------- editor */}
         <section
           className="playground-editor-pane flex min-h-0 min-w-0 flex-col overflow-hidden rounded-t-xl border-b border-border bg-card max-lg:basis-auto lg:rounded-l-xl lg:rounded-tr-none lg:border-r-0"
+          id="playground-code-pane"
           data-testid="pane-editor"
         >
-          <div className="flex min-h-12 items-center gap-2 border-b border-border bg-bg-subtle px-3 py-1.5 lg:h-12 lg:py-0">
-            {/* Filename & Status */}
-            <div className="flex items-center gap-1.5 min-w-0 flex-1">
+          {/* Compact toolbar: auxiliary actions are icon-only with tooltips so
+              the row never wraps to a second line at desktop widths. */}
+          <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-1.5 border-b border-border bg-bg-subtle px-3 py-1.5" data-testid="editor-toolbar">
+            {/* Filename & Status — min-w-0 lets the truncate span absorb
+                narrow panes so the toolbar never wraps on desktop widths. */}
+            <div className="flex min-w-0 flex-1 items-center gap-1.5">
               <FileCode size={15} className="text-primary shrink-0" />
               {editingFilename ? (
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
-                    let cleaned = filenameInput.trim() || "main.py";
-                    if (!cleaned.toLowerCase().endsWith(".py")) {
-                      cleaned = `${cleaned}.py`;
-                    }
-                    setFilename(cleaned);
-                    setEditingFilename(false);
-                    if (cleaned !== filename) {
-                      setFileId(null);
-                      setSaveStatus("unsaved");
-                    }
+                    commitFilename();
                   }}
                   className="flex items-center gap-1"
                 >
                   <Input
                     value={filenameInput}
                     onChange={(e) => setFilenameInput(e.target.value)}
-                    onBlur={() => {
-                      let cleaned = filenameInput.trim() || "main.py";
-                      if (!cleaned.toLowerCase().endsWith(".py")) {
-                        cleaned = `${cleaned}.py`;
-                      }
-                      setFilename(cleaned);
-                      setEditingFilename(false);
-                      if (cleaned !== filename) {
-                        setFileId(null);
-                        setSaveStatus("unsaved");
-                      }
-                    }}
+                    onBlur={commitFilename}
                     autoFocus
-                    className="h-6 w-32 px-1.5 py-0 text-xs font-mono"
+                    className="h-8 w-36 px-1.5 py-0 text-base font-mono sm:h-6 sm:w-32 sm:text-xs"
                     data-testid="input-filename"
                   />
                 </form>
@@ -682,11 +841,11 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 <span
                   className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full font-medium transition-colors ${
                     saveStatus === "saving"
-                      ? "text-amber-700 dark:text-amber-400 bg-amber-500/10"
+                      ? "text-warn bg-warn/10"
                       : saveStatus === "saved"
-                        ? "text-emerald-700 dark:text-emerald-400 bg-emerald-500/10"
+                        ? "text-good bg-good/10"
                         : saveStatus === "error"
-                          ? "text-rose-600 dark:text-rose-400 bg-rose-500/10"
+                          ? "text-bad bg-bad/10"
                           : "text-muted-fg bg-bg"
                   }`}
                   title={saveMessage ?? undefined}
@@ -695,22 +854,22 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                   {saveStatus === "saving" ? (
                     <>
                       <Loader2 size={10} className="animate-spin" />
-                      <span>Saving</span>
+                      <span className="hidden xl:inline">Saving</span>
                     </>
                   ) : saveStatus === "saved" ? (
                     <>
                       <Check size={10} />
-                      <span>Saved</span>
+                      <span className="hidden xl:inline">Saved</span>
                     </>
                   ) : saveStatus === "error" ? (
                     <>
                       <AlertCircle size={10} />
-                      <span>Error</span>
+                      <span className="hidden xl:inline">Error</span>
                     </>
                   ) : (
                     <>
-                      <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                      <span>Unsaved</span>
+                      <span className="h-1.5 w-1.5 rounded-full bg-warn" />
+                      <span className="hidden xl:inline">Unsaved</span>
                     </>
                   )}
                 </span>
@@ -741,7 +900,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 <Minus size={13} />
               </Button>
               <span
-                className="min-w-11 border-x border-border px-1 text-center text-[11px] tabular-nums text-muted-fg"
+                className="min-w-9 border-x border-border px-1 text-center text-[11px] tabular-nums text-muted-fg"
                 aria-live="polite"
                 data-testid="text-editor-font-size"
               >
@@ -773,10 +932,11 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 variant="ghost"
                 onClick={handleOpenDriveModal}
                 title="Open saved files from PyLabs Drive"
+                aria-label="Open saved files from PyLabs Drive"
+                className="px-2"
                 data-testid="button-open-drive"
               >
                 <FolderOpen size={14} />
-                <span className="hidden sm:inline">Drive</span>
               </Button>
             ) : null}
 
@@ -788,6 +948,8 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 onClick={() => executeSave()}
                 disabled={saveStatus === "saving"}
                 title="Save file to PyLabs Drive (Ctrl+S)"
+                aria-label="Save file to PyLabs Drive"
+                className="px-2"
                 data-testid="button-save-file"
               >
                 {saveStatus === "saving" ? (
@@ -795,7 +957,6 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 ) : (
                   <Save size={14} />
                 )}
-                <span>Save</span>
               </Button>
             ) : (
               <ButtonLink
@@ -803,17 +964,18 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 size="sm"
                 variant="outline"
                 title="Sign in to save your files to PyLabs Drive"
+                aria-label="Sign in to save your files"
+                className="px-2"
                 data-testid="link-signin-save"
               >
                 <Save size={14} />
-                <span className="hidden sm:inline">Save</span>
               </ButtonLink>
             )}
 
             {/* Autosave Checkbox (Signed-in only) */}
             {user ? (
               <label
-                className="hidden xl:flex items-center gap-1.5 text-[11px] font-medium text-muted-fg hover:text-fg cursor-pointer select-none px-1.5 py-0.5 rounded hover:bg-bg-subtle transition-colors"
+                className="flex items-center gap-1.5 text-[11px] font-medium text-muted-fg hover:text-fg cursor-pointer select-none px-1.5 py-0.5 rounded hover:bg-bg-subtle transition-colors"
                 title="Automatically save changes to Drive"
               >
                 <input
@@ -824,7 +986,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                   className="size-3.5 rounded border border-border text-primary accent-primary cursor-pointer transition-colors"
                   data-testid="checkbox-autosave"
                 />
-                <span>Autosave</span>
+                <span className="hidden xl:inline">Autosave</span>
               </label>
             ) : null}
 
@@ -836,25 +998,30 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 setOutput("");
               }}
               title="Reset to starter code"
+              aria-label="Reset to starter code"
+              className="px-2"
               data-testid="button-reset"
             >
               <RotateCcw size={14} />
-              <span className="hidden sm:inline">Reset</span>
             </Button>
             <Button
               size="sm"
               variant="ghost"
               onClick={() => load("")}
               title="Clear the editor"
+              aria-label="Clear the editor"
+              className="px-2"
               data-testid="button-clear"
             >
               <Trash2 size={14} />
-              <span className="hidden sm:inline">Clear</span>
             </Button>
+            <div className="ml-auto flex min-w-0 items-center gap-1.5" role="group" aria-label="Program execution">
             <Button
               size="sm"
               onClick={run}
               disabled={busy}
+              className="w-24 transition-colors hover:translate-y-0 active:scale-100"
+              type="button"
               data-testid="button-run"
             >
               {busy ? (
@@ -862,8 +1029,12 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
               ) : (
                 <Play size={14} />
               )}
-              {busy ? "Running" : "Run"}
+              {prompt ? "Waiting" : busy ? started ? "Running" : "Starting" : "Run"}
             </Button>
+            <Button type="button" size="sm" variant="outline" onClick={stopRun} disabled={!busy}
+              className="w-[4.5rem] transition-colors hover:translate-y-0 active:scale-100"
+              data-testid="button-stop"><Square size={14} aria-hidden="true" /> Stop</Button>
+            </div>
           </div>
 
           <div className="relative min-h-0 flex-1">
@@ -891,20 +1062,25 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
         <div
           role="separator"
           aria-orientation="vertical"
-          aria-label="Drag to resize the code and output panes"
-          aria-valuenow={Math.round(split)}
+          aria-label="Resize code and output panes"
+          aria-controls="playground-code-pane"
           aria-valuemin={20}
           aria-valuemax={80}
+          aria-valuenow={Math.round(split)}
+          aria-valuetext={`Code pane ${Math.round(split)} percent`}
           tabIndex={0}
           onPointerDown={onDividerDown}
           onPointerMove={onDividerMove}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
           onKeyDown={(event) => {
+            if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) event.preventDefault();
             if (event.key === "ArrowLeft")
               setSplit((value) => Math.max(20, value - 3));
             if (event.key === "ArrowRight")
               setSplit((value) => Math.min(80, value + 3));
+            if (event.key === "Home") setSplit(20);
+            if (event.key === "End") setSplit(80);
           }}
           className="group hidden w-1.5 shrink-0 cursor-col-resize items-stretch border-border bg-border transition-colors hover:bg-primary/50 focus-visible:bg-primary focus-visible:outline-none lg:flex"
           title="Drag to resize"
@@ -916,6 +1092,8 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
         {/* ---------------------------------------------------- output */}
         <section
           className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-b-xl border-t border-border bg-card lg:rounded-r-xl lg:rounded-bl-none lg:border-t-0"
+          role="region"
+          aria-label="Python execution output"
           data-testid="pane-output"
         >
           <div className="flex min-h-12 items-center justify-between gap-2 border-b border-border bg-bg-subtle px-3 py-1.5 lg:h-12 lg:py-0">
@@ -924,18 +1102,22 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             </span>
             <div className="ml-auto flex items-center gap-2">
               <span
-                aria-live="polite"
                 className="text-xs text-muted-fg"
                 data-testid="text-run-state"
+                role={failed && !busy ? "alert" : "status"}
+                aria-live={failed && !busy ? "assertive" : "polite"}
+                aria-atomic="true"
               >
-                {busy
-                  ? "Running…"
-                  : prompt
-                    ? "Waiting for input"
+                {prompt
+                  ? "Waiting for input"
+                  : busy
+                    ? started ? "Running…" : "Starting Python…"
+                    : stopped
+                      ? "Stopped"
                     : failed
                       ? "Finished with errors"
                       : output
-                        ? "Done"
+                        ? "Finished"
                         : "Idle"}
               </span>
               <Button
@@ -945,6 +1127,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 onClick={() => {
                   setOutput("");
                   setFailed(false);
+                  setStopped(false);
                   setPrompt(null);
                 }}
                 disabled={busy || (!output && !failed && !prompt)}
@@ -958,20 +1141,36 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             </div>
           </div>
 
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+          <div ref={terminalRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto [overflow-anchor:none]" data-testid="terminal-scroll"
+            onScroll={(event) => {
+              const terminal = event.currentTarget;
+              followOutputRef.current = terminal.scrollHeight - terminal.scrollTop - terminal.clientHeight <= 24;
+            }}>
+            {showPreviousOutput && output ? (
+              <div className="h-5 shrink-0 px-4 pt-1 text-[10px] text-muted-fg" data-testid="previous-output-label">
+                {busy ? "Previous run’s output — waiting for new output" : "Previous run’s output"}
+              </div>
+            ) : null}
             <pre
-              className={`m-0 p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap ${
-                prompt ? "pb-1" : "flex-1"
-              } ${failed ? "text-bad" : "text-fg"}`}
+              className={`m-0 shrink-0 px-4 pt-2 pb-1 font-mono text-sm leading-relaxed whitespace-pre-wrap ${failed ? "text-bad" : "text-fg"}`}
               data-testid="text-output"
+              tabIndex={0}
+              aria-label="Python output"
             >
-              {output ||
-                (prompt ? "" : "Nothing yet. Press Run to execute your code.")}
+              <TerminalText
+                text={
+                  output
+                    ? output.replace(/\n+$/, "")
+                    : prompt || busy
+                      ? ""
+                      : "Nothing yet. Press Run to execute your code."
+                }
+              />
             </pre>
 
             {prompt ? (
               <form
-                className="flex items-center gap-2 px-4 pt-0 pb-4 font-mono text-sm"
+                className="flex min-h-12 shrink-0 items-center gap-2 px-4 py-2 font-mono text-sm"
                 data-testid="form-input-prompt"
                 onSubmit={(event) => {
                   event.preventDefault();
@@ -981,10 +1180,10 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 <label
                   htmlFor="playground-answer"
                   className="shrink-0 whitespace-pre-wrap text-fg"
-                  data-testid="text-input-prompt"
                 >
-                  {prompt.prompt || "Input:"}
+                  Your input
                 </label>
+                <span id="playground-input-description" className="sr-only" data-testid="text-input-prompt">{prompt.prompt || "Your program is asking for a value"}</span>
                 <input
                   id="playground-answer"
                   ref={promptRef}
@@ -992,12 +1191,10 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                   onChange={(event) => setReply(event.target.value)}
                   autoComplete="off"
                   spellCheck={false}
-                  aria-label={
-                    prompt.prompt
-                      ? `Your program is asking: ${prompt.prompt}`
-                      : "Your program is asking for a value"
-                  }
-                  className="min-w-0 flex-1 border-0 border-b border-border bg-transparent py-0.5 font-mono text-sm text-fg outline-none focus:border-primary"
+                  maxLength={16384}
+                  aria-describedby={`playground-input-description${inputError ? " playground-input-error" : ""}`}
+                  aria-invalid={inputError ? true : undefined}
+                  className="min-w-0 flex-1 border-0 border-b border-border bg-transparent py-0.5 font-mono text-base text-fg outline-none focus:border-primary sm:text-sm"
                   data-testid="input-answer"
                 />
                 <Button
@@ -1010,15 +1207,14 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                   <CornerDownLeft size={13} /> Enter
                 </Button>
               </form>
-            ) : null}
+            ) : <div className="min-h-12 shrink-0" aria-hidden="true" />}
+            {inputError && <p id="playground-input-error" role="alert" className="px-4 pb-3 text-xs text-bad">{inputError}</p>}
           </div>
 
-          {prompt ? (
-            <p className="m-0 border-t border-border bg-bg-subtle px-3 py-1.5 text-xs text-muted-fg">
-              Your program called <code>input()</code>. Type a value and press
-              Enter to carry on.
-            </p>
-          ) : null}
+          <p className="m-0 flex h-12 shrink-0 items-center border-t border-border bg-bg-subtle px-3 py-1.5 text-xs text-muted-fg" data-testid="terminal-help">
+            {prompt ? "Type a value and press Enter to continue. Stop cancels this run."
+              : "Output appears here. Code edits apply to your next run."}
+          </p>
         </section>
       </div>
 
@@ -1037,7 +1233,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
       >
         <DialogContent className="sm:max-w-md bg-card text-card-foreground border border-border shadow-2xl">
           <DialogHeader>
-            <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400">
+            <div className="flex items-center gap-2 text-warn">
               <AlertTriangle size={20} className="shrink-0" />
               <DialogTitle className="text-base sm:text-lg font-bold">File Already Exists</DialogTitle>
             </div>
@@ -1078,16 +1274,17 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
 
               <button
                 type="button"
-                className="w-full text-left rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 hover:border-amber-500/80 hover:bg-amber-500/10 transition-all cursor-pointer group focus:outline-hidden focus:ring-2 focus:ring-amber-500/40"
+                className="w-full text-left rounded-xl border border-warn/40 bg-warn/5 p-3 hover:border-warn/80 hover:bg-warn/10 transition-all cursor-pointer group focus:outline-hidden focus:ring-2 focus:ring-warn/40"
                 onClick={() =>
                   executeSave({
                     overwrite: true,
                     targetFileId: duplicateInfo?.existingFileId,
+                    targetVersion: duplicateInfo?.existingVersion,
                   })
                 }
                 data-testid="button-overwrite-file"
               >
-                <div className="flex items-center gap-2 font-semibold text-sm text-amber-700 dark:text-amber-400">
+                <div className="flex items-center gap-2 font-semibold text-sm text-warn">
                   <RefreshCw size={15} className="shrink-0" />
                   <span>Overwrite &ldquo;{duplicateInfo?.filename}&rdquo;</span>
                 </div>
@@ -1159,7 +1356,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 className="gap-1.5"
                 data-testid="button-new-file"
               >
-                <Plus size={14} />
+                <FilePlus2 size={14} aria-hidden="true" />
                 <span>New Blank File</span>
               </Button>
               <span className="text-xs text-muted-fg">

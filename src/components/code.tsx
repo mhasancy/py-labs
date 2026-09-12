@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
   Play,
+  Square,
   RotateCcw,
   Copy,
   Check,
@@ -15,17 +16,24 @@ import {
   CircleAlert,
   AlertTriangle,
   Lock,
+  Sparkles,
 } from "lucide-react";
-import { loadCodeMirror, type CmEditor } from "@/lib/editor";
+import { loadCodeMirror, type CmEditor, type CmLineHandle } from "@/lib/editor";
+import { TerminalText } from "@/components/terminal-text";
+import { createOutputBatcher } from "@/lib/output-batcher";
 import {
   gradeExercise,
+  isPythonPrepared,
   onRuntimeState,
+  prewarmPython,
   runPython,
   type RuntimeState,
 } from "@/lib/python";
 import { Button, Badge } from "@/components/ui";
 import { ConfirmModal } from "@/components/confirm-modal";
 import type { Exercise } from "@/content";
+import { submitWorkedExample } from "@/app/actions/learn";
+import { emitXpToast } from "@/components/xp-toast";
 
 /* --------------------------------------------------------------- editor */
 
@@ -51,6 +59,7 @@ function useEditor({
 }: EditorProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<CmEditor | null>(null);
+  const errorHandleRef = useRef<CmLineHandle | null>(null);
   const [ready, setReady] = useState(false);
   const [failedToLoad, setFailedToLoad] = useState(false);
   const runRef = useRef(onRun);
@@ -65,12 +74,29 @@ function useEditor({
 
   useEffect(() => {
     let cancelled = false;
+    // All runnable editors share one preparation slot, including standalone practice/reference pages.
+    const releasePython = readOnly ? undefined : prewarmPython();
     loadCodeMirror()
       .then((CodeMirror) => {
         if (cancelled || !hostRef.current || editorRef.current) return;
+        const host = hostRef.current;
+        let visibleLines = 0;
+        const sizeSnippet = (lineCount: number) => {
+          // Default no-wrap lines use the theme's 0.875rem font × 1.55 line
+          // height, plus theme padding and CodeMirror's 4px line padding on
+          // each side. Small examples retain their natural size; longer programs
+          // scroll within the capped viewport instead of rendering every line.
+          const next = Math.min(21, Math.max(1, lineCount));
+          if (next === visibleLines) return false;
+          visibleLines = next;
+          host.style.setProperty("--snippet-editor-height", `calc(${next} * 1.35625rem + 1.2rem + 8px)`);
+          return true;
+        };
+        sizeSnippet(value.split("\n").length);
         const editor = CodeMirror(hostRef.current, {
           value,
           mode: "python",
+          screenReaderLabel: "Python code editor. Press Escape to leave the editor.",
           theme: "PyLabs",
           lineNumbers: true,
           indentUnit: 4,
@@ -78,8 +104,10 @@ function useEditor({
           matchBrackets: true,
           styleActiveLine: !readOnly,
           readOnly: readOnly ? "nocursor" : false,
-          viewportMargin: Infinity,
+          lineWrapping: false,
+          viewportMargin: 10,
           extraKeys: {
+            Esc: () => hostRef.current?.closest('[data-python-editor]')?.querySelector<HTMLButtonElement>('button')?.focus(),
             "Ctrl-Enter": () => runRef.current?.(),
             "Cmd-Enter": () => runRef.current?.(),
             "Shift-Enter": () => runRef.current?.(),
@@ -89,19 +117,27 @@ function useEditor({
               ).execCommand("insertSoftTab"),
           },
         });
+        // CodeMirror uses contenteditable on mobile, which needs an explicit
+        // textbox role rather than the desktop textarea's implicit semantics.
+        editor.getInputField().setAttribute("role", "textbox");
+        editor.getInputField().setAttribute("aria-multiline", "true");
         if (!allowPaste) {
           editor.on("paste", (_cm: unknown, e: unknown) => {
             (e as Event).preventDefault();
             onPasteBlockedRef.current?.();
           });
         }
-        editor.on("change", () => changeRef.current?.(editor.getValue()));
+        editor.on("change", () => {
+          if (sizeSnippet(editor.lineCount())) editor.refresh();
+          changeRef.current?.(editor.getValue());
+        });
         editorRef.current = editor;
         setReady(true);
       })
       .catch(() => setFailedToLoad(true));
     return () => {
       cancelled = true;
+      releasePython?.();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -114,12 +150,15 @@ function useEditor({
   useEffect(() => {
     const editor = editorRef.current;
     if (!editor) return;
-    for (let line = 0; line < editor.lineCount(); line += 1) {
-      editor.removeLineClass(line, "background", "cm-error-line");
-      editor.removeLineClass(line, "gutter", "cm-error-gutter");
+    // Clear the previous marked line by identity instead of walking the whole
+    // document on every Run. Its handle follows inserts/deletes above it.
+    if (errorHandleRef.current) {
+      editor.removeLineClass(errorHandleRef.current, "background", "cm-error-line");
+      editor.removeLineClass(errorHandleRef.current, "gutter", "cm-error-gutter");
+      errorHandleRef.current = null;
     }
     if (errorLine && errorLine >= 1 && errorLine <= editor.lineCount()) {
-      editor.addLineClass(errorLine - 1, "background", "cm-error-line");
+      errorHandleRef.current = editor.addLineClass(errorLine - 1, "background", "cm-error-line");
       editor.addLineClass(errorLine - 1, "gutter", "cm-error-gutter");
     }
   }, [errorLine]);
@@ -134,6 +173,8 @@ type CodeCardProps = {
   caption?: string;
   expectedOutput?: string;
   runnable?: boolean;
+  lessonId?: string;
+  isWorkedExample?: boolean;
 };
 
 /** Trailing spaces and a trailing newline are not a difference worth flagging. */
@@ -151,14 +192,23 @@ export function CodeCard({
   caption,
   expectedOutput,
   runnable = true,
+  lessonId,
+  isWorkedExample,
 }: CodeCardProps) {
   const [source, setSource] = useState(code);
   const [output, setOutput] = useState<string | null>(null);
+  const [previousOutput, setPreviousOutput] = useState(false);
+  const [concluded, setConcluded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [line, setLine] = useState<number | null>(null);
   const [stdin, setStdin] = useState("");
+  const [stopped, setStopped] = useState(false);
+  const [workedExampleXp, setWorkedExampleXp] = useState<number | null>(null);
+  const activeRunRef = useRef<AbortController | null>(null);
+  const outputBatchRef = useRef<ReturnType<typeof createOutputBatcher> | null>(null);
+  const stdinId = useId();
   const needsStdin = /input\s*\(/.test(source);
   /*
     Lesson code blocks ship the output they are documented as producing, and the
@@ -171,31 +221,120 @@ export function CodeCard({
   const comparable =
     expectedOutput !== undefined &&
     output !== null &&
+    concluded &&
     !failed &&
+    !stopped &&
     source === code &&
     stdin.length === 0;
   const matchesExpected =
     comparable && normalizeOutput(output) === normalizeOutput(expectedOutput);
 
+  const stopRun = useCallback(() => {
+    const active = activeRunRef.current;
+    if (!active) return;
+    outputBatchRef.current?.flush();
+    outputBatchRef.current?.dispose();
+    outputBatchRef.current = null;
+    activeRunRef.current = null;
+    active.abort();
+    // The signal owns this run; a global stop could cancel another card.
+    setBusy(false);
+    setStopped(true);
+    setFailed(false);
+    setOutput((current) => current ?? "");
+  }, []);
+
+  useEffect(() => () => {
+    outputBatchRef.current?.dispose();
+    outputBatchRef.current = null;
+    activeRunRef.current?.abort();
+    activeRunRef.current = null;
+  }, []);
+
   const run = useCallback(async () => {
+    if (activeRunRef.current) return;
+    const controller = new AbortController();
+    activeRunRef.current = controller;
+    const isCurrent = () => activeRunRef.current === controller;
+    const stream = createOutputBatcher((snapshot) => {
+      if (!isCurrent()) return;
+      setOutput(snapshot);
+      setPreviousOutput(false);
+    });
+    outputBatchRef.current = stream;
+    const dispatchedAt = Date.now();
+    let settled = false;
     setBusy(true);
+    setStopped(false);
     setLine(null);
+    setFailed(false);
+    setConcluded(false);
+    // Keep the last result readable while a fresh interpreter starts. Only
+    // current output (or a complete result) replaces it. A prepared
+    // interpreter dispatches within a frame, so show the retention note only
+    // for genuinely cold starts — warm re-runs must look exactly like the
+    // first run instead of flashing the note.
+    setPreviousOutput(!isPythonPrepared());
     try {
-      const result = await runPython(source, { stdin });
-      setFailed(!result.ok);
+      const result = await runPython(source, {
+        stdin,
+        interactive: false,
+        signal: controller.signal,
+        onOutput: (chunk) => { if (isCurrent()) stream.append(chunk); },
+      });
+      if (!isCurrent()) return;
+      stream.dispose();
+      setPreviousOutput(false);
+      setStopped(result.cancelled === true);
+      setFailed(!result.ok && !result.cancelled);
       setOutput(
         result.ok
           ? result.output || "(no output)"
           : `${result.output}${result.error}`,
       );
       setLine(result.errorLine);
+      setConcluded(!result.cancelled);
+      settled = !result.cancelled;
+
+      if (result.ok && isWorkedExample && lessonId) {
+        const strip = (s: string) => s.replace(/#.*$/gm, "").replace(/\s+/g, " ").trim();
+        if (strip(source) !== strip(code)) {
+          void submitWorkedExample({
+            lessonId,
+            originalCode: code,
+            currentCode: source,
+            output: result.output,
+            expectedOutput,
+          }).then((res) => {
+            if (res?.ok && res.data?.awarded) {
+              setWorkedExampleXp(res.data.xpAwarded);
+              emitXpToast(res.data.xpAwarded, "Worked example completed");
+            }
+          });
+        }
+      }
     } catch {
+      if (!isCurrent()) return;
+      stream.dispose();
+      setPreviousOutput(false);
       setFailed(true);
       setOutput("Python could not start. Check your connection and try again.");
+      setConcluded(true);
+      settled = true;
     } finally {
-      setBusy(false);
+      if (isCurrent()) {
+        stream.dispose();
+        outputBatchRef.current = null;
+        activeRunRef.current = null;
+        // An instant warm run would flash Running for a single frame. Hold the
+        // busy indicator briefly so the feedback reads as deliberate; a
+        // stopped run releases immediately so Stop stays responsive.
+        const holdMs = settled ? Math.max(0, 320 - (Date.now() - dispatchedAt)) : 0;
+        if (holdMs <= 0) setBusy(false);
+        else window.setTimeout(() => { if (activeRunRef.current === null) setBusy(false); }, holdMs);
+      }
     }
-  }, [source, stdin]);
+  }, [source, stdin, isWorkedExample, lessonId, code, expectedOutput]);
 
   const { hostRef, ready, failedToLoad } = useEditor({
     value: source,
@@ -216,10 +355,21 @@ export function CodeCard({
   };
 
   return (
-    <div className="my-6 overflow-hidden rounded-lg border border-border bg-card">
+    <div data-python-editor className="my-6 overflow-hidden rounded-lg border border-border bg-card">
       <div className="flex flex-wrap items-center gap-2 border-b border-border bg-bg-subtle/40 px-3 py-2">
-        <span className="min-w-0 flex-1 basis-full text-xs font-semibold uppercase tracking-wide text-muted-fg sm:basis-auto">
-          {caption ?? "Python"}
+        <span className="min-w-0 flex-1 basis-full text-xs font-semibold uppercase tracking-wide text-muted-fg sm:basis-auto flex flex-wrap items-center gap-2">
+          <span className="truncate max-w-full">{caption ?? "Python"}</span>
+          {isWorkedExample ? (
+            workedExampleXp ? (
+              <Badge tone="good" className="text-xs flex items-center gap-1">
+                <Check className="h-3 w-3 inline" /> +{workedExampleXp} XP earned
+              </Badge>
+            ) : (
+              <span className="text-xs normal-case font-medium text-primary flex items-center gap-1">
+                <Sparkles className="h-3.5 w-3.5 inline text-primary shrink-0" /> Make a change and run it to earn +1 XP
+              </span>
+            )
+          ) : null}
         </span>
         <Button
           type="button"
@@ -242,19 +392,24 @@ export function CodeCard({
               size="sm"
               variant="ghost"
               onClick={() => {
+                stopRun();
+                setStopped(false);
                 setSource(code);
                 setOutput(null);
+                setPreviousOutput(false);
                 setLine(null);
               }}
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset
             </Button>
+            <Button type="button" size="sm" variant="outline" onClick={stopRun} disabled={!busy} className="w-20 shrink-0 transition-colors hover:translate-y-0 active:scale-100" data-testid="button-stop"><Square className="h-3.5 w-3.5" /> Stop</Button>
             <Button
               type="button"
               size="sm"
               onClick={run}
               disabled={busy}
+              className="w-24 shrink-0 transition-colors hover:translate-y-0 active:scale-100"
               data-testid="button-run"
             >
               {busy ? (
@@ -268,7 +423,7 @@ export function CodeCard({
         )}
       </div>
 
-      <div ref={hostRef} className="cm-host text-sm" />
+      <div ref={hostRef} className="cm-host cm-bounded text-sm" />
       {!ready && !failedToLoad && (
         <pre className="overflow-x-auto bg-code-bg p-4 text-[13px] leading-relaxed text-fg">
           {source}
@@ -292,16 +447,14 @@ export function CodeCard({
 
       {runnable && needsStdin && (
         <div className="border-t border-border px-3 py-2">
-          <label
-            htmlFor={`stdin-input-${caption ? caption.replace(/\s+/g, "-").toLowerCase() : "code"}`}
-            className="text-xs font-semibold uppercase tracking-wide text-muted-fg"
-          >
+          <label htmlFor={stdinId} className="text-xs font-semibold uppercase tracking-wide text-muted-fg">
             Input for input() (one value per line)
           </label>
           <textarea
-            id={`stdin-input-${caption ? caption.replace(/\s+/g, "-").toLowerCase() : "code"}`}
+            id={stdinId}
             value={stdin}
             onChange={(event) => setStdin(event.target.value)}
+            disabled={busy}
             rows={2}
             className="mt-1 w-full rounded-md border border-input bg-bg p-2 font-mono text-xs"
             placeholder="42"
@@ -309,8 +462,8 @@ export function CodeCard({
         </div>
       )}
 
-      {output !== null && (
-        <div className="border-t border-border">
+      {(output !== null || busy) && (
+        <div className="border-t border-border" role="region" aria-label="Python execution output">
           <div className="flex items-center justify-between px-3 py-2">
             <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-fg">
               <Terminal className="h-3.5 w-3.5" /> Output
@@ -319,26 +472,35 @@ export function CodeCard({
               type="button"
               size="sm"
               variant="ghost"
+              disabled={busy}
               onClick={() => {
                 setOutput(null);
+                setPreviousOutput(false);
                 setLine(null);
+                setStopped(false);
               }}
             >
               <Eraser className="h-3.5 w-3.5" /> Clear
             </Button>
           </div>
+          {previousOutput && output ? (
+            <div className="h-5 px-4 text-[10px] text-muted-fg" data-testid="previous-output-label">
+              {busy ? "Previous run’s output — waiting for new output" : "Previous run’s output"}
+            </div>
+          ) : null}
           <pre
-            aria-live="polite"
-            className={`overflow-x-auto whitespace-pre-wrap px-4 pb-4 font-mono text-[13px] leading-relaxed ${
+            aria-label="Python output"
+            tabIndex={0}
+            className={`m-0 max-h-40 overflow-auto whitespace-pre-wrap px-4 pb-2 font-mono text-[13px] leading-relaxed [overflow-anchor:none] ${
               failed ? "text-bad" : "text-fg"
             }`}
             data-testid="text-output"
           >
-            {output}
+            <TerminalText text={output === null ? "" : output.replace(/\n+$/, "")} />
           </pre>
           {comparable ? (
             <p
-              className={`px-4 pb-4 text-xs ${
+              className={`px-4 pb-2 text-xs ${
                 matchesExpected ? "text-good" : "text-warn"
               }`}
               data-testid="text-output-match"
@@ -350,22 +512,37 @@ export function CodeCard({
           ) : null}
         </div>
       )}
+      <span className="sr-only" role={failed && !busy ? "alert" : "status"} aria-live={failed && !busy ? "assertive" : "polite"} aria-atomic="true">{busy ? "Python is running. Stop is available." : stopped ? "Python stopped." : output === null ? "" : failed ? "Python finished with an error. Output is available." : "Python finished. Output is available."}</span>
     </div>
   );
 }
 
-/* -------------------------------------------------------------- exercise */
+function getBaseXp(exerciseId: string): number {
+  if (exerciseId.startsWith("practice:")) return 20;
+  const match = exerciseId.match(/l(\d+)/);
+  if (match) {
+    const num = parseInt(match[1], 10);
+    if (num <= 5) return 5;
+    if (num <= 15) return 10;
+    if (num <= 25) return 15;
+    return 20;
+  }
+  return 10;
+}
 
 type ExerciseCardProps = {
   exercise: Exercise;
   exerciseId: string;
   title?: string;
   passed: boolean;
+  earnedXp?: number;
+  initialStatus?: string;
   signedIn?: boolean;
   onResult: (result: {
     passed: boolean;
     hintsUsed: number;
     code: string;
+    reportedOutput: string;
     solutionViewed?: boolean;
   }) => void | Promise<void>;
 };
@@ -375,6 +552,8 @@ export function ExerciseCard({
   exerciseId,
   title = "Practice exercise",
   passed,
+  earnedXp,
+  initialStatus,
   signedIn = true,
   onResult,
 }: ExerciseCardProps) {
@@ -383,6 +562,16 @@ export function ExerciseCard({
   const [source, setSource] = useState(exercise.starter);
   const [hintsShown, setHintsShown] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [output, setOutput] = useState<string | null>(null);
+  const [previousOutput, setPreviousOutput] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const [pendingSaves, setPendingSaves] = useState(0);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [localEarnedXp, setLocalEarnedXp] = useState<number | null>(earnedXp ?? null);
+  const baseXp = getBaseXp(exerciseId);
+  const hintPenalty = Math.max(1, Math.round(baseXp * 0.1));
+  const [solutionEverRevealed, setSolutionEverRevealed] = useState(initialStatus === "solution_revealed");
+  const potentialXp = solutionEverRevealed ? 0 : Math.max(0, baseXp - hintsShown * hintPenalty);
   const [verdict, setVerdict] = useState<{
     ok: boolean;
     message: string;
@@ -390,10 +579,39 @@ export function ExerciseCard({
   } | null>(null);
   const [line, setLine] = useState<number | null>(null);
   const [showSolution, setShowSolution] = useState(false);
-  const [solutionEverRevealed, setSolutionEverRevealed] = useState(false);
   const [confirmSolutionOpen, setConfirmSolutionOpen] = useState(false);
   const [signInRequiredOpen, setSignInRequiredOpen] = useState(false);
   const [pasteBlockedNotice, setPasteBlockedNotice] = useState(false);
+  const activeRunRef = useRef<AbortController | null>(null);
+  const outputBatchRef = useRef<ReturnType<typeof createOutputBatcher> | null>(null);
+  const mountedRef = useRef(true);
+  const saveSequenceRef = useRef(0);
+
+  const stopRun = useCallback(() => {
+    const active = activeRunRef.current;
+    if (!active) return;
+    outputBatchRef.current?.flush();
+    outputBatchRef.current?.dispose();
+    outputBatchRef.current = null;
+    activeRunRef.current = null;
+    // Once grading finishes, the runner releases this signal. A pending
+    // progress save must never let this Stop button cancel another card's run.
+    active.abort();
+    setBusy(false);
+    setStopped(true);
+    setOutput((current) => current ?? "");
+  }, []);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      outputBatchRef.current?.dispose();
+      outputBatchRef.current = null;
+      activeRunRef.current?.abort();
+      activeRunRef.current = null;
+    };
+  }, []);
 
   const handlePasteBlocked = useCallback(() => {
     setPasteBlockedNotice(true);
@@ -401,40 +619,107 @@ export function ExerciseCard({
   }, []);
 
   const check = useCallback(async () => {
+    if (activeRunRef.current) return;
+    const controller = new AbortController();
+    activeRunRef.current = controller;
+    const isCurrent = () => activeRunRef.current === controller;
+    const stream = createOutputBatcher((snapshot) => {
+      if (!isCurrent()) return;
+      setOutput(snapshot);
+      setPreviousOutput(false);
+    });
+    outputBatchRef.current = stream;
+    const dispatchedAt = Date.now();
+    let settled = false;
+    // An instant warm check would flash Checking for a single frame; hold the
+    // busy indicator briefly so the feedback reads as deliberate. A stopped
+    // run releases immediately so Stop stays responsive.
+    const releaseBusy = (completed: boolean) => {
+      const holdMs = completed ? Math.max(0, 320 - (Date.now() - dispatchedAt)) : 0;
+      if (holdMs <= 0) { setBusy(false); return; }
+      window.setTimeout(() => { if (activeRunRef.current === null) setBusy(false); }, holdMs);
+    };
     setBusy(true);
+    setStopped(false);
+    // Keep the last verdict readable while a fresh interpreter starts, but
+    // only when the start is genuinely cold — warm re-checks finish within a
+    // frame and must not flash the retention note.
+    setPreviousOutput(!isPythonPrepared());
     setLine(null);
     try {
       const result = await gradeExercise(source, {
         tests: exercise.tests,
         expectedOutput: exercise.expectedOutput,
+        signal: controller.signal,
+        onOutput: (chunk) => { if (isCurrent()) stream.append(chunk); },
       });
+      if (!isCurrent()) return;
+      stream.dispose();
+      outputBatchRef.current = null;
+      if (result.cancelled) {
+        setStopped(true);
+        // A different card can replace this run. Keep its partial output, but
+        // never turn cancellation into a failed, saved practice submission.
+        if (result.output) {
+          setOutput(result.output);
+          setPreviousOutput(false);
+        } else {
+          setOutput((current) => current ?? "");
+        }
+        return;
+      }
+      setOutput(result.output || "(no output)");
+      setPreviousOutput(false);
       setVerdict({
         ok: result.passed,
         message: result.message,
         output: result.output,
       });
+      if (result.passed) {
+        setLocalEarnedXp(potentialXp);
+      }
       setLine(result.errorLine);
-      try {
-        await onResult({
+      // Browser execution has finished. A server save must not hold the Run
+      // button or leave a Stop control attached to a completed interpreter.
+      activeRunRef.current = null;
+      settled = true;
+      releaseBusy(true);
+      const saveSequence = ++saveSequenceRef.current;
+      setSaveFailed(false);
+      setPendingSaves((count) => count + 1);
+      void Promise.resolve().then(() => onResult({
           passed: result.passed,
           hintsUsed: hintsShown,
           code: source,
+          reportedOutput: result.output,
           solutionViewed: solutionEverRevealed,
-        });
-      } catch {
+        })).catch(() => {
         // The code was still graded correctly. Its parent owns the separate
         // save-status message, so a network failure must not erase the verdict.
-      }
+        if (mountedRef.current && saveSequence === saveSequenceRef.current) setSaveFailed(true);
+      }).finally(() => {
+        if (mountedRef.current) setPendingSaves((count) => Math.max(0, count - 1));
+      });
     } catch {
+      if (!isCurrent()) return;
+      stream.dispose();
+      setPreviousOutput(false);
+      setOutput("Python could not start. Check your connection and try again.");
       setVerdict({
         ok: false,
         message: "Python could not start. Check your connection and try again.",
         output: "",
       });
+      settled = true;
     } finally {
-      setBusy(false);
+      if (isCurrent()) {
+        stream.dispose();
+        outputBatchRef.current = null;
+        activeRunRef.current = null;
+        releaseBusy(settled);
+      }
     }
-  }, [source, exercise, hintsShown, solutionEverRevealed, onResult]);
+  }, [source, exercise, hintsShown, solutionEverRevealed, onResult, potentialXp]);
 
   const { hostRef, ready, failedToLoad } = useEditor({
     value: source,
@@ -447,6 +732,7 @@ export function ExerciseCard({
 
   return (
     <section
+      data-python-editor
       className="my-8 rounded-lg border border-border bg-card p-4 sm:p-5"
       id={`exercise-${exerciseId.replace(/[^a-z0-9_-]/gi, "-")}`}
       data-exercise-id={exerciseId}
@@ -455,14 +741,16 @@ export function ExerciseCard({
         <h2 className="m-0 text-xl font-semibold">{title}</h2>
         {passed || verdict?.ok ? (
           <Badge tone="good" className="gap-1">
-            <CircleCheck className="h-3.5 w-3.5" /> Passed
+            <CircleCheck className="h-3.5 w-3.5" /> Completed, {localEarnedXp ?? earnedXp ?? potentialXp} XP earned
           </Badge>
+        ) : initialStatus === "solution_revealed" || solutionEverRevealed ? (
+          <Badge tone="warn">Solution viewed (0 XP)</Badge>
         ) : (
-          <Badge>Not passed yet</Badge>
+          <Badge tone="neutral">Not passed yet ({potentialXp} XP available)</Badge>
         )}
-        {solutionEverRevealed && (
+        {solutionEverRevealed && !(passed || verdict?.ok) && (
           <Badge tone="warn" className="text-xs">
-            Solution viewed (0 XP)
+            Solution viewed
           </Badge>
         )}
       </div>
@@ -474,7 +762,7 @@ export function ExerciseCard({
       />
 
       <div className="mt-4 overflow-hidden rounded-md border border-border">
-        <div ref={hostRef} className="cm-host text-sm" />
+        <div ref={hostRef} className="cm-host cm-bounded text-sm" />
         {!ready && !failedToLoad && (
           <pre className="overflow-x-auto bg-code-bg p-4 text-[13px] text-fg">
             {source}
@@ -518,6 +806,7 @@ export function ExerciseCard({
           type="button"
           onClick={check}
           disabled={busy}
+          className="w-36 shrink-0 transition-colors hover:translate-y-0 active:scale-100"
           data-testid="button-check"
         >
           {busy ? (
@@ -527,6 +816,7 @@ export function ExerciseCard({
           )}
           {busy ? "Checking" : "Run checks"}
         </Button>
+        <Button type="button" variant="outline" onClick={stopRun} disabled={!busy} className="w-20 shrink-0 transition-colors hover:translate-y-0 active:scale-100" data-testid="button-stop"><Square className="h-4 w-4" /> Stop</Button>
         <Button
           type="button"
           variant="outline"
@@ -538,17 +828,23 @@ export function ExerciseCard({
         >
           <Lightbulb className="h-4 w-4" />
           {hintsShown === 0
-            ? "Show a hint"
+            ? `Show a hint (-${hintPenalty} XP)`
             : hintsShown >= exercise.hints.length
               ? "No hints left"
-              : `Next hint (${hintsShown}/${exercise.hints.length})`}
+              : `Next hint (${hintsShown}/${exercise.hints.length}, -${hintPenalty} XP)`}
         </Button>
         <Button
           type="button"
           variant="ghost"
           onClick={() => {
+            stopRun();
             setSource(exercise.starter);
             setVerdict(null);
+            setOutput(null);
+            setPreviousOutput(false);
+            setStopped(false);
+            saveSequenceRef.current += 1;
+            setSaveFailed(false);
             setLine(null);
             setShowSolution(false);
           }}
@@ -581,32 +877,61 @@ export function ExerciseCard({
         )}
       </div>
 
+      <p className="m-0 min-h-6 pt-1 text-xs text-muted-fg" role="status" aria-live="polite" data-testid="practice-save-status">
+        {pendingSaves > 0 && signedIn ? "Saving practice…" : saveFailed ? "Your checks ran, but practice could not be saved. Try again when your connection returns." : ""}
+      </p>
+
       {hintsShown > 0 && (
-        <ol className="mt-3 space-y-2 text-sm">
-          {exercise.hints.slice(0, hintsShown).map((hint, index) => (
-            <li
-              key={hint}
-              className="rounded-md border border-border bg-bg-subtle/40 px-3 py-2 text-muted-fg"
-            >
-              <span className="mr-1 font-semibold text-fg">
-                Hint {index + 1}:
-              </span>
-              {hint}
-            </li>
-          ))}
-        </ol>
+        <div className="mt-3 space-y-2">
+          <p className="text-xs text-muted-fg">
+            Each hint revealed deducts {hintPenalty} XP. Remaining reward: <span className="font-semibold text-fg">{potentialXp} XP</span>.
+          </p>
+          <ol className="space-y-2 text-sm">
+            {exercise.hints.slice(0, hintsShown).map((hint, index) => (
+              <li
+                key={hint}
+                className="rounded-md border border-border bg-bg-subtle/40 px-3 py-2 text-muted-fg"
+              >
+                <span className="mr-1 font-semibold text-fg">
+                  Hint {index + 1}:
+                </span>
+                {hint}
+              </li>
+            ))}
+          </ol>
+        </div>
       )}
+
+      {(output !== null || busy) && (
+        <div className="mt-3 overflow-hidden rounded-md border border-border bg-bg/70" role="region" aria-label="Practice execution output">
+          <div className="flex h-9 items-center gap-1.5 px-3 text-xs font-semibold uppercase tracking-wide text-muted-fg">
+            <Terminal className="h-3.5 w-3.5" /> Output
+          </div>
+          {previousOutput && output ? (
+            <div className="h-5 px-3 text-[10px] text-muted-fg" data-testid="previous-output-label">
+              {busy ? "Previous run’s output — waiting for new output" : "Previous run’s output"}
+            </div>
+          ) : null}
+          <pre className="m-0 max-h-40 overflow-auto whitespace-pre-wrap px-3 pb-2 font-mono text-xs [overflow-anchor:none]" tabIndex={0} aria-label="Practice output" data-testid="text-output">
+            <TerminalText text={output === null ? "" : output.replace(/\n+$/, "")} />
+          </pre>
+        </div>
+      )}
+
 
       {verdict && (
         <div
-          aria-live="polite"
           className={`mt-4 rounded-md border px-3 py-3 text-sm ${
             verdict.ok
               ? "border-primary/40 bg-primary/10 text-fg"
               : "border-bad/40 bg-bad/10 text-fg"
           }`}
           data-testid="text-verdict"
+          role={busy || stopped ? "region" : verdict.ok ? "status" : "alert"}
+          aria-live={busy || stopped ? "off" : verdict.ok ? "polite" : "assertive"}
+          aria-atomic="true"
         >
+          {busy ? (previousOutput ? <p className="mt-0 mb-2 text-xs text-muted-fg">Previous check result — running your current code.</p> : null) : stopped ? <p className="mt-0 mb-2 text-xs text-muted-fg">Previous check result — current checks stopped.</p> : null}
           <p className="m-0 flex items-center gap-2 font-medium">
             {verdict.ok ? (
               <CircleCheck className="h-4 w-4 text-primary" />
@@ -614,21 +939,15 @@ export function ExerciseCard({
               <CircleAlert className="h-4 w-4 text-bad" />
             )}
             {verdict.ok
-              ? solutionEverRevealed
-                ? "All checks passed! (0 XP awarded because the solution was viewed)"
-                : "All checks passed! Nicely done. (+25 XP)"
+              ? `Checks passed! ${solutionEverRevealed ? "Solution was viewed (0 XP awarded)." : `+${localEarnedXp ?? potentialXp} XP earned!`}`
               : "Not quite yet."}
           </p>
           {!verdict.ok && (
             <p className="mt-1 mb-0 text-muted-fg">{verdict.message}</p>
           )}
-          {verdict.output && (
-            <pre className="mt-2 mb-0 overflow-x-auto whitespace-pre-wrap rounded bg-bg/70 p-2 font-mono text-xs">
-              {verdict.output}
-            </pre>
-          )}
         </div>
       )}
+
 
       {showSolution && signedIn && (
         <div className="mt-4">
@@ -641,7 +960,7 @@ export function ExerciseCard({
             </Badge>
           </div>
           <p className="mb-2 text-xs text-muted-fg">
-            Viewing the solution forfeits the 25 XP reward for this exercise. You can reset and solve on your own to earn 25 XP!
+            Use the solution to understand the approach, then try again on your own. Browser checks record practice, not verified mastery.
           </p>
           <pre
             className="overflow-x-auto rounded-md bg-code-bg p-3 font-mono text-[13px] text-fg select-none"
@@ -656,8 +975,8 @@ export function ExerciseCard({
         open={confirmSolutionOpen}
         onOpenChange={setConfirmSolutionOpen}
         title="Reveal Solution?"
-        description="Viewing the solution will forfeit XP for this exercise (0 XP will be awarded). Are you sure you want to reveal the official solution?"
-        confirmText="Reveal solution (0 XP)"
+        description="Try a hint first if you want to solve this yourself. You can also reveal the official solution to learn the approach."
+        confirmText="Reveal solution"
         cancelText="Keep trying"
         tone="warn"
         icon={AlertTriangle}
@@ -665,6 +984,15 @@ export function ExerciseCard({
           setSolutionEverRevealed(true);
           setShowSolution(true);
           setConfirmSolutionOpen(false);
+          if (!passed && !verdict?.ok) {
+            void Promise.resolve().then(() => onResult({
+              passed: false,
+              hintsUsed: hintsShown,
+              code: source,
+              reportedOutput: output ?? "",
+              solutionViewed: true,
+            }));
+          }
         }}
       />
 
@@ -672,7 +1000,7 @@ export function ExerciseCard({
         open={signInRequiredOpen}
         onOpenChange={setSignInRequiredOpen}
         title="Sign In to Reveal Solution"
-        description="Official solutions are protected for registered learners. Sign in to reveal solutions, save your code, and claim XP."
+        description="Sign in to reveal solutions and save your practice code."
         confirmText="Sign in to view solution"
         cancelText="Keep trying"
         tone="primary"
@@ -681,6 +1009,7 @@ export function ExerciseCard({
           router.push(`/signin?next=${encodeURIComponent(pathname || "/course")}`);
         }}
       />
+      <span className="sr-only" role="status" aria-live="polite">{busy ? "Practice checks are running. Stop is available." : stopped ? "Practice checks stopped." : ""}</span>
     </section>
   );
 }
@@ -692,27 +1021,58 @@ const LABELS: Record<RuntimeState, string> = {
   loading: "Starting Python",
   ready: "Python ready",
   running: "Running",
-  error: "Python unavailable",
+  waiting: "Waiting for input",
+  finished: "Finished",
+  stopped: "Stopped",
+  error: "Python error",
 };
 
-export function RuntimeChip({ compact = false }: { compact?: boolean }) {
+export function RuntimeChip({ compact = false, stableWidth = false }: { compact?: boolean; stableWidth?: boolean }) {
   const [state, setState] = useState<RuntimeState>("idle");
-  useEffect(() => onRuntimeState(setState), []);
+  const activeSinceRef = useRef<number | null>(null);
+  const holdTimerRef = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    const release = onRuntimeState((next) => {
+      const now = Date.now();
+      window.clearTimeout(holdTimerRef.current);
+      if (next === "running" || next === "loading") {
+        activeSinceRef.current = now;
+        setState(next);
+        return;
+      }
+      const activeFor = activeSinceRef.current === null ? null : now - activeSinceRef.current;
+      activeSinceRef.current = null;
+      // An instant warm run would flicker Running for a single frame. Hold the
+      // active display briefly so the chip reads as deliberate feedback; a
+      // waiting prompt still appears immediately because it needs user action.
+      if ((next === "finished" || next === "stopped" || next === "error") && activeFor !== null && activeFor < 320) {
+        holdTimerRef.current = window.setTimeout(() => setState(next), 320 - activeFor);
+        return;
+      }
+      setState(next);
+    });
+    return () => {
+      release();
+      window.clearTimeout(holdTimerRef.current);
+    };
+  }, []);
 
   const dot =
-    state === "ready"
+    state === "ready" || state === "finished"
       ? "bg-primary"
       : state === "error"
         ? "bg-bad"
-        : state === "idle"
+        : state === "idle" || state === "stopped"
           ? "bg-bg-subtle-foreground"
           : "bg-warn animate-pulse";
 
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs text-muted-fg"
+      className={`inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs text-muted-fg${stableWidth ? " w-40 shrink-0" : ""}`}
       title={LABELS[state]}
       data-testid="chip-runtime"
+      role="status"
+      aria-live="polite"
     >
       <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
       {!compact && LABELS[state]}

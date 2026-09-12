@@ -1,0 +1,36 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import ts from "typescript";
+import { describe, expect, it } from "vitest";
+
+const root = process.cwd();
+const spec = readFileSync(join(root, "openapi.yaml"), "utf8");
+function files(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? files(join(directory, entry.name)) : [join(directory, entry.name)],
+  );
+}
+describe("actual API documentation inventory", () => {
+  it("documents every real route and does not invent REST paths for Server Actions", () => {
+    const actual = files(join(root, "src/app/api")).filter((file) => /[\\/]route\.ts$/.test(file))
+      .map((file) => "/" + relative(join(root, "src/app"), file).replace(/\\/g, "/").replace(/\/route\.ts$/, "").replace(/\[([^\]]+)\]/g, "{$1}"));
+    const documented = [...spec.matchAll(/^  (\/[^\n]+):$/gm)].map((match) => match[1]);
+    expect(documented.sort()).toEqual(actual.sort());
+  });
+  it("catalogs every compiled action export once per source module", () => {
+    const actual: string[] = [];
+    for (const directory of ["src/actions", "src/app/actions"]) {
+      for (const file of files(join(root, directory)).filter((path) => path.endsWith(".ts"))) {
+        const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
+        for (const statement of source.statements) {
+          if (ts.isFunctionDeclaration(statement) && statement.name && statement.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword)) {
+            actual.push(`${relative(root, file).replace(/\\/g, "/")}:${statement.name.text}`);
+          }
+        }
+      }
+    }
+    const catalog = spec.split("x-next-server-actions:\n")[1]?.split("\nx-user-schema:")[0] ?? "";
+    const documented = [...catalog.matchAll(/^- module: (.+)\n  name: (.+)$/gm)].map((match) => `${match[1]}:${match[2]}`);
+    expect(documented.sort()).toEqual(actual.sort());
+  });
+});

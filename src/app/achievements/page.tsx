@@ -1,3 +1,4 @@
+import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
 import {
   Award,
@@ -33,14 +34,8 @@ import {
 import { MODULES } from "@/content";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import type { Achievement, AchievementStats } from "@/lib/achievements";
-import {
-  achievementStatsFor,
-  listNotes,
-  playgroundRunsCount,
-  progressSnapshot,
-  reviewStats,
-  syncAchievements,
-} from "@/lib/queries";
+import { achievementStatsFor, listNotes, reviewStats, syncAchievements } from "@/db/queries/learning";
+import { playgroundRunsCount, progressSnapshot } from "@/db/queries/analytics";
 import { currentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -112,8 +107,15 @@ async function achievementProgressStats(userId: number): Promise<AchievementStat
       snapshot.quizzes["final:all"] &&
       snapshot.quizzes["final:all"].best /
         snapshot.quizzes["final:all"].total >=
-        0.7,
+        FINAL_PASS_RATIO,
     ),
+    finalExamScore: snapshot.quizzes["final:all"]
+      ? Math.round(
+          (snapshot.quizzes["final:all"].best /
+            snapshot.quizzes["final:all"].total) *
+            100,
+        )
+      : 0,
     streak: snapshot.streak,
     xp: snapshot.xp,
     reviewsCleared: reviews.reviewsCleared,
@@ -178,9 +180,23 @@ function AchievementCard({
                 label={`${achievement.title} progress`}
               />
             </>
+          ) : achievement.code === "final-exam" &&
+            stats.finalExamScore !== undefined ? (
+            // The final-exam badge is intentionally binary, so instead of a
+            // count it reports the best score against the pass mark.
+            <>
+              <div className="flex justify-between gap-3 text-[11px] text-muted-fg">
+                <span>Progress</span>
+                <span className="tabular-nums font-medium">
+                  {stats.finalExamScore}/{Math.round(FINAL_PASS_RATIO * 100)}
+                </span>
+              </div>
+              <Progress
+                value={stats.finalExamScore}
+                label={`${achievement.title} progress`}
+              />
+            </>
           ) : (
-            // The final-exam badge is intentionally binary, so it has no count
-            // for achievement.progress to expose before it is earned.
             <Progress
               value={earned ? 100 : 0}
               label={`${achievement.title} progress`}
@@ -188,7 +204,7 @@ function AchievementCard({
           )}
         </div>
       ) : null}
-      {achievement.code === "final-exam" ? (
+      {achievement.code === "final-exam" && earned ? (
         <div className="mt-3.5 pt-2 border-t border-border/60">
           <ButtonLink
             href="/certificate"
@@ -198,7 +214,7 @@ function AchievementCard({
             data-testid="link-badge-certificate"
           >
             <Award size={13} className="text-primary" />
-            <span>{earned ? "View Certificate" : "Certificate Requirements"}</span>
+            <span>View Certificate</span>
           </ButtonLink>
         </div>
       ) : null}
@@ -297,7 +313,7 @@ export default async function AchievementsPage() {
         }
       />
       <section
-        className="grid gap-3 sm:grid-cols-2"
+        className="grid gap-3 sm:grid-cols-3"
         aria-label="Achievement summary"
       >
         <Stat
@@ -306,8 +322,13 @@ export default async function AchievementsPage() {
           hint="Milestones unlocked"
         />
         <Stat
+          label="In progress"
+          value={inProgressList.length}
+          hint="Badges you have started"
+        />
+        <Stat
           label="Still ahead"
-          value={all.length - earnedCount}
+          value={lockedList.length}
           hint="Keep practising to unlock more"
         />
       </section>
@@ -316,7 +337,10 @@ export default async function AchievementsPage() {
       {earnedList.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-semibold">Unlocked milestones</h3>
+            <h3 className="flex items-center gap-2 text-base font-semibold">
+              <Trophy size={17} className="text-primary" aria-hidden="true" />{" "}
+              Unlocked milestones
+            </h3>
             <Badge tone="good" className="text-xs font-bold">
               {earnedList.length}
             </Badge>
@@ -341,7 +365,10 @@ export default async function AchievementsPage() {
       {inProgressList.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-semibold">In progress</h3>
+            <h3 className="flex items-center gap-2 text-base font-semibold">
+              <RefreshCw size={17} className="text-primary" aria-hidden="true" />{" "}
+              In progress
+            </h3>
             <Badge tone="primary" className="text-xs font-bold">
               {inProgressList.length}
             </Badge>
@@ -366,7 +393,10 @@ export default async function AchievementsPage() {
       {lockedList.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-semibold text-muted-fg">Still ahead</h3>
+            <h3 className="flex items-center gap-2 text-base font-semibold text-muted-fg">
+              <Target size={17} className="text-primary" aria-hidden="true" />{" "}
+              Still ahead
+            </h3>
             <Badge tone="neutral" className="text-xs">
               {lockedList.length}
             </Badge>

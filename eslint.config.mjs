@@ -64,6 +64,16 @@ const eslintConfig = defineConfig([
     // OpenNext/Wrangler build output — generated, never hand-edited.
     ".open-next/**",
     ".wrangler/**",
+    "runner/.wrangler/**",
+    "runner/public/**",
+    "public/codemirror/**",
+    "artifacts/**",
+    "coverage/**",
+    "release/**",
+    // Agent Manager state, including nested worktrees, is not application source.
+    ".kilo/**",
+    "cloudflare-env.d.ts",
+    "script/worker-binding-check.ts",
   ]),
 ]);
 

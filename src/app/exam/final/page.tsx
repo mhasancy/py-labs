@@ -1,11 +1,12 @@
+import { publicQuestion } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
 import { Award } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
 import { QuizRunner } from "@/components/quiz-runner";
 import { ButtonLink } from "@/components/ui";
-import { FINAL_EXAM_SIZE, LESSONS, sampleQuestions } from "@/content";
+import { FINAL_EXAM_SIZE, LESSONS, MODULES, exerciseIdsForModule, sampleQuestions } from "@/content";
 import { currentUser } from "@/lib/session";
-import { progressSnapshot } from "@/lib/queries";
+import { progressSnapshot } from "@/db/queries/analytics";
 
 export const metadata: Metadata = {
   title: "Final exam",
@@ -14,9 +15,54 @@ export const metadata: Metadata = {
 
 export default async function FinalExamPage() {
   const user = await currentUser();
-  const best = user
-    ? ((await progressSnapshot(user.id)).quizzes["final:all"] ?? null)
-    : null;
+  const progress = user ? await progressSnapshot(user.id) : null;
+  const best = progress ? (progress.quizzes["final:all"] ?? null) : null;
+
+  let locked = false;
+  let lockedReason = "";
+  let lockedActionHref = "/course";
+  let lockedActionLabel = "View course curriculum";
+
+  if (user && progress) {
+    let missingLessonCount = 0;
+    let missingQuizCount = 0;
+    let missingExerciseCount = 0;
+    let missingExamCount = 0;
+    let firstIncompleteModule = null;
+
+    for (const courseModule of MODULES) {
+      const incLessons = courseModule.lessons.filter((l) => !progress.lessons[l.id]?.completed);
+      const incQuizzes = courseModule.lessons.filter((l) => !progress.quizzes["lesson:" + l.id]);
+      const exIds = exerciseIdsForModule(courseModule);
+      const incExercises = exIds.filter((id) => !progress.exercises[id]?.passed);
+      const examDone = Boolean(progress.quizzes["module:" + courseModule.id]);
+
+      missingLessonCount += incLessons.length;
+      missingQuizCount += incQuizzes.length;
+      missingExerciseCount += incExercises.length;
+      if (!examDone) missingExamCount++;
+
+      if (!firstIncompleteModule && (incLessons.length > 0 || incQuizzes.length > 0 || incExercises.length > 0 || !examDone)) {
+        firstIncompleteModule = courseModule;
+      }
+    }
+
+    if (missingLessonCount > 0 || missingQuizCount > 0 || missingExerciseCount > 0 || missingExamCount > 0) {
+      locked = true;
+      const parts: string[] = [];
+      if (missingLessonCount > 0) parts.push(`${missingLessonCount} incomplete lesson${missingLessonCount === 1 ? "" : "s"}`);
+      if (missingQuizCount > 0) parts.push(`${missingQuizCount} lesson quiz${missingQuizCount === 1 ? "" : "zes"}`);
+      if (missingExerciseCount > 0) parts.push(`${missingExerciseCount} coding exercise${missingExerciseCount === 1 ? "" : "s"}`);
+      if (missingExamCount > 0) parts.push(`${missingExamCount} module exam${missingExamCount === 1 ? "" : "s"}`);
+
+      lockedReason = `The Final Exam is locked. To take the final capstone exam, you must complete all 6 modules of the course (all lessons, quizzes, coding practice, and module exams). Remaining items: ${parts.join(", ")}.`;
+      if (firstIncompleteModule) {
+        lockedActionHref = `/module/${firstIncompleteModule.id}`;
+        lockedActionLabel = `Continue ${firstIncompleteModule.title}`;
+      }
+    }
+  }
+
   const questions = sampleQuestions(
     LESSONS.flatMap((lesson) => lesson.quiz),
     FINAL_EXAM_SIZE,
@@ -53,13 +99,17 @@ export default async function FinalExamPage() {
         </div>
       </header>
       <QuizRunner
-        questions={questions}
+        questions={user ? questions.map(publicQuestion) : questions}
         title="Final exam"
         mode="exam"
         scope="final"
         targetId="all"
         best={best}
         signedIn={Boolean(user)}
+        locked={locked}
+        lockedReason={lockedReason}
+        lockedActionHref={lockedActionHref}
+        lockedActionLabel={lockedActionLabel}
       />
     </div>
   );

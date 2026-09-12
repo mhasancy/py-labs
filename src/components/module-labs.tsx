@@ -4,17 +4,18 @@
  * Shared coding-practice runner. Every item uses one stable progress id, so a
  * pass follows the learner between a lesson, module and the Practice area.
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Code2, FlaskConical } from "lucide-react";
 import { submitExercise } from "@/app/actions/learn";
 import { ExerciseCard } from "@/components/code";
 import { ButtonLink } from "@/components/ui";
+import { markLearningDirty } from "@/lib/learning-refresh";
 import {
-  practiceLabProgressId,
   type CodingLab,
   type Exercise,
 } from "@/content";
+const practiceLabProgressId = (labId: string) => `practice:${labId}`;
 
 export type ExerciseCollectionItem = {
   progressId: string;
@@ -28,6 +29,8 @@ export function ExerciseCollection({
   items,
   signedIn,
   initialPassed = {},
+  initialXp = {},
+  initialStatuses = {},
   sectionId,
   allHref,
   allLabel = "All module exercises",
@@ -38,13 +41,32 @@ export function ExerciseCollection({
   items: ExerciseCollectionItem[];
   signedIn: boolean;
   initialPassed?: Record<string, boolean>;
+  initialXp?: Record<string, number>;
+  initialStatuses?: Record<string, string>;
   sectionId?: string;
   allHref?: string;
   allLabel?: string;
   icon?: "code" | "lab";
 }) {
-  const [passed, setPassed] = useState<Record<string, boolean>>(initialPassed);
+  const [localPassed, setPassed] = useState<Record<string, boolean>>({});
+  // Navigation refreshes can preserve this island's state. Apply fresh server
+  // progress without remounting editors or losing their local drafts/verdicts.
+  const passed = Object.fromEntries(items.map((item) => [
+    item.progressId,
+    Boolean(initialPassed[item.progressId] || localPassed[item.progressId]),
+  ]));
   const [note, setNote] = useState<string | null>(null);
+  const saveSequence = useRef(0);
+  const latestSaves = useRef(new Map<string, number>());
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    const saves = latestSaves.current;
+    return () => {
+      mounted.current = false;
+      saves.clear();
+    };
+  }, []);
   const passedCount = items.filter((item) => passed[item.progressId]).length;
   const Icon = icon === "lab" ? FlaskConical : Code2;
 
@@ -91,7 +113,7 @@ export function ExerciseCollection({
           <Link href="/signup" className="font-medium text-primary underline">
             Create a free ID
           </Link>{" "}
-          to keep passes, code attempts and XP.
+          to keep your coding practice.
         </p>
       ) : note ? (
         <p className="rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-sm">
@@ -106,8 +128,12 @@ export function ExerciseCollection({
           exerciseId={item.progressId}
           title={item.title}
           passed={Boolean(passed[item.progressId])}
+          earnedXp={initialXp[item.progressId]}
+          initialStatus={initialStatuses[item.progressId]}
           signedIn={signedIn}
           onResult={async (result) => {
+            const save = ++saveSequence.current;
+            latestSaves.current.set(item.progressId, save);
             if (result.passed) {
               setPassed((previous) => ({
                 ...previous,
@@ -120,19 +146,28 @@ export function ExerciseCollection({
             try {
               response = await submitExercise({
                 lessonId: item.progressId,
-                ...result,
+                code: result.code,
+                hintsUsed: result.hintsUsed,
+                reportedOutput: result.reportedOutput,
+                solutionViewed: result.solutionViewed,
               });
             } catch {
-              setNote(
-                "Your checks ran, but the result could not be saved. Try again when your connection returns.",
-              );
+              if (mounted.current && save === saveSequence.current) {
+                setNote(
+                  "Your checks ran, but the result could not be saved. Try again when your connection returns.",
+                );
+              }
               return;
             }
+            if (response.ok) markLearningDirty();
+            if (!mounted.current || latestSaves.current.get(item.progressId) !== save) return;
             if (!response.ok) {
-              setNote(response.message);
+              if (save === saveSequence.current) setNote(response.message);
               return;
             }
-            setNote(null);
+            // The exercise result already labels self-reported practice. Avoid
+            // inserting a success banner above every editor in this collection.
+            if (save === saveSequence.current) setNote(null);
             setPassed((previous) => ({
               ...previous,
               [item.progressId]: Boolean(
@@ -151,12 +186,14 @@ export function ModuleLabs({
   labs,
   signedIn,
   initialPassed = {},
+  initialXp = {},
   showPracticeLink = true,
 }: {
   moduleId: string;
   labs: CodingLab[];
   signedIn: boolean;
   initialPassed?: Record<string, boolean>;
+  initialXp?: Record<string, number>;
   showPracticeLink?: boolean;
 }) {
   const items = labs.map((lab, index) => ({
@@ -178,6 +215,7 @@ export function ModuleLabs({
       items={items}
       signedIn={signedIn}
       initialPassed={saved}
+      initialXp={initialXp}
       sectionId="coding-practice"
       allHref={showPracticeLink ? `/practice/${moduleId}` : undefined}
       icon="lab"

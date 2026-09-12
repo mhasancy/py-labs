@@ -70,13 +70,13 @@ test("lesson practice uses the interactive coding workflow", async ({
   await expect(page.getByRole("link", { name: /More coding practice/i })).toBeVisible();
 });
 
-test("further reading links into PyQuest's own topic reference", async ({
+test("further reading links into PyLabs's own topic reference", async ({
   page,
 }) => {
   await page.goto("/lesson/what-is-python");
   const reading = page.getByTestId("further-reading");
   await expect(reading).toContainText("References & Further Reading");
-  await expect(reading).toContainText(/PyQuest's own reference library/i);
+  await expect(reading).toContainText(/PyLabs's own reference library/i);
   await expect(reading).not.toContainText("Programiz");
   await expect(reading.getByRole("link", { name: "print()" })).toBeVisible();
   const links = reading.getByRole("link");
@@ -119,7 +119,7 @@ test("a lesson quiz waits to be started, then marks each answer as it is given",
   await page.getByTestId("option-0").click();
   // The correct option is marked whether or not it was the one picked, which is
   // what makes instant feedback worth having.
-  await expect(page.locator(".border-primary.bg-primary\\/10")).toHaveCount(1);
+  await expect(page.getByTestId("option-0")).toHaveAttribute("data-answer-state", "correct");
   await expect(page.getByTestId("button-next-question")).toBeEnabled();
 
   await page.getByTestId("button-next-question").click();
@@ -149,7 +149,7 @@ test("signed out, quiz marks are not saved and the page says why", async ({
   await page.goto(LESSON);
   await playQuiz(page);
   await expect(
-    page.getByText(/Sign in to save quiz marks and climb the leaderboard/i),
+    page.getByText(/Guest practice is not saved/i),
   ).toBeVisible();
 });
 
@@ -162,7 +162,7 @@ test("a missed quiz question becomes a review card", async ({ page }) => {
   // wrong answers is what should turn into cards.
   const wrong = await page
     .getByTestId("quiz-results")
-    .getByText("You chose:")
+    .getByText("Incorrect or unanswered", { exact: false })
     .count();
   expect(wrong).toBeGreaterThan(0);
 
@@ -201,7 +201,7 @@ test("a review session shows every card it opened with", async ({
   await playQuiz(page);
   const due = await page
     .getByTestId("quiz-results")
-    .getByText("You chose:")
+    .getByText("Incorrect or unanswered", { exact: false })
     .count();
   expect(due).toBeGreaterThan(3);
 
@@ -310,7 +310,7 @@ test("the first finished lesson earns an achievement", async ({ page }) => {
   await expect(page.getByText(/Earned/).first()).toBeVisible();
 });
 
-test("the graded exercise runs real Python and passes on the right answer", async ({
+test("coding practice runs Python and persists self-reported completion without mastery XP", async ({
   page,
 }) => {
   test.setTimeout(PYTHON_TIMEOUT + 60_000);
@@ -347,14 +347,14 @@ test("the graded exercise runs real Python and passes on the right answer", asyn
   });
 
   await page.getByTestId("button-check").click();
-  await expect(exercise).toContainText("Passed", {
+  await expect(exercise).toContainText("Practice complete", {
     timeout: PYTHON_TIMEOUT,
   });
 
-  // A pass is worth 25 XP and has to survive a reload, which is the only proof
-  // it reached the server rather than staying in component state.
+  // Practice completion persists, but browser output never earns assessment XP.
+  await expect(exercise).toContainText("does not award assessment XP");
   await page.reload();
-  await expect(page.locator("#exercise-first-program")).toContainText("Passed");
+  await expect(page.locator("#exercise-first-program")).toContainText("Practice complete");
 });
 
 test("a note is saved against the lesson and found again in the notebook", async ({
@@ -431,8 +431,11 @@ test("flashcards flip and move through a chosen deck", async ({ page }) => {
   await expect(page.getByTestId("text-card-back")).toHaveCount(0);
   await expect(front).not.toHaveText(firstCard ?? "");
 
-  // Narrowing to one module restarts the deck at its first card.
-  await page.getByTestId("select-deck").selectOption({ index: 1 });
+  // Narrowing to one module restarts the deck at its first card. The deck
+  // picker is a themed Radix listbox, not a native <select>, so open it and
+  // choose the first module (index 1; index 0 is "All modules").
+  await page.getByTestId("select-deck").click();
+  await page.getByRole("option").nth(1).click();
   await expect(page.getByText(/^1\/\d+$/)).toBeVisible();
   await expect(page.getByTestId("text-card-back")).toHaveCount(0);
 });
@@ -480,7 +483,7 @@ test("the theme toggle survives a reload", async ({ page }) => {
   // class in the first byte and there is no flash of the wrong theme.
   const cookies = await page.context().cookies();
   expect(
-    cookies.find((cookie) => cookie.name === "pyquest_theme")?.value,
+    cookies.find((cookie) => cookie.name === "MahadiLabs_theme")?.value,
   ).toBe("dark");
   await page.reload();
   await expect(html).toHaveClass(/dark/);

@@ -13,6 +13,7 @@ import { AdminFileActions } from "@/components/admin-file-actions";
 import { AdminUserActions } from "@/components/admin-user-actions";
 import { AdminLeaderboardToggle } from "@/components/admin-leaderboard-toggle";
 import { UserHandle } from "@/components/user-handle";
+import { Crumbs } from "@/components/crumbs";
 import {
   Badge,
   ButtonLink,
@@ -23,10 +24,11 @@ import {
 } from "@/components/ui";
 import { STATS, getLesson, getModule } from "@/content";
 import { ACHIEVEMENT_BY_CODE } from "@/lib/achievements";
-import { adminLearnerProfile } from "@/lib/queries";
+import { adminLearnerProfile } from "@/db/queries/admin";
 import { requireAdmin } from "@/lib/session";
 import { formatBytes } from "@/lib/storage";
 import { ClientDate } from "@/components/client-date";
+import { isPlaceholderEmail } from "@/lib/scoring";
 import { formatDateTime } from "@/lib/date";
 
 export const metadata: Metadata = {
@@ -104,7 +106,14 @@ export default async function AdminLearnerPage({
   }));
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      <Crumbs
+        items={[
+          { label: "Admin console", href: "/admin" },
+          { label: "Learners", href: "/admin/learners" },
+          { label: user.name },
+        ]}
+      />
       <PageHeader
         eyebrow="Learner detail"
         title={user.name}
@@ -112,7 +121,13 @@ export default async function AdminLearnerPage({
           <div className="flex flex-wrap items-center gap-2">
             <UserHandle username={user.username} email={user.email} size="sm" />
             {user.username && user.email ? (
-              <span className="text-muted-fg font-normal">· {user.email}</span>
+              isPlaceholderEmail(user.email) ? (
+                <span className="font-sans text-xs text-fg/90">
+                  {user.username}@mahadi.net
+                </span>
+              ) : (
+                <span className="font-sans text-xs text-fg/90">{user.email}</span>
+              )
             ) : null}
           </div>
         }

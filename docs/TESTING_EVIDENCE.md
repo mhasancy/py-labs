@@ -1,0 +1,386 @@
+# v1.7.5 verification evidence
+
+## Addendum — v1.7.6 interface consistency (executed 2026-09-12)
+
+Executed 2026-09-12 in this workspace on Node 24 / pnpm 11.19.0 with the locked
+dependencies. v1.7.6 is a presentation-only patch (theme tokens, button variants,
+dialog sizing, responsive layout); it adds no migration, dependency, secret or
+runner-protocol change.
+
+| Command / scope | Actual result |
+| --- | --- |
+| `pnpm typecheck` | Passed (app and Worker TypeScript projects). |
+| `pnpm lint --max-warnings=0` over application `src/` | Passed with zero errors and zero warnings. |
+| `pnpm test` | **666 tests in 79 files passed.** |
+| `pnpm docs:validate` | Redocly passed: `openapi.yaml` valid. No new REST route. |
+
+One existing contrast regression test was updated to assert the new `--input-bg` token
+and the tokenized `text-good` admin badge instead of the retired `#080812`/emerald
+literals; the guarded behaviour (recessed dark input well, high-contrast admin badge) is
+unchanged. Note: a bare `pnpm lint` also traverses `.kilo/worktrees/` and reports
+pre-existing findings from another checked-out worktree; the application source was
+linted directly and is clean. Browser, real-device and assistive-technology visual
+checks were **not** executed here and remain operator acceptance gates.
+
+The v1.7.5 evidence below is retained unchanged.
+
+Executed 2026-09-08 on Node 24.19.0 / pnpm 11.19.0 with the locked dependencies. This patch batches runtime and UI output, bounds shared editor rendering and separates practice execution from saving/navigation refresh. No migration is added after 0017. All 17 migrations, dependency lock, pinned Pyodide assets, Python bridge/protocol, DB client/summaries and upload policy were compared with the previous source ZIP and are unchanged. Runner output modules and app consumers are deliberately updated together. Tests use disposable local state; no production deployment or Windows test occurred.
+
+## Current results
+
+| Command / scope | Actual result |
+| --- | --- |
+| Strict app/Worker TypeScript and zero-warning ESLint | Passed; the final shared-editor adjustments also passed scoped lint/typechecking and the final production build's TypeScript gate. |
+| Full V8 suite with `--maxWorkers=2`, then independent report validation | **649 tests in 78 files passed**, covering all 85 application-logic modules in the existing policy. No coverage threshold, password work factor or timeout was weakened. |
+| `pnpm test:security --maxWorkers=2` | **248 tests in 16 files passed**; overlaps the full suite. |
+| `pnpm test:integration --maxWorkers=2` | **100 tests in 14 files passed**; overlaps the full suite. Includes migrated native D1 and the practice action's non-refreshing save contract. |
+| New execution regressions | Runtime coalescing, exact Unicode/bounded output, UI frame coalescing/flush/disposal, cancellation and navigation-only learning refresh. Included in the full suite. |
+| `pnpm runner:build` and actual-runtime Node/Pyodide harness | **10 checks passed**, including same-interpreter live prompts, exact stdin, unsupported-feature fallback, output limits, 6,000-line streaming and termination/fresh-state recovery. Not browser execution. |
+| `pnpm test:runner:assets` | **Seven native ASSETS checks passed**, plus real Node/Pyodide initialization and standard-library execution through the inline extensionless route. |
+| `pnpm benchmark:execution` | Production helper: 6,000 writes over 120 synthetic frames yield 120 publications; exact transcript retained. Other burst/Unicode/input-boundary scenarios also pass. This is a deterministic Node schedule, not browser FPS. |
+| `pnpm verify` | Passed: 131 async query exports, six pinned CodeMirror assets plus license, and 80 client dependency graphs without the complete answer bank. |
+| `pnpm docs:validate` | Redocly passed; existing API/action catalog tests also pass. No fabricated new REST route. |
+| Dependency audit / SBOM | Zero known advisories reported across the locked runtime/development inventory. CycloneDX 1.7 validation passed: 260 production and 1,033 total components, tagged v1.7.5. |
+| Browser regression collection | **48 cases in four files collected**, including eight desktop/mobile execution-smoothness entries. This is collection only; sidebar applicability skips remain explicit. |
+
+## Actual output-message comparison
+
+The same pinned Pyodide harness ran the emitted current runtime and the v1.7.4 runtime extracted from the previous ZIP: **512 → 30 output messages**, and **4,498 → 58,890 bytes streamed before the final result**, for a 58,890-byte, 6,000-line expected transcript. Both final results match exactly; only the current runtime streams all text before finalization. The current runtime SHA-256 and historical runtime hash appear in `evidence/v175-runner-input-native.json`. Historical source ZIP identity and implementation details are in [V1_7_5_UPDATE.md](V1_7_5_UPDATE.md).
+
+These are actual Node/Pyodide message counts. They are not browser rendering measurements or a whole-application speedup. Scheduling affects batch counts; the raw single-sample initialization/execution times must not be promoted as a device or hosted latency guarantee. Initial Run still initializes the interpreter. The separate helper report `evidence/v175-output-batching.json` explicitly describes its synthetic frame clock and excludes React/browser rendering.
+
+## Final build and native Worker
+
+The final production Next/OpenNext build passed using the configured production app and runner origins. The bundle verifier checked **1,690 files**, with no native addon, S3 client or R2 credential path. Independent analysis of the actual Wrangler dry-run artifact passed: **13,053,910 bytes (12.45 MiB)**. All emitted browser JavaScript totals **2,020,394 bytes** (**609,717 gzip**), not one route's initial payload. See `evidence/v175-bundle.json`.
+
+The actual generated Worker passed **15 native Miniflare/workerd checks with all 17 migrations**, D1/R2/ASSETS, protected readiness, private/public headers, request bookmarks, authorized maintenance and hourly/midnight Cron dispatch. `evidence/v175-worker-smoke.json` records the exact tested bundle hash.
+
+Wrangler produced complete local dry-run output and printed its completion message; the command wrapper subsequently reported a cancelled network-approval wait. Independent artifact analysis and native Worker smoke both completed with exit code zero. This evidence describes local checks, not a deployment or a successful remote API call.
+
+## Measured application-logic coverage
+
+| Metric | Measured | Required |
+| --- | ---: | ---: |
+| Lines | 87.03% (2,551/2,931) | 70% |
+| Functions | 92.04% (590/641) | 70% |
+| Statements | 83.20% (2,948/3,543) | 70% |
+| Branches | 76.59% (1,964/2,564) | 60% |
+| Password lines/functions | 100% / 100% | 95% each |
+| Password statements/branches | 98.21% / 97.29% | 95% each |
+
+Coverage scope is the explicit application-logic inventory in [COVERAGE_POLICY.md](COVERAGE_POLICY.md), not React rendering or the Pyodide VM. Runner source/unit and native-runtime checks are separate layers. Portable reports include `evidence/v175-coverage-summary.json`, `evidence/v175-coverage-html.zip` (extract and open `coverage/index.html`), runner, bundle, Worker, dependency-audit and output-batching reports. Raw logs, private maps, databases and test accounts are excluded from the release.
+
+## Unexecuted browser acceptance and reproduction
+
+**Browser and accessibility tests were not executed here.** One direct Playwright launch confirmed the Chromium executable was unavailable; no browser installation/download was attempted during this patch. The four newly added specifications check exact raw transcripts, retained output nodes, execution while a response is held, and bounded rendering/last-line reachability for a 3,000-line editor. Real frame-gap/long-task observations are attached only when those tests actually execute. CI includes the new execution suite alongside the existing Playground, quiz and administrator suites.
+
+No browser/Windows visual pass, zero-lag guarantee, Programiz-identical behavior, hosted D1 daily-read measurement or 10,000-learner capacity result is claimed. Use [DEPLOYMENT_CHECKLIST.md](DEPLOYMENT_CHECKLIST.md) for current keyboard/mobile/live-input/Stop and delayed-save acceptance.
+
+Reproduce using `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm exec vitest run --coverage --coverage.thresholds.autoUpdate=false --maxWorkers=2`, `node --import tsx script/analyze-coverage.ts`, `pnpm test:security --maxWorkers=2`, `pnpm test:integration --maxWorkers=2`, `pnpm verify`, `pnpm docs:validate`, `pnpm runner:build`, `pnpm test:runner:assets`, `pnpm test:runner:input`, `pnpm benchmark:execution`, `pnpm build:cf`, `pnpm verify:bundle`, `pnpm analyze:bundle` and `pnpm test:worker`. Browser execution uses the configured Playwright harness after installation. Tests/builds sharing output directories must run sequentially.
+
+The final current-source scanner passed on 664 source/evidence files with zero findings and four exact reviewed synthetic URI fixtures, using pinned Gitleaks 8.30.1 and TruffleHog 3.97.4. See `evidence/v175-release-scan.json`; the release command also verifies every ZIP entry and its SHA-256 manifest. These checks do not cover old Git history or hosted credential rotation. Historical results below retain their original versions and scope.
+
+---
+
+## Historical v1.7.4 verification evidence
+
+Executed 2026-09-08 on Node 24.19.0 / pnpm 11.19.0 with the locked dependencies. This release restores quiz feedback, records actual per-attempt XP, stabilizes the Playground terminal and saves, and moves the administrator toggle below the header. Migration **0017 must precede the application**. Migrations 0001–0016 and the Python bridge/runtime sources were compared with the previous source ZIP and remain unchanged. Test accounts, databases and objects were disposable; no production deployment or Windows test occurred.
+
+## Current release results
+
+| Command / scope | Actual result |
+| --- | --- |
+| Strict app/Worker TypeScript and full zero-warning ESLint | Passed after the final save/Drive changes. |
+| Full V8 suite with `--maxWorkers=2`, then independent report validation | **614 tests in 75 files passed**, covering all 83 application-logic modules in the existing policy. No coverage threshold, password work factor or timeout was weakened. |
+| `pnpm test:security --maxWorkers=2` | **241 tests in 15 files passed**; overlaps the full suite. |
+| `pnpm test:integration --maxWorkers=2` | **100 tests in 14 files passed**; overlaps the full suite. Includes the actual quiz finalizer through native D1, concurrent commits, exact awards and replay. |
+| Quiz and save regressions | Seven added assessment tests, a native-D1 finalizer test, shared quiz rendering tests, and **19 save-queue/Drive-refresh tests**. Validates actual XP, historical unknown receipts, bounded save serialization, stale document responses and Drive-only invalidation. Included in the full suite. |
+| `pnpm runner:build` / `pnpm test:runner:input` | **Nine actual-runtime Node/Pyodide checks passed** against the emitted runtime, including continuous prompts, exact stdin, unsupported-JSPI fallback, bounds and termination/fresh-state recovery. This is not browser execution. |
+| `pnpm test:runner:assets` | **Seven native ASSETS checks passed**, plus real Node/Pyodide initialization and standard-library execution through the inline extensionless route. |
+| Structural/editor/assessment-boundary verification | Passed: 131 async query exports, six pinned CodeMirror assets plus license, and 79 client dependency graphs without the complete answer bank. |
+| OpenAPI / action catalog | Redocly passed and catalog tests passed; `xpEarned` is documented through the existing Server Action catalog, without fabricated REST routes. |
+| Dependency audit / SBOM | Current audit reports zero known advisories across the locked runtime/development inventory. CycloneDX 1.7 validation passed: 260 production components and 1,033 total components, tagged v1.7.4. |
+| Browser regression collection | **40 cases in three files collected**: 32 Playground, four quiz and four administrator-sidebar project entries. This is collection only, with desktop/mobile applicability skips defined in the sidebar spec. |
+
+## Built Worker and packaging
+
+The production Next/OpenNext build passed with the configured production app and runner origins. The bundle verifier checked **1,686 files**, with no native addon, S3 client or R2 credential path. Independent analysis of the actual Wrangler dry-run Worker passed: **13,028,812 bytes (12.43 MiB)**. All emitted browser JavaScript totals **2,013,071 bytes** (**607,381 gzip**), which is not one route's initial payload. See `evidence/v174-bundle.json`.
+
+The actual generated Worker passed **15 native Miniflare/workerd checks with all 17 migrations**, D1/R2/ASSETS, protected readiness, private/public headers, request bookmarks, authorized maintenance and hourly/midnight Cron dispatch. The tested bundle's hash is recorded in `evidence/v174-worker-smoke.json`.
+
+Wrangler reported its generated environment types up to date and produced complete dry-run output. The command wrapper subsequently reported a cancelled network-approval wait. The independent artifact analyzer and native Worker smoke both completed with exit code zero; the results above describe those local checks, not a deployment or a successful remote API call.
+
+The final current-source scanner result is in `evidence/v174-release-scan.json`; packaging also validates every ZIP entry and its complete SHA-256 manifest. Neither scan covers old Git history or performs hosted credential verification.
+
+## Measured application-logic coverage
+
+| Metric | Measured | Required |
+| --- | ---: | ---: |
+| Lines | 86.74% (2,481/2,860) | 70% |
+| Functions | 91.87% (577/628) | 70% |
+| Statements | 82.79% (2,858/3,452) | 70% |
+| Branches | 76.14% (1,912/2,511) | 60% |
+| Password lines/functions | 100% / 100% | 95% each |
+| Password statements/branches | 98.21% / 97.29% | 95% each |
+
+Portable current evidence: `evidence/v174-coverage-summary.json`, `evidence/v174-coverage-html.zip` (extract and open `coverage/index.html`), `evidence/v174-runner-input-native.json`, `evidence/v174-runner-assets.json`, `evidence/v174-dependency-audit.json`, and the build/scan reports listed above. Source and evidence are included in the repository ZIP; raw diagnostic logs and private build maps are excluded.
+
+## Current limits and reproduction
+
+**Browser and accessibility tests were not executed here.** The current Chromium installation attempt timed out, and no browser executable was available. New regressions check actual computed quiz colors, correct/wrong review and XP, retained editor/output DOM, stable pane geometry and input focus, no Playground render payload on saves, delayed-save identity, Drive Back freshness and header/toggle hit testing. Forty collected cases and SSR/helper tests do not prove those browser interactions pass. CI includes the three regression files, and the deployment checklist requires Windows, light/dark, keyboard and target-device checks. No universal JSPI support, Programiz-identical implementation, visual flicker elimination, input-latency improvement or 10,000-learner capacity is certified by these local results.
+
+Reproduce with `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm exec vitest run --coverage --coverage.thresholds.autoUpdate=false --maxWorkers=2` followed by `node --import tsx script/analyze-coverage.ts`, `pnpm test:security --maxWorkers=2`, `pnpm test:integration --maxWorkers=2`, `pnpm verify`, `pnpm docs:validate`, `pnpm runner:build`, `pnpm test:runner:assets` and `pnpm test:runner:input`. The coverage run here used the equivalent installed Node entry point; `pnpm test:coverage:check` also runs the coverage suite and independent validator with the default worker count. Browser validation uses the configured Playwright harness after Chromium installation. Build output directories must be used sequentially.
+
+Current-source scans do not certify old Git history or hosted credential rotation. Hosted read quota, regional replication, mixed load, alerts, backup/restore and retention remain operational gates. Historical results below retain their original scope and versions.
+
+---
+
+## Historical v1.7.3 verification evidence
+
+Executed 2026-09-08 on Node 24.19.0 / pnpm 11.19.0 with the pinned dependencies. This patch adds continuous input, quiet preparation, accurate execution states and controller-scoped cancellation. No dependency version, environment variable or database migration is added. All accounts and storage used for tests were disposable/synthetic. No production deployment, hosted usage measurement or Windows test occurred.
+
+## Current patch results
+
+| Command / scope | Actual result |
+| --- | --- |
+| `pnpm typecheck` | Strict application and separate Worker checks passed after final component changes. |
+| `pnpm lint --max-warnings=0` | Full zero-warning lint passed on the final implementation and runner test scripts. |
+| Full V8 coverage run with `--maxWorkers=2` | **580 tests in 72 files passed**. Independent inventory, arithmetic and threshold validation passed across 81 application-logic modules. No threshold, password cost or timeout was weakened. |
+| `pnpm test:security --maxWorkers=2` | **234 tests in 15 files passed**. Includes the new frame watchdog suite and the stale completed-controller regression. This overlaps the full suite. |
+| `pnpm test:integration --maxWorkers=2` | **92 tests in 14 files passed**, including native D1, recovery/erasure, storage, summaries and read-budget regressions. This overlaps the full suite. |
+| Bridge/client and frame regressions | **50 bridge/client tests** and **11 frame tests** passed, included above. Covers continuous prompts, consumed execution budget, input and absolute deadlines, heartbeat responsiveness, stale/duplicate answers, quiet preparation, visibility, Stop and cancellation ownership. |
+| `pnpm runner:build` / `pnpm test:runner:input` | **Nine actual-runtime Node checks passed** against the emitted runtime module and real pinned Pyodide. Covers two prompts in the same Python stack, random values/side effects, stale answers, exact stdin/EOF, a real process without JSPI, UTF-8/prompt/output limits and termination followed by clean interpreter state. The evidence hash matches the final compiled runtime. |
+| `pnpm test:runner:assets` | **Seven native ASSETS checks passed**, plus actual Node/Pyodide initialization from the live extensionless standard-library route and successful Python standard-library execution. Pinned bytes, MIME, inline disposition, no redirect, HEAD and rejected query channels verified. |
+| `pnpm build:cf` / `pnpm verify:bundle` | Production Next/OpenNext build passed with the intended production app/runner origins; **1,660 bundled files** checked without native addons, S3 clients or R2 credential paths. |
+| `pnpm analyze:bundle` | Actual Wrangler dry-run Worker: **13,016,269 bytes (12.41 MiB)**. Browser chunks and diagnostic generated-directory totals are reported separately. |
+| Native built-Worker smoke | **15 checks passed**, using the actual generated bundle, native D1/R2/ASSETS and all **16 migrations**. Includes private/public headers, readiness, request bookmarks, protected maintenance and hourly/midnight Cron dispatch. |
+| `pnpm verify` / `pnpm docs:validate` | Passed: 131 async query exports, six pinned editor assets plus license, 78 client dependency graphs and valid OpenAPI. |
+| `pnpm audit --json` | Zero known advisories at all severities at verification time across the locked runtime/development inventory. Unknown vulnerabilities are outside this result. |
+| `pnpm sbom:generate` | CycloneDX 1.7 validation passed: 260 production components and 1,033 full components, tagged v1.7.3. |
+| `pnpm scan:secrets` | Pinned Gitleaks 8.30.1 and TruffleHog 3.97.4 current-source scan passed with zero findings and four exact reviewed synthetic URI fixture occurrences. No broader exclusion; no Git-history or hosted credential verification. See `evidence/v173-release-scan.json`. |
+
+The first production-build attempt compiled and typechecked but failed with `ENOTEMPTY` while cleaning a generated standalone directory. A clean, isolated retry completed, and that successful output was used for bundle analysis and native Worker smoke. An initial 579-test coverage run preceded the additional cancellation regression; the final complete run above contains 580 passing tests. Commands used installed Node entry points where appropriate.
+
+## Measured coverage
+
+| Metric | Measured | Required |
+| --- | ---: | ---: |
+| Lines | 86.45% (2,432/2,813) | 70% |
+| Functions | 91.53% (562/614) | 70% |
+| Statements | 82.40% (2,796/3,393) | 70% |
+| Branches | 75.91% (1,888/2,487) | 60% |
+| Password lines/functions | 100% / 100% | 95% each |
+| Password statements/branches | 98.21% / 97.29% | 95% each |
+
+Portable evidence: `evidence/v173-coverage-summary.json`, `evidence/v173-coverage-html.zip` (extract and open `coverage/index.html`), `evidence/v173-runner-input-native.json`, `evidence/v173-runner-assets.json`, `evidence/v173-worker-smoke.json`, `evidence/v173-bundle.json`, `evidence/v173-dependency-audit.json` and `evidence/v173-release-scan.json`. Coverage scope remains defined in [COVERAGE_POLICY.md](COVERAGE_POLICY.md); React rendering, browser behavior and native execution are separate validation layers.
+
+## Browser and operational limits
+
+**Current browser and accessibility tests were not executed.** The Chromium installation attempt timed out at the download CDN. Updated runner/browser fixtures and 22 collected application playground cases are included; collection does not constitute a pass. CI now includes native assets/input checks and the playground browser suite. No current Windows/IDM, physical mobile, browser JSPI compatibility or end-to-end UI accounting result is claimed.
+
+The nine runtime checks use the actual emitted module in Node worker threads with experimental JSPI, with only message transport and pinned asset locations adapted; the unsupported path uses a separate process without JSPI. The standard library is fetched through native local ASSETS. This verifies actual Python execution, not browser CSP, iframe isolation or frame watchdog behavior. Those boundaries have separate frame/bridge tests and still need the target-browser gate. Live terminal input supports `input()`; `sys.stdin.read()` uses exact supplied batch stdin.
+
+No input-latency benchmark, hosted D1 usage or 10,000-learner capacity result was measured. Input continuation itself makes no D1/API request; started-playground activity is counted once in the implementation, while authentication, saving and notifications still use the database. First-run initialization remains deliberate. Historical startup and D1 query measurements below are explicitly for earlier versions.
+
+Reproduce with `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm test:coverage --maxWorkers=2`, `node --import tsx script/analyze-coverage.ts`, `pnpm test:security --maxWorkers=2`, `pnpm test:integration --maxWorkers=2`, `pnpm runner:assets`, `pnpm runner:build`, `pnpm test:runner:assets` and `pnpm test:runner:input`. Run configured browser suites when Chromium is available, then build/check the actual Worker sequentially as documented in [DEPLOYMENT_CHECKLIST.md](DEPLOYMENT_CHECKLIST.md). Upgrade both app and runner together; see [V1_7_3_UPDATE.md](V1_7_3_UPDATE.md).
+
+---
+
+# Historical v1.7.2 verification evidence
+
+Executed 2026-09-08 on Node 24.19.0 / pnpm 11.19.0 using the pinned dependencies. This patch changes Python activation and standard-library delivery; it adds no database migration or runtime upgrade. Tests use disposable/synthetic data. No live deployment, Windows/IDM test or hosted quota measurement occurred.
+
+## Current patch results
+
+| Command / scope | Actual result |
+| --- | --- |
+| Application and Worker TypeScript | Both strict checks passed. |
+| ESLint | Full zero-warning lint passed; final lifecycle and native-loader script edits also passed scoped lint. |
+| `pnpm test:coverage --maxWorkers=2` | **562 tests in 71 files passed.** The independent coverage inventory/arithmetic/threshold analyzer also passed across 81 application-logic modules. |
+| `pnpm test:security --maxWorkers=2` | **217 tests in 14 files passed.** Overlapping subset of the full suite. |
+| `pnpm test:integration --maxWorkers=2` | **92 tests in 14 files passed.** Includes native D1, migration/read-budget and critical journeys. |
+| Bridge/client targeted regressions | **43/43 passed**, including zero iframe creation before Run, final-unmount/remount and pagehide/pageshow reset, post-Run preparation, one-shot execution and bounded output. Included in the full suite. |
+| `pnpm test:runner:assets` | **7 native Miniflare/workerd ASSETS checks passed**, including all five pinned asset hashes, extensionless inline delivery without redirect, HEAD and denied query channels. Additionally, **real Pyodide 314.0.5 loaded in Node** using the stdlib URL fetched from the live native HTTP server, imported Python standard-library modules and returned the expected result. |
+| `pnpm build:cf` / `pnpm verify:bundle` | Production Next/OpenNext build passed; 1,656 bundled files checked with no native addon, S3 client or R2 credential path. Production app/runner origins were used as public build inputs. |
+| `pnpm analyze:bundle` | Actual Wrangler dry-run Worker **13,000,491 bytes (12.40 MiB)**. Static browser assets and generated directory totals are reported separately. |
+| Native built-Worker smoke | **15/15 checks passed** using the same actual dry-run bundle, native D1/R2/ASSETS and all 16 migrations. Includes CSP/header isolation, request bookmarks, protected maintenance and hourly/midnight Cron dispatch. Command: `node script/smoke-worker.mjs .wrangler/bundle-analysis/custom-worker.js`. |
+| `pnpm docs:validate` / `pnpm verify` | Passed: valid OpenAPI, 131 async query exports, six editor assets plus license and 78 client dependency graphs. |
+| `pnpm audit --json` | Completed with zero advisories at every severity at verification time. This does not detect unknown vulnerabilities. |
+| `pnpm sbom:generate` | CycloneDX 1.7 validation passed: 260 production and 1,033 complete components, tagged to v1.7.2. |
+| `pnpm scan:secrets` | Pinned Gitleaks 8.30.1 / TruffleHog 3.97.4 current-source scan passed with zero findings. Four occurrences of existing exact reviewed synthetic URI fixtures; no broader exclusion. No Git-history scan. |
+
+Commands were executed using their installed Node entry points where appropriate. One initial unrestricted-parallel coverage run timed out in the existing eleven-sign-in password/rate-limit journey (561 passed, one timeout). The entire suite was rerun with two workers and passed without weakening password costs, changing assertions, increasing test timeouts or reducing coverage scope.
+
+## Coverage
+
+| Metric | Measured | Required |
+| --- | ---: | ---: |
+| Lines | 86.26% (2,393/2,774) | 70% |
+| Functions | 91.26% (554/607) | 70% |
+| Statements | 82.15% (2,748/3,345) | 70% |
+| Branches | 75.71% (1,849/2,442) | 60% |
+| Password lines/functions | 100% / 100% | 95% each |
+| Password statements/branches | 98.21% / 97.29% | 95% each |
+
+Portable reports: `evidence/v172-coverage-summary.json`, `evidence/v172-coverage-html.zip` (extract and open `coverage/index.html`), `evidence/v172-runner-assets.json`, `evidence/v172-worker-smoke.json`, `evidence/v172-bundle.json` and `evidence/v172-release-scan.json`. Global coverage covers the application-logic inventory in `COVERAGE_POLICY.md`; runner response tests and native/Python execution are distinct evidence layers.
+
+## Browser and operational limits
+
+The updated runner browser fixtures include first-visit/remount/page-transition network checks and repeat-run isolation/performance checks, but **were not executed for v1.7.2**. Installing Chromium/headless-shell failed because the download endpoint timed out or returned 502 in this environment. Application browser and accessibility suites were therefore not rerun. The previous release's passing browser results below are historical and cannot substitute for this patch's browser gate.
+
+The native asset smoke uses the real local workerd ASSETS binding; its loader integration uses Node with local loader/WASM files and HTTP-fetched stdlib. It does **not** test browser CSP enforcement, iframe execution, Windows or IDM interception. Extensionless inline delivery removes the filename-based ZIP trigger but does not guarantee all download-manager settings. The download-free initial activation contract is covered by unit assertions; verify it in target browsers as described in `DEPLOYMENT_CHECKLIST.md`.
+
+No current browser startup benchmark or hosted D1 usage was measured. The historical v1.7.1 timings and D1 rows-read fixtures below remain unchanged evidence for that version. The first Run in v1.7.2 now pays initialization cost; it must not be advertised using the previous prepared-run median.
+
+---
+
+# Historical v1.7.1 verification evidence
+
+Executed 2026-09-08 on Node 24.19.0 / pnpm 11.19.0, with the repository's pinned Next 16.3.3, OpenNext 1.20.5 and Wrangler 4.127.1. All accounts and database fixtures were disposable/synthetic. No production deployment or live Cloudflare usage query occurred.
+
+## Recorded v1.7.1 results
+
+| Command / scope | Actual result |
+| --- | --- |
+| `pnpm typecheck` | Strict application and Worker checks passed. |
+| `pnpm lint --max-warnings=0` | Passed with no diagnostics. |
+| `pnpm test:coverage:check` | **554 tests in 70 files passed**; coverage inventory/arithmetic and all thresholds passed across 81 behavior modules. |
+| `pnpm test:security` | **209 tests in 13 files passed**; overlapping subset, not an additional 209 tests. |
+| `pnpm test:integration` | **92 tests in 14 files passed**, including native D1, erasure, storage, summaries and read-budget regressions. |
+| `pnpm test:runner` | **9/9 Chromium/Pyodide checks passed**, including one-use prewarming, streamed output before completion, fresh state, watchdogs and startup benchmark. Bridge/client targeted unit checks passed **40/40** after final lifecycle review; they are included in the full suite. |
+| `pnpm test:a11y` | **10/10 passed in 59.2 seconds**, desktop/mobile emulation, six axe scans with zero violations and keyboard/editor/skip-link checks. No uncaught page errors. A handled client infrastructure event was logged; this suite does not prove a runner started successfully in every page lifecycle. |
+| Selected application browser regressions | **9/9 passed in 43.4 seconds**, including real Python practice and persisted completion, lesson XP, sign-up, file upload/download, notifications, feedback, hydration/CSP and protected monitoring. |
+| `pnpm docs:validate` / `pnpm verify` | Passed; OpenAPI valid, 131 async query exports, six editor assets plus license and 78 client dependency graphs checked. |
+| `pnpm build:cf` / `pnpm verify:bundle` | Production OpenNext build passed; 1,660 bundled files checked with no native addon, S3 client or R2 credential path. |
+| `pnpm analyze:bundle` | Wrangler dry-run Worker **12,998,374 bytes (12.40 MiB)**. Browser/runtime assets and generated-directory totals are different quantities. |
+| `pnpm test:worker` | **15/15 checks passed** on the built native local Worker, with **all 16 migrations**, readiness, private/public header separation, bookmarks, maintenance and hourly/midnight Cron dispatches. |
+| `pnpm benchmark:d1:reads` | Two 15-learner fixtures, actual local native D1 `meta.rows_read`/`rows_written`, three samples per selected query; see `D1_READ_QUOTA_STATUS.md`. No hosted quota measurements. |
+| `pnpm audit:deps` | Passed; no known vulnerabilities reported at verification time. |
+| `pnpm sbom:generate` | CycloneDX 1.7 validation passed: 260 production and 1,033 complete dependency components, tagged to v1.7.1. |
+| `pnpm scan:secrets` | Pinned Gitleaks 8.30.1 and TruffleHog 3.97.4 passed current source with zero findings. Three exact reviewed synthetic URI values occur four times; no broad test exemption was added. This checkout's history was not scanned. |
+
+The version assertion initially named v1.7.0 and was updated for v1.7.1 before the final full run. The scanner initially flagged a new synthetic credential-URI fixture; the test now reuses the existing exact reviewed invalid URI and independently checks query redaction. The final source scan passed without widening the allowlist. Prior release evidence below remains historical.
+
+## Recorded v1.7.1 coverage and portable evidence
+
+| Metric | Measured | Required |
+| --- | ---: | ---: |
+| Lines | 86.26% (2,386/2,766) | 70% |
+| Functions | 91.26% (554/607) | 70% |
+| Statements | 82.20% (2,744/3,338) | 70% |
+| Branches | 75.52% (1,836/2,431) | 60% |
+| Password lines/functions | 100% / 100% | 95% each |
+| Password statements/branches | 98.21% / 97.29% | 95% each |
+
+The inventory includes every behavior module selected by `COVERAGE_POLICY.md`; thresholds/exclusions were not relaxed. React rendering and browser/native execution have separate checks. Portable evidence:
+
+- `evidence/v171-coverage-summary.json` and `evidence/v171-coverage-html.zip` (extract and open `coverage/index.html`).
+- `evidence/v171-accessibility-results.json`, `evidence/v171-worker-smoke.json` and `evidence/v171-bundle.json`.
+- `evidence/python-startup-v1.7.1.json` and `evidence/d1-row-reads.json`.
+- `evidence/v171-release-scan.json`, plus the current production/build SBOM files.
+
+Python median Run-to-result was **2,013.2 ms unprepared versus 36.1 ms prepared**, three local samples each. Preparation itself took a median 2,041.8 ms before Run. Asset caches may already have been warm; this shifts initialization earlier and does not claim faster arbitrary computation or hosted/Windows performance.
+
+The older leaderboard query read 225,403 rows versus 15 for the summary query in the large local fixture. Remaining exact unread counts read 9,002 rows in that deliberately large notification fixture. These are individual-query measurements, not complete journey costs or a promise that 15 users stay below the free daily quota. See `D1_READ_QUOTA_STATUS.md` and complete hosted/manual gates in `DEPLOYMENT_CHECKLIST.md`.
+
+## Historical v1.7.0 evidence
+
+The following results describe earlier source and are retained for comparison. They are not substituted for the v1.7.1 results above.
+
+### Earlier v1.7.0 record
+
+## Upload-format update verification — 2026-09-08
+
+The current upload-format patch passed **525 tests across 68 files**, both TypeScript checks, zero-warning lint, OpenAPI validation and `pnpm verify`. A focused storage/upload/sharing run passed **174 tests across 9 files**. Exact scope and reproduction commands are in [UPLOAD_FORMATS_UPDATE.md](UPLOAD_FORMATS_UPDATE.md). The reports below describe the original P2 release; coverage percentages and browser/hosted evidence were not remeasured for this policy patch.
+
+Executed on 2026-09-07 UTC in the isolated implementation workspace with Node 24.19.0, pnpm 11.19.0, Next 16.3.3, OpenNext 1.20.5, Wrangler 4.127.1 and the updated dependency lockfile. Database records, SMS transport and account fixtures were synthetic. No production deployment, user-data import, live credential rotation or hosted load test occurred.
+
+## Recorded final results
+
+| Command / scope | Actual result |
+| --- | --- |
+| `pnpm cf:types`, `pnpm cf:types:check` | Binding declarations regenerated and confirmed current. |
+| `pnpm typecheck` | Strict application and separate Worker typechecks passed. |
+| `pnpm lint --max-warnings=0` | Passed without diagnostics. |
+| `pnpm test:coverage:check` | **67 files, 390 tests passed.** V8 and independent inventory/arithmetic/threshold gates passed across 81 production behavior modules. |
+| `pnpm test:security` | **12 files, 57 tests passed.** |
+| `pnpm test:integration` | **12 files, 83 tests passed**, including native local D1/workerd, recovery/atomicity, migration/import, summaries, request sessions and critical journeys. |
+| `pnpm verify` | Passed:131 real async query exports, six pinned editor assets plus license,78 client component dependency graphs without the full private curriculum/answer bank. |
+| `pnpm password:probe` | Native local workerd accepted 600,000 PBKDF2 iterations (single probe 68ms); hosted factor validation remains required. |
+| `pnpm sourcemaps:collect` | 330 server source maps retained only in private artifacts; public paths were checked and source maps are excluded from the ZIP. |
+| `pnpm docs:validate` | OpenAPI validated without warnings. Source inventory tests match ten HTTP paths and sixty Server Actions. |
+| `pnpm test:a11y` | **10/10 passed in51.7s**, including six axe scans with zero violations, desktop/mobile skip links and keyboard editor/splitter checks; no uncaught browser errors. |
+| Selected application browser regression suite | **9/9 passed in45.6s**: registration, raw file upload/download, lesson XP, Python practice, feedback/notification keyboard controls, CSP hydration, protected monitoring and public verification navigation. |
+| `pnpm test:runner` | **5/5 real Chromium/Pyodide tests passed in49.2s**, including infinite-loop termination, Stop/reset, isolation, interactive input and bounded output/deadlines. |
+| `pnpm build:cf` | Production Next/OpenNext build completed with React Compiler and intended production origins. |
+| `pnpm verify:bundle` | Passed,1,712 bundled files checked; no native addon, S3 client or R2 credential path. |
+| `pnpm analyze:bundle` | Actual Wrangler dry-run Worker: **12,972,092 bytes (12.37MiB)**, below64MiB. Full before/after and browser chunk totals are in `PERFORMANCE_IMPROVEMENTS.md`. |
+| `pnpm test:worker` | **15/15 native built-Worker checks passed**, including all 15 migrations, public catalog/ETag/cache isolation, native request bookmarks, fresh nonce CSP, ASSETS headers, direct maintenance and real hourly/midnight scheduled dispatches. |
+| `pnpm benchmark:database` | Local 10,000-user/500,000-attempt fixture measured; admin query p50 **109.486→0.0048ms**. Warm in-memory microbenchmark, not hosted or concurrent capacity. |
+| `pnpm sbom:generate` | Production 260 components and full 1033 components; valid CycloneDX 1.7 schema and dependency graphs. Invalid-schema canary was rejected. |
+| `pnpm audit --json` | **Zero advisories at every severity** across runtime and build/development dependencies at verification time. Unknown vulnerabilities are outside advisory coverage. |
+| Bundle gate canaries | Valid small module accepted; over64MiB rejected; maps excluded; missing entry rejected. |
+| Coverage gate canaries | Complete report accepted; omitted module, forged arithmetic and sub-threshold password report rejected. |
+
+Security/integration commands select overlapping subsets of the 390 tests and must not be added to that total. Playwright and built-Worker checks are additional layers. The entire historical browser suite was not run; the nine selected regression checks are the claimed scope. Mobile uses Pixel7/Chromium emulation, not a physical phone. The runner browser suite executes the production response handler through its local adapter; native app-Worker smoke is a separate workerd execution.
+
+## Measured coverage
+
+| Metric | Actual | Required |
+| --- | --- | --- |
+| Lines | **85.02%** (2226/2618) |70% |
+| Functions | **91.00%** (526/578) |70% |
+| Statements | **80.85%** (2539/3140) |70% |
+| Branches | **73.50%** (1684/2291) |60% |
+| Password lines / functions |100% /100% |95% each |
+| Password statements / branches |98.21% /97.29% |95% each |
+
+The gate includes every first-party TypeScript behavior file under libraries, database adapters/domains, actions, HTTP routes and jobs:81 modules, none missing. React rendering, schema declarations, static/vendored content and build scripts are outside Node/V8 scope and have separate verification. `COVERAGE_POLICY.md` defines this boundary. `evidence/p2-coverage-summary.json` is the portable measured report; `evidence/p2-coverage-html.zip` contains the complete HTML report. Extract it and open `coverage/index.html`. Do not deploy source-bearing coverage reports as app assets.
+
+## Reproduce
+
+```sh
+pnpm install --frozen-lockfile
+pnpm cf:types:check
+pnpm typecheck
+pnpm lint --max-warnings=0
+pnpm test:coverage:check
+pnpm test:security
+pnpm test:integration
+pnpm verify
+pnpm docs:validate
+pnpm password:probe
+pnpm runner:assets
+pnpm runner:build
+pnpm exec playwright install chromium
+pnpm test:a11y
+pnpm test:runner
+pnpm exec playwright test tests/e2e/security-smoke.spec.ts tests/e2e/accessibility-security.spec.ts tests/e2e/accounts.spec.ts tests/e2e/drive.spec.ts tests/e2e/learning.spec.ts --project desktop --grep 'production HTML|health is minimal|keyboard navigation|feedback is keyboard|notification filters|a new ID needs only|an uploaded file is listed|marking a lesson complete|coding practice runs Python'
+pnpm build:cf
+pnpm verify:bundle
+pnpm analyze:bundle
+pnpm test:worker
+pnpm sourcemaps:collect
+pnpm benchmark:database
+pnpm audit:deps
+pnpm sbom:generate
+pnpm secrets:install
+pnpm secrets:scan
+python3 script/render-release-codebook.py
+pnpm release
+pnpm release:check release/PyLabs-Security-Hardened.zip
+```
+
+Browser builds and OpenNext builds share `.next`: run them sequentially. The browser harness creates a unique disposable DB/upload directory for each test server, uses a loopback-only SMS capture file and never prints OTPs. Tests retain their explicitly documented synthetic operator fixture; they do not use a production credential. Release packaging excludes databases, uploads, test cookies, OTP fixtures, build output, Git history and private source maps.
+
+## Source scanning and historical evidence
+
+`evidence/security-tools-validation.json` records actual checksum-pinned Gitleaks/TruffleHog source/history/canary checks. Both scanners rejected synthetic credential canaries without contacting providers. Only three exact synthetic URI-rejection fixtures are allowed; tests are not broadly exempted. The final release-source scan is recorded in `evidence/p2-release-scan.json`.
+
+The available old local Git history correctly reports three historical credential-fallback findings and remains unsuppressed. The ZIP excludes that history. If deploying into an existing repository, handle its history and rotate any matching live credentials according to `CREDENTIAL_ROTATION.md`; a clean current-source scan does not erase past exposure. Historic v1.6.0 evidence files remain explicitly historical and are not substituted for this release's results.
+
+## Remaining acceptance work
+
+No hosted 1,000/10,000-active-learner ramp/soak test, replica enablement/lag measurement, real provider delivery, live resource provisioning, installed monitor/alert delivery or rollback/restore drill was performed. No manual screen-reader/zoom/supported-browser conformance certification or legal compliance opinion is claimed. Local tests do not prove D1 queue capacity, Worker CPU cost, school-NAT limits, physical mobile memory behavior, R2 billing reconciliation or regional latency.
+
+Complete `DEPLOYMENT_CHECKLIST.md` with those operating results before making a launch-capacity decision. The archive includes a per-file SHA-256 manifest; verify the exact ZIP after download rather than relying on a prior package's checksum.

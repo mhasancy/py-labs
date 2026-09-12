@@ -6,8 +6,8 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import Database from "better-sqlite3";
 import { applyLocalMigrations } from "../script/migrations";
 
-process.env.PYQUEST_DB = join(
-  mkdtempSync(join(tmpdir(), "pyquest-account-recovery-")),
+process.env.PYLABS_DB = join(
+  mkdtempSync(join(tmpdir(), "pylabs-account-recovery-")),
   "test.db",
 );
 vi.mock("server-only", () => ({}));
@@ -19,7 +19,7 @@ let queries: typeof import("@/lib/queries");
 let sqlite: Database.Database;
 
 beforeAll(async () => {
-  sqlite = new Database(process.env.PYQUEST_DB);
+  sqlite = new Database(process.env.PYLABS_DB);
   applyLocalMigrations(sqlite);
   queries = await import("@/lib/queries");
   const stamp = Date.now();
@@ -29,11 +29,11 @@ beforeAll(async () => {
      VALUES (?, ?, ?, 'hash', ?, 1, ?)`,
   );
   learnerId = Number(
-    add.run("recover1@pyquest.local", "recover1", "First", "learner", stamp)
+    add.run("recover1@pylabs.local", "recover1", "First", "learner", stamp)
       .lastInsertRowid,
   );
   secondLearnerId = Number(
-    add.run("recover2@pyquest.local", "recover2", "Second", "learner", stamp)
+    add.run("recover2@pylabs.local", "recover2", "Second", "learner", stamp)
       .lastInsertRowid,
   );
   adminId = Number(

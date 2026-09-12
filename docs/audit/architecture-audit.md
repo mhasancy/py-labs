@@ -1,4 +1,6 @@
-# Architecture Audit — PyQuest
+> Historical discovery/audit snapshot, preserved as evidence of earlier code. This file does not describe v1.7 configuration, current dependencies or current test results. Use the [current architecture](../ARCHITECTURE.md), [security implementation summary](../SECURITY_AUDIT_SUMMARY.md) and [testing evidence](../TESTING_EVIDENCE.md) for present decisions.
+
+# Architecture Audit — PyLabs
 
 Every finding below cites a file path or an executed command. Issues are ordered by severity.
 
@@ -198,8 +200,8 @@ signed out redirects to `/signin` rather than erroring.
 ### ARC-10 · Architecture · Medium
 **Evidence** — `src/proxy.ts` hard-codes `SESSION_COOKIE = "MahadiLabs_session"`; `src/lib/session.ts`
 independently declares the same literal. `src/lib/auth-navigation.ts` hard-codes
-`APP_ORIGIN = "https://pyquest.local"`. `src/lib/recovery.ts` hard-codes
-`PLACEHOLDER_EMAIL_SUFFIX = "@pyquest.local"` while `src/db/schema.ts` comments describe it as
+`APP_ORIGIN = "https://pylabs.local"`. `src/lib/recovery.ts` hard-codes
+`PLACEHOLDER_EMAIL_SUFFIX = "@pylabs.local"` while `src/db/schema.ts` comments describe it as
 `@MahadiLabs.local`. `src/lib/roles.ts` hard-codes `DEFAULT_ADMIN_EMAIL = "mhasancy@gmail.com"`
 (a real personal address, also present in `playwright.config.ts` and `tests/e2e/helpers.ts`).
 
@@ -268,7 +270,7 @@ D1 writes are bounded.
 ### ARC-14 · Maintainability · Low
 **Evidence** — `src/db/client.ts` caches on `globalThis.__MahadiLabs`; the session cookie,
 OAuth cookie and OTP hash domain separator all use the string `MahadiLabs`, while the product is
-named PyQuest. `README.md` refers to both.
+named PyLabs. `README.md` refers to both.
 
 **Why it matters** — Confusing rather than dangerous, but cookie/domain-separator names are
 security-adjacent identifiers and renaming them later invalidates every live session and every

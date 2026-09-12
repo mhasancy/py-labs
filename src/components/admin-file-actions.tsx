@@ -35,8 +35,7 @@ export function AdminFileActions({ fileId, name }: AdminFileActionsProps) {
       <Button
         type="button"
         size="sm"
-        variant="ghost"
-        className="text-bad hover:bg-bad/10 hover:text-bad"
+        variant="danger-outline"
         disabled={pending}
         onClick={() => setConfirmOpen(true)}
         data-testid={`button-admin-delete-file-${fileId}`}

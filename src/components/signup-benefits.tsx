@@ -14,6 +14,7 @@ import {
   BadgeCheck,
   CalendarCheck,
   FolderUp,
+  Info,
   KeyRound,
   ListChecks,
   MailX,
@@ -29,7 +30,7 @@ import { Card } from "@/components/ui";
 import { STATS } from "@/content";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 
-type Item = { icon: LucideIcon; title: string; body: string };
+type Item = { icon: LucideIcon; title: string; body: string; short?: string };
 
 /** Kept in this order: the reasons people actually stay, strongest first. */
 export const ACCOUNT_BENEFITS: Item[] = [
@@ -41,7 +42,7 @@ export const ACCOUNT_BENEFITS: Item[] = [
   {
     icon: ListChecks,
     title: "Your marks are kept",
-    body: `All ${STATS.exercises} graded exercises and every quiz attempt are stored with the answers you gave, so you can see which of the ${STATS.questions} questions caught you out and retake just those.`,
+    body: `All ${STATS.exercises} coding practice exercises and every quiz attempt are stored with the answers you gave, so you can see which of the ${STATS.questions} questions caught you out and retake just those.`,
   },
   {
     icon: FolderUp,
@@ -51,12 +52,12 @@ export const ACCOUNT_BENEFITS: Item[] = [
   {
     icon: Repeat2,
     title: "Wrong answers come back",
-    body: "A question you miss goes into a review queue and comes back ten minutes later, then four hours, then a day, three days, a week. Each correct answer moves it up a box; one wrong answer sends it back to the start.",
+    body: "A question you miss goes into a review queue immediately, then returns ten minutes later after a miss, then four hours, then a day, three days, a week. Each correct answer moves it up a box; one wrong answer sends it back to the start.",
   },
   {
     icon: Trophy,
     title: "Streak, XP and a leaderboard place",
-    body: "Finishing a lesson is worth 10 XP, passing an exercise 25, and a spotless quiz earns a bonus. Any day you use the site, even just the playground, keeps the streak alive. The leaderboard shows your display name, not your username.",
+    body: "Finishing a lesson is worth 10 XP; server-scored quizzes earn points and a perfect-result bonus. Browser coding practice earns no assessment XP. Any day you use the site, even just the playground, keeps the streak alive. The leaderboard shows your display name, not your username.",
   },
   {
     icon: NotebookPen,
@@ -81,21 +82,25 @@ export const SIGNUP_EASE: Item[] = [
     icon: MailX,
     title: "No email address",
     body: "There is no inbox to check and no confirmation link to wait for. We never ask for your email at all.",
+    short: "No inbox to check, no confirmation link.",
   },
   {
     icon: KeyRound,
     title: "Three things to type",
     body: "A username, a display name and a password. That is the whole form.",
+    short: "A username, your full name and a password.",
   },
   {
     icon: Timer,
     title: "Under a minute",
     body: "You are signed in the moment the form is accepted. No setup wizard, no confirmation step and no questions about your goals.",
+    short: "Signed in the moment the form is accepted.",
   },
   {
     icon: Wallet,
     title: "Free, with no card",
     body: "There is nothing to pay and no trial that expires. Python runs in your own browser, so there is no server bill to pass on.",
+    short: "Nothing to pay and no trial that expires.",
   },
 ];
 
@@ -110,26 +115,30 @@ export function SignupBenefits({
 }) {
   if (variant === "aside") {
     return (
-      <div className="space-y-6" data-testid="signup-benefits">
+      <div
+        className="flex h-full flex-col justify-center gap-8"
+        data-testid="signup-benefits"
+      >
         <div>
-          <h2 className="text-lg font-semibold">Signing up takes a minute</h2>
+          <h2 className="text-base font-semibold">Signing up takes a minute</h2>
           <p className="mt-1 text-sm text-muted-fg">
             No email address, no card, nothing to confirm.
           </p>
-          <ul className="mt-4 space-y-3">
-            {SIGNUP_EASE.map(({ icon: Icon, title, body }, i) => (
-              <li key={title} className={`flex gap-3 float-up float-up-${(i % 9) + 1}`}>
+          <ul className="mt-5 space-y-3.5">
+            {SIGNUP_EASE.map(({ icon: Icon, title, short }, i) => (
+              <li
+                key={title}
+                className={`flex items-start gap-2.5 float-up float-up-${(i % 9) + 1}`}
+              >
                 <Icon
-                  size={17}
+                  size={15}
                   className="mt-0.5 shrink-0 text-primary"
                   aria-hidden="true"
                 />
-                <div>
-                  <p className="text-sm font-medium">{title}</p>
-                  <p className="mt-0.5 text-sm leading-relaxed text-muted-fg">
-                    {body}
-                  </p>
-                </div>
+                <p className="text-sm leading-snug">
+                  <span className="font-medium text-fg">{title}.</span>{" "}
+                  <span className="text-muted-fg">{short}</span>
+                </p>
               </li>
             ))}
           </ul>
@@ -138,29 +147,31 @@ export function SignupBenefits({
         <div className="h-px bg-border" />
 
         <div>
-          <h2 className="text-lg font-semibold">And then it keeps your work</h2>
-          <ul className="mt-4 space-y-3">
-            {ACCOUNT_BENEFITS.slice(0, 4).map(
-              ({ icon: Icon, title, body }) => (
-                <li key={title} className="flex gap-3">
-                  <Icon
-                    size={17}
-                    className="mt-0.5 shrink-0 text-primary"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <p className="text-sm font-medium">{title}</p>
-                    <p className="mt-0.5 text-sm leading-relaxed text-muted-fg">
-                      {body}
-                    </p>
-                  </div>
-                </li>
-              ),
-            )}
+          <h2 className="text-base font-semibold">And then it keeps your work</h2>
+          <ul className="mt-5 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+            {ACCOUNT_BENEFITS.map(({ icon: Icon, title }) => (
+              <li key={title} className="flex items-center gap-2">
+                <Icon
+                  size={14}
+                  className="shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <span className="text-sm font-medium text-fg">{title}</span>
+              </li>
+            ))}
           </ul>
-          <p className="mt-4 text-sm text-muted-fg">
-            The course itself is open without an account. An ID is what saves
-            what you did in it.
+          <p className="mt-4 flex items-start gap-2 rounded-lg border border-primary/25 bg-primary/5 px-3 py-2 text-xs leading-relaxed text-muted-fg">
+            <Info
+              size={13}
+              className="mt-0.5 shrink-0 text-primary"
+              aria-hidden="true"
+            />
+            <span>
+              The course itself is open without an account.{" "}
+              <strong className="font-semibold text-fg">
+                An ID is what saves what you did in it.
+              </strong>
+            </span>
           </p>
         </div>
       </div>

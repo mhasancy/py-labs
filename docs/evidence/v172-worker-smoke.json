@@ -1,0 +1,74 @@
+{
+  "runtime": "locked Miniflare/workerd",
+  "hosted": false,
+  "bundle": ".wrangler/bundle-analysis/custom-worker.js",
+  "migrations": 16,
+  "checks": [
+    {
+      "check": "built Worker starts and liveness responds",
+      "status": "pass",
+      "startupAndFirstRequestMs": 2226
+    },
+    {
+      "check": "cold public curriculum works before migrations with sanitized content-addressed metadata",
+      "status": "pass",
+      "modules": 6,
+      "lessons": 29
+    },
+    {
+      "check": "public curriculum responses ignore identity headers and preserve immutable conditional caching",
+      "status": "pass"
+    },
+    {
+      "check": "unavailable or parameterized curriculum requests cannot create public cache entries",
+      "status": "pass"
+    },
+    {
+      "check": "readiness rejects missing credentials",
+      "status": "pass"
+    },
+    {
+      "check": "readiness fails closed before migrations",
+      "status": "pass"
+    },
+    {
+      "check": "all migrations run on native D1",
+      "status": "pass",
+      "migrationCount": 16
+    },
+    {
+      "check": "authenticated readiness validates native D1 and R2 bindings",
+      "status": "pass"
+    },
+    {
+      "check": "native request contexts emit fresh private IDs/bookmarks without leaking across concurrent requests",
+      "status": "pass"
+    },
+    {
+      "check": "production HTML hydration scripts match fresh nonce CSP and HSTS",
+      "status": "pass",
+      "scriptCount": 17
+    },
+    {
+      "check": "native ASSETS serves Next chunks with embed CORS",
+      "status": "pass"
+    },
+    {
+      "check": "maintenance rejects missing credentials",
+      "status": "pass"
+    },
+    {
+      "check": "authorized maintenance publishes bounded native D1 leaderboard and current-day summaries",
+      "status": "pass"
+    },
+    {
+      "check": "custom Worker hourly Cron rebuilds leaderboard and current-day summaries",
+      "status": "pass"
+    },
+    {
+      "check": "custom Worker midnight Cron finalizes the previous UTC day's real learning aggregate",
+      "status": "pass"
+    }
+  ],
+  "release": "1.7.2"
+}

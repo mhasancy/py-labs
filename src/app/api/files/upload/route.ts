@@ -1,0 +1,42 @@
+import { withApiContext } from "@/lib/api-context";
+import { NextResponse } from "next/server";
+import { currentUser } from "@/lib/session";
+import { describeExtension,MAX_FILE_BYTES,sanitizeName,uploadPolicy } from "@/lib/storage";
+import { storageErrorMessage,writeFileWithReservation } from "@/lib/storage-accounting";
+import { boundedUploadStream } from "@/lib/upload-stream";
+import { awardOneTimeReward } from "@/lib/xp/service";
+import { ONE_TIME_REWARDS } from "@/lib/xp/contracts";
+
+const handlePOST = async function POST(request:Request) {
+ const response=(body:{ok:boolean;message:string;xpAwarded?:number},status:number)=>NextResponse.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
+ // Cookie-authenticated uploads require an exact Origin; never trust forwarded host headers.
+ const expectedOrigin=new URL(process.env.NEXT_PUBLIC_APP_URL||request.url).origin;
+ if(request.headers.get("origin")!==expectedOrigin) return response({ok:false,message:"Upload origin is not permitted."},403);
+ const user=await currentUser();
+ if(!user) return response({ok:false,message:"Sign in to upload files."},401);
+ const rawLength=request.headers.get("content-length")??"";
+ if(!/^\d+$/.test(rawLength)) return response({ok:false,message:"Upload requires an explicit content length."},411);
+ const size=Number(rawLength);
+ if(!Number.isSafeInteger(size)||size<1||size>MAX_FILE_BYTES) return response({ok:false,message:"Choose a file from 1 byte to 10 MiB."},413);
+ let name:string;
+ try {name=sanitizeName(decodeURIComponent(request.headers.get("x-file-name")??""));}catch{return response({ok:false,message:"Invalid filename."},400);}
+ const policy=uploadPolicy(name),description=describeExtension(name);
+ if(!description||!policy.allowed) return response({ok:false,message:policy.reason??"Unsupported file type."},415);
+ if(!request.body) return response({ok:false,message:"Upload body is required."},400);
+ const source=request.body;
+ try {
+  await writeFileWithReservation({userId:user.id,name,mimeType:description.mime,kind:description.kind,size,body:()=>boundedUploadStream(source,size)});
+  let xpAwarded = 0;
+  try {
+    const reward = await awardOneTimeReward(user.id, ONE_TIME_REWARDS.FIRST_FILE_UPLOAD, 5, "First file uploaded");
+    if (reward.awarded && reward.xpAwarded > 0) {
+      xpAwarded = reward.xpAwarded;
+    }
+  } catch {
+    // Ancillary reward failure must not abort file upload
+  }
+  return response({ok:true,message:`${name} uploaded.`,...(xpAwarded>0?{xpAwarded}:{})},201);
+ } catch(error) {await source.cancel().catch(()=>undefined);return response({ok:false,message:storageErrorMessage(error)},409);}
+};
+
+export const POST = withApiContext("/api/files/upload", handlePOST);

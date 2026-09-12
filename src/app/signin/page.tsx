@@ -17,11 +17,16 @@ export default async function SignInPage({
     reason?: string;
   }>;
 }) {
-  if (await currentUser()) redirect("/dashboard");
   const { next, error, reset, reason } = await searchParams;
+  if (await currentUser() && reason !== "reauthenticate") redirect("/dashboard");
 
   return (
-    <div className="py-6 sm:py-12 slide-up">
+    <div className="auth-page auth-center py-0 slide-up">
+      {reason === "reauthenticate" ? (
+        <p role="status" className="mx-auto mb-4 max-w-md rounded-lg border border-warn/35 bg-warn/10 px-3 py-2 text-sm">
+          Confirm your sign-in again to continue with this security-sensitive action.
+        </p>
+      ) : null}
       {reset === "1" ? (
         <div className="mx-auto mb-4 max-w-md">
           <p

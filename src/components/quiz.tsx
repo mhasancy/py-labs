@@ -10,6 +10,8 @@ import {
   ArrowRight,
   ArrowLeft,
   Lock,
+  Check,
+  Play,
 } from "lucide-react";
 import { Button, ButtonLink, Badge, Progress } from "@/components/ui";
 import { XP } from "@/lib/scoring";
@@ -60,30 +62,138 @@ function formatClock(seconds: number) {
 /**
  * Renders quiz option text with visible whitespace tokens (␣) when leading,
  * trailing, or multiple consecutive spaces are present so they don't blend
- * invisibly into the dark/light button background.
+ * invisibly into the dark/light button background. Newlines are kept as real
+ * line breaks so multi-line code options stay readable instead of collapsing
+ * into one wrapped line.
  */
 export function renderQuizOptionText(text: string) {
   if (!text || (!/^\s|\s$/.test(text) && !/\s{2,}/.test(text))) {
     return text;
   }
   return (
-    <span className="inline-flex flex-wrap items-center">
-      {Array.from(text).map((char, i) => {
-        if (char === " ") {
-          return (
-            <span
-              key={i}
-              className="inline-flex items-center justify-center rounded px-1 py-0.5 mx-[1.5px] bg-primary/20 text-primary text-[11px] font-mono leading-none border border-primary/40 select-none shadow-sm"
-              title="Space character"
-              aria-label="space"
-            >
-              ␣
-            </span>
-          );
-        }
-        return <span key={i}>{char}</span>;
-      })}
+    <span className="flex flex-col items-start gap-0.5">
+      {text.split("\n").map((line, lineIndex) => (
+        <span
+          key={lineIndex}
+          className="inline-flex flex-wrap items-center"
+        >
+          {line.length === 0 ? (
+            <span aria-hidden="true">&nbsp;</span>
+          ) : (
+            Array.from(line).map((char, i) => {
+              if (char === " ") {
+                return (
+                  <span
+                    key={i}
+                    className="inline-flex items-center justify-center rounded px-1 py-0.5 mx-[1.5px] bg-primary/20 text-primary text-[11px] font-mono leading-none border border-primary/40 select-none shadow-sm"
+                    title="Space character"
+                    aria-label="space"
+                  >
+                    ␣
+                  </span>
+                );
+              }
+              return <span key={i}>{char}</span>;
+            })
+          )}
+        </span>
+      ))}
     </span>
+  );
+}
+
+export type QuizOptionState = "unselected" | "selected" | "correct" | "incorrect";
+
+const OPTION_TONES: Record<QuizOptionState, string> = {
+  unselected: "border-border bg-card text-fg hover:border-primary/60 hover:bg-primary/5",
+  selected: "border-primary bg-primary/20 text-primary ring-2 ring-primary/30",
+  correct: "border-good bg-good/10 text-good",
+  incorrect: "border-bad bg-bad/10 text-bad",
+};
+
+/** Shared visual feedback; a selected option makes no claim about correctness. */
+export function QuizOptionButton({
+  option, index, selected, state, onChoose, disabled = false,
+}: {
+  option: string;
+  index: number;
+  selected: boolean;
+  state: QuizOptionState;
+  onChoose: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      disabled={disabled}
+      onClick={onChoose}
+      className={`flex w-full items-start gap-3 rounded-md border px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default ${OPTION_TONES[state]}`}
+      data-answer-state={state}
+      data-testid={`option-${index}`}
+    >
+      <span aria-hidden="true" className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[11px] font-semibold">
+        {String.fromCharCode(65 + index)}
+      </span>
+      <span className="min-w-0 flex-1 break-words font-mono text-[13px] whitespace-pre-wrap leading-relaxed">
+        {renderQuizOptionText(option)}
+      </span>
+      {state !== "unselected" && (
+        <span className="flex shrink-0 items-center gap-1 self-center text-xs font-semibold">
+          {state === "incorrect" ? <CircleX aria-hidden="true" className="h-4 w-4" /> : state === "correct" ? <CircleCheck aria-hidden="true" className="h-4 w-4" /> : <Check aria-hidden="true" className="h-4 w-4" />}
+          <span className="sr-only sm:not-sr-only">{state === "selected" ? "Selected" : state === "correct" ? "Correct" : "Incorrect"}</span>
+        </span>
+      )}
+    </button>
+  );
+}
+
+/** Keys and explanations reach the signed-in review only after finalization. */
+export function QuizReview({ questions, answers }: { questions: QuizQuestion[]; answers: QuizAnswer[] }) {
+  const answersById = new Map(answers.map(answer => [answer.questionId, answer]));
+  return (
+    <ol className="mt-5 space-y-4">
+      {questions.map((item, position) => {
+        const answer = answersById.get(item.id);
+        const chosen = answer?.chosen ?? -1;
+        const correct = answer?.correct === true;
+        return (
+          <li key={item.id} data-testid={`review-${item.id}`} data-answer-state={correct ? "correct" : "incorrect"} className={`rounded-md border-l-4 border p-3 ${correct ? "border-good/50 bg-good/10" : "border-bad/50 bg-bad/10"}`}>
+            <div className={`mb-2 flex items-center gap-2 text-sm font-semibold ${correct ? "text-good" : "text-bad"}`}>
+              {correct ? <CircleCheck aria-hidden="true" className="h-5 w-5 shrink-0" /> : <CircleX aria-hidden="true" className="h-5 w-5 shrink-0" />}
+              <span>{correct ? "Correct" : chosen < 0 ? "Unanswered" : "Incorrect"}</span>
+              {!correct && <span className="sr-only">Incorrect or unanswered</span>}
+            </div>
+            <div className="quiz-prompt mb-2 min-w-0 text-sm font-medium" dangerouslySetInnerHTML={{ __html: `${position + 1}. ${item.q}` }} />
+            <p className="m-0 text-sm">
+              <span className="font-medium text-good">Correct answer: </span>
+              <span className="font-mono whitespace-pre-wrap">{renderQuizOptionText(item.options[item.answer])}</span>
+            </p>
+            {chosen >= 0 ? (
+              <p className="mt-1 mb-0 text-sm">
+                <span className={`font-medium ${correct ? "text-good" : "text-bad"}`}>You chose: </span>
+                <span className="font-mono whitespace-pre-wrap">{renderQuizOptionText(item.options[chosen] ?? "Unavailable option")}</span>
+              </p>
+            ) : <p className="mt-1 mb-0 text-sm text-bad">No answer selected. This counts as incorrect.</p>}
+            <p className="mt-2 mb-0 text-sm text-muted-fg">{item.explain}</p>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** Award amounts are supplied by the server; local/guest practice awards zero. */
+export function QuizXpAward({ earnedXp, guest = false }: { earnedXp: number | null; guest?: boolean }) {
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-2" data-testid="quiz-xp">
+      <Badge tone={earnedXp !== null && earnedXp > 0 ? "good" : earnedXp !== null && earnedXp < 0 ? "bad" : "neutral"} className="text-xs font-semibold">
+        {earnedXp === null ? "XP award unavailable" : earnedXp > 0 ? `+${earnedXp} XP earned` : earnedXp < 0 ? `${earnedXp} XP` : "+0 XP earned"}
+      </Badge>
+      <span className="text-xs text-muted-fg">
+        {guest ? "Guest practice awards no XP. Sign in and complete an assessment to earn XP." : earnedXp === null ? "This older attempt has no recorded XP award. Your saved total is unchanged." : earnedXp > 0 ? "Added to your saved XP for this attempt." : earnedXp < 0 ? "XP deducted based on incorrect answers." : "No additional XP. Only an improved best result earns more or retakes are for practice."}
+      </span>
+    </div>
   );
 }
 
@@ -188,19 +298,29 @@ export function Quiz({
             ? "Answers stay hidden until you finish, and the timer starts the moment you press the button."
             : "You get instant feedback per question, and the timer starts when you press the button."}
         </p>
+        <p className="mt-1 text-xs text-muted-fg">
+          Scoring: <span className="font-medium text-good">+2 XP correct</span>,{" "}
+          <span className="font-medium text-bad">-2 XP incorrect</span>,{" "}
+          <span className="font-medium text-primary">+10 XP perfect bonus</span>.
+        </p>
         {best ? (
-          <p className="mt-1 text-sm text-muted-fg">
-            Your best so far:{" "}
-            <span className="font-medium text-fg">
-              {best.best}/{best.total}
-            </span>{" "}
-            <span className="font-semibold text-primary">
-              (+{best.best * XP.quizCorrect + (best.best === best.total && best.total > 0 ? XP.perfectQuizBonus : 0)} XP)
-            </span>
-          </p>
+          <div className="mt-2 space-y-1">
+            <p className="mt-1 text-sm text-muted-fg">
+              Your best so far:{" "}
+              <span className="font-medium text-fg">
+                {best.best}/{best.total}
+              </span>{" "}
+              <span className="font-semibold text-primary">
+                (+{best.best * XP.quizCorrect + (best.best === best.total && best.total > 0 ? XP.perfectQuizBonus : 0)} XP)
+              </span>
+            </p>
+            <p className="text-xs text-muted-fg">
+              You have already completed this quiz. Retakes are for practice without re-awarding XP.
+            </p>
+          </div>
         ) : (
           <p className="mt-1 text-xs text-muted-fg">
-            Earn up to <span className="font-semibold text-primary">+{questions.length * XP.quizCorrect + XP.perfectQuizBonus} XP</span>
+            Sign in to earn up to <span className="font-semibold text-primary">+{questions.length * XP.quizCorrect + XP.perfectQuizBonus} XP</span> on your first completion.
           </p>
         )}
         <Button
@@ -209,7 +329,7 @@ export function Quiz({
           onClick={() => setStarted(true)}
           data-testid="button-start-quiz"
         >
-          Start quiz
+          <Play aria-hidden="true" className="h-4 w-4" /> {best ? "Retake quiz for practice" : "Start quiz"}
         </Button>
       </div>
     );
@@ -226,9 +346,6 @@ export function Quiz({
             ? "Good start! A quick review will lock it in."
             : "Worth another pass through the lesson.";
 
-    const earnedXp =
-      outcome.score * XP.quizCorrect +
-      (outcome.score === outcome.total ? XP.perfectQuizBonus : 0);
 
     return (
       <div
@@ -242,16 +359,7 @@ export function Quiz({
             <h3 className="m-0 text-lg font-semibold">
               {outcome.score} / {outcome.total} correct ({percent}%)
             </h3>
-            <div className="mt-1 flex flex-wrap items-center gap-2">
-              <Badge tone="good" className="text-xs font-semibold">
-                +{earnedXp} XP earned
-              </Badge>
-              {outcome.score === outcome.total && (
-                <span className="text-xs text-primary font-medium">
-                  Includes +15 XP perfect score bonus!
-                </span>
-              )}
-            </div>
+            <QuizXpAward earnedXp={0} guest />
             <p className="mt-1 mb-0 text-sm text-muted-fg">
               {verdict} Finished in {formatClock(outcome.seconds)}.
               {best && best.best > outcome.score
@@ -277,45 +385,7 @@ export function Quiz({
             </ButtonLink>
           </div>
         ) : (
-          <ol className="mt-5 space-y-4">
-            {activeQuestions.map((item, position) => {
-              const chosen = picked[item.id] ?? -1;
-              const correct = chosen === item.answer;
-              return (
-                <li key={item.id} className="rounded-md border border-border p-3">
-                  <div className="mb-2 flex items-start gap-2">
-                    {correct ? (
-                      <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                    ) : (
-                      <CircleX className="mt-0.5 h-4 w-4 shrink-0 text-bad" />
-                    )}
-                    <div
-                      className="quiz-prompt min-w-0 flex-1 text-sm font-medium"
-                      dangerouslySetInnerHTML={{
-                        __html: `${position + 1}. ${item.q}`,
-                      }}
-                    />
-                  </div>
-                  <p className="m-0 text-sm">
-                    <span className="text-muted-fg">Correct answer: </span>
-                    <span className="font-mono whitespace-pre-wrap">{renderQuizOptionText(item.options[item.answer])}</span>
-                  </p>
-                  {chosen >= 0 && !correct && (
-                    <p className="m-0 text-sm">
-                      <span className="text-muted-fg">You chose: </span>
-                      <span className="font-mono whitespace-pre-wrap">{renderQuizOptionText(item.options[chosen])}</span>
-                    </p>
-                  )}
-                  {chosen < 0 && (
-                    <p className="m-0 text-sm text-muted-fg">Not answered.</p>
-                  )}
-                  <p className="mt-2 mb-0 text-sm text-muted-fg">
-                    {item.explain}
-                  </p>
-                </li>
-              );
-            })}
-          </ol>
+          <QuizReview questions={activeQuestions} answers={outcome.answers} />
         )}
 
         <Button
@@ -371,40 +441,24 @@ export function Quiz({
         {question.options.map((option, optionIndex) => {
           const isChosen = chosen === optionIndex;
           const isAnswer = question.answer === optionIndex;
-          let tone = "border-border hover:border-primary/60 hover:bg-primary/5";
-          if (showFeedback && isAnswer) tone = "border-good bg-good/10 text-good";
-          else if (showFeedback && isChosen) tone = "border-bad bg-bad/10 text-bad";
-          else if (!showFeedback && isChosen)
-            tone = "border-primary bg-primary/10";
-
+          const state: QuizOptionState = showFeedback && isAnswer ? "correct" : showFeedback && isChosen ? "incorrect" : isChosen ? "selected" : "unselected";
           return (
-            <button
+            <QuizOptionButton
               key={`${optionIndex}-${option}`}
-              type="button"
-              onClick={() => choose(optionIndex)}
-              className={`flex w-full items-start gap-3 rounded-md border px-3 py-2.5 text-left text-sm transition-colors ${tone}`}
-              data-testid={`option-${optionIndex}`}
-            >
-              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[11px] font-semibold">
-                {String.fromCharCode(65 + optionIndex)}
-              </span>
-              <span className="min-w-0 flex-1 break-words font-mono text-[13px] whitespace-pre-wrap leading-relaxed">
-                {renderQuizOptionText(option)}
-              </span>
-              {showFeedback && isAnswer && (
-                <CircleCheck className="h-4 w-4 shrink-0 text-good" />
-              )}
-              {showFeedback && isChosen && !isAnswer && (
-                <CircleX className="h-4 w-4 shrink-0 text-bad" />
-              )}
-            </button>
+              option={option}
+              index={optionIndex}
+              selected={isChosen}
+              state={state}
+              disabled={Boolean(showFeedback)}
+              onChoose={() => choose(optionIndex)}
+            />
           );
         })}
       </div>
 
       {showFeedback && (
-        <p className="mt-3 rounded-md border border-border bg-bg-subtle/40 px-3 py-2 text-sm text-muted-fg">
-          {question.explain}
+        <p role="status" aria-live="polite" className="mt-3 rounded-md border border-border bg-bg-subtle/40 px-3 py-2 text-sm text-muted-fg">
+          <span className={`font-semibold ${chosen === question.answer ? "text-good" : "text-bad"}`}>{chosen === question.answer ? "Correct. " : "Incorrect. "}</span>{question.explain}
         </p>
       )}
 

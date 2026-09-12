@@ -6,8 +6,8 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import Database from "better-sqlite3";
 import { applyLocalMigrations } from "../script/migrations";
 
-process.env.PYQUEST_DB = join(
-  mkdtempSync(join(tmpdir(), "pyquest-admin-username-")),
+process.env.PYLABS_DB = join(
+  mkdtempSync(join(tmpdir(), "pylabs-admin-username-")),
   "test.db",
 );
 vi.mock("server-only", () => ({}));
@@ -30,7 +30,7 @@ let adminActions: typeof import("@/app/actions/admin");
 let sqlite: Database.Database;
 
 beforeAll(async () => {
-  sqlite = new Database(process.env.PYQUEST_DB);
+  sqlite = new Database(process.env.PYLABS_DB);
   applyLocalMigrations(sqlite);
   queries = await import("@/lib/queries");
   adminActions = await import("@/app/actions/admin");
@@ -49,7 +49,7 @@ beforeAll(async () => {
   adminUser.id = adminRowId;
 
   learnerWithPlaceholderId = Number(
-    add.run("student1@pyquest.local", "student1", "Student One", "learner", stamp)
+    add.run("student1@pylabs.local", "student1", "Student One", "learner", stamp)
       .lastInsertRowid,
   );
   learnerWithRealEmailId = Number(
@@ -66,17 +66,23 @@ describe("checkUsernameAvailability", () => {
     expect(r1.ok).toBe(false);
     expect(r1.available).toBe(false);
 
-    // Too short (< 5 chars)
-    const r2 = await adminActions.checkUsernameAvailability("abcd");
+    // Too short (< 4 chars)
+    const r2 = await adminActions.checkUsernameAvailability("abc");
     expect(r2.ok).toBe(false);
 
-    // Too long (> 12 chars)
-    const r3 = await adminActions.checkUsernameAvailability("toolonguser123");
+    // Too long (> 15 chars)
+    const r3 = await adminActions.checkUsernameAvailability("toolongusername123");
     expect(r3.ok).toBe(false);
 
-    // Special characters/dashes
-    const r4 = await adminActions.checkUsernameAvailability("bad-username");
+    // Special characters that are not dots, hyphens or underscores
+    const r4 = await adminActions.checkUsernameAvailability("bad!username");
     expect(r4.ok).toBe(false);
+  });
+
+  it("accepts dots and hyphens in usernames", async () => {
+    const result = await adminActions.checkUsernameAvailability("bad-username.1");
+    expect(result.ok).toBe(true);
+    expect(result.available).toBe(true);
   });
 
   it("detects when a username is already taken", async () => {
@@ -117,7 +123,7 @@ describe("updateUserUsername & setUserUsername", () => {
     const user = await queries.getUserById(learnerWithPlaceholderId);
     expect(user?.username).toBe("updated_s1");
     // Placeholder email should sync to new username
-    expect(user?.email).toBe("updated_s1@mahadi.net");
+    expect(user?.email).toBe("updated_s1@accounts.invalid");
   });
 
   it("updates username but preserves real email for users who linked an email", async () => {

@@ -22,9 +22,10 @@ import {
   type RecoveryCodeStart,
   type RecoveryStart,
 } from "@/app/actions/auth";
-import { Button, Card, Field, Input } from "@/components/ui";
+import { Button, ButtonLink, Card, Field, Input } from "@/components/ui";
 import { UserHandle } from "@/components/user-handle";
 import { PasswordInput } from "@/components/password-input";
+import { PASSWORD_HINT } from "@/components/password-rules";
 import type { ActionResult, FormResult } from "@/lib/scoring";
 
 type StartState = RecoveryStart | null;
@@ -294,13 +295,13 @@ export function ForgotForm() {
             title="Continue with linked Google"
             detail="Use the Google account already attached to this ID."
           >
-            <Link
+            <ButtonLink
               href="/signin"
-              className="inline-flex h-9 items-center justify-center rounded-lg border border-primary bg-primary/10 px-4 text-sm font-semibold text-primary hover:bg-primary/15"
+              variant="outline"
               data-testid="link-google-signin"
             >
               Go to Google sign-in
-            </Link>
+            </ButtonLink>
           </MethodCard>
         ) : null}
 
@@ -470,15 +471,12 @@ function PasswordFields({
 }) {
   return (
     <>
-      <Field
-        label="New password"
-        hint="6–12 characters with lowercase, uppercase, a number and a symbol."
-      >
+      <Field label="New password" hint={PASSWORD_HINT}>
         <PasswordInput
           name="next"
           autoComplete="new-password"
-          minLength={6}
-          maxLength={12}
+          minLength={8}
+          maxLength={64}
           required
           value={next}
           onChange={(event) => setNext(event.target.value)}
@@ -489,8 +487,8 @@ function PasswordFields({
         <PasswordInput
           name="confirm"
           autoComplete="new-password"
-          minLength={6}
-          maxLength={12}
+          minLength={8}
+          maxLength={64}
           required
           value={confirm}
           onChange={(event) => setConfirm(event.target.value)}

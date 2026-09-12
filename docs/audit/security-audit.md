@@ -1,4 +1,6 @@
-# Security Audit — PyQuest
+> Historical discovery/audit snapshot, preserved as evidence of earlier code. This file does not describe v1.7 configuration, current dependencies or current test results. Use the [current architecture](../ARCHITECTURE.md), [security implementation summary](../SECURITY_AUDIT_SUMMARY.md) and [testing evidence](../TESTING_EVIDENCE.md) for present decisions.
+
+# Security Audit — PyLabs
 
 Findings from reading every server action, route handler, session/auth module and the storage
 layer, plus executed checks. Where the existing implementation is *correct*, I say so explicitly —

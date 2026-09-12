@@ -85,7 +85,7 @@ export function SearchTypewriter() {
           aria-label="Search the course"
           className={cn(
             inputClass,
-            "h-8.5 w-36 lg:w-40 xl:w-48 2xl:w-56 pl-8 pr-8 text-xs rounded-xl",
+            "h-8.5 w-36 pl-8 pr-8 text-base md:text-xs rounded-xl lg:w-40 xl:w-48 2xl:w-56",
             "bg-bg-subtle/70 border-border/70 placeholder:text-muted-fg/75",
             "dark:bg-white/[0.08] dark:hover:bg-white/[0.12] dark:border-white/20 dark:hover:border-white/35 dark:text-zinc-100 dark:placeholder:text-zinc-400",
             "focus:bg-card dark:focus:bg-white/[0.12] focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all shadow-xs",

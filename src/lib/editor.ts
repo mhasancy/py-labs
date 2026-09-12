@@ -1,6 +1,11 @@
-/** Lazily loads CodeMirror 5 from a CDN and exposes a tiny typed surface. */
+/** Same-origin, vendored CodeMirror. No external stylesheet or script origin is required. */
 
-const CDN = "https://cdn.jsdelivr.net/npm/codemirror@5.65.16";
+const ASSETS = "/codemirror/5.65.16";
+const LOAD_TIMEOUT_MS = 15_000;
+const assetLoads = new Map<string, Promise<void>>();
+
+/** CodeMirror's opaque line identity remains valid when earlier lines move. */
+export type CmLineHandle = object;
 
 export type CmEditor = {
   getValue: () => string;
@@ -8,8 +13,9 @@ export type CmEditor = {
   setOption: (name: string, value: unknown) => void;
   refresh: () => void;
   focus: () => void;
-  addLineClass: (line: number, where: string, className: string) => void;
-  removeLineClass: (line: number, where: string, className?: string) => void;
+  getInputField: () => HTMLElement;
+  addLineClass: (line: number, where: string, className: string) => CmLineHandle;
+  removeLineClass: (line: number | CmLineHandle, where: string, className?: string) => void;
   lineCount: () => number;
   on: (event: string, handler: (...args: unknown[]) => void) => void;
 };
@@ -25,54 +31,63 @@ declare global {
   }
 }
 
-function loadStyle(href: string): void {
-  if (document.querySelector(`link[href="${href}"]`)) return;
-  const link = document.createElement("link");
-  link.rel = "stylesheet";
-  link.href = href;
-  document.head.append(link);
-}
-
-function loadScript(src: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>(
-      `script[src="${src}"]`,
-    );
-    if (existing) {
-      if (existing.dataset.loaded === "1") return resolve();
-      existing.addEventListener("load", () => resolve());
-      existing.addEventListener("error", () =>
-        reject(new Error(`Failed: ${src}`)),
-      );
-      return;
+/** Each failed asset is removed so a connection failure does not poison future retries. */
+function loadAsset(path: string, kind: "style" | "script"): Promise<void> {
+  const pending = assetLoads.get(path);
+  if (pending) return pending;
+  const task = new Promise<void>((resolve, reject) => {
+    const selector = kind === "style" ? `link[href="${path}"]` : `script[src="${path}"]`;
+    const existing = document.querySelector<HTMLLinkElement | HTMLScriptElement>(selector);
+    if (existing?.dataset.loaded === "1") { resolve(); return; }
+    const element = existing ?? (kind === "style" ? document.createElement("link") : document.createElement("script"));
+    let settled = false;
+    function cleanup() {
+      window.clearTimeout(timer);
+      element.removeEventListener("load", loaded);
+      element.removeEventListener("error", failed);
     }
-    const script = document.createElement("script");
-    script.src = src;
-    script.async = false;
-    script.addEventListener("load", () => {
-      script.dataset.loaded = "1";
+    function loaded() {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      element.dataset.loaded = "1";
       resolve();
-    });
-    script.addEventListener("error", () => reject(new Error(`Failed: ${src}`)));
-    document.head.append(script);
+    }
+    function failed() {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      element.remove();
+      reject(new Error(`Editor asset unavailable: ${path}`));
+    }
+    const timer = window.setTimeout(failed, LOAD_TIMEOUT_MS);
+    element.addEventListener("load", loaded);
+    element.addEventListener("error", failed);
+    if (!existing) {
+      if (element instanceof HTMLLinkElement) { element.rel = "stylesheet"; element.href = path; }
+      else { element.src = path; element.async = false; }
+      document.head.append(element);
+    }
   });
+  assetLoads.set(path, task);
+  void task.catch(() => { if (assetLoads.get(path) === task) assetLoads.delete(path); });
+  return task;
 }
 
 let ready: Promise<CodeMirrorFactory> | null = null;
 
 export function loadCodeMirror(): Promise<CodeMirrorFactory> {
   if (ready) return ready;
-  loadStyle(`${CDN}/lib/codemirror.css`);
   ready = (async () => {
-    await loadScript(`${CDN}/lib/codemirror.js`);
+    await Promise.all([loadAsset(`${ASSETS}/lib/codemirror.css`, "style"), loadAsset(`${ASSETS}/lib/codemirror.js`, "script")]);
     await Promise.all([
-      loadScript(`${CDN}/mode/python/python.js`),
-      loadScript(`${CDN}/addon/edit/matchbrackets.js`),
-      loadScript(`${CDN}/addon/selection/active-line.js`),
-      loadScript(`${CDN}/addon/comment/comment.js`),
+      loadAsset(`${ASSETS}/mode/python/python.js`, "script"),
+      loadAsset(`${ASSETS}/addon/edit/matchbrackets.js`, "script"),
+      loadAsset(`${ASSETS}/addon/selection/active-line.js`, "script"),
+      loadAsset(`${ASSETS}/addon/comment/comment.js`, "script"),
     ]);
     if (!window.CodeMirror) throw new Error("CodeMirror failed to load");
     return window.CodeMirror;
-  })();
+  })().catch((error: unknown) => { ready = null; throw error; });
   return ready;
 }

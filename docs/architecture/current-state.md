@@ -1,4 +1,6 @@
-# PyQuest — Current State (Phase 0 Discovery)
+> Historical discovery/audit snapshot, preserved as evidence of earlier code. This file does not describe v1.7 configuration, current dependencies or current test results. Use the [current architecture](../ARCHITECTURE.md), [security implementation summary](../SECURITY_AUDIT_SUMMARY.md) and [testing evidence](../TESTING_EVIDENCE.md) for present decisions.
+
+# PyLabs — Current State (Phase 0 Discovery)
 
 > Produced by static inspection **plus** executed verification (install, typecheck, lint,
 > unit tests, production build) of the uploaded `py-quest.zip` snapshot.
@@ -108,7 +110,7 @@ Design notes observed:
 - XP, streaks and leaderboard rank are **derived at read time** from append-only history, not
   stored. Scoring rules can change without a migration. This is a genuinely good decision.
 - `users.email` is `NOT NULL UNIQUE`; accounts without a linked email carry a reserved
-  placeholder `<username>@pyquest.local`. `lib/recovery.ts` excludes placeholders from sign-in.
+  placeholder `<username>@pylabs.local`. `lib/recovery.ts` excludes placeholders from sign-in.
 - `users.username` is nullable at the column level, with uniqueness enforced by an index that is
   created **at runtime in `client.ts`** after a backfill, not in the DDL.
 - Partial unique index on `users(phone) WHERE phone_verified_at IS NOT NULL` — many unverified
@@ -183,7 +185,7 @@ The brief describes the stack as "@opennextjs/cloudflare 1.20.4, Wrangler 4.x, D
    compatibility flag. The D1-over-HTTP adapter that exists (`src/lib/cloudflare-d1.ts`) is
    well-written but orphaned.
 
-**Conclusion**: PyQuest today is a **Node.js server application** that runs correctly under
+**Conclusion**: PyLabs today is a **Node.js server application** that runs correctly under
 `next start` and stores data in a local SQLite file, with optional R2 for uploads. It is not
 currently deployable to Cloudflare Workers, and the D1 path has never been exercised by the
 application. This is the single largest gap between the stated target and reality, and it drives
@@ -203,7 +205,7 @@ the whole plan.
 | **R-06** | SQL string interpolation | `src/app/api/online/route.ts:24` builds an `INSERT` by concatenating a request-supplied token into `sqlite.exec()` | Injection surface (partially blunted by a 64-char slice and quote-doubling, but the pattern is unsafe and unauthenticated) |
 | **R-07** | No rate limiting on sign-in | `signIn()` in `actions/auth.ts` has none | Credential stuffing / brute force |
 | **R-08** | No CSP | `next.config.ts` sets 3 headers; no `Content-Security-Policy` | XSS blast radius, given ~19 `dangerouslySetInnerHTML` sites |
-| **R-09** | Databases committed in the ZIP | `pyquest.db`, `e2e.db` (+ WAL/SHM), ~2.2 MB | Possible real learner data in an artifact |
+| **R-09** | Databases committed in the ZIP | `pylabs.db`, `e2e.db` (+ WAL/SHM), ~2.2 MB | Possible real learner data in an artifact |
 | **R-10** | Lint fails | 17 errors / 12 warnings | CI cannot gate on it today |
 | **R-11** | Stale compat date | `2024-09-23` | Misses two years of workerd fixes |
 | **R-12** | No CI | no `.github/workflows` | Regressions ship silently |
@@ -212,7 +214,7 @@ the whole plan.
 - The `.env.local` values are real and now **must be treated as compromised**. I have excluded
   that file from the working tree and will exclude it from the deliverable, but exclusion is not
   rotation. Rotation is a manual action only the account owner can perform.
-- `pyquest.db` may contain real learner rows. I have excluded it and will not migrate it without
+- `pylabs.db` may contain real learner rows. I have excluded it and will not migrate it without
   explicit instruction.
 - The 19 `dangerouslySetInnerHTML` sites render **first-party course content** from
   `content/*.json`, which is authored and version-controlled — not learner input. I verified the

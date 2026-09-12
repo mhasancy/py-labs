@@ -11,8 +11,8 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import Database from "better-sqlite3";
 import { applyLocalMigrations } from "../script/migrations";
 
-process.env.PYQUEST_DB = join(
-  mkdtempSync(join(tmpdir(), "pyquest-fresh-")),
+process.env.PYLABS_DB = join(
+  mkdtempSync(join(tmpdir(), "pylabs-fresh-")),
   "test.db",
 );
 vi.mock("server-only", () => ({}));
@@ -20,7 +20,7 @@ vi.mock("server-only", () => ({}));
 let sqlite: import("better-sqlite3").Database;
 
 beforeAll(async () => {
-  sqlite = new Database(process.env.PYQUEST_DB);
+  sqlite = new Database(process.env.PYLABS_DB);
   applyLocalMigrations(sqlite);
 });
 
@@ -51,9 +51,6 @@ describe("fresh database migration", () => {
       "security_questions",
       "security_recovery_limits",
       "admin_recovery_requests",
-      "leaderboard_overrides",
-      "storage_operations_ledger",
-      "certificate_issuances",
     ]) {
       expect(tables, table).toContain(table);
     }

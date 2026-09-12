@@ -9,12 +9,20 @@ import { BookOpen, Lightbulb } from "lucide-react";
 import type { LessonReference, PracticeSet } from "@/content";
 import { CodeCard } from "@/components/code";
 
-export function PracticeSection({ practice }: { practice: PracticeSet }) {
+export function PracticeSection({
+  practice,
+  lessonId,
+}: {
+  practice: PracticeSet;
+  lessonId?: string;
+}) {
   if (!practice.example && !practice.references?.length) return null;
 
   return (
     <section className="my-10 space-y-8" data-testid="practice-section">
-      {practice.example ? <WorkedExampleCard example={practice.example} /> : null}
+      {practice.example ? (
+        <WorkedExampleCard example={practice.example} lessonId={lessonId} />
+      ) : null}
       <FurtherReading references={practice.references ?? []} />
     </section>
   );
@@ -60,8 +68,10 @@ export function FurtherReading({
 
 function WorkedExampleCard({
   example,
+  lessonId,
 }: {
   example: PracticeSet["example"];
+  lessonId?: string;
 }) {
   if (!example) return null;
   return (
@@ -79,6 +89,8 @@ function WorkedExampleCard({
           code={example.code}
           caption="Example"
           expectedOutput={example.output}
+          lessonId={lessonId}
+          isWorkedExample={true}
         />
       </div>
       {example.steps?.length ? (

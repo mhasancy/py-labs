@@ -2,228 +2,99 @@
 
 import { revalidatePath } from "next/cache";
 import { currentUser, requireAdmin } from "@/lib/session";
-import {
-  createNotification,
-  markNotificationAsRead,
-  markAllNotificationsAsRead,
-  dismissNotification,
-  dismissAllNotifications,
-  adminDeleteNotification,
-  getUserById,
-  getUserByUsername,
-  getUserNotificationFeed,
-  type NotificationItem,
-} from "@/lib/queries";
+import { createNotification, markNotificationAsRead, markAllNotificationsAsRead, dismissNotification, dismissAllNotifications, adminDeleteNotification, getUserNotificationFeed, type NotificationItem } from "@/db/queries/notifications";
+import { getUserById, getUserByUsername } from "@/db/queries/users";
+import { notificationIdSchema, notificationMessageSchema, safeNotificationLink } from "@/lib/notification-validation";
 
-export type ActionResult = {
-  ok: boolean;
-  error?: string;
-  count?: number;
-};
+export type ActionResult = { ok: boolean; error?: string; count?: number };
+const failed = (): ActionResult => ({ ok: false, error: "The notification could not be updated. Please try again." });
 
-/**
- * Marks a single notification as read for the current user.
- */
-export async function markNotificationReadAction(
-  notificationId: number,
-): Promise<ActionResult> {
-  const user = await currentUser();
-  if (!user) return { ok: false, error: "Unauthenticated" };
-
+async function mutateOwnNotification(kind: "read" | "dismiss" | "read-all" | "dismiss-all", id?: number): Promise<ActionResult> {
   try {
-    await markNotificationAsRead(user.id, notificationId);
+    const user = await currentUser();
+    if (!user) return { ok: false, error: "Please sign in again." };
+    if ((kind === "read" || kind === "dismiss") && !notificationIdSchema.safeParse(id).success) return failed();
+    if (kind === "read") await markNotificationAsRead(user.id, id!);
+    else if (kind === "dismiss") await dismissNotification(user.id, id!);
+    else if (kind === "read-all") await markAllNotificationsAsRead(user.id);
+    else await dismissAllNotifications(user.id);
     revalidatePath("/", "layout");
     return { ok: true };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "Failed to mark as read" };
+  } catch {
+    console.warn(JSON.stringify({ event: "notification_mutation_failed", kind }));
+    return failed();
   }
 }
 
-/**
- * Marks all notifications visible to the current user as read.
- */
-export async function markAllNotificationsReadAction(): Promise<ActionResult> {
-  const user = await currentUser();
-  if (!user) return { ok: false, error: "Unauthenticated" };
+export async function markNotificationReadAction(notificationId: number): Promise<ActionResult> { return mutateOwnNotification("read", notificationId); }
+export async function markAllNotificationsReadAction(): Promise<ActionResult> { return mutateOwnNotification("read-all"); }
+export async function clearNotificationAction(notificationId: number): Promise<ActionResult> { return mutateOwnNotification("dismiss", notificationId); }
+export async function clearAllNotificationsAction(): Promise<ActionResult> { return mutateOwnNotification("dismiss-all"); }
 
+export async function adminSendNotificationAction(formData: FormData): Promise<ActionResult> {
   try {
-    await markAllNotificationsAsRead(user.id);
-    revalidatePath("/", "layout");
-    return { ok: true };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "Failed to mark all as read" };
-  }
-}
-
-/**
- * Dismisses/clears a single notification for the current user.
- */
-export async function clearNotificationAction(
-  notificationId: number,
-): Promise<ActionResult> {
-  const user = await currentUser();
-  if (!user) return { ok: false, error: "Unauthenticated" };
-
-  try {
-    await dismissNotification(user.id, notificationId);
-    revalidatePath("/", "layout");
-    return { ok: true };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "Failed to clear notification" };
-  }
-}
-
-/**
- * Clears all notifications for the current user.
- */
-export async function clearAllNotificationsAction(): Promise<ActionResult> {
-  const user = await currentUser();
-  if (!user) return { ok: false, error: "Unauthenticated" };
-
-  try {
-    await dismissAllNotifications(user.id);
-    revalidatePath("/", "layout");
-    return { ok: true };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "Failed to clear all notifications" };
-  }
-}
-
-/**
- * Admin: Send a broadcast notification to all users or a specific user.
- */
-export async function adminSendNotificationAction(
-  formData: FormData,
-): Promise<ActionResult> {
-  await requireAdmin();
-
-  const title = (formData.get("title") as string)?.trim();
-  const message = (formData.get("message") as string)?.trim();
-  const link = (formData.get("link") as string)?.trim() || null;
-  const type = (formData.get("type") as string)?.trim() || "info";
-  const targetType = formData.get("targetType") as string;
-  const targetUsernameRaw = (
-    (formData.get("targetUsername") as string) ||
-    (formData.get("targetUserId") as string)
-  )?.trim();
-
-  if (!title) return { ok: false, error: "Title is required." };
-  if (!message) return { ok: false, error: "Message is required." };
-
-  let targetUserId: number | null = null;
-  if (targetType === "specific") {
-    if (!targetUsernameRaw) {
-      return { ok: false, error: "Target learner username is required." };
+    await requireAdmin();
+    if (!(formData instanceof FormData)) return failed();
+    const parsed = notificationMessageSchema.safeParse({ title: formData.get("title"), message: formData.get("message"), type: formData.get("type") || "info", targetType: formData.get("targetType") || "all", targetUsername: formData.get("targetUsername") || formData.get("targetUserId") || "" });
+    if (!parsed.success) return { ok: false, error: "Provide a title under 120 characters, a message under 4,000 characters and a valid recipient and type." };
+    const { title, message, type, targetType, targetUsername } = parsed.data;
+    const link = safeNotificationLink(formData.get("link"));
+    let userId: number | null = null;
+    if (targetType === "specific") {
+      const clean = targetUsername.replace(/^@/, "").toLowerCase();
+      const target = await getUserByUsername(clean) ?? (notificationIdSchema.safeParse(Number(targetUsername)).success ? await getUserById(Number(targetUsername)) : null);
+      if (!target?.active) return { ok: false, error: "The target learner is unavailable." };
+      userId = target.id;
     }
-    const cleanUsername = targetUsernameRaw.replace(/^@/, "").toLowerCase();
-    const targetUser = await getUserByUsername(cleanUsername);
-    if (!targetUser) {
-      const parsedId = Number(targetUsernameRaw);
-      const userById = !isNaN(parsedId) && parsedId > 0 ? await getUserById(parsedId) : null;
-      if (!userById) {
-        return { ok: false, error: `No active learner found with username "@${cleanUsername}".` };
-      }
-      targetUserId = userById.id;
-    } else {
-      targetUserId = targetUser.id;
-    }
-  }
-
-  try {
-    await createNotification({
-      userId: targetUserId,
-      title,
-      message,
-      link,
-      type,
-    });
-
-    revalidatePath("/admin/notifications");
-    revalidatePath("/", "layout");
+    await createNotification({ userId, title, message, link, type });
+    revalidatePath("/admin/notifications"); revalidatePath("/", "layout");
     return { ok: true };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "Failed to send notification" };
+  } catch {
+    console.warn(JSON.stringify({ event: "notification_send_failed" }));
+    return failed();
   }
 }
 
-/**
- * Admin: Send a solution/reply directly to a user who submitted feedback.
- */
-export async function adminSendFeedbackSolutionAction(
-  formData: FormData,
-): Promise<ActionResult> {
-  await requireAdmin();
-
-  const targetUserIdRaw = formData.get("userId") as string;
-  const feedbackMessage = (formData.get("feedbackMessage") as string)?.trim();
-  const solutionMessage = (formData.get("solutionMessage") as string)?.trim();
-  const link = (formData.get("link") as string)?.trim() || "/dashboard";
-
-  const userId = Number(targetUserIdRaw);
-  if (!userId || isNaN(userId)) {
-    return { ok: false, error: "This feedback was submitted by an anonymous visitor or has no valid user ID." };
-  }
-
-  if (!solutionMessage) {
-    return { ok: false, error: "Solution message cannot be empty." };
-  }
-
-  const targetUser = await getUserById(userId);
-  if (!targetUser) {
-    return { ok: false, error: "Learner account not found." };
-  }
-
-  const previewIssue = feedbackMessage
-    ? `Regarding your feedback: "${feedbackMessage.length > 50 ? feedbackMessage.slice(0, 47) + '...' : feedbackMessage}"`
-    : "Feedback Solution";
-
+export async function adminSendFeedbackSolutionAction(formData: FormData): Promise<ActionResult> {
   try {
-    await createNotification({
-      userId,
-      title: "Update regarding your feedback",
-      message: `${previewIssue}\n\n${solutionMessage}`,
-      link,
-      type: "feature",
-    });
-
-    revalidatePath("/admin/feedback");
-    revalidatePath("/", "layout");
+    await requireAdmin();
+    if (!(formData instanceof FormData)) return failed();
+    const userId = notificationIdSchema.safeParse(Number(formData.get("userId")));
+    const solution = formData.get("solutionMessage");
+    const feedback = formData.get("feedbackMessage");
+    if (!userId.success || typeof solution !== "string" || !solution.trim() || solution.length > 3000 || (feedback !== null && (typeof feedback !== "string" || feedback.length > 2000))) return { ok: false, error: "Provide a valid recipient and a reply under 3,000 characters." };
+    const target = await getUserById(userId.data);
+    if (!target?.active) return { ok: false, error: "The target learner is unavailable." };
+    const link = safeNotificationLink(formData.get("link")) ?? "/dashboard";
+    const preview = typeof feedback === "string" ? feedback.trim().slice(0, 50) : "";
+    await createNotification({ userId: userId.data, title: "Update regarding your feedback", message: `${preview ? `Regarding your feedback: "${preview}"\n\n` : ""}${solution.trim()}`, link, type: "feedback_reply" });
+    revalidatePath("/admin/feedback"); revalidatePath("/", "layout");
     return { ok: true };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "Failed to send solution notification" };
+  } catch {
+    console.warn(JSON.stringify({ event: "feedback_reply_failed" }));
+    return failed();
   }
 }
 
-/**
- * Admin: Delete a notification.
- */
-export async function adminDeleteNotificationAction(
-  id: number,
-): Promise<ActionResult> {
-  await requireAdmin();
-
+export async function adminDeleteNotificationAction(id: number): Promise<ActionResult> {
   try {
+    await requireAdmin();
+    if (!notificationIdSchema.safeParse(id).success) return failed();
     await adminDeleteNotification(id);
-    revalidatePath("/admin/notifications");
-    revalidatePath("/", "layout");
+    revalidatePath("/admin/notifications"); revalidatePath("/", "layout");
     return { ok: true };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "Failed to delete notification" };
+  } catch {
+    console.warn(JSON.stringify({ event: "notification_delete_failed" }));
+    return failed();
   }
 }
 
-/**
- * Fetches the latest notifications and unread count for the current user in real time.
- */
-export async function getLatestNotificationsAction(): Promise<{
-  notifications: NotificationItem[];
-  unreadCount: number;
-}> {
+export async function getLatestNotificationsAction(): Promise<{ notifications: NotificationItem[]; unreadCount: number }> {
   const user = await currentUser();
   if (!user) return { notifications: [], unreadCount: 0 };
-  try {
-    return await getUserNotificationFeed(user.id, 20);
-  } catch {
-    return { notifications: [], unreadCount: 0 };
+  try { return await getUserNotificationFeed(user.id, 20); }
+  catch {
+    console.warn(JSON.stringify({ event: "notification_refresh_failed" }));
+    throw new Error("Notifications could not be refreshed.");
   }
 }

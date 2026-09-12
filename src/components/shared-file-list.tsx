@@ -16,6 +16,7 @@ import { EmptyState } from "@/components/ui";
 import { NavTooltip } from "@/components/nav-tooltip";
 import { ClientDate } from "@/components/client-date";
 import { UserHandle } from "@/components/user-handle";
+import { FileReportControl } from "@/components/file-report-control";
 import type { FileKind } from "@/lib/storage";
 
 const KIND_ICONS = {
@@ -71,7 +72,7 @@ export function SharedFileList({ files }: SharedFileListProps) {
           {files.map((file, index) => {
             const fileKind = (file.kind as FileKind) in KIND_ICONS ? (file.kind as FileKind) : "other";
             const Icon = KIND_ICONS[fileKind];
-            const isPythonOrCode = file.name.toLowerCase().endsWith(".py") || file.kind === "code";
+            const isPythonOrCode = file.name.toLowerCase().endsWith(".py");
             const normalizedStamp = file.createdAt < 1e12 ? file.createdAt * 1000 : file.createdAt;
 
             return (
@@ -104,6 +105,7 @@ export function SharedFileList({ files }: SharedFileListProps) {
                 </td>
                 <td className="py-3.5 px-4 text-right whitespace-nowrap">
                   <div className="inline-flex items-center justify-end gap-1">
+                    <FileReportControl fileId={file.id} />
                     <NavTooltip label="Download file" side="top">
                       <a
                         href={`/api/files/${file.id}`}

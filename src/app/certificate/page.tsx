@@ -1,3 +1,5 @@
+import { issueCertificate } from "@/db/queries/certificates";
+import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ArrowRight, Award, BookOpen, CheckCircle2, GraduationCap } from "lucide-react";
@@ -5,14 +7,8 @@ import { Logo } from "@/components/logo";
 import { PrintCertificateButton } from "@/components/print-certificate-button";
 import { ButtonLink, Card, PageHeader, Progress } from "@/components/ui";
 import { LESSONS } from "@/content";
-import {
-  getCertificateIssuanceForUser,
-  issueCertificate,
-  latestLessonCompletionAt,
-  progressSnapshot,
-} from "@/lib/queries";
+import { progressSnapshot } from "@/db/queries/analytics";
 import { currentUser, signInPath } from "@/lib/session";
-import { CERTIFICATE_PASSING_PERCENT } from "@/lib/scoring";
 
 export const metadata: Metadata = {
   title: "Certificate",
@@ -37,35 +33,24 @@ export default async function CertificatePage() {
   const courseComplete = LESSONS.every(
     (lesson) => snapshot.lessons[lesson.id]?.completed,
   );
-  const finalPassed = finalScore >= CERTIFICATE_PASSING_PERCENT;
-  const eligible = courseComplete && finalPassed;
+  const finalPassed = finalRatio >= FINAL_PASS_RATIO;
+  const issuance = courseComplete && finalPassed ? await issueCertificate(user.id) : undefined;
+  const eligible = Boolean(issuance && issuance.revoked === 0);
 
   const nextIncompleteLesson = LESSONS.find(
     (lesson) => !snapshot.lessons[lesson.id]?.completed,
   );
 
-  const completionAt = (await latestLessonCompletionAt(user.id)) ?? user.createdAt;
-  let issuance = await getCertificateIssuanceForUser(user.id);
-  if (!issuance && eligible) {
-    issuance = await issueCertificate({
-      userId: user.id,
-      userName: user.name,
-      finalScore,
-      passingScore: CERTIFICATE_PASSING_PERCENT,
-    });
-  }
-  const issuanceId = issuance?.id ?? `PQ-${user.id.toString(36).toUpperCase()}-${completionAt
-    .toString(36)
-    .slice(-8)
-    .toUpperCase()}`;
+  const completionAt = issuance?.issued_at ?? user.createdAt;
+  const verificationId = issuance?.id ?? "";
 
-  if (!eligible) {
+  if (!eligible || !issuance || !finalExam) {
     return (
-      <div className="mx-auto max-w-3xl space-y-8">
+      <div className="mx-auto max-w-5xl space-y-8">
         <PageHeader
           eyebrow="Course certificate"
           title="Keep going"
-          lead="Complete the requirements below to unlock your printable certificate."
+          lead={issuance?.revoked ? "This certificate was revoked. Contact support for review." : "Complete the requirements below to unlock your printable certificate."}
         />
         <div className="space-y-4">
           {!courseComplete ? (
@@ -112,11 +97,11 @@ export default async function CertificatePage() {
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <div>
                   <h2 className="flex items-center gap-2 text-lg font-semibold">
-                    <GraduationCap size={18} className="text-primary" /> Score {CERTIFICATE_PASSING_PERCENT}% on the final exam
+                    <GraduationCap size={18} className="text-primary" /> Score 80% on the final exam
                   </h2>
                   <p className="mt-1 text-sm text-muted-fg">
                     {finalExam
-                      ? `Your best score is ${finalExam.best}/${finalExam.total} (${finalScore}%). You need ${CERTIFICATE_PASSING_PERCENT}% to pass.`
+                      ? `Your best score is ${finalExam.best}/${finalExam.total} (${finalScore}%). You need 80% to pass.`
                       : "Take the 30-question final exam covering all six modules to certify your skills."}
                   </p>
                 </div>
@@ -146,7 +131,7 @@ export default async function CertificatePage() {
   }
 
   return (
-    <div className="certificate-page mx-auto max-w-4xl space-y-8">
+    <div className="certificate-page mx-auto max-w-5xl space-y-8">
       <PageHeader
         eyebrow="Course certificate"
         title="Your certificate is ready"
@@ -168,30 +153,30 @@ export default async function CertificatePage() {
           </p>
           <p className="mt-6 text-sm text-muted-fg">This certifies that</p>
           <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-            {user.name}
+            {issuance.recipient_name}
           </h2>
           <p className="mt-7 text-sm text-muted-fg">has completed</p>
           <p className="mt-2 text-xl font-semibold">
             PyLabs | Python from scratch
           </p>
           <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-muted-fg">
-            All {LESSONS.length} lessons were completed and the final exam was
-            passed with a score of {finalExam.best}/{finalExam.total}.
+            The course lessons were completed and the server-scored final exam
+            was passed with a score of at least 80%.
           </p>
         </div>
         <div className="mt-7 grid gap-5 text-sm sm:grid-cols-3">
           <div>
             <p className="text-xs font-medium tracking-wide text-muted-fg uppercase">
-              Completion date
+              Issue date
             </p>
             <p className="mt-1 font-medium">{formatDate(completionAt)}</p>
           </div>
           <div>
             <p className="text-xs font-medium tracking-wide text-muted-fg uppercase">
-              Total XP
+              Assessment standard
             </p>
             <p className="mt-1 font-medium tabular-nums">
-              {snapshot.xp.toLocaleString()}
+              80% final exam
             </p>
           </div>
           <div>
@@ -199,29 +184,13 @@ export default async function CertificatePage() {
               Verification ID
             </p>
             <p className="mt-1 break-all font-mono text-xs font-medium">
-              <a
-                href={`/verify/${issuanceId}`}
-                target="_blank"
-                rel="noreferrer"
-                className="underline hover:text-primary"
-              >
-                {issuanceId}
-              </a>
+              {verificationId}
             </p>
           </div>
         </div>
-        <div className="mt-9 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5 text-sm">
-          <div className="flex items-center gap-2 text-good">
-            <CheckCircle2 size={17} /> Verified course completion
-          </div>
-          <a
-            href={`/verify/${issuanceId}`}
-            target="_blank"
-            rel="noreferrer"
-            className="text-xs text-muted-fg underline hover:text-foreground"
-          >
-            Public verification page &rarr;
-          </a>
+        <p className="mt-5 text-sm"><a className="underline" href={`/certificate/verify/${verificationId}`}>Verify this certificate</a>. Completion is based on lesson participation and a server-scored, unproctored final exam.</p>
+        <div className="mt-9 flex items-center gap-2 border-t border-border pt-5 text-sm text-good">
+          <CheckCircle2 size={17} /> Server-scored course completion
         </div>
       </section>
     </div>

@@ -1,17 +1,12 @@
 import type { Metadata } from "next";
 import { currentUser } from "@/lib/session";
-import {
-  getUserNotificationFeed,
-  getPublicNotifications,
-  ensureVersionNotification,
-} from "@/lib/queries";
-import { getLatestRelease } from "@/lib/version";
+import { getUserNotificationFeed, getPublicNotifications } from "@/db/queries/notifications";
 import { NotificationsPageClient } from "@/components/notifications-page-client";
 
 export const metadata: Metadata = {
   title: "Notifications · PyLabs",
-  description:
-    "View all system updates, version release logs, alerts, and feedback solutions.",
+    description:
+      "View all system updates, alerts, and feedback solutions.",
 };
 
 export default async function NotificationsPage({
@@ -29,7 +24,6 @@ export default async function NotificationsPage({
 
   if (user) {
     try {
-      await ensureVersionNotification(getLatestRelease());
       const feed = await getUserNotificationFeed(user.id, 100);
       notifications = feed.notifications;
       unreadCount = feed.unreadCount;

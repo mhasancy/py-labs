@@ -67,7 +67,7 @@ const practicePacks = Object.assign(
 // Module-level coding labs: write-and-run exercises shared by module pages and
 // the dedicated Practice area.
 const modulePractice = readOptional("coding-practice.json");
-// Related reading is resolved from PyQuest's own reference library. The map
+// Related reading is resolved from PyLabs's own reference library. The map
 // stores entry ids rather than duplicate labels/descriptions, so a reference
 // edit is reflected everywhere it appears.
 

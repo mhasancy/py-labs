@@ -2,11 +2,19 @@
 
 import { useState, useTransition } from "react";
 import { Send, CheckCircle2, AlertCircle, Users, User } from "lucide-react";
-import { Button, Input, Card } from "@/components/ui";
+import { Button, Input, Card, Select } from "@/components/ui";
 import { adminSendNotificationAction } from "@/app/actions/notifications";
+
+const NOTIFICATION_TYPES = [
+  { value: "info", label: "Announcement (Info)" },
+  { value: "update", label: "System Update" },
+  { value: "feature", label: "New Feature" },
+  { value: "alert", label: "Important Notice" },
+];
 
 export function AdminNotificationForm() {
   const [targetType, setTargetType] = useState<"broadcast" | "specific">("broadcast");
+  const [noteType, setNoteType] = useState("info");
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -35,6 +43,7 @@ export function AdminNotificationForm() {
         }
         form.reset();
         setTargetType("broadcast");
+        setNoteType("info");
         setTimeout(() => setSuccess(false), 4000);
       }
     });
@@ -102,15 +111,13 @@ export function AdminNotificationForm() {
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-fg">Type</label>
-            <select
+            <Select
               name="type"
-              className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-xs font-medium text-fg focus:border-primary focus:outline-none"
-            >
-              <option value="info">Announcement (Info)</option>
-              <option value="update">System Update</option>
-              <option value="feature">New Feature</option>
-              <option value="alert">Important Notice</option>
-            </select>
+              value={noteType}
+              onValueChange={setNoteType}
+              aria-label="Notification type"
+              options={NOTIFICATION_TYPES}
+            />
           </div>
 
           <div className="space-y-1.5 sm:col-span-2">

@@ -16,7 +16,7 @@ describe("native R2 storage binding", () => {
 
   beforeEach(() => {
     cloudflare.bucket = undefined;
-    tempStorageDir = mkdtempSync(join(tmpdir(), "pyquest-storage-test-"));
+    tempStorageDir = mkdtempSync(join(tmpdir(), "pylabs-storage-test-"));
     process.env.STORAGE_DIR = tempStorageDir;
   });
 
@@ -89,4 +89,10 @@ describe("native R2 storage binding", () => {
     expect(source).not.toMatch(/from ["']node:(?:fs|path|crypto)/);
     expect(source).toContain("env as { BUCKET?: R2BucketBinding }");
   });
+  it("fails closed instead of using local disk when production R2 is absent", async () => {
+    vi.stubEnv("NODE_ENV","production");vi.stubEnv("ALLOW_LOCAL_STORAGE","false");
+    try {const storage=await import("@/lib/storage");await expect(storage.resolveR2()).rejects.toThrow("R2 binding required");}
+    finally {vi.unstubAllEnvs();}
+  });
+
 });

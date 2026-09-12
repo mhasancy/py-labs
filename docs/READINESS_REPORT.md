@@ -1,3 +1,5 @@
+> Historical pre-hardening report from September 2, 2026. Preserved for context only. Its counts, resource placeholders and deployment claims are not current acceptance evidence. Use the [v1.7 testing evidence](TESTING_EVIDENCE.md), [security summary](SECURITY_AUDIT_SUMMARY.md) and [deployment checklist](DEPLOYMENT_CHECKLIST.md).
+
 # Production readiness report
 
 Status: **code-ready; operator cutover inputs required**.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -8,7 +8,8 @@ import {
   UploadCloud,
 } from "lucide-react";
 import { Button, Card } from "@/components/ui";
-import { uploadFile } from "@/app/actions/files";
+import { useRouter } from "next/navigation";
+import { emitXpToast } from "@/components/xp-toast";
 
 type FileUploaderProps = {
   maxFileBytes: number;
@@ -26,8 +27,8 @@ type FileUploaderProps = {
  */
 const formatSize = (bytes: number) => {
   if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KiB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
 };
 
 const extensionOf = (name: string) => {
@@ -40,11 +41,10 @@ export function FileUploader({
   maxFileLabel,
   extensions,
   isGlobalLimitReached = false,
-  globalResetDate,
 }: FileUploaderProps) {
-  const [state, formAction, isPending] = useActionState(uploadFile, {
-    ok: false,
-  } as { ok: boolean; message?: string });
+  const [state,setState] = useState<{ok:boolean;message?:string}>({ok:false});
+  const [isPending,setPending] = useState(false);
+  const router=useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [chosen, setChosen] = useState<{ name: string; size: number } | null>(
@@ -52,6 +52,18 @@ export function FileUploader({
   );
   const [localError, setLocalError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+
+  // A settled success or failure message disappears on its own: it is feedback
+  // for the upload that just finished, not a permanent part of the card. The
+  // in-flight "Uploading…" state never auto-dismisses.
+  useEffect(() => {
+    if (!localError && !state.message) return;
+    const timer = window.setTimeout(() => {
+      setLocalError(null);
+      setState({ ok: false });
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [localError, state.message]);
 
   const check = (file: File) => {
     if (!extensions.includes(extensionOf(file.name))) {
@@ -82,11 +94,12 @@ export function FileUploader({
   const failed = Boolean(localError) || (state.message ? !state.ok : false);
 
   // Status is always color-coded: red for a refused upload, green for success,
-  // amber while the request is in flight — readable at a glance.
+  // amber while the request is in flight — readable at a glance. A settled
+  // message also keeps breathing room below the Upload button.
   const status = showStatus ? (
     failed ? (
       <p
-        className="flex items-start gap-2 rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-xs font-medium text-bad"
+        className="mt-3 flex items-start gap-2 rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-xs font-medium text-bad"
         role="alert"
         data-testid="text-upload-status"
       >
@@ -95,7 +108,7 @@ export function FileUploader({
       </p>
     ) : (
       <p
-        className="flex items-start gap-2 rounded-lg border border-good/30 bg-good/10 px-3 py-2 text-xs font-medium text-good"
+        className="mt-3 flex items-start gap-2 rounded-lg border border-good/30 bg-good/10 px-3 py-2 text-xs font-medium text-good"
         role="status"
         data-testid="text-upload-status"
       >
@@ -105,7 +118,7 @@ export function FileUploader({
     )
   ) : isPending ? (
     <p
-      className="flex items-center gap-2 rounded-lg border border-warn/30 bg-warn/10 px-3 py-2 text-xs font-medium text-warn"
+      className="mt-3 flex items-center gap-2 rounded-lg border border-warn/30 bg-warn/10 px-3 py-2 text-xs font-medium text-warn"
       role="status"
       data-testid="text-upload-status"
     >
@@ -136,10 +149,10 @@ export function FileUploader({
         >
           <AlertTriangle size={16} className="mt-0.5 shrink-0 text-bad" />
           <div className="space-y-1">
-            <p className="font-semibold">Monthly Upload Capacity Reached (9.8 GB)</p>
+            <p className="font-semibold">Storage capacity or operation limit reached</p>
             <p className="leading-relaxed text-bad/90">
               Uploads from all users are temporarily paused to protect the free storage allocation.
-              Uploads will automatically resume on <strong className="underline">{globalResetDate ?? "the 1st of next month"}</strong>.
+              Capacity becomes available after confirmed deletion; monthly operation limits reset next month. An administrator must lift an emergency pause.
             </p>
           </div>
         </div>
@@ -147,19 +160,29 @@ export function FileUploader({
 
       <form
         ref={formRef}
-        action={(formData) => {
-          if (isGlobalLimitReached) return;
-          const file = formData.get("file");
-          if (file instanceof File) {
-            const problem = check(file);
-            if (problem) {
-              setLocalError(problem);
-              return;
-            }
-          }
-          setLocalError(null);
-          formAction(formData);
-          clear();
+        onSubmit={(event) => {
+          event.preventDefault();
+          if(isGlobalLimitReached||isPending) return;
+          const file=inputRef.current?.files?.[0];
+          if(!file){setLocalError("Choose a file.");return;}
+          const problem=check(file); if(problem){setLocalError(problem);return;}
+          setLocalError(null);setPending(true);setState({ok:false});
+          void (async()=>{
+            try {
+              const result=await fetch("/api/files/upload",{method:"POST",headers:{"X-File-Name":encodeURIComponent(file.name)},body:file,credentials:"same-origin"});
+              const body:unknown=await result.json();
+              if(!body||typeof body!=="object"||!("ok" in body)||!("message" in body)||typeof body.message!=="string")throw new Error("Invalid upload response");
+              const ok=body.ok===true&&result.ok;setState({ok,message:body.message});
+              if(ok){
+                if ("xpAwarded" in (body as Record<string, unknown>) && typeof (body as Record<string, unknown>).xpAwarded === "number" && ((body as Record<string, unknown>).xpAwarded as number) > 0) {
+                  emitXpToast((body as Record<string, unknown>).xpAwarded as number, "First file uploaded");
+                }
+                clear();
+                router.refresh();
+              }
+            }catch{setState({ok:false,message:"Upload failed. Please retry."});}
+            finally{setPending(false);}
+          })();
         }}
         className="flex-1 flex flex-col justify-between"
       >
@@ -204,7 +227,7 @@ export function FileUploader({
             </div>
             <p className="mt-1 text-[11px] break-words text-muted-fg">
               {isGlobalLimitReached
-                ? "Data Volume Lifetime Limit (9.8 GB cap) reached · Uploads paused"
+                ? "Storage capacity or operation limit reached · Uploads paused"
                 : chosen
                   ? `${chosen.name} (${formatSize(chosen.size)})`
                   : `Up to ${maxFileLabel} per file`}

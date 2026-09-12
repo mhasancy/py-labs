@@ -1,0 +1,125 @@
+{
+  "measuredAt": "2026-09-11T22:15:49.004Z",
+  "runtime": "v24.19.0",
+  "sqlite": {
+    "version": "3.53.4"
+  },
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12400",
+  "storage": "in-memory SQLite; warm-cache sequential queries",
+  "users": 10000,
+  "exerciseAttempts": 500000,
+  "lessonRows": 10000,
+  "runs": 40,
+  "migrationMs": 725,
+  "limitations": [
+    "Local microbenchmark, not hosted D1 latency or 10k concurrent users",
+    "No network, query queue, replica lag or Worker CPU cost is represented",
+    "Additional trigger/index write amplification requires hosted measurement"
+  ],
+  "before": {
+    "adminPractice": {
+      "p50Ms": 131.1565,
+      "p95Ms": 154.0506,
+      "explain": [
+        {
+          "id": 8,
+          "parent": 0,
+          "notused": 216,
+          "detail": "SCAN exercise_attempts"
+        },
+        {
+          "id": 10,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR GROUP BY"
+        },
+        {
+          "id": 55,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR ORDER BY"
+        }
+      ]
+    },
+    "learnerPractice": {
+      "p50Ms": 0.0188,
+      "p95Ms": 0.0196,
+      "explain": [
+        {
+          "id": 7,
+          "parent": 0,
+          "notused": 61,
+          "detail": "SEARCH exercise_attempts USING INDEX exercise_user_recent (user_id=?)"
+        },
+        {
+          "id": 12,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR GROUP BY"
+        }
+      ]
+    },
+    "heatmap": {
+      "p50Ms": 0.0136,
+      "p95Ms": 0.0146,
+      "explain": [
+        {
+          "id": 7,
+          "parent": 0,
+          "notused": 53,
+          "detail": "SEARCH exercise_attempts USING COVERING INDEX exercise_user_recent (user_id=?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR GROUP BY"
+        }
+      ]
+    }
+  },
+  "after": {
+    "adminPractice": {
+      "p50Ms": 0.0052,
+      "p95Ms": 0.0059,
+      "explain": [
+        {
+          "id": 5,
+          "parent": 0,
+          "notused": 63,
+          "detail": "SEARCH learning_target_analytics USING INDEX sqlite_autoindex_learning_target_analytics_1 (kind=?)"
+        },
+        {
+          "id": 21,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR ORDER BY"
+        }
+      ]
+    },
+    "learnerPractice": {
+      "p50Ms": 0.0036,
+      "p95Ms": 0.0077,
+      "explain": [
+        {
+          "id": 3,
+          "parent": 0,
+          "notused": 62,
+          "detail": "SEARCH learning_exercise_summary USING INDEX sqlite_autoindex_learning_exercise_summary_1 (user_id=?)"
+        }
+      ]
+    },
+    "heatmap": {
+      "p50Ms": 0.0068,
+      "p95Ms": 0.0227,
+      "explain": [
+        {
+          "id": 4,
+          "parent": 0,
+          "notused": 49,
+          "detail": "SEARCH user_daily_activity USING INDEX sqlite_autoindex_user_daily_activity_1 (user_id=? AND day>? AND day<?)"
+        }
+      ]
+    }
+  }
+}

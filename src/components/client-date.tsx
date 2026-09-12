@@ -43,7 +43,6 @@ function formatBrowserDateTime(
         ? {
             hour: "numeric",
             minute: "2-digit",
-            timeZoneName: "short",
           }
         : {}),
     }).format(new Date(stamp));
@@ -76,7 +75,6 @@ function formatBrowserTimeOnly(
     return new Intl.DateTimeFormat(undefined, {
       hour: "numeric",
       minute: "2-digit",
-      timeZoneName: "short",
     }).format(new Date(stamp));
   } catch {
     return new Date(stamp).toLocaleTimeString();
@@ -106,16 +104,9 @@ export function ClientDate({
     const datePart = isClient
       ? formatBrowserDateOnly(stamp, fallback)
       : formatDateOnly(stamp, fallback);
-    const rawTime = isClient
+    const timePart = isClient
       ? formatBrowserTimeOnly(stamp)
       : formatTimeOnly(stamp);
-    const timePart = rawTime
-      ? rawTime
-          .replace(/GMT([+-]\d+)/, (_, offset) => offset)
-          .replace(/\bam\b/g, "AM")
-          .replace(/\bpm\b/g, "PM")
-          .trim()
-      : "";
 
     return (
       <time

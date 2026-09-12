@@ -9,7 +9,7 @@
       "id": "functions",
       "title": "Functions",
       "summary": "Define, call, and return values from functions so you can reuse clear pieces of code.",
-      "minutes": 10,
+      "minutes": 16,
       "blocks": [
         {
           "type": "heading",
@@ -126,7 +126,7 @@
       "id": "function-arguments",
       "title": "Function Arguments",
       "summary": "Pass values to functions safely with positional, keyword, default, variable, and named arguments.",
-      "minutes": 12,
+      "minutes": 19,
       "blocks": [
         {
           "type": "heading",
@@ -254,7 +254,7 @@
       "id": "scope-recursion",
       "title": "Scope and Recursion",
       "summary": "Control where names exist and solve repeatable problems with safe recursive functions.",
-      "minutes": 12,
+      "minutes": 19,
       "blocks": [
         {
           "type": "heading",
@@ -384,7 +384,7 @@
       "id": "lambda-builtins",
       "title": "Lambda and Built-in Functions",
       "summary": "Use short lambda functions and Python built-ins to sort, transform, filter, and check data.",
-      "minutes": 12,
+      "minutes": 19,
       "blocks": [
         {
           "type": "heading",
@@ -551,7 +551,7 @@
       "id": "modules-packages",
       "title": "Modules and Packages",
       "summary": "Import useful code from modules, understand packages, and recognize a script's main entry point.",
-      "minutes": 11,
+      "minutes": 18,
       "blocks": [
         {
           "type": "heading",

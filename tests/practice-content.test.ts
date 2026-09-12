@@ -35,7 +35,7 @@ describe("interactive practice content", () => {
     );
   });
 
-  it("uses only topic-matched entries from PyQuest's reference library", () => {
+  it("uses only topic-matched entries from PyLabs's reference library", () => {
     const references = [
       ...LESSONS.flatMap((lesson) => lesson.practice?.references ?? []),
       ...MODULES.flatMap(

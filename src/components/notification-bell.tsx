@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useTransition } from "react";
+import { useState, useEffect, useTransition } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -25,6 +25,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import {
   markNotificationReadAction,
   markAllNotificationsReadAction,
@@ -32,7 +33,9 @@ import {
   clearAllNotificationsAction,
   getLatestNotificationsAction,
 } from "@/app/actions/notifications";
-import type { NotificationItem } from "@/lib/queries";
+import type { NotificationItem } from "@/db/queries/notifications";
+import { remainingUnread } from "@/lib/notification-validation";
+import { cn } from "@/lib/utils";
 
 type NotificationBellProps = {
   initialNotifications: NotificationItem[];
@@ -43,7 +46,7 @@ export function NotificationBell({
   initialNotifications,
   initialUnreadCount,
 }: NotificationBellProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const [liveNotifications, setLiveNotifications] =
     useState<NotificationItem[]>(initialNotifications);
   const [liveUnreadCount, setLiveUnreadCount] = useState(initialUnreadCount);
@@ -53,14 +56,15 @@ export function NotificationBell({
   const [clearedAll, setClearedAll] = useState(false);
   const [detailedItem, setDetailedItem] = useState<NotificationItem | null>(null);
   const [isPending, startTransition] = useTransition();
-  const menuRef = useRef<HTMLDivElement>(null);
+  const [mutationError, setMutationError] = useState("");
+  const [status, setStatus] = useState("");
 
   const handleOpenDetail = (item: NotificationItem) => {
     if (!item.isRead) {
       handleMarkRead(item.id);
     }
     setDetailedItem(item);
-    setIsOpen(false);
+    setOpen(false);
   };
 
   // Sync state across browser tabs in real time without page reload
@@ -76,7 +80,7 @@ export function NotificationBell({
         setMarkedAllRead(false);
         setClearedAll(false);
       } catch {
-        // Silently catch background errors
+        setMutationError("Notifications could not be refreshed. Please try again later.");
       }
     };
 
@@ -109,25 +113,7 @@ export function NotificationBell({
     isRead: n.isRead || markedAllRead || readIdSet.has(n.id),
   }));
 
-  const localUnreadCount = notifications.filter((n) => !n.isRead).length;
-  const unreadCount = markedAllRead || clearedAll
-    ? 0
-    : Math.min(localUnreadCount, Math.max(0, liveUnreadCount));
-
-  // Click outside listener to close popover
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    }
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isOpen]);
+  const unreadCount = remainingUnread(liveUnreadCount, liveNotifications, readIds, clearedIds, markedAllRead, clearedAll);
 
   const postSync = () => {
     try {
@@ -139,255 +125,241 @@ export function NotificationBell({
     }
   };
 
-  const handleMarkRead = (id: number) => {
-    setReadIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
-
+  const runMutation = (action: () => Promise<{ ok: boolean; error?: string }>, commit: () => void, message: string) => {
+    if (isPending) return;
+    setMutationError("");
     startTransition(async () => {
-      await markNotificationReadAction(id);
-      postSync();
+      try {
+        const result = await action();
+        if (!result.ok) { setMutationError(result.error || "The update failed. Please try again."); return; }
+        commit();
+        setStatus(message);
+        postSync();
+      } catch { setMutationError("The update failed. Your notifications have not been changed here; try again."); }
     });
   };
-
-  const handleMarkAllRead = () => {
-    setMarkedAllRead(true);
-
-    startTransition(async () => {
-      await markAllNotificationsReadAction();
-      postSync();
-    });
-  };
-
-  const handleClear = (id: number) => {
-    setClearedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
-
-    startTransition(async () => {
-      await clearNotificationAction(id);
-      postSync();
-    });
-  };
-
-  const handleClearAll = () => {
-    setClearedAll(true);
-
-    startTransition(async () => {
-      await clearAllNotificationsAction();
-      postSync();
-    });
-  };
+  const handleMarkRead = (id: number) => runMutation(() => markNotificationReadAction(id), () => setReadIds(prev => prev.includes(id) ? prev : [...prev, id]), "Notification marked as read.");
+  const handleMarkAllRead = () => runMutation(markAllNotificationsReadAction, () => setMarkedAllRead(true), "All notifications marked as read.");
+  const handleClear = (id: number) => runMutation(() => clearNotificationAction(id), () => setClearedIds(prev => prev.includes(id) ? prev : [...prev, id]), "Notification cleared.");
+  const handleClearAll = () => runMutation(clearAllNotificationsAction, () => setClearedAll(true), "All notifications cleared.");
 
   const getTypeIcon = (type: string) => {
     switch (type) {
       case "update":
       case "feature":
-        return <Sparkles size={14} className="text-primary shrink-0" />;
+        return <Sparkles size={13} className="text-primary shrink-0" />;
       case "alert":
-        return <AlertTriangle size={14} className="text-warn shrink-0" />;
+        return <AlertTriangle size={13} className="text-warn shrink-0" />;
       case "feedback_reply":
-        return <MessageSquare size={14} className="text-good shrink-0" />;
+        return <MessageSquare size={13} className="text-good shrink-0" />;
       default:
-        return <Info size={14} className="text-muted-fg shrink-0" />;
+        return <Info size={13} className="text-muted-fg shrink-0" />;
     }
   };
 
   return (
-    <div className="relative inline-block" ref={menuRef}>
-      {/* Bell Trigger Button */}
-      <button
+    <Popover open={open} onOpenChange={setOpen}>
+      <p role="status" aria-live="polite" className="sr-only">{status}</p>
+      {/* Bell Trigger Button — same Radix dismissal behavior as the other
+          header menus: closes when another menu opens, on outside pointer
+          press, and on Escape. */}
+      <PopoverTrigger
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
         aria-label={`Notifications (${unreadCount} unread)`}
-        aria-expanded={isOpen}
         data-testid="button-notification-bell"
-        className={`relative inline-flex size-9 items-center justify-center rounded-md border transition-all focus:outline-none focus:ring-2 focus:ring-primary/40 ${
-          isOpen
-            ? "border-primary/50 bg-primary/10 text-primary shadow-sm"
-            : "border-border/80 bg-card hover:border-border hover:bg-bg-subtle text-fg"
-        }`}
+        className={cn(
+          "relative inline-flex size-9 shrink-0 cursor-pointer select-none items-center justify-center rounded-md border border-border/70 bg-card/90 text-fg shadow-xs transition-all hover:border-border hover:bg-bg-subtle focus:outline-none focus:ring-2 focus:ring-primary/40",
+          open && "border-primary/50 bg-primary/10 text-primary",
+        )}
       >
         <Bell size={16} className={unreadCount > 0 ? "text-primary" : "text-muted-fg"} />
 
-        {/* Dynamic Unread Badge (1, 2, 3...) */}
+        {/* Compact unread count — no pulse, tucked into the button corner so
+            the trigger keeps its shape when a new notification arrives. */}
         {unreadCount > 0 ? (
           <span
             data-testid="badge-notification-count"
-            className="absolute -top-1.5 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-extrabold text-white shadow-md ring-2 ring-card animate-pulse"
+            className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-bad px-1 text-[9px] font-bold text-primary-fg tabular-nums ring-2 ring-card"
           >
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         ) : null}
-      </button>
+      </PopoverTrigger>
 
-      {/* Floating Notification Popover */}
-      {isOpen && (
-        <div
-          data-testid="popover-notifications"
-          className="absolute right-0 top-11 z-50 w-[340px] sm:w-[390px] rounded-2xl border border-border/90 bg-card/95 p-0 shadow-2xl backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150 overflow-hidden"
-        >
-          {/* Popover Header */}
-          <div className="flex items-center justify-between border-b border-border/80 px-4 py-3 bg-bg-subtle/40">
-            <div className="flex items-center gap-2 min-w-0">
-              <h3 className="text-sm font-semibold text-fg">Notifications</h3>
-              {unreadCount > 0 ? (
-                <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-bold text-primary tabular-nums">
-                  {unreadCount} new
-                </span>
-              ) : null}
-            </div>
-
-            <div className="flex items-center gap-1 shrink-0">
-              {unreadCount > 0 ? (
-                <button
-                  type="button"
-                  onClick={handleMarkAllRead}
-                  disabled={isPending}
-                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-fg transition-colors hover:bg-bg-subtle hover:text-fg whitespace-nowrap"
-                  title="Mark all as read"
-                  data-testid="button-mark-all-read"
-                >
-                  <CheckCheck size={14} className="text-primary shrink-0" />
-                  <span>Mark read</span>
-                </button>
-              ) : null}
-
-              {notifications.length > 0 ? (
-                <button
-                  type="button"
-                  onClick={handleClearAll}
-                  disabled={isPending}
-                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-fg transition-colors hover:bg-bad/10 hover:text-bad whitespace-nowrap"
-                  title="Clear all notifications"
-                  data-testid="button-clear-all-notifications"
-                >
-                  <Trash2 size={13} className="shrink-0" />
-                  <span>Clear all</span>
-                </button>
-              ) : null}
-
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                className="rounded-md p-1.5 text-muted-fg transition-colors hover:bg-bg-subtle hover:text-fg"
-                aria-label="Close"
-              >
-                <X size={15} />
-              </button>
-            </div>
+      {/* Notification Popover — matches the header dropdown design language.
+          Panel open/close transition comes from the shared
+          dropdown-menu-in/out keyframes keyed on data-slot="popover-content";
+          items cascade via animate-dropdown-item like the other menus. */}
+      <PopoverContent
+        align="end"
+        sideOffset={8}
+        aria-label="Notifications"
+        data-testid="popover-notifications"
+        className="z-50 w-[320px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-border/80 bg-card/95 p-0 shadow-xl backdrop-blur-xl sm:w-[350px]"
+      >
+        {/* Popover Header — icon-only actions keep one row at any width */}
+        <div className="flex items-center justify-between gap-2 border-b border-border/80 bg-bg-subtle/40 px-3 py-2">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <h3 className="text-xs font-semibold text-fg">Notifications</h3>
+            {unreadCount > 0 ? (
+              <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-primary">
+                {unreadCount} new
+              </span>
+            ) : null}
           </div>
 
-          {/* Notifications List */}
-          <div className="max-h-[380px] overflow-y-auto divide-y divide-border/60">
+          <div className="flex shrink-0 items-center gap-0.5">
+            {unreadCount > 0 ? (
+              <Button variant="ghost"
+                type="button"
+                onClick={handleMarkAllRead}
+                disabled={isPending}
+                className="size-7 rounded-md p-0 text-muted-fg transition-colors hover:bg-bg-subtle hover:text-fg"
+                title="Mark all as read"
+                aria-label="Mark all notifications as read"
+                data-testid="button-mark-all-read"
+              >
+                <CheckCheck size={13} className="text-primary" />
+              </Button>
+            ) : null}
+
             {notifications.length > 0 ? (
-              notifications.map((item) => (
-                <div
-                  key={item.id}
-                  data-testid={`notification-item-${item.id}`}
-                  className={`group relative p-3.5 transition-colors ${
-                    !item.isRead
-                      ? "bg-primary/5 hover:bg-primary/10"
-                      : "hover:bg-bg-subtle/70"
-                  }`}
-                >
-                  <div className="flex items-start gap-2.5">
-                    <div className="mt-0.5 shrink-0">{getTypeIcon(item.type)}</div>
+              <Button variant="ghost"
+                type="button"
+                onClick={handleClearAll}
+                disabled={isPending}
+                className="size-7 rounded-md p-0 text-muted-fg transition-colors hover:bg-bad/10 hover:text-bad"
+                title="Clear all notifications"
+                aria-label="Clear all notifications"
+                data-testid="button-clear-all-notifications"
+              >
+                <Trash2 size={12} />
+              </Button>
+            ) : null}
 
-                    <div
-                      className="min-w-0 flex-1 space-y-1 cursor-pointer"
-                      onClick={() => handleOpenDetail(item)}
-                      title="Click to view notification details"
-                    >
-                      <div className="flex items-center justify-between gap-1.5">
-                        <h4 className="text-xs font-semibold text-fg truncate hover:text-primary transition-colors">
-                          {item.title}
-                        </h4>
-                        {!item.isRead ? (
-                          <span
-                            className="size-2 shrink-0 rounded-full bg-primary ring-2 ring-primary/20"
-                            title="Unread"
-                          />
-                        ) : null}
-                      </div>
+            <Button variant="ghost"
+              type="button"
+              onClick={() => setOpen(false)}
+              className="size-7 rounded-md p-0 text-muted-fg transition-colors hover:bg-bg-subtle hover:text-fg"
+              aria-label="Close notifications"
+            >
+              <X size={13} />
+            </Button>
+          </div>
+        </div>
 
-                      <p className="text-xs leading-relaxed text-muted-fg line-clamp-2">
-                        {item.message}
-                      </p>
+        {mutationError ? (
+          <p role="alert" className="border-b border-border/80 bg-bad/10 px-3 py-1.5 text-[11px] font-medium text-bad">
+            {mutationError}
+          </p>
+        ) : null}
 
-                      <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/40">
-                        <ClientDate
-                          stamp={item.createdAt}
-                          className="text-[10px] text-muted-fg/80 tabular-nums"
+        {/* Notifications List */}
+        <div className="max-h-[320px] divide-y divide-border/60 overflow-y-auto">
+          {notifications.length > 0 ? (
+            notifications.map((item, idx) => (
+              <div
+                key={item.id}
+                data-testid={`notification-item-${item.id}`}
+                onClick={() => handleOpenDetail(item)}
+                style={{ animationDelay: `${idx * 45}ms` }}
+                className={`animate-dropdown-item cursor-pointer p-2.5 transition-colors ${
+                  !item.isRead
+                    ? "bg-primary/5 hover:bg-primary/10"
+                    : "hover:bg-bg-subtle/70"
+                }`}
+              >
+                <div className="flex items-start gap-2">
+                  <div className="mt-0.5 shrink-0">{getTypeIcon(item.type)}</div>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <h4 className="truncate text-[11px] font-semibold text-fg transition-colors group-hover:text-primary">
+                        {item.title}
+                      </h4>
+                      {!item.isRead ? (
+                        <span
+                          className="size-1.5 shrink-0 rounded-full bg-primary ring-2 ring-primary/20"
+                          title="Unread"
                         />
+                      ) : null}
+                    </div>
 
-                        <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
-                          <button
+                    <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-muted-fg">
+                      {item.message}
+                    </p>
+
+                    <div className="mt-1 flex items-center justify-between gap-2">
+                      <ClientDate
+                        stamp={item.createdAt}
+                        className="text-[10px] tabular-nums text-muted-fg/80"
+                      />
+
+                      <div className="flex shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                        <Button variant="ghost"
+                          type="button"
+                          onClick={() => handleOpenDetail(item)}
+                          className="size-6 rounded p-0 text-muted-fg transition-colors hover:bg-bg-subtle hover:text-fg"
+                          aria-label={`View notification: ${item.title}`}
+                          data-testid={`link-view-notification-${item.id}`}
+                          title="View notification details"
+                        >
+                          <Eye size={11} />
+                        </Button>
+
+                        {!item.isRead ? (
+                          <Button variant="ghost"
                             type="button"
-                            onClick={() => handleOpenDetail(item)}
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer"
-                            data-testid={`link-view-notification-${item.id}`}
-                            title="View notification in detail"
+                            disabled={isPending}
+                            onClick={() => handleMarkRead(item.id)}
+                            className="size-6 rounded p-0 text-muted-fg transition-colors hover:bg-bg-subtle hover:text-fg"
+                            aria-label={`Mark as read: ${item.title}`}
+                            title="Mark as read"
                           >
-                            <span>View</span>
-                            <Eye size={11} />
-                          </button>
+                            <Check size={11} />
+                          </Button>
+                        ) : null}
 
-                          {!item.isRead ? (
-                            <button
-                              type="button"
-                              onClick={() => handleMarkRead(item.id)}
-                              className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium text-muted-fg transition-colors hover:bg-bg-subtle hover:text-fg"
-                              title="Mark as read"
-                            >
-                              <Check size={11} />
-                              <span>Read</span>
-                            </button>
-                          ) : null}
-
-                          <button
-                            type="button"
-                            onClick={() => handleClear(item.id)}
-                            className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium text-muted-fg transition-colors hover:bg-bad/10 hover:text-bad"
-                            title="Clear notification"
-                            data-testid={`btn-clear-notification-${item.id}`}
-                          >
-                            <Trash2 size={10} />
-                            <span>Clear</span>
-                          </button>
-                        </div>
+                        <Button variant="ghost"
+                          type="button"
+                          disabled={isPending}
+                          onClick={() => handleClear(item.id)}
+                          className="size-6 rounded p-0 text-muted-fg transition-colors hover:bg-bad/10 hover:text-bad"
+                          aria-label={`Clear notification: ${item.title}`}
+                          title="Clear notification"
+                          data-testid={`btn-clear-notification-${item.id}`}
+                        >
+                          <Trash2 size={10} />
+                        </Button>
                       </div>
                     </div>
                   </div>
                 </div>
-              ))
-            ) : (
-              <div className="p-8 text-center">
-                <Bell size={24} className="mx-auto text-muted-fg/40" />
-                <p className="mt-2 text-xs font-medium text-muted-fg">
-                  No notifications right now
-                </p>
               </div>
-            )}
-          </div>
-
-          {/* Popover Footer */}
-          <div className="flex items-center justify-between border-t border-border/80 bg-bg-subtle/50 px-4 py-2.5 text-xs text-muted-fg">
-            <Link
-              href="/notifications"
-              onClick={() => setIsOpen(false)}
-              className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline"
-              data-testid="link-view-all-footer"
-            >
-              <span>View all notifications</span>
-              <ArrowRight size={12} />
-            </Link>
-            <Link
-              href="/logs"
-              onClick={() => setIsOpen(false)}
-              className="text-[11px] font-medium text-muted-fg hover:text-fg hover:underline"
-            >
-              Release Logs →
-            </Link>
-          </div>
+            ))
+          ) : (
+            <div className="p-6 text-center">
+              <Bell size={22} className="mx-auto text-muted-fg/40" />
+              <p className="mt-2 text-[11px] font-medium text-muted-fg">
+                No notifications right now
+              </p>
+            </div>
+          )}
         </div>
-      )}
+
+        {/* Popover Footer */}
+        <div className="flex items-center justify-between border-t border-border/80 bg-bg-subtle/50 px-3 py-2 text-[11px] text-muted-fg">
+          <Link
+            href="/notifications"
+            onClick={() => setOpen(false)}
+            className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+            data-testid="link-view-all-footer"
+          >
+            <span>View all</span>
+            <ArrowRight size={11} />
+          </Link>
+        </div>
+      </PopoverContent>
 
       {/* Detailed Notification Modal */}
       {detailedItem && (
@@ -417,7 +389,7 @@ export function NotificationBell({
             </DialogHeader>
 
             <div className="py-4">
-              <div className="text-sm leading-relaxed text-fg/90 whitespace-pre-wrap rounded-xl bg-bg-subtle/50 p-4 border border-border/50 max-h-[300px] overflow-y-auto">
+              <div className="text-sm leading-relaxed text-fg/90 whitespace-pre-wrap break-words rounded-xl bg-bg-subtle/50 p-4 border border-border/50 max-h-[300px] overflow-y-auto">
                 {detailedItem.message}
               </div>
             </div>
@@ -434,7 +406,7 @@ export function NotificationBell({
               </Link>
 
               <div className="flex items-center gap-2">
-                {detailedItem.link ? (
+                {detailedItem.link && !detailedItem.link.startsWith("/logs") ? (
                   <ButtonLink
                     href={detailedItem.link}
                     size="sm"
@@ -459,6 +431,6 @@ export function NotificationBell({
           </DialogContent>
         </Dialog>
       )}
-    </div>
+    </Popover>
   );
 }

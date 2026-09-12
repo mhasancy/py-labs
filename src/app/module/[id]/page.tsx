@@ -31,7 +31,7 @@ import {
 } from "@/content";
 import { Crumbs } from "@/components/crumbs";
 import { currentUser } from "@/lib/session";
-import { progressSnapshot } from "@/lib/queries";
+import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 
 export function generateStaticParams() {
@@ -88,9 +88,15 @@ export default async function ModulePage({
       Boolean(progress.exercises[practiceLabProgressId(lab.id)]?.passed),
     ]),
   );
+  const labXp = Object.fromEntries(
+    (courseModule.practice?.labs ?? []).map((lab) => [
+      lab.id,
+      progress.exercises[practiceLabProgressId(lab.id)]?.xpEarned ?? 0,
+    ]),
+  );
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       <Crumbs
         items={[
           { label: "Course", href: "/course" },
@@ -162,15 +168,15 @@ export default async function ModulePage({
         </Card>
       ) : null}
 
-      <ol className="space-y-3">
+      <ol className="grid gap-3 sm:grid-cols-2">
         {courseModule.lessons.map((lesson, position) => {
           const lessonState = progress.lessons[lesson.id];
           const exercise = progress.exercises[lesson.id];
           const quiz = progress.quizzes[`lesson:${lesson.id}`];
           return (
             <li key={lesson.id}>
-              <Link href={`/lesson/${lesson.id}`} className="block">
-                <Card className="flex gap-3 transition-colors hover:border-primary/45 hover:bg-primary/5">
+              <Link href={`/lesson/${lesson.id}`} className="block h-full">
+                <Card className="flex h-full gap-3 transition-colors hover:border-primary/45 hover:bg-primary/5">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-bg-subtle text-sm font-semibold text-muted-fg">
                     {position + 1}
                   </span>
@@ -185,11 +191,13 @@ export default async function ModulePage({
                         />
                       ) : null}
                       {exercise?.passed ? (
-                        <Badge tone="good">Exercise passed</Badge>
+                        <Badge tone="good">
+                          Exercise completed ({exercise.xpEarned ?? 10} XP)
+                        </Badge>
                       ) : null}
                       {quiz ? (
-                        <Badge tone="primary">
-                          Best quiz {quiz.best}/{quiz.total}
+                        <Badge tone="good">
+                          Quiz completed ({quiz.best}/{quiz.total})
                         </Badge>
                       ) : null}
                     </span>
@@ -223,6 +231,7 @@ export default async function ModulePage({
           labs={courseModule.practice.labs}
           signedIn={Boolean(user)}
           initialPassed={passedLabs}
+          initialXp={labXp}
         />
       ) : null}
 

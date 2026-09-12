@@ -76,7 +76,7 @@ function EditUsernameForm({
             ok: false,
             available: false,
             message:
-              "Usernames are 5–12 characters: lowercase letters, digits and underscores, starting with a letter.",
+              "Usernames are 4–15 characters: lowercase letters, digits, dots, hyphens and underscores, starting with a letter.",
           }
         : serverAvailability;
 
@@ -146,6 +146,12 @@ function EditUsernameForm({
     });
   };
 
+  const isSame =
+    Boolean(currentUsername) &&
+    (name.trim().toLowerCase() === currentUsername?.trim().toLowerCase() ||
+      name.trim().toLowerCase() === `@${currentUsername?.trim().toLowerCase()}` ||
+      name.trim().toLowerCase() === "learner");
+
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <DialogHeader className="space-y-2 text-left">
@@ -157,17 +163,24 @@ function EditUsernameForm({
           Change Username
         </DialogTitle>
         <DialogDescription className="text-sm text-muted-fg">
-          Update the username for{" "}
-          <strong className="text-foreground font-semibold">{name}</strong>.
-          This changes their login handle and public identity.
+          Update this learner&apos;s login handle and public identity.
         </DialogDescription>
       </DialogHeader>
 
-      <div className="rounded-lg bg-bg-subtle border border-border/70 p-3 text-xs flex items-center justify-between">
-        <span className="text-muted-fg">Current username:</span>
-        <span className="font-sans font-medium text-foreground">
-          {currentUsername ? `@ ${currentUsername}` : "(No username set)"}
-        </span>
+      <div className="rounded-lg bg-bg-subtle border border-border/70 px-3 py-2 text-sm flex items-center gap-2">
+        {isSame ? (
+          <span className="font-sans text-xs text-fg/90">@{currentUsername}</span>
+        ) : (
+          <>
+            <span className="font-semibold text-foreground truncate">{name}</span>
+            {currentUsername ? (
+              <>
+                <span className="text-muted-fg select-none">·</span>
+                <span className="font-sans text-xs text-fg/90 shrink-0">@{currentUsername}</span>
+              </>
+            ) : null}
+          </>
+        )}
       </div>
 
       <div className="space-y-2">
@@ -191,8 +204,8 @@ function EditUsernameForm({
             value={username}
             onChange={(e) => setUsername(e.target.value.toLowerCase())}
             placeholder="new_username"
-            className="pl-8 font-mono text-sm"
-            maxLength={12}
+            className="pl-8 font-mono"
+            maxLength={15}
             disabled={isPending}
             data-testid="input-edit-username"
           />
@@ -228,8 +241,8 @@ function EditUsernameForm({
             </div>
           ) : (
             <p className="text-muted-fg">
-              5–12 characters: letters, digits and underscores, starting with a
-              letter.
+              4–15 characters: letters, digits, dots, hyphens and underscores,
+              starting with a letter.
             </p>
           )}
         </div>

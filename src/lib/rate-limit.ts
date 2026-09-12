@@ -1,79 +1,64 @@
-/**
- * Distributed and isolate-safe sliding-window rate limiting.
- * Protects expensive or abuse-prone endpoints (auth, OTP SMS, feedback)
- * against automated credential stuffing and resource exhaustion.
- */
 import "server-only";
+import { createHmac } from "node:crypto";
+import { headers as requestHeaders } from "next/headers";
+import { rawGet, rawRun } from "@/db/client";
 
-type RateLimitRecord = {
-  timestamps: number[];
+export type RateLimitConfig = { windowMs: number; maxAttempts: number; keyPrefix: string };
+export type RateLimitResult = { allowed: boolean; remaining: number; resetAt: number };
+export type RateLimitAction = "login" | "signup" | "recovery" | "reset" | "sms" | "oauth" | "feedback" | "credentials" | "telemetry" | "learning" | "playground";
+const policies: Record<RateLimitAction, { ip: number; account: number; windowMs: number }> = {
+  learning: { ip: 6000, account: 600, windowMs: 3_600_000 },
+  playground: { ip: 6000, account: 120, windowMs: 3_600_000 },
+  login: { ip: 60, account: 10, windowMs: 900_000 },
+  signup: { ip: 10, account: 3, windowMs: 3_600_000 },
+  recovery: { ip: 30, account: 10, windowMs: 900_000 },
+  reset: { ip: 30, account: 5, windowMs: 900_000 },
+  sms: { ip: 10, account: 3, windowMs: 3_600_000 },
+  oauth: { ip: 30, account: 20, windowMs: 900_000 },
+  feedback: { ip: 10, account: 5, windowMs: 3_600_000 },
+  credentials: { ip: 30, account: 10, windowMs: 900_000 },
+  telemetry: { ip: 20, account: 20, windowMs: 3_600_000 },
 };
-
-const buckets = new Map<string, RateLimitRecord>();
-
-// Clean up stale buckets periodically
-const CLEANUP_INTERVAL_MS = 60_000;
-let lastCleanup = Date.now();
-
-function cleanupStale(windowMs: number) {
-  const now = Date.now();
-  if (now - lastCleanup < CLEANUP_INTERVAL_MS) return;
-  lastCleanup = now;
-
-  for (const [key, record] of buckets.entries()) {
-    record.timestamps = record.timestamps.filter((t) => now - t < windowMs);
-    if (record.timestamps.length === 0) {
-      buckets.delete(key);
-    }
+function keyFor(identifier: string, prefix: string): string {
+  const secret = process.env.RATE_LIMIT_SECRET;
+  if (process.env.NODE_ENV === "production" && (!secret || secret.length < 32)) {
+    throw new Error("RATE_LIMIT_SECRET must contain at least 32 characters");
+  }
+  return prefix + createHmac("sha256", secret || "development-only-rate-limit-key").update(identifier.trim().toLowerCase().slice(0, 320)).digest("hex");
+}
+/** A single conditional UPSERT serializes callers on D1, without a transaction callback. */
+export async function checkRateLimit(identifier: string, config: RateLimitConfig, now = Date.now()): Promise<RateLimitResult> {
+  if (!Number.isSafeInteger(config.maxAttempts) || config.maxAttempts < 1 || config.windowMs < 1000) throw new Error("Invalid rate policy");
+  const key = keyFor(identifier, config.keyPrefix);
+  const row = await rawGet<{ attempts: number; reset_at: number }>(
+    `INSERT INTO rate_limit_buckets (key, attempts, reset_at) VALUES (?, 1, ?)
+     ON CONFLICT(key) DO UPDATE SET
+       attempts = CASE WHEN reset_at <= ? THEN 1 ELSE attempts + 1 END,
+       reset_at = CASE WHEN reset_at <= ? THEN excluded.reset_at ELSE reset_at END
+     WHERE reset_at <= ? OR attempts < ? RETURNING attempts, reset_at`,
+    key, now + config.windowMs, now, now, now, config.maxAttempts,
+  );
+  if (row) return { allowed: true, remaining: config.maxAttempts - row.attempts, resetAt: row.reset_at };
+  const blocked = await rawGet<{ reset_at: number }>("SELECT reset_at FROM rate_limit_buckets WHERE key = ?", key);
+  return { allowed: false, remaining: 0, resetAt: blocked?.reset_at ?? now + config.windowMs };
+}
+/** Limits run before hashing, code generation, or outbound SMS; DB outages fail closed. */
+export async function enforceRateLimit(action: RateLimitAction, identifier?: string, suppliedHeaders?: Headers): Promise<boolean> {
+  try {
+    const h = suppliedHeaders ?? await requestHeaders();
+    // Cloudflare overwrites this header at its edge. Never trust X-Forwarded-For.
+    const ip = h.get("cf-connecting-ip") || (process.env.NODE_ENV === "production" ? "missing-edge-address" : "local");
+    const policy = policies[action];
+    if (!(await checkRateLimit(ip, { keyPrefix: `${action}:ip:`, windowMs: policy.windowMs, maxAttempts: policy.ip })).allowed) return false;
+    if (identifier && !(await checkRateLimit(identifier, { keyPrefix: `${action}:account:`, windowMs: policy.windowMs, maxAttempts: policy.account })).allowed) return false;
+    if (action === "sms" && !(await checkRateLimit("all", { keyPrefix: "sms:global:", windowMs: 86_400_000, maxAttempts: 1000 })).allowed) return false;
+    if (action === "telemetry" && !(await checkRateLimit("all", { keyPrefix: "telemetry:global:", windowMs: 3_600_000, maxAttempts: 2000 })).allowed) return false;
+    return true;
+  } catch {
+    console.error(JSON.stringify({ event: "rate_limit_unavailable", action }));
+    return false;
   }
 }
-
-export function checkRateLimit(
-  key: string,
-  limit: number,
-  windowMs: number,
-): { allowed: boolean; remaining: number; resetMs: number } {
-  const now = Date.now();
-  cleanupStale(windowMs);
-
-  let record = buckets.get(key);
-  if (!record) {
-    record = { timestamps: [] };
-    buckets.set(key, record);
-  }
-
-  // Remove timestamps outside the sliding window
-  record.timestamps = record.timestamps.filter((t) => now - t < windowMs);
-
-  if (record.timestamps.length >= limit) {
-    const oldest = record.timestamps[0] ?? now;
-    const resetMs = windowMs - (now - oldest);
-    return {
-      allowed: false,
-      remaining: 0,
-      resetMs: Math.max(0, resetMs),
-    };
-  }
-
-  record.timestamps.push(now);
-  return {
-    allowed: true,
-    remaining: limit - record.timestamps.length,
-    resetMs: windowMs,
-  };
-}
-
-/** Max 10 login/registration attempts per 5 minutes per identifier/IP */
-export function checkAuthRateLimit(identifier: string) {
-  return checkRateLimit(`auth:${identifier.toLowerCase().trim()}`, 10, 5 * 60 * 1000);
-}
-
-/** Max 5 SMS OTP requests per hour per phone number */
-export function checkSmsRateLimit(phone: string) {
-  return checkRateLimit(`sms:${phone.trim()}`, 5, 60 * 60 * 1000);
-}
-
-/** Max 10 feedback submissions per hour per user/IP */
-export function checkFeedbackRateLimit(userOrIp: string) {
-  return checkRateLimit(`feedback:${userOrIp.trim()}`, 10, 60 * 60 * 1000);
+export async function pruneRateLimits(now = Date.now()): Promise<number> {
+  return await rawRun("DELETE FROM rate_limit_buckets WHERE key IN (SELECT key FROM rate_limit_buckets WHERE reset_at < ? LIMIT 1000)", now - 86_400_000);
 }

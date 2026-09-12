@@ -12,12 +12,12 @@
  */
 import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
+import { Loader2, LogIn } from "lucide-react";
 import { Button, buttonClass, Card, Field, Input } from "@/components/ui";
 import { PasswordInput } from "@/components/password-input";
+import { GoogleMark } from "@/components/google-mark";
 import {
   PasswordChecklist,
-  PASSWORD_HINT,
 } from "@/components/password-rules";
 import type { AuthActionResult } from "@/lib/scoring";
 
@@ -66,10 +66,14 @@ export function AuthForm({
   // validation with nothing shown. Holding the identity fields in state keeps
   // what was typed so it can be edited rather than retyped.
   const [username, setUsername] = useState("");
-  const [name, setName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [identity, setIdentity] = useState("");
+  // The schema stores one display name, so the two visible inputs feed a single
+  // hidden field rather than changing the signup contract.
+  const fullName = `${firstName} ${lastName}`.trim();
   // The checklist only shows once typing starts, so the empty form stays calm.
-  const showRules = isSignup && password.length > 0;
+  const showRules = isSignup && (password.length > 0 || confirm.length > 0);
   const confirmState =
     confirm.length === 0
       ? "idle"
@@ -88,16 +92,17 @@ export function AuthForm({
   }, [state]);
 
   return (
-    <Card className="mx-auto w-full max-w-md space-y-5 p-6 sm:p-8 glass-card border border-primary/20">
+    <Card className="mx-auto w-full max-w-md space-y-3 px-6 py-3 sm:px-8 sm:py-4 glass-card border border-primary/20">
       <div className="space-y-1.5">
         <h1 className="text-2xl font-semibold">
           {isSignup ? "Create your ID" : "Welcome back"}
         </h1>
-        <p className="text-sm text-muted-fg">
-          {isSignup
-            ? "All you need is a unique username and a password. You can add Google or a phone number later, from Account, if you ever want an easier way back in."
-            : "Sign in with your username or linked email to pick up where you left off."}
-        </p>
+        {isSignup ? null : (
+          <p className="text-sm text-muted-fg">
+            Sign in with your username or linked email to pick up where you left
+            off.
+          </p>
+        )}
       </div>
 
       {error && ERRORS[error] ? (
@@ -110,37 +115,58 @@ export function AuthForm({
         </p>
       ) : null}
 
-      <form action={submit} className="space-y-4">
+      <form action={submit} className="space-y-3">
         {next ? <input type="hidden" name="next" value={next} /> : null}
 
         {isSignup ? (
           <>
-            <Field
-              label="Username"
-              hint="5–12 characters: letters, digits and underscores, starting with a letter. This is your login."
-            >
+            <Field label="Username">
               <Input
                 name="username"
                 autoComplete="username"
-                pattern="[A-Za-z][A-Za-z0-9_]{4,11}"
-                minLength={5}
-                maxLength={12}
+                pattern={"[A-Za-z][A-Za-z0-9._\\-]{3,14}"}
+                minLength={4}
+                maxLength={15}
                 required
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
                 data-testid="input-username"
               />
+              <p className="text-xs text-muted-fg">
+                Starts with a letter; 4–15 characters: a–z, 0–9, dot, hyphen,
+                underscore.
+              </p>
+              <p className="flex items-center gap-1.5 rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                <LogIn size={12} className="shrink-0" aria-hidden="true" />
+                This is your login name, used every time you sign in.
+              </p>
             </Field>
-            <Field label="Display name">
-              <Input
-                name="name"
-                autoComplete="name"
-                required
-                minLength={2}
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                data-testid="input-name"
-              />
+            <Field
+              label="Full name"
+              hint="2–30 characters. Shown on certificates and the leaderboard."
+            >
+              <input type="hidden" name="name" value={fullName} readOnly />
+              <div className="grid grid-cols-2 gap-3">
+                <Input
+                  autoComplete="given-name"
+                  aria-label="First name"
+                  required
+                  maxLength={30}
+                  placeholder="First name"
+                  value={firstName}
+                  onChange={(event) => setFirstName(event.target.value)}
+                  data-testid="input-name"
+                />
+                <Input
+                  autoComplete="family-name"
+                  aria-label="Last name"
+                  maxLength={29}
+                  placeholder="Last name"
+                  value={lastName}
+                  onChange={(event) => setLastName(event.target.value)}
+                  data-testid="input-name-last"
+                />
+              </div>
             </Field>
           </>
         ) : (
@@ -156,61 +182,45 @@ export function AuthForm({
           </Field>
         )}
 
-        <Field label="Password">
-          <PasswordInput
-            name="password"
-            autoComplete={isSignup ? "new-password" : "current-password"}
-            required
-            minLength={isSignup ? 6 : 1}
-            maxLength={isSignup ? 64 : undefined}
-            value={isSignup ? password : undefined}
-            onChange={
-              isSignup
-                ? (event) => setPassword(event.target.value)
-                : undefined
-            }
-            data-testid="input-password"
-          />
-        </Field>
-
-        {showRules ? <PasswordChecklist password={password} /> : null}
-
-        {isSignup ? (
-          <Field
-            label="Confirm password"
-            hint={
-              confirmState === "match"
-                ? "Passwords match."
-                : PASSWORD_HINT
-            }
-          >
+        <div className={isSignup ? "grid gap-4 sm:grid-cols-2" : ""}>
+          <Field label="Password">
             <PasswordInput
-              name="confirm"
-              autoComplete="new-password"
+              name="password"
+              autoComplete={isSignup ? "new-password" : "current-password"}
               required
-              minLength={6}
-              maxLength={64}
-              value={confirm}
-              onChange={(event) => setConfirm(event.target.value)}
-              data-testid="input-confirm"
+              minLength={isSignup ? 8 : 1}
+              maxLength={isSignup ? 64 : 1024}
+              value={isSignup ? password : undefined}
+              onChange={
+                isSignup
+                  ? (event) => setPassword(event.target.value)
+                  : undefined
+              }
+              data-testid="input-password"
             />
           </Field>
-        ) : null}
 
-        {isSignup && confirmState !== "idle" ? (
-          <p
-            role="status"
-            className={
-              confirmState === "match"
-                ? "-mt-2 text-xs font-medium text-good"
-                : "-mt-2 text-xs font-medium text-bad"
-            }
-            data-testid="text-confirm-status"
-          >
-            {confirmState === "match"
-              ? "✓ Passwords match"
-              : "✗ Passwords do not match yet"}
-          </p>
+          {isSignup ? (
+            <Field label="Confirm password">
+              <PasswordInput
+                name="confirm"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                maxLength={64}
+                value={confirm}
+                onChange={(event) => setConfirm(event.target.value)}
+                data-testid="input-confirm"
+              />
+            </Field>
+          ) : null}
+        </div>
+
+        {showRules ? (
+          <PasswordChecklist
+            password={password}
+            matchState={confirmState === "idle" ? undefined : confirmState}
+          />
         ) : null}
 
         {state && !state.ok ? (
@@ -308,26 +318,3 @@ export function AuthForm({
  * password and reset forms can show the identical list.
  */
 
-/** Google's four-colour mark, inlined so the button needs no network request. */
-function GoogleMark() {
-  return (
-    <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
-      <path
-        fill="#4285F4"
-        d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.71-1.57 2.68-3.89 2.68-6.62Z"
-      />
-      <path
-        fill="#34A853"
-        d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.81.54-1.85.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.34A8.99 8.99 0 0 0 9 18Z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V4.94H.96a9 9 0 0 0 0 8.12l3.01-2.34Z"
-      />
-      <path
-        fill="#EA4335"
-        d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59C13.46.9 11.43 0 9 0A8.99 8.99 0 0 0 .96 4.94l3.01 2.34C4.68 5.16 6.66 3.58 9 3.58Z"
-      />
-    </svg>
-  );
-}

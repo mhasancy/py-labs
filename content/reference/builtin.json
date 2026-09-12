@@ -612,8 +612,8 @@
       "description": "<p><code>globals()</code> gives access to names defined at the top level of the current module. It is mainly useful for advanced dynamic code and inspection.</p>",
       "params": [],
       "returns": "A dictionary representing the current global namespace.",
-      "example": "project = \"PyQuest\"\nprint(globals()[\"project\"])\n",
-      "output": "PyQuest",
+      "example": "project = \"PyLabs\"\nprint(globals()[\"project\"])\n",
+      "output": "PyLabs",
       "notes": [],
       "related": [
         "builtin-id",

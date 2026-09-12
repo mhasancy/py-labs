@@ -13,7 +13,7 @@ test("the home page states what the site is and links into the course", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle(/PyQuest/i);
+  await expect(page).toHaveTitle(/PyLabs/i);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
   // The two things a visitor can do without an account are the two calls to

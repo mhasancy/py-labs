@@ -14,7 +14,7 @@ import { Crumbs } from "@/components/crumbs";
 import { AdminNotificationForm } from "@/components/admin-notification-form";
 import { AdminNotificationDelete } from "@/components/admin-notification-delete";
 import { ClientDate } from "@/components/client-date";
-import { adminListNotifications } from "@/lib/queries";
+import { adminListNotifications } from "@/db/queries/notifications";
 import { requireAdmin, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -63,11 +63,11 @@ export default async function AdminNotificationsPage() {
         }
       />
 
-      <div className="space-y-6">
-        {/* Form section: full width across screen */}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+        {/* Compose section: narrower column, history gets more room */}
         <AdminNotificationForm />
 
-        {/* History table section: full width across screen */}
+        {/* History table section: wider column */}
         <Card className="p-5 sm:p-6">
           <div className="flex items-center justify-between border-b border-border pb-3">
             <div className="flex items-center gap-2">

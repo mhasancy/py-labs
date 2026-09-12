@@ -9,169 +9,680 @@
       "id": "errors-exceptions",
       "title": "Errors and Exceptions",
       "summary": "You will handle errors safely and create your own exception type.",
-      "minutes": 10,
+      "minutes": 16,
       "blocks": [
-        {"type": "heading", "text": "When code goes wrong"},
-        {"type": "text", "html": "<p>A <strong>syntax error</strong> means Python cannot understand how your code is written. An <strong>exception</strong> happens while Python is running code it did understand.</p><p>For example, a missing colon can cause a <code>SyntaxError</code>. Dividing by zero causes an exception at runtime.</p>"},
-        {"type": "table", "headers": ["Exception", "When it happens", "Example"], "rows": [["ZeroDivisionError", "You divide by zero", "10 / 0"], ["TypeError", "You use the wrong kind of value", "'2' + 2"], ["ValueError", "A value has the wrong form", "int('two')"], ["KeyError", "A dictionary key is missing", "scores['Sam']"]]},
-        {"type": "code", "code": "print(10 / 0)\n", "runnable": true, "caption": "Example: an exception stops the program", "output": "ZeroDivisionError: division by zero", "error": true},
-        {"type": "text", "html": "<p>This code is valid Python, so it starts running. Python then reaches <code>10 / 0</code> and raises <code>ZeroDivisionError</code>.</p>"},
-        {"type": "heading", "text": "Catch an exception"},
-        {"type": "code", "code": "def divide(a, b):\n    try:\n        result = a / b\n    except ZeroDivisionError:\n        print('Cannot divide by zero')\n    else:\n        print('Result:', result)\n    finally:\n        print('Finished')\n\ndivide(8, 2)\ndivide(8, 0)\n", "runnable": true, "caption": "Example: try, except, else, and finally", "output": "Result: 4.0\nFinished\nCannot divide by zero\nFinished"},
-        {"type": "text", "html": "<p>Put code that might fail in <code>try</code>. Use a specific <code>except ZeroDivisionError</code> to handle only that problem. <code>else</code> runs when nothing failed, and <code>finally</code> runs either way.</p><p>You can catch other types too, such as <code>except ValueError as error</code>. Prefer specific exception types so you do not hide unrelated bugs.</p>"},
-        {"type": "heading", "text": "Raise your own exception"},
-        {"type": "code", "code": "class TooYoungError(Exception):\n    pass\n\ndef enter_event(age):\n    if age < 18:\n        raise TooYoungError('You must be 18 or older.')\n    print('Welcome!')\n\ntry:\n    enter_event(16)\nexcept TooYoungError as error:\n    print(error)\n", "runnable": true, "caption": "Example: a custom exception class", "output": "You must be 18 or older."},
-        {"type": "note", "variant": "tip", "html": "<p>Make a custom exception by inheriting from <code>Exception</code>. Use <code>raise</code> when your program reaches a situation it should not accept.</p>"}
+        {
+          "type": "heading",
+          "text": "When code goes wrong"
+        },
+        {
+          "type": "text",
+          "html": "<p>A <strong>syntax error</strong> means Python cannot understand how your code is written. An <strong>exception</strong> happens while Python is running code it did understand.</p><p>For example, a missing colon can cause a <code>SyntaxError</code>. Dividing by zero causes an exception at runtime.</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Exception",
+            "When it happens",
+            "Example"
+          ],
+          "rows": [
+            [
+              "ZeroDivisionError",
+              "You divide by zero",
+              "10 / 0"
+            ],
+            [
+              "TypeError",
+              "You use the wrong kind of value",
+              "'2' + 2"
+            ],
+            [
+              "ValueError",
+              "A value has the wrong form",
+              "int('two')"
+            ],
+            [
+              "KeyError",
+              "A dictionary key is missing",
+              "scores['Sam']"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "code": "print(10 / 0)\n",
+          "runnable": true,
+          "caption": "Example: an exception stops the program",
+          "output": "ZeroDivisionError: division by zero",
+          "error": true
+        },
+        {
+          "type": "text",
+          "html": "<p>This code is valid Python, so it starts running. Python then reaches <code>10 / 0</code> and raises <code>ZeroDivisionError</code>.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Catch an exception"
+        },
+        {
+          "type": "code",
+          "code": "def divide(a, b):\n    try:\n        result = a / b\n    except ZeroDivisionError:\n        print('Cannot divide by zero')\n    else:\n        print('Result:', result)\n    finally:\n        print('Finished')\n\ndivide(8, 2)\ndivide(8, 0)\n",
+          "runnable": true,
+          "caption": "Example: try, except, else, and finally",
+          "output": "Result: 4.0\nFinished\nCannot divide by zero\nFinished"
+        },
+        {
+          "type": "text",
+          "html": "<p>Put code that might fail in <code>try</code>. Use a specific <code>except ZeroDivisionError</code> to handle only that problem. <code>else</code> runs when nothing failed, and <code>finally</code> runs either way.</p><p>You can catch other types too, such as <code>except ValueError as error</code>. Prefer specific exception types so you do not hide unrelated bugs.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Raise your own exception"
+        },
+        {
+          "type": "code",
+          "code": "class TooYoungError(Exception):\n    pass\n\ndef enter_event(age):\n    if age < 18:\n        raise TooYoungError('You must be 18 or older.')\n    print('Welcome!')\n\ntry:\n    enter_event(16)\nexcept TooYoungError as error:\n    print(error)\n",
+          "runnable": true,
+          "caption": "Example: a custom exception class",
+          "output": "You must be 18 or older."
+        },
+        {
+          "type": "note",
+          "variant": "tip",
+          "html": "<p>Make a custom exception by inheriting from <code>Exception</code>. Use <code>raise</code> when your program reaches a situation it should not accept.</p>"
+        }
       ],
-      "keyPoints": ["Syntax errors prevent code from starting.", "Exceptions happen while code runs.", "Use specific except clauses when possible.", "else and finally have predictable jobs.", "You can raise custom exceptions."],
+      "keyPoints": [
+        "Syntax errors prevent code from starting.",
+        "Exceptions happen while code runs.",
+        "Use specific except clauses when possible.",
+        "else and finally have predictable jobs.",
+        "You can raise custom exceptions."
+      ],
       "quiz": [
-        {"q": "Which exception is raised by 5 / 0?", "options": ["TypeError", "ZeroDivisionError", "ValueError", "KeyError"], "answer": 1, "explain": "Division by zero raises ZeroDivisionError."},
-        {"q": "When does a try block's else block run?", "options": ["Only after an exception", "Before try", "When no exception occurs", "Never"], "answer": 2, "explain": "The else block runs if the try block finishes without an exception."},
-        {"q": "What should a custom exception class inherit from?", "options": ["object only", "Exception", "str", "list"], "answer": 1, "explain": "Custom exceptions normally inherit from Exception."}
+        {
+          "q": "Which exception is raised by 5 / 0?",
+          "options": [
+            "TypeError",
+            "ZeroDivisionError",
+            "ValueError",
+            "KeyError"
+          ],
+          "answer": 1,
+          "explain": "Division by zero raises ZeroDivisionError."
+        },
+        {
+          "q": "When does a try block's else block run?",
+          "options": [
+            "Only after an exception",
+            "Before try",
+            "When no exception occurs",
+            "Never"
+          ],
+          "answer": 2,
+          "explain": "The else block runs if the try block finishes without an exception."
+        },
+        {
+          "q": "What should a custom exception class inherit from?",
+          "options": [
+            "object only",
+            "Exception",
+            "str",
+            "list"
+          ],
+          "answer": 1,
+          "explain": "Custom exceptions normally inherit from Exception."
+        }
       ],
-      "exercise": {"prompt": "<p>Create a <code>try</code>/<code>except</code> statement that tries to convert <code>'cat'</code> with <code>int()</code>. Catch <code>ValueError</code> and print <code>Not a number</code>.</p>", "starter": "# Write your code below\n", "solution": "try:\n    int('cat')\nexcept ValueError:\n    print('Not a number')\n", "expectedOutput": "Not a number",
+      "exercise": {
+        "prompt": "<p>Create a <code>try</code>/<code>except</code> statement that tries to convert <code>'cat'</code> with <code>int()</code>. Catch <code>ValueError</code> and print <code>Not a number</code>.</p>",
+        "starter": "# Write your code below\n",
+        "solution": "try:\n    int('cat')\nexcept ValueError:\n    print('Not a number')\n",
+        "expectedOutput": "Not a number",
         "hints": [
           "Put the conversion that might fail inside a try block.",
           "Converting the text cat with int raises a ValueError.",
           "Use except ValueError: and print Not a number inside that block."
         ],
-        "tests": "assert 'not a number' in OUTPUT.lower(), \"Catch the conversion error and print Not a number.\"\nassert OUTPUT.strip(), \"Your except block should print a helpful message.\""}
+        "tests": "assert 'not a number' in OUTPUT.lower(), \"Catch the conversion error and print Not a number.\"\nassert OUTPUT.strip(), \"Your except block should print a helpful message.\""
+      }
     },
     {
       "id": "file-handling",
       "title": "File Handling",
       "summary": "You will write, read, append, and loop through text files safely.",
-      "minutes": 10,
+      "minutes": 16,
       "blocks": [
-        {"type": "heading", "text": "Open a file"},
-        {"type": "text", "html": "<p>A file lets your program keep text after it finishes. Use <code>open()</code> to access a file, then use <code>with</code> so Python closes it for you.</p><p>These examples use <code>demo.txt</code> in the current directory, which works in the browser sandbox.</p>"},
-        {"type": "table", "headers": ["Mode", "Meaning", "Use"], "rows": [["'r'", "Read an existing file", "Read text"], ["'w'", "Write and replace existing content", "Create a fresh file"], ["'a'", "Append to the end", "Add another line"], ["'x'", "Create a new file only", "Avoid overwriting"], ["'r+'", "Read and write", "Update a file"]]},
-        {"type": "code", "code": "with open(\"demo.txt\", \"w\") as file:\n    file.write('First line\\nSecond line\\n')\n\nprint('Saved demo.txt')\n", "runnable": true, "caption": "Example: write a file with with open()", "output": "Saved demo.txt"},
-        {"type": "text", "html": "<p>The <code>'w'</code> mode creates the file if needed. If it already exists, its old contents are replaced. The <code>with</code> block closes the file when the indented code ends.</p>"},
-        {"type": "heading", "text": "Read file contents"},
-        {"type": "code", "code": "with open('demo.txt', 'w', encoding='utf-8') as file:\n    file.write('First line\\nSecond line\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as file:\n    contents = file.read()\n\nprint(contents, end='')\n", "runnable": true, "caption": "Example: read the whole file", "output": "First line\nSecond line"},
-        {"type": "text", "html": "<p><code>read()</code> returns the entire file as one string. Here <code>end=''</code> avoids adding an extra blank line because the file text already ends with a newline.</p>"},
+        {
+          "type": "heading",
+          "text": "Open a file"
+        },
+        {
+          "type": "text",
+          "html": "<p>A file lets your program keep text after it finishes. Use <code>open()</code> to access a file, then use <code>with</code> so Python closes it for you.</p><p>These examples use <code>demo.txt</code> in the current directory, which works in the browser sandbox.</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Mode",
+            "Meaning",
+            "Use"
+          ],
+          "rows": [
+            [
+              "'r'",
+              "Read an existing file",
+              "Read text"
+            ],
+            [
+              "'w'",
+              "Write and replace existing content",
+              "Create a fresh file"
+            ],
+            [
+              "'a'",
+              "Append to the end",
+              "Add another line"
+            ],
+            [
+              "'x'",
+              "Create a new file only",
+              "Avoid overwriting"
+            ],
+            [
+              "'r+'",
+              "Read and write",
+              "Update a file"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "code": "with open(\"demo.txt\", \"w\") as file:\n    file.write('First line\\nSecond line\\n')\n\nprint('Saved demo.txt')\n",
+          "runnable": true,
+          "caption": "Example: write a file with with open()",
+          "output": "Saved demo.txt"
+        },
+        {
+          "type": "text",
+          "html": "<p>The <code>'w'</code> mode creates the file if needed. If it already exists, its old contents are replaced. The <code>with</code> block closes the file when the indented code ends.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Read file contents"
+        },
+        {
+          "type": "code",
+          "code": "with open('demo.txt', 'w', encoding='utf-8') as file:\n    file.write('First line\\nSecond line\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as file:\n    contents = file.read()\n\nprint(contents, end='')\n",
+          "runnable": true,
+          "caption": "Example: read the whole file",
+          "output": "First line\nSecond line"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>read()</code> returns the entire file as one string. Here <code>end=''</code> avoids adding an extra blank line because the file text already ends with a newline.</p>"
+        },
         {
           "type": "heading",
           "text": "Reading lines from files"
         },
-        {"type": "code", "code": "with open('demo.txt', 'w', encoding='utf-8') as file:\n    file.write('First line\\nSecond line\\nThird line\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as file:\n    first_line = file.readline().strip()\n    remaining_lines = file.readlines()\n\nprint(first_line)\nfor line in remaining_lines:\n    print(line.strip())\n", "runnable": true, "caption": "Example: readline(), readlines(), and a loop", "output": "First line\nSecond line\nThird line"},
-        {"type": "text", "html": "<p><code>readline()</code> gets one line. <code>readlines()</code> gets the remaining lines as a list. You can also loop directly over a file to handle one line at a time.</p>"},
-        {"type": "code", "code": "with open('demo.txt', 'w', encoding='utf-8') as file:\n    file.write('First line\\nSecond line\\n')\n\nwith open('demo.txt', 'a', encoding='utf-8') as file:\n    file.write('Third line\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as file:\n    for line in file:\n        print(line.rstrip())\n", "runnable": true, "caption": "Example: append, then read back", "output": "First line\nSecond line\nThird line"},
-        {"type": "note", "variant": "warning", "html": "<p>Use <code>'w'</code> carefully: it replaces file contents. Choose <code>'a'</code> when you want to keep what is already there and add more text.</p>"}
+        {
+          "type": "code",
+          "code": "with open('demo.txt', 'w', encoding='utf-8') as file:\n    file.write('First line\\nSecond line\\nThird line\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as file:\n    first_line = file.readline().strip()\n    remaining_lines = file.readlines()\n\nprint(first_line)\nfor line in remaining_lines:\n    print(line.strip())\n",
+          "runnable": true,
+          "caption": "Example: readline(), readlines(), and a loop",
+          "output": "First line\nSecond line\nThird line"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>readline()</code> gets one line. <code>readlines()</code> gets the remaining lines as a list. You can also loop directly over a file to handle one line at a time.</p>"
+        },
+        {
+          "type": "code",
+          "code": "with open('demo.txt', 'w', encoding='utf-8') as file:\n    file.write('First line\\nSecond line\\n')\n\nwith open('demo.txt', 'a', encoding='utf-8') as file:\n    file.write('Third line\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as file:\n    for line in file:\n        print(line.rstrip())\n",
+          "runnable": true,
+          "caption": "Example: append, then read back",
+          "output": "First line\nSecond line\nThird line"
+        },
+        {
+          "type": "note",
+          "variant": "warning",
+          "html": "<p>Use <code>'w'</code> carefully: it replaces file contents. Choose <code>'a'</code> when you want to keep what is already there and add more text.</p>"
+        }
       ],
-      "keyPoints": ["Use with open() so files close automatically.", "The w mode replaces old content.", "read() returns the entire file as one string.", "readline() and readlines() work with lines.", "Use a mode to control how you access a file."],
+      "keyPoints": [
+        "Use with open() so files close automatically.",
+        "The w mode replaces old content.",
+        "read() returns the entire file as one string.",
+        "readline() and readlines() work with lines.",
+        "Use a mode to control how you access a file."
+      ],
       "quiz": [
-        {"q": "Which mode adds text to the end of a file?", "options": ["'r'", "'w'", "'a'", "'x'"], "answer": 2, "explain": "The a mode appends new text without replacing existing content."},
-        {"q": "What does file.read() return?", "options": ["One character", "The whole file as a string", "A dictionary", "Only the first line"], "answer": 1, "explain": "read() returns all remaining file contents as one string."},
-        {"q": "Why use with open(...) as file?", "options": ["It makes files faster", "It closes the file automatically", "It prevents all errors", "It only reads files"], "answer": 1, "explain": "The with block closes the file when its block finishes."}
+        {
+          "q": "Which mode adds text to the end of a file?",
+          "options": [
+            "'r'",
+            "'w'",
+            "'a'",
+            "'x'"
+          ],
+          "answer": 2,
+          "explain": "The a mode appends new text without replacing existing content."
+        },
+        {
+          "q": "What does file.read() return?",
+          "options": [
+            "One character",
+            "The whole file as a string",
+            "A dictionary",
+            "Only the first line"
+          ],
+          "answer": 1,
+          "explain": "read() returns all remaining file contents as one string."
+        },
+        {
+          "q": "Why use with open(...) as file?",
+          "options": [
+            "It makes files faster",
+            "It closes the file automatically",
+            "It prevents all errors",
+            "It only reads files"
+          ],
+          "answer": 1,
+          "explain": "The with block closes the file when its block finishes."
+        }
       ],
-      "exercise": {"prompt": "<p>Write <code>Hello file!</code> followed by a newline to <code>demo.txt</code>. Then read the file and print its contents without adding an extra newline.</p>", "starter": "# Write your code below\n", "solution": "with open('demo.txt', 'w', encoding='utf-8') as file:\n    file.write('Hello file!\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as file:\n    print(file.read(), end='')\n", "expectedOutput": "Hello file!",
+      "exercise": {
+        "prompt": "<p>Write <code>Hello file!</code> followed by a newline to <code>demo.txt</code>. Then read the file and print its contents without adding an extra newline.</p>",
+        "starter": "# Write your code below\n",
+        "solution": "with open('demo.txt', 'w', encoding='utf-8') as file:\n    file.write('Hello file!\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as file:\n    print(file.read(), end='')\n",
+        "expectedOutput": "Hello file!",
         "hints": [
           "Open demo.txt in write mode to put text into it, then open it again in read mode.",
           "A with open(...) block closes the file automatically when the block ends.",
           "Write 'Hello file!\\n', then print(file.read(), end='') after reopening the file."
         ],
-        "tests": "assert OUTPUT.strip() == 'Hello file!', \"Read demo.txt back and print Hello file! without extra text.\"\nassert open('demo.txt', 'r', encoding='utf-8').read() == 'Hello file!\\n', \"Write Hello file! followed by a newline to demo.txt.\"\nassert 'Hello file!' in OUTPUT, \"Make sure the file contents are printed after reading the file.\""}
+        "tests": "assert OUTPUT.strip() == 'Hello file!', \"Read demo.txt back and print Hello file! without extra text.\"\nassert open('demo.txt', 'r', encoding='utf-8').read() == 'Hello file!\\n', \"Write Hello file! followed by a newline to demo.txt.\"\nassert 'Hello file!' in OUTPUT, \"Make sure the file contents are printed after reading the file.\""
+      }
     },
     {
       "id": "oop-classes",
       "title": "Classes and Objects",
       "summary": "You will create classes, objects, attributes, methods, and useful string output.",
-      "minutes": 11,
+      "minutes": 18,
       "blocks": [
-        {"type": "heading", "text": "Build your own object type"},
-        {"type": "text", "html": "<p>A <strong>class</strong> is a blueprint. An <strong>object</strong> is one thing made from that blueprint. Classes help you group related data and actions.</p>"},
-        {"type": "syntax", "html": "<p>A class can store data on each object and define methods.</p>", "code": "class ClassName:\n    def __init__(self, value):\n        self.value = value\n\n    def show(self):\n        print(self.value)\n"},
-        {"type": "code", "code": "class Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def introduce(self):\n        print(f'My name is {self.name}.')\n\npet = Dog('Milo', 3)\nprint(pet.age)\npet.introduce()\n", "runnable": true, "caption": "Example: __init__, self, and a method", "output": "3\nMy name is Milo."},
-        {"type": "text", "html": "<p><code>__init__</code> runs when you create an object. <code>self</code> means the current object, so <code>self.name</code> and <code>self.age</code> belong to that dog.</p>"},
-        {"type": "heading", "text": "Instance and class attributes"},
-        {"type": "code", "code": "class Student:\n    school = 'PyQuest Academy'\n\n    def __init__(self, name):\n        self.name = name\n\n    def describe(self):\n        print(f'{self.name} studies at {self.school}.')\n\nfirst = Student('Ava')\nsecond = Student('Noah')\nfirst.describe()\nsecond.describe()\nprint(Student.school)\n", "runnable": true, "caption": "Example: multiple objects and a class attribute", "output": "Ava studies at PyQuest Academy.\nNoah studies at PyQuest Academy.\nPyQuest Academy"},
-        {"type": "table", "headers": ["Attribute type", "Where it is stored", "Example"], "rows": [["Instance attribute", "On one object", "self.name"], ["Class attribute", "On the class, shared by objects", "Student.school"]]},
-        {"type": "text", "html": "<p>Each student has its own <code>name</code> instance attribute. Both students can use the shared <code>school</code> class attribute. A function inside a class is called a <strong>method</strong>.</p>"},
-        {"type": "heading", "text": "Choose a readable string"},
-        {"type": "code", "code": "class Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n\n    def __str__(self):\n        return f'{self.title} ({self.pages} pages)'\n\nbook = Book('Python Basics', 120)\nprint(book)\n", "runnable": true, "caption": "Example: __str__ controls print()", "output": "Python Basics (120 pages)"},
-        {"type": "note", "variant": "tip", "html": "<p>Use <code>__str__</code> to return a short, useful description of an object. Python uses that string when you pass the object to <code>print()</code>.</p>"}
+        {
+          "type": "heading",
+          "text": "Build your own object type"
+        },
+        {
+          "type": "text",
+          "html": "<p>A <strong>class</strong> is a blueprint. An <strong>object</strong> is one thing made from that blueprint. Classes help you group related data and actions.</p>"
+        },
+        {
+          "type": "syntax",
+          "html": "<p>A class can store data on each object and define methods.</p>",
+          "code": "class ClassName:\n    def __init__(self, value):\n        self.value = value\n\n    def show(self):\n        print(self.value)\n"
+        },
+        {
+          "type": "code",
+          "code": "class Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def introduce(self):\n        print(f'My name is {self.name}.')\n\npet = Dog('Milo', 3)\nprint(pet.age)\npet.introduce()\n",
+          "runnable": true,
+          "caption": "Example: __init__, self, and a method",
+          "output": "3\nMy name is Milo."
+        },
+        {
+          "type": "text",
+          "html": "<p><code>__init__</code> runs when you create an object. <code>self</code> means the current object, so <code>self.name</code> and <code>self.age</code> belong to that dog.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Instance and class attributes"
+        },
+        {
+          "type": "code",
+          "code": "class Student:\n    school = 'PyLabs Academy'\n\n    def __init__(self, name):\n        self.name = name\n\n    def describe(self):\n        print(f'{self.name} studies at {self.school}.')\n\nfirst = Student('Ava')\nsecond = Student('Noah')\nfirst.describe()\nsecond.describe()\nprint(Student.school)\n",
+          "runnable": true,
+          "caption": "Example: multiple objects and a class attribute",
+          "output": "Ava studies at PyLabs Academy.\nNoah studies at PyLabs Academy.\nPyLabs Academy"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Attribute type",
+            "Where it is stored",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Instance attribute",
+              "On one object",
+              "self.name"
+            ],
+            [
+              "Class attribute",
+              "On the class, shared by objects",
+              "Student.school"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "html": "<p>Each student has its own <code>name</code> instance attribute. Both students can use the shared <code>school</code> class attribute. A function inside a class is called a <strong>method</strong>.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Choose a readable string"
+        },
+        {
+          "type": "code",
+          "code": "class Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n\n    def __str__(self):\n        return f'{self.title} ({self.pages} pages)'\n\nbook = Book('Python Basics', 120)\nprint(book)\n",
+          "runnable": true,
+          "caption": "Example: __str__ controls print()",
+          "output": "Python Basics (120 pages)"
+        },
+        {
+          "type": "note",
+          "variant": "tip",
+          "html": "<p>Use <code>__str__</code> to return a short, useful description of an object. Python uses that string when you pass the object to <code>print()</code>.</p>"
+        }
       ],
-      "keyPoints": ["A class is a blueprint for objects.", "__init__ sets up a new object.", "self refers to the current object.", "Instance attributes belong to one object.", "__str__ makes printed objects readable."],
+      "keyPoints": [
+        "A class is a blueprint for objects.",
+        "__init__ sets up a new object.",
+        "self refers to the current object.",
+        "Instance attributes belong to one object.",
+        "__str__ makes printed objects readable."
+      ],
       "quiz": [
-        {"q": "What runs when you create a new object?", "options": ["__str__", "__init__", "print", "return"], "answer": 1, "explain": "Python calls __init__ when a new object is created."},
-        {"q": "Which attribute belongs to each separate object?", "options": ["An instance attribute", "A class attribute", "A module attribute", "A built-in attribute"], "answer": 0, "explain": "Each object can have its own instance attributes."},
-        {"q": "What does __str__ provide?", "options": ["A number only", "A readable string for an object", "A new class", "A file name"], "answer": 1, "explain": "__str__ returns the string used by print() for an object."}
+        {
+          "q": "What runs when you create a new object?",
+          "options": [
+            "__str__",
+            "__init__",
+            "print",
+            "return"
+          ],
+          "answer": 1,
+          "explain": "Python calls __init__ when a new object is created."
+        },
+        {
+          "q": "Which attribute belongs to each separate object?",
+          "options": [
+            "An instance attribute",
+            "A class attribute",
+            "A module attribute",
+            "A built-in attribute"
+          ],
+          "answer": 0,
+          "explain": "Each object can have its own instance attributes."
+        },
+        {
+          "q": "What does __str__ provide?",
+          "options": [
+            "A number only",
+            "A readable string for an object",
+            "A new class",
+            "A file name"
+          ],
+          "answer": 1,
+          "explain": "__str__ returns the string used by print() for an object."
+        }
       ],
-      "exercise": {"prompt": "<p>Create a <code>Circle</code> class. Its <code>__init__</code> method should save a <code>radius</code>. Add a <code>show_radius</code> method that prints <code>Radius: 4</code> for a circle with radius 4.</p>", "starter": "# Write your code below\n", "solution": "class Circle:\n    def __init__(self, radius):\n        self.radius = radius\n\n    def show_radius(self):\n        print(f'Radius: {self.radius}')\n\ncircle = Circle(4)\ncircle.show_radius()\n", "expectedOutput": "Radius: 4",
+      "exercise": {
+        "prompt": "<p>Create a <code>Circle</code> class. Its <code>__init__</code> method should save a <code>radius</code>. Add a <code>show_radius</code> method that prints <code>Radius: 4</code> for a circle with radius 4.</p>",
+        "starter": "# Write your code below\n",
+        "solution": "class Circle:\n    def __init__(self, radius):\n        self.radius = radius\n\n    def show_radius(self):\n        print(f'Radius: {self.radius}')\n\ncircle = Circle(4)\ncircle.show_radius()\n",
+        "expectedOutput": "Radius: 4",
         "hints": [
           "Define the class first, then use __init__ to receive the radius value.",
           "Store the supplied value as self.radius so other methods can use it.",
           "In show_radius, print f'Radius: {self.radius}' and call it on Circle(4)."
         ],
-        "tests": "import io\nfrom contextlib import redirect_stdout\nassert callable(globals().get('Circle')), \"Define a class named Circle.\"\ncircle_for_test = Circle(4)\nassert getattr(circle_for_test, 'radius', None) == 4, \"Store the constructor's radius value as self.radius.\"\nassert callable(getattr(circle_for_test, 'show_radius', None)), \"Add a show_radius method to Circle.\"\ncircle_output = io.StringIO()\nwith redirect_stdout(circle_output):\n    circle_for_test.show_radius()\nassert '4' in circle_output.getvalue() and '4' in OUTPUT, \"Have show_radius use the saved radius, then call it for Circle(4).\""}
+        "tests": "import io\nfrom contextlib import redirect_stdout\nassert callable(globals().get('Circle')), \"Define a class named Circle.\"\ncircle_for_test = Circle(4)\nassert getattr(circle_for_test, 'radius', None) == 4, \"Store the constructor's radius value as self.radius.\"\nassert callable(getattr(circle_for_test, 'show_radius', None)), \"Add a show_radius method to Circle.\"\ncircle_output = io.StringIO()\nwith redirect_stdout(circle_output):\n    circle_for_test.show_radius()\nassert '4' in circle_output.getvalue() and '4' in OUTPUT, \"Have show_radius use the saved radius, then call it for Circle(4).\""
+      }
     },
     {
       "id": "inheritance",
       "title": "Inheritance and Polymorphism",
       "summary": "You will reuse parent class code and call matching methods on different objects.",
-      "minutes": 10,
+      "minutes": 16,
       "blocks": [
-        {"type": "heading", "text": "Start with a parent class"},
-        {"type": "text", "html": "<p><strong>Inheritance</strong> lets a child class reuse a parent class. The child can keep a method, add a method, or replace a method with its own version.</p>"},
-        {"type": "syntax", "html": "<p>Put the parent class in parentheses after the child class name.</p>", "code": "class Parent:\n    def action(self):\n        print('Parent action')\n\nclass Child(Parent):\n    pass\n"},
-        {"type": "code", "code": "class Animal:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        print(f'{self.name} makes a sound.')\n\nclass Dog(Animal):\n    def speak(self):\n        print(f'{self.name} says woof!')\n\n    def describe(self):\n        super().speak()\n\npet = Dog('Milo')\npet.speak()\npet.describe()\n", "runnable": true, "caption": "Example: override a method and use super()", "output": "Milo says woof!\nMilo makes a sound."},
-        {"type": "text", "html": "<p><code>Dog.speak()</code> overrides, or replaces, the parent version. Inside <code>describe()</code>, <code>super().speak()</code> calls the parent class method.</p>"},
-        {"type": "heading", "text": "Check an object's type"},
-        {"type": "code", "code": "class Animal:\n    pass\n\nclass Cat(Animal):\n    pass\n\nwhiskers = Cat()\nprint(isinstance(whiskers, Cat))\nprint(isinstance(whiskers, Animal))\n", "runnable": true, "caption": "Example: isinstance() with inheritance", "output": "True\nTrue"},
-        {"type": "text", "html": "<p><code>isinstance(object, ClassName)</code> checks whether an object is made from a class or one of its child classes. A <code>Cat</code> is also an <code>Animal</code>.</p>"},
-        {"type": "heading", "text": "One method, many object types"},
-        {"type": "code", "code": "class Dog:\n    def speak(self):\n        return 'Woof'\n\nclass Cat:\n    def speak(self):\n        return 'Meow'\n\nclass Duck:\n    def speak(self):\n        return 'Quack'\n\nanimals = [Dog(), Cat(), Duck()]\nfor animal in animals:\n    print(animal.speak())\n", "runnable": true, "caption": "Example: polymorphism in a loop", "output": "Woof\nMeow\nQuack"},
-        {"type": "text", "html": "<p>This is <strong>polymorphism</strong>: the loop uses the same <code>speak()</code> call, while each object responds in its own way. The classes do not need identical internal code.</p>"},
-        {"type": "note", "variant": "info", "html": "<p>Python also supports <strong>multiple inheritance</strong>, where a class has more than one parent: <code>class FlyingDog(Dog, Flyer):</code>. Use it sparingly because it can make code harder to follow.</p>"}
+        {
+          "type": "heading",
+          "text": "Start with a parent class"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Inheritance</strong> lets a child class reuse a parent class. The child can keep a method, add a method, or replace a method with its own version.</p>"
+        },
+        {
+          "type": "syntax",
+          "html": "<p>Put the parent class in parentheses after the child class name.</p>",
+          "code": "class Parent:\n    def action(self):\n        print('Parent action')\n\nclass Child(Parent):\n    pass\n"
+        },
+        {
+          "type": "code",
+          "code": "class Animal:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        print(f'{self.name} makes a sound.')\n\nclass Dog(Animal):\n    def speak(self):\n        print(f'{self.name} says woof!')\n\n    def describe(self):\n        super().speak()\n\npet = Dog('Milo')\npet.speak()\npet.describe()\n",
+          "runnable": true,
+          "caption": "Example: override a method and use super()",
+          "output": "Milo says woof!\nMilo makes a sound."
+        },
+        {
+          "type": "text",
+          "html": "<p><code>Dog.speak()</code> overrides, or replaces, the parent version. Inside <code>describe()</code>, <code>super().speak()</code> calls the parent class method.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Check an object's type"
+        },
+        {
+          "type": "code",
+          "code": "class Animal:\n    pass\n\nclass Cat(Animal):\n    pass\n\nwhiskers = Cat()\nprint(isinstance(whiskers, Cat))\nprint(isinstance(whiskers, Animal))\n",
+          "runnable": true,
+          "caption": "Example: isinstance() with inheritance",
+          "output": "True\nTrue"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>isinstance(object, ClassName)</code> checks whether an object is made from a class or one of its child classes. A <code>Cat</code> is also an <code>Animal</code>.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "One method, many object types"
+        },
+        {
+          "type": "code",
+          "code": "class Dog:\n    def speak(self):\n        return 'Woof'\n\nclass Cat:\n    def speak(self):\n        return 'Meow'\n\nclass Duck:\n    def speak(self):\n        return 'Quack'\n\nanimals = [Dog(), Cat(), Duck()]\nfor animal in animals:\n    print(animal.speak())\n",
+          "runnable": true,
+          "caption": "Example: polymorphism in a loop",
+          "output": "Woof\nMeow\nQuack"
+        },
+        {
+          "type": "text",
+          "html": "<p>This is <strong>polymorphism</strong>: the loop uses the same <code>speak()</code> call, while each object responds in its own way. The classes do not need identical internal code.</p>"
+        },
+        {
+          "type": "note",
+          "variant": "info",
+          "html": "<p>Python also supports <strong>multiple inheritance</strong>, where a class has more than one parent: <code>class FlyingDog(Dog, Flyer):</code>. Use it sparingly because it can make code harder to follow.</p>"
+        }
       ],
-      "keyPoints": ["A child class can reuse a parent class.", "Overriding replaces an inherited method.", "super() calls a parent implementation.", "isinstance() recognizes parent-child relationships.", "Polymorphism lets one call work with many objects."],
+      "keyPoints": [
+        "A child class can reuse a parent class.",
+        "Overriding replaces an inherited method.",
+        "super() calls a parent implementation.",
+        "isinstance() recognizes parent-child relationships.",
+        "Polymorphism lets one call work with many objects."
+      ],
       "quiz": [
-        {"q": "What does method overriding do?", "options": ["Deletes a class", "Replaces an inherited method in a child", "Creates a file", "Stops a loop"], "answer": 1, "explain": "A child can define a method with the same name to replace the inherited version."},
-        {"q": "What does super() usually help you do?", "options": ["Call a parent class method", "Create a syntax error", "Read a file", "Convert a string"], "answer": 0, "explain": "super() gives access to behavior from the parent class."},
-        {"q": "What is polymorphism in the animal loop?", "options": ["Every object returns the same sound", "One method call works with different object behaviors", "A class has no methods", "An object has no type"], "answer": 1, "explain": "Each object responds to speak() in its own way."}
+        {
+          "q": "What does method overriding do?",
+          "options": [
+            "Deletes a class",
+            "Replaces an inherited method in a child",
+            "Creates a file",
+            "Stops a loop"
+          ],
+          "answer": 1,
+          "explain": "A child can define a method with the same name to replace the inherited version."
+        },
+        {
+          "q": "What does super() usually help you do?",
+          "options": [
+            "Call a parent class method",
+            "Create a syntax error",
+            "Read a file",
+            "Convert a string"
+          ],
+          "answer": 0,
+          "explain": "super() gives access to behavior from the parent class."
+        },
+        {
+          "q": "What is polymorphism in the animal loop?",
+          "options": [
+            "Every object returns the same sound",
+            "One method call works with different object behaviors",
+            "A class has no methods",
+            "An object has no type"
+          ],
+          "answer": 1,
+          "explain": "Each object responds to speak() in its own way."
+        }
       ],
-      "exercise": {"prompt": "<p>Create a parent class <code>Vehicle</code> with a <code>move</code> method that prints <code>Moving</code>. Create a child class <code>Bike</code> that overrides it to print <code>Pedaling</code>. Create a Bike and call <code>move()</code>.</p>", "starter": "# Write your code below\n", "solution": "class Vehicle:\n    def move(self):\n        print('Moving')\n\nclass Bike(Vehicle):\n    def move(self):\n        print('Pedaling')\n\nbike = Bike()\nbike.move()\n", "expectedOutput": "Pedaling",
+      "exercise": {
+        "prompt": "<p>Create a parent class <code>Vehicle</code> with a <code>move</code> method that prints <code>Moving</code>. Create a child class <code>Bike</code> that overrides it to print <code>Pedaling</code>. Create a Bike and call <code>move()</code>.</p>",
+        "starter": "# Write your code below\n",
+        "solution": "class Vehicle:\n    def move(self):\n        print('Moving')\n\nclass Bike(Vehicle):\n    def move(self):\n        print('Pedaling')\n\nbike = Bike()\nbike.move()\n",
+        "expectedOutput": "Pedaling",
         "hints": [
           "Write Vehicle first, with a move method that prints Moving.",
           "Make Bike inherit from Vehicle by writing class Bike(Vehicle).",
           "Define move again inside Bike so it prints Pedaling, then call Bike().move()."
         ],
-        "tests": "import io\nfrom contextlib import redirect_stdout\nassert callable(globals().get('Vehicle')) and callable(globals().get('Bike')), \"Define both the Vehicle parent class and the Bike child class.\"\nbike_for_test = Bike()\nassert isinstance(bike_for_test, Vehicle), \"Make Bike inherit from Vehicle.\"\nassert callable(getattr(Vehicle(), 'move', None)) and callable(getattr(bike_for_test, 'move', None)), \"Give both classes a move method.\"\nbike_output = io.StringIO()\nwith redirect_stdout(bike_output):\n    bike_for_test.move()\nassert 'pedaling' in bike_output.getvalue().lower() and 'pedaling' in OUTPUT.lower(), \"Override Bike.move so a Bike pedals when move is called.\""}
+        "tests": "import io\nfrom contextlib import redirect_stdout\nassert callable(globals().get('Vehicle')) and callable(globals().get('Bike')), \"Define both the Vehicle parent class and the Bike child class.\"\nbike_for_test = Bike()\nassert isinstance(bike_for_test, Vehicle), \"Make Bike inherit from Vehicle.\"\nassert callable(getattr(Vehicle(), 'move', None)) and callable(getattr(bike_for_test, 'move', None)), \"Give both classes a move method.\"\nbike_output = io.StringIO()\nwith redirect_stdout(bike_output):\n    bike_for_test.move()\nassert 'pedaling' in bike_output.getvalue().lower() and 'pedaling' in OUTPUT.lower(), \"Override Bike.move so a Bike pedals when move is called.\""
+      }
     },
     {
       "id": "iterators-generators",
       "title": "Iterators, Generators and Next Steps",
       "summary": "You will get values one at a time with iterators and generators, then plan your next practice.",
-      "minutes": 10,
+      "minutes": 16,
       "blocks": [
-        {"type": "heading", "text": "Get one value at a time"},
-        {"type": "text", "html": "<p>An <strong>iterator</strong> remembers its position in a collection. Call <code>iter()</code> to get an iterator and <code>next()</code> to request its next value.</p>"},
-        {"type": "code", "code": "colors = ['red', 'green', 'blue']\ncolor_iterator = iter(colors)\n\nprint(next(color_iterator))\nprint(next(color_iterator))\nprint(next(color_iterator))\n", "runnable": true, "caption": "Example: iter() and next()", "output": "red\ngreen\nblue"},
-        {"type": "text", "html": "<p>Each call to <code>next()</code> moves forward. A fourth call here would raise <code>StopIteration</code> because there are no values left.</p>"},
-        {"type": "heading", "text": "Make a generator"},
-        {"type": "code", "code": "def countdown(start):\n    while start > 0:\n        yield start\n        start -= 1\n\nfor number in countdown(3):\n    print(number)\nprint('Go!')\n", "runnable": true, "caption": "Example: yield creates a generator", "output": "3\n2\n1\nGo!"},
-        {"type": "text", "html": "<p>A function containing <code>yield</code> is a <strong>generator</strong>. It pauses after each yielded value and continues when the next value is requested.</p>"},
-        {"type": "code", "code": "squares = (number * number for number in range(1, 5))\n\nfor square in squares:\n    print(square)\n", "runnable": true, "caption": "Example: a generator expression", "output": "1\n4\n9\n16"},
-        {"type": "text", "html": "<p>Parentheses make this a generator expression, not a list. Generators produce values when needed, so they can save memory when you work with many values.</p>"},
-        {"type": "heading", "text": "Where to go next"},
-        {"type": "text", "html": "<p>Build small practice projects, such as a quiz, to-do list, or text adventure. Projects help you combine the skills you have learned.</p><p>Explore Python's <strong>standard library</strong> for built-in tools such as <code>math</code>, <code>json</code>, and <code>pathlib</code>. When a project needs extra packages, learn to use a <strong>virtual environment</strong> so its packages stay separate from other projects.</p>"},
-        {"type": "note", "variant": "tip", "html": "<p>Keep experimenting. Read error messages, change one small thing at a time, and write programs that solve a problem you care about.</p>"}
+        {
+          "type": "heading",
+          "text": "Get one value at a time"
+        },
+        {
+          "type": "text",
+          "html": "<p>An <strong>iterator</strong> remembers its position in a collection. Call <code>iter()</code> to get an iterator and <code>next()</code> to request its next value.</p>"
+        },
+        {
+          "type": "code",
+          "code": "colors = ['red', 'green', 'blue']\ncolor_iterator = iter(colors)\n\nprint(next(color_iterator))\nprint(next(color_iterator))\nprint(next(color_iterator))\n",
+          "runnable": true,
+          "caption": "Example: iter() and next()",
+          "output": "red\ngreen\nblue"
+        },
+        {
+          "type": "text",
+          "html": "<p>Each call to <code>next()</code> moves forward. A fourth call here would raise <code>StopIteration</code> because there are no values left.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Make a generator"
+        },
+        {
+          "type": "code",
+          "code": "def countdown(start):\n    while start > 0:\n        yield start\n        start -= 1\n\nfor number in countdown(3):\n    print(number)\nprint('Go!')\n",
+          "runnable": true,
+          "caption": "Example: yield creates a generator",
+          "output": "3\n2\n1\nGo!"
+        },
+        {
+          "type": "text",
+          "html": "<p>A function containing <code>yield</code> is a <strong>generator</strong>. It pauses after each yielded value and continues when the next value is requested.</p>"
+        },
+        {
+          "type": "code",
+          "code": "squares = (number * number for number in range(1, 5))\n\nfor square in squares:\n    print(square)\n",
+          "runnable": true,
+          "caption": "Example: a generator expression",
+          "output": "1\n4\n9\n16"
+        },
+        {
+          "type": "text",
+          "html": "<p>Parentheses make this a generator expression, not a list. Generators produce values when needed, so they can save memory when you work with many values.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Where to go next"
+        },
+        {
+          "type": "text",
+          "html": "<p>Build small practice projects, such as a quiz, to-do list, or text adventure. Projects help you combine the skills you have learned.</p><p>Explore Python's <strong>standard library</strong> for built-in tools such as <code>math</code>, <code>json</code>, and <code>pathlib</code>. When a project needs extra packages, learn to use a <strong>virtual environment</strong> so its packages stay separate from other projects.</p>"
+        },
+        {
+          "type": "note",
+          "variant": "tip",
+          "html": "<p>Keep experimenting. Read error messages, change one small thing at a time, and write programs that solve a problem you care about.</p>"
+        }
       ],
-      "keyPoints": ["iter() creates an iterator from a collection.", "next() gets the next iterator value.", "yield turns a function into a generator.", "Generator expressions use parentheses.", "Generators can save memory by producing values on demand."],
+      "keyPoints": [
+        "iter() creates an iterator from a collection.",
+        "next() gets the next iterator value.",
+        "yield turns a function into a generator.",
+        "Generator expressions use parentheses.",
+        "Generators can save memory by producing values on demand."
+      ],
       "quiz": [
-        {"q": "What does next() do with an iterator?", "options": ["Restarts it", "Gets its next value", "Sorts it", "Turns it into a file"], "answer": 1, "explain": "next() returns the next available value and moves the iterator forward."},
-        {"q": "Which keyword makes a function a generator?", "options": ["return", "yield", "class", "with"], "answer": 1, "explain": "A function with yield creates a generator."},
-        {"q": "Why can generators save memory?", "options": ["They store every result twice", "They never produce values", "They produce values only when needed", "They remove all variables"], "answer": 2, "explain": "Generators do not need to build all their values in memory at once."}
+        {
+          "q": "What does next() do with an iterator?",
+          "options": [
+            "Restarts it",
+            "Gets its next value",
+            "Sorts it",
+            "Turns it into a file"
+          ],
+          "answer": 1,
+          "explain": "next() returns the next available value and moves the iterator forward."
+        },
+        {
+          "q": "Which keyword makes a function a generator?",
+          "options": [
+            "return",
+            "yield",
+            "class",
+            "with"
+          ],
+          "answer": 1,
+          "explain": "A function with yield creates a generator."
+        },
+        {
+          "q": "Why can generators save memory?",
+          "options": [
+            "They store every result twice",
+            "They never produce values",
+            "They produce values only when needed",
+            "They remove all variables"
+          ],
+          "answer": 2,
+          "explain": "Generators do not need to build all their values in memory at once."
+        }
       ],
-      "exercise": {"prompt": "<p>Write a generator function named <code>count_up</code> that yields 1, 2, and 3. Loop over it and print each value on its own line.</p>", "starter": "# Write your code below\n", "solution": "def count_up():\n    yield 1\n    yield 2\n    yield 3\n\nfor number in count_up():\n    print(number)\n", "expectedOutput": "1\n2\n3",
+      "exercise": {
+        "prompt": "<p>Write a generator function named <code>count_up</code> that yields 1, 2, and 3. Loop over it and print each value on its own line.</p>",
+        "starter": "# Write your code below\n",
+        "solution": "def count_up():\n    yield 1\n    yield 2\n    yield 3\n\nfor number in count_up():\n    print(number)\n",
+        "expectedOutput": "1\n2\n3",
         "hints": [
           "A generator function uses yield to provide one value at a time.",
           "Place three yield statements in count_up, for 1, then 2, then 3.",
           "Loop with for number in count_up(): and print(number)."
         ],
-        "tests": "assert callable(globals().get('count_up')), \"Define a generator function named count_up.\"\nassert list(count_up()) == [1, 2, 3], \"Have count_up yield 1, then 2, then 3.\"\nassert [line.strip() for line in LINES] == ['1', '2', '3'], \"Loop over count_up() and print each yielded value on its own line.\""}
+        "tests": "assert callable(globals().get('count_up')), \"Define a generator function named count_up.\"\nassert list(count_up()) == [1, 2, 3], \"Have count_up yield 1, then 2, then 3.\"\nassert [line.strip() for line in LINES] == ['1', '2', '3'], \"Loop over count_up() and print each yielded value on its own line.\""
+      }
     }
   ]
 }

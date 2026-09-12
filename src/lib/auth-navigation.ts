@@ -7,7 +7,7 @@
  * fixed origin gives both the server action and client form one small,
  * testable open-redirect guard.
  */
-const APP_ORIGIN = "https://pyquest.local";
+const APP_ORIGIN = "https://pylabs.local";
 
 export function safeInternalDestination(
   raw: FormDataEntryValue | string | null | undefined,
@@ -15,12 +15,7 @@ export function safeInternalDestination(
 ): string {
   const candidate = typeof raw === "string" ? raw.trim() : "";
 
-  if (
-    !candidate.startsWith("/") ||
-    candidate.startsWith("//") ||
-    candidate.includes("\\") ||
-    /[\x00-\x1f\x7f]/.test(candidate)
-  ) {
+  if (!candidate.startsWith("/") || candidate.startsWith("//")) {
     return fallback;
   }
 

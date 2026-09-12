@@ -12,6 +12,9 @@
  */
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { eraseOwnAccount } from "@/lib/account-erasure";
+import { logEvent } from "@/lib/observability";
 import {
   approvedAdminResetSchema,
   loginSchema,
@@ -28,25 +31,23 @@ import type {
 import { safeInternalDestination } from "@/lib/auth-navigation";
 import {
   createUser,
+  getUserById,
+  getUserByIdentity,
+  getUserByUsername,
+  setUserProfile,
+  setUserPhone,
+} from "@/db/queries/users";
+import {
+  verifiedPhoneBelongsToAnother,
   findRecoveryCode,
   findPhoneVerificationCode,
-  burnRecoveryCode,
   burnPhoneVerificationCode,
   countRecoveryAttempt,
   countPhoneVerificationAttempt,
   createRecoveryCode,
   createPhoneVerificationCode,
   deletePhoneVerificationCodes,
-  getUserById,
-  getUserByIdentity,
-  getUserByUsername,
   linkedProviders,
-  logActivity,
-  setUserProfile,
-  setUserPassword,
-  setUserPhone,
-  setUserVerifiedPhone,
-  verifiedPhoneBelongsToAnother,
   listSecurityQuestions,
   replaceSecurityQuestions,
   securityRecoveryLockedUntil,
@@ -54,12 +55,12 @@ import {
   clearSecurityRecoveryFailures,
   activeAdminRecoveryState,
   adminRecoveryGrantMatches,
-  consumeAdminRecoveryGrant,
   createAdminRecoveryRequest,
   deleteSessionsForUser,
-  deleteRecoveryCodesForUser,
-} from "@/lib/queries";
-import { checkAuthRateLimit, checkSmsRateLimit } from "@/lib/rate-limit";
+} from "@/db/queries/auth";
+import {
+  logActivity,
+} from "@/db/queries/learning";
 import {
   hashPassword,
   passwordHashNeedsUpgrade,
@@ -67,6 +68,8 @@ import {
   startSession,
   endSession,
   requireUser,
+  requireRecentAuthentication,
+  SESSION_COOKIE,
 } from "@/lib/session";
 import {
   generateOtp,
@@ -83,15 +86,41 @@ import {
   rememberAdminRecoveryGrant,
 } from "@/lib/admin-recovery-grant";
 import { sendSms } from "@/lib/sms";
+import { enforceRateLimit } from "@/lib/rate-limit";
+import { changePasswordConditionally, resetPasswordWithOtp, resetPasswordWithAdminGrant, resetPasswordWithQuestions, verifyPhoneWithOtp, invalidateSmsProof } from "@/lib/auth-security";
 import {
   isSecurityQuestionKey,
   normalizeSecurityAnswer,
   securityQuestionPrompt,
   validSecurityAnswer,
 } from "@/lib/security-questions";
+import { awardOneTimeReward, checkAndApplyNameChange } from "@/lib/xp/service";
+import { ONE_TIME_REWARDS } from "@/lib/xp/contracts";
 
 const firstIssue = (error: { issues: { message: string }[] }) =>
   error.issues[0]?.message ?? "Please check the form and try again.";
+
+/** Self-service erasure: authenticated identity only, fresh session, explicit intent. */
+export async function deleteAccount(_previous: unknown, formData: FormData): Promise<ActionResult> {
+  const user = await requireUser();
+  await requireRecentAuthentication("/account");
+  if (user.role === "admin") return { ok: false, message: "The platform operator account cannot be deleted here. Arrange an operator transfer before requesting its erasure." };
+  if (!await enforceRateLimit("credentials", String(user.id))) return { ok: false, message: "Please wait before trying again." };
+  if (!(formData instanceof FormData) || formData.get("confirmation") !== "DELETE") return { ok: false, message: "Type DELETE to confirm account deletion." };
+  const store = await cookies();
+  const bearer = store.get(SESSION_COOKIE)?.value;
+  try {
+    if (!bearer || !await eraseOwnAccount(user.id, bearer)) return { ok: false, message: "Your session changed. Sign in again before deleting this account." };
+  } catch {
+    logEvent("account.erasure_failed", { component: "account" }, "error");
+    return { ok: false, message: "Account deletion could not be completed. Please try again or contact support." };
+  }
+  // The successful DELETE already revoked every session in the same transaction.
+  // Keep redirects outside the catch: Next uses a redirect exception as control flow.
+  store.delete(SESSION_COOKIE);
+  revalidatePath("/", "layout");
+  redirect("/signin?reason=account-deleted");
+}
 
 /**
  * Public sign-up: unique username + display name + password.
@@ -103,6 +132,7 @@ export async function signUp(
   _prev: unknown,
   formData: FormData,
 ): Promise<AuthActionResult> {
+  if (!await enforceRateLimit("signup", String(formData.get("username") ?? ""))) return { ok: false, message: "Please wait before trying again." };
   try {
     const parsed = signupSchema.safeParse({
       username: formData.get("username"),
@@ -113,11 +143,6 @@ export async function signUp(
     if (!parsed.success) return { ok: false, message: firstIssue(parsed.error) };
 
     const { username, name, password } = parsed.data;
-
-    const rate = checkAuthRateLimit(username);
-    if (!rate.allowed) {
-      return { ok: false, message: "Too many registration attempts. Please try again in a few minutes." };
-    }
 
     if (await getUserByUsername(username)) {
       return {
@@ -148,7 +173,7 @@ export async function signUp(
     // from surviving after an otherwise successful account creation.
     return { ok: true, data: { redirectTo } };
   } catch (error) {
-    console.error("signUp server action error:", error);
+    console.error(JSON.stringify({ event: "signup_failed", reason: error instanceof Error ? error.message : "unknown" }));
     const message =
       error instanceof Error && error.message.includes("UNIQUE")
         ? "That username is taken. Try another one."
@@ -162,17 +187,13 @@ export async function signIn(
   _prev: unknown,
   formData: FormData,
 ): Promise<AuthActionResult> {
+  if (!await enforceRateLimit("login", String(formData.get("identity") ?? ""))) return { ok: false, message: "Please wait before trying again." };
   try {
     const parsed = loginSchema.safeParse({
       identity: formData.get("identity"),
       password: formData.get("password"),
     });
     if (!parsed.success) return { ok: false, message: firstIssue(parsed.error) };
-
-    const rate = checkAuthRateLimit(parsed.data.identity);
-    if (!rate.allowed) {
-      return { ok: false, message: "Too many sign-in attempts. Please try again in a few minutes." };
-    }
 
     const user = await getUserByIdentity(parsed.data.identity);
     // One message for both branches: revealing whether an identifier exists
@@ -200,23 +221,42 @@ export async function signIn(
     // A successful legacy bcrypt login upgrades only this credential. Existing
     // users migrate gradually without a forced reset or a plaintext export.
     if (passwordHashNeedsUpgrade(user.passwordHash)) {
-      await setUserPassword(user.id, await hashPassword(parsed.data.password));
+      const upgraded = await hashPassword(parsed.data.password);
+      if (!await changePasswordConditionally(user.id, user.passwordHash, upgraded)) return { ok: false, message: "Your credentials changed. Please sign in again." };
+      user.passwordHash = upgraded;
     }
 
     await logActivity(user.id, "login", user.username ?? "");
-    await startSession(user.id);
+    await startSession(user.id, user.passwordHash);
+
+    const store = await cookies();
+    if (parsed.data.password.length < 8) {
+      store.set("pylabs_require_password_upgrade", "1", {
+        path: "/",
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        httpOnly: false,
+        maxAge: 86400 * 30,
+      });
+      return { ok: true, data: { redirectTo: "/account?upgrade_password=1" } };
+    } else {
+      store.delete("pylabs_require_password_upgrade");
+    }
+
     const redirectTo = safeInternalDestination(
       formData.get("next"),
       "/dashboard",
     );
     return { ok: true, data: { redirectTo } };
-  } catch (error) {
-    console.error("signIn server action error:", error);
+  } catch {
+    console.error(JSON.stringify({ event: "signin_failed" }));
     return { ok: false, message: "Sign-in failed. Please try again." };
   }
 }
 
 export async function signOut(): Promise<void> {
+  const store = await cookies();
+  store.delete("pylabs_require_password_upgrade");
   await endSession();
   revalidatePath("/", "layout");
   redirect("/");
@@ -227,6 +267,7 @@ export async function changePassword(
   formData: FormData,
 ): Promise<ActionResult> {
   const me = await requireUser();
+  if (!await enforceRateLimit("credentials", String(me.id))) return { ok: false, message: "Please wait before trying again." };
   const parsed = passwordSchema.safeParse({
     current: formData.get("current"),
     next: formData.get("next"),
@@ -242,11 +283,12 @@ export async function changePassword(
   ) {
     return { ok: false, message: "Your current password is not correct." };
   }
-  await setUserPassword(me.id, await hashPassword(parsed.data.next));
-  await deleteRecoveryCodesForUser(me.id);
+  if (!await changePasswordConditionally(me.id, user.passwordHash, await hashPassword(parsed.data.next))) return { ok: false, message: "Your credentials changed. Please sign in again." };
   // Every other device is signed out; the current cookie is re-issued below.
   await deleteSessionsForUser(me.id);
   await startSession(me.id);
+  const store = await cookies();
+  store.delete("pylabs_require_password_upgrade");
   await logActivity(me.id, "password-change", "");
   return { ok: true };
 }
@@ -263,6 +305,8 @@ export async function startPhoneVerification(
   formData: FormData,
 ): Promise<PhoneVerificationStart> {
   const me = await requireUser();
+  await requireRecentAuthentication();
+  if (!await enforceRateLimit("sms", String(me.id))) return { ok: false, stage: "error", message: "Please wait before trying again." };
   const phone = normalizePhone(String(formData.get("phone") ?? ""));
   if (!phone) {
     return {
@@ -272,20 +316,12 @@ export async function startPhoneVerification(
         "That does not look like a phone number. Use digits with an optional +country code.",
     };
   }
+  if (!await enforceRateLimit("sms", phone)) return { ok: false, stage: "error", message: "Please wait before trying again." };
   if (await verifiedPhoneBelongsToAnother(phone, me.id)) {
     return {
       ok: false,
       stage: "error",
       message: "That verified number already belongs to another MahadiLabs ID.",
-    };
-  }
-
-  const smsRate = checkSmsRateLimit(phone);
-  if (!smsRate.allowed) {
-    return {
-      ok: false,
-      stage: "error",
-      message: "Too many verification codes requested. Please wait an hour before trying again.",
     };
   }
 
@@ -297,7 +333,7 @@ export async function startPhoneVerification(
       `MahadiLabs code: ${code}. Verify this number within 10 minutes.`,
     );
   } catch {
-    await deletePhoneVerificationCodes(me.id);
+    await invalidateSmsProof(me.id, hashCode(code), "verification");
     return {
       ok: false,
       stage: "error",
@@ -319,6 +355,7 @@ export async function confirmPhoneVerification(
   formData: FormData,
 ): Promise<FormResult> {
   const me = await requireUser();
+  if (!await enforceRateLimit("reset", String(me.id))) return { ok: false, message: "Please wait before trying again." };
   const code = String(formData.get("code") ?? "").trim();
   if (!/^\d{6}$/.test(code)) {
     return { ok: false, message: "Enter the six-digit code from the text." };
@@ -353,26 +390,28 @@ export async function confirmPhoneVerification(
       message: "That verified number already belongs to another MahadiLabs ID.",
     };
   }
-  if (!await setUserVerifiedPhone(me.id, record.phone)) {
+  if (!await verifyPhoneWithOtp(me.id, hashCode(code))) {
     return {
       ok: false,
       message: "That number could not be attached to this ID.",
     };
   }
-  await burnPhoneVerificationCode(record.id);
   await logActivity(me.id, "phone-verified", "");
+  const phoneXp = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.ACTION_PHONE_VERIFIED, 10, "Phone number verified");
   revalidatePath("/account");
+  revalidatePath("/dashboard");
   return {
     ok: true,
     message: `Verified. Recovery codes can now go to ${maskPhone(record.phone)}.`,
+    xpAwarded: phoneXp.awarded ? 10 : 0,
   };
 }
 
 export async function removeMyPhone(): Promise<FormResult> {
   const me = await requireUser();
+  await requireRecentAuthentication();
   await setUserPhone(me.id, null);
   await deletePhoneVerificationCodes(me.id);
-  await deleteRecoveryCodesForUser(me.id);
   await logActivity(me.id, "phone-remove", "");
   revalidatePath("/account");
   return { ok: true, message: "Recovery number removed." };
@@ -388,24 +427,44 @@ export async function removeMyPhone(): Promise<FormResult> {
 export async function updateMyProfile(
   _prev: unknown,
   formData: FormData,
-): Promise<FormResult> {
+): Promise<FormResult & { requiresConfirmation?: boolean; xpDelta?: number }> {
   const me = await requireUser();
   const name = String(formData.get("name") ?? "").trim();
   const school = String(formData.get("school") ?? "").trim();
-  if (name.length < 2 || name.length > 60) {
+  const forceProceed = formData.get("forceProceed") === "1";
+  if (name.length < 4 || name.length > 30) {
     return {
       ok: false,
-      message: "Display names are 2–60 characters.",
+      message: "Names are 4–30 characters.",
     };
   }
-  if (school.length > 100) {
-    return { ok: false, message: "School names can be up to 100 characters." };
+  if (school.length > 60) {
+    return { ok: false, message: "School names can be up to 60 characters." };
   }
+
+  const nameCheck = await checkAndApplyNameChange(me.id, { name, forceProceed });
+  if (!nameCheck.ok && nameCheck.requiresConfirmation) {
+    return {
+      ok: false,
+      requiresConfirmation: true,
+      message: nameCheck.message ?? "Changing to a non-meaningful name will deduct 20 XP immediately plus an ongoing -5 XP/day penalty.",
+    };
+  }
+
   await setUserProfile(me.id, { name, school: school || null });
   await logActivity(me.id, "profile-change", school ? `${name} · ${school}` : name);
   revalidatePath("/account");
+  revalidatePath("/dashboard");
   revalidatePath("/", "layout");
-  return { ok: true, message: "Profile updated." };
+  return {
+    ok: true,
+    xpDelta: nameCheck.xpDelta,
+    message: nameCheck.xpDelta > 0
+      ? `Profile updated! You earned +${nameCheck.xpDelta} XP for setting a meaningful name.`
+      : nameCheck.xpDelta < 0
+        ? `Profile updated. ${nameCheck.xpDelta} XP was deducted for a non-meaningful name.`
+        : "Profile updated.",
+  };
 }
 
 /** Sets or removes two hashed security-question answers. */
@@ -414,6 +473,8 @@ export async function updateMySecurityQuestions(
   formData: FormData,
 ): Promise<FormResult> {
   const me = await requireUser();
+  await requireRecentAuthentication();
+  if (!await enforceRateLimit("credentials", String(me.id))) return { ok: false, message: "Please wait before trying again." };
   const user = await getUserById(me.id);
   if (!user) return { ok: false, message: "Your account is no longer available." };
 
@@ -458,8 +519,14 @@ export async function updateMySecurityQuestions(
   ]);
   await clearSecurityRecoveryFailures(me.id);
   await logActivity(me.id, "security-questions-set", "2 questions");
+  const secXp = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.ACTION_SECURITY_QUESTIONS, 10, "Security questions configured");
   revalidatePath("/account");
-  return { ok: true, message: "Two security questions are ready for recovery." };
+  revalidatePath("/dashboard");
+  return {
+    ok: true,
+    message: "Two security questions are ready for recovery.",
+    xpAwarded: secXp.awarded ? 10 : 0,
+  };
 }
 
 /* ------------------------------------------------------- password recovery */
@@ -487,7 +554,7 @@ export type RecoveryCodeStart =
   | { ok: false; message: string };
 
 const GENERIC_NO_ID =
-  "No account answers to that ID. Check the spelling: it is the username you picked at sign-up.";
+  "Recovery is unavailable for that ID. Check the spelling or contact support.";
 
 /**
  * Step one names the account and returns every available path. It does not send
@@ -498,6 +565,7 @@ export async function startRecovery(
   _prev: unknown,
   formData: FormData,
 ): Promise<RecoveryStart> {
+  if (!await enforceRateLimit("recovery", String(formData.get("identity") ?? ""))) return { stage: "unknown", message: "Please wait before trying again." };
   const identifier = String(formData.get("identity") ?? "").trim();
   if (!identifier) return { stage: "unknown", message: GENERIC_NO_ID };
 
@@ -560,26 +628,19 @@ export async function sendRecoveryPhoneCode(
   _prev: unknown,
   formData: FormData,
 ): Promise<RecoveryCodeStart> {
+  if (!await enforceRateLimit("sms", String(formData.get("identity") ?? ""))) return { ok: false, message: "Please wait before trying again." };
   const user = await getUserByIdentity(String(formData.get("identity") ?? ""));
   if (!user || user.active !== 1 || !user.phone || !user.phoneVerifiedAt) {
     return { ok: false, message: "That recovery method is no longer available." };
   }
 
-  const smsRate = checkSmsRateLimit(user.phone);
-  if (!smsRate.allowed) {
-    return {
-      ok: false,
-      message: "Too many recovery attempts. Please wait an hour before requesting another code.",
-    };
-  }
-
+  if (!await enforceRateLimit("sms", user.phone)) return { ok: false, message: "Please wait before trying again." };
   const code = generateOtp();
   await createRecoveryCode(user.id, hashCode(code), OTP_TTL_MS);
   try {
     await sendSms(user.phone, `MahadiLabs code: ${code}. It expires in 10 minutes.`);
   } catch {
-    const record = await findRecoveryCode(user.id);
-    if (record) await burnRecoveryCode(record.id);
+    await invalidateSmsProof(user.id, hashCode(code), "recovery");
     return {
       ok: false,
       message: "The text message could not be sent. Try again in a moment.",
@@ -598,6 +659,7 @@ export async function requestAdminRecoveryHelp(
   _prev: unknown,
   formData: FormData,
 ): Promise<FormResult> {
+  if (!await enforceRateLimit("recovery", String(formData.get("identity") ?? ""))) return { ok: false, message: "Please wait before trying again." };
   const user = await getUserByIdentity(String(formData.get("identity") ?? ""));
   if (!user || user.active !== 1) {
     return { ok: false, message: GENERIC_NO_ID };
@@ -646,17 +708,6 @@ export async function requestAdminRecoveryHelp(
   };
 }
 
-async function finishPasswordReset(
-  userId: number,
-  password: string,
-  method: "phone" | "questions" | "admin",
-): Promise<void> {
-  await setUserPassword(userId, await hashPassword(password));
-  await deleteRecoveryCodesForUser(userId);
-  await deleteSessionsForUser(userId);
-  await logActivity(userId, "password-reset", method);
-}
-
 /**
  * Step two: spend the one-time code and set a new password. Wrong entries are
  * counted against the code; five burns it and a new one must be requested.
@@ -665,6 +716,7 @@ export async function confirmRecovery(
   _prev: unknown,
   formData: FormData,
 ): Promise<ActionResult> {
+  if (!await enforceRateLimit("reset", String(formData.get("identity") ?? ""))) return { ok: false, message: "Please wait before trying again." };
   const identifier = String(formData.get("identity") ?? "").trim();
   const user = await getUserByIdentity(identifier);
 
@@ -706,8 +758,10 @@ export async function confirmRecovery(
     };
   }
 
-  await finishPasswordReset(user.id, parsed.data.next, "phone");
-  await burnRecoveryCode(record.id);
+  if (!await resetPasswordWithOtp(user.id, hashCode(code), await hashPassword(parsed.data.next))) {
+    return { ok: false, message: "That code was already used, expired, or replaced." };
+  }
+  await logActivity(user.id, "password-reset", "phone");
 
   redirect("/signin?reset=1");
 }
@@ -717,6 +771,7 @@ export async function confirmSecurityRecovery(
   _prev: unknown,
   formData: FormData,
 ): Promise<ActionResult> {
+  if (!await enforceRateLimit("reset", String(formData.get("identity") ?? ""))) return { ok: false, message: "Please wait before trying again." };
   const user = await getUserByIdentity(String(formData.get("identity") ?? ""));
   if (!user || user.active !== 1) {
     return { ok: false, message: "Those answers do not match." };
@@ -773,8 +828,10 @@ export async function confirmSecurityRecovery(
     };
   }
 
-  await clearSecurityRecoveryFailures(user.id);
-  await finishPasswordReset(user.id, parsed.data.next, "questions");
+  if (!await resetPasswordWithQuestions(user.id, user.passwordHash, await hashPassword(parsed.data.next), checks.map(([key]) => ({ key, hash: stored.get(key)! })))) {
+    return { ok: false, message: "Your credentials changed. Restart recovery." };
+  }
+  await logActivity(user.id, "password-reset", "questions");
   redirect("/signin?reset=1");
 }
 
@@ -783,6 +840,7 @@ export async function confirmAdminRecovery(
   _prev: unknown,
   formData: FormData,
 ): Promise<ActionResult> {
+  if (!await enforceRateLimit("reset", String(formData.get("identity") ?? ""))) return { ok: false, message: "Please wait before trying again." };
   const user = await getUserByIdentity(String(formData.get("identity") ?? ""));
   if (!user || user.active !== 1) {
     return { ok: false, message: "That approval is no longer available." };
@@ -796,7 +854,7 @@ export async function confirmAdminRecovery(
   const grant = await currentAdminRecoveryGrant();
   if (
     !grant ||
-    !await consumeAdminRecoveryGrant(grant.requestId, user.id, grant.tokenHash)
+    !await resetPasswordWithAdminGrant(user.id, grant.requestId, grant.tokenHash, await hashPassword(parsed.data.next))
   ) {
     return {
       ok: false,
@@ -805,8 +863,17 @@ export async function confirmAdminRecovery(
     };
   }
 
-  await finishPasswordReset(user.id, parsed.data.next, "admin");
+  await logActivity(user.id, "password-reset", "admin");
   await clearAdminRecoveryGrant();
   revalidatePath("/admin/recovery");
   redirect("/signin?reset=1");
+}
+
+/** Explicit account control; ordinary Sign out still closes only this browser. */
+export async function signOutAllDevices(): Promise<void> {
+  const me = await requireUser();
+  await deleteSessionsForUser(me.id);
+  await endSession();
+  revalidatePath("/", "layout");
+  redirect("/signin?reason=signed-out-all");
 }

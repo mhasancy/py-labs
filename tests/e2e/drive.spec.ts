@@ -13,10 +13,9 @@ import {
  * The private drive at /files: upload, download, rename, delete, and the two
  * limits that stop it filling up.
  *
- * Uploads go through a server action, not an API route, so every test here
- * drives the real picker. The only HTTP endpoint involved is the download
- * route, which is exercised with `fetch` from inside the page so the session
- * cookie travels with the request.
+ * Uploads use the raw-body streaming API through the real file picker.
+ * Downloads use fetch inside the page so the session cookie travels with
+ * each request and authorization is tested at the HTTP boundary.
  */
 
 /** Uploads one in-memory file and returns the id of the row it created. */
@@ -69,9 +68,9 @@ test("an empty drive says so and shows the quota", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: "My drive" })).toBeVisible();
   const meter = page.getByTestId("storage-meter");
-  await expect(meter).toContainText("0 B of 100.0 MB used");
+  await expect(meter).toContainText("0 B of 100.0 MiB used");
   // The per-file limit is stated up front, not only after a file is refused.
-  await expect(meter).toContainText("10.0 MB");
+  await expect(meter).toContainText("10.0 MiB");
   await expect(page.getByText(/No files yet/i)).toBeVisible();
   await expect(page.getByTestId("dropzone")).toBeVisible();
 });
@@ -147,25 +146,24 @@ test("an empty new name is refused", async ({ page }) => {
   await expect(page.getByTestId(`file-row-${id}`)).toContainText("keep.py");
 });
 
-test("deleting a file asks first, then takes the bytes with it", async ({
+test("deleting a file revokes access and retains capacity until background cleanup", async ({
   page,
 }) => {
   await signUp(page, uniqueUsername("delete"), GOOD_PASSWORD);
   await page.goto("/files");
   const id = await upload(page, "scratch.py", "z = 3\n");
 
-  // Dismissed: nothing happens. Deletion is not undoable, so the guard matters.
-  page.once("dialog", (dialog) => {
-    expect(dialog.message()).toMatch(/Delete scratch\.py\?/);
-    void dialog.dismiss();
-  });
+  // The application uses an accessible React confirmation dialog.
   await page.getByTestId(`button-delete-${id}`).click();
+  const dialog=page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button",{name:"Cancel",exact:true}).click();
   await expect(page.getByTestId(`file-row-${id}`)).toBeVisible();
-
-  page.once("dialog", (dialog) => void dialog.accept());
   await page.getByTestId(`button-delete-${id}`).click();
+  await dialog.getByRole("button",{name:"Delete",exact:true}).click();
   await expect(page.getByTestId(`file-row-${id}`)).toHaveCount(0);
-  await expect(page.getByTestId("storage-meter")).toContainText("0 B of");
+  // Object deletion is durable and asynchronous: admission must keep charging its bytes.
+  await expect(page.getByTestId("storage-meter")).toContainText("6 B of");
 
   // The download route must not keep serving a deleted file.
   const response = await download(page, id);
@@ -208,21 +206,20 @@ test("a file over the per-file limit is refused with its own size named", async 
   });
 
   await expect(page.getByTestId("text-upload-status")).toContainText(
-    "That file is 11.0 MB. The limit is 10.0 MB per file.",
+    "That file is 11.0 MiB. The limit is 10.0 MiB per file.",
   );
   await expect(page.getByTestId("button-upload")).toBeDisabled();
   await expect(page.locator('[data-testid^="file-row-"]')).toHaveCount(0);
 });
 
-test("a file well over the default action body limit still uploads", async ({
+test("a file over one MiB streams through the upload route", async ({
   page,
 }) => {
   await signUp(page, uniqueUsername("bigfile"), GOOD_PASSWORD);
   await page.goto("/files");
 
-  // Server Actions default to a 1 MB body, which would refuse most of what the
-  // 10 MB per-file limit promises. next.config.ts raises it to 12 MB, and this is
-  // the only place that fact is observable, so a 2 MB upload has to succeed.
+  // This raw-body route must preserve the 10 MiB promise without buffering a
+  // multipart Server Action. A two MiB text dataset exercises its streaming path.
   await page.getByTestId("input-file").setInputFiles({
     name: "dataset.csv",
     mimeType: "text/csv",
@@ -237,7 +234,7 @@ test("a file well over the default action body limit still uploads", async ({
   await expect(
     page.locator('[data-testid^="file-row-"]').filter({ hasText: "dataset.csv" }),
   ).toHaveCount(1);
-  await expect(page.getByTestId("storage-meter")).toContainText("2.0 MB");
+  await expect(page.getByTestId("storage-meter")).toContainText("2.0 MiB");
 });
 
 test("an empty file is refused", async ({ page }) => {
@@ -380,11 +377,23 @@ test("several files add up in the storage meter", async ({ page }) => {
 
   await expect(page.locator('[data-testid^="file-row-"]')).toHaveCount(2);
   await expect(page.getByTestId("storage-meter")).toContainText(
-    "2.0 KB of 100.0 MB used",
+    "2.0 KiB of 100.0 MiB used",
   );
   // The bar is announced as a percentage, and two kilobytes of a hundred
   // megabytes rounds to nothing, so it must report zero rather than a stray 1.
   await expect(
     page.getByTestId("storage-meter").getByRole("progressbar"),
   ).toHaveAttribute("aria-valuenow", "0");
+});
+
+
+test("binary archives and macro documents are refused before upload",async({page})=>{
+  await signUp(page,uniqueUsername("policy"),GOOD_PASSWORD);
+  await page.goto("/files");
+  for(const name of ["untrusted.zip","macros.docm","active.html","vector.svg"]){
+    await page.getByTestId("input-file").setInputFiles({name,mimeType:"application/octet-stream",buffer:Buffer.from("fixture")});
+    await expect(page.getByTestId("text-upload-status")).toContainText("That file type is not accepted.");
+    await expect(page.getByTestId("button-upload")).toBeDisabled();
+  }
+  await expect(page.locator('[data-testid^="file-row-"]')).toHaveCount(0);
 });

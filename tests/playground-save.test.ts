@@ -4,10 +4,11 @@ import { join } from "node:path";
 import { describe, it, expect, beforeAll, vi } from "vitest";
 import Database from "better-sqlite3";
 import { applyLocalMigrations } from "../script/migrations";
+import { revalidatePath } from "next/cache";
 
 // Set environment for test DB
-process.env.PYQUEST_DB = join(
-  mkdtempSync(join(tmpdir(), "pyquest-playground-save-")),
+process.env.PYLABS_DB = join(
+  mkdtempSync(join(tmpdir(), "pylabs-playground-save-")),
   "test.db",
 );
 vi.mock("server-only", () => ({}));
@@ -38,7 +39,7 @@ let playgroundActions: typeof import("@/app/actions/playground");
 let sqlite: Database.Database;
 
 beforeAll(async () => {
-  sqlite = new Database(process.env.PYQUEST_DB);
+  sqlite = new Database(process.env.PYLABS_DB);
   applyLocalMigrations(sqlite);
 
   const now = Date.now();
@@ -100,7 +101,8 @@ describe("Playground File Saving & Autosave", () => {
     if (!res.ok) {
       expect(res.duplicate).toBe(true);
       expect(res.filename).toBe("main.py");
-      expect(res.suggestedName).toBe("main (1).py");
+      expect(res.suggestedName).toMatch(/^main-[a-f0-9]{8}\.py$/);
+      expect(res.existingVersion).toBeGreaterThan(0);
       expect(res.existingFileId).toBeGreaterThan(0);
     }
   });
@@ -115,6 +117,7 @@ describe("Playground File Saving & Autosave", () => {
       filename: "main.py",
       code: updatedCode,
       overwrite: true,
+      expectedVersion: existing!.version,
     });
 
     expect(res.ok).toBe(true);
@@ -131,6 +134,7 @@ describe("Playground File Saving & Autosave", () => {
   });
 
   it("auto-saves updates when fileId matches", async () => {
+    vi.mocked(revalidatePath).mockClear();
     const existing = await queries.findUserFileByName(learnerUser.id, "main.py");
     expect(existing).toBeDefined();
 
@@ -139,15 +143,23 @@ describe("Playground File Saving & Autosave", () => {
       fileId: existing!.id,
       filename: "main.py",
       code: newDraft,
+      expectedVersion: existing!.version,
     });
 
     expect(res.ok).toBe(true);
+    // Any revalidatePath from a Server Action can render the active Next page.
+    // Autosave must return fresh metadata without refreshing a live terminal.
+    expect(revalidatePath).not.toHaveBeenCalled();
     if (res.ok) {
       expect(res.fileId).toBe(existing!.id);
+      expect(res.version).toBe(existing!.version + 1);
+      const driveFiles = await playgroundActions.listPlaygroundFiles();
+      expect(driveFiles.find((file) => file.id === existing!.id)?.size).toBe(Buffer.byteLength(newDraft));
       const loaded = await playgroundActions.loadPlaygroundFile(existing!.id);
       expect(loaded.ok).toBe(true);
       if (loaded.ok) {
         expect(loaded.code).toBe(newDraft);
+        expect(loaded.version).toBe(res.version);
       }
     }
   });

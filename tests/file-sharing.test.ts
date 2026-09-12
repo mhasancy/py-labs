@@ -10,8 +10,8 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import Database from "better-sqlite3";
 import { applyLocalMigrations } from "../script/migrations";
 
-process.env.PYQUEST_DB = join(
-  mkdtempSync(join(tmpdir(), "pyquest-sharing-")),
+process.env.PYLABS_DB = join(
+  mkdtempSync(join(tmpdir(), "pylabs-sharing-")),
   "test.db",
 );
 vi.mock("server-only", () => ({}));
@@ -23,7 +23,7 @@ let fileId: number;
 let queries: typeof import("@/lib/queries");
 
 beforeAll(async () => {
-  const rawDb = new Database(process.env.PYQUEST_DB);
+  const rawDb = new Database(process.env.PYLABS_DB);
   applyLocalMigrations(rawDb);
   queries = await import("@/lib/queries");
   const stamp = Date.now();
@@ -32,12 +32,12 @@ beforeAll(async () => {
      VALUES (?, ?, ?, '', ?, 1, ?)`,
   );
   ownerId = Number(
-    addUser.run("owner@pyquest.local", "owner", "Owner", "learner", stamp)
+    addUser.run("owner@pylabs.local", "owner", "Owner", "learner", stamp)
       .lastInsertRowid,
   );
   recipientId = Number(
     addUser.run(
-      "friend@pyquest.local",
+      "friend@pylabs.local",
       "friend",
       "Friend",
       "learner",

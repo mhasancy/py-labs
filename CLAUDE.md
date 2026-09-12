@@ -1,25 +1,29 @@
-# PyLabs / PyQuest — Claude Developer Guide
+# PyLabs / PyLabs — developer quick reference
 
 @AGENTS.md
 
-## Primary Reference
-See [AGENTS.md](AGENTS.md) for the authoritative architecture invariants, dual runtime constraints (Cloudflare Workers vs Node), database rules, and security policies.
+[AGENTS.md](AGENTS.md) owns the v1.7 architecture, security, database, privacy and release invariants. [README.md](README.md) contains setup and the current command sequence. Read the installed Next documentation before framework changes.
 
-## Quick Command Reference
-- **Start Dev Server**: `pnpm dev`
-- **Compile Course Content**: `pnpm content`
-- **Type Check**: `pnpm typecheck`
-- **Lint (Zero Warnings)**: `pnpm lint --max-warnings=0`
-- **Unit/Integration Tests**: `pnpm test`
-- **Pre-deployment Verification**: `pnpm verify`
-- **Build Worker**: `pnpm build:cf`
-- **Preview Worker**: `pnpm preview:cf`
+## Commands
 
-## Critical Reminders
-1. Never import `better-sqlite3` at module scope in any runtime file.
-2. Every query in `src/lib/queries.ts` must be `async` and `await`ed.
-3. Passwords must use Web Crypto PBKDF2 (`src/lib/password.ts`), not bcrypt.
-4. Python code executes entirely in the browser via Pyodide WebAssembly.
-5. All 4 verification commands (`typecheck`, `lint`, `test`, `verify`) must pass before committing.
-6. `touchUser` in `session.ts` is throttled to once per 5 minutes; never re-introduce write transactions on route navigation.
-7. Route-level `loading.tsx` skeletons must accurately match their page's real UI structure.
+| Purpose | Command |
+|---|---|
+| Development / content | `pnpm dev`, `pnpm content`, independent `pnpm runner:dev` |
+| Type/lint/behavior | `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm test` |
+| Security and integration | `pnpm test:security`, `pnpm test:integration`, `pnpm verify` |
+| Coverage and API contracts | `pnpm test:coverage:check`, `pnpm docs:validate` |
+| Browser accessibility and isolation | `pnpm test:a11y`, `pnpm test:runner` |
+| Actual Worker boundaries | `pnpm build:cf`, `pnpm verify:bundle`, `pnpm analyze:bundle`, `pnpm test:worker` |
+| SQL measurements | `pnpm benchmark:database` |
+| Supply chain and packaging | `pnpm audit:deps`, `pnpm sbom:generate`, `pnpm scan:secrets`, `pnpm release` |
+
+## Critical reminders
+
+- Native D1/R2 bindings are mandatory in Workers. Never statically import the local SQLite addon into app runtime code or hold an asynchronous transaction open around R2.
+- Database I/O queries live in `src/db/queries/` domain modules and must be awaited. Compatibility exports do not justify rebuilding a monolithic implementation.
+- Session/permission/revocation, quota and assessment decisions remain primary. Request-scoped read sessions and bookmarks are display consistency tools, never authorization or a cross-user cache.
+- New password hashes are versioned PBKDF2 with an actually validated work factor. Existing bcrypt/PBKDF2 hashes verify and upgrade through the controlled legacy path.
+- Learner Python runs only in a separate-origin disposable browser worker with exact bridge validation and Stop/watchdogs. Browser checks do not earn verified mastery XP.
+- Preserve immutable migrations, durable storage ledgers/outboxes, linked-feedback erasure and account-summary cascades. Never restore exposed sessions or erase consumed quota counters.
+- Only public projected curriculum/static assets are publicly cached. Keep authenticated HTML, private files, mutations and errors private/no-store.
+- Report executed results and their scope honestly. Automated coverage, local workerd or axe results do not prove hosted capacity, regional replication, alert delivery, legal compliance or assistive-technology usability.

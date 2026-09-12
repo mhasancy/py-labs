@@ -3,26 +3,21 @@ import { APP_VERSION, getLatestRelease } from "../src/lib/version";
 import sitemap from "../src/app/sitemap";
 
 describe("Platform Documentation, Legal Pages & Release Logs", () => {
-  it("has v1.5.0 as the active application version", () => {
-    expect(APP_VERSION).toBe("v1.5.0");
+  it("has v1.7.6 as the active application version", () => {
+    expect(APP_VERSION).toBe("v1.7.6");
     const latest = getLatestRelease();
-    expect(latest.version).toBe("v1.5.0");
-    expect(latest.title).toContain("Quiz XP Rewards");
+    expect(latest.version).toBe("v1.7.6");
+    expect(latest.title).toContain("touch-ready interface");
   });
 
   it("includes only user-beneficial changes in the release log", () => {
     const latest = getLatestRelease();
     // Features must highlight user-beneficial capabilities
-    expect(latest.features.some((f) => f.includes("XP"))).toBe(true);
-    expect(latest.features.some((f) => f.includes("Defense"))).toBe(true);
-    expect(latest.features.some((f) => f.includes("Feedback"))).toBe(true);
-
-    // Any internal/admin change must only be termed as maintenance
-    for (const imp of latest.improvements ?? []) {
-      if (imp.toLowerCase().includes("admin")) {
-        expect(imp).toMatch(/maintenance/i);
-      }
-    }
+    expect(latest.features.some((f) => f.includes("Consistent button variants"))).toBe(true);
+    expect(latest.features.some((f) => f.includes("tap targets"))).toBe(true);
+    // The public release describes visible behavior; migration details belong
+    // in operator documentation, including when an admin UI change is visible.
+    expect(JSON.stringify(latest)).not.toMatch(/xp_earned|revalidatePath|0017|INSERT SELECT/);
   });
 
   it("includes /docs, /privacy, and /terms in the sitemap", () => {

@@ -1,10 +1,11 @@
+import { publicQuestion } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Crumbs } from "@/components/crumbs";
 import { QuizRunner } from "@/components/quiz-runner";
 import { LESSONS, getLesson, moduleForLesson } from "@/content";
 import { currentUser } from "@/lib/session";
-import { progressSnapshot } from "@/lib/queries";
+import { progressSnapshot } from "@/db/queries/analytics";
 
 export function generateStaticParams() {
   return LESSONS.map((lesson) => ({ lessonId: lesson.id }));
@@ -36,9 +37,9 @@ export default async function LessonQuizPage({
   if (!lesson || !courseModule) notFound();
 
   const user = await currentUser();
-  const best = user
-    ? ((await progressSnapshot(user.id)).quizzes[`lesson:${lesson.id}`] ?? null)
-    : null;
+  const snapshot = user ? await progressSnapshot(user.id) : null;
+  const best = snapshot?.quizzes[`lesson:${lesson.id}`] ?? null;
+  const lessonCompleted = Boolean(snapshot?.lessons[lesson.id]?.completed);
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -58,18 +59,20 @@ export default async function LessonQuizPage({
         </p>
         <h1 className="mt-2 text-3xl font-semibold">{lesson.title}</h1>
         <p className="mt-2 text-sm text-muted-fg">
-          Ten questions with instant explanations, so you can correct course as
+          Ten questions with explanations after submission, so you can correct course as
           you go.
         </p>
       </header>
       <QuizRunner
-        questions={lesson.quiz.slice(0, 10)}
+        questions={user ? lesson.quiz.map(publicQuestion) : lesson.quiz}
         title={`${lesson.title} quiz`}
         mode="practice"
         scope="lesson"
         targetId={lesson.id}
         best={best}
         signedIn={Boolean(user)}
+        lessonCompleted={lessonCompleted}
+        lessonUrl={`/lesson/${lesson.id}`}
       />
     </div>
   );

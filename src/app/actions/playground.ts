@@ -1,238 +1,67 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import {
-  canDownloadFile,
-  findUserFileByName,
-  getFile,
-  globalStorageStatus,
-  insertFile,
-  listUserCodeFiles,
-  recordStorageOperation,
-  storageUsed,
-  updateFileContent,
-} from "@/lib/queries";
+import { z } from "zod";
+import { canDownloadFile, findUserFileByName, getFile, listUserCodeFiles } from "@/db/queries/files";
 import { currentUser } from "@/lib/session";
-import {
-  MAX_FILE_BYTES,
-  MAX_TOTAL_BYTES,
-  deleteObject,
-  putObject,
-  readObject,
-  sanitizeName,
-} from "@/lib/storage";
+import { MAX_FILE_BYTES, readObject, readTextBounded, sanitizeName } from "@/lib/storage";
+import { recordStorageRead, storageErrorMessage, writeFileWithReservation } from "@/lib/storage-accounting";
 
 export type SavePlaygroundFileResult =
-  | {
-      ok: true;
-      fileId: number;
-      filename: string;
-      message: string;
-    }
-  | {
-      ok: false;
-      signedIn?: boolean;
-      duplicate?: boolean;
-      existingFileId?: number;
-      filename?: string;
-      suggestedName?: string;
-      message: string;
-    };
+ | { ok: true; fileId: number; version: number; filename: string; message: string }
+ | { ok: false; signedIn?: boolean; duplicate?: boolean; existingFileId?: number; existingVersion?: number; filename?: string; suggestedName?: string; message: string };
+
+const saveSchema = z.object({ fileId: z.number().int().positive().nullish(), filename: z.string().max(120), code: z.string().max(MAX_FILE_BYTES), overwrite: z.boolean().optional(), expectedVersion: z.number().int().positive().optional() });
 
 export async function savePlaygroundFile(input: {
-  fileId?: number | null;
-  filename: string;
-  code: string;
-  overwrite?: boolean;
+ fileId?: number | null; filename: string; code: string; overwrite?: boolean; expectedVersion?: number;
 }): Promise<SavePlaygroundFileResult> {
-  const user = await currentUser();
-  if (!user) {
-    return {
-      ok: false,
-      signedIn: false,
-      message: "Sign in to save files to your PyLabs Drive.",
-    };
+ const user = await currentUser();
+ if (!user) return { ok: false, signedIn: false, message: "Sign in to save files to your PyLabs Drive." };
+ const parsed = saveSchema.safeParse(input);
+ if (!parsed.success) return { ok: false, message: "Invalid file name, size, or version." };
+ let name = sanitizeName(parsed.data.filename.trim() || "main.py");
+ if (!name.toLowerCase().endsWith(".py")) name += ".py";
+ const bytes = new TextEncoder().encode(parsed.data.code);
+ if (bytes.byteLength > MAX_FILE_BYTES) return { ok: false, message: "File exceeds 10MB limit." };
+ try {
+  const existing = await findUserFileByName(user.id, name);
+  if (existing && existing.id !== input.fileId && !input.overwrite) {
+   return { ok: false, duplicate: true, existingFileId: existing.id, existingVersion: existing.version, filename: name,
+    suggestedName: name.replace(/\.py$/i, `-${crypto.randomUUID().slice(0, 8)}.py`), message: "A file with this name exists. Confirm overwrite or save a copy." };
   }
-
-  const rawName = input.filename?.trim() || "main.py";
-  let cleanName = sanitizeName(rawName);
-  if (!cleanName.toLowerCase().endsWith(".py")) {
-    cleanName = `${cleanName}.py`;
+  const targetId = input.fileId ?? (input.overwrite ? existing?.id : undefined);
+  if (targetId) {
+   const file = await getFile(targetId);
+   if (!file || file.userId !== user.id || file.quarantined) return { ok: false, message: "This file is unavailable. Shared files must be saved as a copy." };
   }
-
-  const bytes = Buffer.from(input.code ?? "", "utf8");
-  if (bytes.byteLength > MAX_FILE_BYTES) {
-    return {
-      ok: false,
-      message: "File exceeds 10MB limit.",
-    };
-  }
-
-  // Global safety ceiling check: 9.8 GB Lifetime Cap
-  const globalStatus = await globalStorageStatus(bytes.byteLength);
-  if (globalStatus.wouldExceed || globalStatus.isExceeded) {
-    return {
-      ok: false,
-      message:
-        globalStatus.pauseReason ??
-        `Data Volume Lifetime Limit (${globalStatus.maxLabel}) has been reached. All uploads from users and admins are blocked to protect storage capacity.`,
-    };
-  }
-
-  // Check quota
-  const used = await storageUsed(user.id);
-  let existingOldSize = 0;
-  if (input.fileId) {
-    const cur = await getFile(input.fileId);
-    if (cur && cur.userId === user.id) {
-      existingOldSize = cur.size;
-    }
-  }
-  if (used - existingOldSize + bytes.byteLength > MAX_TOTAL_BYTES) {
-    return {
-      ok: false,
-      message: "Your PyLabs Drive storage quota is full.",
-    };
-  }
-
-  // Check duplicate filename
-  const existingNamed = await findUserFileByName(user.id, cleanName);
-  if (existingNamed) {
-    const isSameFile = input.fileId && input.fileId === existingNamed.id;
-    if (!isSameFile && !input.overwrite) {
-      // Generate suggested unique name
-      const baseWithoutExt = cleanName.replace(/\.py$/i, "");
-      let counter = 1;
-      let suggested = `${baseWithoutExt} (${counter}).py`;
-      while (await findUserFileByName(user.id, suggested)) {
-        counter++;
-        suggested = `${baseWithoutExt} (${counter}).py`;
-      }
-
-      return {
-        ok: false,
-        duplicate: true,
-        existingFileId: existingNamed.id,
-        filename: cleanName,
-        suggestedName: suggested,
-        message: `A file named "${cleanName}" already exists in your drive.`,
-      };
-    }
-  }
-
-  // If updating existing file: either by fileId or by confirmed overwrite of existingNamed
-  const targetFileId = input.fileId ?? (input.overwrite ? existingNamed?.id : null);
-  if (targetFileId) {
-    const targetFile = await getFile(targetFileId);
-    if (targetFile && targetFile.userId === user.id) {
-      const newStorageKey = await putObject(bytes, "text/x-python");
-      await updateFileContent(
-        targetFile.id,
-        user.id,
-        newStorageKey,
-        bytes.byteLength,
-        cleanName,
-      );
-      await recordStorageOperation({
-        userId: user.id,
-        operation: "overwrite",
-        bytes: bytes.byteLength,
-        fileId: targetFile.id,
-        storageKey: newStorageKey,
-      });
-      if (targetFile.storageKey !== newStorageKey) {
-        await deleteObject(targetFile.storageKey).catch(() => {});
-      }
-      revalidatePath("/files");
-      revalidatePath("/playground");
-      return {
-        ok: true,
-        fileId: targetFile.id,
-        filename: cleanName,
-        message: `Saved ${cleanName} to Drive.`,
-      };
-    }
-  }
-
-  // Otherwise, insert as brand new file
-  const storageKey = await putObject(bytes, "text/x-python");
-  const created = await insertFile({
-    userId: user.id,
-    name: cleanName,
-    mimeType: "text/x-python",
-    size: bytes.byteLength,
-    storageKey,
-    kind: "code",
-  });
-  await recordStorageOperation({
-    userId: user.id,
-    operation: "upload",
-    bytes: bytes.byteLength,
-    fileId: created.id,
-    storageKey,
-  });
-
-  revalidatePath("/files");
-  revalidatePath("/playground");
-  return {
-    ok: true,
-    fileId: created.id,
-    filename: cleanName,
-    message: `Saved ${cleanName} to Drive.`,
-  };
+  const saved = await writeFileWithReservation({ userId:user.id,name,mimeType:"text/x-python",kind:"code",size:bytes.byteLength,body:bytes,fileId:targetId ?? undefined,expectedVersion:input.expectedVersion });
+  // This editor owns its saved file/version state. Any revalidatePath from a
+  // Server Action makes this Next version render the active page again, even
+  // when the requested path is /files. Avoid an autosave-triggered page refresh
+  // while Python is running. Drive reads uncached owner data on navigation,
+  // and the editor's Open from Drive action fetches its list on every opening.
+  return { ok:true,fileId:saved.id,version:saved.version,filename:name,message:`Saved ${name} to Drive.` };
+ } catch (error) { return { ok:false,message:storageErrorMessage(error) }; }
 }
 
 export async function loadPlaygroundFile(fileId: number): Promise<
-  | { ok: true; fileId: number; filename: string; code: string }
-  | { ok: false; message: string }
+ | { ok:true;fileId:number;version:number;filename:string;code:string;readOnly:boolean }
+ | { ok:false;message:string }
 > {
-  const user = await currentUser();
-  if (!user) {
-    return { ok: false, message: "Sign in to load files." };
-  }
-
-  const file = await getFile(fileId);
-  const permitted =
-    file &&
-    (file.userId === user.id ||
-      (await canDownloadFile(file, { id: user.id, role: user.role })));
-  if (!file || !permitted) {
-    return { ok: false, message: "File not found or access denied." };
-  }
-
-  const obj = await readObject(file.storageKey);
-  if (!obj) {
-    return { ok: false, message: "File content is not available." };
-  }
-
-  const reader = obj.body.getReader();
-  const chunks: Uint8Array[] = [];
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (value) chunks.push(value);
-  }
-
-  const text = Buffer.concat(chunks).toString("utf8");
-  return {
-    ok: true,
-    fileId: file.id,
-    filename: file.name,
-    code: text,
-  };
+ const user=await currentUser();
+ if (!user) return {ok:false,message:"Sign in to load files."};
+ if (!Number.isSafeInteger(fileId) || fileId<1) return {ok:false,message:"File not found or access denied."};
+ try {
+  const file=await getFile(fileId);
+  if (!file || file.quarantined || !file.name.toLowerCase().endsWith(".py") || !(await canDownloadFile(file,user))) return {ok:false,message:"File not found or access denied."};
+  await recordStorageRead();
+  const object=await readObject(file.storageKey);
+  if (!object) return {ok:false,message:"File content is not available."};
+  return {ok:true,fileId:file.id,version:file.version,filename:file.name,code:await readTextBounded(object.body),readOnly:file.userId!==user.id};
+ } catch { return {ok:false,message:"File content is temporarily unavailable."}; }
 }
 
-export async function listPlaygroundFiles(): Promise<
-  { id: number; name: string; size: number; createdAt: number }[]
-> {
-  const user = await currentUser();
-  if (!user) return [];
-
-  const list = await listUserCodeFiles(user.id);
-  return list.map((f) => ({
-    id: f.id,
-    name: f.name,
-    size: f.size,
-    createdAt: f.createdAt,
-  }));
+export async function listPlaygroundFiles(): Promise<{id:number;name:string;size:number;createdAt:number}[]> {
+ const user=await currentUser(); if (!user) return [];
+ return (await listUserCodeFiles(user.id)).filter(file=>!file.quarantined && file.name.toLowerCase().endsWith(".py")).map(file=>({id:file.id,name:file.name,size:file.size,createdAt:file.createdAt}));
 }

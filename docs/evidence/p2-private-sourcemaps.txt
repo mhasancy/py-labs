@@ -1,0 +1,2 @@
+$ node script/collect-sourcemaps.mjs
+Collected 330 server source maps for v1.7.0. Store artifacts/private-sourcemaps as an access-restricted CI artifact, never a public deployment asset.

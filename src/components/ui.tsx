@@ -15,14 +15,22 @@
  * Progress and the layout helpers stay hand-written on purpose: they render on
  * the server with zero JavaScript, and the course page draws 29 of them.
  */
-import type { ComponentProps, ReactNode } from "react";
-import Link from "next/link";
-import { cn } from "@/lib/utils";
+import { Badge as ShadBadge } from "@/components/ui/badge";
 import { Button as ShadButton, buttonVariants } from "@/components/ui/button";
 import { Card as ShadCard } from "@/components/ui/card";
-import { Badge as ShadBadge } from "@/components/ui/badge";
 import { Input as ShadInput } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select as ShadSelect,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { cn } from "@/lib/utils";
+import type { LucideIcon } from "lucide-react";
+import Link from "next/link";
+import type { ComponentProps, ReactNode } from "react";
 
 /* --------------------------------------------------------------- buttons */
 
@@ -32,13 +40,20 @@ const VARIANT_MAP = {
   outline: "outline",
   ghost: "ghost",
   danger: "destructive",
+  "danger-outline": "danger-outline",
+  warn: "warn",
+  link: "link",
 } as const;
 
 const SIZE_MAP = {
+  xs: "xs",
   sm: "sm",
   md: "default",
   lg: "lg",
   icon: "icon",
+  "icon-xs": "icon-xs",
+  "icon-sm": "icon-sm",
+  "icon-lg": "icon-lg",
 } as const;
 
 type ButtonStyle = {
@@ -103,7 +118,7 @@ export function Card({ className, ...rest }: ComponentProps<typeof ShadCard>) {
       className={cn(
         // shadcn's Card ships its own vertical rhythm (gap-6 py-6). The app
         // controls padding per surface, so both are reset here.
-        "gap-0 border-border bg-card py-0 text-fg shadow-[var(--shadow-card)]",
+        "gap-0 border-border bg-card py-0 text-fg shadow-card",
         "p-5 glow-card hover-lift",
         className,
       )}
@@ -200,7 +215,7 @@ export function Field({
 }
 
 export const inputClass =
-  "h-10 w-full rounded-lg border border-border dark:border-white/20 bg-card dark:bg-[#080812] px-3 text-sm outline-none placeholder:text-muted-fg/70 dark:placeholder:text-zinc-400 focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors";
+  "h-10 w-full rounded-lg border border-border dark:border-white/20 bg-input-bg px-3 text-base md:text-sm outline-none placeholder:text-muted-fg/70 dark:placeholder:text-zinc-400 focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors";
 
 export function Input({
   className,
@@ -209,11 +224,96 @@ export function Input({
   return (
     <ShadInput
       className={cn(
-        "h-10 rounded-lg border-border dark:border-white/20 bg-card dark:bg-[#080812] placeholder:text-muted-fg/70 dark:placeholder:text-zinc-400",
+        "h-10 rounded-lg border-border dark:border-white/20 bg-input-bg placeholder:text-muted-fg/70 dark:placeholder:text-zinc-400",
         className,
       )}
       {...rest}
     />
+  );
+}
+
+/* --------------------------------------------------------------- select */
+
+export type SelectOption = {
+  value: string;
+  label: string;
+};
+
+/**
+ * A themed select built on Radix's listbox. The trigger borrows the input
+ * chrome, and the popup reuses the nav menu's card, blur and entrance
+ * animation, so it never falls back to an OS-rendered dropdown. Passing `name`
+ * still submits the value through a hidden native select for form actions.
+ */
+export function Select({
+  options,
+  value,
+  defaultValue,
+  onValueChange,
+  name,
+  required,
+  disabled,
+  placeholder,
+  id,
+  className,
+  "aria-label": ariaLabel,
+  "data-testid": dataTestId,
+}: {
+  options: SelectOption[];
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  name?: string;
+  required?: boolean;
+  disabled?: boolean;
+  placeholder?: string;
+  id?: string;
+  className?: string;
+  "aria-label"?: string;
+  "data-testid"?: string;
+}) {
+  return (
+    <ShadSelect
+      value={value}
+      defaultValue={defaultValue}
+      onValueChange={onValueChange}
+      name={name}
+      required={required}
+      disabled={disabled}
+    >
+      <SelectTrigger
+        id={id}
+        aria-label={ariaLabel}
+        data-testid={dataTestId}
+        className={cn(
+          "h-10 w-full rounded-lg border border-border bg-input-bg px-3 text-base text-fg shadow-none transition-colors md:text-sm",
+          "data-[size=default]:h-10 data-[size=sm]:h-10",
+          "dark:border-white/20 dark:hover:bg-input-bg",
+          "focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:outline-none",
+          "data-[placeholder]:text-muted-fg/70",
+          "[&_svg]:transition-transform [&_svg]:duration-200 data-[state=open]:[&_svg]:rotate-180",
+          className,
+        )}
+      >
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent
+        position="popper"
+        sideOffset={6}
+        className="min-w-[var(--radix-select-trigger-width)] rounded-xl border border-border/80 bg-card/95 p-1.5 shadow-xl backdrop-blur-xl"
+      >
+        {options.map((option, index) => (
+          <SelectItem
+            key={option.value}
+            value={option.value}
+            style={{ animationDelay: `${index * 35}ms` }}
+            className="animate-dropdown-item cursor-pointer rounded-md py-2 pr-8 pl-2.5 text-sm text-fg focus:bg-accent focus:text-fg"
+          >
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </ShadSelect>
   );
 }
 
@@ -269,14 +369,18 @@ export function Stat({
   label,
   value,
   hint,
+  icon: Icon,
 }: {
   label: string;
   value: ReactNode;
   hint?: string;
+  /** Optional leading icon, for scannable stat rows. */
+  icon?: LucideIcon;
 }) {
   return (
     <Card className="space-y-1.5 p-5 sm:p-6 hover-lift card-glow-top bg-card/90 border-border/80">
-      <p className="text-xs font-mono font-semibold tracking-wider text-primary uppercase">
+      <p className="flex items-center gap-1.5 text-xs font-mono font-semibold tracking-wider text-primary uppercase">
+        {Icon ? <Icon size={13} className="shrink-0" aria-hidden="true" /> : null}
         {"// "}
         {label}
       </p>

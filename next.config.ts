@@ -1,53 +1,44 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Match the loopback hosts used by the documented local app/runner setup.
+  // This permits development assets only; production CSP and origin checks remain separate.
+  allowedDevOrigins: ["localhost", "127.0.0.1"],
+  // Stable Next 16 option. Compiler diagnostics are enforced by React Hooks ESLint.
+  reactCompiler: { compilationMode: "infer" },
   serverExternalPackages: ["postgres"],
   images: {
     unoptimized: true,
   },
   experimental: {
-    // File uploads ride a Server Action (see /files): a 10 MB file plus
-    // multipart overhead must fit, so the limit sits above MAX_FILE_BYTES.
-    // Quiz payloads (up to 30 answers) are tiny by comparison.
-    serverActions: { bodySizeLimit: "12mb" },
+    // Release/browser harnesses deliberately use cold builds; do not persist a
+    // Turbopack cache that is never reused across those isolated runs.
+    turbopackFileSystemCacheForBuild: false,
+    // Large files use the authenticated raw streaming route. Keep the shared
+    // Server Action parser bounded; stale clients must reload for large uploads.
+    serverActions: { bodySizeLimit: "1mb" },
   },
 
   headers() {
-    const cspHeader = [
-      "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net",
-      "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
-      "img-src 'self' data: blob:",
-      "font-src 'self' data:",
-      "connect-src 'self' https://cdn.jsdelivr.net https://pypi.org https://files.pythonhosted.org",
-      "worker-src 'self' blob:",
-      "object-src 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-      "frame-ancestors 'self'",
-    ].join("; ");
-
     return [
       {
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
-          {
-            key: "Strict-Transport-Security",
-            value: "max-age=31536000; includeSubDomains; preload",
-          },
-          { key: "Content-Security-Policy", value: cspHeader },
           {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
           },
-          {
-            key: "Cache-Control",
-            value: "private, no-cache, no-store, max-age=0, must-revalidate, no-transform",
-          },
         ],
+      },
+      {
+        // Versioned public curriculum owns its cache contract. Authenticated
+        // HTML has per-response nonces and must never enter a shared cache.
+        source: "/:path((?!api/curriculum/|_next/static/).*)",
+        headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }],
       },
       {
         // Next tags its React and app-router chunks with crossorigin="", and
@@ -62,6 +53,7 @@ const nextConfig: NextConfig = {
         // immutable and fetched without credentials, so "*" is the right scope.
         source: "/_next/static/:path*",
         headers: [
+          ...(process.env.NODE_ENV === "production" ? [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] : []),
           { key: "Access-Control-Allow-Origin", value: "*" },
           { key: "Timing-Allow-Origin", value: "*" },
         ],

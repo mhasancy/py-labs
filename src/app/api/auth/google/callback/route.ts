@@ -1,3 +1,5 @@
+import { withApiContext } from "@/lib/api-context";
+import { createLogger } from "@/lib/logging";
 /**
  * Google's redirect target. Verifies the round trip, then either signs the
  * member in (or creates their account) or — in `link` mode — attaches the
@@ -6,12 +8,16 @@
  * Every failure ends at a page with a readable reason rather than a stack
  * trace, because this endpoint is reachable by anyone with a browser.
  */
+import { safeInternalDestination } from "@/lib/auth-navigation";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { GOOGLE_STATE_COOKIE, exchangeCode, googleEnabled } from "@/lib/google";
-import { linkOauthToUser, logActivity, upsertOauthUser } from "@/lib/queries";
+import { linkOauthToUser, upsertOauthUser } from "@/db/queries/auth";
+import { logActivity } from "@/db/queries/learning";
 import { currentUser, startSession } from "@/lib/session";
-import { safeInternalDestination } from "@/lib/auth-navigation";
+import { awardOneTimeReward } from "@/lib/xp/service";
+import { ONE_TIME_REWARDS } from "@/lib/xp/contracts";
 
 type Pending = {
   state: string;
@@ -19,12 +25,16 @@ type Pending = {
   verifier: string;
   next: string;
   mode?: "signin" | "link";
+  linkUserId?: number;
 };
 
-export async function GET(request: NextRequest) {
+const handleGET = async function GET(request: NextRequest) {
   const origin = request.nextUrl.origin;
-  const fail = (path: string, reason: string) =>
-    NextResponse.redirect(new URL(`${path}?error=${reason}`, origin));
+  if (!await enforceRateLimit("oauth", undefined, request.headers)) return new NextResponse("Please try again later.", { status: 429, headers: { "Retry-After": "900" } });
+  const fail = (path: string, reason: string) => {
+    createLogger().warn("auth.oauth_failed", { code: reason, component: "google" });
+    return NextResponse.redirect(new URL(`${path}?error=${reason}`, origin));
+  };
 
   if (!googleEnabled()) return fail("/signin", "google-unconfigured");
 
@@ -72,7 +82,7 @@ export async function GET(request: NextRequest) {
 
     if (pending.mode === "link") {
       const me = await currentUser();
-      if (!me) return fail("/signin", "google-expired");
+      if (!me || me.id !== pending.linkUserId) return fail("/signin", "google-expired");
 
       const result = await linkOauthToUser(me.id, {
         provider: "google",
@@ -87,7 +97,16 @@ export async function GET(request: NextRequest) {
         );
       }
       await logActivity(me.id, "google-link", profile.email);
-      return NextResponse.redirect(new URL("/account?link=ok", origin));
+      const linkReward = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.ACTION_GOOGLE_LOGIN, 10, "Google account linked");
+      const redirectRes = NextResponse.redirect(new URL("/account?link=ok", origin));
+      if (linkReward.awarded) {
+        redirectRes.cookies.set("pylabs_xp_toast", JSON.stringify({ amount: 10, source: "Google account linked" }), {
+          path: "/",
+          maxAge: 30,
+          sameSite: "lax",
+        });
+      }
+      return redirectRes;
     }
 
     const user = await upsertOauthUser({
@@ -101,9 +120,21 @@ export async function GET(request: NextRequest) {
     if (!user.active) return fail("/signin", "account-disabled");
 
     await startSession(user.id);
-    const safeNext = safeInternalDestination(pending.next, "/dashboard");
-    return NextResponse.redirect(new URL(safeNext, origin));
+    await logActivity(user.id, "login", "google");
+    const signinReward = await awardOneTimeReward(user.id, ONE_TIME_REWARDS.ACTION_GOOGLE_LOGIN, 10, "Signed in with Google");
+
+    const redirectRes = NextResponse.redirect(new URL(safeInternalDestination(pending.next, "/dashboard"), origin));
+    if (signinReward.awarded) {
+      redirectRes.cookies.set("pylabs_xp_toast", JSON.stringify({ amount: 10, source: "Google account linked" }), {
+        path: "/",
+        maxAge: 30,
+        sameSite: "lax",
+      });
+    }
+    return redirectRes;
   } catch {
     return fail("/signin", "google-failed");
   }
-}
+};
+
+export const GET = withApiContext("/api/auth/google/callback", handleGET);

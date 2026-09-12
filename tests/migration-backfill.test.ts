@@ -14,15 +14,15 @@ import { upgradeLegacySqliteForImport } from "../script/sqlite-import-core";
 
 // A fresh directory per run: a database left over from a previous run would
 // collide on the seeded emails.
-process.env.PYQUEST_DB = join(
-  mkdtempSync(join(tmpdir(), "pyquest-old-")),
+process.env.PYLABS_DB = join(
+  mkdtempSync(join(tmpdir(), "pylabs-old-")),
   "old.db",
 );
 
 // Build an "older version" database by hand: users without username/phone,
 // exactly as earlier releases created them.
 {
-  const db = new Database(process.env.PYQUEST_DB);
+  const db = new Database(process.env.PYLABS_DB);
   db.pragma("journal_mode = WAL");
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -38,7 +38,7 @@ process.env.PYQUEST_DB = join(
     );
     CREATE UNIQUE INDEX IF NOT EXISTS users_email_unique ON users(email);
     INSERT INTO users (email, name, password_hash, role, active, created_at)
-      VALUES ('operator@example.invalid', 'PyQuest Admin', 'x', 'admin', 1, ${Date.now()});
+      VALUES ('operator@example.invalid', 'PyLabs Admin', 'x', 'admin', 1, ${Date.now()});
     INSERT INTO users (email, name, password_hash, role, active, created_at)
       VALUES ('weird!!@example.com', 'Odd Email', 'x', 'learner', 1, ${Date.now()});
     INSERT INTO users (email, name, password_hash, role, active, created_at)
@@ -66,7 +66,7 @@ vi.mock("server-only", () => ({}));
 let sqlite: import("better-sqlite3").Database;
 
 beforeAll(async () => {
-  sqlite = new Database(process.env.PYQUEST_DB);
+  sqlite = new Database(process.env.PYLABS_DB);
   upgradeLegacySqliteForImport(sqlite);
 });
 

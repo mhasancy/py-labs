@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BookOpen } from "lucide-react";
+import { ArrowLeft, BookOpen, Lightbulb, Terminal } from "lucide-react";
 import { ButtonLink, PageHeader } from "@/components/ui";
+import { PythonCode } from "@/components/python-code";
 import { getCheatSheet, getModule, CHEATSHEETS } from "@/content";
 import { Crumbs } from "@/components/crumbs";
 import { SaveButton } from "@/components/save-button";
 import { currentUser } from "@/lib/session";
-import { isBookmarked } from "@/lib/queries";
+import { isBookmarked } from "@/db/queries/learning";
+import { CheatSheetTimer } from "@/components/cheatsheet-timer";
 
 export function generateStaticParams() {
   return CHEATSHEETS.map((sheet) => ({ id: sheet.moduleId }));
@@ -70,23 +72,31 @@ export default async function CheatSheetPage({
           </>
         }
       />
+      <CheatSheetTimer signedIn={Boolean(user)} />
       <div className="space-y-7">
         {sheet.sections.map((section) => (
           <section key={section.heading}>
-            <h2 className="mb-3 text-xl font-semibold">{section.heading}</h2>
+            <h2 className="mb-3 flex items-center gap-2 text-xl font-semibold">
+              <span className="rounded-md bg-primary/10 p-1.5 text-primary">
+                <Terminal size={14} />
+              </span>
+              {section.heading}
+            </h2>
             <div className="overflow-hidden rounded-xl border border-border bg-card">
               {section.rows.map((row) => (
                 <div
                   key={row.code}
                   className="grid gap-3 border-b border-border p-4 last:border-b-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-6"
                 >
-                  <pre className="overflow-x-auto rounded-md bg-code-bg p-3 font-mono text-sm leading-relaxed text-fg">
-                    {row.code}
-                  </pre>
-                  <div
-                    className="self-center text-sm leading-relaxed text-muted-fg"
-                    dangerouslySetInnerHTML={{ __html: row.note }}
-                  />
+                  <PythonCode code={row.code} />
+                  <div className="flex items-start gap-2 self-center text-sm leading-relaxed text-muted-fg">
+                    <Lightbulb
+                      size={14}
+                      className="mt-0.5 shrink-0 text-primary/70"
+                      aria-hidden="true"
+                    />
+                    <div dangerouslySetInnerHTML={{ __html: row.note }} />
+                  </div>
                 </div>
               ))}
             </div>

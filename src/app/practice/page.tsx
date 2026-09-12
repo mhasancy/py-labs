@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Code2, Layers3 } from "lucide-react";
+import { ArrowRight, CheckCircle2, Code2, Layers3, Lock } from "lucide-react";
 import {
   Badge,
   ButtonLink,
@@ -16,7 +16,7 @@ import {
   STATS,
 } from "@/content";
 import { currentUser } from "@/lib/session";
-import { progressSnapshot } from "@/lib/queries";
+import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 
 export const metadata: Metadata = {
@@ -77,7 +77,7 @@ export default async function PracticePage() {
       ) : null}
 
       {MODULES.length ? (
-        <ol className="grid gap-4 md:grid-cols-2 stagger-grid">
+        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 stagger-grid">
           {MODULES.map((courseModule, index) => {
             const exerciseIds = exerciseIdsForModule(courseModule);
             const passed = exerciseIds.filter(
@@ -87,58 +87,91 @@ export default async function PracticePage() {
               <li key={courseModule.id}>
                 <Card className="flex h-full flex-col p-0 transition-colors hover:border-primary/45 hover:bg-primary/5">
                   <div className="flex-1 p-5">
-                    <div className="flex items-center justify-between gap-3">
-                      <Badge tone="primary">Module {index + 1}</Badge>
-                      <span className="text-xs tabular-nums text-muted-fg">
-                        {user ? `${passed}/${exerciseIds.length} passed` : `${exerciseIds.length} exercises`}
-                      </span>
-                    </div>
-                    <h2 className="mt-3 text-lg font-semibold">
-                      <Link
-                        href={`/practice/${courseModule.id}`}
-                        className="hover:text-primary hover:underline"
-                      >
-                        {courseModule.title}
-                      </Link>
-                    </h2>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-fg">
-                      {courseModule.blurb}
-                    </p>
-                    <ul className="mt-4 space-y-1.5 text-sm text-muted-fg">
-                      {courseModule.lessons.slice(0, 4).map((lesson) => (
-                        <li key={lesson.id} className="flex items-center gap-2">
-                          {progress.exercises[lesson.id]?.passed ? (
-                            <CheckCircle2 size={14} className="shrink-0 text-good" />
-                          ) : (
-                            <Code2 size={14} className="shrink-0 text-primary" />
-                          )}
-                          <span className="truncate">{lesson.title}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    {user ? (
-                      <Progress
-                        value={(passed / exerciseIds.length) * 100}
-                        label={`${courseModule.title} exercise progress`}
-                        className="mt-5"
-                      />
-                    ) : null}
+                    {(() => {
+                      const isLocked = Boolean(user) && (
+                        courseModule.lessons.some((l) => !progress.lessons[l.id]?.completed) ||
+                        courseModule.lessons.some((l) => !progress.quizzes[`lesson:${l.id}`])
+                      );
+                      return (
+                        <>
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-1.5">
+                              <Badge tone="primary">Module {index + 1}</Badge>
+                              {isLocked ? (
+                                <Badge tone="warn" className="gap-1 text-[11px]">
+                                  <Lock size={11} /> Locked
+                                </Badge>
+                              ) : null}
+                            </div>
+                            <span className="text-xs tabular-nums text-muted-fg">
+                              {user ? `${passed}/${exerciseIds.length} passed` : `${exerciseIds.length} exercises`}
+                            </span>
+                          </div>
+                          <h2 className="mt-3 text-lg font-semibold">
+                            <Link
+                              href={`/practice/${courseModule.id}`}
+                              className="hover:text-primary hover:underline"
+                            >
+                              {courseModule.title}
+                            </Link>
+                          </h2>
+                          <p className="mt-1 text-sm leading-relaxed text-muted-fg">
+                            {courseModule.blurb}
+                          </p>
+                          <ul className="mt-4 space-y-1.5 text-sm text-muted-fg">
+                            {courseModule.lessons.slice(0, 4).map((lesson) => (
+                              <li key={lesson.id} className="flex items-center gap-2">
+                                {progress.exercises[lesson.id]?.passed ? (
+                                  <CheckCircle2 size={14} className="shrink-0 text-good" />
+                                ) : (
+                                  <Code2 size={14} className="shrink-0 text-primary" />
+                                )}
+                                <span className="truncate">{lesson.title}</span>
+                              </li>
+                            ))}
+                          </ul>
+                          {user ? (
+                            <Progress
+                              value={(passed / exerciseIds.length) * 100}
+                              label={`${courseModule.title} exercise progress`}
+                              className="mt-5"
+                            />
+                          ) : null}
+                        </>
+                      );
+                    })()}
                   </div>
                   <div className="border-t border-border p-4">
-                    <ButtonLink
-                      href={`/practice/${courseModule.id}`}
-                      className="w-full"
-                      variant={passed === exerciseIds.length && user ? "outline" : "primary"}
-                      data-testid={`button-practice-${courseModule.id}`}
-                    >
-                      <Layers3 size={16} />
-                      {passed > 0 && passed < exerciseIds.length
-                        ? "Continue this module"
-                        : passed === exerciseIds.length && user
-                          ? "Review completed exercises"
-                          : "Start module practice"}
-                      <ArrowRight size={16} />
-                    </ButtonLink>
+                    {Boolean(user) && (
+                      courseModule.lessons.some((l) => !progress.lessons[l.id]?.completed) ||
+                      courseModule.lessons.some((l) => !progress.quizzes[`lesson:${l.id}`])
+                    ) ? (
+                      <ButtonLink
+                        href={`/practice/${courseModule.id}`}
+                        className="w-full"
+                        variant="outline"
+                        data-testid={`button-practice-${courseModule.id}`}
+                      >
+                        <Lock size={15} />
+                        Complete lessons first
+                        <ArrowRight size={15} />
+                      </ButtonLink>
+                    ) : (
+                      <ButtonLink
+                        href={`/practice/${courseModule.id}`}
+                        className="w-full"
+                        variant={passed === exerciseIds.length && user ? "outline" : "primary"}
+                        data-testid={`button-practice-${courseModule.id}`}
+                      >
+                        <Layers3 size={16} />
+                        {passed > 0 && passed < exerciseIds.length
+                          ? "Continue this module"
+                          : passed === exerciseIds.length && user
+                            ? "Review completed exercises"
+                            : "Start module practice"}
+                        <ArrowRight size={16} />
+                      </ButtonLink>
+                    )}
                   </div>
                 </Card>
               </li>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  ArrowRight,
   Award,
   BookOpen,
   CheckCircle2,
@@ -11,9 +12,10 @@ import {
   ListChecks,
 } from "lucide-react";
 import { Badge, ButtonLink, Card, PageHeader, Progress } from "@/components/ui";
+import { cn } from "@/lib/utils";
 import { CHEATSHEETS, LESSONS, MODULES } from "@/content";
 import { currentUser } from "@/lib/session";
-import { progressSnapshot } from "@/lib/queries";
+import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 
 export const metadata: Metadata = {
@@ -70,7 +72,7 @@ export default async function CoursePage() {
         </Card>
       ) : null}
 
-      <ol className="space-y-6">
+      <ol className="grid gap-6 lg:grid-cols-2">
         {MODULES.map((courseModule, moduleIndex) => {
           const done = courseModule.lessons.filter(
             (lesson) => progress.lessons[lesson.id]?.completed,
@@ -89,66 +91,66 @@ export default async function CoursePage() {
 
           return (
             <li key={courseModule.id} className={`float-up float-up-${(moduleIndex % 9) + 1}`}>
-              <Card className="overflow-hidden p-0 hover-lift card-glow-top border-border/80 transition-all hover:border-primary/45">
-                <header className="flex flex-col gap-4 border-b border-border bg-gradient-to-r from-card via-card to-primary/5 p-5 sm:p-6 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="flex min-w-0 gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-bold text-primary border border-primary/20">
+              <Card className="flex h-full flex-col overflow-hidden p-0 hover-lift border-border border-y-2 border-y-primary/15 transition-all hover:border-primary/45">
+                <header className="border-b border-border bg-gradient-to-r from-card via-card to-primary/5 p-5 pb-3 sm:p-6 sm:pb-4">
+                  {/* Fixed header skeleton shared by every card: number, title
+                      row (with the Go button on the right), a two-line blurb and
+                      the meta line, so headers line up across the grid. */}
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-sm font-bold text-primary">
                       {moduleIndex + 1}
                     </span>
-                    <div className="min-w-0 space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-xl font-bold text-fg">
-                          <Link
-                            href={`/module/${courseModule.id}`}
-                            className="hover:text-primary transition-colors"
-                          >
-                            {courseModule.title}
-                          </Link>
-                        </h2>
-                        {user ? (
-                          <Badge tone="primary">
-                            {done}/{courseModule.lessons.length} complete
-                          </Badge>
-                        ) : null}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h2 className="text-xl font-bold tracking-tight text-fg">
+                            <Link
+                              href={`/module/${courseModule.id}`}
+                              className="transition-colors hover:text-primary"
+                            >
+                              {courseModule.title}
+                            </Link>
+                          </h2>
+                          <p className="mt-2 line-clamp-2 min-h-10 text-xs leading-relaxed text-muted-fg">
+                            {courseModule.blurb}
+                          </p>
+                        </div>
+                        <ButtonLink
+                          href={`/module/${courseModule.id}`}
+                          variant="outline"
+                          size="sm"
+                          className="shrink-0"
+                          data-testid={`button-open-module-${courseModule.id}`}
+                        >
+                          Go <ArrowRight size={14} />
+                        </ButtonLink>
                       </div>
-                      <p className="text-xs leading-relaxed text-muted-fg">
-                        {courseModule.blurb}
-                      </p>
-                      <div className="flex flex-wrap gap-2 pt-1">
-                        <Badge>
-                          <Clock3 size={12} /> {minutes} min
-                        </Badge>
-                        <Badge>
-                          <ListChecks size={12} /> {questions} questions
-                        </Badge>
+                      {/* Three fixed columns so progress stays left, time
+                          stays centred and the question count stays right on
+                          every card, signed in or not. */}
+                      <div className="mt-3 grid grid-cols-1 gap-1.5 text-xs text-muted-fg sm:grid-cols-3 sm:items-center sm:gap-2">
+                        <span className="justify-self-start">
+                          {user ? (
+                            <span
+                              className={cn(
+                                "inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold",
+                                done === courseModule.lessons.length
+                                  ? "border-good/30 bg-good/10 text-good"
+                                  : "border-primary/25 bg-primary/10 text-primary",
+                              )}
+                            >
+                              {done}/{courseModule.lessons.length} complete
+                            </span>
+                          ) : null}
+                        </span>
+                        <span className="flex items-center gap-1.5 whitespace-nowrap sm:justify-self-center">
+                          <Clock3 size={13} className="shrink-0" /> {minutes} min
+                        </span>
+                        <span className="flex items-center gap-1.5 whitespace-nowrap sm:justify-self-end">
+                          <ListChecks size={13} className="shrink-0" /> {questions} questions
+                        </span>
                       </div>
                     </div>
-                  </div>
-                  <div className="flex flex-wrap gap-2 sm:shrink-0">
-                    <ButtonLink
-                      href={`/practice/${courseModule.id}`}
-                      variant="outline"
-                      size="sm"
-                    >
-                      <Code2 size={14} /> Practice
-                    </ButtonLink>
-                    {sheet ? (
-                      <ButtonLink
-                        href={`/cheatsheet/${courseModule.id}`}
-                        variant="outline"
-                        size="sm"
-                      >
-                        <FileText size={14} /> Cheat sheet
-                      </ButtonLink>
-                    ) : null}
-                    <ButtonLink
-                      href={`/exam/module/${courseModule.id}`}
-                      variant="outline"
-                      size="sm"
-                      data-testid={`button-module-exam-${courseModule.id}`}
-                    >
-                      <GraduationCap size={14} /> Module exam
-                    </ButtonLink>
                   </div>
                 </header>
 
@@ -162,7 +164,7 @@ export default async function CoursePage() {
                   </div>
                 ) : null}
 
-                <ul className="mt-2 divide-y divide-border/60">
+                <ul className="mt-2 flex-1 divide-y divide-border/60">
                   {courseModule.lessons.map((lesson, lessonIndex) => (
                     <li key={lesson.id}>
                       <Link
@@ -199,9 +201,36 @@ export default async function CoursePage() {
                     </li>
                   ))}
                 </ul>
-                <div className="flex items-center gap-2 px-5 py-3 text-sm text-muted-fg">
-                  <BookOpen size={15} /> {courseModule.lessons.length} lessons
-                  in this module
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-bg-subtle/40 px-5 py-3.5">
+                  <span className="flex items-center gap-2 text-xs font-medium text-muted-fg">
+                    <BookOpen size={15} /> {courseModule.lessons.length} lessons
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    <ButtonLink
+                      href={`/practice/${courseModule.id}`}
+                      variant="outline"
+                      size="sm"
+                    >
+                      <Code2 size={14} /> Practice
+                    </ButtonLink>
+                    {sheet ? (
+                      <ButtonLink
+                        href={`/cheatsheet/${courseModule.id}`}
+                        variant="outline"
+                        size="sm"
+                      >
+                        <FileText size={14} /> Cheat sheet
+                      </ButtonLink>
+                    ) : null}
+                    <ButtonLink
+                      href={`/exam/module/${courseModule.id}`}
+                      variant="outline"
+                      size="sm"
+                      data-testid={`button-module-exam-${courseModule.id}`}
+                    >
+                      <GraduationCap size={14} /> Module exam
+                    </ButtonLink>
+                  </div>
                 </div>
               </Card>
             </li>

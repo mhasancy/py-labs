@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useTransition } from "react";
 import { AlertTriangle, Loader2, LogOut, Power, Trash2 } from "lucide-react";
 import {
@@ -16,11 +17,12 @@ export type AdminConfirmModalProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  description: string;
+  description: ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
   tone?: "danger" | "warn" | "neutral";
   icon?: "ban" | "unban" | "logout" | "delete" | "warn";
+  children?: ReactNode;
   onConfirm: () => Promise<void> | void;
 };
 
@@ -33,6 +35,7 @@ export function AdminConfirmModal({
   cancelLabel = "Cancel",
   tone = "neutral",
   icon = "warn",
+  children,
   onConfirm,
 }: AdminConfirmModalProps) {
   const [pending, startTransition] = useTransition();
@@ -68,7 +71,7 @@ export function AdminConfirmModal({
                 tone === "danger"
                   ? "bg-destructive/10 text-destructive"
                   : tone === "warn"
-                    ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                    ? "bg-warn/10 text-warn"
                     : "bg-primary/10 text-primary"
               }`}
             >
@@ -80,6 +83,8 @@ export function AdminConfirmModal({
             {description}
           </DialogDescription>
         </DialogHeader>
+
+        {children}
 
         <DialogFooter className="mt-4 gap-2 sm:gap-2">
           <Button
@@ -93,12 +98,10 @@ export function AdminConfirmModal({
           </Button>
           <Button
             type="button"
-            variant={tone === "danger" ? "danger" : tone === "warn" ? "outline" : "primary"}
+            variant={tone === "danger" ? "danger" : tone === "warn" ? "warn" : "primary"}
             disabled={pending}
             onClick={handleConfirm}
-            className={`cursor-pointer ${
-              tone === "warn" ? "border-amber-500/50 text-amber-700 hover:bg-amber-500/10 dark:text-amber-400" : ""
-            }`}
+            className="cursor-pointer"
           >
             {pending ? <Loader2 size={14} className="animate-spin" /> : null}
             {confirmLabel}

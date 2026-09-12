@@ -7,7 +7,7 @@ import { defineConfig, devices } from "@playwright/test";
  * the Server Action body limit and production routing behave differently under
  * `next dev`.
  *
- * `PYQUEST_DB` and `STORAGE_DIR` point at throwaway locations so a test run never
+ * `PYLABS_DB` and `STORAGE_DIR` point at throwaway locations so a test run never
  * touches a real database or a real learner's files.
  */
 const PORT = Number(process.env.E2E_PORT ?? 3210);
@@ -36,23 +36,10 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `npm run build && npm run seed && npx next start -H 127.0.0.1 -p ${PORT}`,
+        command: "node script/e2e-server.mjs",
         url: BASE_URL,
         timeout: 300_000,
-        reuseExistingServer: !process.env.CI,
-        env: {
-          PYQUEST_DB: "e2e.db",
-          STORAGE_DIR: ".e2e-storage",
-          ADMIN_USERNAME: "operator",
-          ADMIN_EMAIL: "operator@example.invalid",
-          ADMIN_PASSWORD: "Admin-8!Qx",
-          ADMIN_NAME: "Test Admin",
-          // SMS_API_URL is deliberately left unset. src/lib/sms.ts then falls
-          // back to its console transport and writes each recovery code to the
-          // server's stdout, which is how the recovery tests read one back (see
-          // readSmsCode in tests/e2e/helpers.ts). Codes are never rendered on
-          // screen — the sample code on /forgot is a fixed 123456 and is
-          // labelled as a sample.
-        },
+        reuseExistingServer: false,
+        env: { E2E_PORT: String(PORT) },
       },
 });

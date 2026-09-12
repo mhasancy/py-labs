@@ -3,7 +3,7 @@ import { expect, type Page } from "@playwright/test";
 
 export const ADMIN = {
   username: process.env.ADMIN_USERNAME ?? "operator",
-  password: process.env.ADMIN_PASSWORD ?? "Admin-8!Qx",
+  password: process.env.E2E_ADMIN_PASSWORD ?? "Admin-8!Qx-Secure",
   // The console lists people by name and email, never by username, so the admin
   // spec needs the address to find the admin's own row.
   email: process.env.ADMIN_EMAIL ?? "operator@example.invalid",
@@ -11,11 +11,11 @@ export const ADMIN = {
 };
 
 /**
- * A password that satisfies the policy: 6-12 characters with a lowercase
+ * A password that satisfies the policy: 8–64 characters with a lowercase
  * letter, an uppercase letter, a digit and a symbol. Shared so a policy change
  * breaks one constant rather than every spec.
  */
-export const GOOD_PASSWORD = "Pq1!abcdef";
+export const GOOD_PASSWORD = "Pq1!abcdefSecure";
 
 /**
  * Signs in with a username and a password.
@@ -32,10 +32,8 @@ export async function signIn(
   await page.getByTestId("input-identity").fill(username);
   await page.getByTestId("input-password").fill(password);
   await page.getByTestId("button-submit-auth").click();
-  // The dashboard link is the only signed-in control rendered at every width:
-  // the sign-out icon lives in the desktop bar and moves into the menu below the
-  // `sm` breakpoint, so asserting on it fails the mobile project.
-  await expect(page.getByTestId("link-dashboard")).toBeVisible();
+  // The accessible account-menu trigger is present at desktop and mobile widths.
+  await expect(page.getByRole("button", { name: /^Account menu for / })).toBeVisible();
 }
 
 /**
@@ -66,7 +64,7 @@ export function uniqueUsername(prefix = "learner"): string {
   const noise = Math.random().toString(36).slice(2, 6);
   const cleaned = prefix.toLowerCase().replace(/[^a-z0-9_]/g, "");
   const head = /^[a-z]/.test(cleaned) ? cleaned.slice(0, 6) : "user";
-  // Reserve nine characters for entropy while staying inside the 15-char ID.
+  // Keep the generated username within the canonical 15-character maximum.
   return `${head}${stamp}${noise}`.slice(0, 15);
 }
 
@@ -105,46 +103,23 @@ export function payload(bytes: number, fill = "x"): Buffer {
   return Buffer.alloc(bytes, fill);
 }
 
-/**
- * Where the running server's stdout is captured.
- *
- * This branch has no on-screen echo of recovery codes: with no `SMS_API_URL`
- * configured, `src/lib/sms.ts` falls back to a console transport. Reading that
- * log is the only way to drive the one-time-code flow end to end without
- * adding a test hook to application source.
- */
-const SERVER_LOG = "/tmp/pq-e2e-server.log";
-
-/**
- * The most recent six-digit code the server sent to `phone`.
- *
- * Matched on the number rather than on "the last code in the file", because the
- * specs share a database and several of them request codes; the number is what
- * makes the match unambiguous. Polled because the action returns to the browser
- * before Node has necessarily flushed the line.
- */
+/** Read the explicit local test gateway fixture, never application logs. */
 export async function readSmsCode(phone: string): Promise<string> {
-  const pattern = new RegExp(
-    `\\[sms\\] \\(console transport\\) to=${phone.replace("+", "\\+")} body=PyQuest code: (\\d{6})`,
-    "g",
-  );
-  for (let attempt = 0; attempt < 40; attempt += 1) {
-    let log = "";
+  for (let attempt = 0; attempt < 40; attempt++) {
     try {
-      log = readFileSync(SERVER_LOG, "utf8");
-    } catch {
-      log = "";
-    }
-    const codes = [...log.matchAll(pattern)].map((match) => match[1]);
-    if (codes.length) return codes[codes.length - 1];
-    await new Promise((resolve) => setTimeout(resolve, 250));
+      const messages = readFileSync("test-results/e2e-sms.jsonl", "utf8").trim().split("\n")
+        .map(line => JSON.parse(line) as { to: string; body: string });
+      const code = messages.filter(message => message.to === phone).at(-1)?.body.match(/\b(\d{6})\b/)?.[1];
+      if (code) return code;
+    } catch { /* Gateway has not received a message yet. */ }
+    await new Promise(resolve => setTimeout(resolve, 250));
   }
-  throw new Error(`No SMS code was logged for ${phone}.`);
+  throw new Error("No SMS code was received by the explicit test gateway.");
 }
 
 /**
  * Verifies and saves a recovery number on /account for the signed-in learner.
- * The same console SMS transport used by recovery supplies the ownership code.
+ * The explicit loopback test gateway supplies the ownership code; application logs never do.
  */
 export async function savePhone(page: Page, phone: string): Promise<void> {
   await page.goto("/account");

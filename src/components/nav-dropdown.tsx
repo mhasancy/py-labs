@@ -11,6 +11,7 @@ import {
   Compass,
   FileText,
   Trophy,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -29,6 +30,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   compass: Compass,
   "file-text": FileText,
   trophy: Trophy,
+  zap: Zap,
 };
 
 export interface NavDropdownItem {
@@ -37,6 +39,8 @@ export interface NavDropdownItem {
   description?: string;
   iconName?: string;
   badge?: string;
+  /** Optional group heading; consecutive items sharing it render under one label. */
+  section?: string;
 }
 
 export interface NavDropdownProps {
@@ -54,6 +58,13 @@ export function NavDropdown({
 }: NavDropdownProps) {
   const [open, setOpen] = React.useState(false);
   const TriggerIcon = iconName ? ICON_MAP[iconName] : undefined;
+  // Precompute group headings instead of mutating during render.
+  const rows = items.map((item, idx) => ({
+    item,
+    showSection:
+      Boolean(item.section) &&
+      (idx === 0 || items[idx - 1].section !== item.section),
+  }));
 
   return (
     <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
@@ -81,38 +92,49 @@ export function NavDropdown({
         sideOffset={8}
         className="w-72 p-1.5 rounded-xl border border-border/80 bg-card/95 backdrop-blur-xl shadow-xl animate-in fade-in-0 zoom-in-95 z-50"
       >
-        {items.map((item, idx) => {
+        {rows.map(({ item, showSection }, idx) => {
           const Icon = item.iconName ? ICON_MAP[item.iconName] : undefined;
           return (
-            <DropdownMenuItem
-              key={item.href}
-              asChild
-              className="animate-dropdown-item cursor-pointer rounded-md p-2 focus:bg-accent focus:text-fg transition-colors"
-              style={{ animationDelay: `${idx * 45}ms` }}
-            >
-              <Link href={item.href} className="flex items-start gap-2.5 w-full">
-                {Icon && (
-                  <div className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-                    <Icon size={14} />
-                  </div>
-                )}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-xs text-fg">{item.label}</span>
-                    {item.badge && (
-                      <span className="text-[10px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded-full">
-                        {item.badge}
+            <React.Fragment key={item.href}>
+              {showSection ? (
+                <div
+                  className="px-2.5 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-muted-fg/60 first:pt-1"
+                  aria-hidden="true"
+                >
+                  {item.section}
+                </div>
+              ) : null}
+              <DropdownMenuItem
+                asChild
+                className="animate-dropdown-item cursor-pointer rounded-md p-2 focus:bg-accent focus:text-fg focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
+                style={{ animationDelay: `${idx * 45}ms` }}
+              >
+                <Link href={item.href} className="flex items-start gap-2.5 w-full">
+                  {Icon && (
+                    <div className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                      <Icon size={14} />
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-xs text-fg">
+                        {item.label}
                       </span>
+                      {item.badge && (
+                        <span className="shrink-0 text-[10px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded-full">
+                          {item.badge}
+                        </span>
+                      )}
+                    </div>
+                    {item.description && (
+                      <p className="mt-0.5 truncate text-[11px] leading-tight text-muted-fg">
+                        {item.description}
+                      </p>
                     )}
                   </div>
-                  {item.description && (
-                    <p className="text-[11px] text-muted-fg leading-tight truncate mt-0.5">
-                      {item.description}
-                    </p>
-                  )}
-                </div>
-              </Link>
-            </DropdownMenuItem>
+                </Link>
+              </DropdownMenuItem>
+            </React.Fragment>
           );
         })}
       </DropdownMenuContent>

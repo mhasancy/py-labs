@@ -38,13 +38,16 @@ describe("next.config", () => {
     }
   });
 
-  it("keeps the Server Action body limit above the per-file upload limit", () => {
-    // Uploads go through a Server Action, so the limit has to cover the file
-    // plus multipart framing or a legal upload fails with a 413.
+  it("bounds Server Action parsing independently of streaming file uploads", () => {
+    // Files use /api/files/upload, whose authenticated reservation precedes
+    // body reads. Ordinary actions must not inherit the 10 MiB file allowance.
     const limit = config.experimental?.serverActions?.bodySizeLimit;
     expect(limit).toBeDefined();
     const megabytes = Number(String(limit).replace(/mb$/i, ""));
-    expect(megabytes * 1024 * 1024).toBeGreaterThan(MAX_FILE_BYTES);
+    const bytes = megabytes * 1024 * 1024;
+    expect(bytes).toBeGreaterThan(0);
+    expect(bytes).toBeLessThanOrEqual(1024 * 1024);
+    expect(bytes).toBeLessThan(MAX_FILE_BYTES);
   });
 
   it("does not ask OpenNext to package better-sqlite3 as an external", () => {

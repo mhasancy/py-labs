@@ -1,14 +1,11 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { CheckCircle2, XCircle } from "lucide-react";
 import { changePassword } from "@/app/actions/auth";
 import { Button, Field } from "@/components/ui";
 import { PasswordInput } from "@/components/password-input";
-import {
-  PasswordChecklist,
-  PASSWORD_HINT,
-} from "@/components/password-rules";
+import { PasswordChecklist } from "@/components/password-rules";
+import { useAutoDismiss } from "@/lib/use-auto-dismiss";
 import type { ActionResult } from "@/lib/scoring";
 
 const initialState: ActionResult = { ok: false, message: "" };
@@ -22,6 +19,8 @@ export function ChangePasswordForm() {
   const [confirm, setConfirm] = useState("");
   const matchState =
     confirm.length === 0 ? "idle" : confirm === next ? "match" : "mismatch";
+  // A successful change clears its confirmation after three seconds.
+  const showSuccess = useAutoDismiss(state.ok ? state : null);
 
   return (
     <form action={formAction} className="space-y-4">
@@ -34,67 +33,42 @@ export function ChangePasswordForm() {
         />
       </Field>
 
-      <Field label="New password" hint={PASSWORD_HINT}>
-        <PasswordInput
-          name="next"
-          autoComplete="new-password"
-          required
-          minLength={6}
-          maxLength={12}
-          value={next}
-          onChange={(event) => setNext(event.target.value)}
-          data-testid="input-new-password"
-        />
-      </Field>
-      {next.length > 0 ? (
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="New password">
+          <PasswordInput
+            name="next"
+            autoComplete="new-password"
+            required
+            minLength={8}
+            maxLength={64}
+            value={next}
+            onChange={(event) => setNext(event.target.value)}
+            data-testid="input-new-password"
+          />
+        </Field>
+        <Field label="Confirm new password">
+          <PasswordInput
+            name="confirm"
+            autoComplete="new-password"
+            required
+            minLength={8}
+            maxLength={64}
+            value={confirm}
+            onChange={(event) => setConfirm(event.target.value)}
+            data-testid="input-confirm-new-password"
+          />
+        </Field>
+      </div>
+
+      {next.length > 0 || confirm.length > 0 ? (
         <PasswordChecklist
           password={next}
+          matchState={matchState === "idle" ? undefined : matchState}
           testId="change-password-rules"
         />
       ) : null}
 
-      <Field
-        label="Confirm new password"
-        hint={
-          matchState === "match"
-            ? "Passwords match."
-            : matchState === "mismatch"
-              ? "Does not match the new password yet."
-              : undefined
-        }
-      >
-        <PasswordInput
-          name="confirm"
-          autoComplete="new-password"
-          required
-          minLength={6}
-          maxLength={12}
-          value={confirm}
-          onChange={(event) => setConfirm(event.target.value)}
-          data-testid="input-confirm-new-password"
-        />
-      </Field>
-      {matchState !== "idle" ? (
-        <p
-          role="status"
-          className={`flex items-center gap-1.5 text-xs font-medium ${
-            matchState === "match" ? "text-good" : "text-bad"
-          }`}
-          data-testid="text-confirm-status"
-        >
-          {matchState === "match" ? (
-            <>
-              <CheckCircle2 size={13} /> Passwords match
-            </>
-          ) : (
-            <>
-              <XCircle size={13} /> Passwords do not match yet
-            </>
-          )}
-        </p>
-      ) : null}
-
-      {state.ok ? (
+      {state.ok && showSuccess ? (
         <p
           className="rounded-lg border border-good/30 bg-good/10 px-3 py-2 text-sm text-good"
           role="status"

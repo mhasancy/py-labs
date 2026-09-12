@@ -1,0 +1,48 @@
+# Data retention and erasure
+
+Audit reference: original production audit §10, “Student privacy, deletion, and sharing”, and §8/§11. These are the implemented application rules and the remaining deployment responsibilities. They are not a regulatory certification. All scheduled durations assume maintenance runs successfully; a missed deadline is an incident to investigate, not an extension of the policy.
+
+| Data | Purpose and implemented retention | Erasure and residual records |
+|---|---|---|
+| Account profile, password digest, OAuth subject, recovery enrollment | Account lifetime; no automatic inactive-account expiry | Account deletion cascades credentials, OAuth links and recovery records. The single operator account needs a controlled operator transfer before erasure. |
+| Session bearer digest | Maximum 30-day session, with current expiry/revocation checks on primary; expired rows are pruned in batches of 1,000 hourly | Sign-out revokes this bearer; all-device sign-out and account deletion revoke all account sessions. Changing/resetting a password invalidates competing sessions. |
+| Issued but unfinished assessment | One-hour submission expiry; hourly removal after expiry plus 24 hours, at most 5,000 per run | Account deletion cascades immediately. Finalized attempts remain learning records until account erasure. |
+| Progress, notes, submissions, activity records, per-account daily summaries, certificates | Account lifetime | Code/output are retained only when the learner submits practice or explicitly saves files. Erasure removes linked rows, including public certificate issuance and leaderboard entries. |
+| R2 file bytes, metadata and shares | Until file/account deletion; no automatic expiry of an active learner's files | Metadata access is revoked in the erasure transaction. Physical bytes enter the durable cleanup outbox, retain charged capacity until confirmed deletion, and are retried. A dead letter never means deletion succeeded. |
+| Feedback free text and optional screenshot | 30 days; hourly oldest-first batches of 500 | Identifying account-linked feedback is deleted on account erasure. Removing only its user ID would not anonymize message text or a screenshot. Unlinked feedback follows the same 30-day expiry; a specific earlier deletion request needs enough detail to identify the item without collecting unnecessary identity evidence. |
+| Feedback daily budget | Approximately 30 days of UTC-day counters | Contains submission and byte counts only. Deleting feedback cannot refund the daily abuse budget. |
+| Rate-limit keyed identifier hashes | Expiry plus a 24-hour cleanup buffer; at most 1,000 rows pruned per hourly run | Short-lived pseudonymous security data. Not called anonymous merely because identifiers are HMAC-protected. Do not retain raw IPs in this table. |
+| Application diagnostic counters | Seven days, scheduled bounded pruning | Fixed event type/time bucket/count, without code, raw exceptions, URLs or account IDs. Native provider logging is separate. |
+| Daily platform aggregates | No automatic expiry currently; counts only, without user IDs/names/code/free text | Per-account source summaries cascade on erasure. Published operational aggregate counts do not identify a deleted learner. Do not expose tiny cohorts or combine aggregates with identifiable rosters without review. |
+| Storage ledger, operation-month totals and cleanup/inventory records | Retained for metering and reconciliation; no blanket automatic ledger expiry | Account foreign keys become null; reservation filenames are erased. Object keys and operational timestamps remain restricted and may remain linkable through other records. Retain unresolved cleanup records until confirmed removal. Review closed-period records and a documented expiry/archive decision before expanding retention. Never delete records that enforce active quota windows or pending cleanup. |
+| Hosting logs, traces, source maps and D1/R2 recovery copies | Operator-defined provider settings, not established by app source | Record actual provider retention, access and destruction settings in the deployment record. Recovery copies are restricted, expire under that policy and require deletion replay before restoration becomes live. |
+| Support conversations, external incident records and institutional contracts | Separate operator/provider policies | Review each system receiving a request. The in-app delete button cannot erase a conversation held by WhatsApp, a school, or another independent recipient. |
+
+## Self-service deletion sequence
+
+1. The learner downloads any files to keep, signs in within the last 15 minutes, and types `DELETE` in Account Settings. No client-submitted account ID is accepted. The credentials rate budget applies.
+2. `deleteAccount` calls `eraseOwnAccount`. Its one conditional `DELETE` rechecks the exact session digest, ownership, expiry, fresh creation time, active account state and non-administrator role. A concurrent password reset/session revocation that commits first prevents deletion.
+3. Existing migration triggers enqueue all owned objects before deleting files and shares, mark pending reservations for cleanup, erase reservation names and identifying feedback, then cascade learning records, notifications, certificate records, per-user summaries and sessions. There is no database transaction held open around R2 calls.
+4. Only after the database commit does the action clear the browser cookie and redirect to sign-in. The old session cannot authorize a download even if physical bytes remain pending.
+5. Maintenance confirms R2 deletion before releasing retained capacity. Alert on any dead letter or an overdue queue entry older than 24 hours. Investigate and retry; never mark an unresolved object reconciled merely to silence an alert.
+6. Record and replay deletion obligations in restricted disaster-recovery processes. Before restoring service, remove post-snapshot deletions again, expire credentials and reconcile storage. Keep only the minimum recovery journal needed for that purpose, with controlled access and its own retention decision.
+
+Previously shared downloads already saved on another person's device are outside this account's storage controls. PyLabs revokes future access through its share grants; it cannot retract independent copies.
+
+## Operational approval record
+
+Before a deployment is described as meeting an institution's retention requirements, record: accountable operator; privacy contact; deployment regions and processors; exact native log/trace retention; D1 Time Travel/export retention; R2 backup expiry; support-system retention; handling of unresolved objects; retention of closed storage ledgers; request identity verification; response deadlines applicable to the service; deletion-replay owner and most recent drill. The repository does not supply these account-specific facts.
+
+The optional server setting `PRIVACY_CONTACT_EMAIL` displays a valid operator-chosen contact address. If absent or malformed, the existing WhatsApp Support channel remains visible and usable after account deletion. Do not populate an unmonitored placeholder mailbox.
+
+## Legal and institutional scope
+
+Removing names alone is insufficient to establish anonymization; pseudonymous records can remain personal data. This is why linked feedback is erased and why operational object keys are restricted. See the [ICO's anonymization guidance](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-sharing/anonymisation/how-do-we-ensure-anonymisation-is-effective/).
+
+Account controls support data minimization and erasure, but do not establish GDPR or CCPA applicability, lawful basis, a complete access/export workflow, required notices, international-transfer safeguards or response deadlines. Those depend on the operator, learners and processing context. Review the [ICO's storage-limitation guidance](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/storage-limitation/) and the [California Attorney General's CCPA information](https://oag.ca.gov/privacy/ccpa) with the deployment's responsible adviser.
+
+The terms permit independent adult registration and appropriately authorized use by ages 13–17; the implementation does not verify age or parental consent. Under-13 accounts and an institutional consent workflow are not supported. Do not infer that a school account or username-only registration satisfies COPPA. The FTC describes requirements for covered child-directed services and services with actual knowledge of under-13 data collection in its [COPPA Rule material](https://www.ftc.gov/legal-library/browse/rules/childrens-online-privacy-protection-rule-coppa) and [edtech guidance](https://www.ftc.gov/business-guidance/blog/2020/04/coppa-guidance-ed-tech-companies-schools-during-coronavirus). Obtain deployment-specific review before recruiting children or uploading student rosters.
+
+## Verification
+
+`tests/integration/account-erasure.test.ts` exercises the actual migrated SQLite schema: bearer ownership, reset-before-delete refusal, session expiry, operator/disabled-account refusal, feedback erasure, cascade cleanup, retained capacity and durable object deletion. `tests/security/account-erasure-action.test.ts` covers explicit intent, recent authentication, the rate budget and clearing the cookie only after commit. The existing privacy and storage integration suites cover hourly expiry, quota preservation and retry behavior. Hosted object deletion, backup expiry and legal workflow acceptance are separately recorded deployment gates.

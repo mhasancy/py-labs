@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { ButtonLink, Card } from "@/components/ui";
 import { updateNote } from "@/app/actions/learn";
+import { emitXpToast } from "@/components/xp-toast";
 
 type NoteEditorProps = {
   lessonId: string;
@@ -31,6 +32,10 @@ export function NoteEditor({
         if (!result.ok) {
           setStatus("error");
           return;
+        }
+
+        if (result.data?.xpAwarded && result.data.xpAwarded > 0) {
+          emitXpToast(result.data.xpAwarded, "First note created");
         }
 
         savedBody.current = nextBody;

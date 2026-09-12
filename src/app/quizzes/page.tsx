@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
-import { Award, GraduationCap, ListChecks } from "lucide-react";
+import {
+  Award,
+  BookOpen,
+  ClipboardCheck,
+  GraduationCap,
+  ListChecks,
+  Lock,
+  Play,
+} from "lucide-react";
 import { ButtonLink, Card, Badge, PageHeader, Stat } from "@/components/ui";
-import { FINAL_EXAM_SIZE, MODULE_EXAM_SIZE, MODULES, STATS } from "@/content";
+import { FINAL_EXAM_SIZE, MODULE_EXAM_SIZE, MODULES, STATS, exerciseIdsForModule } from "@/content";
 import { currentUser } from "@/lib/session";
-import { progressSnapshot } from "@/lib/queries";
+import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 
 export const metadata: Metadata = {
@@ -19,6 +27,13 @@ export default async function QuizzesPage() {
     key.startsWith("lesson:"),
   ).length;
   const finalBest = progress.quizzes["final:all"];
+  const isFinalExamLocked = Boolean(user) && MODULES.some((m) => {
+    const incLessons = m.lessons.some((l) => !progress.lessons[l.id]?.completed);
+    const incQuizzes = m.lessons.some((l) => !progress.quizzes["lesson:" + l.id]);
+    const incExercises = exerciseIdsForModule(m).some((id) => !progress.exercises[id]?.passed);
+    const incExam = !progress.quizzes["module:" + m.id];
+    return incLessons || incQuizzes || incExercises || incExam;
+  });
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
@@ -53,6 +68,11 @@ export default async function QuizzesPage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
+            {isFinalExamLocked ? (
+              <Badge tone="warn" className="gap-1 text-xs">
+                <Lock size={12} /> Prerequisites remaining
+              </Badge>
+            ) : null}
             {finalBest ? (
               <Badge tone="primary" className="tabular-nums">
                 Best {finalBest.best}/{finalBest.total}
@@ -61,22 +81,31 @@ export default async function QuizzesPage() {
             <ButtonLink href="/certificate" variant="outline" data-testid="button-view-certificate">
               <Award size={15} className="mr-1.5 text-primary" /> Certificate
             </ButtonLink>
-            <ButtonLink href="/exam/final" data-testid="button-final-exam" className="pulse-ring">
-              Start final exam
+            <ButtonLink
+              href="/exam/final"
+              data-testid="button-final-exam"
+              variant={isFinalExamLocked ? "outline" : "primary"}
+              className={isFinalExamLocked ? "" : "pulse-ring"}
+            >
+              {isFinalExamLocked ? <Lock size={14} className="mr-1.5" /> : null}
+              {isFinalExamLocked ? "View final exam status" : "Start final exam"}
             </ButtonLink>
           </div>
         </div>
       </section>
 
       <section className="space-y-4">
-        <div>
-          <h2 className="text-xl font-semibold">Module exams</h2>
-          <p className="mt-1 text-sm text-muted-fg">
-            A shuffled exam for each module, with answers revealed only when you
-            submit.
-          </p>
+        <div className="flex items-center gap-2">
+          <ClipboardCheck size={18} className="text-primary" />
+          <div>
+            <h2 className="text-xl font-semibold">Module exams</h2>
+            <p className="mt-0.5 text-sm text-muted-fg">
+              A shuffled exam for each module, with answers revealed only when you
+              submit.
+            </p>
+          </div>
         </div>
-        <div className="space-y-3 stagger-grid">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 stagger-grid">
           {MODULES.map((courseModule, index) => {
             const questionCount = courseModule.lessons.reduce(
               (sum, lesson) => sum + lesson.quiz.length,
@@ -86,30 +115,54 @@ export default async function QuizzesPage() {
             return (
               <Card
                 key={courseModule.id}
-                className="flex flex-wrap items-center gap-3 p-4 transition-colors hover:border-primary/45 hover:bg-primary/5"
+                className="flex min-h-44 flex-col gap-3 p-5 transition-colors hover:border-primary/45 hover:bg-primary/5"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-sm font-semibold text-primary">
-                  {index + 1}
-                </span>
-                <div className="min-w-52 flex-1">
-                  <h3 className="font-medium">{courseModule.title}</h3>
-                  <p className="mt-1 text-sm text-muted-fg">
-                    {Math.min(MODULE_EXAM_SIZE, questionCount)} of{" "}
-                    {questionCount} questions, shuffled
-                  </p>
+                <div className="flex items-start gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-sm font-semibold text-primary">
+                    {index + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate font-medium">{courseModule.title}</h3>
+                    <p className="mt-0.5 text-xs text-muted-fg">
+                      {Math.min(MODULE_EXAM_SIZE, questionCount)} of{" "}
+                      {questionCount} questions, shuffled
+                    </p>
+                  </div>
                 </div>
-                {best ? (
-                  <Badge tone="primary" className="tabular-nums">
-                    Best {best.best}/{best.total} · {best.attempts} attempts
-                  </Badge>
-                ) : null}
-                <ButtonLink
-                  href={`/exam/module/${courseModule.id}`}
-                  size="sm"
-                  variant="outline"
-                >
-                  Take exam
-                </ButtonLink>
+                <div className="mt-auto flex items-center justify-between gap-2">
+                  {(() => {
+                    const exerciseIds = exerciseIdsForModule(courseModule);
+                    const isModuleExamLocked = Boolean(user) && (
+                      courseModule.lessons.some((l) => !progress.lessons[l.id]?.completed) ||
+                      courseModule.lessons.some((l) => !progress.quizzes[`lesson:${l.id}`]) ||
+                      exerciseIds.some((id) => !progress.exercises[id]?.passed)
+                    );
+                    return (
+                      <>
+                        {best ? (
+                          <Badge tone="primary" className="tabular-nums">
+                            Best {best.best}/{best.total}
+                          </Badge>
+                        ) : isModuleExamLocked ? (
+                          <Badge tone="warn" className="gap-1 text-[11px]">
+                            <Lock size={11} /> Locked
+                          </Badge>
+                        ) : (
+                          <span className="text-xs text-muted-fg">Not attempted</span>
+                        )}
+                        <ButtonLink
+                          href={`/exam/module/${courseModule.id}`}
+                          size="sm"
+                          variant="outline"
+                          className="shrink-0 gap-1.5"
+                        >
+                          {isModuleExamLocked ? <Lock size={13} /> : <Play size={13} />}
+                          {isModuleExamLocked ? "Locked" : "Take exam"}
+                        </ButtonLink>
+                      </>
+                    );
+                  })()}
+                </div>
               </Card>
             );
           })}
@@ -117,11 +170,14 @@ export default async function QuizzesPage() {
       </section>
 
       <section className="space-y-4">
-        <div>
-          <h2 className="text-xl font-semibold">Lesson quizzes</h2>
-          <p className="mt-1 text-sm text-muted-fg">
-            Ten-question practice sets grouped by module.
-          </p>
+        <div className="flex items-center gap-2">
+          <ListChecks size={18} className="text-primary" />
+          <div>
+            <h2 className="text-xl font-semibold">Lesson quizzes</h2>
+            <p className="mt-0.5 text-sm text-muted-fg">
+              Ten-question practice sets grouped by module.
+            </p>
+          </div>
         </div>
         <div className="space-y-6">
           {MODULES.map((courseModule) => (
@@ -131,41 +187,70 @@ export default async function QuizzesPage() {
             >
               <h3
                 id={`module-${courseModule.id}-quizzes`}
-                className="mb-3 text-lg font-semibold"
+                className="mb-3 flex items-center gap-2 text-lg font-semibold"
               >
+                <span className="rounded-md bg-primary/10 p-1.5 text-primary">
+                  <BookOpen size={14} />
+                </span>
                 {courseModule.title}
               </h3>
-              <div className="grid gap-2 sm:grid-cols-2 stagger-grid">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 stagger-grid">
                 {courseModule.lessons.map((lesson) => {
                   const best = progress.quizzes[`lesson:${lesson.id}`];
+                  const isLessonComplete = Boolean(progress.lessons[lesson.id]?.completed);
                   return (
                     <Card
                       key={lesson.id}
-                      className="flex items-center gap-3 px-3 py-3 transition-colors hover:border-primary/45 hover:bg-primary/5"
+                      className="flex min-h-44 flex-col gap-3 p-5 transition-colors hover:border-primary/45 hover:bg-primary/5"
                     >
-                      <ListChecks size={16} className="shrink-0 text-primary" />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">
-                          {lesson.title}
-                        </p>
-                        <p className="text-xs text-muted-fg">Practice quiz</p>
-                      </div>
-                      {best ? (
-                        <Badge className="shrink-0 tabular-nums" tone="good">
-                          {best.best}/{best.total}
-                        </Badge>
-                      ) : (
-                        <span className="shrink-0 text-xs text-muted-fg">
-                          10 Q
+                      <div className="flex items-start gap-3">
+                        <span className="rounded-lg bg-accent p-2 text-primary">
+                          <ListChecks size={15} />
                         </span>
-                      )}
-                      <ButtonLink
-                        href={`/quiz/${lesson.id}`}
-                        size="sm"
-                        variant="ghost"
-                      >
-                        Open
-                      </ButtonLink>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium">
+                            {lesson.title}
+                          </p>
+                          <p className="text-xs text-muted-fg">
+                            {lesson.quiz.length}-question practice quiz
+                          </p>
+                        </div>
+                      </div>
+                      <div className="mt-auto flex items-center justify-between gap-2">
+                        {best ? (
+                          <Badge className="tabular-nums" tone="good">
+                            Completed ({best.best}/{best.total})
+                          </Badge>
+                        ) : !isLessonComplete && Boolean(user) ? (
+                          <span className="text-xs text-muted-fg flex items-center gap-1">
+                            <Lock size={12} /> Lesson incomplete
+                          </span>
+                        ) : (
+                          <span className="text-xs text-muted-fg">
+                            Not attempted
+                          </span>
+                        )}
+                        {user && !isLessonComplete ? (
+                          <ButtonLink
+                            href={`/lesson/${lesson.id}`}
+                            size="sm"
+                            variant="outline"
+                            className="shrink-0 gap-1.5 opacity-80"
+                            title="Complete lesson reading & study time to unlock"
+                          >
+                            <Lock size={13} /> Locked
+                          </ButtonLink>
+                        ) : (
+                          <ButtonLink
+                            href={`/quiz/${lesson.id}`}
+                            size="sm"
+                            variant="outline"
+                            className="shrink-0 gap-1.5"
+                          >
+                            {best ? "Review / Retake" : <><Play size={13} /> Start</>}
+                          </ButtonLink>
+                        )}
+                      </div>
                     </Card>
                   );
                 })}

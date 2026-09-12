@@ -1,7 +1,13 @@
 import type { Block } from "@/content";
 import { CodeCard } from "@/components/code";
 
-export function Blocks({ blocks }: { blocks: Block[] }) {
+export function Blocks({
+  blocks,
+  lessonId,
+}: {
+  blocks: Block[];
+  lessonId?: string;
+}) {
   return (
     <>
       {blocks.map((block, index) => {
@@ -99,6 +105,8 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
                 caption={block.caption}
                 runnable={block.runnable !== false}
                 expectedOutput={block.output}
+                lessonId={lessonId}
+                isWorkedExample={Boolean(lessonId && block.runnable !== false)}
               />
             );
 

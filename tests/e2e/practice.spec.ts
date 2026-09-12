@@ -69,12 +69,12 @@ test("a module lab pass is saved and shared with the module page", async ({
     host.CodeMirror.setValue('print("Hello, Bangladesh!")\n');
   });
   await lab.getByTestId("button-check").click();
-  await expect(lab).toContainText("All checks passed — nicely done.", {
+  await expect(lab).toContainText("Browser practice checks passed.", {
     timeout: PYTHON_TIMEOUT,
   });
 
   await page.goto("/module/basics#coding-practice");
   await expect(
     page.locator("#exercise-practice-basics-lab-hello"),
-  ).toContainText("Passed");
+  ).toContainText("Practice complete");
 });

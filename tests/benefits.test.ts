@@ -26,7 +26,8 @@ const PROSE = ALL.map((item) => `${item.title} ${item.body}`).join("\n");
 describe("signup benefits copy", () => {
   it("quotes the XP awards the scoring module actually gives", () => {
     expect(PROSE).toContain(`${XP.lessonCompleted} XP`);
-    expect(PROSE).toContain(`passing an exercise ${XP.exercisePassed}`);
+    expect(PROSE).toContain("Browser coding practice earns no assessment XP");
+    expect(PROSE).not.toContain("passing an exercise 25");
   });
 
   it("quotes the real per-file upload limit", () => {
