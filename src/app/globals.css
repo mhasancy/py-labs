@@ -237,11 +237,14 @@
     box-shadow: var(--shadow-card);
   }
   .prose-lesson {
-    max-width: 68ch;
+    max-width: 100%;
+    width: 100%;
   }
   .prose-lesson p {
     margin-block: 0.85rem;
     line-height: 1.75;
+    max-width: 100%;
+    width: 100%;
   }
   .prose-lesson code {
     background: var(--code-bg);

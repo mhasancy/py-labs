@@ -98,6 +98,21 @@ class Coordinator {
     clearTimeout(this.preparationTimer);
     this.preparing = false;
     this.prepared = false;
+    if (this.pending) {
+      const prior = this.pending;
+      clearTimeout(prior.timer);
+      clearTimeout(prior.lifetimeTimer);
+      prior.options.signal?.removeEventListener("abort", prior.cancel);
+      prior.resolve({
+        runId: prior.request.runId,
+        stdout: prior.stdout,
+        stderr: "Execution cancelled by new run.",
+        exitCode: 130,
+        timedOut: false,
+        cancelled: true,
+      });
+      this.pending = undefined;
+    }
     return new Promise((resolve) => {
       const pending: Pending = { request, options, resolve, cancel: () => this.close("Execution stopped. Run again to start a fresh interpreter."), started: false, sent: false, interactiveInput: false, sequence: 0, bytes: 0, stdout: "", stderr: "", inputCount: 0, inputBytes: 0, prompts: new Set(), remainingMs: request.timeoutMs };
       this.pending = pending;
