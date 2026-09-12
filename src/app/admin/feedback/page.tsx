@@ -97,11 +97,11 @@ export default async function AdminFeedbackPage() {
       />
 
       {feedbackItems.length ? (
-        <div className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           {feedbackItems.map((item) => (
             <Card
               key={item.id}
-              className="space-y-3 p-5 transition-colors hover:border-primary/45"
+              className="flex h-full flex-col p-5 transition-colors hover:border-primary/45"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                 <div className="flex items-center gap-2">
@@ -130,31 +130,33 @@ export default async function AdminFeedbackPage() {
               {(() => {
                 const { messageText, screenshotUrl, telemetry } = parseFeedbackMessage(item.message);
                 return (
-                  <>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm leading-relaxed whitespace-pre-wrap break-words text-fg">
-                          {messageText}
-                        </p>
-                      </div>
-                      {item.userId ? (
-                        <div className="shrink-0">
-                          <AdminFeedbackSolutionModal
-                            userId={item.userId}
-                            userName={item.userName}
-                            userUsername={item.userUsername}
-                            feedbackMessage={messageText}
-                          />
+                  <div className="flex flex-1 flex-col justify-between pt-3">
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm leading-relaxed whitespace-pre-wrap break-words text-fg">
+                            {messageText}
+                          </p>
                         </div>
+                        {item.userId ? (
+                          <div className="shrink-0">
+                            <AdminFeedbackSolutionModal
+                              userId={item.userId}
+                              userName={item.userName}
+                              userUsername={item.userUsername}
+                              feedbackMessage={messageText}
+                            />
+                          </div>
+                        ) : null}
+                      </div>
+
+                      {screenshotUrl ? (
+                        <AdminFeedbackImage src={screenshotUrl} />
                       ) : null}
                     </div>
 
-                    {screenshotUrl ? (
-                      <AdminFeedbackImage src={screenshotUrl} />
-                    ) : null}
-
                     {telemetry ? (
-                      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border/80 bg-bg-subtle/50 px-3.5 py-2.5 text-xs text-muted-fg">
+                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border/80 bg-bg-subtle/50 px-3.5 py-2.5 text-xs text-muted-fg">
                         {(telemetry.device || telemetry.os || telemetry.browser) && (
                           <div className="flex items-center gap-1.5">
                             {telemetry.device === "Mobile" ? (
@@ -187,7 +189,7 @@ export default async function AdminFeedbackPage() {
                         )}
                       </div>
                     ) : null}
-                  </>
+                  </div>
                 );
               })()}
             </Card>

@@ -601,7 +601,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
   }, [sections, search]);
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-5xl space-y-8">
       <div className="space-y-3" data-testid="docs-study-timer">
         <XpTimerBanner isPaused={isPaused} reason={pauseReason} />
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-3.5 text-sm">
