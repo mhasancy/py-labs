@@ -77,7 +77,7 @@ export function FeedbackButton() {
       <p role="status" aria-live="polite" className="mt-2 text-sm text-good" data-testid="text-feedback-sent">{sent ? "Thanks for your feedback!" : processingImage ? "Preparing screenshot…" : ""}</p>
       <p role="alert" className="mt-2 text-xs text-bad">{error}</p>
       {!sent ? <>
-        <label htmlFor="feedback-message" className="mt-2 block text-xs font-medium">Your feedback</label>
+        <label htmlFor="feedback-message" className="mt-3 block text-xs font-medium">Your feedback</label>
         <textarea ref={messageRef} id="feedback-message" aria-describedby="feedback-privacy" value={message} onChange={event => setMessage(event.target.value)} onPaste={event => {
           const imageItem = Array.from(event.clipboardData.items).find(item => item.type.startsWith("image/"));
           const file = imageItem?.getAsFile();

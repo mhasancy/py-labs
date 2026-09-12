@@ -89,7 +89,7 @@ export default async function BookmarksPage() {
   const totalBookmarks = allBookmarks.length;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8" data-testid="bookmarks-page">
+    <div className="mx-auto max-w-5xl space-y-8" data-testid="bookmarks-page">
       <PageHeader
         eyebrow="Personal Library"
         title="Bookmarks"

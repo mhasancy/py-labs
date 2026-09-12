@@ -62,7 +62,7 @@ export default async function AdminRecoveryPage() {
       />
 
       {requests.length ? (
-        <div className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           {requests.map((request) => (
             <Card
               key={request.id}
@@ -80,20 +80,6 @@ export default async function AdminRecoveryPage() {
                   <div className="mt-1">
                     <UserHandle username={request.username} size="sm" />
                   </div>
-                  <dl className="mt-3 grid gap-x-6 gap-y-2 text-xs text-muted-fg sm:grid-cols-3">
-                    <div>
-                      <dt className="font-medium uppercase">Requested</dt>
-                      <dd className="mt-0.5">{dateTime(request.createdAt)}</dd>
-                    </div>
-                    <div>
-                      <dt className="font-medium uppercase">Reviewed</dt>
-                      <dd className="mt-0.5">{dateTime(request.reviewedAt)}</dd>
-                    </div>
-                    <div>
-                      <dt className="font-medium uppercase">Expires</dt>
-                      <dd className="mt-0.5">{dateTime(request.expiresAt)}</dd>
-                    </div>
-                  </dl>
                 </div>
                 <div className="shrink-0 sm:max-w-md">
                   <AdminRecoveryActions
@@ -102,6 +88,22 @@ export default async function AdminRecoveryPage() {
                   />
                 </div>
               </div>
+
+              {/* Dates — full card width */}
+              <dl className="mt-4 flex border-t border-border/60 pt-3 text-xs text-muted-fg">
+                <div className="flex-1">
+                  <dt className="font-medium uppercase">Requested</dt>
+                  <dd className="mt-0.5 whitespace-nowrap">{dateTime(request.createdAt)}</dd>
+                </div>
+                <div className="flex-1 text-center">
+                  <dt className="font-medium uppercase">Reviewed</dt>
+                  <dd className="mt-0.5 whitespace-nowrap">{dateTime(request.reviewedAt)}</dd>
+                </div>
+                <div className="flex-1 text-right">
+                  <dt className="font-medium uppercase">Expires</dt>
+                  <dd className="mt-0.5 whitespace-nowrap">{dateTime(request.expiresAt)}</dd>
+                </div>
+              </dl>
             </Card>
           ))}
         </div>
