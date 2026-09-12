@@ -159,7 +159,7 @@ export function FontSizeControl({
   // 2. Floating Variant: Quick accessibility trigger pinned at bottom corner
   if (variant === "floating") {
     return (
-      <div className={cn("fixed left-4 bottom-4 z-40", className)}>
+      <div className={cn("fixed left-[max(1rem,env(safe-area-inset-left,1rem))] bottom-[max(1rem,env(safe-area-inset-bottom,1rem))] z-40", className)}>
         <Popover open={isOpen} onOpenChange={setIsOpen}>
           <PopoverTrigger asChild>
             <Button

@@ -1,8 +1,8 @@
-# PyLabs / PyLabs — v1.7.5
+# PyLabs / PyLabs — v1.7.7
 
-Complete source for the P0/P1 security fixes and the P2 performance, operations, accessibility and maintainability improvements. The app uses Next.js/OpenNext with native Cloudflare D1/R2. Learner Python executes in disposable browser workers on an independent origin.
+Complete source for the P0/P1 security fixes, P2 operations and performance improvements, and v1.7.7 accessibility, feedback telemetry, and multi-device enhancements. The app uses Next.js/OpenNext with native Cloudflare D1/R2. Learner Python executes in disposable browser workers on an independent origin.
 
-Code execution now batches Python messages and screen updates across the Playground, lesson examples and practice exercises. Previous output remains visible, Run/Stop controls stay in place, and practice checks become available while progress saves separately. Long snippets render within a bounded editor viewport. Read the [v1.7.5 update and installation notes](docs/V1_7_5_UPDATE.md) and [D1 read-quota measurements](docs/D1_READ_QUOTA_STATUS.md). There is no new migration after **0017**; apply any outstanding migrations before starting the app. Quiz feedback/XP, continuous Python input, protocol v3 isolation, no Python downloads before first Run and all 56 upload extensions are retained.
+Code execution batches Python messages and screen updates across the Playground, lesson examples and practice exercises. Previous output remains visible, Run/Stop controls stay in place, and practice checks become available while progress saves separately. Long snippets render within a bounded editor viewport. Text zoom can be set globally or per-page with cross-device persistence. Feedback submissions preserve high-resolution screenshots and detailed client telemetry for administrator diagnosis. Read the comprehensive [Developer guide](docs/DEVELOPER_GUIDE.md) and [D1 read-quota measurements](docs/D1_READ_QUOTA_STATUS.md). Migrations extend through **0021_clear_previous_notifications.sql**; apply all outstanding migrations before starting the app.
 
 [![Coverage gate thresholds: 70 percent statements, lines and functions; 60 percent branches; password 95 percent](docs/coverage-policy.svg)](docs/COVERAGE_POLICY.md)
 
@@ -12,15 +12,16 @@ The badge states the configured thresholds. Actual measured results are in [test
 
 | Need | Document |
 |---|---|
+| Complete developer & engineering guide | [Developer guide](docs/DEVELOPER_GUIDE.md) and [architecture](docs/ARCHITECTURE.md) |
 | Every finding, implementation and compatibility change | [Security audit summary](docs/SECURITY_AUDIT_SUMMARY.md) |
 | Deployment sequence and acceptance record | [Deployment checklist](docs/DEPLOYMENT_CHECKLIST.md) and [Cloudflare runbook](docs/CLOUDFLARE_DEPLOYMENT.md) |
 | Measured performance, coverage and test scope | [Performance improvements](docs/PERFORMANCE_IMPROVEMENTS.md), [testing evidence](docs/TESTING_EVIDENCE.md), [accessibility report](docs/ACCESSIBILITY_REPORT.md) |
-| Migrations 0001–0017 and safe recovery | [Migration runbook](docs/MIGRATION_RUNBOOK.md), [v1.7.4 migration notes](docs/V1_7_4_UPDATE.md), [rollback procedures](docs/MIGRATION_ROLLBACK.md) |
+| Migrations 0001–0021 and safe recovery | [Developer guide](docs/DEVELOPER_GUIDE.md), [migration runbook](docs/MIGRATION_RUNBOOK.md), [rollback procedures](docs/MIGRATION_ROLLBACK.md) |
 | D1 sessions, summaries and cache rules | [D1 read replication](docs/D1_READ_REPLICAS.md), [database performance](docs/DATABASE_PERFORMANCE.md), [caching strategy](docs/CACHING_STRATEGY.md) |
 | Actual HTTP endpoints and typed actions | [API reference](docs/API_REFERENCE.md), [contracts](docs/API_CONTRACTS.md), [OpenAPI](openapi.yaml) |
 | Monitoring, incidents and credentials | [Alert rules](docs/ALERTING_RULES.md), [incident response](docs/INCIDENT_RESPONSE.md), [credential rotation](docs/CREDENTIAL_ROTATION.md) |
 | Privacy, erasure and dependencies | [Data retention](docs/DATA_RETENTION.md), [privacy assessment](docs/PRIVACY_IMPACT_ASSESSMENT.md), [dependency management](docs/DEPENDENCY_MANAGEMENT.md) |
-| Complete copyable files and developer rules | [Complete changed files](docs/COMPLETE_UPDATED_FILES.md), [AGENTS.md](AGENTS.md), [architecture](docs/ARCHITECTURE.md) |
+| Complete copyable files and developer rules | [Complete changed files](docs/COMPLETE_UPDATED_FILES.md), [AGENTS.md](AGENTS.md) |
 
 ## Local setup
 
