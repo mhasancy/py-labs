@@ -5,6 +5,7 @@ import {
   XP_VALUES,
   calculateExerciseAvailableXp,
   isMeaningfulName,
+  validateNameMeaningfulness,
   type ExerciseDifficulty,
   type ExerciseSubmissionResult,
   type OneTimeRewardKey,
@@ -410,7 +411,17 @@ export async function checkAndApplyNameChange(
   xpDelta: number;
   message?: string;
 }> {
-  const meaningful = isMeaningfulName(params.name);
+  const validation = validateNameMeaningfulness(params.name);
+  if (!validation.valid && validation.isForbidden) {
+    return {
+      ok: false,
+      meaningful: false,
+      requiresConfirmation: false,
+      xpDelta: 0,
+      message: validation.reason ?? "Names cannot contain dictionary words, keyboard patterns, or numbers.",
+    };
+  }
+  const meaningful = validation.valid;
   const stamp = Date.now();
 
   const penaltyRow = await rawGet<{

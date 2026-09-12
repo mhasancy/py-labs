@@ -8,13 +8,13 @@
  * hidden `name` value rather than changing the persistence contract.
  */
 import { useEffect, useActionState, useState } from "react";
-import { AlertTriangle, Loader2, Sparkles } from "lucide-react";
+import { AlertCircle, AlertTriangle, Loader2, Sparkles } from "lucide-react";
 import { Button, Field, Input } from "@/components/ui";
 import { UserHandle } from "@/components/user-handle";
 import { useAutoDismiss } from "@/lib/use-auto-dismiss";
 import type { FormResult } from "@/lib/scoring";
 import { updateMyProfile } from "@/app/actions/auth";
-import { isMeaningfulName } from "@/lib/xp/contracts";
+import { isMeaningfulName, validateNameMeaningfulness } from "@/lib/xp/contracts";
 import { emitXpToast } from "@/components/xp-toast";
 
 export function ProfileNameForm({
@@ -36,7 +36,8 @@ export function ProfileNameForm({
   const [lastName, setLastName] = useState(parts.slice(1).join(" "));
   const [confirmedPenalty, setConfirmedPenalty] = useState(false);
   const fullName = `${firstName} ${lastName}`.trim();
-  const isMeaningful = isMeaningfulName(fullName);
+  const nameValidation = validateNameMeaningfulness(fullName);
+  const isMeaningful = nameValidation.valid;
 
   // Success clears itself after three seconds; a refusal stays until edited.
   const showSuccess = useAutoDismiss(state?.ok ? state : null);
@@ -84,8 +85,8 @@ export function ProfileNameForm({
             data-testid="input-first-name"
           />
           <Input
-            aria-label="Last name (optional)"
-            placeholder="Last name (optional)"
+            aria-label="Last name"
+            placeholder="Last name"
             value={lastName}
             onChange={(event) => setLastName(event.target.value)}
             maxLength={30}
@@ -93,7 +94,23 @@ export function ProfileNameForm({
             data-testid="input-last-name"
           />
         </div>
-        {isMeaningful ? (
+        {nameValidation.isForbidden ? (
+          <div
+            className="mt-2 rounded-lg border border-bad/40 bg-bad/10 p-3 text-xs text-bad space-y-2"
+            data-testid="alert-forbidden-name"
+          >
+            <div className="flex items-start gap-2 font-semibold text-bad">
+              <AlertCircle size={15} className="shrink-0 mt-0.5" />
+              <span>Not a valid personal name</span>
+            </div>
+            <p className="text-bad/90 leading-relaxed font-medium">
+              {nameValidation.reason}
+            </p>
+            <p className="text-muted-fg leading-relaxed">
+              Names cannot be English dictionary words, programming keywords, numbers, or keyboard patterns (e.g. keyboard mashing or walks). Please enter your real first and last name.
+            </p>
+          </div>
+        ) : isMeaningful ? (
           <p className="mt-1.5 flex items-center gap-1.5 text-xs text-good font-medium">
             <Sparkles size={13} /> Meaningful first &amp; last name (+20 XP award on first set)
           </p>
@@ -155,7 +172,11 @@ export function ProfileNameForm({
       <Button
         type="submit"
         size="sm"
-        disabled={pending || (!isMeaningful && fullName.length >= 4 && !confirmedPenalty)}
+        disabled={
+          pending ||
+          nameValidation.isForbidden ||
+          (!isMeaningful && fullName.length >= 4 && !confirmedPenalty)
+        }
         data-testid="button-save-profile"
       >
         {pending ? <Loader2 size={14} className="animate-spin" /> : null}

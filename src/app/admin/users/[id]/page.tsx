@@ -4,7 +4,12 @@ import {
   Activity,
   ArrowLeft,
   Award,
+  CheckCircle2,
+  Code2,
   HardDrive,
+  History,
+  KeyRound,
+  Layers,
   RotateCcw,
   ShieldAlert,
   Target,
@@ -25,6 +30,7 @@ import {
 import { STATS, getLesson, getModule } from "@/content";
 import { ACHIEVEMENT_BY_CODE } from "@/lib/achievements";
 import { adminLearnerProfile } from "@/db/queries/admin";
+import { activityHeatmap } from "@/db/queries/analytics";
 import { requireAdmin } from "@/lib/session";
 import { formatBytes } from "@/lib/storage";
 import { ClientDate } from "@/components/client-date";
@@ -105,8 +111,19 @@ export default async function AdminLearnerPage({
     earnedAt: row.earnedAt,
   }));
 
+  const HEATMAP_ROWS = 5;
+  const HEATMAP_DAYS = 120;
+  const created = new Date(user.createdAt);
+  const startMs = Date.UTC(
+    created.getUTCFullYear(),
+    created.getUTCMonth(),
+    created.getUTCDate(),
+  );
+  const heatmap = await activityHeatmap(user.id, HEATMAP_DAYS, startMs);
+  const heatmapColumns = Math.ceil(heatmap.length / HEATMAP_ROWS);
+
   return (
-    <div className="space-y-6">
+    <div className="w-full space-y-6">
       <Crumbs
         items={[
           { label: "Admin console", href: "/admin" },
@@ -139,147 +156,257 @@ export default async function AdminLearnerPage({
         }
       />
 
+      {/* Identity Card */}
       <Card className="min-w-0 p-5 sm:p-6" data-testid="admin-user-identity">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={user.role === "admin" ? "primary" : "neutral"}>
-            {user.role}
-          </Badge>
-          <Badge tone={active ? "good" : "bad"}>
-            {active ? "Active" : "Banned"}
-          </Badge>
-          <AdminLeaderboardToggle
-            userId={user.id}
-            initialIncluded={profile.showOnLeaderboard}
-            xp={profile.snapshot.xp}
-            userName={user.name}
-            size="sm"
-          />
-          <span className="text-sm text-muted-fg">
-            Joined <ClientDate stamp={user.createdAt} />
-          </span>
-          <span className="text-sm text-muted-fg">
-            Last seen <ClientDate stamp={user.lastSeenAt} />
-          </span>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone={user.role === "admin" ? "primary" : "neutral"} className="px-2.5 py-0.5 font-medium">
+              {user.role}
+            </Badge>
+            <Badge tone={active ? "good" : "bad"} className="px-2.5 py-0.5 font-medium">
+              {active ? "Active" : "Banned"}
+            </Badge>
+            <AdminLeaderboardToggle
+              userId={user.id}
+              initialIncluded={profile.showOnLeaderboard}
+              xp={profile.snapshot.xp}
+              userName={user.name}
+              size="sm"
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-4 text-xs text-muted-fg">
+            <span className="flex items-center gap-1.5">
+              <span className="font-medium text-fg">Joined:</span>
+              <ClientDate stamp={user.createdAt} />
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="font-medium text-fg">Last seen:</span>
+              <ClientDate stamp={user.lastSeenAt} />
+            </span>
+          </div>
         </div>
-        <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
-          <div>
-            <dt className="text-xs font-medium tracking-wide text-muted-fg uppercase">
+
+        <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="rounded-xl border border-border/70 bg-bg-subtle/50 p-3.5">
+            <p className="text-xs font-medium uppercase tracking-wider text-muted-fg">
               Sign-in methods
-            </dt>
-            <dd className="mt-1 font-medium">
+            </p>
+            <p className="mt-1 font-semibold text-fg">
               {signInMethods.length ? signInMethods.join(", ") : "None linked"}
-            </dd>
+            </p>
           </div>
-          <div>
-            <dt className="text-xs font-medium tracking-wide text-muted-fg uppercase">
+          <div className="rounded-xl border border-border/70 bg-bg-subtle/50 p-3.5">
+            <p className="text-xs font-medium uppercase tracking-wider text-muted-fg">
               Notes written
-            </dt>
-            <dd className="mt-1 font-medium tabular-nums">{profile.notes}</dd>
+            </p>
+            <p className="mt-1 font-semibold tabular-nums text-fg">
+              {profile.notes}
+            </p>
           </div>
-          <div>
-            <dt className="text-xs font-medium tracking-wide text-muted-fg uppercase">
+          <div className="rounded-xl border border-border/70 bg-bg-subtle/50 p-3.5">
+            <p className="text-xs font-medium uppercase tracking-wider text-muted-fg">
               Bookmarks
-            </dt>
-            <dd className="mt-1 font-medium tabular-nums">
+            </p>
+            <p className="mt-1 font-semibold tabular-nums text-fg">
               {profile.bookmarks}
-            </dd>
+            </p>
           </div>
-        </dl>
-        <p className="mt-4 text-sm text-muted-fg">
-          Moderation controls for this account sit at the bottom of the page.
-        </p>
+        </div>
       </Card>
 
+      {/* Learning statistics: Match Dashboard Stat Cards */}
       <section
-        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
+        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 stagger-grid"
         aria-label="Learner statistics"
       >
-        <Stat label="Total XP" value={snapshot.xp.toLocaleString()} />
+        <Stat
+          label="Total XP"
+          value={snapshot.xp.toLocaleString()}
+          hint="Earned from lesson participation and quizzes"
+        />
+        <Stat
+          label="Current streak"
+          value={`${snapshot.streak} ${snapshot.streak === 1 ? "day" : "days"}`}
+          hint="Consecutive active learning days"
+        />
         <Stat
           label="Lessons complete"
           value={`${lessonsCompleted}/${STATS.lessons}`}
+          hint={`${percent(lessonsCompleted, STATS.lessons)}% curriculum progress`}
         />
         <Stat
           label="Exercises passed"
           value={`${exercisesPassed}/${STATS.exercises}`}
+          hint={`${percent(exercisesPassed, STATS.exercises)}% practice completion`}
         />
-        <Stat label="Quizzes taken" value={quizzes.length.toLocaleString()} />
-        <Stat label="Average score" value={`${averageScore}%`} />
         <Stat
-          label="Current streak"
-          value={`${snapshot.streak} ${snapshot.streak === 1 ? "day" : "days"}`}
+          label="Quizzes taken"
+          value={quizzes.length.toLocaleString()}
+          hint="Server-scored assessments"
+        />
+        <Stat
+          label="Average score"
+          value={`${averageScore}%`}
+          hint="Overall accuracy across all quizzes"
         />
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-2">
+      {/* 1. Learning activity Heatmap: Match Users Dashboard */}
+      <Card className="min-w-0 p-5 sm:p-6" data-testid="admin-heatmap">
+        <div className="flex items-center gap-2">
+          <Activity size={18} className="text-primary" />
+          <h2 className="text-xl font-semibold">Learning activity</h2>
+        </div>
+        <p className="mt-1 text-sm text-muted-fg">
+          Completed lessons, saved coding practice, and finished quizzes over
+          your first 120 days, starting the day you joined.
+        </p>
+        <div className="mt-5 w-full overflow-x-auto">
+          <div
+            className="grid w-full gap-1 sm:gap-1.5"
+            style={{
+              gridTemplateColumns: `repeat(${heatmapColumns}, minmax(0, 1fr))`,
+              gridTemplateRows: `repeat(${HEATMAP_ROWS}, minmax(0, 1fr))`,
+              gridAutoFlow: "row",
+            }}
+            role="list"
+            aria-label="Learning activity heatmap"
+          >
+            {heatmap.map((day, index) => {
+              const intensity =
+                day.count === 0
+                  ? "bg-bg-subtle"
+                  : day.count === 1
+                    ? "bg-primary/25"
+                    : day.count === 2
+                      ? "bg-primary/50"
+                      : day.count === 3
+                        ? "bg-primary/75"
+                        : "bg-primary";
+              const activityLabel = `${day.day}: ${day.count} ${
+                day.count === 1 ? "activity" : "activities"
+              }`;
+              return (
+                <div
+                  key={day.day}
+                  role="listitem"
+                  className={`aspect-square rounded-sm heatmap-pop ${intensity}`}
+                  title={activityLabel}
+                  aria-label={activityLabel}
+                  data-testid={`admin-heatmap-cell-${day.day}`}
+                  style={{ animationDelay: `${Math.min(index * 4, 400)}ms` }}
+                />
+              );
+            })}
+          </div>
+        </div>
+        <div className="mt-3 flex w-full items-center justify-end gap-1 text-xs text-muted-fg">
+          <span>Less</span>
+          <span className="h-3 w-3 rounded-sm bg-bg-subtle" />
+          <span className="h-3 w-3 rounded-sm bg-primary/25" />
+          <span className="h-3 w-3 rounded-sm bg-primary/50" />
+          <span className="h-3 w-3 rounded-sm bg-primary/75" />
+          <span className="h-3 w-3 rounded-sm bg-primary" />
+          <span>More</span>
+        </div>
+      </Card>
+
+      {/* Progress by module + Daily goal & Review queue */}
+      <section className="grid gap-6 xl:grid-cols-[65fr_35fr] xl:items-stretch">
         <Card className="min-w-0 p-5 sm:p-6">
-          <h2 className="text-xl font-semibold">Module progress</h2>
+          <div className="flex items-center gap-2">
+            <Layers size={18} className="text-primary" />
+            <h2 className="text-xl font-semibold">Module progress</h2>
+          </div>
           <p className="mt-1 text-sm text-muted-fg">
-            Completed lessons in each module.
+            Completed lessons across all curriculum modules.
           </p>
-          <ul className="mt-5 space-y-4" role="list">
+          <div className="mt-5 space-y-4">
             {profile.modules.map((courseModule) => (
-              <li
+              <div
                 key={courseModule.id}
                 data-testid={`admin-module-${courseModule.id}`}
+                className="space-y-1.5"
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <div className="flex items-baseline justify-between gap-4">
                   <span className="text-sm font-medium">
                     {courseModule.title}
                   </span>
-                  <span className="text-xs tabular-nums text-muted-fg">
-                    {courseModule.done}/{courseModule.total} lessons,{" "}
-                    {courseModule.pct}%
+                  <span className="shrink-0 text-xs font-medium tabular-nums text-muted-fg">
+                    {courseModule.done}/{courseModule.total} lessons ({courseModule.pct}%)
                   </span>
                 </div>
                 <Progress
-                  className="mt-2"
                   value={courseModule.pct}
                   label={`${courseModule.title} progress`}
                 />
-              </li>
+              </div>
             ))}
-          </ul>
+          </div>
         </Card>
 
-        <div className="space-y-6">
-          <Card className="min-w-0 p-5 sm:p-6">
+        <div className="flex flex-col gap-6">
+          {/* Daily Goal */}
+          <Card className="min-w-0 p-5 sm:p-6" data-testid="card-daily-goal">
             <div className="flex items-center gap-2">
-              <RotateCcw size={18} className="text-primary" />
-              <h2 className="text-xl font-semibold">Review queue</h2>
+              <Target size={18} className="text-primary" />
+              <h2 className="text-xl font-semibold">Daily goal</h2>
             </div>
-            <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+            <div className="mt-4 flex items-end justify-between gap-4">
               <div>
-                <dt className="text-xs font-medium tracking-wide text-muted-fg uppercase">
-                  Tracked
-                </dt>
-                <dd className="mt-1 font-medium tabular-nums">
-                  {profile.review.total}
-                </dd>
+                <p className="text-3xl font-semibold tabular-nums">
+                  {profile.dailyGoal.done}/{profile.dailyGoal.goal}
+                  <span className="ml-2 text-sm font-normal text-muted-fg">
+                    activities
+                  </span>
+                </p>
+                <p className="mt-1 text-xs text-muted-fg">
+                  {profile.dailyGoal.met
+                    ? "Today's goal is met."
+                    : "Activities completed today."}
+                </p>
               </div>
-              <div>
-                <dt className="text-xs font-medium tracking-wide text-muted-fg uppercase">
-                  Due now
-                </dt>
-                <dd className="mt-1 font-medium tabular-nums">
-                  {profile.review.due}
-                </dd>
+              <Badge tone={profile.dailyGoal.met ? "good" : "primary"}>
+                {profile.dailyGoal.met ? "Met" : "In progress"}
+              </Badge>
+            </div>
+            <Progress
+              className="mt-4"
+              value={profile.dailyGoal.pct}
+              label="Daily goal progress"
+            />
+          </Card>
+
+          {/* Review Queue */}
+          <Card className="min-w-0 flex-1 p-5 sm:p-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <RotateCcw size={18} className="text-primary" />
+                <h2 className="text-xl font-semibold">Review queue</h2>
               </div>
-              <div>
-                <dt className="text-xs font-medium tracking-wide text-muted-fg uppercase">
-                  Mastered
-                </dt>
-                <dd className="mt-1 font-medium tabular-nums">
-                  {profile.review.mastered}
-                </dd>
+              <Badge tone={profile.review.due > 0 ? "warn" : "good"}>
+                {profile.review.due > 0 ? `${profile.review.due} due` : "Up to date"}
+              </Badge>
+            </div>
+            <p className="mt-1 text-sm text-muted-fg">
+              Active recall cards for retention.
+            </p>
+            <dl className="mt-4 grid grid-cols-2 gap-2.5 text-center">
+              <div className="rounded-xl border border-border/70 bg-bg-subtle/50 p-2.5">
+                <dt className="text-xs text-muted-fg">Tracked</dt>
+                <dd className="mt-0.5 text-lg font-semibold tabular-nums">{profile.review.total}</dd>
               </div>
-              <div>
-                <dt className="text-xs font-medium tracking-wide text-muted-fg uppercase">
-                  Reviews cleared
-                </dt>
-                <dd className="mt-1 font-medium tabular-nums">
-                  {profile.review.reviewsCleared}
-                </dd>
+              <div className="rounded-xl border border-border/70 bg-bg-subtle/50 p-2.5">
+                <dt className="text-xs text-muted-fg">Due now</dt>
+                <dd className="mt-0.5 text-lg font-semibold tabular-nums text-warn">{profile.review.due}</dd>
+              </div>
+              <div className="rounded-xl border border-border/70 bg-bg-subtle/50 p-2.5">
+                <dt className="text-xs text-muted-fg">Mastered</dt>
+                <dd className="mt-0.5 text-lg font-semibold tabular-nums text-good">{profile.review.mastered}</dd>
+              </div>
+              <div className="rounded-xl border border-border/70 bg-bg-subtle/50 p-2.5">
+                <dt className="text-xs text-muted-fg">Cleared</dt>
+                <dd className="mt-0.5 text-lg font-semibold tabular-nums">{profile.review.reviewsCleared}</dd>
               </div>
             </dl>
             <p className="mt-3 text-xs text-muted-fg">
@@ -288,50 +415,40 @@ export default async function AdminLearnerPage({
                 : "No card is scheduled ahead."}
             </p>
           </Card>
-
-          <Card className="min-w-0 p-5 sm:p-6">
-            <div className="flex items-center gap-2">
-              <Target size={18} className="text-primary" />
-              <h2 className="text-xl font-semibold">Daily goal</h2>
-            </div>
-            <p className="mt-1 text-sm text-muted-fg">
-              {profile.dailyGoal.done} of {profile.dailyGoal.goal} activities
-              done today.
-            </p>
-            <Progress
-              className="mt-4"
-              value={profile.dailyGoal.pct}
-              label="Daily goal progress"
-            />
-            <p className="mt-3 text-xs text-muted-fg">
-              {profile.dailyGoal.met
-                ? "Today's goal is met."
-                : "Today's goal is not met yet."}
-            </p>
-          </Card>
         </div>
       </section>
 
+      {/* Achievements Card */}
       <Card className="min-w-0 p-5 sm:p-6">
-        <div className="flex items-center gap-2">
-          <Award size={18} className="text-primary" />
-          <div>
-            <h2 className="text-xl font-semibold">Achievements</h2>
-            <p className="mt-1 text-sm text-muted-fg">
-              {earnedAchievements.length} earned.
-            </p>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Award size={18} className="text-primary" />
+            <div>
+              <h2 className="text-xl font-semibold">Achievements</h2>
+              <p className="mt-0.5 text-sm text-muted-fg">
+                Milestones unlocked throughout the learning journey.
+              </p>
+            </div>
           </div>
+          <Badge tone={earnedAchievements.length ? "good" : "neutral"}>
+            {earnedAchievements.length} earned
+          </Badge>
         </div>
         {earnedAchievements.length ? (
-          <ul className="mt-4 flex flex-wrap gap-2" role="list">
+          <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" role="list">
             {earnedAchievements.map((achievement) => (
-              <li key={achievement.code}>
-                <Badge
-                  tone="good"
-                  title={`Earned ${dateLabel(achievement.earnedAt)}`}
-                >
-                  {achievement.title}
-                </Badge>
+              <li
+                key={achievement.code}
+                className="flex items-center justify-between rounded-xl border border-border/70 bg-bg-subtle/40 px-3.5 py-2.5 text-xs"
+                title={`Earned ${dateLabel(achievement.earnedAt)}`}
+              >
+                <div className="flex items-center gap-2 font-medium text-fg min-w-0">
+                  <CheckCircle2 size={15} className="text-good shrink-0" />
+                  <span className="truncate">{achievement.title}</span>
+                </div>
+                <span className="shrink-0 text-[11px] text-muted-fg ml-2">
+                  <ClientDate stamp={achievement.earnedAt} />
+                </span>
               </li>
             ))}
           </ul>
@@ -342,195 +459,161 @@ export default async function AdminLearnerPage({
         )}
       </Card>
 
-      <Card className="min-w-0 p-5 sm:p-6" data-testid="admin-heatmap">
-        <h2 className="text-xl font-semibold">Learning activity</h2>
-        <p className="mt-1 text-sm text-muted-fg">
-          Completed lessons, passed exercises, and finished quizzes over the
-          last 17 weeks.
-        </p>
-        {/* Filling by column keeps each seven-day week together on the grid. */}
-        <div
-          className="mt-5 grid grid-flow-col grid-cols-[repeat(17,minmax(0,1fr))] [grid-template-rows:repeat(7,minmax(0,1fr))] gap-1"
-          aria-label="Learning activity heatmap"
-        >
-          {profile.heatmap.map((day) => {
-            const intensity =
-              day.count === 0
-                ? "bg-bg-subtle"
-                : day.count === 1
-                  ? "bg-primary/25"
-                  : day.count === 2
-                    ? "bg-primary/50"
-                    : day.count === 3
-                      ? "bg-primary/75"
-                      : "bg-primary";
-            const activityLabel = `${day.day}: ${day.count} ${
-              day.count === 1 ? "activity" : "activities"
-            }`;
-            return (
-              <div
-                key={day.day}
-                className={`aspect-square rounded-sm ${intensity}`}
-                title={activityLabel}
-                aria-label={activityLabel}
-                data-testid={`admin-heatmap-cell-${day.day}`}
-              />
-            );
-          })}
-        </div>
-      </Card>
-
-      <section className="grid gap-6 xl:grid-cols-2">
-        <Card className="min-w-0 p-5 sm:p-6">
-          <h2 className="text-xl font-semibold">Recent quiz attempts</h2>
-          <p className="mt-1 text-sm text-muted-fg">
-            The last 20 finished quizzes.
-          </p>
-          {profile.quizAttempts.length ? (
-            <div className="mt-4 overflow-x-auto">
-              <table className="min-w-[420px] text-left text-sm">
-                <thead className="text-xs text-muted-fg">
-                  <tr>
-                    <th className="border-b border-border px-2 py-2 font-medium">
-                      Quiz
-                    </th>
-                    <th className="border-b border-border px-2 py-2 font-medium">
-                      Score
-                    </th>
-                    <th className="border-b border-border px-2 py-2 font-medium">
-                      Taken
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {profile.quizAttempts.map((attempt) => (
-                    <tr
-                      key={attempt.id}
-                      className="border-b border-border last:border-0"
-                      data-testid={`row-admin-quiz-${attempt.id}`}
-                    >
-                      <td className="px-2 py-2.5">
-                        {targetLabel(attempt.scope, attempt.targetId)}
-                      </td>
-                      <td className="px-2 py-2.5 tabular-nums">
-                        {attempt.score}/{attempt.total}
-                      </td>
-                      <td className="whitespace-nowrap px-2 py-2.5 text-muted-fg">
-                        {dateLabel(attempt.createdAt)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="mt-4 text-sm text-muted-fg">No quiz attempts yet.</p>
-          )}
-        </Card>
-
-        <Card className="min-w-0 p-5 sm:p-6">
-          <h2 className="text-xl font-semibold">Recent exercise attempts</h2>
-          <p className="mt-1 text-sm text-muted-fg">
-            The last 20 submitted exercises.
-          </p>
-          {profile.exerciseAttempts.length ? (
-            <div className="mt-4 overflow-x-auto">
-              <table className="min-w-[420px] text-left text-sm">
-                <thead className="text-xs text-muted-fg">
-                  <tr>
-                    <th className="border-b border-border px-2 py-2 font-medium">
-                      Lesson
-                    </th>
-                    <th className="border-b border-border px-2 py-2 font-medium">
-                      Result
-                    </th>
-                    <th className="border-b border-border px-2 py-2 font-medium">
-                      Hints
-                    </th>
-                    <th className="border-b border-border px-2 py-2 font-medium">
-                      Submitted
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {profile.exerciseAttempts.map((attempt) => (
-                    <tr
-                      key={attempt.id}
-                      className="border-b border-border last:border-0"
-                      data-testid={`row-admin-exercise-${attempt.id}`}
-                    >
-                      <td className="px-2 py-2.5">
-                        {getLesson(attempt.lessonId)?.title ?? attempt.lessonId}
-                      </td>
-                      <td className="px-2 py-2.5">
-                        <Badge tone={attempt.passed === 1 ? "good" : "bad"}>
-                          {attempt.passed === 1 ? "Passed" : "Failed"}
-                        </Badge>
-                      </td>
-                      <td className="px-2 py-2.5 tabular-nums">
-                        {attempt.hintsUsed}
-                      </td>
-                      <td className="whitespace-nowrap px-2 py-2.5 text-muted-fg">
-                        {dateLabel(attempt.createdAt)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="mt-4 text-sm text-muted-fg">
-              No exercise attempts yet.
-            </p>
-          )}
-        </Card>
-      </section>
-
-      <Card className="min-w-0 p-5 sm:p-6" data-testid="admin-user-files">
-        <div className="flex items-center gap-2">
-          <HardDrive size={18} className="text-primary" />
+      {/* 3. Recent quiz attempts: Placed in one column with content inside the item in two columns */}
+      <Card className="min-w-0 p-5 sm:p-6">
+        <div className="flex items-center gap-2 border-b border-border pb-4">
+          <History size={18} className="text-primary" />
           <div>
-            <h2 className="text-xl font-semibold">Storage and shared files</h2>
-            <p className="mt-1 text-sm text-muted-fg">
-              {profile.fileCount} files use {formatBytes(profile.storageUsed)}.
-              {" "}{profile.files.length} shared with administrators.
+            <h2 className="text-xl font-semibold">Recent quiz attempts</h2>
+            <p className="mt-0.5 text-xs text-muted-fg">
+              The last 20 finished quizzes and exams.
             </p>
           </div>
         </div>
+
+        {profile.quizAttempts.length ? (
+          <ul className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3" role="list">
+            {profile.quizAttempts.map((attempt) => {
+              const acc = percent(attempt.score, attempt.total);
+              return (
+                <li
+                  key={attempt.id}
+                  data-testid={`row-admin-quiz-${attempt.id}`}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-bg-subtle/30 px-3.5 py-2.5 transition-colors hover:bg-bg-subtle/60"
+                >
+                  <div className="flex min-w-0 items-center gap-2 truncate">
+                    <Badge tone="neutral" className="shrink-0 text-xs">
+                      {attempt.scope === "final"
+                        ? "Final"
+                        : attempt.scope === "module"
+                          ? "Module"
+                          : "Lesson"}
+                    </Badge>
+                    <span className="truncate text-sm font-semibold text-fg">
+                      {targetLabel(attempt.scope, attempt.targetId)}
+                    </span>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2.5 text-xs">
+                    <span className="font-medium tabular-nums text-fg">
+                      {attempt.score}/{attempt.total}
+                    </span>
+                    <Badge
+                      tone={acc >= 80 ? "good" : "neutral"}
+                      className="text-xs"
+                    >
+                      {acc}%
+                    </Badge>
+                    <span className="whitespace-nowrap text-muted-fg">
+                      {dateLabel(attempt.createdAt)}
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="mt-4 text-sm text-muted-fg">No quiz attempts yet.</p>
+        )}
+      </Card>
+
+      {/* 4. Recent exercise attempts: Placed in one column below, with content inside the item in two columns */}
+      <Card className="min-w-0 p-5 sm:p-6">
+        <div className="flex items-center gap-2 border-b border-border pb-4">
+          <Code2 size={18} className="text-primary" />
+          <div>
+            <h2 className="text-xl font-semibold">Recent exercise attempts</h2>
+            <p className="mt-0.5 text-xs text-muted-fg">
+              The last 20 submitted code challenges.
+            </p>
+          </div>
+        </div>
+
+        {profile.exerciseAttempts.length ? (
+          <ul className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3" role="list">
+            {profile.exerciseAttempts.map((attempt) => (
+              <li
+                key={attempt.id}
+                data-testid={`row-admin-exercise-${attempt.id}`}
+                className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-bg-subtle/30 px-3.5 py-2.5 transition-colors hover:bg-bg-subtle/60"
+              >
+                <div className="flex min-w-0 items-center gap-2 truncate">
+                  <Badge
+                    tone={attempt.passed === 1 ? "good" : "bad"}
+                    className="shrink-0 text-xs font-semibold"
+                  >
+                    {attempt.passed === 1 ? "Passed" : "Failed"}
+                  </Badge>
+                  <span className="truncate text-sm font-semibold text-fg">
+                    {getLesson(attempt.lessonId)?.title ?? attempt.lessonId}
+                  </span>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-2.5 text-xs">
+                  <Badge tone="neutral" className="shrink-0 text-xs">
+                    {attempt.hintsUsed} {attempt.hintsUsed === 1 ? "hint" : "hints"}
+                  </Badge>
+                  <span className="whitespace-nowrap text-muted-fg">
+                    {dateLabel(attempt.createdAt)}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-4 text-sm text-muted-fg">
+            No exercise attempts yet.
+          </p>
+        )}
+      </Card>
+
+      {/* 5. Storage and shared files: Stretches from left to right across the whole width */}
+      <Card className="min-w-0 overflow-hidden p-0 w-full" data-testid="admin-user-files">
+        <div className="p-5 sm:p-6 pb-4">
+          <div className="flex items-center gap-2">
+            <HardDrive size={18} className="text-primary" />
+            <h2 className="text-xl font-semibold">Storage and shared files</h2>
+          </div>
+          <p className="mt-1 text-sm text-muted-fg">
+            {profile.fileCount} {profile.fileCount === 1 ? "file" : "files"} use{" "}
+            <span className="font-medium text-fg">{formatBytes(profile.storageUsed)}</span>.
+            {" "}{profile.files.length} shared with administrators.
+          </p>
+        </div>
         {profile.files.length ? (
-          <div className="mt-5 overflow-x-auto">
-            <table className="min-w-[640px] text-left text-sm">
-              <thead className="bg-bg-subtle text-xs text-muted-fg">
+          <div className="w-full overflow-x-auto">
+            <table className="w-full min-w-160 text-left text-sm">
+              <thead className="border-y border-border bg-bg-subtle text-xs text-muted-fg">
                 <tr>
-                  <th className="px-3 py-3 font-medium">File</th>
-                  <th className="px-3 py-3 font-medium">Kind</th>
-                  <th className="px-3 py-3 font-medium">Size</th>
-                  <th className="px-3 py-3 font-medium">Uploaded</th>
-                  <th className="px-3 py-3 font-medium">Actions</th>
+                  <th scope="col" className="px-5 py-3 font-medium">File</th>
+                  <th scope="col" className="px-5 py-3 font-medium">Kind</th>
+                  <th scope="col" className="px-5 py-3 font-medium">Size</th>
+                  <th scope="col" className="px-5 py-3 font-medium">Uploaded</th>
+                  <th scope="col" className="px-5 py-3 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-border">
                 {profile.files.map((file) => (
                   <tr
                     key={file.id}
-                    className="border-t border-border"
+                    className="row-sweep"
                     data-testid={`row-admin-user-file-${file.id}`}
                   >
-                    <td className="px-3 py-3 font-medium">{file.name}</td>
-                    <td className="px-3 py-3">
-                      <Badge>{file.kind}</Badge>
+                    <td className="px-5 py-3.5 font-medium text-fg">{file.name}</td>
+                    <td className="px-5 py-3.5">
+                      <Badge tone="neutral">{file.kind}</Badge>
                     </td>
-                    <td className="px-3 py-3 tabular-nums">
+                    <td className="px-5 py-3.5 tabular-nums text-muted-fg">
                       {formatBytes(file.size)}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-muted-fg">
+                    <td className="whitespace-nowrap px-5 py-3.5 text-xs text-muted-fg">
                       {dateLabel(file.createdAt)}
                     </td>
-                    <td className="px-3 py-3">
-                      <div className="flex flex-wrap items-center gap-1.5">
+                    <td className="px-5 py-3.5 text-right">
+                      <div className="flex flex-wrap items-center justify-end gap-2">
                         <a
                           href={`/api/files/${file.id}`}
-                          className="text-sm text-primary hover:underline"
+                          className="text-xs font-semibold text-primary hover:underline"
                           data-testid={`link-admin-download-${file.id}`}
                         >
                           Download
@@ -544,66 +627,157 @@ export default async function AdminLearnerPage({
             </table>
           </div>
         ) : (
-          <p className="mt-5 text-sm text-muted-fg">
-            This learner has not shared any files with administrators. Private
-            filenames are not shown.
-          </p>
+          <div className="p-5 pt-0">
+            <p className="text-sm text-muted-fg">
+              This learner has not shared any files with administrators. Private
+              filenames are not shown.
+            </p>
+          </div>
         )}
       </Card>
 
+      {/* 2. Recent activity: Should be in two columns as they are in the admin activity */}
       <Card className="min-w-0 p-5 sm:p-6">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 border-b border-border pb-4">
           <Activity size={18} className="text-primary" />
           <div>
             <h2 className="text-xl font-semibold">Recent activity</h2>
-            <p className="mt-1 text-sm text-muted-fg">
+            <p className="mt-0.5 text-xs text-muted-fg">
               The last 30 recorded events for this account.
             </p>
           </div>
         </div>
         {profile.activity.length ? (
-          <ul className="mt-5 divide-y divide-border" role="list">
+          <ul className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3" role="list">
             {profile.activity.map((event) => (
               <li
                 key={event.id}
-                className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between"
+                className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-bg-subtle/30 px-3.5 py-2.5 transition-colors hover:bg-bg-subtle/60"
               >
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge>{event.kind.replace(/-/g, " ")}</Badge>
+                <div className="flex min-w-0 items-center gap-2 truncate">
+                  <Badge tone="neutral" className="shrink-0 text-xs capitalize">
+                    {event.kind.replace(/-/g, " ")}
+                  </Badge>
                   {event.detail ? (
-                    <span className="text-sm text-muted-fg">
+                    <span className="truncate text-sm text-fg">
                       {event.detail}
                     </span>
                   ) : null}
                 </div>
-                <time className="whitespace-nowrap text-xs text-muted-fg">
-                  {dateLabel(event.createdAt)}
-                </time>
+                <ClientDate
+                  stamp={event.createdAt}
+                  className="shrink-0 whitespace-nowrap text-xs text-muted-fg"
+                />
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-5 text-sm text-muted-fg">No activity yet.</p>
+          <p className="mt-4 text-sm text-muted-fg">No activity yet.</p>
         )}
       </Card>
 
+      {/* Sessions and access */}
       <Card className="min-w-0 p-5 sm:p-6" data-testid="admin-user-sessions">
-        <h2 className="text-xl font-semibold">Sessions and access</h2>
-        <p className="mt-1 text-sm text-muted-fg">
-          {profile.sessions.length} signed-in{" "}
-          {profile.sessions.length === 1 ? "device" : "devices"}. Signing out
-          everywhere clears every session without changing account access.
-          Deleting the account removes all of their progress.
-        </p>
-        <div className="mt-4">
-          <AdminUserActions
-            userId={user.id}
-            name={user.name}
-            username={user.username}
-            active={active}
-            role={user.role}
-            showView={false}
-          />
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-border pb-4">
+          <div className="flex items-center gap-2">
+            <ShieldAlert size={20} className="text-warn" />
+            <div>
+              <h2 className="text-xl font-semibold">Sessions and access</h2>
+              <p className="mt-0.5 text-xs text-muted-fg">
+                Manage active device authentications and administrative moderation controls.
+              </p>
+            </div>
+          </div>
+          <Badge tone={profile.sessions.length > 0 ? "good" : "neutral"} className="self-start sm:self-auto">
+            {profile.sessions.length} {profile.sessions.length === 1 ? "Active Session" : "Active Sessions"}
+          </Badge>
+        </div>
+
+        {/* 1. All sessions in two columns */}
+        <div className="mt-6 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-fg">
+              Active Device Sessions
+            </span>
+            <span className="text-xs text-muted-fg tabular-nums">
+              {profile.sessions.length} {profile.sessions.length === 1 ? "device" : "devices"} connected
+            </span>
+          </div>
+
+          {profile.sessions.length ? (
+            <ul className="grid grid-cols-1 md:grid-cols-2 gap-3" role="list">
+              {profile.sessions.map((session, index) => (
+                <li
+                  key={session.token}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-bg-subtle/30 px-4 py-3 text-xs transition-colors hover:bg-bg-subtle/60"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <KeyRound size={15} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-fg truncate">
+                        Device #{index + 1}
+                      </p>
+                      <p className="text-[11px] text-muted-fg font-mono truncate">
+                        Token: ••••••{session.token.slice(-6)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="font-medium text-fg">
+                      <ClientDate stamp={session.createdAt} />
+                    </p>
+                    <p className="text-[11px] text-muted-fg">
+                      Expires {dateLabel(session.expiresAt)}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="rounded-xl border border-dashed border-border p-6 text-center text-xs text-muted-fg">
+              No active device sessions found.
+            </div>
+          )}
+        </div>
+
+        {/* 2. Moderation actions at the bottom in one column with relevant information */}
+        <div className="mt-6 rounded-xl border border-border/70 bg-bg-subtle/30 p-5 space-y-4">
+          <div className="space-y-1 border-b border-border/60 pb-3">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-fg">
+              Account Moderation &amp; Controls
+            </span>
+            <p className="text-xs text-muted-fg leading-relaxed">
+              Execute account-level administrative actions for this learner. <strong>Banning</strong> prevents logging in; <strong>signing out</strong> terminates all device bearer tokens; <strong>editing</strong> modifies the username handle; <strong>deleting</strong> permanently destroys all learning progress, submissions, and stored files.
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-1">
+            <div className="text-xs text-muted-fg">
+              <span className="font-semibold text-fg">Target:</span>{" "}
+              <span className="font-mono text-fg">{user.name}</span>{" "}
+              {user.username ? (
+                <span className="text-muted-fg">(@{user.username})</span>
+              ) : null}
+              {" · "}
+              <span className="font-semibold text-fg">Account Status:</span>{" "}
+              <span className={active ? "text-good font-semibold" : "text-bad font-semibold"}>
+                {active ? "Active" : "Banned"}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <AdminUserActions
+                userId={user.id}
+                name={user.name}
+                username={user.username}
+                active={active}
+                role={user.role}
+                showView={false}
+              />
+            </div>
+          </div>
         </div>
       </Card>
     </div>
