@@ -175,7 +175,45 @@ type CodeCardProps = {
   runnable?: boolean;
   lessonId?: string;
   isWorkedExample?: boolean;
+  suggestedChange?: string;
 };
+
+/** Generates a concrete suggestion for what the learner can change in the example to earn bonus XP. */
+export function getSuggestedChange(code: string): string {
+  const trimmed = code.trim();
+  const varStringMatch = trimmed.match(/([a-zA-Z_]\w*)\s*=\s*(["'])(.+?)\2/);
+  if (varStringMatch) {
+    return `Change the text "${varStringMatch[3]}" in ${varStringMatch[1]} to your name or custom words`;
+  }
+  const printStringMatch = trimmed.match(/print\s*\(\s*(["'])(.+?)\1/);
+  if (printStringMatch) {
+    return `Change the text "${printStringMatch[2]}" inside print() to your own message`;
+  }
+  const numMatch = trimmed.match(/(\d+)\s*([\+\-\*\/%]|==|<|>)\s*(\d+)/);
+  if (numMatch) {
+    return `Change the numbers (${numMatch[1]} and ${numMatch[3]}) to test different values or calculations`;
+  }
+  const varNumMatch = trimmed.match(/([a-zA-Z_]\w*)\s*=\s*(\d+)/);
+  if (varNumMatch) {
+    return `Change the value of ${varNumMatch[1]} from ${varNumMatch[2]} to another number`;
+  }
+  if (/\[.+\]/.test(trimmed)) {
+    return `Add a new item or change existing elements in the list`;
+  }
+  if (/\{.+\}/.test(trimmed)) {
+    return `Add a new key-value pair or change existing values in the dictionary`;
+  }
+  if (/if\s+.+:/.test(trimmed)) {
+    return `Change the condition or test values to trigger another branch`;
+  }
+  if (/for\s+.+in\s+range\s*\((.+)\)/.test(trimmed)) {
+    return `Change the range numbers to alter how many times the loop repeats`;
+  }
+  if (/def\s+([a-zA-Z_]\w*)/.test(trimmed)) {
+    return `Call the function with different arguments or adjust the returned value`;
+  }
+  return `Change any text or value in the code, then observe how the output changes`;
+}
 
 /** Trailing spaces and a trailing newline are not a difference worth flagging. */
 function normalizeOutput(text: string) {
@@ -194,6 +232,7 @@ export function CodeCard({
   runnable = true,
   lessonId,
   isWorkedExample,
+  suggestedChange,
 }: CodeCardProps) {
   const [source, setSource] = useState(code);
   const [output, setOutput] = useState<string | null>(null);
@@ -275,6 +314,9 @@ export function CodeCard({
     // for genuinely cold starts — warm re-runs must look exactly like the
     // first run instead of flashing the note.
     setPreviousOutput(!isPythonPrepared());
+    const watchdogTimer = window.setTimeout(() => {
+      if (isCurrent()) controller.abort();
+    }, 10000);
     try {
       const result = await runPython(source, {
         stdin,
@@ -322,8 +364,9 @@ export function CodeCard({
       setConcluded(true);
       settled = true;
     } finally {
+      window.clearTimeout(watchdogTimer);
+      stream.dispose();
       if (isCurrent()) {
-        stream.dispose();
         outputBatchRef.current = null;
         activeRunRef.current = null;
         // An instant warm run would flash Running for a single frame. Hold the
@@ -332,6 +375,8 @@ export function CodeCard({
         const holdMs = settled ? Math.max(0, 320 - (Date.now() - dispatchedAt)) : 0;
         if (holdMs <= 0) setBusy(false);
         else window.setTimeout(() => { if (activeRunRef.current === null) setBusy(false); }, holdMs);
+      } else {
+        setBusy(false);
       }
     }
   }, [source, stdin, isWorkedExample, lessonId, code, expectedOutput]);
@@ -366,7 +411,7 @@ export function CodeCard({
               </Badge>
             ) : (
               <span className="text-xs normal-case font-medium text-primary flex items-center gap-1">
-                <Sparkles className="h-3.5 w-3.5 inline text-primary shrink-0" /> Make a change and run it to earn +1 XP
+                <Sparkles className="h-3.5 w-3.5 inline text-primary shrink-0" /> Make a change and run it to earn +2 XP
               </span>
             )
           ) : null}
@@ -444,6 +489,34 @@ export function CodeCard({
           />
         </div>
       ) : null}
+
+      {isWorkedExample && (
+        <div
+          className={`flex items-center gap-2 border-t border-border px-3 py-2 text-xs transition-colors ${
+            workedExampleXp
+              ? "bg-good/10 text-good font-medium"
+              : "bg-primary/5 text-muted-fg"
+          }`}
+        >
+          {workedExampleXp ? (
+            <>
+              <Check className="h-3.5 w-3.5 text-good shrink-0" />
+              <span>
+                Completed! You earned <strong>+{workedExampleXp} bonus XP</strong> for modifying and running this code.
+              </span>
+            </>
+          ) : (
+            <>
+              <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
+              <span>
+                <strong className="font-semibold text-fg">Suggested change for +2 bonus XP:</strong>{" "}
+                {suggestedChange || getSuggestedChange(code)} — then select{" "}
+                <strong className="font-semibold text-primary">Run</strong>!
+              </span>
+            </>
+          )}
+        </div>
+      )}
 
       {runnable && needsStdin && (
         <div className="border-t border-border px-3 py-2">

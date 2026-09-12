@@ -14,6 +14,7 @@ export type Block =
       runnable?: boolean;
       caption?: string;
       output?: string;
+      suggestedChange?: string;
     };
 
 export type QuizQuestion = {

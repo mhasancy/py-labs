@@ -28,7 +28,7 @@
         },
         {
           "type": "text",
-          "html": "<p><code>print()</code> asks Python to show text. The words inside the quotes are the text that appears in the output.</p>"
+          "html": "<p><code>print()</code> asks Python to show text. The words inside the quotes are the text that appears in the output. Try editing the text inside the quotes, then select Run to earn <strong>+2 bonus XP</strong>!</p>"
         },
         {
           "type": "heading",
@@ -47,7 +47,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Python first stores the text in <code>message</code>. On the next line, it prints the stored text.</p>"
+          "html": "<p>Python first stores the text in <code>message</code>. On the next line, it prints the stored text. Try changing the text inside the quotes to your own name or custom message, then select Run to earn <strong>+2 bonus XP</strong>!</p>"
         },
         {
           "type": "heading",
@@ -62,7 +62,7 @@
         },
         {
           "type": "text",
-          "html": "<p>The two instructions produce two output lines. Edit either line and run it again to test your own idea.</p>"
+          "html": "<p>The two instructions produce two output lines. Edit either line and run it again to test your own idea and earn <strong>+2 bonus XP</strong>!</p>"
         },
         {
           "type": "note",

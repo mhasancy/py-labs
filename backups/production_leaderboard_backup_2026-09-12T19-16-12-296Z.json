@@ -1,0 +1,118 @@
+{
+  "timestamp": "2026-09-12T19:17:09.366Z",
+  "database": "mahadi-labs",
+  "summary": {
+    "totalRankedLearners": 1,
+    "tableCounts": {
+      "user_learning_stats": 1,
+      "leaderboard_cache": 1,
+      "leaderboard_overrides": 1,
+      "user_xp_events": 1,
+      "user_daily_activity": 1,
+      "user_one_time_rewards": 1,
+      "user_worked_example_records": 1,
+      "user_timer_records": 1,
+      "user_name_penalties": 1,
+      "learning_quiz_best": 1,
+      "lesson_progress": 1
+    }
+  },
+  "leaderboardStandings": [
+    {
+      "Total queries executed": 1,
+      "Rows read": 86,
+      "Rows written": 0,
+      "Database size (MB)": "3.04"
+    }
+  ],
+  "rawTables": {
+    "user_learning_stats": [
+      {
+        "Total queries executed": 1,
+        "Rows read": 1,
+        "Rows written": 0,
+        "Database size (MB)": "3.04"
+      }
+    ],
+    "leaderboard_cache": [
+      {
+        "Total queries executed": 1,
+        "Rows read": 1,
+        "Rows written": 0,
+        "Database size (MB)": "3.04"
+      }
+    ],
+    "leaderboard_overrides": [
+      {
+        "Total queries executed": 1,
+        "Rows read": 1,
+        "Rows written": 0,
+        "Database size (MB)": "3.04"
+      }
+    ],
+    "user_xp_events": [
+      {
+        "Total queries executed": 1,
+        "Rows read": 1,
+        "Rows written": 0,
+        "Database size (MB)": "3.04"
+      }
+    ],
+    "user_daily_activity": [
+      {
+        "Total queries executed": 1,
+        "Rows read": 1,
+        "Rows written": 0,
+        "Database size (MB)": "3.04"
+      }
+    ],
+    "user_one_time_rewards": [
+      {
+        "Total queries executed": 1,
+        "Rows read": 1,
+        "Rows written": 0,
+        "Database size (MB)": "3.04"
+      }
+    ],
+    "user_worked_example_records": [
+      {
+        "Total queries executed": 1,
+        "Rows read": 1,
+        "Rows written": 0,
+        "Database size (MB)": "3.04"
+      }
+    ],
+    "user_timer_records": [
+      {
+        "Total queries executed": 1,
+        "Rows read": 1,
+        "Rows written": 0,
+        "Database size (MB)": "3.04"
+      }
+    ],
+    "user_name_penalties": [
+      {
+        "Total queries executed": 1,
+        "Rows read": 1,
+        "Rows written": 0,
+        "Database size (MB)": "3.04"
+      }
+    ],
+    "learning_quiz_best": [
+      {
+        "Total queries executed": 1,
+        "Rows read": 1,
+        "Rows written": 0,
+        "Database size (MB)": "3.04"
+      }
+    ],
+    "lesson_progress": [
+      {
+        "Total queries executed": 1,
+        "Rows read": 1,
+        "Rows written": 0,
+        "Database size (MB)": "3.04"
+      }
+    ]
+  }
+}

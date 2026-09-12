@@ -83,7 +83,7 @@ function WorkedExampleCard({
         <Lightbulb size={18} className="text-primary" />
         Worked example
       </h2>
-      <p className="mt-2 max-w-prose text-[15px]">{example.scenario}</p>
+      <p className="mt-2 text-[15px] w-full max-w-none">{example.scenario}</p>
       <div className="mt-4">
         <CodeCard
           code={example.code}

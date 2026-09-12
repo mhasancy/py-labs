@@ -114,7 +114,7 @@ export default async function LessonPage({
         </div>
       </header>
 
-      <div className="prose-lesson mt-6 max-w-none">
+      <div className="prose-lesson mt-6 w-full max-w-none">
         <Blocks blocks={lesson.blocks} lessonId={lesson.id} />
       </div>
 

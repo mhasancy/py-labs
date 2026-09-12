@@ -1,0 +1,5831 @@
+{
+  "timestamp": "2026-09-12T19:18:00.262Z",
+  "database": "mahadi-labs",
+  "summary": {
+    "totalRankedLearners": 0,
+    "tableCounts": {
+      "user_learning_stats": 53,
+      "leaderboard_cache": 0,
+      "leaderboard_overrides": 6,
+      "user_xp_events": 0,
+      "user_daily_activity": 0,
+      "user_one_time_rewards": 0,
+      "user_worked_example_records": 0,
+      "user_timer_records": 0,
+      "user_name_penalties": 0,
+      "learning_quiz_best": 55,
+      "lesson_progress": 497
+    }
+  },
+  "leaderboardStandings": [],
+  "rawTables": {
+    "user_learning_stats": [
+      {
+        "user_id": 2,
+        "name": "Mahadi Hasan",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 0,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 0
+      },
+      {
+        "user_id": 5,
+        "name": "Snigdho",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 6,
+        "name": "Afreeda Aroush Muskan",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 8,
+        "name": "Saleh Ahmed Samir",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 9,
+        "name": "Ehsan Ahmed",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 10,
+        "name": "Rafia Reza",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 13,
+        "name": "Araf Hossain Ayan",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 14,
+        "name": "Rafayat",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 18,
+        "name": "Mahadi Hasan",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 0,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 0
+      },
+      {
+        "user_id": 19,
+        "name": "Jahin",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 20,
+        "name": "SYNTAX",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 21,
+        "name": "FrustratedFI",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 22,
+        "name": "Tanvir Rahman Taiyeb",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 23,
+        "name": "Akib Daiyan",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 24,
+        "name": "Sayeed",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 28,
+        "name": "Maha",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 29,
+        "name": "Ruponti",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 30,
+        "name": "Mehtab",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 31,
+        "name": "Mushfiq",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 32,
+        "name": "Kakashi",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 33,
+        "name": "Farhan",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 34,
+        "name": "IGN:variable",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 35,
+        "name": "Noor",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 36,
+        "name": "Nawshin",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 37,
+        "name": "Tajbid Mustakim",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 38,
+        "name": "NUSRAT JAHAN",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 39,
+        "name": "Aqsa",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 40,
+        "name": "Rani",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 41,
+        "name": "ItzArafat",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 42,
+        "name": "Israt Jahan",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 43,
+        "name": "Jabir",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 44,
+        "name": "Talha Redowan",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 45,
+        "name": "RAyhan",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 46,
+        "name": "LOUIS VUITTON DON",
+        "playground_runs": 0,
+        "active": 0,
+        "included": 0,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 0
+      },
+      {
+        "user_id": 47,
+        "name": "Ali Ahsan",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 49,
+        "name": "Asowad Dewan",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 50,
+        "name": "Aquib Bhuiyan",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 51,
+        "name": "moriom",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 52,
+        "name": "Sohan",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 53,
+        "name": "Test",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 0,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 0
+      },
+      {
+        "user_id": 54,
+        "name": "Zarif Ahmed",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 55,
+        "name": "Rihan Rashid Araf",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 56,
+        "name": "sifat",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 57,
+        "name": "Ayan",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 58,
+        "name": "Wᴀʜᴀʙ W",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 59,
+        "name": "Talha",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 60,
+        "name": "Afif Ul Islam",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 61,
+        "name": "Kotha Akter",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 62,
+        "name": "Asfia",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 63,
+        "name": "Rakibul Hasan",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 64,
+        "name": "Ajmaeen",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 65,
+        "name": "SASHFEE mahatab",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      },
+      {
+        "user_id": 66,
+        "name": "Aitk Hassan",
+        "playground_runs": 0,
+        "active": 1,
+        "included": 1,
+        "lessons_completed": 0,
+        "exercises_passed": 0,
+        "quiz_points": 0,
+        "quizzes_taken": 0,
+        "answered": 0,
+        "perfect_quizzes": 0,
+        "xp": 0,
+        "eligible": 1
+      }
+    ],
+    "leaderboard_cache": [],
+    "leaderboard_overrides": [
+      {
+        "user_id": 14,
+        "included": 1,
+        "updated_at": 1788405990488
+      },
+      {
+        "user_id": 18,
+        "included": 0,
+        "updated_at": 1788406006877
+      },
+      {
+        "user_id": 28,
+        "included": 1,
+        "updated_at": 1789168590631
+      },
+      {
+        "user_id": 32,
+        "included": 1,
+        "updated_at": 1789168586956
+      },
+      {
+        "user_id": 46,
+        "included": 0,
+        "updated_at": 1788741123349
+      },
+      {
+        "user_id": 53,
+        "included": 0,
+        "updated_at": 1789056112250
+      }
+    ],
+    "user_xp_events": [],
+    "user_daily_activity": [],
+    "user_one_time_rewards": [],
+    "user_worked_example_records": [],
+    "user_timer_records": [],
+    "user_name_penalties": [],
+    "learning_quiz_best": [
+      {
+        "user_id": 22,
+        "scope": "module",
+        "target_id": "basics",
+        "best_score": 14,
+        "total": 15,
+        "perfect": 0,
+        "attempts": 1
+      },
+      {
+        "user_id": 22,
+        "scope": "lesson",
+        "target_id": "what-is-python",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 3
+      },
+      {
+        "user_id": 22,
+        "scope": "lesson",
+        "target_id": "first-program",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 2
+      },
+      {
+        "user_id": 22,
+        "scope": "lesson",
+        "target_id": "syntax-comments",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 2
+      },
+      {
+        "user_id": 22,
+        "scope": "lesson",
+        "target_id": "variables-constants",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 22,
+        "scope": "lesson",
+        "target_id": "data-types-conversion",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 2
+      },
+      {
+        "user_id": 22,
+        "scope": "lesson",
+        "target_id": "operators",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 22,
+        "scope": "lesson",
+        "target_id": "input-output",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 22,
+        "scope": "lesson",
+        "target_id": "if-else",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 22,
+        "scope": "lesson",
+        "target_id": "for-loop",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 22,
+        "scope": "lesson",
+        "target_id": "while-break-continue",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 22,
+        "scope": "lesson",
+        "target_id": "lists",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 22,
+        "scope": "lesson",
+        "target_id": "tuples",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 22,
+        "scope": "lesson",
+        "target_id": "strings",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 22,
+        "scope": "lesson",
+        "target_id": "sets-dicts",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 22,
+        "scope": "lesson",
+        "target_id": "comprehensions",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 60,
+        "scope": "lesson",
+        "target_id": "what-is-python",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 60,
+        "scope": "lesson",
+        "target_id": "first-program",
+        "best_score": 9,
+        "total": 10,
+        "perfect": 0,
+        "attempts": 1
+      },
+      {
+        "user_id": 60,
+        "scope": "lesson",
+        "target_id": "syntax-comments",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 60,
+        "scope": "lesson",
+        "target_id": "variables-constants",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 60,
+        "scope": "lesson",
+        "target_id": "data-types-conversion",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 60,
+        "scope": "lesson",
+        "target_id": "operators",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 60,
+        "scope": "lesson",
+        "target_id": "input-output",
+        "best_score": 9,
+        "total": 10,
+        "perfect": 0,
+        "attempts": 1
+      },
+      {
+        "user_id": 60,
+        "scope": "lesson",
+        "target_id": "if-else",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 60,
+        "scope": "lesson",
+        "target_id": "lists",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 5,
+        "scope": "lesson",
+        "target_id": "data-types-conversion",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 2
+      },
+      {
+        "user_id": 5,
+        "scope": "lesson",
+        "target_id": "operators",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 13,
+        "scope": "lesson",
+        "target_id": "what-is-python",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 5,
+        "scope": "lesson",
+        "target_id": "what-is-python",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 13,
+        "scope": "lesson",
+        "target_id": "first-program",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 13,
+        "scope": "lesson",
+        "target_id": "syntax-comments",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 2
+      },
+      {
+        "user_id": 13,
+        "scope": "lesson",
+        "target_id": "variables-constants",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 13,
+        "scope": "lesson",
+        "target_id": "data-types-conversion",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 9,
+        "scope": "lesson",
+        "target_id": "what-is-python",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 9,
+        "scope": "lesson",
+        "target_id": "first-program",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 5,
+        "scope": "lesson",
+        "target_id": "first-program",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 5,
+        "scope": "lesson",
+        "target_id": "syntax-comments",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 5,
+        "scope": "lesson",
+        "target_id": "variables-constants",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 9,
+        "scope": "lesson",
+        "target_id": "syntax-comments",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 9,
+        "scope": "lesson",
+        "target_id": "variables-constants",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 9,
+        "scope": "lesson",
+        "target_id": "data-types-conversion",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 9,
+        "scope": "lesson",
+        "target_id": "operators",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 9,
+        "scope": "lesson",
+        "target_id": "input-output",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 2
+      },
+      {
+        "user_id": 5,
+        "scope": "module",
+        "target_id": "basics",
+        "best_score": 15,
+        "total": 15,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 9,
+        "scope": "lesson",
+        "target_id": "if-else",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 5,
+        "scope": "lesson",
+        "target_id": "input-output",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 9,
+        "scope": "lesson",
+        "target_id": "for-loop",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 2
+      },
+      {
+        "user_id": 5,
+        "scope": "lesson",
+        "target_id": "if-else",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 5,
+        "scope": "lesson",
+        "target_id": "for-loop",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 9,
+        "scope": "lesson",
+        "target_id": "lists",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 2
+      },
+      {
+        "user_id": 5,
+        "scope": "lesson",
+        "target_id": "while-break-continue",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 2
+      },
+      {
+        "user_id": 5,
+        "scope": "module",
+        "target_id": "flow",
+        "best_score": 15,
+        "total": 15,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 5,
+        "scope": "lesson",
+        "target_id": "lists",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 1
+      },
+      {
+        "user_id": 5,
+        "scope": "lesson",
+        "target_id": "tuples",
+        "best_score": 10,
+        "total": 10,
+        "perfect": 1,
+        "attempts": 2
+      },
+      {
+        "user_id": 9,
+        "scope": "module",
+        "target_id": "basics",
+        "best_score": 15,
+        "total": 15,
+        "perfect": 1,
+        "attempts": 1
+      }
+    ],
+    "lesson_progress": [
+      {
+        "id": 3,
+        "user_id": 8,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788667802372,
+        "completed": 1,
+        "completed_at": 1788667550926
+      },
+      {
+        "id": 4,
+        "user_id": 9,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1789229069784,
+        "completed": 1,
+        "completed_at": 1788495789512
+      },
+      {
+        "id": 5,
+        "user_id": 9,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1789221886572,
+        "completed": 1,
+        "completed_at": 1788496254802
+      },
+      {
+        "id": 6,
+        "user_id": 9,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1789225726056,
+        "completed": 1,
+        "completed_at": 1788366967280
+      },
+      {
+        "id": 7,
+        "user_id": 9,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1789225733025,
+        "completed": 1,
+        "completed_at": 1788367143417
+      },
+      {
+        "id": 8,
+        "user_id": 9,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1789226364769,
+        "completed": 1,
+        "completed_at": 1788367290855
+      },
+      {
+        "id": 9,
+        "user_id": 9,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1789226392209,
+        "completed": 1,
+        "completed_at": 1788367364482
+      },
+      {
+        "id": 10,
+        "user_id": 9,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1789227286751,
+        "completed": 1,
+        "completed_at": 1788367457894
+      },
+      {
+        "id": 11,
+        "user_id": 9,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1789229282525,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 12,
+        "user_id": 10,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788840847561,
+        "completed": 1,
+        "completed_at": 1788840847561
+      },
+      {
+        "id": 14,
+        "user_id": 13,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1789220320652,
+        "completed": 1,
+        "completed_at": 1788424566282
+      },
+      {
+        "id": 15,
+        "user_id": 5,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1789222924552,
+        "completed": 1,
+        "completed_at": 1788365374138
+      },
+      {
+        "id": 17,
+        "user_id": 9,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1789225636679,
+        "completed": 1,
+        "completed_at": 1788366910234
+      },
+      {
+        "id": 18,
+        "user_id": 9,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1789225353278,
+        "completed": 1,
+        "completed_at": 1788522361943
+      },
+      {
+        "id": 20,
+        "user_id": 18,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1788389787254,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 21,
+        "user_id": 14,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788403127869,
+        "completed": 1,
+        "completed_at": 1788403127869
+      },
+      {
+        "id": 22,
+        "user_id": 14,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788404032245,
+        "completed": 1,
+        "completed_at": 1788404032245
+      },
+      {
+        "id": 23,
+        "user_id": 14,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788404155159,
+        "completed": 1,
+        "completed_at": 1788404155159
+      },
+      {
+        "id": 24,
+        "user_id": 14,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788404402326,
+        "completed": 1,
+        "completed_at": 1788404402326
+      },
+      {
+        "id": 25,
+        "user_id": 14,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1788668627994,
+        "completed": 1,
+        "completed_at": 1788404508643
+      },
+      {
+        "id": 26,
+        "user_id": 14,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1788668751129,
+        "completed": 1,
+        "completed_at": 1788404953180
+      },
+      {
+        "id": 27,
+        "user_id": 14,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1788668745678,
+        "completed": 1,
+        "completed_at": 1788405031455
+      },
+      {
+        "id": 28,
+        "user_id": 14,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1788668740582,
+        "completed": 1,
+        "completed_at": 1788405151291
+      },
+      {
+        "id": 29,
+        "user_id": 14,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1788853789170,
+        "completed": 1,
+        "completed_at": 1788410806883
+      },
+      {
+        "id": 30,
+        "user_id": 13,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1789220384283,
+        "completed": 1,
+        "completed_at": 1788424834695
+      },
+      {
+        "id": 31,
+        "user_id": 13,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1789221080267,
+        "completed": 1,
+        "completed_at": 1788425373652
+      },
+      {
+        "id": 32,
+        "user_id": 13,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1789221085329,
+        "completed": 1,
+        "completed_at": 1788425563093
+      },
+      {
+        "id": 33,
+        "user_id": 13,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1789221091701,
+        "completed": 1,
+        "completed_at": 1788426044304
+      },
+      {
+        "id": 34,
+        "user_id": 13,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1789221098661,
+        "completed": 1,
+        "completed_at": 1788426508293
+      },
+      {
+        "id": 35,
+        "user_id": 19,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788854307581,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 36,
+        "user_id": 13,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1788792477679,
+        "completed": 1,
+        "completed_at": 1788427046322
+      },
+      {
+        "id": 37,
+        "user_id": 5,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1789226765221,
+        "completed": 1,
+        "completed_at": 1788430455536
+      },
+      {
+        "id": 38,
+        "user_id": 5,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1789226761222,
+        "completed": 1,
+        "completed_at": 1788430760545
+      },
+      {
+        "id": 39,
+        "user_id": 5,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1789223185184,
+        "completed": 1,
+        "completed_at": 1788431437427
+      },
+      {
+        "id": 40,
+        "user_id": 5,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1789223272333,
+        "completed": 1,
+        "completed_at": 1788536090188
+      },
+      {
+        "id": 41,
+        "user_id": 14,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1789227136274,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 42,
+        "user_id": 20,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788844420336,
+        "completed": 1,
+        "completed_at": 1788665512120
+      },
+      {
+        "id": 43,
+        "user_id": 22,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1789185812692,
+        "completed": 1,
+        "completed_at": 1788518258262
+      },
+      {
+        "id": 44,
+        "user_id": 23,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788796833449,
+        "completed": 1,
+        "completed_at": 1788796368061
+      },
+      {
+        "id": 45,
+        "user_id": 21,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788533293336,
+        "completed": 1,
+        "completed_at": 1788453941937
+      },
+      {
+        "id": 46,
+        "user_id": 21,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788533299905,
+        "completed": 1,
+        "completed_at": 1788453975947
+      },
+      {
+        "id": 47,
+        "user_id": 21,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788533304471,
+        "completed": 1,
+        "completed_at": 1788453986016
+      },
+      {
+        "id": 48,
+        "user_id": 21,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788533309346,
+        "completed": 1,
+        "completed_at": 1788453995525
+      },
+      {
+        "id": 49,
+        "user_id": 21,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1788533327498,
+        "completed": 1,
+        "completed_at": 1788454005061
+      },
+      {
+        "id": 50,
+        "user_id": 21,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1788533333022,
+        "completed": 1,
+        "completed_at": 1788454014880
+      },
+      {
+        "id": 51,
+        "user_id": 21,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1788454024128,
+        "completed": 1,
+        "completed_at": 1788454024128
+      },
+      {
+        "id": 52,
+        "user_id": 21,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1788454032651,
+        "completed": 1,
+        "completed_at": 1788454032651
+      },
+      {
+        "id": 53,
+        "user_id": 21,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1788454041355,
+        "completed": 1,
+        "completed_at": 1788454041355
+      },
+      {
+        "id": 54,
+        "user_id": 21,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1788454051320,
+        "completed": 1,
+        "completed_at": 1788454051320
+      },
+      {
+        "id": 55,
+        "user_id": 21,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1788454061447,
+        "completed": 1,
+        "completed_at": 1788454061447
+      },
+      {
+        "id": 56,
+        "user_id": 21,
+        "lesson_id": "tuples",
+        "module_id": "data-structures",
+        "viewed_at": 1788454070394,
+        "completed": 1,
+        "completed_at": 1788454070394
+      },
+      {
+        "id": 57,
+        "user_id": 21,
+        "lesson_id": "strings",
+        "module_id": "data-structures",
+        "viewed_at": 1788454078742,
+        "completed": 1,
+        "completed_at": 1788454078742
+      },
+      {
+        "id": 58,
+        "user_id": 21,
+        "lesson_id": "sets-dicts",
+        "module_id": "data-structures",
+        "viewed_at": 1788454087618,
+        "completed": 1,
+        "completed_at": 1788454087618
+      },
+      {
+        "id": 59,
+        "user_id": 21,
+        "lesson_id": "comprehensions",
+        "module_id": "data-structures",
+        "viewed_at": 1788454096899,
+        "completed": 1,
+        "completed_at": 1788454096899
+      },
+      {
+        "id": 60,
+        "user_id": 21,
+        "lesson_id": "functions",
+        "module_id": "functions",
+        "viewed_at": 1788454105527,
+        "completed": 1,
+        "completed_at": 1788454105527
+      },
+      {
+        "id": 61,
+        "user_id": 21,
+        "lesson_id": "function-arguments",
+        "module_id": "functions",
+        "viewed_at": 1788454116783,
+        "completed": 1,
+        "completed_at": 1788454116783
+      },
+      {
+        "id": 62,
+        "user_id": 21,
+        "lesson_id": "scope-recursion",
+        "module_id": "functions",
+        "viewed_at": 1788454125475,
+        "completed": 1,
+        "completed_at": 1788454125475
+      },
+      {
+        "id": 63,
+        "user_id": 21,
+        "lesson_id": "lambda-builtins",
+        "module_id": "functions",
+        "viewed_at": 1788454135046,
+        "completed": 1,
+        "completed_at": 1788454135046
+      },
+      {
+        "id": 64,
+        "user_id": 21,
+        "lesson_id": "modules-packages",
+        "module_id": "functions",
+        "viewed_at": 1788454144358,
+        "completed": 1,
+        "completed_at": 1788454144358
+      },
+      {
+        "id": 65,
+        "user_id": 21,
+        "lesson_id": "errors-exceptions",
+        "module_id": "next-steps",
+        "viewed_at": 1788454382197,
+        "completed": 1,
+        "completed_at": 1788454382197
+      },
+      {
+        "id": 66,
+        "user_id": 21,
+        "lesson_id": "file-handling",
+        "module_id": "next-steps",
+        "viewed_at": 1788454390559,
+        "completed": 1,
+        "completed_at": 1788454390559
+      },
+      {
+        "id": 67,
+        "user_id": 21,
+        "lesson_id": "oop-classes",
+        "module_id": "next-steps",
+        "viewed_at": 1788454396316,
+        "completed": 1,
+        "completed_at": 1788454396316
+      },
+      {
+        "id": 68,
+        "user_id": 21,
+        "lesson_id": "inheritance",
+        "module_id": "next-steps",
+        "viewed_at": 1788454401774,
+        "completed": 1,
+        "completed_at": 1788454401774
+      },
+      {
+        "id": 69,
+        "user_id": 21,
+        "lesson_id": "iterators-generators",
+        "module_id": "next-steps",
+        "viewed_at": 1788454406694,
+        "completed": 1,
+        "completed_at": 1788454406694
+      },
+      {
+        "id": 70,
+        "user_id": 21,
+        "lesson_id": "project-guessing-game",
+        "module_id": "projects",
+        "viewed_at": 1788665796422,
+        "completed": 1,
+        "completed_at": 1788454411502
+      },
+      {
+        "id": 71,
+        "user_id": 21,
+        "lesson_id": "project-tip-calculator",
+        "module_id": "projects",
+        "viewed_at": 1788454416656,
+        "completed": 1,
+        "completed_at": 1788454416656
+      },
+      {
+        "id": 72,
+        "user_id": 21,
+        "lesson_id": "project-word-stats",
+        "module_id": "projects",
+        "viewed_at": 1788454421424,
+        "completed": 1,
+        "completed_at": 1788454421424
+      },
+      {
+        "id": 73,
+        "user_id": 21,
+        "lesson_id": "project-todo-list",
+        "module_id": "projects",
+        "viewed_at": 1788454431050,
+        "completed": 1,
+        "completed_at": 1788454431050
+      },
+      {
+        "id": 74,
+        "user_id": 13,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1788792484248,
+        "completed": 1,
+        "completed_at": 1788495868215
+      },
+      {
+        "id": 75,
+        "user_id": 22,
+        "lesson_id": "project-guessing-game",
+        "module_id": "projects",
+        "viewed_at": 1788879764284,
+        "completed": 1,
+        "completed_at": 1788534783513
+      },
+      {
+        "id": 76,
+        "user_id": 22,
+        "lesson_id": "project-tip-calculator",
+        "module_id": "projects",
+        "viewed_at": 1788879769535,
+        "completed": 1,
+        "completed_at": 1788534987472
+      },
+      {
+        "id": 77,
+        "user_id": 22,
+        "lesson_id": "project-word-stats",
+        "module_id": "projects",
+        "viewed_at": 1788879774177,
+        "completed": 1,
+        "completed_at": 1788535623163
+      },
+      {
+        "id": 78,
+        "user_id": 24,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788460926502,
+        "completed": 1,
+        "completed_at": 1788460926502
+      },
+      {
+        "id": 79,
+        "user_id": 24,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788460965670,
+        "completed": 1,
+        "completed_at": 1788460965670
+      },
+      {
+        "id": 80,
+        "user_id": 24,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788460993204,
+        "completed": 1,
+        "completed_at": 1788460993204
+      },
+      {
+        "id": 81,
+        "user_id": 24,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788461012000,
+        "completed": 1,
+        "completed_at": 1788461012000
+      },
+      {
+        "id": 82,
+        "user_id": 24,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1788461026278,
+        "completed": 1,
+        "completed_at": 1788461026278
+      },
+      {
+        "id": 83,
+        "user_id": 24,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1788461038514,
+        "completed": 1,
+        "completed_at": 1788461038514
+      },
+      {
+        "id": 84,
+        "user_id": 24,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1788461054709,
+        "completed": 1,
+        "completed_at": 1788461054709
+      },
+      {
+        "id": 85,
+        "user_id": 24,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1788461065941,
+        "completed": 1,
+        "completed_at": 1788461065941
+      },
+      {
+        "id": 86,
+        "user_id": 24,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1788461077287,
+        "completed": 1,
+        "completed_at": 1788461077287
+      },
+      {
+        "id": 87,
+        "user_id": 24,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1788461088014,
+        "completed": 1,
+        "completed_at": 1788461088014
+      },
+      {
+        "id": 88,
+        "user_id": 24,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1788461099600,
+        "completed": 1,
+        "completed_at": 1788461099600
+      },
+      {
+        "id": 89,
+        "user_id": 24,
+        "lesson_id": "tuples",
+        "module_id": "data-structures",
+        "viewed_at": 1788461108935,
+        "completed": 1,
+        "completed_at": 1788461108935
+      },
+      {
+        "id": 90,
+        "user_id": 24,
+        "lesson_id": "strings",
+        "module_id": "data-structures",
+        "viewed_at": 1788461119003,
+        "completed": 1,
+        "completed_at": 1788461119003
+      },
+      {
+        "id": 91,
+        "user_id": 24,
+        "lesson_id": "sets-dicts",
+        "module_id": "data-structures",
+        "viewed_at": 1788461128647,
+        "completed": 1,
+        "completed_at": 1788461128647
+      },
+      {
+        "id": 92,
+        "user_id": 24,
+        "lesson_id": "comprehensions",
+        "module_id": "data-structures",
+        "viewed_at": 1788461133621,
+        "completed": 1,
+        "completed_at": 1788461133621
+      },
+      {
+        "id": 93,
+        "user_id": 24,
+        "lesson_id": "functions",
+        "module_id": "functions",
+        "viewed_at": 1788461140076,
+        "completed": 1,
+        "completed_at": 1788461140076
+      },
+      {
+        "id": 94,
+        "user_id": 24,
+        "lesson_id": "function-arguments",
+        "module_id": "functions",
+        "viewed_at": 1788461148405,
+        "completed": 1,
+        "completed_at": 1788461148405
+      },
+      {
+        "id": 95,
+        "user_id": 24,
+        "lesson_id": "scope-recursion",
+        "module_id": "functions",
+        "viewed_at": 1788461160050,
+        "completed": 1,
+        "completed_at": 1788461160050
+      },
+      {
+        "id": 96,
+        "user_id": 24,
+        "lesson_id": "lambda-builtins",
+        "module_id": "functions",
+        "viewed_at": 1788461167012,
+        "completed": 1,
+        "completed_at": 1788461167012
+      },
+      {
+        "id": 97,
+        "user_id": 24,
+        "lesson_id": "modules-packages",
+        "module_id": "functions",
+        "viewed_at": 1788461178279,
+        "completed": 1,
+        "completed_at": 1788461178279
+      },
+      {
+        "id": 98,
+        "user_id": 24,
+        "lesson_id": "errors-exceptions",
+        "module_id": "next-steps",
+        "viewed_at": 1788461187746,
+        "completed": 1,
+        "completed_at": 1788461187746
+      },
+      {
+        "id": 99,
+        "user_id": 24,
+        "lesson_id": "file-handling",
+        "module_id": "next-steps",
+        "viewed_at": 1788461196224,
+        "completed": 1,
+        "completed_at": 1788461196224
+      },
+      {
+        "id": 100,
+        "user_id": 24,
+        "lesson_id": "oop-classes",
+        "module_id": "next-steps",
+        "viewed_at": 1788461203887,
+        "completed": 1,
+        "completed_at": 1788461203887
+      },
+      {
+        "id": 101,
+        "user_id": 24,
+        "lesson_id": "inheritance",
+        "module_id": "next-steps",
+        "viewed_at": 1788461214308,
+        "completed": 1,
+        "completed_at": 1788461214308
+      },
+      {
+        "id": 102,
+        "user_id": 24,
+        "lesson_id": "iterators-generators",
+        "module_id": "next-steps",
+        "viewed_at": 1788461225087,
+        "completed": 1,
+        "completed_at": 1788461225087
+      },
+      {
+        "id": 103,
+        "user_id": 24,
+        "lesson_id": "project-guessing-game",
+        "module_id": "projects",
+        "viewed_at": 1788461235516,
+        "completed": 1,
+        "completed_at": 1788461235516
+      },
+      {
+        "id": 104,
+        "user_id": 24,
+        "lesson_id": "project-tip-calculator",
+        "module_id": "projects",
+        "viewed_at": 1788461243791,
+        "completed": 1,
+        "completed_at": 1788461243791
+      },
+      {
+        "id": 105,
+        "user_id": 24,
+        "lesson_id": "project-word-stats",
+        "module_id": "projects",
+        "viewed_at": 1788461251693,
+        "completed": 1,
+        "completed_at": 1788461251693
+      },
+      {
+        "id": 106,
+        "user_id": 24,
+        "lesson_id": "project-todo-list",
+        "module_id": "projects",
+        "viewed_at": 1788461260611,
+        "completed": 1,
+        "completed_at": 1788461260611
+      },
+      {
+        "id": 107,
+        "user_id": 13,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1788792489292,
+        "completed": 1,
+        "completed_at": 1788500993391
+      },
+      {
+        "id": 108,
+        "user_id": 9,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1789227940980,
+        "completed": 1,
+        "completed_at": 1789061360039
+      },
+      {
+        "id": 109,
+        "user_id": 13,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1788792494055,
+        "completed": 1,
+        "completed_at": 1788501853419
+      },
+      {
+        "id": 110,
+        "user_id": 13,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1788792498666,
+        "completed": 1,
+        "completed_at": 1788579189807
+      },
+      {
+        "id": 111,
+        "user_id": 22,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1789186072025,
+        "completed": 1,
+        "completed_at": 1788518278731
+      },
+      {
+        "id": 112,
+        "user_id": 22,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1789186151852,
+        "completed": 1,
+        "completed_at": 1788528093523
+      },
+      {
+        "id": 113,
+        "user_id": 22,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1789186569671,
+        "completed": 1,
+        "completed_at": 1788528147630
+      },
+      {
+        "id": 114,
+        "user_id": 22,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1789187729698,
+        "completed": 1,
+        "completed_at": 1788528394341
+      },
+      {
+        "id": 115,
+        "user_id": 22,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1789188140573,
+        "completed": 1,
+        "completed_at": 1788528485922
+      },
+      {
+        "id": 116,
+        "user_id": 22,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1789188357882,
+        "completed": 1,
+        "completed_at": 1788528873843
+      },
+      {
+        "id": 117,
+        "user_id": 22,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1789188580294,
+        "completed": 1,
+        "completed_at": 1788529012447
+      },
+      {
+        "id": 118,
+        "user_id": 22,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1789188964660,
+        "completed": 1,
+        "completed_at": 1788529204634
+      },
+      {
+        "id": 119,
+        "user_id": 22,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1789189172878,
+        "completed": 1,
+        "completed_at": 1788529512771
+      },
+      {
+        "id": 120,
+        "user_id": 22,
+        "lesson_id": "tuples",
+        "module_id": "data-structures",
+        "viewed_at": 1789190439788,
+        "completed": 1,
+        "completed_at": 1788529821997
+      },
+      {
+        "id": 121,
+        "user_id": 22,
+        "lesson_id": "strings",
+        "module_id": "data-structures",
+        "viewed_at": 1789190720672,
+        "completed": 1,
+        "completed_at": 1788530099803
+      },
+      {
+        "id": 122,
+        "user_id": 22,
+        "lesson_id": "sets-dicts",
+        "module_id": "data-structures",
+        "viewed_at": 1789190945024,
+        "completed": 1,
+        "completed_at": 1788530430699
+      },
+      {
+        "id": 123,
+        "user_id": 22,
+        "lesson_id": "comprehensions",
+        "module_id": "data-structures",
+        "viewed_at": 1789192287523,
+        "completed": 1,
+        "completed_at": 1788530470484
+      },
+      {
+        "id": 124,
+        "user_id": 22,
+        "lesson_id": "functions",
+        "module_id": "functions",
+        "viewed_at": 1788879717725,
+        "completed": 1,
+        "completed_at": 1788532125265
+      },
+      {
+        "id": 125,
+        "user_id": 22,
+        "lesson_id": "function-arguments",
+        "module_id": "functions",
+        "viewed_at": 1788879721544,
+        "completed": 1,
+        "completed_at": 1788532193000
+      },
+      {
+        "id": 126,
+        "user_id": 22,
+        "lesson_id": "scope-recursion",
+        "module_id": "functions",
+        "viewed_at": 1788879726572,
+        "completed": 1,
+        "completed_at": 1788532370230
+      },
+      {
+        "id": 127,
+        "user_id": 22,
+        "lesson_id": "lambda-builtins",
+        "module_id": "functions",
+        "viewed_at": 1788879731155,
+        "completed": 1,
+        "completed_at": 1788533347460
+      },
+      {
+        "id": 128,
+        "user_id": 22,
+        "lesson_id": "modules-packages",
+        "module_id": "functions",
+        "viewed_at": 1788879735606,
+        "completed": 1,
+        "completed_at": 1788533662134
+      },
+      {
+        "id": 129,
+        "user_id": 22,
+        "lesson_id": "errors-exceptions",
+        "module_id": "next-steps",
+        "viewed_at": 1788879740332,
+        "completed": 1,
+        "completed_at": 1788533716731
+      },
+      {
+        "id": 130,
+        "user_id": 22,
+        "lesson_id": "file-handling",
+        "module_id": "next-steps",
+        "viewed_at": 1788879745058,
+        "completed": 1,
+        "completed_at": 1788533896166
+      },
+      {
+        "id": 131,
+        "user_id": 22,
+        "lesson_id": "oop-classes",
+        "module_id": "next-steps",
+        "viewed_at": 1788879750003,
+        "completed": 1,
+        "completed_at": 1788533947298
+      },
+      {
+        "id": 132,
+        "user_id": 22,
+        "lesson_id": "inheritance",
+        "module_id": "next-steps",
+        "viewed_at": 1788879754696,
+        "completed": 1,
+        "completed_at": 1788534091600
+      },
+      {
+        "id": 133,
+        "user_id": 22,
+        "lesson_id": "iterators-generators",
+        "module_id": "next-steps",
+        "viewed_at": 1788879759494,
+        "completed": 1,
+        "completed_at": 1788534186071
+      },
+      {
+        "id": 134,
+        "user_id": 22,
+        "lesson_id": "project-todo-list",
+        "module_id": "projects",
+        "viewed_at": 1789051232000,
+        "completed": 1,
+        "completed_at": 1788535919656
+      },
+      {
+        "id": 135,
+        "user_id": 5,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1789227019713,
+        "completed": 1,
+        "completed_at": 1788537033811
+      },
+      {
+        "id": 136,
+        "user_id": 13,
+        "lesson_id": "tuples",
+        "module_id": "data-structures",
+        "viewed_at": 1788882608947,
+        "completed": 1,
+        "completed_at": 1788597374649
+      },
+      {
+        "id": 138,
+        "user_id": 33,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788799769448,
+        "completed": 1,
+        "completed_at": 1788662881546
+      },
+      {
+        "id": 139,
+        "user_id": 32,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788799352156,
+        "completed": 1,
+        "completed_at": 1788662915844
+      },
+      {
+        "id": 140,
+        "user_id": 28,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788748856658,
+        "completed": 1,
+        "completed_at": 1788685641893
+      },
+      {
+        "id": 141,
+        "user_id": 29,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788664247890,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 142,
+        "user_id": 30,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788662349266,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 143,
+        "user_id": 31,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788854331108,
+        "completed": 1,
+        "completed_at": 1788854331108
+      },
+      {
+        "id": 144,
+        "user_id": 34,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1789216489746,
+        "completed": 1,
+        "completed_at": 1788662850479
+      },
+      {
+        "id": 145,
+        "user_id": 35,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1789146415949,
+        "completed": 1,
+        "completed_at": 1788798122166
+      },
+      {
+        "id": 146,
+        "user_id": 36,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788975533955,
+        "completed": 1,
+        "completed_at": 1788663695585
+      },
+      {
+        "id": 147,
+        "user_id": 37,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788790382065,
+        "completed": 1,
+        "completed_at": 1788663210093
+      },
+      {
+        "id": 148,
+        "user_id": 34,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788835603604,
+        "completed": 1,
+        "completed_at": 1788663419953
+      },
+      {
+        "id": 149,
+        "user_id": 33,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788799983792,
+        "completed": 1,
+        "completed_at": 1788663636642
+      },
+      {
+        "id": 150,
+        "user_id": 32,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788689468214,
+        "completed": 1,
+        "completed_at": 1788689437257
+      },
+      {
+        "id": 151,
+        "user_id": 37,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788663989888,
+        "completed": 1,
+        "completed_at": 1788663989888
+      },
+      {
+        "id": 152,
+        "user_id": 35,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1789146508645,
+        "completed": 1,
+        "completed_at": 1788861303069
+      },
+      {
+        "id": 153,
+        "user_id": 34,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788835608709,
+        "completed": 1,
+        "completed_at": 1788664167193
+      },
+      {
+        "id": 154,
+        "user_id": 33,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788800044954,
+        "completed": 1,
+        "completed_at": 1788664259249
+      },
+      {
+        "id": 155,
+        "user_id": 35,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1789146619571,
+        "completed": 1,
+        "completed_at": 1788861556031
+      },
+      {
+        "id": 156,
+        "user_id": 36,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788976677727,
+        "completed": 1,
+        "completed_at": 1788976677727
+      },
+      {
+        "id": 157,
+        "user_id": 31,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788854204920,
+        "completed": 1,
+        "completed_at": 1788854138911
+      },
+      {
+        "id": 158,
+        "user_id": 32,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788689819296,
+        "completed": 1,
+        "completed_at": 1788689819296
+      },
+      {
+        "id": 159,
+        "user_id": 40,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788835472054,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 160,
+        "user_id": 37,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788670309071,
+        "completed": 1,
+        "completed_at": 1788670309071
+      },
+      {
+        "id": 161,
+        "user_id": 35,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1789146937225,
+        "completed": 1,
+        "completed_at": 1788972211722
+      },
+      {
+        "id": 162,
+        "user_id": 39,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1789042091927,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 163,
+        "user_id": 35,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1789147004513,
+        "completed": 1,
+        "completed_at": 1789147004513
+      },
+      {
+        "id": 164,
+        "user_id": 34,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788835615434,
+        "completed": 1,
+        "completed_at": 1788748968835
+      },
+      {
+        "id": 165,
+        "user_id": 40,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788836696804,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 166,
+        "user_id": 33,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788800163191,
+        "completed": 1,
+        "completed_at": 1788670377941
+      },
+      {
+        "id": 167,
+        "user_id": 43,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788927210249,
+        "completed": 1,
+        "completed_at": 1788926273911
+      },
+      {
+        "id": 168,
+        "user_id": 44,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788665065639,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 169,
+        "user_id": 20,
+        "lesson_id": "project-guessing-game",
+        "module_id": "projects",
+        "viewed_at": 1788877382756,
+        "completed": 1,
+        "completed_at": 1788844399914
+      },
+      {
+        "id": 170,
+        "user_id": 20,
+        "lesson_id": "iterators-generators",
+        "module_id": "next-steps",
+        "viewed_at": 1788877310581,
+        "completed": 1,
+        "completed_at": 1788877310581
+      },
+      {
+        "id": 171,
+        "user_id": 20,
+        "lesson_id": "inheritance",
+        "module_id": "next-steps",
+        "viewed_at": 1788877206331,
+        "completed": 1,
+        "completed_at": 1788877206331
+      },
+      {
+        "id": 172,
+        "user_id": 20,
+        "lesson_id": "oop-classes",
+        "module_id": "next-steps",
+        "viewed_at": 1788877073487,
+        "completed": 1,
+        "completed_at": 1788877073487
+      },
+      {
+        "id": 173,
+        "user_id": 20,
+        "lesson_id": "file-handling",
+        "module_id": "next-steps",
+        "viewed_at": 1788876994852,
+        "completed": 1,
+        "completed_at": 1788876994852
+      },
+      {
+        "id": 174,
+        "user_id": 20,
+        "lesson_id": "errors-exceptions",
+        "module_id": "next-steps",
+        "viewed_at": 1788876897578,
+        "completed": 1,
+        "completed_at": 1788876897578
+      },
+      {
+        "id": 175,
+        "user_id": 20,
+        "lesson_id": "modules-packages",
+        "module_id": "functions",
+        "viewed_at": 1788876856316,
+        "completed": 1,
+        "completed_at": 1788876856316
+      },
+      {
+        "id": 176,
+        "user_id": 20,
+        "lesson_id": "lambda-builtins",
+        "module_id": "functions",
+        "viewed_at": 1788876438307,
+        "completed": 1,
+        "completed_at": 1788876438307
+      },
+      {
+        "id": 177,
+        "user_id": 44,
+        "lesson_id": "project-guessing-game",
+        "module_id": "projects",
+        "viewed_at": 1788665436030,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 178,
+        "user_id": 20,
+        "lesson_id": "scope-recursion",
+        "module_id": "functions",
+        "viewed_at": 1789017351673,
+        "completed": 1,
+        "completed_at": 1788876359256
+      },
+      {
+        "id": 179,
+        "user_id": 20,
+        "lesson_id": "function-arguments",
+        "module_id": "functions",
+        "viewed_at": 1788876319634,
+        "completed": 1,
+        "completed_at": 1788876319634
+      },
+      {
+        "id": 180,
+        "user_id": 20,
+        "lesson_id": "functions",
+        "module_id": "functions",
+        "viewed_at": 1788876195465,
+        "completed": 1,
+        "completed_at": 1788876195465
+      },
+      {
+        "id": 181,
+        "user_id": 20,
+        "lesson_id": "comprehensions",
+        "module_id": "data-structures",
+        "viewed_at": 1788876046591,
+        "completed": 1,
+        "completed_at": 1788876024378
+      },
+      {
+        "id": 182,
+        "user_id": 20,
+        "lesson_id": "sets-dicts",
+        "module_id": "data-structures",
+        "viewed_at": 1788875934042,
+        "completed": 1,
+        "completed_at": 1788875934042
+      },
+      {
+        "id": 183,
+        "user_id": 20,
+        "lesson_id": "strings",
+        "module_id": "data-structures",
+        "viewed_at": 1788875848841,
+        "completed": 1,
+        "completed_at": 1788875848841
+      },
+      {
+        "id": 184,
+        "user_id": 20,
+        "lesson_id": "tuples",
+        "module_id": "data-structures",
+        "viewed_at": 1789017418361,
+        "completed": 1,
+        "completed_at": 1788875629326
+      },
+      {
+        "id": 185,
+        "user_id": 20,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1788875477396,
+        "completed": 1,
+        "completed_at": 1788875477396
+      },
+      {
+        "id": 186,
+        "user_id": 20,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1788875420509,
+        "completed": 1,
+        "completed_at": 1788875420509
+      },
+      {
+        "id": 187,
+        "user_id": 20,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1788875253187,
+        "completed": 1,
+        "completed_at": 1788875253187
+      },
+      {
+        "id": 188,
+        "user_id": 20,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1788875153101,
+        "completed": 1,
+        "completed_at": 1788875057021
+      },
+      {
+        "id": 189,
+        "user_id": 20,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1788875017736,
+        "completed": 1,
+        "completed_at": 1788875017736
+      },
+      {
+        "id": 190,
+        "user_id": 20,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1788874898786,
+        "completed": 1,
+        "completed_at": 1788874869199
+      },
+      {
+        "id": 191,
+        "user_id": 20,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1788874639383,
+        "completed": 1,
+        "completed_at": 1788874639383
+      },
+      {
+        "id": 192,
+        "user_id": 20,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788844492042,
+        "completed": 1,
+        "completed_at": 1788844446976
+      },
+      {
+        "id": 193,
+        "user_id": 20,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788844452462,
+        "completed": 1,
+        "completed_at": 1788665804303
+      },
+      {
+        "id": 194,
+        "user_id": 20,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788844436672,
+        "completed": 1,
+        "completed_at": 1788665664797
+      },
+      {
+        "id": 195,
+        "user_id": 19,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1788667466799,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 196,
+        "user_id": 5,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1789227026548,
+        "completed": 1,
+        "completed_at": 1788668590537
+      },
+      {
+        "id": 197,
+        "user_id": 10,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1788840885500,
+        "completed": 1,
+        "completed_at": 1788840885500
+      },
+      {
+        "id": 198,
+        "user_id": 8,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788668448146,
+        "completed": 1,
+        "completed_at": 1788668448146
+      },
+      {
+        "id": 199,
+        "user_id": 19,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1788667834669,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 200,
+        "user_id": 13,
+        "lesson_id": "strings",
+        "module_id": "data-structures",
+        "viewed_at": 1788882779247,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 201,
+        "user_id": 8,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788669006318,
+        "completed": 1,
+        "completed_at": 1788669006318
+      },
+      {
+        "id": 202,
+        "user_id": 8,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788791335608,
+        "completed": 1,
+        "completed_at": 1788790913078
+      },
+      {
+        "id": 203,
+        "user_id": 31,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788854128198,
+        "completed": 1,
+        "completed_at": 1788854128198
+      },
+      {
+        "id": 204,
+        "user_id": 28,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788686039215,
+        "completed": 1,
+        "completed_at": 1788686039215
+      },
+      {
+        "id": 205,
+        "user_id": 37,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788749168920,
+        "completed": 1,
+        "completed_at": 1788749168920
+      },
+      {
+        "id": 206,
+        "user_id": 33,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1788800174926,
+        "completed": 1,
+        "completed_at": 1788749158772
+      },
+      {
+        "id": 207,
+        "user_id": 31,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788853851064,
+        "completed": 1,
+        "completed_at": 1788853851064
+      },
+      {
+        "id": 208,
+        "user_id": 41,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788670457646,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 209,
+        "user_id": 46,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788671997856,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 210,
+        "user_id": 28,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788686348501,
+        "completed": 1,
+        "completed_at": 1788686348501
+      },
+      {
+        "id": 211,
+        "user_id": 28,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788688130067,
+        "completed": 1,
+        "completed_at": 1788688130067
+      },
+      {
+        "id": 212,
+        "user_id": 38,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1789045620130,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 213,
+        "user_id": 28,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1788688182207,
+        "completed": 1,
+        "completed_at": 1788688182207
+      },
+      {
+        "id": 214,
+        "user_id": 28,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1788695849035,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 215,
+        "user_id": 28,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1788695857823,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 216,
+        "user_id": 28,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1788695864815,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 217,
+        "user_id": 32,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788690125965,
+        "completed": 1,
+        "completed_at": 1788690125965
+      },
+      {
+        "id": 218,
+        "user_id": 32,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1788690381999,
+        "completed": 1,
+        "completed_at": 1788690381999
+      },
+      {
+        "id": 219,
+        "user_id": 22,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1789185806681,
+        "completed": 1,
+        "completed_at": 1788690862669
+      },
+      {
+        "id": 220,
+        "user_id": 32,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1788691559406,
+        "completed": 1,
+        "completed_at": 1788691559406
+      },
+      {
+        "id": 221,
+        "user_id": 32,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1788694210473,
+        "completed": 1,
+        "completed_at": 1788694210473
+      },
+      {
+        "id": 222,
+        "user_id": 28,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1788695875727,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 223,
+        "user_id": 28,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1788695885435,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 224,
+        "user_id": 32,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1788694336665,
+        "completed": 1,
+        "completed_at": 1788694318762
+      },
+      {
+        "id": 225,
+        "user_id": 28,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1788695931162,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 226,
+        "user_id": 32,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1788694504437,
+        "completed": 1,
+        "completed_at": 1788694504437
+      },
+      {
+        "id": 227,
+        "user_id": 32,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1788694701194,
+        "completed": 1,
+        "completed_at": 1788694701194
+      },
+      {
+        "id": 228,
+        "user_id": 28,
+        "lesson_id": "tuples",
+        "module_id": "data-structures",
+        "viewed_at": 1788695979787,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 229,
+        "user_id": 28,
+        "lesson_id": "function-arguments",
+        "module_id": "functions",
+        "viewed_at": 1788695727407,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 230,
+        "user_id": 32,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1788695146169,
+        "completed": 1,
+        "completed_at": 1788695146169
+      },
+      {
+        "id": 231,
+        "user_id": 28,
+        "lesson_id": "strings",
+        "module_id": "data-structures",
+        "viewed_at": 1788695137293,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 232,
+        "user_id": 28,
+        "lesson_id": "sets-dicts",
+        "module_id": "data-structures",
+        "viewed_at": 1788695708828,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 233,
+        "user_id": 32,
+        "lesson_id": "tuples",
+        "module_id": "data-structures",
+        "viewed_at": 1788695553972,
+        "completed": 1,
+        "completed_at": 1788695553972
+      },
+      {
+        "id": 234,
+        "user_id": 28,
+        "lesson_id": "comprehensions",
+        "module_id": "data-structures",
+        "viewed_at": 1788695826771,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 235,
+        "user_id": 28,
+        "lesson_id": "functions",
+        "module_id": "functions",
+        "viewed_at": 1788695817417,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 236,
+        "user_id": 32,
+        "lesson_id": "strings",
+        "module_id": "data-structures",
+        "viewed_at": 1788759214489,
+        "completed": 1,
+        "completed_at": 1788759185476
+      },
+      {
+        "id": 237,
+        "user_id": 29,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788749386079,
+        "completed": 1,
+        "completed_at": 1788749386079
+      },
+      {
+        "id": 238,
+        "user_id": 39,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788970708719,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 239,
+        "user_id": 42,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788836123911,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 240,
+        "user_id": 34,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1788835659969,
+        "completed": 1,
+        "completed_at": 1788749065807
+      },
+      {
+        "id": 241,
+        "user_id": 40,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788836785700,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 242,
+        "user_id": 34,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1788835667767,
+        "completed": 1,
+        "completed_at": 1788783108946
+      },
+      {
+        "id": 243,
+        "user_id": 37,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1788749456426,
+        "completed": 1,
+        "completed_at": 1788749456426
+      },
+      {
+        "id": 244,
+        "user_id": 33,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1788800182377,
+        "completed": 1,
+        "completed_at": 1788756799480
+      },
+      {
+        "id": 245,
+        "user_id": 40,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788749225464,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 246,
+        "user_id": 31,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1788853790674,
+        "completed": 1,
+        "completed_at": 1788853790674
+      },
+      {
+        "id": 247,
+        "user_id": 29,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788855507475,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 248,
+        "user_id": 33,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1788835900556,
+        "completed": 1,
+        "completed_at": 1788799754592
+      },
+      {
+        "id": 249,
+        "user_id": 32,
+        "lesson_id": "sets-dicts",
+        "module_id": "data-structures",
+        "viewed_at": 1788759868406,
+        "completed": 1,
+        "completed_at": 1788759868406
+      },
+      {
+        "id": 250,
+        "user_id": 32,
+        "lesson_id": "comprehensions",
+        "module_id": "data-structures",
+        "viewed_at": 1788760256888,
+        "completed": 1,
+        "completed_at": 1788760256888
+      },
+      {
+        "id": 251,
+        "user_id": 32,
+        "lesson_id": "functions",
+        "module_id": "functions",
+        "viewed_at": 1788760612240,
+        "completed": 1,
+        "completed_at": 1788760612240
+      },
+      {
+        "id": 252,
+        "user_id": 32,
+        "lesson_id": "function-arguments",
+        "module_id": "functions",
+        "viewed_at": 1788761089747,
+        "completed": 1,
+        "completed_at": 1788761089747
+      },
+      {
+        "id": 253,
+        "user_id": 32,
+        "lesson_id": "scope-recursion",
+        "module_id": "functions",
+        "viewed_at": 1788764988405,
+        "completed": 1,
+        "completed_at": 1788764543824
+      },
+      {
+        "id": 254,
+        "user_id": 32,
+        "lesson_id": "project-guessing-game",
+        "module_id": "projects",
+        "viewed_at": 1788772151842,
+        "completed": 1,
+        "completed_at": 1788772119084
+      },
+      {
+        "id": 255,
+        "user_id": 32,
+        "lesson_id": "lambda-builtins",
+        "module_id": "functions",
+        "viewed_at": 1788764710552,
+        "completed": 1,
+        "completed_at": 1788764710552
+      },
+      {
+        "id": 256,
+        "user_id": 32,
+        "lesson_id": "modules-packages",
+        "module_id": "functions",
+        "viewed_at": 1788764830732,
+        "completed": 1,
+        "completed_at": 1788764830732
+      },
+      {
+        "id": 257,
+        "user_id": 32,
+        "lesson_id": "errors-exceptions",
+        "module_id": "next-steps",
+        "viewed_at": 1788800181999,
+        "completed": 1,
+        "completed_at": 1788764973496
+      },
+      {
+        "id": 258,
+        "user_id": 32,
+        "lesson_id": "file-handling",
+        "module_id": "next-steps",
+        "viewed_at": 1788800175752,
+        "completed": 1,
+        "completed_at": 1788769100302
+      },
+      {
+        "id": 259,
+        "user_id": 32,
+        "lesson_id": "oop-classes",
+        "module_id": "next-steps",
+        "viewed_at": 1788772159009,
+        "completed": 1,
+        "completed_at": 1788770665329
+      },
+      {
+        "id": 260,
+        "user_id": 32,
+        "lesson_id": "inheritance",
+        "module_id": "next-steps",
+        "viewed_at": 1788772155718,
+        "completed": 1,
+        "completed_at": 1788771196914
+      },
+      {
+        "id": 261,
+        "user_id": 32,
+        "lesson_id": "iterators-generators",
+        "module_id": "next-steps",
+        "viewed_at": 1788771510527,
+        "completed": 1,
+        "completed_at": 1788771510527
+      },
+      {
+        "id": 262,
+        "user_id": 10,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788840851506,
+        "completed": 1,
+        "completed_at": 1788772113281
+      },
+      {
+        "id": 263,
+        "user_id": 10,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788840859959,
+        "completed": 1,
+        "completed_at": 1788840859959
+      },
+      {
+        "id": 264,
+        "user_id": 32,
+        "lesson_id": "project-tip-calculator",
+        "module_id": "projects",
+        "viewed_at": 1788773814970,
+        "completed": 1,
+        "completed_at": 1788773814970
+      },
+      {
+        "id": 265,
+        "user_id": 32,
+        "lesson_id": "project-word-stats",
+        "module_id": "projects",
+        "viewed_at": 1788774406064,
+        "completed": 1,
+        "completed_at": 1788774406064
+      },
+      {
+        "id": 266,
+        "user_id": 32,
+        "lesson_id": "project-todo-list",
+        "module_id": "projects",
+        "viewed_at": 1788774984153,
+        "completed": 1,
+        "completed_at": 1788774654832
+      },
+      {
+        "id": 267,
+        "user_id": 42,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788836396164,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 268,
+        "user_id": 34,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1788836353170,
+        "completed": 1,
+        "completed_at": 1788784433709
+      },
+      {
+        "id": 269,
+        "user_id": 5,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1789227407254,
+        "completed": 1,
+        "completed_at": 1788787580599
+      },
+      {
+        "id": 270,
+        "user_id": 5,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1789227632046,
+        "completed": 1,
+        "completed_at": 1788792759822
+      },
+      {
+        "id": 271,
+        "user_id": 50,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788788019316,
+        "completed": 1,
+        "completed_at": 1788787600516
+      },
+      {
+        "id": 272,
+        "user_id": 50,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788788024701,
+        "completed": 1,
+        "completed_at": 1788787919553
+      },
+      {
+        "id": 273,
+        "user_id": 50,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788788028730,
+        "completed": 1,
+        "completed_at": 1788787927787
+      },
+      {
+        "id": 274,
+        "user_id": 50,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788788035632,
+        "completed": 1,
+        "completed_at": 1788787935780
+      },
+      {
+        "id": 275,
+        "user_id": 50,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1788788096064,
+        "completed": 1,
+        "completed_at": 1788788096064
+      },
+      {
+        "id": 276,
+        "user_id": 50,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1788788101784,
+        "completed": 1,
+        "completed_at": 1788788070938
+      },
+      {
+        "id": 277,
+        "user_id": 50,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1788789068164,
+        "completed": 1,
+        "completed_at": 1788789068164
+      },
+      {
+        "id": 278,
+        "user_id": 50,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1788789076894,
+        "completed": 1,
+        "completed_at": 1788789076894
+      },
+      {
+        "id": 279,
+        "user_id": 50,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1788789082985,
+        "completed": 1,
+        "completed_at": 1788789082985
+      },
+      {
+        "id": 280,
+        "user_id": 50,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1788789088495,
+        "completed": 1,
+        "completed_at": 1788789088495
+      },
+      {
+        "id": 281,
+        "user_id": 50,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1788789093811,
+        "completed": 1,
+        "completed_at": 1788789093811
+      },
+      {
+        "id": 282,
+        "user_id": 50,
+        "lesson_id": "tuples",
+        "module_id": "data-structures",
+        "viewed_at": 1788789099391,
+        "completed": 1,
+        "completed_at": 1788789099391
+      },
+      {
+        "id": 283,
+        "user_id": 50,
+        "lesson_id": "strings",
+        "module_id": "data-structures",
+        "viewed_at": 1788789105358,
+        "completed": 1,
+        "completed_at": 1788789105358
+      },
+      {
+        "id": 284,
+        "user_id": 50,
+        "lesson_id": "sets-dicts",
+        "module_id": "data-structures",
+        "viewed_at": 1788789115612,
+        "completed": 1,
+        "completed_at": 1788789115612
+      },
+      {
+        "id": 285,
+        "user_id": 37,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1788835381047,
+        "completed": 1,
+        "completed_at": 1788789663785
+      },
+      {
+        "id": 286,
+        "user_id": 37,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1788835980836,
+        "completed": 1,
+        "completed_at": 1788835980836
+      },
+      {
+        "id": 287,
+        "user_id": 8,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1788791322871,
+        "completed": 1,
+        "completed_at": 1788791322871
+      },
+      {
+        "id": 288,
+        "user_id": 8,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1788791938827,
+        "completed": 1,
+        "completed_at": 1788791938827
+      },
+      {
+        "id": 289,
+        "user_id": 8,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1788792931607,
+        "completed": 1,
+        "completed_at": 1788792487871
+      },
+      {
+        "id": 290,
+        "user_id": 8,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1788792938318,
+        "completed": 1,
+        "completed_at": 1788792748583
+      },
+      {
+        "id": 291,
+        "user_id": 5,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1789227775182,
+        "completed": 1,
+        "completed_at": 1788799898009
+      },
+      {
+        "id": 292,
+        "user_id": 8,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1788793261896,
+        "completed": 1,
+        "completed_at": 1788793222531
+      },
+      {
+        "id": 293,
+        "user_id": 8,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1788793935074,
+        "completed": 1,
+        "completed_at": 1788793935074
+      },
+      {
+        "id": 294,
+        "user_id": 8,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1788794338579,
+        "completed": 1,
+        "completed_at": 1788794338579
+      },
+      {
+        "id": 295,
+        "user_id": 8,
+        "lesson_id": "tuples",
+        "module_id": "data-structures",
+        "viewed_at": 1788794587956,
+        "completed": 1,
+        "completed_at": 1788794587956
+      },
+      {
+        "id": 296,
+        "user_id": 8,
+        "lesson_id": "strings",
+        "module_id": "data-structures",
+        "viewed_at": 1788797448661,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 297,
+        "user_id": 23,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788797068966,
+        "completed": 1,
+        "completed_at": 1788796383803
+      },
+      {
+        "id": 298,
+        "user_id": 23,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788797229710,
+        "completed": 1,
+        "completed_at": 1788796394673
+      },
+      {
+        "id": 299,
+        "user_id": 23,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788797423639,
+        "completed": 1,
+        "completed_at": 1788796405761
+      },
+      {
+        "id": 300,
+        "user_id": 23,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1788797573853,
+        "completed": 1,
+        "completed_at": 1788796416285
+      },
+      {
+        "id": 301,
+        "user_id": 23,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1788797775686,
+        "completed": 1,
+        "completed_at": 1788796431912
+      },
+      {
+        "id": 302,
+        "user_id": 23,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1788799955416,
+        "completed": 1,
+        "completed_at": 1788796444977
+      },
+      {
+        "id": 303,
+        "user_id": 23,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1788796454452,
+        "completed": 1,
+        "completed_at": 1788796454452
+      },
+      {
+        "id": 304,
+        "user_id": 23,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1788796465179,
+        "completed": 1,
+        "completed_at": 1788796465179
+      },
+      {
+        "id": 305,
+        "user_id": 23,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1788796474040,
+        "completed": 1,
+        "completed_at": 1788796474040
+      },
+      {
+        "id": 306,
+        "user_id": 23,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1788796484213,
+        "completed": 1,
+        "completed_at": 1788796484213
+      },
+      {
+        "id": 307,
+        "user_id": 23,
+        "lesson_id": "tuples",
+        "module_id": "data-structures",
+        "viewed_at": 1788796493844,
+        "completed": 1,
+        "completed_at": 1788796493844
+      },
+      {
+        "id": 308,
+        "user_id": 23,
+        "lesson_id": "strings",
+        "module_id": "data-structures",
+        "viewed_at": 1788844406167,
+        "completed": 1,
+        "completed_at": 1788796503556
+      },
+      {
+        "id": 309,
+        "user_id": 23,
+        "lesson_id": "sets-dicts",
+        "module_id": "data-structures",
+        "viewed_at": 1788796514833,
+        "completed": 1,
+        "completed_at": 1788796514833
+      },
+      {
+        "id": 310,
+        "user_id": 23,
+        "lesson_id": "comprehensions",
+        "module_id": "data-structures",
+        "viewed_at": 1788799965682,
+        "completed": 1,
+        "completed_at": 1788796525656
+      },
+      {
+        "id": 311,
+        "user_id": 23,
+        "lesson_id": "functions",
+        "module_id": "functions",
+        "viewed_at": 1788800188433,
+        "completed": 1,
+        "completed_at": 1788796536619
+      },
+      {
+        "id": 312,
+        "user_id": 23,
+        "lesson_id": "function-arguments",
+        "module_id": "functions",
+        "viewed_at": 1788800341068,
+        "completed": 1,
+        "completed_at": 1788796547106
+      },
+      {
+        "id": 313,
+        "user_id": 23,
+        "lesson_id": "scope-recursion",
+        "module_id": "functions",
+        "viewed_at": 1788800549975,
+        "completed": 1,
+        "completed_at": 1788796556211
+      },
+      {
+        "id": 314,
+        "user_id": 23,
+        "lesson_id": "lambda-builtins",
+        "module_id": "functions",
+        "viewed_at": 1788800742749,
+        "completed": 1,
+        "completed_at": 1788796569221
+      },
+      {
+        "id": 315,
+        "user_id": 23,
+        "lesson_id": "modules-packages",
+        "module_id": "functions",
+        "viewed_at": 1788800930163,
+        "completed": 1,
+        "completed_at": 1788796578859
+      },
+      {
+        "id": 316,
+        "user_id": 23,
+        "lesson_id": "errors-exceptions",
+        "module_id": "next-steps",
+        "viewed_at": 1788801363817,
+        "completed": 1,
+        "completed_at": 1788796588104
+      },
+      {
+        "id": 317,
+        "user_id": 23,
+        "lesson_id": "file-handling",
+        "module_id": "next-steps",
+        "viewed_at": 1788802854540,
+        "completed": 1,
+        "completed_at": 1788796602324
+      },
+      {
+        "id": 318,
+        "user_id": 23,
+        "lesson_id": "oop-classes",
+        "module_id": "next-steps",
+        "viewed_at": 1788796612638,
+        "completed": 1,
+        "completed_at": 1788796612638
+      },
+      {
+        "id": 319,
+        "user_id": 23,
+        "lesson_id": "inheritance",
+        "module_id": "next-steps",
+        "viewed_at": 1788796622823,
+        "completed": 1,
+        "completed_at": 1788796622823
+      },
+      {
+        "id": 320,
+        "user_id": 23,
+        "lesson_id": "iterators-generators",
+        "module_id": "next-steps",
+        "viewed_at": 1788807000794,
+        "completed": 1,
+        "completed_at": 1788796632141
+      },
+      {
+        "id": 321,
+        "user_id": 23,
+        "lesson_id": "project-guessing-game",
+        "module_id": "projects",
+        "viewed_at": 1788807232340,
+        "completed": 1,
+        "completed_at": 1788796641248
+      },
+      {
+        "id": 322,
+        "user_id": 23,
+        "lesson_id": "project-tip-calculator",
+        "module_id": "projects",
+        "viewed_at": 1788807404172,
+        "completed": 1,
+        "completed_at": 1788796650400
+      },
+      {
+        "id": 323,
+        "user_id": 23,
+        "lesson_id": "project-word-stats",
+        "module_id": "projects",
+        "viewed_at": 1788807906575,
+        "completed": 1,
+        "completed_at": 1788796660749
+      },
+      {
+        "id": 324,
+        "user_id": 23,
+        "lesson_id": "project-todo-list",
+        "module_id": "projects",
+        "viewed_at": 1788807753625,
+        "completed": 1,
+        "completed_at": 1788796669882
+      },
+      {
+        "id": 325,
+        "user_id": 5,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1789228489090,
+        "completed": 1,
+        "completed_at": 1789056985224
+      },
+      {
+        "id": 326,
+        "user_id": 33,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1788836517322,
+        "completed": 1,
+        "completed_at": 1788801260553
+      },
+      {
+        "id": 327,
+        "user_id": 33,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1788835849533,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 328,
+        "user_id": 30,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788835409474,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 329,
+        "user_id": 39,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788969864713,
+        "completed": 1,
+        "completed_at": 1788969864713
+      },
+      {
+        "id": 330,
+        "user_id": 30,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1788835560611,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 331,
+        "user_id": 38,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1789045627345,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 332,
+        "user_id": 34,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1788837172412,
+        "completed": 1,
+        "completed_at": 1788837172412
+      },
+      {
+        "id": 333,
+        "user_id": 51,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788855573526,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 334,
+        "user_id": 37,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1788836583155,
+        "completed": 1,
+        "completed_at": 1788836583155
+      },
+      {
+        "id": 335,
+        "user_id": 36,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788976742477,
+        "completed": 1,
+        "completed_at": 1788976742477
+      },
+      {
+        "id": 336,
+        "user_id": 38,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1789045631880,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 337,
+        "user_id": 51,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788836498645,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 338,
+        "user_id": 37,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1788836976201,
+        "completed": 1,
+        "completed_at": 1788836901841
+      },
+      {
+        "id": 339,
+        "user_id": 42,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788836724706,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 340,
+        "user_id": 39,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788970489221,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 341,
+        "user_id": 38,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1789045826601,
+        "completed": 1,
+        "completed_at": 1788855986134
+      },
+      {
+        "id": 342,
+        "user_id": 37,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1788853683456,
+        "completed": 1,
+        "completed_at": 1788837184635
+      },
+      {
+        "id": 343,
+        "user_id": 51,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788837009658,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 344,
+        "user_id": 10,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788840867895,
+        "completed": 1,
+        "completed_at": 1788840867895
+      },
+      {
+        "id": 345,
+        "user_id": 10,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1788840875241,
+        "completed": 1,
+        "completed_at": 1788840875241
+      },
+      {
+        "id": 346,
+        "user_id": 10,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1788840891526,
+        "completed": 1,
+        "completed_at": 1788840891526
+      },
+      {
+        "id": 347,
+        "user_id": 10,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1788840898538,
+        "completed": 1,
+        "completed_at": 1788840898538
+      },
+      {
+        "id": 348,
+        "user_id": 10,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1788840906376,
+        "completed": 1,
+        "completed_at": 1788840906376
+      },
+      {
+        "id": 349,
+        "user_id": 10,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1788840913184,
+        "completed": 1,
+        "completed_at": 1788840913184
+      },
+      {
+        "id": 350,
+        "user_id": 10,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1788840918816,
+        "completed": 1,
+        "completed_at": 1788840918816
+      },
+      {
+        "id": 351,
+        "user_id": 10,
+        "lesson_id": "tuples",
+        "module_id": "data-structures",
+        "viewed_at": 1788840925151,
+        "completed": 1,
+        "completed_at": 1788840925151
+      },
+      {
+        "id": 352,
+        "user_id": 10,
+        "lesson_id": "strings",
+        "module_id": "data-structures",
+        "viewed_at": 1788840931511,
+        "completed": 1,
+        "completed_at": 1788840931511
+      },
+      {
+        "id": 353,
+        "user_id": 10,
+        "lesson_id": "sets-dicts",
+        "module_id": "data-structures",
+        "viewed_at": 1788840938726,
+        "completed": 1,
+        "completed_at": 1788840938726
+      },
+      {
+        "id": 354,
+        "user_id": 10,
+        "lesson_id": "comprehensions",
+        "module_id": "data-structures",
+        "viewed_at": 1788840945492,
+        "completed": 1,
+        "completed_at": 1788840945492
+      },
+      {
+        "id": 355,
+        "user_id": 10,
+        "lesson_id": "functions",
+        "module_id": "functions",
+        "viewed_at": 1788840951730,
+        "completed": 1,
+        "completed_at": 1788840951730
+      },
+      {
+        "id": 356,
+        "user_id": 10,
+        "lesson_id": "function-arguments",
+        "module_id": "functions",
+        "viewed_at": 1788840957933,
+        "completed": 1,
+        "completed_at": 1788840957933
+      },
+      {
+        "id": 357,
+        "user_id": 10,
+        "lesson_id": "scope-recursion",
+        "module_id": "functions",
+        "viewed_at": 1788840964220,
+        "completed": 1,
+        "completed_at": 1788840964220
+      },
+      {
+        "id": 358,
+        "user_id": 10,
+        "lesson_id": "lambda-builtins",
+        "module_id": "functions",
+        "viewed_at": 1788840971093,
+        "completed": 1,
+        "completed_at": 1788840971093
+      },
+      {
+        "id": 359,
+        "user_id": 10,
+        "lesson_id": "modules-packages",
+        "module_id": "functions",
+        "viewed_at": 1788840976621,
+        "completed": 1,
+        "completed_at": 1788840976621
+      },
+      {
+        "id": 360,
+        "user_id": 10,
+        "lesson_id": "errors-exceptions",
+        "module_id": "next-steps",
+        "viewed_at": 1788840983337,
+        "completed": 1,
+        "completed_at": 1788840983337
+      },
+      {
+        "id": 361,
+        "user_id": 10,
+        "lesson_id": "file-handling",
+        "module_id": "next-steps",
+        "viewed_at": 1788840989264,
+        "completed": 1,
+        "completed_at": 1788840989264
+      },
+      {
+        "id": 362,
+        "user_id": 10,
+        "lesson_id": "oop-classes",
+        "module_id": "next-steps",
+        "viewed_at": 1788840996088,
+        "completed": 1,
+        "completed_at": 1788840996088
+      },
+      {
+        "id": 363,
+        "user_id": 10,
+        "lesson_id": "inheritance",
+        "module_id": "next-steps",
+        "viewed_at": 1788841002654,
+        "completed": 1,
+        "completed_at": 1788841002654
+      },
+      {
+        "id": 364,
+        "user_id": 10,
+        "lesson_id": "iterators-generators",
+        "module_id": "next-steps",
+        "viewed_at": 1788841009481,
+        "completed": 1,
+        "completed_at": 1788841009481
+      },
+      {
+        "id": 365,
+        "user_id": 10,
+        "lesson_id": "project-guessing-game",
+        "module_id": "projects",
+        "viewed_at": 1788841016978,
+        "completed": 1,
+        "completed_at": 1788841016978
+      },
+      {
+        "id": 366,
+        "user_id": 10,
+        "lesson_id": "project-tip-calculator",
+        "module_id": "projects",
+        "viewed_at": 1788841023347,
+        "completed": 1,
+        "completed_at": 1788841023347
+      },
+      {
+        "id": 367,
+        "user_id": 10,
+        "lesson_id": "project-word-stats",
+        "module_id": "projects",
+        "viewed_at": 1788841029714,
+        "completed": 1,
+        "completed_at": 1788841029714
+      },
+      {
+        "id": 368,
+        "user_id": 10,
+        "lesson_id": "project-todo-list",
+        "module_id": "projects",
+        "viewed_at": 1788841036427,
+        "completed": 1,
+        "completed_at": 1788841036427
+      },
+      {
+        "id": 369,
+        "user_id": 34,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1788854622174,
+        "completed": 1,
+        "completed_at": 1788854622174
+      },
+      {
+        "id": 370,
+        "user_id": 37,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1788961928752,
+        "completed": 1,
+        "completed_at": 1788854335180
+      },
+      {
+        "id": 371,
+        "user_id": 37,
+        "lesson_id": "tuples",
+        "module_id": "data-structures",
+        "viewed_at": 1788962491204,
+        "completed": 1,
+        "completed_at": 1788962491204
+      },
+      {
+        "id": 372,
+        "user_id": 31,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1788855212549,
+        "completed": 1,
+        "completed_at": 1788855212549
+      },
+      {
+        "id": 373,
+        "user_id": 34,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1788958803835,
+        "completed": 1,
+        "completed_at": 1788958785853
+      },
+      {
+        "id": 374,
+        "user_id": 29,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788854953508,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 375,
+        "user_id": 29,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1788855356718,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 376,
+        "user_id": 51,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788855381019,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 377,
+        "user_id": 38,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1789046026637,
+        "completed": 1,
+        "completed_at": 1789045991948
+      },
+      {
+        "id": 378,
+        "user_id": 38,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1789046034962,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 379,
+        "user_id": 54,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1789040126602,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 380,
+        "user_id": 58,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788867277434,
+        "completed": 1,
+        "completed_at": 1788867150998
+      },
+      {
+        "id": 381,
+        "user_id": 58,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788868275208,
+        "completed": 1,
+        "completed_at": 1788867609169
+      },
+      {
+        "id": 382,
+        "user_id": 58,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788868286499,
+        "completed": 1,
+        "completed_at": 1788868206687
+      },
+      {
+        "id": 383,
+        "user_id": 58,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788868292045,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 384,
+        "user_id": 58,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1788869084505,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 385,
+        "user_id": 58,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1788869081141,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 386,
+        "user_id": 58,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1788868896833,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 387,
+        "user_id": 59,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788871518456,
+        "completed": 1,
+        "completed_at": 1788871518456
+      },
+      {
+        "id": 388,
+        "user_id": 59,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788871525709,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 389,
+        "user_id": 59,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788871558960,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 390,
+        "user_id": 59,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788871621162,
+        "completed": 1,
+        "completed_at": 1788871621162
+      },
+      {
+        "id": 391,
+        "user_id": 59,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1788871671028,
+        "completed": 1,
+        "completed_at": 1788871671028
+      },
+      {
+        "id": 392,
+        "user_id": 59,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1788872260061,
+        "completed": 1,
+        "completed_at": 1788872260061
+      },
+      {
+        "id": 393,
+        "user_id": 59,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1788926669827,
+        "completed": 1,
+        "completed_at": 1788926516107
+      },
+      {
+        "id": 394,
+        "user_id": 59,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1788928265019,
+        "completed": 1,
+        "completed_at": 1788928265019
+      },
+      {
+        "id": 395,
+        "user_id": 2,
+        "lesson_id": "project-guessing-game",
+        "module_id": "projects",
+        "viewed_at": 1788873166278,
+        "completed": 1,
+        "completed_at": 1788873166278
+      },
+      {
+        "id": 396,
+        "user_id": 2,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1789239781965,
+        "completed": 1,
+        "completed_at": 1788876180301
+      },
+      {
+        "id": 397,
+        "user_id": 2,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1789187633859,
+        "completed": 1,
+        "completed_at": 1789187633859
+      },
+      {
+        "id": 398,
+        "user_id": 20,
+        "lesson_id": "project-tip-calculator",
+        "module_id": "projects",
+        "viewed_at": 1788877511547,
+        "completed": 1,
+        "completed_at": 1788877511547
+      },
+      {
+        "id": 399,
+        "user_id": 20,
+        "lesson_id": "project-word-stats",
+        "module_id": "projects",
+        "viewed_at": 1788877801302,
+        "completed": 1,
+        "completed_at": 1788877801302
+      },
+      {
+        "id": 400,
+        "user_id": 20,
+        "lesson_id": "project-todo-list",
+        "module_id": "projects",
+        "viewed_at": 1788877966042,
+        "completed": 1,
+        "completed_at": 1788877966042
+      },
+      {
+        "id": 401,
+        "user_id": 2,
+        "lesson_id": "errors-exceptions",
+        "module_id": "next-steps",
+        "viewed_at": 1788880423351,
+        "completed": 1,
+        "completed_at": 1788880423351
+      },
+      {
+        "id": 402,
+        "user_id": 60,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1789217528385,
+        "completed": 1,
+        "completed_at": 1788881267542
+      },
+      {
+        "id": 403,
+        "user_id": 2,
+        "lesson_id": "file-handling",
+        "module_id": "next-steps",
+        "viewed_at": 1788882984837,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 404,
+        "user_id": 60,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1789217644755,
+        "completed": 1,
+        "completed_at": 1789044208124
+      },
+      {
+        "id": 405,
+        "user_id": 62,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1788956143641,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 406,
+        "user_id": 62,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788884538020,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 407,
+        "user_id": 5,
+        "lesson_id": "project-guessing-game",
+        "module_id": "projects",
+        "viewed_at": 1788885500819,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 408,
+        "user_id": 5,
+        "lesson_id": "tuples",
+        "module_id": "data-structures",
+        "viewed_at": 1789228498260,
+        "completed": 1,
+        "completed_at": 1789057328907
+      },
+      {
+        "id": 409,
+        "user_id": 36,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788976459191,
+        "completed": 1,
+        "completed_at": 1788976459191
+      },
+      {
+        "id": 410,
+        "user_id": 43,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1788927214780,
+        "completed": 1,
+        "completed_at": 1788927203212
+      },
+      {
+        "id": 411,
+        "user_id": 45,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1789050942933,
+        "completed": 1,
+        "completed_at": 1789050942933
+      },
+      {
+        "id": 412,
+        "user_id": 43,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1788928408458,
+        "completed": 1,
+        "completed_at": 1788928408458
+      },
+      {
+        "id": 413,
+        "user_id": 45,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1789050509112,
+        "completed": 1,
+        "completed_at": 1789050449225
+      },
+      {
+        "id": 414,
+        "user_id": 59,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1789098185631,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 415,
+        "user_id": 43,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1788931205335,
+        "completed": 1,
+        "completed_at": 1788931205335
+      },
+      {
+        "id": 416,
+        "user_id": 43,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1788969828385,
+        "completed": 1,
+        "completed_at": 1788932521124
+      },
+      {
+        "id": 417,
+        "user_id": 59,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1788952166967,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 418,
+        "user_id": 34,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1789217071071,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 419,
+        "user_id": 37,
+        "lesson_id": "strings",
+        "module_id": "data-structures",
+        "viewed_at": 1788962770850,
+        "completed": 1,
+        "completed_at": 1788962592545
+      },
+      {
+        "id": 420,
+        "user_id": 6,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1789057558139,
+        "completed": 1,
+        "completed_at": 1789057558139
+      },
+      {
+        "id": 421,
+        "user_id": 45,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1789048959273,
+        "completed": 1,
+        "completed_at": 1789048959273
+      },
+      {
+        "id": 422,
+        "user_id": 43,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1788970675385,
+        "completed": 1,
+        "completed_at": 1788970675385
+      },
+      {
+        "id": 423,
+        "user_id": 45,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1789050499498,
+        "completed": 1,
+        "completed_at": 1788973485700
+      },
+      {
+        "id": 424,
+        "user_id": 45,
+        "lesson_id": "tuples",
+        "module_id": "data-structures",
+        "viewed_at": 1789050496805,
+        "completed": 1,
+        "completed_at": 1788973500395
+      },
+      {
+        "id": 425,
+        "user_id": 45,
+        "lesson_id": "strings",
+        "module_id": "data-structures",
+        "viewed_at": 1788973514572,
+        "completed": 1,
+        "completed_at": 1788973514572
+      },
+      {
+        "id": 426,
+        "user_id": 45,
+        "lesson_id": "sets-dicts",
+        "module_id": "data-structures",
+        "viewed_at": 1788973525984,
+        "completed": 1,
+        "completed_at": 1788973525984
+      },
+      {
+        "id": 427,
+        "user_id": 45,
+        "lesson_id": "comprehensions",
+        "module_id": "data-structures",
+        "viewed_at": 1788973542217,
+        "completed": 1,
+        "completed_at": 1788973542217
+      },
+      {
+        "id": 428,
+        "user_id": 45,
+        "lesson_id": "functions",
+        "module_id": "functions",
+        "viewed_at": 1788973564309,
+        "completed": 1,
+        "completed_at": 1788973564309
+      },
+      {
+        "id": 429,
+        "user_id": 45,
+        "lesson_id": "function-arguments",
+        "module_id": "functions",
+        "viewed_at": 1788973575622,
+        "completed": 1,
+        "completed_at": 1788973575622
+      },
+      {
+        "id": 430,
+        "user_id": 45,
+        "lesson_id": "scope-recursion",
+        "module_id": "functions",
+        "viewed_at": 1788973588736,
+        "completed": 1,
+        "completed_at": 1788973588736
+      },
+      {
+        "id": 431,
+        "user_id": 45,
+        "lesson_id": "lambda-builtins",
+        "module_id": "functions",
+        "viewed_at": 1788973601005,
+        "completed": 1,
+        "completed_at": 1788973601005
+      },
+      {
+        "id": 432,
+        "user_id": 45,
+        "lesson_id": "modules-packages",
+        "module_id": "functions",
+        "viewed_at": 1788973612967,
+        "completed": 1,
+        "completed_at": 1788973612967
+      },
+      {
+        "id": 433,
+        "user_id": 45,
+        "lesson_id": "errors-exceptions",
+        "module_id": "next-steps",
+        "viewed_at": 1788973630428,
+        "completed": 1,
+        "completed_at": 1788973630428
+      },
+      {
+        "id": 434,
+        "user_id": 45,
+        "lesson_id": "file-handling",
+        "module_id": "next-steps",
+        "viewed_at": 1788973642076,
+        "completed": 1,
+        "completed_at": 1788973642076
+      },
+      {
+        "id": 435,
+        "user_id": 45,
+        "lesson_id": "oop-classes",
+        "module_id": "next-steps",
+        "viewed_at": 1788973653693,
+        "completed": 1,
+        "completed_at": 1788973653693
+      },
+      {
+        "id": 436,
+        "user_id": 45,
+        "lesson_id": "inheritance",
+        "module_id": "next-steps",
+        "viewed_at": 1788973666741,
+        "completed": 1,
+        "completed_at": 1788973666741
+      },
+      {
+        "id": 437,
+        "user_id": 36,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1789048365989,
+        "completed": 1,
+        "completed_at": 1788976760970
+      },
+      {
+        "id": 438,
+        "user_id": 36,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1789050203033,
+        "completed": 1,
+        "completed_at": 1789048346162
+      },
+      {
+        "id": 439,
+        "user_id": 45,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1789142787878,
+        "completed": 1,
+        "completed_at": 1789050427616
+      },
+      {
+        "id": 440,
+        "user_id": 39,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1788998507928,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 441,
+        "user_id": 39,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1789063763788,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 442,
+        "user_id": 39,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1789087698009,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 443,
+        "user_id": 63,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1789039450203,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 444,
+        "user_id": 60,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1789217694837,
+        "completed": 1,
+        "completed_at": 1789044524211
+      },
+      {
+        "id": 445,
+        "user_id": 60,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1789217734882,
+        "completed": 1,
+        "completed_at": 1789044708566
+      },
+      {
+        "id": 446,
+        "user_id": 60,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1789217766660,
+        "completed": 1,
+        "completed_at": 1789044861962
+      },
+      {
+        "id": 447,
+        "user_id": 60,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1789217805335,
+        "completed": 1,
+        "completed_at": 1789045117278
+      },
+      {
+        "id": 448,
+        "user_id": 60,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1789217849990,
+        "completed": 1,
+        "completed_at": 1789045382346
+      },
+      {
+        "id": 449,
+        "user_id": 60,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1789217903679,
+        "completed": 1,
+        "completed_at": 1789045849852
+      },
+      {
+        "id": 450,
+        "user_id": 60,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1789045997802,
+        "completed": 1,
+        "completed_at": 1789045997802
+      },
+      {
+        "id": 451,
+        "user_id": 60,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1789046181875,
+        "completed": 1,
+        "completed_at": 1789046181875
+      },
+      {
+        "id": 452,
+        "user_id": 60,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1789218839579,
+        "completed": 1,
+        "completed_at": 1789046623898
+      },
+      {
+        "id": 453,
+        "user_id": 43,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1789056877095,
+        "completed": 1,
+        "completed_at": 1789056861023
+      },
+      {
+        "id": 454,
+        "user_id": 36,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1789136170062,
+        "completed": 1,
+        "completed_at": 1789050760574
+      },
+      {
+        "id": 455,
+        "user_id": 45,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1789050415993,
+        "completed": 1,
+        "completed_at": 1789050415993
+      },
+      {
+        "id": 456,
+        "user_id": 45,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1789050437961,
+        "completed": 1,
+        "completed_at": 1789050437961
+      },
+      {
+        "id": 457,
+        "user_id": 45,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1789050505640,
+        "completed": 1,
+        "completed_at": 1789050463457
+      },
+      {
+        "id": 458,
+        "user_id": 45,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1789050471109,
+        "completed": 1,
+        "completed_at": 1789050471109
+      },
+      {
+        "id": 459,
+        "user_id": 45,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1789050476059,
+        "completed": 1,
+        "completed_at": 1789050476059
+      },
+      {
+        "id": 460,
+        "user_id": 45,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1789050500467,
+        "completed": 1,
+        "completed_at": 1789050481510
+      },
+      {
+        "id": 461,
+        "user_id": 45,
+        "lesson_id": "iterators-generators",
+        "module_id": "next-steps",
+        "viewed_at": 1789050961472,
+        "completed": 1,
+        "completed_at": 1789050961472
+      },
+      {
+        "id": 462,
+        "user_id": 45,
+        "lesson_id": "project-guessing-game",
+        "module_id": "projects",
+        "viewed_at": 1789050976323,
+        "completed": 1,
+        "completed_at": 1789050976323
+      },
+      {
+        "id": 463,
+        "user_id": 45,
+        "lesson_id": "project-tip-calculator",
+        "module_id": "projects",
+        "viewed_at": 1789050990254,
+        "completed": 1,
+        "completed_at": 1789050990254
+      },
+      {
+        "id": 464,
+        "user_id": 45,
+        "lesson_id": "project-word-stats",
+        "module_id": "projects",
+        "viewed_at": 1789051002454,
+        "completed": 1,
+        "completed_at": 1789051002454
+      },
+      {
+        "id": 465,
+        "user_id": 45,
+        "lesson_id": "project-todo-list",
+        "module_id": "projects",
+        "viewed_at": 1789051016752,
+        "completed": 1,
+        "completed_at": 1789051016752
+      },
+      {
+        "id": 466,
+        "user_id": 9,
+        "lesson_id": "strings",
+        "module_id": "data-structures",
+        "viewed_at": 1789152249131,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 467,
+        "user_id": 9,
+        "lesson_id": "sets-dicts",
+        "module_id": "data-structures",
+        "viewed_at": 1789054292195,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 468,
+        "user_id": 60,
+        "lesson_id": "file-handling",
+        "module_id": "next-steps",
+        "viewed_at": 1789054890534,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 469,
+        "user_id": 6,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1789056673153,
+        "completed": 1,
+        "completed_at": 1789056673153
+      },
+      {
+        "id": 470,
+        "user_id": 43,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1789126153280,
+        "completed": 1,
+        "completed_at": 1789125934032
+      },
+      {
+        "id": 471,
+        "user_id": 6,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1789057565226,
+        "completed": 1,
+        "completed_at": 1789057544862
+      },
+      {
+        "id": 472,
+        "user_id": 5,
+        "lesson_id": "strings",
+        "module_id": "data-structures",
+        "viewed_at": 1789138644551,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 473,
+        "user_id": 6,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1789058042590,
+        "completed": 1,
+        "completed_at": 1789058042590
+      },
+      {
+        "id": 474,
+        "user_id": 6,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1789058519562,
+        "completed": 1,
+        "completed_at": 1789058391186
+      },
+      {
+        "id": 475,
+        "user_id": 6,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1789136081318,
+        "completed": 1,
+        "completed_at": 1789136081318
+      },
+      {
+        "id": 476,
+        "user_id": 39,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1789092524260,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 477,
+        "user_id": 39,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1789094832139,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 478,
+        "user_id": 39,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1789096557255,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 479,
+        "user_id": 39,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1789122784085,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 480,
+        "user_id": 35,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1789147028341,
+        "completed": 1,
+        "completed_at": 1789107451928
+      },
+      {
+        "id": 481,
+        "user_id": 35,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1789107241268,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 482,
+        "user_id": 35,
+        "lesson_id": "input-output",
+        "module_id": "flow",
+        "viewed_at": 1789147245420,
+        "completed": 1,
+        "completed_at": 1789109780071
+      },
+      {
+        "id": 483,
+        "user_id": 39,
+        "lesson_id": "tuples",
+        "module_id": "data-structures",
+        "viewed_at": 1789124677583,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 484,
+        "user_id": 39,
+        "lesson_id": "strings",
+        "module_id": "data-structures",
+        "viewed_at": 1789124367967,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 485,
+        "user_id": 43,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1789127126815,
+        "completed": 1,
+        "completed_at": 1789127126815
+      },
+      {
+        "id": 486,
+        "user_id": 43,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1789129032000,
+        "completed": 1,
+        "completed_at": 1789129032000
+      },
+      {
+        "id": 487,
+        "user_id": 43,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1789130676980,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 488,
+        "user_id": 36,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1789136177973,
+        "completed": 1,
+        "completed_at": 1789136121244
+      },
+      {
+        "id": 489,
+        "user_id": 36,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1789137212155,
+        "completed": 1,
+        "completed_at": 1789137212155
+      },
+      {
+        "id": 490,
+        "user_id": 36,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1789138014396,
+        "completed": 1,
+        "completed_at": 1789138014396
+      },
+      {
+        "id": 491,
+        "user_id": 36,
+        "lesson_id": "lists",
+        "module_id": "data-structures",
+        "viewed_at": 1789138299158,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 492,
+        "user_id": 35,
+        "lesson_id": "if-else",
+        "module_id": "flow",
+        "viewed_at": 1789151362002,
+        "completed": 1,
+        "completed_at": 1789146004833
+      },
+      {
+        "id": 493,
+        "user_id": 35,
+        "lesson_id": "while-break-continue",
+        "module_id": "flow",
+        "viewed_at": 1789145988901,
+        "completed": 1,
+        "completed_at": 1789145960848
+      },
+      {
+        "id": 494,
+        "user_id": 35,
+        "lesson_id": "for-loop",
+        "module_id": "flow",
+        "viewed_at": 1789230460140,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 495,
+        "user_id": 65,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1789148295991,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 496,
+        "user_id": 9,
+        "lesson_id": "tuples",
+        "module_id": "data-structures",
+        "viewed_at": 1789231132668,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 540,
+        "user_id": 60,
+        "lesson_id": "tuples",
+        "module_id": "data-structures",
+        "viewed_at": 1789218832460,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 606,
+        "user_id": 52,
+        "lesson_id": "what-is-python",
+        "module_id": "basics",
+        "viewed_at": 1789231765559,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 607,
+        "user_id": 52,
+        "lesson_id": "first-program",
+        "module_id": "basics",
+        "viewed_at": 1789231818940,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 611,
+        "user_id": 52,
+        "lesson_id": "syntax-comments",
+        "module_id": "basics",
+        "viewed_at": 1789231842131,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 616,
+        "user_id": 52,
+        "lesson_id": "variables-constants",
+        "module_id": "basics",
+        "viewed_at": 1789231888914,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 617,
+        "user_id": 52,
+        "lesson_id": "data-types-conversion",
+        "module_id": "basics",
+        "viewed_at": 1789232188551,
+        "completed": 0,
+        "completed_at": null
+      },
+      {
+        "id": 618,
+        "user_id": 52,
+        "lesson_id": "operators",
+        "module_id": "flow",
+        "viewed_at": 1789232326383,
+        "completed": 0,
+        "completed_at": null
+      }
+    ]
+  }
+}
