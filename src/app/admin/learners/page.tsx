@@ -5,6 +5,7 @@ import { Crumbs } from "@/components/crumbs";
 import { ButtonLink, Card, PageHeader } from "@/components/ui";
 import { AdminLearnersTable } from "@/components/admin-learners-table";
 import { adminUsers } from "@/db/queries/admin";
+import type { AdminUserSortField, AdminUserSortOrder } from "@/db/queries/admin";
 import { requireAdmin, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -15,7 +16,12 @@ export const metadata: Metadata = {
 export default async function AdminLearnersPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ q?: string; page?: string }>;
+  searchParams?: Promise<{
+    q?: string;
+    page?: string;
+    sort?: string;
+    order?: string;
+  }>;
 }) {
   try {
     await requireAdmin();
@@ -43,7 +49,31 @@ export default async function AdminLearnersPage({
   const rawPage = typeof params?.page === "string" ? Number(params.page) : 1;
   const requestedPage = Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1;
 
-  const usersPage = await adminUsers(search, requestedPage, 25);
+  const rawSort = params?.sort;
+  const sortField: AdminUserSortField =
+    rawSort === "name" ||
+    rawSort === "status" ||
+    rawSort === "xp" ||
+    rawSort === "lessons" ||
+    rawSort === "accuracy" ||
+    rawSort === "leaderboard" ||
+    rawSort === "lastSeen"
+      ? rawSort
+      : "lastSeen";
+
+  const rawOrder = params?.order;
+  const sortOrder: AdminUserSortOrder =
+    rawOrder === "asc" || rawOrder === "desc"
+      ? rawOrder
+      : (sortField === "name" ? "asc" : "desc");
+
+  const usersPage = await adminUsers(
+    search,
+    requestedPage,
+    25,
+    sortField,
+    sortOrder,
+  );
 
   return (
     <div className="space-y-6">
@@ -70,6 +100,8 @@ export default async function AdminLearnersPage({
         initialSearch={search}
         currentPage={usersPage.page}
         totalPages={usersPage.totalPages}
+        initialSortField={sortField}
+        initialSortOrder={sortOrder}
       />
     </div>
   );

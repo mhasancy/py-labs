@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowDown,
   ArrowUp,
@@ -20,9 +21,7 @@ import { isPlaceholderEmail } from "@/lib/scoring";
 import type { AdminUserListRow } from "@/db/queries/admin";
 
 type SortField =
-  | "sl"
   | "name"
-  | "role"
   | "status"
   | "xp"
   | "lessons"
@@ -47,7 +46,7 @@ function getSavedSort(): SortState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as SortState;
-      if (parsed.field && parsed.order) {
+      if (parsed.field && parsed.order && parsed.field !== ("sl" as any) && parsed.field !== ("role" as any)) {
         return parsed;
       }
     }
@@ -113,6 +112,8 @@ export type AdminLearnersTableProps = {
   initialSearch?: string;
   currentPage?: number;
   totalPages?: number;
+  initialSortField?: SortField;
+  initialSortOrder?: SortOrder;
 };
 
 export function AdminLearnersTable({
@@ -121,7 +122,10 @@ export function AdminLearnersTable({
   initialSearch = "",
   currentPage = 1,
   totalPages = 1,
+  initialSortField = "lastSeen",
+  initialSortOrder = "desc",
 }: AdminLearnersTableProps) {
+  const router = useRouter();
   const searchId = useId();
   const [search, setSearch] = useState(initialSearch);
   const [roleFilter, setRoleFilter] = useState<"all" | "learner" | "admin">("all");
@@ -130,7 +134,14 @@ export function AdminLearnersTable({
     "all" | "shown" | "off" | "hidden"
   >("all");
 
-  const [sort, setSort] = useState<SortState>(() => getSavedSort());
+  const [sort, setSort] = useState<SortState>({
+    field: initialSortField,
+    order: initialSortOrder,
+  });
+
+  useEffect(() => {
+    setSort({ field: initialSortField, order: initialSortOrder });
+  }, [initialSortField, initialSortOrder]);
 
   // Listen to hydration/storage synchronization safely
   const isHydrated = useSyncExternalStore(
@@ -140,13 +151,20 @@ export function AdminLearnersTable({
   );
 
   const handleSort = (field: SortField) => {
-    setSort((prev) => {
-      const nextOrder: SortOrder =
-        prev.field === field ? (prev.order === "asc" ? "desc" : "asc") : "desc";
-      const nextState: SortState = { field, order: nextOrder };
-      saveSort(nextState);
-      return nextState;
-    });
+    const nextOrder: SortOrder =
+      sort.field === field
+        ? (sort.order === "asc" ? "desc" : "asc")
+        : (field === "name" ? "asc" : "desc");
+    const nextState: SortState = { field, order: nextOrder };
+    saveSort(nextState);
+    setSort(nextState);
+
+    const params = new URLSearchParams();
+    if (search.trim()) params.set("q", search.trim());
+    params.set("page", "1");
+    params.set("sort", field);
+    params.set("order", nextOrder);
+    router.push(`/admin/learners?${params.toString()}`);
   };
 
   // 1. Filter
@@ -191,8 +209,6 @@ export function AdminLearnersTable({
       switch (sort.field) {
         case "name":
           return modifier * (a.name || "").localeCompare(b.name || "");
-        case "role":
-          return modifier * a.role.localeCompare(b.role);
         case "status":
           return modifier * (Number(a.active) - Number(b.active));
         case "xp":
@@ -206,14 +222,12 @@ export function AdminLearnersTable({
           const rankB = !b.showOnLeaderboard ? 0 : b.xp === 0 ? 1 : 2;
           return modifier * (rankA - rankB);
         }
-        case "lastSeen": {
+        case "lastSeen":
+        default: {
           const timeA = a.lastSeenAt || a.createdAt || 0;
           const timeB = b.lastSeenAt || b.createdAt || 0;
           return modifier * (timeA - timeB);
         }
-        case "sl":
-        default:
-          return modifier * (a.id - b.id);
       }
     });
 
@@ -423,10 +437,10 @@ export function AdminLearnersTable({
             <thead className="bg-bg-subtle text-xs text-muted-fg border-b border-border">
               <tr>
                 {/* 3. SL Column */}
-                <SortHeader field="sl" label="SL" className="w-12 text-center" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
-                <SortHeader field="name" label="Name" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
+                <th className="px-2.5 py-3 font-medium w-12 text-center">SL</th>
+                <SortHeader field="name" label="Name" className="whitespace-nowrap" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
                 <th className="px-3 py-3 font-medium">Email</th>
-                <SortHeader field="role" label="Role" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
+                <th className="px-2.5 py-3 font-medium">Role</th>
                 <SortHeader field="status" label="Status" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
                 <SortHeader field="xp" label="XP" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
                 <SortHeader field="lessons" label="Lessons" sort={sort} isHydrated={isHydrated} onSort={handleSort} />
@@ -460,17 +474,17 @@ export function AdminLearnersTable({
                     </td>
 
                     {/* Name */}
-                    <td className="px-3 py-3">
-                      <div className="flex flex-col gap-0.5">
+                    <td className="px-3 py-3 whitespace-nowrap">
+                      <div className="flex flex-col gap-0.5 whitespace-nowrap">
                         <Link
                           href={`/admin/users/${row.id}`}
-                          className="font-medium text-fg hover:text-primary hover:underline transition-colors cursor-pointer"
+                          className="font-medium text-fg hover:text-primary hover:underline transition-colors cursor-pointer whitespace-nowrap"
                           data-testid={`link-admin-user-${row.id}`}
                         >
                           {row.name ?? "Learner"}
                         </Link>
                         <div
-                          className="inline-flex items-center text-xs text-muted-fg"
+                          className="inline-flex items-center text-xs text-muted-fg whitespace-nowrap"
                           data-testid={`text-admin-username-${row.id}`}
                         >
                           <UserHandle username={row.username} size="xs" />
@@ -573,7 +587,7 @@ export function AdminLearnersTable({
           <div className="flex gap-2">
             {currentPage > 1 ? (
               <Link
-                href={`/admin/learners?page=${currentPage - 1}${search ? `&q=${encodeURIComponent(search)}` : ""}`}
+                href={`/admin/learners?page=${currentPage - 1}${search ? `&q=${encodeURIComponent(search)}` : ""}${sort.field ? `&sort=${sort.field}&order=${sort.order}` : ""}`}
                 className="rounded border border-border px-3 py-1 font-medium hover:bg-bg-subtle cursor-pointer transition-colors"
               >
                 Previous
@@ -581,7 +595,7 @@ export function AdminLearnersTable({
             ) : null}
             {currentPage < totalPages ? (
               <Link
-                href={`/admin/learners?page=${currentPage + 1}${search ? `&q=${encodeURIComponent(search)}` : ""}`}
+                href={`/admin/learners?page=${currentPage + 1}${search ? `&q=${encodeURIComponent(search)}` : ""}${sort.field ? `&sort=${sort.field}&order=${sort.order}` : ""}`}
                 className="rounded border border-border px-3 py-1 font-medium hover:bg-bg-subtle cursor-pointer transition-colors"
               >
                 Next
