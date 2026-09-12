@@ -1,0 +1,257 @@
+"use client";
+
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  useTransition,
+} from "react";
+import { usePathname } from "next/navigation";
+import {
+  FONT_SCALE_COOKIE,
+  FONT_SCALE_STORAGE_KEY,
+  DEFAULT_FONT_SCALE,
+  MIN_FONT_SCALE,
+  MAX_FONT_SCALE,
+  STEP_FONT_SCALE,
+  clampFontScale,
+  type FontPreferences,
+} from "@/lib/font-size";
+import { saveFontPreferencesAction } from "@/app/actions/font-size";
+
+interface FontSizeContextType {
+  currentScale: number;
+  globalScale: number;
+  scope: "global" | "local";
+  isLocalOverride: boolean;
+  canIncrease: boolean;
+  canDecrease: boolean;
+  canReset: boolean;
+  increase: () => void;
+  decrease: () => void;
+  reset: () => void;
+  resetAll: () => void;
+  setScale: (scale: number) => void;
+  setScope: (scope: "global" | "local") => void;
+}
+
+const FontSizeContext = createContext<FontSizeContextType | null>(null);
+
+interface FontSizeProviderProps {
+  children: React.ReactNode;
+  initialScale?: number;
+  accountPreferences?: {
+    globalScale: number;
+    localScales: Record<string, number>;
+  } | null;
+}
+
+export function FontSizeProvider({
+  children,
+  initialScale = DEFAULT_FONT_SCALE,
+  accountPreferences,
+}: FontSizeProviderProps) {
+  const pathname = usePathname() || "/";
+  const [, startTransition] = useTransition();
+
+  const [globalScale, setGlobalScale] = useState<number>(() => {
+    return accountPreferences?.globalScale ?? initialScale ?? DEFAULT_FONT_SCALE;
+  });
+
+  const [localScales, setLocalScales] = useState<Record<string, number>>(() => {
+    return accountPreferences?.localScales ?? {};
+  });
+
+  const [scope, setScopeState] = useState<"global" | "local">("global");
+  const [hydrated, setHydrated] = useState(false);
+
+  // 1. Client hydration from localStorage & accountPreferences
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(FONT_SCALE_STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored) as Partial<FontPreferences>;
+        if (parsed.globalScale != null) {
+          setGlobalScale(clampFontScale(parsed.globalScale));
+        }
+        if (parsed.localScales && typeof parsed.localScales === "object") {
+          setLocalScales(parsed.localScales);
+        }
+        if (parsed.scope === "global" || parsed.scope === "local") {
+          setScopeState(parsed.scope);
+        }
+      } else if (accountPreferences) {
+        setGlobalScale(clampFontScale(accountPreferences.globalScale));
+        setLocalScales(accountPreferences.localScales ?? {});
+      }
+    } catch {
+      // Ignore in restricted environments
+    } finally {
+      setHydrated(true);
+    }
+  }, [accountPreferences]);
+
+  // Compute active scale for the current page
+  const hasLocalOverride = localScales[pathname] != null;
+  const currentScale = hasLocalOverride
+    ? clampFontScale(localScales[pathname])
+    : clampFontScale(globalScale);
+
+  // 2. Immediate DOM & cookie synchronization with 0ms latency
+  useEffect(() => {
+    try {
+      const pct = Math.round(currentScale * 100);
+      document.documentElement.style.fontSize = `${pct}%`;
+      document.documentElement.style.setProperty("--font-scale", String(currentScale));
+      document.cookie = `${FONT_SCALE_COOKIE}=${currentScale}; path=/; max-age=31536000; SameSite=Lax`;
+    } catch {
+      // Ignore DOM errors in SSR or restricted contexts
+    }
+  }, [currentScale, pathname]);
+
+  // 3. Persist to localStorage and server account
+  const persist = useCallback(
+    (newGlobal: number, newLocals: Record<string, number>, newScope: "global" | "local") => {
+      const active = newLocals[pathname] ?? newGlobal;
+      try {
+        localStorage.setItem(
+          FONT_SCALE_STORAGE_KEY,
+          JSON.stringify({
+            globalScale: newGlobal,
+            localScales: newLocals,
+            scope: newScope,
+          }),
+        );
+      } catch {
+        // localStorage not available
+      }
+
+      startTransition(async () => {
+        await saveFontPreferencesAction({
+          globalScale: newGlobal,
+          localScales: newLocals,
+          activeScale: active,
+        });
+      });
+    },
+    [pathname],
+  );
+
+  const increase = useCallback(() => {
+    if (scope === "global") {
+      const next = clampFontScale(globalScale + STEP_FONT_SCALE);
+      setGlobalScale(next);
+      persist(next, localScales, scope);
+    } else {
+      const base = localScales[pathname] ?? globalScale;
+      const next = clampFontScale(base + STEP_FONT_SCALE);
+      const nextLocals = { ...localScales, [pathname]: next };
+      setLocalScales(nextLocals);
+      persist(globalScale, nextLocals, scope);
+    }
+  }, [scope, globalScale, localScales, pathname, persist]);
+
+  const decrease = useCallback(() => {
+    if (scope === "global") {
+      const next = clampFontScale(globalScale - STEP_FONT_SCALE);
+      setGlobalScale(next);
+      persist(next, localScales, scope);
+    } else {
+      const base = localScales[pathname] ?? globalScale;
+      const next = clampFontScale(base - STEP_FONT_SCALE);
+      const nextLocals = { ...localScales, [pathname]: next };
+      setLocalScales(nextLocals);
+      persist(globalScale, nextLocals, scope);
+    }
+  }, [scope, globalScale, localScales, pathname, persist]);
+
+  const reset = useCallback(() => {
+    if (scope === "local") {
+      // Clear override for this page, falling back to globalScale
+      const nextLocals = { ...localScales };
+      delete nextLocals[pathname];
+      setLocalScales(nextLocals);
+      persist(globalScale, nextLocals, scope);
+    } else {
+      // Reset global scale to default 100%
+      setGlobalScale(DEFAULT_FONT_SCALE);
+      persist(DEFAULT_FONT_SCALE, localScales, scope);
+    }
+  }, [scope, globalScale, localScales, pathname, persist]);
+
+  const resetAll = useCallback(() => {
+    setGlobalScale(DEFAULT_FONT_SCALE);
+    setLocalScales({});
+    persist(DEFAULT_FONT_SCALE, {}, "global");
+  }, [persist]);
+
+  const setScale = useCallback(
+    (targetScale: number) => {
+      const clamped = clampFontScale(targetScale);
+      if (scope === "global") {
+        setGlobalScale(clamped);
+        persist(clamped, localScales, scope);
+      } else {
+        const nextLocals = { ...localScales, [pathname]: clamped };
+        setLocalScales(nextLocals);
+        persist(globalScale, nextLocals, scope);
+      }
+    },
+    [scope, globalScale, localScales, pathname, persist],
+  );
+
+  const setScope = useCallback(
+    (newScope: "global" | "local") => {
+      setScopeState(newScope);
+      if (hydrated) {
+        try {
+          localStorage.setItem(
+            FONT_SCALE_STORAGE_KEY,
+            JSON.stringify({
+              globalScale,
+              localScales,
+              scope: newScope,
+            }),
+          );
+        } catch {}
+      }
+    },
+    [globalScale, localScales, hydrated],
+  );
+
+  const canIncrease = currentScale < MAX_FONT_SCALE - 0.01;
+  const canDecrease = currentScale > MIN_FONT_SCALE + 0.01;
+  const canReset = scope === "local" ? hasLocalOverride : currentScale !== DEFAULT_FONT_SCALE;
+
+  return (
+    <FontSizeContext.Provider
+      value={{
+        currentScale,
+        globalScale,
+        scope,
+        isLocalOverride: hasLocalOverride,
+        canIncrease,
+        canDecrease,
+        canReset,
+        increase,
+        decrease,
+        reset,
+        resetAll,
+        setScale,
+        setScope,
+      }}
+    >
+      {children}
+    </FontSizeContext.Provider>
+  );
+}
+
+export function useFontSize() {
+  const context = useContext(FontSizeContext);
+  if (!context) {
+    throw new Error("useFontSize must be used within a FontSizeProvider");
+  }
+  return context;
+}

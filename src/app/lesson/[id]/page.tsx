@@ -14,6 +14,7 @@ import { LessonClient } from "@/components/lesson-client";
 import { NoteEditor } from "@/components/note-editor";
 import { PracticeSection } from "@/components/practice";
 import { SaveButton } from "@/components/save-button";
+import { FontSizeControl } from "@/components/font-size-control";
 import { Badge, ButtonLink } from "@/components/ui";
 import {
   LESSONS,
@@ -90,13 +91,16 @@ export default async function LessonPage({
             </h1>
             <p className="mt-2 text-lg text-muted-fg">{lesson.summary}</p>
           </div>
-          {user ? (
-            <SaveButton
-              kind="lesson"
-              targetId={lesson.id}
-              initialSaved={isSaved}
-            />
-          ) : null}
+          <div className="flex flex-wrap items-center gap-2">
+            <FontSizeControl variant="inline" />
+            {user ? (
+              <SaveButton
+                kind="lesson"
+                targetId={lesson.id}
+                initialSaved={isSaved}
+              />
+            ) : null}
+          </div>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Badge className="gap-1">

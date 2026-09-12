@@ -10,6 +10,7 @@ import {
   sqliteTable,
   integer,
   text,
+  real,
   index,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
@@ -541,3 +542,12 @@ export const assessmentQuestionSnapshots = sqliteTable("assessment_question_snap
 }, table => [uniqueIndex("assessment_question_revision_unique").on(table.curriculumRevision,table.questionId)]);
 
 export * from "./storage-schema";
+
+export const userFontPreferences = sqliteTable("user_font_preferences", {
+  userId: integer("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  globalScale: real("global_scale").notNull().default(1.0),
+  localScales: text("local_scales").notNull().default("{}"),
+  updatedAt: integer("updated_at").notNull(),
+});

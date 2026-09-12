@@ -33,6 +33,7 @@ import { NavDropdown } from "./nav-dropdown";
 import type { NavDropdownItem } from "./nav-dropdown";
 import { UserNavDropdown } from "./user-nav-dropdown";
 import { ThemeToggle } from "./theme-toggle";
+import { FontSizeControl } from "./font-size-control";
 import { SearchTypewriter } from "./search-typewriter";
 import { ButtonLink, buttonClass } from "./ui";
 import { signOut } from "@/app/actions/auth";
@@ -267,6 +268,9 @@ export async function Nav() {
           {/* 10. Mode (Theme Toggle) */}
           {themeButton}
 
+          {/* 11. Text Size (Global & Per-Page Controls) */}
+          <FontSizeControl variant="nav" />
+
           {user ? (
             <>
               <NavTooltip label={`${userXp.toLocaleString()} total XP earned — View XP Tracker`}>
@@ -372,6 +376,12 @@ export async function Nav() {
                   ))}
                 </div>
               ))}
+              <div className="border-t border-border pt-2 px-1 space-y-1">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-muted-fg/70">
+                  Text Size
+                </div>
+                <FontSizeControl variant="inline" />
+              </div>
               <div className="border-t border-border pt-2">
                 {user ? (
                   <>
@@ -418,7 +428,7 @@ export async function Nav() {
         </div>
       </div>
     </header>
-      <div className="h-14 w-full shrink-0" aria-hidden="true" />
+      <div className="h-14 w-full shrink-0 nav-spacer" aria-hidden="true" />
     </>
   );
 }
