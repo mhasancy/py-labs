@@ -77,7 +77,6 @@ export async function requireUser(): Promise<AuthUser> {
 export async function requireAdmin(): Promise<AuthUser> {
   const user = await requireUser();
   if (user.role !== "admin") throw new Error("FORBIDDEN");
-  await requireRecentAuthentication("/admin");
   return user;
 }
 

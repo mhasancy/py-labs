@@ -134,7 +134,7 @@ export default async function XpTrackerPage() {
                 No recent XP events recorded yet. Complete lessons, quizzes, or practice exercises to see your history!
               </p>
             ) : (
-              <div className="max-h-72 overflow-y-auto space-y-2 pr-1">
+              <div className="max-h-72 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {events.map((evt) => (
                   <div
                     key={evt.id}
