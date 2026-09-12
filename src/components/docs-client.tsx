@@ -19,6 +19,8 @@ import {
   Sparkles,
   Trophy,
   Zap,
+  Type,
+  MessageSquare,
 } from "lucide-react";
 import { Badge, Button, ButtonLink, Card, Progress } from "@/components/ui";
 import { useXpTimer } from "@/hooks/use-xp-timer";
@@ -815,8 +817,110 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
         ),
       },
       {
+        id: "accessibility-font-size",
+        title: "10. Text Size & Accessibility Zoom",
+        icon: Type,
+        badge: "Accessibility",
+        description:
+          "Scale reading and editor fonts globally or per-page, with persistent settings synced to your profile.",
+        content: (
+          <div className="space-y-4 text-sm leading-relaxed text-muted-fg">
+            <p>
+              PyLabs includes a dedicated typography scaling engine designed for comfortable reading across all screen sizes and visual preferences:
+            </p>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
+                    <Type size={16} className="text-primary" />
+                    Two Scope Modes
+                  </h4>
+                  <Badge tone="primary" className="text-[10px]">Global &amp; Local</Badge>
+                </div>
+                <p className="text-xs text-muted-fg leading-relaxed">
+                  Choose <strong>All pages</strong> to apply text scaling globally across every course lesson and reference guide, or select <strong>This page only</strong> to set a custom zoom level exclusively on the current route.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
+                    <Sparkles size={16} className="text-good" />
+                    Dual-Layer Persistence
+                  </h4>
+                  <Badge tone="good" className="text-[10px]">Instant &amp; Synced</Badge>
+                </div>
+                <p className="text-xs text-muted-fg leading-relaxed">
+                  Your chosen zoom factor (from 90% up to 130%) is cached in browser <code>localStorage</code> for zero-flicker rendering and automatically saved to your user profile in the database.
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-border/70 bg-card p-4 space-y-2 text-xs">
+              <h5 className="font-semibold text-fg">Where to find the controls:</h5>
+              <ul className="space-y-1 text-muted-fg">
+                <li>• <strong>Header Navigation:</strong> Click the text size dropdown (e.g. <code>100%</code>) in the top navigation bar.</li>
+                <li>• <strong>Lesson Headers:</strong> Inline steppers are embedded directly beside the lesson title and bookmark button.</li>
+                <li>• <strong>Mobile &amp; Tablets:</strong> A floating accessibility button is anchored on the bottom-left corner with iOS safe-area support.</li>
+              </ul>
+            </div>
+          </div>
+        ),
+      },
+      {
+        id: "feedback-support",
+        title: "11. Feedback, Bug Reporting & Support",
+        icon: MessageSquare,
+        badge: "Support",
+        description:
+          "Submit feedback with screenshots, receive solutions from administrators, and get assistance.",
+        content: (
+          <div className="space-y-4 text-sm leading-relaxed text-muted-fg">
+            <p>
+              We continuously improve PyLabs based on learner bug reports, suggestions, and feedback:
+            </p>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
+                    <MessageSquare size={16} className="text-primary" />
+                    Bottom-Right Feedback Button
+                  </h4>
+                  <Badge tone="primary" className="text-[10px]">Always Ready</Badge>
+                </div>
+                <p className="text-xs text-muted-fg leading-relaxed">
+                  Click the floating chat icon at the bottom-right corner of any page to open the feedback panel. Type your observation or issue and hit send.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
+                    <Sparkles size={16} className="text-primary" />
+                    Screenshot Attachment &amp; Paste
+                  </h4>
+                  <Badge tone="neutral" className="text-[10px]">Visual Proof</Badge>
+                </div>
+                <p className="text-xs text-muted-fg leading-relaxed">
+                  Attach an image file or simply paste an image directly from your clipboard (<kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[11px] text-fg">Ctrl+V</kbd>). Screenshots are downscaled and kept for 30 days.
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-xs space-y-1">
+              <strong className="font-semibold text-fg">Admin Solutions:</strong>
+              <p className="text-muted-fg">
+                When you report an exercise bug or confusion while signed in, administrators can review your diagnostic telemetry and reply with personalized solutions and explanations directly through your notification feed.
+              </p>
+            </div>
+          </div>
+        ),
+      },
+      {
         id: "faq",
-        title: "10. Frequently Asked Questions (FAQ)",
+        title: "12. Frequently Asked Questions (FAQ)",
         icon: HelpCircle,
         badge: "FAQ",
         description: "Answers to the most common questions about PyLabs and Python learning.",

@@ -130,15 +130,16 @@ export default function PrivacyPolicyPage() {
               </ul>
             </div>
 
-            {/* Box 4: Security & Diagnostics */}
+            {/* Box 4: Security, Telemetry & Diagnostics */}
             <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
               <div className="flex items-center gap-2 text-fg font-semibold">
                 <KeyRound size={16} className="text-warn" />
-                <span>Security &amp; Diagnostics</span>
+                <span>Security, Telemetry &amp; Feedback</span>
               </div>
               <ul className="space-y-1.5 text-muted-fg leading-relaxed">
-                <li>• Hashed security question answers and SMS phone number for account recovery.</li>
-                <li>• User-submitted feedback (image metadata stripped; no raw IPs or full URLs logged).</li>
+                <li>• Hashed security question answers and optional SMS phone number for account recovery.</li>
+                <li>• User-submitted feedback: message text, optional screenshot image, and device telemetry (OS, browser, screen resolution, viewport, IP, and page URL) retained for 30 days solely for debugging.</li>
+                <li>• Display &amp; accessibility preferences: text zoom level (global and per-page) stored in local browser storage and synced to your profile.</li>
                 <li>• Anonymous 7-day aggregate runtime crash counters (excludes learner code and stacks).</li>
               </ul>
             </div>
@@ -242,11 +243,12 @@ export default function PrivacyPolicyPage() {
             <div className="rounded-xl border border-good/20 bg-good/5 p-4 space-y-2">
               <div className="flex items-center gap-2 font-semibold text-good">
                 <Cookie size={16} />
-                <span>What We Use (Essential Only)</span>
+                <span>What We Use (Essential &amp; Accessibility Only)</span>
               </div>
               <ul className="space-y-1.5 text-muted-fg leading-relaxed">
                 <li>• <strong>Session Cookie:</strong> Host-only, <kbd className="font-mono text-[11px]">Secure</kbd>, <kbd className="font-mono text-[11px]">HttpOnly</kbd>, <kbd className="font-mono text-[11px]">SameSite=Lax</kbd> token for authenticated access.</li>
                 <li>• <strong>Theme Preference:</strong> Stores your chosen theme (<kbd className="font-mono text-[11px]">light</kbd> or <kbd className="font-mono text-[11px]">dark</kbd>) locally.</li>
+                <li>• <strong>Accessibility &amp; Font Size:</strong> Stores your text zoom scaling factor in <kbd className="font-mono text-[11px]">localStorage</kbd> and syncs to your account so pages render at your preferred comfortable reading size.</li>
                 <li>• <strong>Sign-Out Invalidation:</strong> Signing out revokes tokens immediately; &quot;Sign out all devices&quot; revokes all bearer sessions.</li>
               </ul>
             </div>

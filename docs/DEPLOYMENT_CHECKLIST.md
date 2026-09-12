@@ -1,8 +1,32 @@
-# Deployment checklist — v1.7.5
+# Deployment checklist — v1.7.7
 
-This checklist is the operator's acceptance record for the P0/P1 security implementation and all 12 P2 engineering areas. The repository does not provision your account, rotate live credentials, certify WCAG/legal conformance or establish 10,000-user capacity. Link each completed gate to actual evidence. Do not copy the previous v1.6 test counts into this release's acceptance record; current measured results belong in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md).
+This checklist is the operator's acceptance record for the P0/P1 security implementation, all 12 P2 engineering areas, and the v1.7.7 multi-device, legal, and operational enhancements. The repository does not provision your account, rotate live credentials, certify WCAG/legal conformance or establish 10,000-user capacity. Link each completed gate to actual evidence. Current measured results belong in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md).
 
-The configured production Worker/domain/database retain the original `pylabs` / `mahadi.net` / `mahadi-labs` values. Confirm them against your account. Staging has deliberate placeholders; preflight must reject those until the separate resources and exact origins are provisioned. Apply **0017_quiz_xp_awards.sql before starting the v1.7.5 app**. Both components retain **`pylabs-python-v3`** for continuing input. Deploy the runner and app in the same change window, then hard-reload clients; see [V1_7_5_UPDATE.md](V1_7_5_UPDATE.md).
+The configured production Worker/domain/database retain the original `pylabs` / `mahadi.net` / `mahadi-labs` values. Confirm them against your account. Staging has deliberate placeholders; preflight must reject those until the separate resources and exact origins are provisioned. Apply **migrations through 0021 before starting the v1.7.7 app**. Both components retain **`pylabs-python-v3`** for continuing input. Deploy the runner and app in the same change window, then hard-reload clients; see [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md).
+
+## v1.7.7 accessibility, legal, feedback & notification acceptance
+
+- [ ] Apply migrations through **0021_clear_previous_notifications.sql** on target D1 database. Verify that `user_font_preferences` table exists and legacy test notifications have been purged.
+- [ ] Test font scaling controls across devices:
+  - Global scale change updates all lesson/reference pages.
+  - Per-page local scale overrides current page without altering global baseline.
+  - Reset button restores default 100% scale.
+  - Check persistence across reloads (localStorage) and login sessions (D1 `user_font_preferences`).
+- [ ] Verify profile name validation:
+  - Reject cartoon/anime characters (e.g. Naruto, Goku, Luffy).
+  - Reject single English words with suffix/prefix letters (e.g. FrustratedFI).
+  - Reject animals, birds, places, and programming keywords.
+  - Accept authentic names and display appropriate semantic error badges.
+- [ ] Verify feedback submission and admin moderation:
+  - Submit feedback with screenshot and text from mobile and desktop.
+  - In `/admin/feedback`, verify screenshot thumbnail displays naturally (no squishing/clipping) and opens modal preview on click.
+  - Verify bottom telemetry bar displays: Client IP (`cf-connecting-ip`), Location (City, Region, Country), Device category icon (Monitor/Smartphone/Tablet), OS · Browser, Screen resolution, Viewport size, Page URL, and Timezone.
+- [ ] Verify notification clean-slate:
+  - Register a new test user; confirm unread notification bell shows 0 and notification list is clean.
+- [ ] Verify multi-device responsive layout:
+  - Mobile (< 640px): Check drawer menu, 44px touch targets, floating buttons with iOS safe-area insets.
+  - Tablet / iPad (768px - 1024px): Verify 2-column grids, lesson worked examples, and CodeMirror editor viewports.
+  - Desktop (> 1024px): Check wide-screen layouts, header navigation tooltips, and theme toggle.
 
 ## v1.7.5 execution acceptance
 
