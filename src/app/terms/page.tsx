@@ -29,7 +29,7 @@ export default function TermsPage() {
       <PageHeader
         eyebrow="Legal & Terms"
         title="Terms and Conditions"
-        lead="Last updated: September 12, 2026. Clear, fair, and learner-first rules for using the PyLabs interactive platform."
+        lead="Last updated: September 13, 2026. Clear, fair, and learner-first rules for using the PyLabs interactive platform."
       />
 
       {/* Core Principles */}
@@ -137,10 +137,10 @@ export default function TermsPage() {
             <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
               <div className="flex items-center gap-2 font-semibold text-fg">
                 <AlertTriangle size={16} className="text-warn" />
-                <span>One Person, One Account</span>
+                <span>Authentic Identity &amp; Profile Names</span>
               </div>
               <p className="text-muted-fg leading-relaxed">
-                Do not create automated, bot, or spam accounts. Creating duplicate accounts to game the global leaderboard or abuse upload quotas is strictly prohibited.
+                Certificates and rankings require real, meaningful names. Cartoon or anime characters, fake handles, spam patterns, animals, places, and programming keywords are blocked by automated validation. One real account per learner; duplicate accounts or bot automation to manipulate XP are prohibited.
               </p>
             </div>
           </div>

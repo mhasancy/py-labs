@@ -326,16 +326,16 @@ export async function Nav() {
             <summary
               className={cn(
                 buttonClass({ variant: "ghost", size: "icon" }),
-                "cursor-pointer list-none h-8.5 w-8.5 rounded-md border border-border/70 hover:bg-bg-subtle",
+                "cursor-pointer list-none size-9 sm:size-8.5 rounded-md border border-border/70 hover:bg-bg-subtle flex items-center justify-center",
               )}
               aria-label="Open navigation menu"
               title="Navigation menu"
               data-testid="button-menu"
             >
-              <Menu size={17} />
+              <Menu size={18} />
             </summary>
             <div
-              className="card absolute right-0 mt-2 max-h-[calc(100dvh-4.5rem)] w-64 space-y-3 overflow-y-auto overscroll-contain p-2.5 text-left shadow-2xl border border-border bg-card rounded-2xl"
+              className="card absolute right-0 mt-2 max-h-[calc(100dvh-4.5rem)] w-72 sm:w-80 space-y-3 overflow-y-auto overscroll-contain p-3 text-left shadow-2xl border border-border bg-card rounded-2xl z-50"
               data-testid="menu-panel"
             >
               <form action="/search" role="search" className="px-0.5">
