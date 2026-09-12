@@ -47,10 +47,465 @@ export const EXERCISE_BASE_XP: Record<ExerciseDifficulty, number> = {
 };
 
 const KNOWN_REAL_NAMES = new Set([
-  "ada", "grace", "alan", "mahadi", "hasan", "lovelace", "turing", "hopper",
-  "anne-marie", "o'connor", "rose", "joy", "faith", "hope", "hunter", "taylor",
-  "mason", "chase", "cliff", "robin", "may", "august", "young", "brown",
-  "white", "green", "black", "stone", "king", "wood",
+  // Bengali / South Asian given names & surnames
+  "mahadi", "hasan", "tanvir", "rahman", "taiyeb", "ahmed", "snigdho", "reza",
+  "samir", "ali", "khan", "chowdhury", "hossain", "islam", "kazi", "siddique",
+  "alam", "haque", "shuvo", "arafat", "sabbir", "tamim", "sakib", "mushfiq",
+  "mustafiz", "mahmudullah", "soumya", "liton", "nasir", "rubel", "taskin",
+  "miraz", "shanto", "anika", "nusrat", "fatima", "sadia", "aisha", "mariam",
+  "farhana", "tahmina", "sharmin", "sabrina", "mim", "jannat", "afroza",
+  "rumana", "sumaiya", "marufa", "mitu", "tania", "laboni", "shampa", "monira",
+  "shikha", "salma", "rokeya", "sultana", "begum", "khatun", "akter", "roy",
+  "das", "bose", "banerjee", "mukherjee", "chatterjee", "ghosh", "sen", "dutta",
+  "paul", "biswas", "sarkar", "mondal", "majumder", "barua", "chakma", "marma",
+  "sharma", "verma", "gupta", "singh", "kumar", "patel", "shah", "reddy",
+  "nair", "menon", "joshi", "rao", "mehta", "kapoor", "malhotra", "bhat", "pandey",
+
+  // Arabic / Islamic given names & surnames
+  "mohammed", "muhammad", "ahmad", "ibrahim", "ismail", "yusuf", "tariq",
+  "omar", "usman", "uthman", "hassan", "hussein", "hamza", "khalid", "bilal",
+  "mustafa", "abdullah", "abdur", "abdul", "rashid", "farooq", "salman",
+  "zaid", "anas", "ammar", "yasin", "idris", "nuh", "musa", "harun", "dawood",
+  "sulaiman", "zakariya", "yahya", "isa", "faisal", "waleed", "nasser",
+  "mansoor", "habib", "arif", "latif", "hafiz", "salim", "kareem", "hakim",
+  "jalal", "kamal", "nawaz", "iqbal", "ghani", "shafiq", "munir", "basheer",
+  "shakir", "zahid", "sami", "raza", "qasim",
+
+  // English & international real given names
+  "ada", "grace", "alan", "lovelace", "turing", "hopper", "anne-marie", "o'connor",
+  "john", "james", "robert", "michael", "william", "david", "richard", "joseph",
+  "thomas", "charles", "christopher", "daniel", "matthew", "anthony", "mark",
+  "donald", "steven", "paul", "andrew", "joshua", "kenneth", "kevin", "brian",
+  "george", "timothy", "ronald", "edward", "jason", "jeffrey", "ryan", "jacob",
+  "gary", "nicholas", "eric", "jonathan", "stephen", "larry", "justin", "scott",
+  "brandon", "benjamin", "samuel", "gregory", "alexander", "patrick", "frank",
+  "raymond", "jack", "dennis", "jerry", "tyler", "aaron", "henry", "douglas",
+  "peter", "jose", "adam", "zachary", "nathan", "walter", "harold", "kyle",
+  "carl", "arthur", "gerald", "roger", "keith", "jeremy", "terry", "lawrence",
+  "sean", "christian", "albert", "joe", "ethan", "austin", "jesse", "willie",
+  "billy", "bryan", "bruce", "jordan", "ralph", "noah", "dylan", "eugene",
+  "wayne", "louis", "harry", "mary", "patricia", "jennifer", "linda", "elizabeth",
+  "barbara", "susan", "jessica", "sarah", "karen", "nancy", "lisa", "betty",
+  "margaret", "sandra", "ashley", "kimberly", "emily", "donna", "michelle",
+  "dorothy", "carol", "amanda", "melissa", "deborah", "stephanie", "rebecca",
+  "sharon", "laura", "cynthia", "kathleen", "amy", "shirley", "angela", "helen",
+  "anna", "brenda", "pamela", "nicole", "samantha", "katherine", "christine",
+  "debra", "rachel", "carolyn", "janet", "catherine", "maria", "heather", "diane",
+  "ruth", "julie", "olivia", "joyce", "virginia", "victoria", "kelly", "lauren",
+  "christina", "joan", "evelyn", "judith", "megan", "andrea", "cheryl", "hannah",
+  "jacqueline", "martha", "gloria", "teresa", "ann", "sara", "madison", "frances",
+  "kathryn", "janice", "jean", "abigail", "alice", "julia", "judy", "sophia",
+  "denise", "amber", "doris", "marilyn", "danielle", "beverly", "charlotte",
+  "marie", "diana", "brittany", "theresa", "kayla", "alexis", "emma",
+
+  // Dual-use real names protected from false dictionary blocking
+  "rose", "joy", "faith", "hope", "hunter", "taylor", "mason", "chase", "cliff",
+  "robin", "may", "august", "young", "brown", "white", "green", "black", "stone",
+  "king", "wood", "smith", "johnson", "williams", "jones", "davis", "miller",
+  "wilson", "moore", "anderson", "harris", "martin", "thompson", "garcia",
+  "martinez", "robinson", "clark", "rodriguez", "lewis", "lee", "walker", "hall",
+  "allen", "hernandez", "wright", "lopez", "hill", "adams", "baker", "gonzalez",
+  "nelson", "carter", "mitchell", "perez", "roberts", "turner", "phillips",
+  "campbell", "parker", "evans", "edwards", "collins", "stewart", "sanchez",
+  "morris", "rogers", "reed", "cook", "morgan", "bell", "murphy", "bailey",
+  "rivera", "cooper", "richardson", "cox", "howard", "ward", "torres", "peterson",
+  "gray", "ramirez", "watson", "brooks", "sanders", "price", "bennett", "barnes",
+  "ross", "henderson", "coleman", "jenkins", "perry", "powell", "long", "patterson",
+  "hughes", "flores", "washington", "butler", "simmons", "foster", "bryant",
+  "russell", "griffin", "diaz", "hayes",
+]);
+
+/**
+ * 1. Japanese cartoon / anime / manga character names across popular franchises.
+ */
+const BLOCKED_ANIME_AND_CARTOON_NAMES = new Set([
+  // Naruto / Boruto
+  "kakashi", "naruto", "sasuke", "sakura", "itachi", "madara", "obito", "hinata",
+  "jiraiya", "orochimaru", "tsunade", "minato", "gaara", "shikamaru", "neji",
+  "rocklee", "hashirama", "tobirama", "sarutobi", "boruto", "sarada", "mitsuki",
+  "kawaki", "deidara", "sasori", "kisame", "konan", "nagato", "pain", "kabuto",
+  "kushina", "kurama", "sai", "yamato", "asuma", "kiba", "shino", "choji",
+  "ino", "tenten", "danzo", "zabuza", "haku", "kankuro", "temari",
+
+  // Dragon Ball
+  "goku", "vegeta", "gohan", "piccolo", "trunks", "krillin", "yamcha", "bulma",
+  "frieza", "cell", "buu", "broly", "beerus", "whis", "kakarot", "raditz",
+  "nappa", "bardock", "chichi", "videl", "goten", "vegito", "gogeta", "jiren",
+  "chiaotzu", "roshi",
+
+  // One Piece
+  "luffy", "zoro", "sanji", "nami", "usopp", "chopper", "robin", "franky",
+  "brook", "jinbe", "shanks", "ace", "sabo", "trafalgar", "kaido", "bigmom",
+  "whitebeard", "blackbeard", "kurohige", "doflamingo", "katakuri", "mihawk",
+  "hancock", "crocodile", "buggy", "smoker", "garp", "sengoku", "akainu",
+  "aokiji", "kizaru", "fujitora", "enel", "lucci", "rayleigh",
+
+  // Attack on Titan
+  "eren", "yeager", "mikasa", "ackerman", "armin", "arlert", "levi", "erwin",
+  "reiner", "braun", "bertholdt", "annie", "leonhart", "hange", "zoe", "zeke",
+  "historia",
+
+  // Demon Slayer
+  "tanjiro", "kamado", "nezuko", "zenitsu", "agatsuma", "inosuke", "hashibira",
+  "giyu", "tomioka", "shinobu", "kocho", "rengoku", "kyojuro", "akaza", "muzan",
+  "kibutsuji", "douma", "kokushibo", "tengen", "uzui", "mitsuri", "kanroji",
+  "muichiro", "tokito", "obanai", "iguro", "sanemi", "shinazugawa", "gyomei", "kanao",
+
+  // Jujutsu Kaisen
+  "gojo", "satoru", "sukuna", "itadori", "yuji", "fushiguro", "megumi", "kugisaki",
+  "nobara", "okkotsu", "yuta", "zenin", "maki", "inumaki", "toge", "nanami",
+  "kento", "geto", "suguru", "mahito", "toji", "choso", "kenjaku", "higuruma", "hakari",
+
+  // My Hero Academia
+  "deku", "midoriya", "izuku", "bakugo", "katsuki", "todoroki", "shoto",
+  "allmight", "endeavor", "shigaraki", "dabi", "uraraka", "ochaco", "iida",
+  "tenya", "tsuyu", "asui", "kirishima", "kaminari", "aizawa", "twice", "toga",
+
+  // Death Note & Bleach
+  "ryuk", "mello", "misa", "amane", "rem",
+  "ichigo", "kurosaki", "rukia", "kuchiki", "renji", "abarai", "byakuya",
+  "aizen", "sosuke", "grimmjow", "ulquiorra", "zaraki", "kenpachi", "hitsugaya",
+  "toshiro", "urahara", "kisuke", "orihime", "inoue", "ishida", "uryu", "yoruichi",
+  "soifon", "ichimaru",
+
+  // Hunter x Hunter & Fullmetal Alchemist
+  "killua", "zoldyck", "kurapika", "leorio", "hisoka", "morow", "chrollo",
+  "lucilfer", "meruem", "netero", "illumi", "feitan", "pitou",
+  "alphonse", "elric", "mustang", "hawkeye", "scar", "envy", "gluttony", "bradley",
+
+  // Pokemon, Digimon, Nintendo & Classics
+  "pikachu", "charizard", "mewtwo", "mew", "eevee", "bulbasaur", "squirtle",
+  "charmander", "gengar", "lucario", "greninja", "snorlax", "satoshi", "ketchum",
+  "misty", "brock", "agumon", "gabumon", "doraemon", "nobita", "shizuka", "suneo",
+  "gian", "shinchan", "nohara", "totoro", "saitama", "genos", "rimuru", "tempest",
+  "alucard", "inuyasha", "kagome", "sesshomaru", "denji", "makima", "chainsawman",
+  "anya", "forger", "loid", "yor", "spike", "spiegel", "vash", "conan", "edogawa",
+  "shinichi", "kudo", "kaitokid", "gundam", "evangelion", "shinji", "ikari",
+  "asuka", "ayanami", "kaneki", "touka", "kageyama", "oikawa", "kuroo", "kenma",
+  "sailormoon", "usagi", "tsukino", "chibiusa", "seiya", "astroboy", "homura", "madoka",
+]);
+
+/**
+ * 3. Animals, birds, reptiles, fish, and wildlife names.
+ */
+const BLOCKED_ANIMALS_AND_BIRDS = new Set([
+  // Mammals & Wildlife
+  "animal", "animals", "tiger", "tigers", "lion", "lions", "lioness", "leopard",
+  "leopards", "cheetah", "cheetahs", "panther", "panthers", "jaguar", "jaguars",
+  "cougar", "cougars", "puma", "pumas", "lynx", "bear", "bears", "grizzly",
+  "polarbear", "wolf", "wolves", "fox", "foxes", "hyena", "hyenas", "jackal",
+  "jackals", "elephant", "elephants", "rhino", "rhinos", "rhinoceros", "hippo",
+  "hippos", "hippopotamus", "giraffe", "giraffes", "zebra", "zebras", "monkey",
+  "monkeys", "ape", "apes", "gorilla", "gorillas", "chimpanzee", "chimpanzees",
+  "chimp", "chimps", "baboon", "baboons", "orangutan", "orangutans", "kangaroo",
+  "kangaroos", "koala", "koalas", "panda", "pandas", "deer", "deers", "stag",
+  "stags", "fawn", "fawns", "moose", "elk", "reindeer", "antelope", "antelopes",
+  "gazelle", "gazelles", "camel", "camels", "llama", "llamas", "alpaca", "alpacas",
+  "horse", "horses", "stallion", "mare", "foal", "pony", "ponies", "donkey",
+  "donkeys", "mule", "mules", "cow", "cows", "bull", "bulls", "calf", "calves",
+  "cattle", "ox", "oxen", "buffalo", "buffaloes", "bison", "bisons", "sheep",
+  "lamb", "lambs", "ram", "rams", "goat", "goats", "pig", "pigs", "piglet",
+  "piglets", "boar", "boars", "hog", "hogs", "swine", "dog", "dogs", "puppy",
+  "puppies", "hound", "hounds", "canine", "cat", "cats", "kitten", "kittens",
+  "feline", "rabbit", "rabbits", "bunny", "bunnies", "hare", "hares", "squirrel",
+  "squirrels", "chipmunk", "chipmunks", "beaver", "beavers", "otter", "otters",
+  "badger", "badgers", "skunk", "skunks", "raccoon", "raccoons", "hedgehog",
+  "hedgehogs", "porcupine", "porcupines", "bat", "bats", "mole", "moles", "rat",
+  "rats", "mouse", "mice", "rodent", "rodents", "hamster", "hamsters", "guineapig",
+  "ferret", "ferrets", "sloth", "sloths", "armadillo", "armadillos", "meerkat",
+  "meerkats", "mongoose", "lemur", "lemurs", "platypus", "dinosaur", "mammoth",
+
+  // Birds
+  "bird", "birds", "eagle", "eagles", "hawk", "hawks", "falcon", "falcons", "owl",
+  "owls", "vulture", "vultures", "crow", "crows", "raven", "ravens", "magpie",
+  "magpies", "pigeon", "pigeons", "dove", "doves", "sparrow", "sparrows", "swallow",
+  "swallows", "blackbird", "thrush", "starling", "starlings", "finch", "finches",
+  "canary", "canaries", "cardinal", "cardinals", "bluejay", "woodpecker",
+  "woodpeckers", "kingfisher", "kingfishers", "hummingbird", "hummingbirds",
+  "parrot", "parrots", "parakeet", "parakeets", "macaw", "macaws", "cockatoo",
+  "cockatoos", "peacock", "peacocks", "peahen", "swan", "swans", "goose", "geese",
+  "gander", "duck", "ducks", "duckling", "ducklings", "drake", "seagull",
+  "seagulls", "gull", "gulls", "pelican", "pelicans", "albatross", "heron",
+  "herons", "crane", "cranes", "stork", "storks", "flamingo", "flamingos",
+  "penguin", "penguins", "ostrich", "ostriches", "emu", "emus", "kiwi", "turkey",
+  "turkeys", "chicken", "chickens", "rooster", "roosters", "hen", "hens", "chick",
+  "chicks", "quail", "quails", "pheasant", "pheasants", "partridge", "cuckoo",
+
+  // Reptiles, Amphibians, Aquatic & Insects
+  "snake", "snakes", "serpent", "serpents", "viper", "vipers", "cobra", "cobras",
+  "python", "pythons", "mamba", "anaconda", "boa", "rattlesnake", "lizard",
+  "lizards", "gecko", "geckos", "chameleon", "chameleons", "iguana", "iguanas",
+  "crocodile", "crocodiles", "alligator", "alligators", "turtle", "turtles",
+  "tortoise", "tortoises", "frog", "frogs", "toad", "toads", "tadpole",
+  "salamander", "salamanders", "shark", "sharks", "whale", "whales", "dolphin",
+  "dolphins", "porpoise", "seal", "seals", "walrus", "walruses", "sealion",
+  "octopus", "squid", "jellyfish", "crab", "crabs", "lobster", "lobsters",
+  "shrimp", "prawn", "fish", "fishes", "salmon", "trout", "tuna", "cod", "eel",
+  "eels", "stingray", "manta", "spider", "spiders", "tarantula", "scorpion",
+  "scorpions", "beetle", "beetles", "butterfly", "butterflies", "moth", "moths",
+  "dragonfly", "dragonflies", "bee", "bees", "wasp", "wasps", "hornet", "hornets",
+  "ant", "ants", "termite", "termites", "mosquito", "mosquitoes", "fly", "flies",
+  "grasshopper", "grasshoppers", "cricket", "crickets", "cockroach", "cockroaches",
+  "worm", "worms", "snail", "snails", "slug", "slugs",
+]);
+
+/**
+ * 3. Place names (cities, districts, countries, continents, regions).
+ */
+const BLOCKED_PLACE_NAMES = new Set([
+  // Bangladesh districts and cities
+  "dhaka", "chittagong", "chattogram", "sylhet", "khulna", "rajshahi", "barisal",
+  "barishal", "rangpur", "comilla", "cumilla", "gazipur", "narayanganj",
+  "mymensingh", "bogura", "bogra", "jessore", "jashore", "dinajpur", "coxsbazar",
+  "kushtia", "tangail", "faridpur", "feni", "noakhali", "pabna", "naogaon",
+  "sirajganj", "brahmanbaria", "jamalpur",
+
+  // Global cities
+  "delhi", "newdelhi", "mumbai", "bombay", "kolkata", "calcutta", "chennai",
+  "madras", "bangalore", "bengaluru", "hyderabad", "ahmedabad", "pune", "karachi",
+  "lahore", "islamabad", "rawalpindi", "london", "paris", "berlin", "madrid",
+  "rome", "amsterdam", "vienna", "brussels", "copenhagen", "stockholm", "oslo",
+  "helsinki", "moscow", "kyiv", "warsaw", "prague", "budapest", "athens",
+  "istanbul", "ankara", "beijing", "shanghai", "tokyo", "osaka", "kyoto",
+  "yokohama", "seoul", "busan", "bangkok", "kualalumpur", "jakarta", "manila",
+  "hanoi", "dubai", "abudhabi", "riyadh", "jeddah", "mecca", "medina", "doha",
+  "cairo", "alexandria", "casablanca", "nairobi", "johannesburg", "capetown",
+  "sydney", "melbourne", "brisbane", "auckland", "newyork", "losangeles",
+  "chicago", "houston", "phoenix", "philadelphia", "sanantonio", "sandiego",
+  "dallas", "sanfrancisco", "austin", "seattle", "denver", "boston", "miami",
+  "atlanta", "washington", "toronto", "montreal", "vancouver", "calgary",
+  "ottawa", "mexicocity", "saopaulo", "riodejaneiro", "buenosaires", "bogota",
+  "lima", "santiago",
+
+  // Countries
+  "bangladesh", "india", "pakistan", "nepal", "bhutan", "srilanka", "maldives",
+  "afghanistan", "myanmar", "burma", "thailand", "vietnam", "cambodia", "laos",
+  "malaysia", "singapore", "indonesia", "philippines", "china", "japan", "korea",
+  "taiwan", "mongolia", "russia", "ukraine", "poland", "germany", "france",
+  "italy", "spain", "portugal", "unitedkingdom", "britain", "england", "scotland",
+  "wales", "ireland", "netherlands", "belgium", "switzerland", "austria",
+  "sweden", "norway", "denmark", "finland", "greece", "turkey", "cyprus",
+  "egypt", "saudiarabia", "emirates", "qatar", "kuwait", "oman", "bahrain",
+  "yemen", "iraq", "iran", "syria", "jordan", "lebanon", "israel", "palestine",
+  "morocco", "algeria", "tunisia", "libya", "sudan", "nigeria", "ghana", "kenya",
+  "ethiopia", "uganda", "tanzania", "southafrica", "zimbabwe", "australia",
+  "newzealand", "fiji", "canada", "unitedstates", "america", "mexico", "cuba",
+  "jamaica", "haiti", "panama", "costarica", "colombia", "venezuela", "brazil",
+  "argentina", "chile", "peru", "ecuador", "bolivia", "uruguay", "paraguay",
+
+  // Continents & Regions
+  "asia", "europe", "africa", "northamerica", "southamerica", "antarctica",
+  "oceania", "australasia", "middleeast", "scandinavia", "caribbean", "balkans",
+]);
+
+/**
+ * 4. Programming languages, keywords, and technical terminology across all programming.
+ */
+const BLOCKED_PROGRAMMING_WORDS = new Set([
+  // Languages
+  "python", "javascript", "typescript", "golang", "rust", "csharp", "ruby",
+  "swift", "kotlin", "html", "sql", "nosql", "powershell", "perl", "scala",
+  "elixir", "erlang", "haskell", "clojure", "lua", "fortran", "cobol", "assembly",
+  "dart", "solidity", "zig", "nim", "ocaml", "julia", "matlab", "racket",
+
+  // Core Keywords & Concepts across all languages
+  "syntax", "code", "coder", "coders", "coding", "program", "programs",
+  "programmer", "programmers", "programming", "software", "hardware", "computer",
+  "computers", "variable", "variables", "function", "functions", "method", "methods",
+  "class", "classes", "object", "objects", "array", "arrays", "string", "strings",
+  "number", "numbers", "boolean", "booleans", "integer", "integers", "float",
+  "floats", "double", "doubles", "list", "lists", "dict", "dictionary",
+  "dictionaries", "tuple", "tuples", "struct", "structs", "table", "tables",
+  "column", "columns", "row", "rows", "database", "databases", "server", "servers",
+  "client", "clients", "network", "networks", "query", "queries", "script",
+  "scripts", "terminal", "terminals", "console", "consoles", "shell", "shells",
+  "prompt", "command", "commands", "debug", "debugger", "error", "errors",
+  "exception", "exceptions", "bug", "bugs", "patch", "release", "version", "build",
+  "deploy", "token", "tokens", "session", "sessions", "cookie", "cookies",
+  "request", "requests", "response", "responses", "header", "headers", "payload",
+  "body", "api", "apis", "endpoint", "endpoints", "route", "routes", "router",
+  "middleware", "handler", "handlers", "controller", "controllers", "model",
+  "models", "view", "views", "component", "components", "hook", "hooks", "state",
+  "props", "event", "events", "loop", "loops", "while", "yield", "async", "await",
+  "promise", "promises", "import", "export", "default", "return", "returns",
+  "break", "continue", "delete", "select", "insert", "update", "create", "drop",
+  "alter", "index", "schema", "migration", "system", "memory", "storage", "thread",
+  "threads", "threading", "multithreading", "process", "processes",
+  "multiprocessing", "socket", "sockets", "packet", "packets", "protocol",
+  "binary", "byte", "bytes", "bits", "source", "target", "input", "output",
+  "stdin", "stdout", "stderr", "file", "files", "folder", "folders", "directory",
+  "path", "link", "domain", "host", "port", "proxy", "gateway", "cloud", "worker",
+  "workers", "service", "services", "daemon", "agent", "algorithm", "algorithms",
+  "logic", "statement", "statements", "compiler", "compilers", "operator",
+  "operators", "developer", "developers", "dev", "engineer", "engineers", "tech",
+  "technology", "internet", "website", "webpage", "browser", "backend", "frontend",
+  "fullstack", "stack", "queue", "queues", "heap", "heaps", "tree", "trees",
+  "graph", "graphs", "hash", "crypto", "cipher", "key", "values",
+  "cache", "buffer", "buffers", "stream", "streams", "mutex", "semaphore", "cpu",
+  "gpu", "ram", "rom", "disk", "drive", "device", "mobile", "desktop", "laptop",
+  "tablet", "screen", "monitor", "display", "keyboard", "mouse", "cursor", "button",
+  "click", "press", "scroll", "drag", "undo", "redo", "save", "load", "execute",
+  "run", "start", "stop", "pause", "resume", "exit", "quit", "kill", "abort",
+  "cancel", "timeout", "timer", "clock", "timestamp", "schedule", "cron", "task",
+  "tasks", "atomic", "static", "const", "void", "none", "nil", "null", "undefined",
+  "true", "false", "react", "node", "linux", "windows", "apple", "google",
+  "microsoft", "lambda", "assert", "pass", "raise", "finally", "except", "elif",
+  "self", "cls", "len", "range", "enumerate", "zip", "print", "var", "let", "func",
+  "fn", "interface", "typedef", "enum", "implements", "extends", "instanceof",
+  "typeof", "prototype", "constructor", "destructor", "this", "super", "throw",
+  "switch", "case", "public", "private", "protected", "abstract", "synchronized",
+  "volatile", "transient", "native", "package", "sizeof", "unsigned", "signed",
+  "short", "auto", "extern", "inline", "virtual", "override", "template",
+  "namespace", "using", "friend", "mutable", "constexpr", "nullptr", "malloc",
+  "free", "alloc", "dealloc", "channel", "goroutine", "defer", "panic", "recover",
+  "trait", "impl", "mut", "pub", "unsafe", "crate", "mod", "match", "ref",
+  "primary", "foreign", "join", "union", "distinct", "cascade", "truncate",
+  "commit", "rollback", "transaction", "orm", "crud", "http", "https", "tcp",
+  "udp", "dns", "url", "uri", "json", "xml", "yaml", "toml", "csv", "docker",
+  "kubernetes", "k8s", "pod", "pods", "cluster", "unix", "posix", "bash",
+]);
+
+/**
+ * Common English dictionary words (nouns, adjectives, verbs, adverbs, feelings, objects).
+ */
+const BLOCKED_ENGLISH_DICTIONARY_WORDS = new Set([
+  // Emotions, states, qualities
+  "frustrated", "frustrating", "frustration", "happy", "happiness", "sad", "sadness",
+  "angry", "anger", "bored", "boredom", "tired", "exhausted", "excited", "excitement",
+  "nervous", "calm", "peaceful", "crazy", "mad", "insane", "wild", "free", "freedom",
+  "brave", "coward", "afraid", "fear", "fearless", "strong", "strength", "weak",
+  "weakness", "rich", "poor", "hot", "cold", "warm", "cool", "fast", "speed",
+  "slow", "quick", "bright", "dark", "darkness", "light", "heavy", "soft", "hard",
+  "easy", "simple", "difficult", "complex", "clean", "dirty", "empty", "full",
+  "loud", "quiet", "silent", "silence", "sweet", "bitter", "sour", "salty",
+  "fresh", "stale", "safe", "danger", "dangerous", "alive", "dead", "death",
+  "healthy", "sick", "smart", "clever", "stupid", "dumb", "fool", "foolish",
+  "wise", "wisdom", "kind", "cruel", "nice", "mean", "good", "better", "best",
+  "bad", "worse", "worst", "great", "awesome", "terrible", "horrible", "beautiful",
+  "beauty", "ugly", "pretty", "handsome", "cute", "funny", "serious", "strange",
+  "weird", "normal", "ordinary", "special", "perfect", "flawed", "broken", "fixed",
+  "new", "old", "young", "ancient", "modern", "cheap", "expensive", "busy", "ready",
+  "done", "finished", "lost", "found", "lucky", "unlucky", "famous", "popular",
+  "secret", "magic", "magical", "mystic", "super", "ultra", "mega", "hyper",
+  "micro", "mini", "giant", "tiny", "huge", "small", "little", "large", "big",
+  "tall", "short", "fat", "thin", "wide", "narrow", "deep", "shallow", "high",
+  "low", "sharp", "dull", "smooth", "rough",
+
+  // Nouns: Things, places, nature, concepts
+  "thing", "things", "stuff", "item", "items", "piece", "pieces", "part", "parts",
+  "side", "sides", "front", "back", "top", "bottom", "inside", "outside", "center",
+  "middle", "edge", "corner", "surface", "space", "time", "year", "month", "week",
+  "day", "hour", "minute", "second", "moment", "morning", "noon", "afternoon",
+  "evening", "night", "midnight", "today", "yesterday", "tomorrow", "sunrise",
+  "sunset", "weather", "climate", "temperature", "season", "spring", "summer",
+  "autumn", "fall", "winter", "rain", "rainbow", "snow", "wind", "storm", "thunder",
+  "lightning", "cloud", "clouds", "sky", "sun", "moon", "star", "stars", "planet",
+  "earth", "world", "universe", "galaxy", "fire", "flame", "water", "ice", "smoke",
+  "dust", "sand", "mud", "rock", "pebble", "mountain", "hill", "valley",
+  "desert", "forest", "jungle", "woods", "tree", "trees", "plant", "plants",
+  "grass", "flower", "flowers", "leaf", "leaves", "root", "branch", "seed",
+  "fruit", "fruits", "vegetable", "vegetables", "river", "stream", "lake", "pond",
+  "sea", "ocean", "beach", "coast", "shore", "island", "cave", "bridge", "road",
+  "street", "highway", "avenue", "building", "house", "home", "room", "wall",
+  "floor", "ceiling", "roof", "door", "window", "gate", "fence", "garden", "park",
+  "yard", "kitchen", "bedroom", "bathroom", "office", "school", "college",
+  "university", "hospital", "church", "temple", "mosque", "market", "shop", "store",
+  "mall", "hotel", "restaurant", "cafe", "bar", "bank", "station", "airport",
+  "factory", "prison", "jail", "castle", "palace", "tower", "stadium", "theater",
+  "cinema", "library", "museum", "table", "chair", "desk", "bed", "couch", "sofa",
+  "shelf", "closet", "drawer", "box", "bottle", "cup", "glass", "plate", "bowl",
+  "fork", "spoon", "knife", "pot", "pan", "mirror", "lamp", "candle", "soap",
+  "towel", "blanket", "pillow", "curtain", "carpet", "rug", "bag", "purse",
+  "wallet", "backpack", "umbrella", "rope", "chain", "wire", "pipe", "tool",
+  "hammer", "nail", "screw", "saw", "brush", "comb", "scissors", "needle",
+  "cloth", "clothes", "clothing", "shirt", "tshirt", "pants", "trousers", "jeans",
+  "shorts", "skirt", "dress", "suit", "coat", "jacket", "sweater", "hoodie", "vest",
+  "underwear", "socks", "shoes", "boots", "sneakers", "sandals", "slippers", "hat",
+  "cap", "helmet", "gloves", "scarf", "belt", "tie", "jewelry", "ring", "necklace",
+  "bracelet", "earring", "glasses", "sunglasses", "book", "books", "paper", "page",
+  "pen", "pencil", "marker", "notebook", "letter", "envelope", "stamp", "card",
+  "postcard", "newspaper", "magazine", "poster", "map", "ticket", "passport",
+  "money", "dollar", "cent", "coin", "cash", "bill", "check", "cheque", "price",
+  "cost", "value", "tax", "fee", "debt", "loan", "wealth", "fortune", "food",
+  "meal", "breakfast", "lunch", "dinner", "supper", "snack", "bread", "toast",
+  "butter", "cheese", "egg", "eggs", "meat", "beef", "pork", "rice", "wheat",
+  "corn", "cereal", "flour", "pasta", "pizza", "burger", "sandwich", "soup",
+  "salad", "sauce", "spice", "sugar", "salt", "pepper", "oil", "honey", "jam",
+  "chocolate", "candy", "cake", "cookie", "pie", "icecream", "pudding", "drink",
+  "milk", "tea", "coffee", "juice", "soda", "beer", "wine", "whiskey", "vodka",
+  "cocktail", "sound", "noise", "voice", "music", "song", "melody", "rhythm",
+  "beat", "tune", "tone", "audio", "radio", "podcast", "video", "movie", "film",
+  "picture", "photo", "photograph", "image", "painting", "drawing", "sketch",
+  "art", "artwork", "artist", "game", "sport", "ball", "toy", "doll", "puzzle",
+  "match", "race", "fight", "battle", "war", "peace", "victory", "defeat", "win",
+  "loss", "score", "goal", "point", "points", "prize", "award", "medal", "trophy",
+  "champion", "winner", "loser", "player", "players", "team", "club", "league",
+  "crowd", "audience", "fan", "spectator", "car", "cars", "truck", "trucks",
+  "bus", "buses", "van", "vans", "taxi", "train", "subway", "metro", "tram",
+  "bike", "bikes", "bicycle", "motorcycle", "scooter", "boat", "ship", "yacht",
+  "submarine", "plane", "airplane", "aeroplane", "aircraft", "helicopter",
+  "rocket", "spacecraft", "vehicle", "engine", "motor", "wheel", "tire", "brake",
+  "fuel", "gas", "petrol", "diesel", "battery",
+
+  // Verbs & Actions
+  "run", "running", "runner", "runners", "walk", "walking", "walker", "jump",
+  "jumping", "hop", "skip", "fly", "flying", "fall", "falling", "climb", "climbing",
+  "crawl", "swim", "swimming", "swimmer", "dive", "diving", "drive", "driving",
+  "driver", "ride", "riding", "rider", "stand", "standing", "sit", "sitting",
+  "lie", "lying", "sleep", "sleeping", "wake", "waking", "eat", "eating", "drink",
+  "drinking", "cook", "cooking", "bake", "baking", "taste", "smell", "touch",
+  "hear", "listen", "listening", "see", "look", "looking", "watch", "watching",
+  "read", "reading", "reader", "write", "writing", "writer", "speak", "speaking",
+  "speaker", "talk", "talking", "tell", "say", "sing", "singing", "singer",
+  "dance", "dancing", "dancer", "play", "playing", "work", "working", "study",
+  "studying", "student", "teach", "teaching", "teacher", "learn", "learning",
+  "learner", "think", "thinking", "thought", "know", "knowing", "knowledge",
+  "understand", "remember", "forget", "believe", "doubt", "wish", "dream",
+  "dreaming", "want", "need", "like", "love", "loving", "lover", "hate", "hating",
+  "enjoy", "prefer", "choose", "decide", "try", "trying", "attempt", "help",
+  "helping", "helper", "serve", "protect", "defend", "attack", "fighting",
+  "fighter", "kill", "killing", "killer", "die", "dying", "live", "living",
+  "survive", "grow", "growing", "change", "changing", "creating", "creator",
+  "make", "making", "maker", "building", "builder", "breaking", "destroy",
+  "fixing", "repair", "cleaning", "wash", "washing", "buy", "buying", "buyer",
+  "sell", "selling", "seller", "pay", "paying", "spend", "saving", "give", "giving",
+  "take", "taking", "bring", "send", "sending", "receive", "get", "getting",
+  "find", "finding", "lose", "losing", "winning", "starting", "begin",
+  "beginning", "stopping", "finish", "finishing", "ending", "waiting",
+  "stay", "leave", "leaving", "going", "come", "coming", "returning",
+  "enter", "opening", "closing", "shut", "unlock", "push", "pushing", "pull",
+  "pulling", "lift", "dropping", "throwing", "catching", "hold", "holding",
+  "carry", "carrying", "move", "moving", "turning", "cut", "cutting", "tear",
+  "glue", "wrap", "cover", "hide", "hiding", "show", "showing", "discover",
+  "search", "searching", "follow", "following", "lead", "leading", "leader",
+
+  // Pronouns, prepositions, adverbs, handles
+  "anyone", "anybody", "anything", "everyone", "everybody", "everything",
+  "someone", "somebody", "something", "noone", "nobody", "nothing", "myself",
+  "yourself", "himself", "herself", "itself", "ourselves", "themselves",
+  "about", "above", "across", "after", "against", "along", "among", "around",
+  "before", "behind", "below", "beneath", "beside", "between", "beyond",
+  "during", "except", "through", "throughout", "toward", "towards", "under",
+  "underneath", "within", "without", "because", "although", "though", "unless",
+  "until", "either", "neither", "whether", "always", "never", "sometimes",
+  "often", "rarely", "seldom", "usually", "perhaps", "maybe", "probably",
+  "definitely", "really", "truly", "almost", "nearly", "quite", "very", "too",
+  "enough", "again", "already", "still", "soon", "together", "apart", "forever",
+  "hello", "goodbye", "thanks", "thank", "please", "sorry", "welcome",
+  "admin", "administrator", "root", "superuser", "sysadmin", "moderator",
+  "user", "member", "guest", "visitor", "anonymous", "anon", "master",
+  "pro", "noob", "newbie", "hacker", "cracker", "bot", "robot", "cyborg",
+  "ai", "npc", "clone", "alien", "zombie", "vampire", "ghost", "phantom",
+  "shadow", "ninja", "hero", "villain", "wizard", "witch", "warrior", "knight",
+  "lord", "prince", "princess", "god", "goddess", "devil", "demon", "angel",
+  "monster", "beast", "dragon", "sniper", "slayer", "legend", "expert", "guru",
+  "boss", "chief", "captain", "commander", "soldier", "titan", "phoenix",
+  "unicorn", "dummy", "test", "testing", "tested", "tester", "sample", "example",
+  "placeholder", "unknown", "person", "people", "human", "man", "woman", "child",
+  "children", "kid", "baby", "boy", "girl", "guy", "dude", "friend", "enemy",
+  "stranger", "neighbor", "family", "parent", "father", "mother", "dad", "mom",
+  "brother", "sister", "son", "daughter", "husband", "wife", "staff", "crowd",
+  "color", "colour", "red", "blue", "yellow", "purple", "pink",
 ]);
 
 const KEYBOARD_WALKS = [
@@ -71,97 +526,6 @@ const HOME_ROW_CLUSTERS = [
   new Set(["q", "w", "e", "r", "t"]),
   new Set(["z", "x", "c", "v", "b"]),
 ];
-
-const BLOCKED_ENGLISH_AND_TECH_WORDS = new Set([
-  // Programming & tech words
-  "syntax", "code", "coder", "coding", "program", "programmer", "programming",
-  "computer", "software", "hardware", "variable", "function", "method", "class",
-  "object", "array", "string", "number", "boolean", "integer", "float", "double",
-  "list", "dict", "dictionary", "tuple", "struct", "table", "column", "row",
-  "database", "server", "client", "network", "query", "script", "terminal",
-  "console", "shell", "prompt", "command", "debug", "debugger", "error",
-  "exception", "bug", "patch", "release", "version", "build", "deploy", "token",
-  "session", "cookie", "request", "response", "header", "payload", "body", "api",
-  "endpoint", "route", "router", "middleware", "handler", "controller", "model",
-  "view", "component", "hook", "state", "props", "event", "loop", "while", "yield",
-  "async", "await", "promise", "import", "export", "default", "return", "break",
-  "continue", "delete", "select", "insert", "update", "create", "drop", "alter",
-  "index", "schema", "migration", "system", "memory", "storage", "thread",
-  "process", "socket", "packet", "protocol", "binary", "byte", "bytes", "bits",
-  "source", "target", "input", "output", "stdin", "stdout", "stderr", "file",
-  "folder", "directory", "path", "link", "domain", "host", "port", "proxy",
-  "gateway", "cloud", "worker", "service", "daemon", "agent", "algorithm",
-  "logic", "statement", "compiler", "operator", "developer", "engineer",
-  "tech", "technology", "internet", "website", "webpage", "browser", "backend",
-  "frontend", "fullstack", "stack", "queue", "heap", "tree", "graph", "hash",
-  "crypto", "cipher", "key", "value", "cache", "buffer", "stream", "mutex",
-  "cpu", "gpu", "ram", "rom", "disk", "drive", "device", "mobile", "desktop",
-  "laptop", "tablet", "screen", "monitor", "display", "keyboard", "mouse",
-  "cursor", "button", "click", "press", "scroll", "drag", "undo", "redo",
-  "save", "load", "execute", "run", "start", "stop", "pause", "resume",
-  "exit", "quit", "kill", "abort", "cancel", "timeout", "timer", "clock",
-  "timestamp", "schedule", "cron", "task", "atomic", "static", "const", "void",
-  "none", "null", "undefined", "true", "false", "python", "javascript",
-  "typescript", "html", "css", "java", "rust", "golang", "react", "node",
-  "linux", "windows", "apple", "google", "microsoft",
-
-  // Administrative / gaming / generic handles
-  "admin", "administrator", "root", "superuser", "sysadmin", "moderator",
-  "user", "member", "guest", "visitor", "anonymous", "anon", "learner",
-  "student", "teacher", "instructor", "tutor", "master", "player", "gamer",
-  "pro", "noob", "newbie", "hacker", "cracker", "bot", "robot", "cyborg",
-  "ai", "npc", "clone", "alien", "zombie", "vampire", "ghost", "phantom",
-  "shadow", "ninja", "hero", "villain", "wizard", "witch", "warrior", "knight",
-  "lord", "prince", "princess", "god", "goddess", "devil", "demon", "angel",
-  "monster", "beast", "dragon", "tiger", "lion", "wolf", "bear", "eagle",
-  "hawk", "falcon", "snake", "viper", "cobra", "shark", "spider", "scorpion",
-  "sniper", "killer", "slayer", "champion", "legend", "expert", "guru",
-  "boss", "leader", "chief", "captain", "commander", "soldier", "fighter",
-  "titan", "giant", "phoenix", "unicorn",
-
-  // Common English nouns, verbs & placeholders
-  "apple", "banana", "orange", "lemon", "mango", "grape", "peach", "bread",
-  "butter", "cheese", "meat", "chicken", "fish", "egg", "milk", "water",
-  "coffee", "tea", "juice", "soda", "beer", "wine", "soup", "salad", "rice",
-  "sugar", "salt", "pepper", "oil", "sauce", "food", "drink", "meal", "table",
-  "chair", "desk", "couch", "bed", "door", "window", "wall", "floor", "room",
-  "house", "home", "apartment", "building", "office", "store", "shop", "market",
-  "street", "road", "avenue", "bridge", "city", "town", "village", "country",
-  "world", "planet", "earth", "moon", "sun", "star", "sky", "cloud", "rain",
-  "snow", "wind", "storm", "fire", "ice", "rock", "sand", "dust", "mud",
-  "plant", "grass", "leaf", "flower", "garden", "park", "river", "stream",
-  "lake", "sea", "ocean", "beach", "mountain", "hill", "valley", "desert",
-  "island", "animal", "dog", "cat", "bird", "horse", "cow", "pig", "sheep",
-  "duck", "mouse", "rat", "rabbit", "deer", "car", "truck", "bus", "van",
-  "train", "plane", "boat", "ship", "bike", "wheel", "engine", "motor",
-  "book", "paper", "page", "pen", "pencil", "notebook", "letter", "word",
-  "sentence", "story", "song", "music", "sound", "noise", "voice", "photo",
-  "picture", "image", "movie", "film", "video", "game", "sport", "ball",
-  "shirt", "pants", "shoes", "hat", "coat", "jacket", "dress", "suit", "tie",
-  "watch", "bag", "box", "bottle", "cup", "glass", "plate", "bowl", "money",
-  "dollar", "cash", "coin", "price", "cost", "bank", "bill", "card", "account",
-  "profile", "setting", "settings", "option", "options", "shape", "circle",
-  "square", "triangle", "color", "colour", "red", "blue", "yellow", "purple",
-  "pink", "person", "people", "human", "man", "woman", "child", "children",
-  "kid", "baby", "boy", "girl", "guy", "dude", "friend", "enemy", "stranger",
-  "neighbor", "family", "parent", "father", "mother", "dad", "mom", "brother",
-  "sister", "son", "daughter", "husband", "wife", "staff", "team", "group",
-  "crowd", "club", "party", "time", "year", "month", "week", "day", "hour",
-  "minute", "second", "morning", "noon", "afternoon", "evening", "night",
-  "midnight", "today", "yesterday", "tomorrow", "thing", "stuff", "item",
-  "piece", "part", "side", "name", "title", "label", "sample", "example",
-  "dummy", "test", "testing", "tested", "tester", "update", "random",
-  "secret", "magic", "cool", "super", "ultra", "mega", "hyper", "micro",
-  "mini", "good", "better", "best", "bad", "worse", "worst", "great",
-  "awesome", "nice", "fine", "hot", "cold", "warm", "fast", "slow", "quick",
-  "heavy", "light", "dark", "bright", "soft", "hard", "easy", "simple",
-  "clean", "dirty", "empty", "full", "rich", "poor", "fresh", "sweet",
-  "loud", "quiet", "silent", "strong", "weak", "safe", "danger", "happy",
-  "sad", "angry", "calm", "wild", "free", "busy", "ready", "done", "finished",
-  "next", "first", "last", "hello", "goodbye", "thanks", "thank", "please",
-  "sorry", "welcome", "nothing", "everything", "something", "anything",
-  "asdf", "qwerty", "placeholder", "unknown",
-]);
 
 /**
  * Checks whether a word matches keyboard walking or spatial mashing patterns.
@@ -218,13 +582,124 @@ export function isKeyboardPattern(word: string): boolean {
   return false;
 }
 
+export type BlockedNameCheck = {
+  blocked: boolean;
+  category?: string;
+  baseWord?: string;
+  reason?: string;
+};
+
 /**
- * Checks whether a word is an English dictionary word or tech term rather than a personal name.
+ * Checks whether a name token is or contains:
+ * 1. Japanese cartoon characters' names
+ * 2. Words disguised with 1 or 2 letters at the start or end (e.g. FrustratedFI, xSyntax)
+ * 3. Animal, bird, fish, reptile, or place names
+ * 4. Programming-related keywords or technical terms across all programming
+ * 5. General English dictionary words
+ */
+export function checkBlockedNamePart(rawToken: string): BlockedNameCheck {
+  const token = rawToken.toLowerCase().trim();
+  if (token.length < 2) return { blocked: false };
+
+  // 1. If explicitly in known real names whitelist, allow immediately
+  if (KNOWN_REAL_NAMES.has(token)) {
+    return { blocked: false };
+  }
+
+  function getCategory(word: string): string | null {
+    if (BLOCKED_ANIME_AND_CARTOON_NAMES.has(word)) return "Japanese cartoon / anime character name";
+    if (BLOCKED_PROGRAMMING_WORDS.has(word)) return "programming keyword or technical term";
+    if (BLOCKED_ANIMALS_AND_BIRDS.has(word)) return "animal / bird / wildlife name";
+    if (BLOCKED_PLACE_NAMES.has(word)) return "place / city / country name";
+    if (BLOCKED_ENGLISH_DICTIONARY_WORDS.has(word)) return "English dictionary word";
+    return null;
+  }
+
+  // 2. Exact match check
+  const exactCategory = getCategory(token);
+  if (exactCategory) {
+    return {
+      blocked: true,
+      category: exactCategory,
+      baseWord: token,
+      reason: `"${rawToken}" is a ${exactCategory}, not a personal name.`,
+    };
+  }
+
+  // 3. Check CamelCase / transition tokens (e.g. "FrustratedFI" -> "Frustrated", "FI")
+  const camelParts = rawToken.replace(/([a-z])([A-Z])/g, "$1 $2").split(/\s+/);
+  if (camelParts.length > 1) {
+    for (const cp of camelParts) {
+      const cpLower = cp.toLowerCase().trim();
+      if (cpLower.length >= 3 && !KNOWN_REAL_NAMES.has(cpLower)) {
+        const cat = getCategory(cpLower);
+        if (cat) {
+          return {
+            blocked: true,
+            category: cat,
+            baseWord: cpLower,
+            reason: `"${rawToken}" contains an ${cat} ("${cp}"). Names cannot combine English words or cartoon characters.`,
+          };
+        }
+      }
+    }
+  }
+
+  // 4. Check affixes: 1 or 2 letters combined at start, end, or both (e.g. "FrustratedFI", "xSyntax", "TigerXY")
+  const affixCandidates: Array<{ candidate: string; description: string }> = [
+    { candidate: token.slice(0, -1), description: "appended letter" },
+    { candidate: token.slice(0, -2), description: "appended letters" },
+    { candidate: token.slice(1), description: "prepended letter" },
+    { candidate: token.slice(2), description: "prepended letters" },
+    { candidate: token.slice(1, -1), description: "prepended and appended letters" },
+    { candidate: token.slice(1, -2), description: "prepended and appended letters" },
+    { candidate: token.slice(2, -1), description: "prepended and appended letters" },
+  ];
+
+  for (const { candidate, description } of affixCandidates) {
+    if (candidate.length >= 3 && !KNOWN_REAL_NAMES.has(candidate)) {
+      const cat = getCategory(candidate);
+      if (cat) {
+        const article = /^[aeiou]/i.test(cat) ? "an" : "a";
+        return {
+          blocked: true,
+          category: cat,
+          baseWord: candidate,
+          reason: `"${rawToken}" contains ${article} ${cat} ("${candidate}") combined with ${description}. Please enter your real personal name.`,
+        };
+      }
+    }
+  }
+
+  // 5. Check common grammatical inflection suffixes (e.g., "tigers", "foxes", "running", "coded")
+  const inflectionSuffixes = ["ing", "tion", "ness", "ment", "ies", "es", "ed", "er", "ly", "s"];
+  for (const suff of inflectionSuffixes) {
+    if (token.length > suff.length + 2 && token.endsWith(suff)) {
+      const stem = token.slice(0, -suff.length);
+      if (stem.length >= 3 && !KNOWN_REAL_NAMES.has(stem)) {
+        const cat = getCategory(stem);
+        if (cat) {
+          const article = /^[aeiou]/i.test(cat) ? "an" : "a";
+          return {
+            blocked: true,
+            category: cat,
+            baseWord: stem,
+            reason: `"${rawToken}" is derived from ${article} ${cat} ("${stem}"). Please enter your real personal name.`,
+          };
+        }
+      }
+    }
+  }
+
+  return { blocked: false };
+}
+
+/**
+ * Checks whether a word is a blocked English dictionary word, cartoon character,
+ * animal, place, programming term, or affix-disguised term.
  */
 export function isBlockedEnglishWord(word: string): boolean {
-  const lower = word.toLowerCase().trim();
-  if (KNOWN_REAL_NAMES.has(lower)) return false;
-  return BLOCKED_ENGLISH_AND_TECH_WORDS.has(lower);
+  return checkBlockedNamePart(word).blocked;
 }
 
 export type NameValidationResult = {
@@ -318,13 +793,26 @@ export function validateNameMeaningfulness(name: string): NameValidationResult {
     };
   }
 
-  // 5. English dictionary / programming words check
+  // 5. English dictionary, cartoon, animal, place, programming, and affix check
   for (const part of parts) {
-    if (isBlockedEnglishWord(part)) {
+    // If part contains hyphen (e.g. "Tiger-King" or "Anne-Marie"), check subparts
+    const subparts = part.split("-").filter(Boolean);
+    for (const sub of subparts) {
+      const subCheck = checkBlockedNamePart(sub);
+      if (subCheck.blocked) {
+        return {
+          valid: false,
+          isForbidden: true,
+          reason: subCheck.reason,
+        };
+      }
+    }
+    const fullCheck = checkBlockedNamePart(part);
+    if (fullCheck.blocked) {
       return {
         valid: false,
         isForbidden: true,
-        reason: `"${part}" is a dictionary/programming word, not a personal name.`,
+        reason: fullCheck.reason,
       };
     }
   }

@@ -95,7 +95,7 @@ import {
   validSecurityAnswer,
 } from "@/lib/security-questions";
 import { awardOneTimeReward, checkAndApplyNameChange } from "@/lib/xp/service";
-import { ONE_TIME_REWARDS } from "@/lib/xp/contracts";
+import { ONE_TIME_REWARDS, validateNameMeaningfulness } from "@/lib/xp/contracts";
 
 const firstIssue = (error: { issues: { message: string }[] }) =>
   error.issues[0]?.message ?? "Please check the form and try again.";
@@ -143,6 +143,14 @@ export async function signUp(
     if (!parsed.success) return { ok: false, message: firstIssue(parsed.error) };
 
     const { username, name, password } = parsed.data;
+
+    const nameValidation = validateNameMeaningfulness(name);
+    if (!nameValidation.valid && nameValidation.isForbidden) {
+      return {
+        ok: false,
+        message: nameValidation.reason ?? "Please provide your real first and last name.",
+      };
+    }
 
     if (await getUserByUsername(username)) {
       return {
