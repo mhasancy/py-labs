@@ -139,6 +139,7 @@ async function execute(request: ExecuteRequest): Promise<void> {
     if (waiting || taken >= MAX_INPUT_REQUESTS) throw new Error("The program exceeded the input prompt limit.");
     // An explicitly supplied stdin buffer is consumed once, never replayed.
     if (cursor < lines.length) return Promise.resolve(lines[cursor++]);
+    if (!request.interactive) throw new Error("EOFError: EOF when reading a line");
     const text = typeof prompt === "string" ? prompt : "";
     const input: InputPrompt = { runId: request.runId, promptId: crypto.randomUUID(), prompt: new TextDecoder().decode(encoder.encode(text).subarray(0, MAX_PROMPT_BYTES - 4)), index: taken++ };
     return new Promise<string>((resolve, reject) => {

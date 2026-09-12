@@ -89,8 +89,8 @@ describe("Round 3 XP Contracts and Rules", () => {
   });
 
   describe("Worked Example Rule (Section A3)", () => {
-    it("requires code difference and different output from starter output, awarding 1 XP", () => {
-      expect(XP_VALUES.WORKED_EXAMPLE).toBe(1);
+    it("requires code difference and different output from starter output, awarding 2 XP", () => {
+      expect(XP_VALUES.WORKED_EXAMPLE).toBe(2);
       const originalCode = 'print("Hello World")';
       const modifiedCode = 'print("Hello Python")';
       const starterOutput = "Hello World\n";

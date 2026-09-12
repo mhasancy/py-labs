@@ -29,60 +29,68 @@ export default function DashboardLoading() {
         ))}
       </div>
 
-      {/* 2-Column Section: Daily Goal & Activity Heatmap */}
-      <div className="grid gap-6 xl:grid-cols-2">
-        {/* Daily Goal Card Skeleton */}
-        <div className="rounded-xl border border-border bg-card p-5 sm:p-6 space-y-5">
+      {/* Learning Activity 120-day Heatmap (Full Width) */}
+      <div className="rounded-xl border border-border bg-card p-5 sm:p-6 space-y-4">
+        <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Skeleton className="h-5 w-5 rounded-md" />
-            <Skeleton className="h-6 w-28" />
-          </div>
-          <div className="flex items-end justify-between gap-4">
-            <div className="space-y-2">
-              <Skeleton className="h-9 w-24" />
-              <Skeleton className="h-4 w-44" />
+            <div className="space-y-1">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-3 w-48" />
             </div>
-            <Skeleton className="h-6 w-20 rounded-full" />
           </div>
-          <Skeleton className="h-2 w-full rounded-full" />
+          <Skeleton className="h-4 w-28" />
         </div>
-
-        {/* Activity Heatmap Card Skeleton */}
-        <div className="rounded-xl border border-border bg-card p-5 sm:p-6 space-y-5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Skeleton className="h-5 w-5 rounded-md" />
-              <Skeleton className="h-6 w-24" />
-            </div>
-            <Skeleton className="h-4 w-32" />
-          </div>
-          {/* Heatmap dot matrix skeleton */}
-          <div className="grid grid-flow-col grid-rows-7 gap-1.5 overflow-hidden py-1">
-            {Array.from({ length: 84 }, (_, i) => (
-              <Skeleton key={i} className="h-3 w-3 rounded-xs" />
+        <div className="w-full overflow-x-auto">
+          <div className="flex flex-col gap-1.5 min-w-[700px]">
+            {Array.from({ length: 5 }, (_, row) => (
+              <div key={row} className="flex gap-1.5">
+                {Array.from({ length: 24 }, (_, col) => (
+                  <Skeleton key={col} className="h-5 flex-1 min-w-[18px] rounded-[3px]" />
+                ))}
+              </div>
             ))}
           </div>
         </div>
       </div>
 
-      {/* Course Next Up & Recent Activity Section */}
-      <div className="grid gap-6 xl:grid-cols-2">
-        <div className="rounded-xl border border-border bg-card p-5 sm:p-6 space-y-4">
-          <Skeleton className="h-5 w-36" />
+      {/* 3-Column Section: Next Action, Daily Goal, Keep the momentum */}
+      <div className="grid gap-6 xl:grid-cols-3">
+        {/* Next Lesson / Continue learning */}
+        <div className="rounded-xl border border-primary/30 bg-primary/5 p-5 sm:p-6 space-y-4">
+          <Skeleton className="h-5 w-28 rounded-full" />
+          <Skeleton className="h-6 w-44" />
           <Skeleton className="h-4 w-full" />
           <div className="flex items-center justify-between pt-2">
             <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-9 w-28 rounded-lg" />
+            <Skeleton className="h-9 w-32 rounded-lg" />
           </div>
         </div>
 
+        {/* Daily Goal */}
         <div className="rounded-xl border border-border bg-card p-5 sm:p-6 space-y-4">
-          <Skeleton className="h-5 w-32" />
-          <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-5 w-5 rounded-md" />
+            <Skeleton className="h-5 w-24" />
+          </div>
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-20" />
+            <Skeleton className="h-3.5 w-36" />
+          </div>
+          <Skeleton className="h-2 w-full rounded-full" />
+        </div>
+
+        {/* Keep the momentum / Recent activity */}
+        <div className="rounded-xl border border-border bg-card p-5 sm:p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-5 w-5 rounded-md" />
+            <Skeleton className="h-5 w-36" />
+          </div>
+          <div className="space-y-2.5">
             {Array.from({ length: 3 }, (_, i) => (
-              <div key={i} className="flex items-center justify-between py-2 border-b border-border/40 last:border-0">
-                <Skeleton className="h-4 w-40" />
-                <Skeleton className="h-4 w-16" />
+              <div key={i} className="flex items-center justify-between py-1.5 border-b border-border/40 last:border-0">
+                <Skeleton className="h-3.5 w-36" />
+                <Skeleton className="h-3 w-16" />
               </div>
             ))}
           </div>

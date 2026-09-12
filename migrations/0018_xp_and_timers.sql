@@ -175,12 +175,12 @@ CREATE TRIGGER learning_lesson_insert AFTER INSERT ON lesson_progress WHEN NEW.c
 END;
 
 CREATE TRIGGER learning_lesson_update AFTER UPDATE OF completed, user_id ON lesson_progress BEGIN
- UPDATE user_learning_stats SET lessons_completed=lessons_completed-OLD.completed, xp=MAX(0, xp-OLD.completed*10) WHERE user_id=OLD.user_id;
+ UPDATE user_learning_stats SET lessons_completed=MAX(0, lessons_completed-OLD.completed), xp=MAX(0, xp-OLD.completed*10) WHERE user_id=OLD.user_id;
  UPDATE user_learning_stats SET lessons_completed=lessons_completed+NEW.completed, xp=xp+NEW.completed*10 WHERE user_id=NEW.user_id;
 END;
 
 CREATE TRIGGER learning_lesson_delete AFTER DELETE ON lesson_progress WHEN OLD.completed=1 BEGIN
- UPDATE user_learning_stats SET lessons_completed=lessons_completed-1, xp=MAX(0, xp-10) WHERE user_id=OLD.user_id;
+ UPDATE user_learning_stats SET lessons_completed=MAX(0, lessons_completed-1), xp=MAX(0, xp-10) WHERE user_id=OLD.user_id;
 END;
 
 CREATE TRIGGER learning_best_insert AFTER INSERT ON learning_quiz_best BEGIN

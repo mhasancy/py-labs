@@ -27,7 +27,7 @@ export function Blocks({
             return (
               <div
                 key={index}
-                className="prose-lesson"
+                className="prose-lesson w-full max-w-none"
                 dangerouslySetInnerHTML={{ __html: block.html }}
               />
             );
@@ -36,7 +36,7 @@ export function Blocks({
             return (
               <aside
                 key={index}
-                className={`prose-lesson my-5 rounded-md border-l-4 bg-bg-subtle/40 px-4 py-3 text-[15px] ${
+                className={`prose-lesson w-full max-w-none my-5 rounded-md border-l-4 bg-bg-subtle/40 px-4 py-3 text-[15px] ${
                   block.tone === "warn" ? "border-warn" : "border-primary"
                 }`}
                 dangerouslySetInnerHTML={{ __html: block.html }}
@@ -105,6 +105,7 @@ export function Blocks({
                 caption={block.caption}
                 runnable={block.runnable !== false}
                 expectedOutput={block.output}
+                suggestedChange={block.suggestedChange}
                 lessonId={lessonId}
                 isWorkedExample={Boolean(lessonId && block.runnable !== false)}
               />
