@@ -34,7 +34,7 @@ export default async function XpTrackerPage() {
   const breakdown = user ? await getUserXpBreakdown(user.id) : {};
 
   return (
-    <div className="mx-auto max-w-4xl space-y-10" data-testid="xp-tracker-page">
+    <div className="mx-auto max-w-5xl space-y-10" data-testid="xp-tracker-page">
       <PageHeader
         eyebrow="Gamification & Progress"
         title="XP System & Tracker"

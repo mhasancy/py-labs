@@ -68,7 +68,7 @@ export default async function FinalExamPage() {
     FINAL_EXAM_SIZE,
   );
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-5xl">
       <Crumbs
         items={[
           { label: "Quizzes", href: "/quizzes" },

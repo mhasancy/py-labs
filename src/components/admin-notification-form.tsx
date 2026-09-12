@@ -62,11 +62,11 @@ export function AdminNotificationForm() {
         {/* Target Audience selection */}
         <div className="space-y-1.5">
           <label className="text-xs font-semibold text-fg">Target Audience</label>
-          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => setTargetType("broadcast")}
-              className={`flex items-center justify-center gap-2 rounded-lg border p-2.5 text-xs font-semibold transition-all ${
+              className={`flex h-9 items-center justify-center gap-1.5 rounded-lg border px-2 text-xs font-semibold transition-all ${
                 targetType === "broadcast"
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-border bg-bg-subtle text-muted-fg hover:bg-card hover:text-fg"
@@ -79,7 +79,7 @@ export function AdminNotificationForm() {
             <button
               type="button"
               onClick={() => setTargetType("specific")}
-              className={`flex items-center justify-center gap-2 rounded-lg border p-2.5 text-xs font-semibold transition-all ${
+              className={`flex h-9 items-center justify-center gap-1.5 rounded-lg border px-2 text-xs font-semibold transition-all ${
                 targetType === "specific"
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-border bg-bg-subtle text-muted-fg hover:bg-card hover:text-fg"

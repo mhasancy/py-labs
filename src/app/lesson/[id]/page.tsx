@@ -70,7 +70,7 @@ export default async function LessonPage({
   const next = nextLesson(lesson.id);
 
   return (
-    <article className="mx-auto max-w-3xl">
+    <article className="mx-auto max-w-5xl">
       <Crumbs
         items={[
           { label: "Course", href: "/course" },
