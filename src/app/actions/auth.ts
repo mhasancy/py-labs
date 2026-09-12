@@ -443,10 +443,10 @@ export async function updateMyProfile(
   }
 
   const nameCheck = await checkAndApplyNameChange(me.id, { name, forceProceed });
-  if (!nameCheck.ok && nameCheck.requiresConfirmation) {
+  if (!nameCheck.ok) {
     return {
       ok: false,
-      requiresConfirmation: true,
+      requiresConfirmation: nameCheck.requiresConfirmation,
       message: nameCheck.message ?? "Changing to a non-meaningful name will deduct 20 XP immediately plus an ongoing -5 XP/day penalty.",
     };
   }
