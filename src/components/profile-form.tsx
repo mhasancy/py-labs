@@ -70,7 +70,7 @@ export function ProfileNameForm({
       <input type="hidden" name="name" value={fullName} readOnly />
       <Field
         label="Display name"
-        hint="4–30 characters. Shown on the leaderboard, certificates and your profile."
+        hint="4–30 characters. Real personal first and last name (English dictionary words, cartoon characters, animals, places, and programming terms are strictly forbidden)."
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <Input
@@ -89,6 +89,8 @@ export function ProfileNameForm({
             placeholder="Last name"
             value={lastName}
             onChange={(event) => setLastName(event.target.value)}
+            required
+            minLength={2}
             maxLength={30}
             autoComplete="family-name"
             data-testid="input-last-name"
@@ -107,7 +109,7 @@ export function ProfileNameForm({
               {nameValidation.reason}
             </p>
             <p className="text-muted-fg leading-relaxed">
-              Names cannot be English dictionary words, programming keywords, numbers, or keyboard patterns (e.g. keyboard mashing or walks). Please enter your real first and last name.
+              Names cannot be English dictionary words, Japanese cartoon/anime characters, animals, birds, places, programming keywords, numbers, or keyboard patterns. Words with prepended or appended letters (e.g. FrustratedFI) are also forbidden. Please enter your real personal first and last name.
             </p>
           </div>
         ) : isMeaningful ? (

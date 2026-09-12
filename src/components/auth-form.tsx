@@ -160,6 +160,8 @@ export function AuthForm({
                 <Input
                   autoComplete="family-name"
                   aria-label="Last name"
+                  required
+                  minLength={2}
                   maxLength={29}
                   placeholder="Last name"
                   value={lastName}
