@@ -1,4 +1,6 @@
-# Performance Audit — PyQuest
+> Historical discovery/audit snapshot, preserved as evidence of earlier code. This file does not describe v1.7 configuration, current dependencies or current test results. Use the [current architecture](../ARCHITECTURE.md), [security implementation summary](../SECURITY_AUDIT_SUMMARY.md) and [testing evidence](../TESTING_EVIDENCE.md) for present decisions.
+
+# Performance Audit — PyLabs
 
 Measurements are from the executed production build (`pnpm build`, Next 16.3.3 + Turbopack,
 40 routes, ~22 s compile) and static analysis. Where I could not measure, I say so.

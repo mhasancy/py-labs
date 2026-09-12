@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/ui";
 import { NotesList } from "@/components/notes-list";
 import { getLesson } from "@/content";
-import { listNotes } from "@/lib/queries";
+import { listNotes } from "@/db/queries/learning";
 import { currentUser, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {

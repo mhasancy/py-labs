@@ -1,76 +1,23 @@
-# PyLabs / PyQuest — Documentation Portal
+# PyLabs documentation index — v1.7.6
 
-Welcome to the PyLabs complete engineering and operational documentation. This portal indexes all technical guides, architectural specifications, runbooks, and audit findings for the project.
+Use the current implementation and measured evidence for decisions. Historical audits and pre-hardening reports remain available to explain the changes; their older test totals, resource placeholders and product claims are not current acceptance results.
 
----
+| Area | Current references |
+|---|---|
+| Release overview and copyable source | [README](../README.md), [release notes since v1.5](RELEASE_NOTES_SINCE_1_5.md), [v1.7.6 update](V1_7_6_UPDATE.md), [v1.7.3 update](V1_7_3_UPDATE.md), [manifest](../MANIFEST.md), [P2 implementation](P2_IMPLEMENTATION.md), [complete files](COMPLETE_UPDATED_FILES.md) |
+| Architecture and developer rules | [Architecture](ARCHITECTURE.md), [AGENTS](../AGENTS.md), [developer setup](DEVELOPER_GUIDE.md), [domain refactoring](P2_DOMAIN_REFACTOR.md) |
+| Database, sessions and performance | [Database performance](DATABASE_PERFORMANCE.md), [D1 read replication](D1_READ_REPLICAS.md), [migration runbook](MIGRATION_RUNBOOK.md), [rollback procedures](MIGRATION_ROLLBACK.md) |
+| Storage and recovery | [Storage implementation](IMPLEMENTATION_STORAGE.md), [legacy import](DATA_IMPORT.md), [retention](DATA_RETENTION.md) |
+| Authentication and assessments | [Authentication implementation](IMPLEMENTATION_AUTH.md), [credential rotation](CREDENTIAL_ROTATION.md), [learning engine](CONTENT_AND_LEARNING_ENGINE.md), [assessment implementation](IMPLEMENTATION_ASSESSMENT.md) |
+| Browser execution and caching | [Runner isolation](IMPLEMENTATION_RUNNER.md), [cache strategy](CACHING_STRATEGY.md), [frontend changes](P2_FRONTEND.md), [editor assets](THIRD_PARTY_EDITOR_ASSETS.md) |
+| HTTP and Server Actions | [API reference](API_REFERENCE.md), [contracts](API_CONTRACTS.md), [OpenAPI](../openapi.yaml) |
+| Quality and measured results | [Testing evidence](TESTING_EVIDENCE.md), [performance measurements](PERFORMANCE_IMPROVEMENTS.md), [coverage scope](COVERAGE_POLICY.md), [accessibility](ACCESSIBILITY_REPORT.md), [native Worker checks](WORKER_RUNTIME_SMOKE.md) |
+| Deployment and incidents | [Checklist](DEPLOYMENT_CHECKLIST.md), [Cloudflare deployment](CLOUDFLARE_DEPLOYMENT.md), [observability](OBSERVABILITY_RUNBOOK.md), [alert rules](ALERTING_RULES.md), [incident response](INCIDENT_RESPONSE.md) |
+| Privacy and institutions | [Data retention](DATA_RETENTION.md), [privacy assessment](PRIVACY_IMPACT_ASSESSMENT.md), [privacy/API changes](P2_PRIVACY_AND_OPERATIONS.md) |
+| Dependencies and supply chain | [Dependency management](DEPENDENCY_MANAGEMENT.md), [security fix register](SECURITY_AUDIT_SUMMARY.md), [third-party editor notices](THIRD_PARTY_EDITOR_ASSETS.md) |
 
-## Quick Navigation
+Local development uses Node 24 and pnpm 11.19.0. Production uses native Cloudflare bindings; explicit local SQLite/filesystem flags must never be deployed. Existing migrations 0001–0013 remain immutable, followed by P2 migrations 0014/0015, read-budget migration **0016** and quiz-XP migration **0017**. v1.7.6 is a presentation-only patch that adds no migration and requires matching protocol-v3 app/runner components and refreshed clients. See [D1 read-quota status](D1_READ_QUOTA_STATUS.md) for measured costs. D1 has no interactive transaction callback across asynchronous network operations.
 
-```
-                                  ┌─────────────────────────────┐
-                                  │   PyLabs Documentation      │
-                                  └──────────────┬──────────────┘
-                                                 │
-         ┌───────────────────┬───────────────────┼───────────────────┬───────────────────┐
-         ▼                   ▼                   ▼                   ▼                   ▼
-  [Architecture]       [Data Layer]        [Storage & R2]       [Auth & Sec]        [Learning]
-  Architecture.md     Database.md         Storage.md          Auth.md             Content.md
-```
+Storage capacity is retained bytes, including reservations and pending deletions; it is not a monthly upload-turnover budget. Python runs in an independent-origin disposable browser worker; submitted/saved work can still be stored by the application. Server-scored assessments and self-reported coding practice have different trust levels. The linked runbooks contain the actual contracts and limits.
 
-### Core Technical Manuals
-
-1. **[Architecture & Runtime Blueprint](ARCHITECTURE.md)**
-   * High-level system architecture, OpenNext on Cloudflare Workers (`workerd`).
-   * Dual runtime design: Cloudflare D1/R2 bindings vs local Node/SQLite/filesystem.
-   * End-to-end request lifecycle, Server Actions, route handlers, and client-side Pyodide WASM execution.
-
-2. **[Database & Migration Guide](DATABASE_AND_MIGRATIONS.md)**
-   * Drizzle ORM schema dictionary (20+ tables).
-   * Portable data layer (`src/db/client.ts` and `src/lib/queries.ts`).
-   * Atomic operations with `runAtomic()` (`db.batch()` on D1 vs `BEGIN/COMMIT` on SQLite).
-   * Authoring ordered migrations (`migrations/*.sql`).
-   * Legacy SQLite data import and verification tools.
-
-3. **[Object Storage & R2 Manual](STORAGE_AND_R2.md)**
-   * Native R2 `BUCKET` binding and local disk fallback (`src/lib/storage.ts`).
-   * Monthly budget ceilings (9.8 GB upload ceiling, 900,000 Class A operations).
-   * Rate limiting (30 uploads/hour) and emergency kill switch (`STORAGE_PAUSED="true"`).
-   * Stored XSS defense via strict `Content-Disposition: attachment` downloads.
-
-4. **[Authentication & Security Specification](AUTHENTICATION_AND_SECURITY.md)**
-   * Opaque Web Crypto session tokens with `httpOnly`, `SameSite=Lax` cookies.
-   * PBKDF2-SHA256 password hashing and lazy bcrypt dual verification.
-   * Google OAuth integration.
-   * 3-Tier Account Recovery: SMS OTP, Security Questions, and Admin Reset Grants.
-   * RBAC and strict single-operator enforcement via `ADMIN_EMAIL`.
-   * HTTP Security headers and sandboxed iframe CORS policies.
-
-5. **[Content & Learning Engine Specification](CONTENT_AND_LEARNING_ENGINE.md)**
-   * Course content compiler pipeline (`script/content.mjs` → `bundle.json`).
-   * Browser-side Pyodide CPython 3.14 WebAssembly execution.
-   * Spaced-repetition review system (Leitner interval ladder).
-   * Quiz runner, exercise test harnesses, streak tracking, XP calculations, and certificates.
-
-6. **[Developer & Contributor Guide](DEVELOPER_GUIDE.md)**
-   * Local environment setup (Node 22, pnpm 11, Python 3).
-   * Coding standards, React 19 state synchronization rules, and strict TypeScript/ESLint policies.
-   * Running unit/integration tests with Vitest and E2E tests with Playwright.
-   * Full automated verification pipeline (`typecheck`, `lint`, `test`, `verify`).
-
----
-
-## Operational Runbooks & Reports
-
-* **[Cloudflare Deployment Runbook](CLOUDFLARE_DEPLOYMENT.md)**: Step-by-step instructions for resource creation, D1 migrations, remote seeding, and OpenNext deployment.
-* **[Legacy Data Import Runbook](DATA_IMPORT.md)**: Safe data rehearsal and migration from legacy SQLite databases into D1.
-* **[Production Readiness Report](READINESS_REPORT.md)**: Pre-deployment sign-off criteria and operator checklists.
-* **[Verification Report](VERIFICATION_REPORT.md)**: Automated test, lint, typecheck, and bundle scan evidence.
-* **[Decision Log](decision-log.md)**: Chronological record of architectural decisions (D-01 through D-13).
-
----
-
-## AI Agent & Automation Instructions
-
-* **[AGENTS.md](../AGENTS.md)**: Authoritative developer instructions, invariants, and guidelines for AI coding assistants.
-* **[CLAUDE.md](../CLAUDE.md)**: Quick reference cheat-sheet for Claude Code and related tools.
-* **[MANIFEST.md](../MANIFEST.md)**: Production runtime components, operator tooling, and intentionally absent elements.
+[VERIFICATION_REPORT.md](VERIFICATION_REPORT.md) and [READINESS_REPORT.md](READINESS_REPORT.md) are explicitly historical September2 reports. Original audit documents under `docs/audit/` and the decision log describe earlier snapshots; use the current audit summary and acceptance record when they disagree with present behavior.

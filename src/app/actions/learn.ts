@@ -3,33 +3,41 @@
 /**
  * Learning-progress actions: lesson completion, graded exercises, quiz marks.
  *
- * Each action revalidates only the paths whose rendered output depends on the
- * mutation, so a quiz submission refreshes the dashboard and leaderboard
- * without re-rendering the whole course tree.
+ * Explicit progress controls can refresh their rendered views. Coding practice
+ * returns its snapshot directly: revalidating from that background save would
+ * refresh an active editor in the installed Next Server Action implementation.
  */
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { enforceRateLimit } from "@/lib/rate-limit";
+import { AssessmentError, recordPractice, finalizeReview } from "@/lib/assessment";
+import { submitQuiz as submitIssuedQuiz } from "@/actions/quiz-submit";
+import type { AssessmentResult } from "@/lib/assessment-contract";
+import { getReferenceEntry, getCheatSheet, MODULES } from "@/content";
 import {
   progressSchema,
-  exerciseSchema,
-  quizSubmitSchema,
 } from "@/lib/scoring";
 import type { ActionResult, ProgressSnapshot } from "@/lib/scoring";
-import {
-  markLessonViewed,
-  recordExercise,
-  recordQuiz,
-  progressSnapshot,
-  logActivity,
-  queueMissedQuestions,
-  syncAchievements,
-  gradeReview,
-  saveNote,
-  toggleBookmark,
-  setDailyGoal,
-} from "@/lib/queries";
-import type { BookmarkKind } from "@/lib/queries";
+import { markLessonViewed, logActivity, syncAchievements, saveNote, toggleBookmark } from "@/db/queries/learning";
+import { progressSnapshot } from "@/db/queries/analytics";
+import { setDailyGoal } from "@/db/queries/users";
+import type { BookmarkKind } from "@/db/queries/learning";
 import { currentUser } from "@/lib/session";
-import { getQuestion } from "@/content";
+import {
+  getLesson,
+  moduleForLesson,
+} from "@/content";
+import {
+  awardOneTimeReward,
+  recordLessonCompletionXp,
+  recordExerciseAttempt,
+  recordWorkedExampleRun,
+} from "@/lib/xp/service";
+import {
+  ONE_TIME_REWARDS,
+  type ExerciseDifficulty,
+  type OneTimeRewardKey,
+} from "@/lib/xp/contracts";
 
 const GUEST = "Sign in to save this to your progress.";
 
@@ -39,10 +47,13 @@ export async function touchLesson(
 ): Promise<ActionResult<ProgressSnapshot>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
-
+  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
   const parsed = progressSchema.safeParse({ lessonId, completed });
-  if (!parsed.success)
-    return { ok: false, message: "Could not save progress for that lesson." };
+  if (!parsed.success) return { ok: false, message: "Unknown lesson." };
+  const lesson = getLesson(parsed.data.lessonId);
+  const courseModule = lesson ? moduleForLesson(lesson.id) : undefined;
+  if (!lesson || !courseModule)
+    return { ok: false, message: "Unknown lesson." };
 
   const becameCompleted = await markLessonViewed(
     me.id,
@@ -50,193 +61,208 @@ export async function touchLesson(
     parsed.data.completed,
   );
   if (becameCompleted) {
+    await recordLessonCompletionXp(me.id, parsed.data.lessonId, lesson.minutes);
     await logActivity(me.id, "lesson-complete", parsed.data.lessonId);
     await syncAchievements(me.id);
+  }
+  if (parsed.data.completed) {
+    // Refresh every surface that displays lesson progress. The literal lesson
+    // path also refreshes its header badge in the same Server Action response.
+    revalidatePath(`/lesson/${lesson.id}`);
+    revalidatePath(`/module/${courseModule.id}`);
+    revalidatePath("/course");
+    revalidatePath("/practice");
+    revalidatePath("/practice/[moduleId]", "page");
+    revalidatePath("/");
     revalidatePath("/dashboard");
     revalidatePath("/leaderboard");
-    revalidatePath("/practice/[moduleId]", "page");
-    revalidatePath("/module/[id]", "page");
-    revalidatePath("/lesson/[id]", "page");
+    revalidatePath("/achievements");
   }
   return { ok: true, data: await progressSnapshot(me.id) };
 }
 
-export async function submitExercise(input: {
-  lessonId: string;
-  passed: boolean;
-  hintsUsed: number;
-  code: string;
-  solutionViewed?: boolean;
-}): Promise<
-  ActionResult<
-    ProgressSnapshot & { solutionViewed?: boolean; xpAwarded?: number }
-  >
-> {
-  const me = await currentUser();
-  if (!me) return { ok: false, message: GUEST };
-  const parsed = exerciseSchema.safeParse(input);
-  if (!parsed.success)
-    return { ok: false, message: "Could not save that attempt." };
-
-  const effectivePassed = parsed.data.solutionViewed
-    ? false
-    : parsed.data.passed;
-
-  const becamePassed = await recordExercise({
-    userId: me.id,
-    lessonId: parsed.data.lessonId,
-    passed: effectivePassed,
-    hintsUsed: parsed.data.hintsUsed,
-    code: parsed.data.code,
-  });
-
-  if (becamePassed) {
-    await markLessonViewed(me.id, parsed.data.lessonId, true);
-    await logActivity(me.id, "exercise-passed", parsed.data.lessonId);
-    await syncAchievements(me.id);
-    revalidatePath("/dashboard");
-    revalidatePath("/leaderboard");
-    revalidatePath("/practice/[moduleId]", "page");
-    revalidatePath("/module/[id]", "page");
-    revalidatePath("/lesson/[id]", "page");
-  }
-  const snapshot = await progressSnapshot(me.id);
-  return {
-    ok: true,
-    data: {
-      ...snapshot,
-      solutionViewed: Boolean(parsed.data.solutionViewed),
-      xpAwarded: becamePassed ? 25 : 0,
-    },
-    message: parsed.data.solutionViewed
-      ? "Checks passed, but 0 XP was awarded because the solution was viewed. Solve on your own to earn 25 XP!"
-      : undefined,
-  };
+function inferDifficulty(lessonId: string): ExerciseDifficulty {
+  if (lessonId.startsWith("practice:")) return "very_hard";
+  const lesson = getLesson(lessonId);
+  if (!lesson) return "medium";
+  const m = moduleForLesson(lesson.id);
+  if (!m) return "medium";
+  if (m.id === "getting-started") return "easy";
+  if (m.id === "basics" || m.id === "data-structures") return "medium";
+  if (m.id === "functions-modules" || m.id === "oop-exceptions") return "hard";
+  return "very_hard";
 }
 
-export async function submitQuiz(input: {
-  scope: "lesson" | "module" | "final";
-  targetId: string;
-  score: number;
-  total: number;
-  seconds?: number;
-  answers?: { questionId: string; chosen: number; correct?: boolean }[];
-}): Promise<ActionResult<ProgressSnapshot>> {
+export async function submitExercise(input: unknown): Promise<ActionResult<ProgressSnapshot & { xpAwarded: number; status?: string; earnedXp?: number }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
-  const parsed = quizSubmitSchema.safeParse({ seconds: 0, ...input });
-  if (!parsed.success)
-    return { ok: false, message: "That quiz result could not be saved." };
+  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
+  try {
+    const raw = input as {
+      lessonId: string;
+      code: string;
+      hintsUsed?: number;
+      reportedOutput?: string;
+      solutionViewed?: boolean;
+      difficulty?: ExerciseDifficulty;
+    };
+    const difficulty = raw.difficulty ?? inferDifficulty(raw.lessonId);
+    const exercise = getLesson(raw.lessonId)?.exercise ?? MODULES.flatMap(m => m.practice?.labs ?? []).find(lab => `practice:${lab.id}` === raw.lessonId);
+    const passed = Boolean(exercise && exercise.expectedOutput !== undefined && raw.reportedOutput?.trim() === exercise.expectedOutput.trim());
 
-  // Calculate scores and correctness authoritatively from the canonical question bank
-  let computedScore = 0;
-  let verifiedAnswers: { questionId: string; chosen: number; correct: boolean }[] = [];
+    await recordPractice(me.id, input);
 
-  if (parsed.data.answers && parsed.data.answers.length > 0) {
-    verifiedAnswers = parsed.data.answers.map((ans) => {
-      const q = getQuestion(ans.questionId);
-      const isCorrect = q ? q.answer === ans.chosen : false;
-      if (isCorrect) computedScore += 1;
-      return {
-        questionId: ans.questionId,
-        chosen: ans.chosen,
-        correct: isCorrect,
-      };
+    const xpResult = await recordExerciseAttempt(me.id, {
+      exerciseId: raw.lessonId,
+      hintsUsed: raw.hintsUsed ?? 0,
+      solutionViewed: Boolean(raw.solutionViewed),
+      code: raw.code,
+      passed,
+      difficulty,
     });
-  } else {
-    computedScore = Math.min(parsed.data.score, parsed.data.total);
+
+    const snapshot = await progressSnapshot(me.id);
+    return {
+      ok: true,
+      data: { ...snapshot, xpAwarded: 0, status: xpResult.status, earnedXp: xpResult.xpAwarded },
+      message: xpResult.xpAwarded > 0
+        ? `Practice complete! +${xpResult.xpAwarded} XP earned.`
+        : xpResult.alreadySolved
+        ? "Practice saved. Already completed."
+        : "Practice saved.",
+    };
+  } catch (error) {
+    if (!(error instanceof AssessmentError)) console.error("practice.save.failed");
+    return { ok: false, message: error instanceof AssessmentError ? error.message : "Practice could not be saved. Please retry." };
   }
+}
 
-  const finalTotal = verifiedAnswers.length > 0 ? verifiedAnswers.length : parsed.data.total;
-  const finalScore = verifiedAnswers.length > 0 ? computedScore : Math.min(computedScore, finalTotal);
-
-  await recordQuiz({
-    userId: me.id,
-    scope: parsed.data.scope,
-    targetId: parsed.data.targetId,
-    score: finalScore,
-    total: finalTotal,
-    seconds: parsed.data.seconds,
-    answers: verifiedAnswers,
-  });
-  await logActivity(
-    me.id,
-    `quiz-${parsed.data.scope}`,
-    `${parsed.data.targetId} ${finalScore}/${finalTotal}`,
-  );
-
-  // Wrong answers on a lesson quiz become spaced-repetition cards. Module and
-  // final exams reuse the lesson pools, so queueing those would double-file.
-  if (parsed.data.scope === "lesson") {
-    const missed = verifiedAnswers
-      .map((answer, index) => ({ answer, index }))
-      .filter((entry) => !entry.answer.correct)
-      .map((entry) => entry.index);
-    await queueMissedQuestions(me.id, parsed.data.targetId, missed);
+export async function submitWorkedExample(input: {
+  lessonId: string;
+  originalCode: string;
+  currentCode: string;
+  output: string;
+  starterOutput?: string;
+  expectedOutput?: string;
+}): Promise<ActionResult<{ awarded: boolean; xpAwarded: number }>> {
+  const me = await currentUser();
+  if (!me) return { ok: false, message: GUEST };
+  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
+  const res = await recordWorkedExampleRun(me.id, input);
+  if (res.awarded) {
+    revalidatePath("/dashboard");
+    revalidatePath("/leaderboard");
   }
+  return { ok: true, data: res };
+}
 
-  await syncAchievements(me.id);
-  revalidatePath("/dashboard");
-  revalidatePath("/leaderboard");
-  revalidatePath("/review");
-  revalidatePath("/achievements");
-  return { ok: true, data: await progressSnapshot(me.id) };
+export async function recordPageVisit(
+  rewardKey:
+    | "first_playground"
+    | "first_reference"
+    | "first_privacy"
+    | "first_terms"
+    | "first_bookmarks_visit"
+    | "first_xp_tracker",
+): Promise<ActionResult<{ awarded: boolean; xpAwarded: number }>> {
+  const me = await currentUser();
+  if (!me) return { ok: false, message: GUEST };
+  const validKeys: Record<string, OneTimeRewardKey> = {
+    first_playground: ONE_TIME_REWARDS.FIRST_PLAYGROUND,
+    first_reference: ONE_TIME_REWARDS.FIRST_REFERENCE,
+    first_privacy: ONE_TIME_REWARDS.FIRST_PRIVACY,
+    first_terms: ONE_TIME_REWARDS.FIRST_TERMS,
+    first_bookmarks_visit: ONE_TIME_REWARDS.FIRST_BOOKMARKS_VISIT,
+    first_xp_tracker: ONE_TIME_REWARDS.FIRST_XP_TRACKER,
+  };
+  const key = validKeys[rewardKey];
+  if (!key) return { ok: false, message: "Invalid reward key" };
+  const res = await awardOneTimeReward(me.id, key, 5);
+  if (res.awarded) {
+    revalidatePath("/dashboard");
+    revalidatePath("/leaderboard");
+  }
+  return { ok: true, data: res };
+}
+
+/** Compatibility action name; the old client-score payload is rejected. */
+export async function submitQuiz(input: unknown): Promise<ActionResult<AssessmentResult>> {
+  return submitIssuedQuiz(input);
 }
 
 /* ------------------------------------------------------ review, notes, saves */
 
 /** Grades one review card and reschedules it. */
-export async function submitReview(
-  lessonId: string,
-  questionIndex: number,
-  correct: boolean,
-): Promise<ActionResult> {
+export async function submitReview(input: unknown): Promise<ActionResult<{ correct: boolean; answer: number; explain: string }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
-
-  await gradeReview(me.id, lessonId, questionIndex, correct);
-  await logActivity(me.id, "review", `${lessonId}#${questionIndex}`);
-  await syncAchievements(me.id);
-  revalidatePath("/review");
-  revalidatePath("/dashboard");
-  return { ok: true };
+  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
+  try {
+    const result = await finalizeReview(me.id, input);
+    try { await syncAchievements(me.id); } catch { console.error("review.achievements.failed"); }
+    revalidatePath("/review");
+    revalidatePath("/dashboard");
+    return { ok: true, data: result };
+  } catch (error) {
+    if (!(error instanceof AssessmentError)) console.error("review.save.failed");
+    return { ok: false, message: error instanceof AssessmentError ? error.message : "Review could not be saved. Please retry." };
+  }
 }
 
 export async function updateNote(
   lessonId: string,
   body: string,
-): Promise<ActionResult> {
+): Promise<ActionResult<{ xpAwarded?: number }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
-  if (body.length > 8000)
+  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
+  if (typeof lessonId !== "string" || !getLesson(lessonId) || typeof body !== "string" || body.length > 8000)
     return { ok: false, message: "Notes are capped at 8,000 characters." };
 
   await saveNote(me.id, lessonId, body);
+  let xpAwarded = 0;
+  if (body.trim().length >= 3) {
+    const res = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.FIRST_NOTE, 5);
+    xpAwarded = res.xpAwarded;
+  }
   await syncAchievements(me.id);
   revalidatePath("/notes");
-  return { ok: true };
+  return { ok: true, data: { xpAwarded } };
 }
 
 export async function toggleSaved(
   kind: BookmarkKind,
   targetId: string,
-): Promise<ActionResult<{ saved: boolean }>> {
+): Promise<ActionResult<{ saved: boolean; xpAwarded?: number }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
+  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
 
+  const parsed = z.object({ kind: z.enum(["lesson", "reference", "cheatsheet"]), targetId: z.string().min(1).max(100) }).safeParse({kind, targetId});
+  if (!parsed.success || !(kind === "lesson" ? getLesson(targetId) : kind === "reference" ? getReferenceEntry(targetId) : getCheatSheet(targetId))) return { ok: false, message: "Unknown saved item." };
   const saved = await toggleBookmark(me.id, kind, targetId);
+  let xpAwarded = 0;
+  if (saved) {
+    const reward = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.FIRST_BOOKMARK, 5);
+    xpAwarded = reward.xpAwarded;
+  }
+  revalidatePath("/bookmarks");
   revalidatePath("/saved");
-  return { ok: true, data: { saved } };
+  revalidatePath("/dashboard");
+  return { ok: true, data: { saved, xpAwarded } };
 }
 
-export async function updateDailyGoal(goal: number): Promise<ActionResult> {
+export async function updateDailyGoal(goal: number): Promise<ActionResult<{ xpAwarded?: number }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
+  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
 
+  if (!Number.isInteger(goal) || goal < 1 || goal > 10) return { ok: false, message: "Choose a daily goal from 1 to 10." };
   await setDailyGoal(me.id, goal);
+  const reward = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.FIRST_GOAL, 5, "Daily goal set");
   revalidatePath("/dashboard");
   revalidatePath("/account");
-  return { ok: true };
+  return { ok: true, data: { xpAwarded: reward.xpAwarded } };
 }
 
 /**
@@ -245,7 +271,9 @@ export async function updateDailyGoal(goal: number): Promise<ActionResult> {
  */
 export async function logPlaygroundRun(): Promise<void> {
   const me = await currentUser();
-  if (!me) return;
-  await logActivity(me.id, "playground");
-  await syncAchievements(me.id);
+  if (!me || !await enforceRateLimit("playground", String(me.id))) return;
+  try {
+    await logActivity(me.id, "playground");
+    await syncAchievements(me.id);
+  } catch { console.error("playground.activity.failed"); }
 }

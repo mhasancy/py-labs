@@ -27,8 +27,8 @@ export default async function SignUpPage({
     // The form leads on narrow screens and sits on the right on wide ones, so
     // the reasons to bother reading it come first in the visual order without
     // ever pushing the form below the fold on a phone.
-    <div className="mx-auto grid max-w-5xl gap-10 py-6 sm:py-12 lg:grid-cols-[1fr_26rem] lg:items-start lg:gap-14 slide-up">
-      <div className="order-2 lg:order-1">
+    <div className="auth-page mx-auto grid max-w-5xl gap-8 py-0 lg:grid-cols-[1fr_28rem] lg:items-stretch lg:gap-10 slide-up">
+      <div className="order-2 lg:order-1 lg:h-full">
         <SignupBenefits variant="aside" />
       </div>
       <div className="order-1 lg:order-2">

@@ -25,7 +25,6 @@ export function formatDateTime(
             hour: "numeric",
             minute: "2-digit",
             timeZone,
-            timeZoneName: "short",
           }
         : {}),
     }).format(new Date(stamp));
@@ -62,7 +61,6 @@ export function formatTimeOnly(
       hour: "numeric",
       minute: "2-digit",
       timeZone,
-      timeZoneName: "short",
     }).format(new Date(stamp));
   } catch {
     return new Date(stamp).toLocaleTimeString();

@@ -4,35 +4,36 @@ import { redirect } from "next/navigation";
 import {
   Award,
   CheckCircle2,
+  Fingerprint,
   Flame,
   HardDrive,
   KeyRound,
   Layers,
   LifeBuoy,
-  Link2,
   School,
   Shield,
   ShieldAlert,
   ShieldCheck,
+  ShieldQuestion,
+  Smartphone,
   Sparkles,
+  Trash2,
   UserRound,
   Zap,
   LogOut,
 } from "lucide-react";
 import { Button, ButtonLink, Card, PageHeader } from "@/components/ui";
-import { signOut } from "@/app/actions/auth";
+import { signOut, signOutAllDevices } from "@/app/actions/auth";
 import { ChangePasswordForm } from "@/components/change-password-form";
+import { DeleteAccountForm } from "@/components/delete-account-form";
 import { PhoneForm } from "@/components/phone-form";
 import { ProfileNameForm } from "@/components/profile-form";
+import { GoogleMark } from "@/components/google-mark";
 import { UserHandle } from "@/components/user-handle";
 import { SecurityQuestionsForm } from "@/components/security-questions-form";
-import {
-  fileStorageSummary,
-  hasPassword,
-  linkedProviders,
-  listSecurityQuestions,
-  progressSnapshot,
-} from "@/lib/queries";
+import { fileStorageSummary } from "@/db/queries/files";
+import { hasPassword, linkedProviders, listSecurityQuestions } from "@/db/queries/auth";
+import { progressSnapshot } from "@/db/queries/analytics";
 import { currentUser, signInPath } from "@/lib/session";
 import { googleEnabled } from "@/lib/google";
 import { isPlaceholderEmail, maskPhone } from "@/lib/recovery";
@@ -103,10 +104,9 @@ export default async function AccountPage({
             </ButtonLink>
             <form action={signOut}>
               <Button
-                variant="outline"
+                variant="danger-outline"
                 type="submit"
                 size="sm"
-                className="text-bad hover:bg-bad/10 hover:text-bad border-border/80"
                 data-testid="button-account-signout"
               >
                 <LogOut size={15} />
@@ -121,7 +121,7 @@ export default async function AccountPage({
       <Card className="relative overflow-hidden border-primary/25 bg-gradient-to-br from-card via-card/90 to-primary/5 p-5 sm:p-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-primary/30 to-emerald-400/30 p-[2px] shadow-lg shadow-primary/10">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-primary/30 to-good/30 p-[2px] shadow-lg shadow-primary/10">
               <div className="flex h-full w-full items-center justify-center rounded-2xl bg-card text-lg font-bold tracking-wider text-primary">
                 {initials}
               </div>
@@ -135,7 +135,7 @@ export default async function AccountPage({
                   {user.name}
                 </h1>
                 {user.role === "admin" ? (
-                  <span className="flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                  <span className="flex items-center gap-1 rounded-full border border-good/30 bg-good/10 px-2 py-0.5 text-[11px] font-semibold text-good">
                     <Sparkles size={11} />
                     Admin
                   </span>
@@ -162,16 +162,6 @@ export default async function AccountPage({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <ButtonLink
-              href="/certificate"
-              size="sm"
-              variant="outline"
-              className="h-8 gap-1.5 border-primary/30 bg-primary/5 text-xs text-primary hover:bg-primary/10"
-              data-testid="button-hero-certificate"
-            >
-              <Award size={13} />
-              <span>Certificate</span>
-            </ButtonLink>
             <div className="flex items-center gap-1.5 rounded-xl border border-border/80 bg-bg-subtle/80 px-2.5 py-1.5">
               <Zap size={13} className="text-primary" />
               <span className="font-semibold text-fg tabular-nums">
@@ -206,11 +196,11 @@ export default async function AccountPage({
 
       {/* 2. Admin Privileges Card (Admins Only) */}
       {user.role === "admin" ? (
-        <Card className="border-emerald-500/30 bg-gradient-to-r from-emerald-950/20 via-card to-card p-4 sm:p-5" data-testid="card-admin-privileges">
+        <Card className="border-good/30 bg-gradient-to-r from-good/10 via-card to-card p-4 sm:p-5" data-testid="card-admin-privileges">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
-                <ShieldCheck size={16} className="text-emerald-700 dark:text-emerald-400" />
+                <ShieldCheck size={16} className="text-good" />
                 <h2 className="text-sm font-semibold text-fg">Administrator Controls Active</h2>
               </div>
               <p className="text-xs text-muted-fg">
@@ -237,10 +227,12 @@ export default async function AccountPage({
         <div className="space-y-6">
           {/* 1. Edit Profile Form */}
           <Card className="p-5 space-y-3.5">
-            <div className="flex items-center gap-2">
-              <UserRound size={16} className="text-primary" />
+            <div className="flex items-center gap-2.5">
+              <span className="rounded-lg bg-accent p-2 text-primary">
+                <UserRound size={16} />
+              </span>
               <div>
-                <h3 className="text-sm font-semibold">Edit Profile</h3>
+                <h3 className="text-base font-semibold">Edit Profile</h3>
                 <p className="text-xs text-muted-fg">
                   Update how your name and school appear publicly.
                 </p>
@@ -255,10 +247,12 @@ export default async function AccountPage({
 
           {/* 2. Change Password Form */}
           <Card className="p-5 space-y-3.5">
-            <div className="flex items-center gap-2">
-              <KeyRound size={16} className="text-primary" />
+            <div className="flex items-center gap-2.5">
+              <span className="rounded-lg bg-accent p-2 text-primary">
+                <KeyRound size={16} />
+              </span>
               <div>
-                <h3 className="text-sm font-semibold">Change Password</h3>
+                <h3 className="text-base font-semibold">Change Password</h3>
                 <p className="text-xs text-muted-fg">
                   Updates secure PBKDF2 hash and signs out other devices.
                 </p>
@@ -267,22 +261,21 @@ export default async function AccountPage({
             <ChangePasswordForm />
           </Card>
 
-          {/* 3. Account Identity */}
+          {/* 3. Account details & sign-in security */}
           <Card className="p-5 space-y-3">
-            <div>
-              <h3 className="text-sm font-semibold">Account Identity</h3>
-              <p className="text-xs text-muted-fg">
-                Core identity metadata attached to your login ID.
-              </p>
+            <div className="flex items-center gap-2.5">
+              <span className="rounded-lg bg-accent p-2 text-primary">
+                <Fingerprint size={16} />
+              </span>
+              <div>
+                <h3 className="text-base font-semibold">Account details</h3>
+                <p className="text-xs text-muted-fg">
+                  Identity and sign-in status at a glance.
+                </p>
+              </div>
             </div>
 
             <dl className="space-y-2.5 text-xs">
-              <div className="flex items-center justify-between border-b border-border/60 pb-2">
-                <dt className="font-medium text-muted-fg">Login Handle</dt>
-                <dd className="font-sans font-semibold text-fg">
-                  <UserHandle username={user.username} email={user.email} size="xs" />
-                </dd>
-              </div>
               <div className="flex items-center justify-between border-b border-border/60 pb-2">
                 <dt className="font-medium text-muted-fg">Email Address</dt>
                 <dd className="font-medium text-fg break-all text-right" data-testid="text-account-email">
@@ -294,15 +287,20 @@ export default async function AccountPage({
                 </dd>
               </div>
               <div className="flex items-center justify-between border-b border-border/60 pb-2">
-                <dt className="font-medium text-muted-fg">Role & Privileges</dt>
-                <dd className="font-medium text-fg capitalize">
-                  {user.role === "admin" ? "Platform Administrator" : "Learner"}
+                <dt className="font-medium text-muted-fg">Password</dt>
+                <dd className="flex items-center gap-1 font-semibold text-good">
+                  <CheckCircle2 size={12} />
+                  {passwordEnabled ? "Active & Configured" : "Not configured"}
                 </dd>
               </div>
               <div className="flex items-center justify-between border-b border-border/60 pb-2">
-                <dt className="font-medium text-muted-fg">School</dt>
-                <dd className="font-medium text-fg" data-testid="text-account-school">
-                  {user.school || <span className="text-muted-fg">Not added</span>}
+                <dt className="font-medium text-muted-fg">Linked Providers</dt>
+                <dd className="font-medium text-fg">
+                  {providers.length
+                    ? providers
+                        .map((p) => (p === "google" ? "Google OAuth" : p))
+                        .join(", ")
+                    : "None (ID & Password only)"}
                 </dd>
               </div>
               <div className="flex items-center justify-between">
@@ -314,50 +312,18 @@ export default async function AccountPage({
             </dl>
           </Card>
 
-          {/* 4. Authentication & Session Security */}
-          <Card className="p-5 space-y-3">
-            <div>
-              <h3 className="text-sm font-semibold">Authentication & Session Security</h3>
-              <p className="text-xs text-muted-fg">
-                Active credentials and connection status.
-              </p>
-            </div>
-
-            <dl className="space-y-2.5 text-xs">
-              <div className="flex items-center justify-between border-b border-border/60 pb-2">
-                <dt className="font-medium text-muted-fg">Password Authentication</dt>
-                <dd className="flex items-center gap-1 font-semibold text-good">
-                  <CheckCircle2 size={12} />
-                  {passwordEnabled ? "Active & Configured" : "Not configured"}
-                </dd>
+          {/* 4. Delete account (learners only) */}
+          {user.role !== "admin" ? (
+            <Card className="space-y-3 border-bad/30 p-5">
+              <div className="flex items-center gap-2.5">
+                <span className="rounded-lg bg-bad/10 p-2 text-bad">
+                  <Trash2 size={16} />
+                </span>
+                <h2 className="text-base font-semibold">Delete my account</h2>
               </div>
-
-              <div className="flex items-center justify-between border-b border-border/60 pb-2">
-                <dt className="font-medium text-muted-fg">Linked Providers</dt>
-                <dd className="font-medium text-fg">
-                  {providers.length
-                    ? providers
-                        .map((p) => (p === "google" ? "Google OAuth" : p))
-                        .join(", ")
-                    : "None (ID & Password only)"}
-                </dd>
-              </div>
-
-              <div className="flex items-center justify-between border-b border-border/60 pb-2">
-                <dt className="font-medium text-muted-fg">Session Cookie</dt>
-                <dd className="font-mono text-muted-fg">
-                  httpOnly, SameSite=Lax
-                </dd>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <dt className="font-medium text-muted-fg">Account Protection</dt>
-                <dd className="font-semibold text-good">
-                  {recoveryMethodsCount >= 1 ? `${recoveryMethodsCount} Recovery Path(s)` : "Needs Recovery Setup"}
-                </dd>
-              </div>
-            </dl>
-          </Card>
+              <DeleteAccountForm />
+            </Card>
+          ) : null}
         </div>
 
         {/* Right Column: Account Recovery (“Ways Back In”) */}
@@ -365,10 +331,12 @@ export default async function AccountPage({
 
           {/* Self-Service Recovery Center */}
           <Card className="p-5 space-y-4">
-            <div className="flex items-center gap-2">
-              <LifeBuoy size={16} className="text-primary" />
+            <div className="flex items-center gap-2.5">
+              <span className="rounded-lg bg-accent p-2 text-primary">
+                <LifeBuoy size={16} />
+              </span>
               <div>
-                <h3 className="text-sm font-semibold">Account Recovery (&ldquo;Ways Back In&rdquo;)</h3>
+                <h3 className="text-base font-semibold">Account Recovery (&ldquo;Ways Back In&rdquo;)</h3>
                 <p className="text-xs text-muted-fg">
                   Self-service reset options if password is ever forgotten.
                 </p>
@@ -413,7 +381,7 @@ export default async function AccountPage({
                 <div>
                   <p className="font-semibold">No recovery method configured yet</p>
                   <p className="mt-0.5 leading-relaxed text-warn/90">
-                    Link Google, verify an SMS number, or save security questions below.
+                    Save security questions, link Google, or verify an SMS number below.
                   </p>
                 </div>
               </div>
@@ -425,29 +393,68 @@ export default async function AccountPage({
             )}
 
             <div className="space-y-3">
-              {/* Google OAuth Link Card */}
-              <div className="rounded-xl border border-border bg-bg-subtle/50 p-3 space-y-2">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-semibold flex items-center gap-1.5">
-                    <span className="font-bold text-primary">G</span> Google Linking
+              {/* 1. Security Questions Card */}
+              <div className="rounded-xl border border-border bg-bg-subtle/50 p-3 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="flex items-center gap-2 text-sm font-semibold text-fg">
+                    <span className="rounded-lg bg-primary/10 p-1.5 text-primary">
+                      <ShieldQuestion size={15} />
+                    </span>
+                    Private Security Questions
+                    <span className="rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                      +10 XP
+                    </span>
+                  </h4>
+                  {securityQuestions.length >= 2 ? (
+                    <span className="rounded-md bg-good/15 px-2 py-0.5 text-[11px] font-semibold text-good">
+                      Configured (2/2) ✓
+                    </span>
+                  ) : (
+                    <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-fg">
+                      Not configured
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-muted-fg">
+                  {securityQuestions.length >= 2
+                    ? "Two private security questions active. Answer them on /forgot to reset (+10 XP earned)."
+                    : "Save answers to two private questions to recover without email/phone (+10 XP on setup)."}
+                </p>
+                <SecurityQuestionsForm
+                  configuredKeys={securityQuestions.map((q) => q.questionKey)}
+                  passwordEnabled={passwordEnabled}
+                />
+              </div>
+
+              {/* 2. Google OAuth Link Card */}
+              <div className="rounded-xl border border-border bg-bg-subtle/50 p-3 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="flex items-center gap-2 text-sm font-semibold text-fg">
+                    <span className="flex items-center justify-center rounded-lg border border-border bg-white p-1.5">
+                      <GoogleMark size={15} />
+                    </span>
+                    Google Linking
+                    <span className="rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                      +10 XP
+                    </span>
                   </h4>
                   {googleLinked ? (
                     <span
-                      className="rounded-md bg-good/15 px-1.5 py-0.5 text-[10px] font-semibold text-good"
+                      className="rounded-md bg-good/15 px-2 py-0.5 text-[11px] font-semibold text-good"
                       data-testid="status-google-linked"
                     >
                       Linked ✓
                     </span>
                   ) : (
-                    <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-fg">
+                    <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-fg">
                       Unlinked
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-muted-fg leading-relaxed">
+                <p className="text-xs text-muted-fg leading-relaxed">
                   {googleLinked
-                    ? "Linked for 1-click “Continue with Google” login."
-                    : "Link your Google account for 1-click login and verified recovery."}
+                    ? "Linked for 1-click “Continue with Google” login (+10 XP earned)."
+                    : "Link your Google account for 1-click login and verified recovery (+10 XP on link)."}
                 </p>
                 {googleEnabled() && !googleLinked ? (
                   <a
@@ -455,62 +462,50 @@ export default async function AccountPage({
                     className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium hover:bg-accent transition-colors"
                     data-testid="button-link-google"
                   >
-                    <Link2 size={12} />
-                    Link Google account
+                    <GoogleMark size={13} />
+                    Link Google account (+10 XP)
                   </a>
                 ) : null}
               </div>
 
-              {/* Phone SMS Card */}
-              <div className="rounded-xl border border-border bg-bg-subtle/50 p-3 space-y-2">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-semibold">SMS Phone Recovery</h4>
+              {/* 3. Phone SMS Card */}
+              <div className="rounded-xl border border-border bg-bg-subtle/50 p-3 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="flex items-center gap-2 text-sm font-semibold text-fg">
+                    <span className="rounded-lg bg-primary/10 p-1.5 text-primary">
+                      <Smartphone size={15} />
+                    </span>
+                    SMS Phone Recovery
+                    <span className="rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                      +10 XP
+                    </span>
+                  </h4>
                   {verifiedPhone ? (
-                    <span className="rounded-md bg-good/15 px-1.5 py-0.5 text-[10px] font-semibold text-good">
+                    <span className="rounded-md bg-good/15 px-2 py-0.5 text-[11px] font-semibold text-good">
                       Verified ✓
                     </span>
                   ) : (
-                    <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-fg">
+                    <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-fg">
                       Not added
                     </span>
                   )}
                 </div>
-                {verifiedPhone ? (
-                  <p className="text-[11px] text-muted-fg">
-                    Codes sent to:{" "}
-                    <strong className="font-semibold text-fg" data-testid="text-phone-masked">
-                      {maskPhone(verifiedPhone)}
-                    </strong>
-                  </p>
-                ) : null}
+                <p className="text-xs text-muted-fg">
+                  {verifiedPhone ? (
+                    <>
+                      Codes sent to:{" "}
+                      <strong className="font-semibold text-fg" data-testid="text-phone-masked">
+                        {maskPhone(verifiedPhone)}
+                      </strong>{" "}
+                      (+10 XP earned)
+                    </>
+                  ) : (
+                    "Add and verify a recovery phone number (+10 XP on verification)."
+                  )}
+                </p>
                 <PhoneForm
                   currentPhone={verifiedPhone}
                   unverifiedPhone={user.phoneVerifiedAt ? null : user.phone}
-                />
-              </div>
-
-              {/* Security Questions Card */}
-              <div className="rounded-xl border border-border bg-bg-subtle/50 p-3 space-y-2">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-semibold">Private Security Questions</h4>
-                  {securityQuestions.length >= 2 ? (
-                    <span className="rounded-md bg-good/15 px-1.5 py-0.5 text-[10px] font-semibold text-good">
-                      Configured (2/2) ✓
-                    </span>
-                  ) : (
-                    <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-fg">
-                      Not configured
-                    </span>
-                  )}
-                </div>
-                <p className="text-[11px] text-muted-fg">
-                  {securityQuestions.length >= 2
-                    ? "Two private security questions active. Answer them on /forgot to reset."
-                    : "Save answers to two private questions to recover without email/phone."}
-                </p>
-                <SecurityQuestionsForm
-                  configuredKeys={securityQuestions.map((q) => q.questionKey)}
-                  passwordEnabled={passwordEnabled}
                 />
               </div>
             </div>
@@ -528,25 +523,25 @@ export default async function AccountPage({
         </div>
       </div>
 
-      {/* 4. Active Session & Sign Out */}
+      {/* Active sessions */}
       <Card className="p-4 sm:p-5 border-border/80">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="space-y-0.5">
-            <p className="text-xs font-semibold text-fg">Signed in as @{user.username || user.email}</p>
+            <p className="text-xs font-semibold text-fg">Active sessions</p>
             <p className="text-[11px] text-muted-fg">
-              Signing out ends your active session on this device.
+              Sign out all devices revokes every active session, including this one.
             </p>
           </div>
-          <form action={signOut}>
+          <form action={signOutAllDevices}>
             <Button
-              variant="outline"
+              variant="danger-outline"
               type="submit"
               size="sm"
-              className="text-bad hover:bg-bad/10 hover:text-bad border-bad/30 text-xs"
+              className="text-xs"
               data-testid="button-account-signout-bottom"
             >
               <LogOut size={13} />
-              <span>Sign Out</span>
+              <span>Sign out all devices</span>
             </Button>
           </form>
         </div>

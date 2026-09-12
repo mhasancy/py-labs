@@ -1,4 +1,10 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../");
+
+/* Tailwind v4 scans application sources only; tests and vendored runtimes do not
+ * add accidental utility candidates to the production CSS. Paths are relative
+ * to this stylesheet, not to a Tailwind v3 config file. */
+@source not "../**/*.test.{ts,tsx}";
+@source not "../**/*.spec.{ts,tsx}";
 
 /*
  * Tailwind v4 theme. Colours are declared once as CSS custom properties and
@@ -29,6 +35,11 @@
   --warn: #d97706;
   --bad: #e11d48;
   --code-bg: #f1f5f9;
+  /* Opaque chrome surfaces. Declared once so inputs, dialogs and the terminal
+     stop duplicating dark hex literals at every call site. */
+  --input-bg: #ffffff;
+  --panel-bg: #ffffff;
+  --terminal-bg: #ffffff;
   --shadow-card:
     0 1px 3px rgba(15, 23, 42, 0.06), 0 10px 25px -8px rgba(15, 23, 42, 0.08);
 
@@ -86,6 +97,9 @@
   --warn: #facc15;
   --bad: #f87171;
   --code-bg: #090912;
+  --input-bg: #080812;
+  --panel-bg: #0d0d18;
+  --terminal-bg: #07070f;
   --shadow-card:
     0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -16px rgba(0, 0, 0, 0.7);
 }
@@ -105,6 +119,9 @@
   --color-warn: var(--warn);
   --color-bad: var(--bad);
   --color-code-bg: var(--code-bg);
+  --color-input-bg: var(--input-bg);
+  --color-panel-bg: var(--panel-bg);
+  --color-terminal-bg: var(--terminal-bg);
 
   /* shadcn colour names, so its utility classes resolve. */
   --color-background: var(--background);
@@ -166,6 +183,15 @@
     font-feature-settings: "cv11", "ss01";
     text-rendering: optimizeLegibility;
     overflow-x: clip;
+  }
+  /* Modal scroll locks "compensate" for a page scrollbar they remove by
+     adding margin-right to the body. This app permanently reserves that
+     gutter (scrollbar-gutter: stable on html above), so the compensation is
+     doubly applied: every centered layout shifts left while a modal is open
+     and snaps back when it closes. Out-of-layer with higher specificity so
+     the lock's injected !important rule never wins. */
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
   }
   h1,
   h2,
@@ -364,12 +390,14 @@
 }
 
 [data-slot="dropdown-menu-content"][data-state="open"],
-[data-slot="dropdown-menu-sub-content"][data-state="open"] {
+[data-slot="dropdown-menu-sub-content"][data-state="open"],
+[data-slot="popover-content"][data-state="open"] {
   animation: dropdown-menu-in 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 [data-slot="dropdown-menu-content"][data-state="closed"],
-[data-slot="dropdown-menu-sub-content"][data-state="closed"] {
+[data-slot="dropdown-menu-sub-content"][data-state="closed"],
+[data-slot="popover-content"][data-state="closed"] {
   animation: dropdown-menu-out 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
@@ -606,6 +634,46 @@
   transform: rotateY(180deg);
 }
 
+/* ---- Flashcard surface & face transition ------------------------------- */
+
+/* Dotted "index card" paper texture behind the flashcard face. */
+.flashcard-surface {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--muted-fg) 16%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+  background-position: -1px -1px;
+}
+
+.dark .flashcard-surface {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--muted-fg) 22%, transparent) 1px,
+    transparent 1px
+  );
+}
+
+.flashcard-perspective {
+  perspective: 1200px;
+}
+
+@keyframes flashcard-face-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) rotateY(-12deg) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateY(0) scale(1);
+  }
+}
+
+/* Re-mounting on flip replays this, so the face arrives like a card turning. */
+.flashcard-face-in {
+  animation: flashcard-face-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: 50% 50%;
+}
+
 /* ---- Float-up entrance (staggered) ------------------------------------- */
 
 .float-up {
@@ -669,9 +737,10 @@
 
 /* ---- Terminal component styling ---------------------------------------- */
 
+/* Surfaces (backgrounds/borders) are owned by the --terminal-bg token and
+   --bg-subtle at the component, so no unlayered `background`/`border` lives
+   here: unlayered CSS would otherwise beat the Tailwind utilities. */
 .terminal-window {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
   border-radius: 1rem;
   font-family: var(--font-mono);
   font-size: 0.85rem;
@@ -679,25 +748,12 @@
   overflow: hidden;
 }
 
-.dark .terminal-window {
-  background: #07070f;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
 .terminal-titlebar {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  background: #f1f5f9;
-  border-bottom: 1px solid #e2e8f0;
-  color: #475569;
-}
-
-.dark .terminal-titlebar {
-  background: #0d0d18;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  color: #a1a1aa;
+  color: var(--muted-fg);
 }
 
 .terminal-dot {
@@ -765,13 +821,31 @@
 /* ---- Nav enhancements -------------------------------------------------- */
 
 .nav-glass {
-  background: rgba(248, 250, 252, 0.85);
-  backdrop-filter: blur(16px) saturate(1.4);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  /* Frosted glass: a moderately translucent base lets the blurred backdrop
+     show through, so the blur (not opacity) creates the effect. The blur value
+     lives in a custom property so both prefixed and standard properties emit. */
+  --nav-frost: blur(30px) saturate(1.8);
+  background: rgba(248, 250, 252, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  -webkit-backdrop-filter: var(--nav-frost);
+  backdrop-filter: var(--nav-frost);
 }
 
 .dark .nav-glass {
-  background: rgba(5, 5, 10, 0.85);
+  background: rgba(5, 5, 10, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Without blur support a translucent bar shows content through sharply, so
+   fall back to an opaque panel instead of a see-through navbar. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nav-glass {
+    background: rgba(248, 250, 252, 0.96);
+  }
+
+  .dark .nav-glass {
+    background: rgba(5, 5, 10, 0.96);
+  }
 }
 
 .nav-gradient-line {
@@ -1196,7 +1270,7 @@ body {
 .cm-s-PyLabs.CodeMirror,
 .cm-s-MahadiLabs.CodeMirror {
   height: auto !important;
-  min-height: 5.5rem;
+  min-height: 3.5rem;
   color: #1a1a1a;
   background-color: #f8f8f8;
   font-family: Menlo, Consolas, Monaco, "Liberation Mono", "Lucida Console", monospace;
@@ -1209,7 +1283,11 @@ body {
    fills the available height: clicking anywhere below the last line still
    lands in the editor, the way a desktop compiler behaves, and the editor
    owns its own scrollbar instead of the wrapper owning one. Lesson snippets
-   keep the height: auto above so they grow with their content. */
+   grow with their content up to a bounded, virtualized editing viewport. */
+.cm-bounded > .cm-s-PyLabs.CodeMirror,
+.cm-bounded > .cm-s-MahadiLabs.CodeMirror {
+  height: clamp(3.5rem, var(--snippet-editor-height, 3.5rem), 28rem) !important;
+}
 .cm-fill > .cm-s-PyLabs.CodeMirror,
 .cm-fill > .cm-s-MahadiLabs.CodeMirror {
   height: 100% !important;
@@ -1225,7 +1303,7 @@ body {
 }
 .cm-s-PyLabs .CodeMirror-linenumber,
 .cm-s-MahadiLabs .CodeMirror-linenumber {
-  color: #64748b;
+  color: #475569;
 }
 .cm-s-PyLabs .CodeMirror-cursor,
 .cm-s-MahadiLabs .CodeMirror-cursor {
@@ -1348,7 +1426,7 @@ body {
 }
 .dark .cm-s-PyLabs .cm-comment,
 .dark .cm-s-MahadiLabs .cm-comment {
-  color: #959077;
+  color: #c0bda8;
   font-style: italic;
 }
 .dark .cm-s-PyLabs .cm-keyword,
@@ -1468,6 +1546,20 @@ body {
   }
 }
 
+/* ---- Auth pages: keep the signup form inside one viewport --------------- */
+main:has(.auth-page) {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+/* Sign-in has no side panel, so centre the card in the viewport. `safe`
+   keeps the top reachable if the card is ever taller than the space. */
+main:has(.auth-center) {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+}
+
 /* ---- Admin Dashboard Layout Expansion ----------------------------------- */
 main:has(.admin-dashboard-shell) {
   max-width: 100%;
@@ -1494,14 +1586,10 @@ main:has(.admin-dashboard-shell) {
     display: none;
   }
 
-  /* Offset top site header so it aligns with the full-height fixed sidebar */
+  /* The site navbar stays pinned full-width so collapsing or expanding the
+     admin sidebar never moves it. The sidebar sits below it instead. */
   body:has(.admin-dashboard-shell) > header {
-    padding-left: 16rem;
-    transition: padding-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  body:has(.admin-dashboard-shell.sidebar-collapsed) > header {
-    padding-left: 4.5rem;
+    padding-left: 0;
   }
 }
 
@@ -1512,3 +1600,13 @@ main:has(.admin-dashboard-shell) {
   scrollbar-width: thin;
 }
 
+/* ---- Touch targets -------------------------------------------------------
+   Coarse pointers (phones/tablets) need roughly 44px hit areas. Icon-only
+   controls built on the shared kit expand to that minimum without enlarging
+   the visible glyph, so header and table rows keep their density. */
+@media (pointer: coarse) {
+  [data-slot="button"][data-size^="icon"] {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}

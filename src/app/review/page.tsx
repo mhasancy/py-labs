@@ -10,8 +10,8 @@ import {
   PageHeader,
   Stat,
 } from "@/components/ui";
-import { getLesson } from "@/content";
-import { dueReviews, reviewStats } from "@/lib/queries";
+import { dueAssessmentReviews } from "@/lib/assessment";
+import { reviewStats } from "@/db/queries/learning";
 import { intervalLabel, MASTERED_BOX } from "@/lib/review";
 import { requireUser, signInPath } from "@/lib/session";
 
@@ -36,19 +36,7 @@ export default async function ReviewPage() {
     throw error;
   }
 
-  const [stats, due] = [await reviewStats(user.id), await dueReviews(user.id)];
-  const cards = due.flatMap((item) => {
-    const question = getLesson(item.lessonId)?.quiz[item.questionIndex];
-    return question
-      ? [
-          {
-            lessonId: item.lessonId,
-            questionIndex: item.questionIndex,
-            question,
-          },
-        ]
-      : [];
-  });
+  const [stats, cards] = await Promise.all([reviewStats(user.id), dueAssessmentReviews(user.id)]);
   const intervals = Array.from({ length: MASTERED_BOX + 1 }, (_, box) =>
     intervalLabel(box),
   ).join(" → ");
@@ -63,7 +51,7 @@ export default async function ReviewPage() {
       <PageHeader
         eyebrow="Leitner Recall System"
         title="Spaced Memory Review"
-        lead="Review cards are created from missed lesson-quiz questions, then return at useful intervals."
+        lead="Review cards are created from missed lesson-quiz, module-exam and final-exam questions, then return at useful intervals."
       />
 
       <section

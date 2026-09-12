@@ -1,4 +1,6 @@
-# PyQuest Modernization Plan
+> Historical planning/decision record. Version claims and verification counts below refer to the recorded earlier snapshot, not the v1.7 release. Current authority is [AGENTS.md](../AGENTS.md), [SECURITY_AUDIT_SUMMARY.md](SECURITY_AUDIT_SUMMARY.md) and [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md).
+
+# PyLabs Modernization Plan
 
 Derived from the four audits. Every claim here is backed by an executed command or a cited file.
 
@@ -6,7 +8,7 @@ Derived from the four audits. Every claim here is backed by an executed command 
 
 ## Executive summary
 
-PyQuest's **application logic is healthy**: 90/90 unit tests pass, 40 routes compile cleanly, and
+PyLabs's **application logic is healthy**: 90/90 unit tests pass, 40 routes compile cleanly, and
 the authorization model is stronger than most production code. The problems are concentrated in a
 **Cloudflare adapter layer that was declared but never actually built**, and in three abuse-resistance
 gaps (rate limiting, secrets, an injection-prone endpoint).
@@ -27,7 +29,7 @@ Two facts reframe the whole effort:
 | Item | Status | Evidence |
 |---|---|---|
 | Build blocker ARC-01 | **Fixed** | Installed `@opennextjs/cloudflare@1.20.5`, rewrote `open-next.config.ts`. `tsc --noEmit` → exit 0; `pnpm build` → exit 0 (was exit 1) |
-| Secrets removed from tree | **Done** | `.env.local`, `pyquest.db`, `e2e.db` excluded from the working copy and from all deliverables |
+| Secrets removed from tree | **Done** | `.env.local`, `pylabs.db`, `e2e.db` excluded from the working copy and from all deliverables |
 | ARC-02 confirmed, not assumed | **Proven** | `opennextjs-cloudflare build` produced `.open-next/worker.js`, and `grep` found `better-sqlite3` **inside the bundled server chunks** — it would fail at runtime in workerd |
 
 That last item is the key feasibility result: the adapter works, and the *only* thing standing
@@ -129,7 +131,7 @@ alongside a working one) · a UI framework change (current design system is good
    next successful sign-in). No password is invalidated, no user action needed.
    *Alternative:* keep bcryptjs and accept the risk — I'd require a load test before go-live.
 2. **Existing learner data.** Does production data migrate into D1, or does D1 start empty?
-   I have **not** touched `pyquest.db` and will not without instruction.
+   I have **not** touched `pylabs.db` and will not without instruction.
 3. **Boot-time DDL → migrations (ARC-04).** This is the destructive-migration boundary.
 4. **Presence feature (ARC-13/PERF-03).** Remove, move to Durable Objects, or accept D1 writes?
 5. **`ADMIN_EMAIL` default.** Currently defaults to a real personal address in `src/lib/roles.ts`.

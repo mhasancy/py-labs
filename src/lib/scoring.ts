@@ -29,11 +29,12 @@ export const XP = {
  * Username rules.
  *
  * The username IS the login ID, so it stays conservative and typed easily:
- * lowercase letters, digits, underscores, starting with a letter, 5–12 long.
+ * lowercase letters, digits, dots, hyphens and underscores, starting with a
+ * letter, 4–15 long.
  */
-export const USERNAME_MIN = 5;
-export const USERNAME_MAX = 12;
-export const USERNAME_PATTERN = /^[a-z][a-z0-9_]{4,11}$/;
+export const USERNAME_MIN = 4;
+export const USERNAME_MAX = 15;
+export const USERNAME_PATTERN = /^[a-z][a-z0-9._-]{3,14}$/;
 
 export const normalizeUsername = (raw: string): string =>
   raw.trim().toLowerCase();
@@ -42,22 +43,38 @@ export const normalizeUsername = (raw: string): string =>
 export const usernameFromEmail = (email: string): string => {
   const base = normalizeUsername(email)
     .split("@")[0]
-    .replace(/[^a-z0-9_]/g, "");
+    .replace(/[^a-z0-9._-]/g, "");
   return base.length >= USERNAME_MIN ? base.slice(0, USERNAME_MAX) : "";
 };
 
+/** Placeholder domain for accounts that have not linked an email yet. */
+export const PLACEHOLDER_EMAIL_SUFFIX = "@accounts.invalid";
+export const LEGACY_PLACEHOLDER_EMAIL_SUFFIX = "@pylabs.local";
+
+export function isPlaceholderEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  const lower = email.toLowerCase();
+  return (
+    lower.endsWith(PLACEHOLDER_EMAIL_SUFFIX) ||
+    lower.endsWith(LEGACY_PLACEHOLDER_EMAIL_SUFFIX)
+  );
+}
+
 /**
- * Password policy: 6–12 characters with at least one lowercase letter, one
+ * Password policy: 8–64 characters with at least one lowercase letter, one
  * uppercase letter, one digit and one symbol. The rules live here as data so
  * the same list drives server validation AND the colour-coded checklist in the
  * sign-up form — they cannot drift apart.
  */
 export type PasswordRule = { label: string; test: (pw: string) => boolean };
 
+export const PASSWORD_MIN = 8;
+export const PASSWORD_MAX = 64;
+
 export const PASSWORD_RULES: PasswordRule[] = [
   {
-    label: "Between 6 and 64 characters",
-    test: (pw) => pw.length >= 6 && pw.length <= 64,
+    label: "Between 8 and 64 characters",
+    test: (pw) => pw.length >= PASSWORD_MIN && pw.length <= PASSWORD_MAX,
   },
   { label: "At least 1 lowercase letter", test: (pw) => /[a-z]/.test(pw) },
   { label: "At least 1 uppercase letter", test: (pw) => /[A-Z]/.test(pw) },
@@ -78,9 +95,9 @@ const passwordMessage = (pw: string): string => {
   if (!failed.length) return "";
   if (
     failed.length === 1 &&
-    failed[0].label === "Between 6 and 64 characters"
+    failed[0].label === "Between 8 and 64 characters"
   ) {
-    return "Passwords are 6–64 characters.";
+    return "Passwords are 8–64 characters.";
   }
   return `Password needs: ${failed.map((rule) => rule.label.toLowerCase()).join(", ")}.`;
 };
@@ -101,9 +118,13 @@ export const signupSchema = z
       .toLowerCase()
       .regex(
         USERNAME_PATTERN,
-        `Usernames are ${USERNAME_MIN}–${USERNAME_MAX} characters: letters, digits and underscores, starting with a letter.`,
+        `Usernames are ${USERNAME_MIN}–${USERNAME_MAX} characters: letters, digits, dots, hyphens and underscores, starting with a letter.`,
       ),
-    name: z.string().trim().min(2, "Please enter your name.").max(60),
+    name: z
+      .string()
+      .trim()
+      .min(2, "Please enter your name.")
+      .max(30, "Names can be up to 30 characters."),
     password: passwordField,
     confirm: z.string(),
   })
@@ -117,11 +138,11 @@ export const identifierSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .min(3, "Enter your username or email.");
+  .min(3, "Enter your username or email.").max(320);
 
 export const loginSchema = z.object({
   identity: identifierSchema,
-  password: z.string().min(1, "Enter your password."),
+  password: z.string().min(1, "Enter your password.").max(1024),
 });
 
 /** Optional recovery phone number, validated loosely (see lib/recovery.ts). */
@@ -189,33 +210,14 @@ export const progressSchema = z.object({
   completed: z.boolean().optional(),
 });
 
+/** Practice payloads are bounded, but browser execution can never certify mastery. */
 export const exerciseSchema = z.object({
-  lessonId: z.string().min(1),
-  passed: z.boolean(),
+  lessonId: z.string().min(1).max(100),
   hintsUsed: z.number().int().min(0).max(10).default(0),
-  code: z.string().max(20000),
-  solutionViewed: z.boolean().optional(),
-});
-
-export const CERTIFICATE_PASSING_PERCENT = 80;
-
-export const quizSubmitSchema = z.object({
-  scope: z.enum(["lesson", "module", "final"]),
-  targetId: z.string().min(1),
-  score: z.number().int().min(0),
-  total: z.number().int().min(1),
-  seconds: z.number().int().min(0).max(86400).default(0),
-  answers: z
-    .array(
-      z.object({
-        questionId: z.string(),
-        chosen: z.number().int().min(-1).max(3),
-        correct: z.boolean().optional(),
-      }),
-    )
-    .max(200)
-    .optional(),
-});
+  code: z.string().min(1).max(20000),
+  reportedOutput: z.string().max(20000).default(""),
+}).strict();
+export { quizSubmissionSchema as quizSubmitSchema } from "@/lib/assessment-contract";
 
 export type User = typeof users.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
@@ -244,7 +246,7 @@ export type AuthUser = {
 
 export type ProgressSnapshot = {
   lessons: Record<string, { completed: boolean; viewedAt: number }>;
-  exercises: Record<string, { passed: boolean; attempts: number }>;
+  exercises: Record<string, { passed: boolean; attempts: number; xpEarned?: number; status?: string }>;
   quizzes: Record<string, { best: number; total: number; attempts: number }>;
   xp: number;
   rank: number | null;
@@ -260,6 +262,7 @@ export type LeaderboardRow = {
   quizzesTaken: number;
   accuracy: number;
   xp: number;
+  otherXp: number;
   position: number;
   isYou?: boolean;
 };
@@ -287,4 +290,4 @@ export type AuthActionResult = ActionResult<{ redirectTo: string }>;
  * Looser envelope for actions that also carry a message on success (e.g.
  * "Saved. Codes will go to •••••10").
  */
-export type FormResult = { ok: boolean; message?: string };
+export type FormResult = { ok: boolean; message?: string; xpAwarded?: number };

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+import { reportClientError } from "@/lib/client-error";
+import { safeDigest } from "@/lib/error-reporting";
 import { Button } from "@/components/ui";
 
 export default function ErrorPage({
@@ -11,7 +13,7 @@ export default function ErrorPage({
   retry: () => void;
 }) {
   useEffect(() => {
-    console.error(error);
+    reportClientError("error_boundary", error.digest);
   }, [error]);
 
   return (
@@ -20,7 +22,7 @@ export default function ErrorPage({
         <p className="text-sm font-semibold text-bad">Something went wrong</p>
         <h1 className="mt-2 text-2xl font-bold">This page could not load.</h1>
         <p className="mt-3 text-sm text-muted-fg">
-          Your data was not changed. Try the request again.
+          The request could not finish. Check the latest state before retrying a change.
         </p>
         <Button
           type="button"
@@ -29,8 +31,8 @@ export default function ErrorPage({
         >
           Try again
         </Button>
-        {error.digest ? (
-          <p className="mt-4 text-xs text-muted-fg">Reference: {error.digest}</p>
+        {safeDigest(error.digest) ? (
+          <p className="mt-4 text-xs text-muted-fg">Reference: {safeDigest(error.digest)}</p>
         ) : null}
       </div>
     </div>

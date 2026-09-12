@@ -5,8 +5,8 @@ import { describe, it, expect, beforeAll, vi } from "vitest";
 import Database from "better-sqlite3";
 import { applyLocalMigrations } from "../script/migrations";
 
-process.env.PYQUEST_DB = join(
-  mkdtempSync(join(tmpdir(), "pyquest-efficiency-")),
+process.env.PYLABS_DB = join(
+  mkdtempSync(join(tmpdir(), "pylabs-efficiency-")),
   "test.db",
 );
 vi.mock("server-only", () => ({}));
@@ -19,7 +19,7 @@ const learnerB = { id: 102, name: "Bob", email: "bob@example.com" };
 const learnerC = { id: 103, name: "Charlie", email: "charlie@example.com" };
 
 beforeAll(async () => {
-  sqlite = new Database(process.env.PYQUEST_DB!);
+  sqlite = new Database(process.env.PYLABS_DB!);
   applyLocalMigrations(sqlite);
 
   const now = Date.now();
@@ -78,7 +78,7 @@ describe("Query Efficiency and Optimization", () => {
     expect(rankC).toBeNull(); // Charlie has 0 XP, unranked
   });
 
-  it("leaderboard results are memoized in-memory to prevent repeated database table scans", async () => {
+  it("leaderboard summaries immediately reflect writes from another connection without cache invalidation", async () => {
     queries.invalidateLeaderboardCache();
 
     const firstCall = await queries.leaderboard(10);
@@ -93,11 +93,12 @@ describe("Query Efficiency and Optimization", () => {
       )
       .run(learnerB.id, now, now, learnerB.id, now, now);
 
-    // Second call within TTL should return cached leaderboard
+    // Database triggers maintain the shared summary across Worker isolates.
     const secondCall = await queries.leaderboard(10);
-    expect(secondCall).toEqual(firstCall);
+    expect(secondCall[0].userId).toBe(learnerB.id);
+    expect(secondCall).not.toEqual(firstCall);
 
-    // After invalidation, it reads fresh data from the DB
+    // The compatibility invalidation function cannot hide newer writes.
     queries.invalidateLeaderboardCache();
     const thirdCall = await queries.leaderboard(10);
     expect(thirdCall[0].userId).toBe(learnerB.id); // Bob now has more XP

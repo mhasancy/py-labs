@@ -170,14 +170,6 @@ const referenceById = new Map(
   ),
 );
 
-const questionById = new Map<string, QuizQuestion>();
-for (const lesson of LESSONS) {
-  for (const q of lesson.quiz) {
-    questionById.set(q.id, q);
-  }
-}
-
-export const getQuestion = (id: string) => questionById.get(id);
 export const getLesson = (id: string) => lessonById.get(id);
 export const getModule = (id: string) =>
   MODULES.find((courseModule) => courseModule.id === id);

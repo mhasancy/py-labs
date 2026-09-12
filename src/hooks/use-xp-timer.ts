@@ -1,0 +1,125 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { getTimerCoordinator, type TimerPauseReason } from "@/lib/timer/coordinator";
+import { checkTimerSession } from "@/app/actions/timer";
+import { updateActiveTimerBar, clearActiveTimerBar } from "@/components/active-timer-bar";
+
+type UseXpTimerProps = {
+  feature: "lesson" | "cheatsheet" | "docs";
+  requiredSeconds: number;
+  initialSeconds?: number;
+  onComplete?: (activeSeconds: number) => void;
+  resetOnReload?: boolean;
+};
+
+export function useXpTimer({
+  feature,
+  requiredSeconds,
+  initialSeconds = 0,
+  onComplete,
+  resetOnReload = false,
+}: UseXpTimerProps) {
+  const [activeSeconds, setActiveSeconds] = useState(resetOnReload ? 0 : initialSeconds);
+  const [isPaused, setIsPaused] = useState(false);
+  const [pauseReason, setPauseReason] = useState<TimerPauseReason>("none");
+  const onCompleteCalled = useRef(false);
+  const onCompleteRef = useRef(onComplete);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  useEffect(() => {
+    const timerId = `${feature}_timer`;
+    if (activeSeconds < requiredSeconds) {
+      const remainingSeconds = Math.max(0, requiredSeconds - activeSeconds);
+      const label =
+        feature === "lesson"
+          ? "Lesson active study"
+          : feature === "cheatsheet"
+            ? "Cheat sheet study"
+            : "Documentation study";
+      updateActiveTimerBar({
+        id: timerId,
+        label,
+        remainingSeconds,
+        totalSeconds: requiredSeconds,
+        isPaused,
+      });
+    } else {
+      clearActiveTimerBar(timerId);
+    }
+    return () => {
+      clearActiveTimerBar(timerId);
+    };
+  }, [feature, activeSeconds, requiredSeconds, isPaused]);
+
+  useEffect(() => {
+    const coordinator = getTimerCoordinator();
+
+    // Check multi-device session on mount and periodically every 30s
+    const checkSessions = async () => {
+      try {
+        const result = await checkTimerSession();
+        if (!result.eligible && result.reason === "multi_device") {
+          coordinator.setMultiDeviceViolation(true);
+        } else {
+          coordinator.setMultiDeviceViolation(false);
+        }
+      } catch {
+        // Network failure; keep existing state
+      }
+    };
+
+    void checkSessions();
+    const sessionInterval = window.setInterval(() => {
+      void checkSessions();
+    }, 30_000);
+
+    const unsubscribe = coordinator.subscribe((status) => {
+      setIsPaused(status.isPaused);
+      setPauseReason(status.reason);
+    });
+
+    const timer = window.setInterval(() => {
+      const status = coordinator.getStatus();
+      if (!status.isPaused) {
+        setActiveSeconds((prev) => {
+          const next = prev + 1;
+          if (next >= requiredSeconds && !onCompleteCalled.current) {
+            onCompleteCalled.current = true;
+            onCompleteRef.current?.(next);
+          }
+          return next;
+        });
+      }
+    }, 1000);
+
+    return () => {
+      window.clearInterval(timer);
+      window.clearInterval(sessionInterval);
+      unsubscribe();
+    };
+  }, [requiredSeconds]);
+
+  const progressPercent = Math.min(100, Math.round((activeSeconds / requiredSeconds) * 100));
+  const isCompleted = activeSeconds >= requiredSeconds;
+
+  const formatTime = (secs: number) => {
+    const mins = Math.floor(secs / 60);
+    const remainder = secs % 60;
+    return `${mins}:${String(remainder).padStart(2, "0")}`;
+  };
+
+  return {
+    activeSeconds,
+    requiredSeconds,
+    progressPercent,
+    isCompleted,
+    isPaused,
+    pauseReason,
+    formattedActive: formatTime(activeSeconds),
+    formattedRequired: formatTime(requiredSeconds),
+  };
+}

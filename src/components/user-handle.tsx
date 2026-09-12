@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { isPlaceholderEmail } from "@/lib/scoring";
 
 type UserHandleProps = {
   username?: string | null;
@@ -17,7 +18,10 @@ export function UserHandle({
   className = "",
   size = "sm",
 }: UserHandleProps): ReactNode {
-  const handle = username || email;
+  let handle = username;
+  if (!handle && email) {
+    handle = isPlaceholderEmail(email) ? "learner" : email;
+  }
   if (!handle) {
     return <span className="text-muted-fg">—</span>;
   }

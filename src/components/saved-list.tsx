@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { EmptyState } from "@/components/ui";
 import { SaveButton } from "@/components/save-button";
-import type { BookmarkKind } from "@/lib/queries";
+import type { BookmarkKind } from "@/db/queries/learning";
 
 type SavedItem = {
   id: number;

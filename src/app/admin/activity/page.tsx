@@ -4,7 +4,7 @@ import { Activity, ArrowLeft, ShieldAlert } from "lucide-react";
 import { ClientDate } from "@/components/client-date";
 import { Crumbs } from "@/components/crumbs";
 import { Badge, ButtonLink, Card, PageHeader } from "@/components/ui";
-import { adminActivity } from "@/lib/queries";
+import { adminActivity } from "@/db/queries/admin";
 import { requireAdmin, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {

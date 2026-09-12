@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui";
 import { PlaygroundClient } from "@/components/playground-client";
 import { currentUser } from "@/lib/session";
-import { canDownloadFile, getFile } from "@/lib/queries";
-import { readObject } from "@/lib/storage";
+import { loadPlaygroundFile } from "@/app/actions/playground";
+import { PageVisitTracker } from "@/components/page-visit-tracker";
 
 export const metadata: Metadata = {
   title: "Python playground",
@@ -20,36 +20,10 @@ export default async function PlaygroundPage({
   const params = searchParams ? await searchParams : undefined;
   const rawFileId = params?.fileId ? Number(params.fileId) : undefined;
 
-  let initialFile: { id: number; name: string; code: string } | undefined;
-
-  if (user && rawFileId && Number.isInteger(rawFileId)) {
-    const file = await getFile(rawFileId);
-    const permitted =
-      file &&
-      (file.userId === user.id ||
-        (await canDownloadFile(file, { id: user.id, role: user.role })));
-    if (file && permitted) {
-      try {
-        const obj = await readObject(file.storageKey);
-        if (obj) {
-          const reader = obj.body.getReader();
-          const chunks: Uint8Array[] = [];
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            if (value) chunks.push(value);
-          }
-          const code = Buffer.concat(chunks).toString("utf8");
-          initialFile = {
-            id: file.id,
-            name: file.name,
-            code,
-          };
-        }
-      } catch {
-        // Fallback gracefully to default template if file cannot be read
-      }
-    }
+  let initialFile: { id: number; name: string; code: string; version: number; readOnly: boolean } | undefined;
+  if (user && rawFileId && Number.isSafeInteger(rawFileId)) {
+    const result = await loadPlaygroundFile(rawFileId);
+    if (result.ok) initialFile = { id: result.fileId, name: result.filename, code: result.code, version: result.version, readOnly: result.readOnly };
   }
 
   return (
@@ -63,6 +37,7 @@ export default async function PlaygroundPage({
         user={user ? { id: user.id, name: user.name, email: user.email } : null}
         initialFile={initialFile}
       />
+      <PageVisitTracker rewardKey="first_playground" />
     </div>
   );
 }

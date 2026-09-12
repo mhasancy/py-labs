@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DocsClient } from "@/components/docs-client";
+import { currentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Documentation & User Guide | PyLabs",
@@ -22,6 +23,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function DocsPage() {
-  return <DocsClient />;
+export default async function DocsPage() {
+  const user = await currentUser();
+  return <DocsClient signedIn={Boolean(user)} />;
 }
+

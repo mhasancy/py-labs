@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field, Input } from "@/components/ui";
+import { useAutoDismiss } from "@/lib/use-auto-dismiss";
+import { emitXpToast } from "@/components/xp-toast";
 import { updateDailyGoal } from "@/app/actions/learn";
 
 type DailyGoalFormProps = {
@@ -15,27 +17,34 @@ export function DailyGoalForm({
   compact = false,
 }: DailyGoalFormProps) {
   const [goal, setGoal] = useState(String(initialGoal));
-  const [message, setMessage] = useState("");
+  const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(
+    null,
+  );
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
+  // Success clears itself after three seconds, like the profile save message.
+  const showSuccess = useAutoDismiss(status?.ok ? status : null);
 
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const parsedGoal = Number(goal);
     if (!Number.isInteger(parsedGoal) || parsedGoal < 1 || parsedGoal > 10) {
-      setMessage("Choose a whole number from 1 to 10.");
+      setStatus({ ok: false, message: "Choose a whole number from 1 to 10." });
       return;
     }
 
-    setMessage("");
+    setStatus(null);
     startTransition(async () => {
       const result = await updateDailyGoal(parsedGoal);
       if (!result.ok) {
-        setMessage(result.message);
+        setStatus({ ok: false, message: result.message });
         return;
       }
+      if (result.data?.xpAwarded && result.data.xpAwarded > 0) {
+        emitXpToast(result.data.xpAwarded, "Daily goal set");
+      }
       setGoal(String(parsedGoal));
-      setMessage("Goal updated.");
+      setStatus({ ok: true, message: "Goal updated." });
       router.refresh();
     });
   };
@@ -43,10 +52,13 @@ export function DailyGoalForm({
   return (
     <form
       onSubmit={submit}
-      className={compact ? "flex flex-wrap items-end gap-2" : "space-y-3"}
+      className={compact ? "flex flex-wrap items-center gap-2" : "space-y-3"}
     >
-      <div className={compact ? "w-28" : undefined}>
-        <Field label="Daily goal" htmlFor="daily-goal" hint="1–10 activities">
+      {compact ? (
+        <>
+          <label htmlFor="daily-goal" className="text-sm font-medium text-fg">
+            Daily goal
+          </label>
           <Input
             id="daily-goal"
             type="number"
@@ -56,25 +68,58 @@ export function DailyGoalForm({
             inputMode="numeric"
             value={goal}
             onChange={(event) => setGoal(event.target.value)}
+            className="h-8 w-14 text-center"
             data-testid="input-daily-goal"
           />
-        </Field>
-      </div>
-      <Button
-        type="submit"
-        size="sm"
-        disabled={isPending}
-        data-testid="button-save-daily-goal"
-      >
-        {isPending ? "Saving…" : "Update"}
-      </Button>
-      {message ? (
+          <span className="whitespace-nowrap text-sm text-muted-fg">
+            activities
+          </span>
+          <Button
+            type="submit"
+            size="sm"
+            disabled={isPending}
+            className="ml-auto"
+            data-testid="button-save-daily-goal"
+          >
+            {isPending ? "Saving…" : "Update"}
+          </Button>
+        </>
+      ) : (
+        <>
+          <Field label="Daily goal" htmlFor="daily-goal" hint="1–10 activities">
+            <Input
+              id="daily-goal"
+              type="number"
+              min={1}
+              max={10}
+              step={1}
+              inputMode="numeric"
+              value={goal}
+              onChange={(event) => setGoal(event.target.value)}
+              data-testid="input-daily-goal"
+            />
+          </Field>
+          <Button
+            type="submit"
+            size="sm"
+            disabled={isPending}
+            data-testid="button-save-daily-goal"
+          >
+            {isPending ? "Saving…" : "Update"}
+          </Button>
+        </>
+      )}
+      {status && (status.ok ? showSuccess : true) ? (
         <p
-          className="basis-full text-xs text-muted-fg"
-          role="status"
+          className={
+            status.ok
+              ? "basis-full rounded-lg border border-good/30 bg-good/10 px-3 py-2 text-sm font-medium text-good"
+              : "basis-full rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-sm font-medium text-bad"
+          }
+          role={status.ok ? "status" : "alert"}
           data-testid="text-daily-goal-status"
         >
-          {message}
+          {status.message}
         </p>
       ) : null}
     </form>

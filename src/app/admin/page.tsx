@@ -1,25 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import {
-  ArrowRight,
-  ShieldAlert,
-  Users,
-  Activity,
-} from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import { AdminCharts } from "@/components/admin-charts";
-import {
-  Card,
-  PageHeader,
-  Stat,
-  ButtonLink,
-} from "@/components/ui";
+import { Card, PageHeader, Stat } from "@/components/ui";
 import { getLesson, getModule } from "@/content";
+import { adminOverview } from "@/db/queries/admin";
 import {
-  adminOverview,
   adminStorageTotals,
   globalStorageStatus,
-} from "@/lib/queries";
+  storageBackendLabel,
+} from "@/db/queries/files";
 import { requireAdmin, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -65,7 +55,7 @@ export default async function AdminPage() {
   const globalStatus = await globalStorageStatus();
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
         eyebrow="Platform controls"
         title="Admin console"
@@ -81,110 +71,62 @@ export default async function AdminPage() {
             value={value.toLocaleString()}
           />
         ))}
-        <Link
-          href="/admin/files"
-          className="block rounded-xl transition-transform hover:scale-[1.01]"
-          data-testid="stat-storage"
-        >
-          <Stat
-            label="Storage & Monthly Quota"
-            value={`${globalStatus.monthlyLabel} / ${globalStatus.maxLabel}`}
-            hint={`${storage.count.toLocaleString()} files · ${globalStatus.isExceeded ? "Paused" : `${globalStatus.percentUsed.toFixed(1)}% used`}`}
-          />
-        </Link>
       </section>
 
-      {/* Main Workspace + Compact Charts Side Rail */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-        {/* Main Column: Quick Management & Learning Analytics */}
-        <div className="space-y-6 lg:col-span-8">
-          {/* Quick Management Links Card */}
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Card className="p-5 flex flex-col justify-between border-l-4 border-l-primary hover:bg-bg-subtle/30 transition-colors">
-              <div>
-                <div className="flex items-center gap-2 text-primary">
-                  <Users size={18} />
-                  <span className="text-xs font-bold uppercase tracking-wider">User Directory</span>
-                </div>
-                <h3 className="mt-2 text-lg font-semibold">Learners Management</h3>
-                <p className="mt-1 text-xs text-muted-fg leading-relaxed">
-                  Search learners, grant admin privileges, ban or unban accounts, and review profiles.
-                </p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-border">
-                <ButtonLink href="/admin/learners" variant="outline" size="sm" className="w-full justify-between">
-                  <span>Open Learners</span>
-                  <ArrowRight size={14} />
-                </ButtonLink>
-              </div>
-            </Card>
+      {/* Charts Row: signups, storage quota and learning activity side by side */}
+      <AdminCharts
+        signups={overview.signups}
+        activity={overview.activityByDay}
+        storage={{
+          activeLabel: globalStatus.activeLabel,
+          maxLabel: globalStatus.maxLabel,
+          count: storage.count,
+          percentUsed: globalStatus.percentUsed,
+          classAPercent: globalStatus.classAPercent,
+          classAOperationsCount: globalStatus.classAOperationsCount,
+          classAMaxOps: globalStatus.classAMaxOps,
+          isExceeded: globalStatus.isExceeded,
+          isEmergencyPaused: globalStatus.isEmergencyPaused,
+          backend: storageBackendLabel(globalStatus.backend),
+        }}
+      />
 
-            <Card className="p-5 flex flex-col justify-between border-l-4 border-l-secondary hover:bg-bg-subtle/30 transition-colors">
-              <div>
-                <div className="flex items-center gap-2 text-secondary">
-                  <Activity size={18} />
-                  <span className="text-xs font-bold uppercase tracking-wider">Audit Trail</span>
-                </div>
-                <h3 className="mt-2 text-lg font-semibold">Recent Activity</h3>
-                <p className="mt-1 text-xs text-muted-fg leading-relaxed">
-                  Chronological event feed of learner registrations, logins, exercises, and system actions.
-                </p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-border">
-                <ButtonLink href="/admin/activity" variant="outline" size="sm" className="w-full justify-between">
-                  <span>View Activity Log</span>
-                  <ArrowRight size={14} />
-                </ButtonLink>
-              </div>
-            </Card>
-          </div>
-
-          <section className="grid gap-6 xl:grid-cols-2">
-            <DataList
-              title="Hardest quizzes"
-              lead="Lowest average scores across completed quizzes."
-              empty="No completed quizzes to compare yet."
-              headers={["Quiz", "Attempts", "Average"]}
-              rows={overview.hardestQuizzes.map((quiz) => [
-                targetLabel(quiz.scope, quiz.targetId),
-                quiz.attempts,
-                `${quiz.average}%`,
-              ])}
-            />
-            <DataList
-              title="Hardest exercises"
-              lead="Lowest pass rates across submitted exercises."
-              empty="No exercise attempts to compare yet."
-              headers={["Lesson", "Attempts", "Pass rate"]}
-              rows={overview.hardestExercises.map((exercise) => [
-                getLesson(exercise.lessonId)?.title ?? exercise.lessonId,
-                exercise.attempts,
-                `${exercise.passRate}%`,
-              ])}
-            />
-          </section>
-          <DataList
-            title="Most-viewed lessons"
-            lead="Most opened lessons, with completed lesson counts."
-            empty="No lesson progress has been recorded yet."
-            headers={["Lesson", "Learners", "Completions"]}
-            rows={overview.popularLessons.map((lesson) => [
-              getLesson(lesson.lessonId)?.title ?? lesson.lessonId,
-              lesson.learners,
-              lesson.completions,
-            ])}
-          />
-        </div>
-
-        {/* Side Column ("smaller side"): New signups & Learning activity charts */}
-        <div className="space-y-5 lg:col-span-4">
-          <AdminCharts
-            signups={overview.signups}
-            activity={overview.activityByDay}
-            compact
-          />
-        </div>
-      </div>
+      {/* Breakdown Row: hardest quiz, practice completion, most-viewed lesson */}
+      <section className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <DataList
+          title="Hardest quizzes"
+          lead="Lowest average scores across server-verified quizzes."
+          empty="No completed quizzes to compare yet."
+          headers={["Quiz", "Attempts", "Average"]}
+          rows={overview.hardestQuizzes.map((quiz) => [
+            targetLabel(quiz.scope, quiz.targetId),
+            quiz.attempts,
+            `${quiz.average}%`,
+          ])}
+        />
+        <DataList
+          title="Practice completion"
+          lead="Self-reported completion rates across practice attempts."
+          empty="No exercise attempts to compare yet."
+          headers={["Lesson", "Attempts", "Completed"]}
+          rows={overview.hardestExercises.map((exercise) => [
+            getLesson(exercise.lessonId)?.title ?? exercise.lessonId,
+            exercise.attempts,
+            `${exercise.passRate}%`,
+          ])}
+        />
+        <DataList
+          title="Most-viewed lessons"
+          lead="Most opened lessons, with completed lesson counts."
+          empty="No lesson progress has been recorded yet."
+          headers={["Lesson", "Learners", "Completions"]}
+          rows={overview.popularLessons.map((lesson) => [
+            getLesson(lesson.lessonId)?.title ?? lesson.lessonId,
+            lesson.learners,
+            lesson.completions,
+          ])}
+        />
+      </section>
     </div>
   );
 }
@@ -207,8 +149,8 @@ function DataList({
       <h2 className="text-xl font-semibold">{title}</h2>
       <p className="mt-1 text-sm text-muted-fg">{lead}</p>
       {rows.length ? (
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[380px] text-left text-sm">
+        <div className="mt-4">
+          <table className="w-full text-left text-sm">
             <thead className="text-xs text-muted-fg">
               <tr>
                 {headers.map((header) => (

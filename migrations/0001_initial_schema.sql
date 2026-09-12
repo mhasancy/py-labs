@@ -1,6 +1,6 @@
 -- 0001_initial_schema.sql
 --
--- Consolidated schema for PyQuest / MahadiLabs.
+-- Consolidated schema for PyLabs / MahadiLabs.
 --
 -- This file replaces the previous boot-time DDL. Earlier versions executed a
 -- `CREATE TABLE IF NOT EXISTS` block plus a list of conditional `ALTER TABLE`

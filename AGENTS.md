@@ -8,224 +8,99 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# PyLabs / PyQuest — AI Agent & Developer Operating Manual
+# PyLabs — v1.7 security and operations invariants
 
-> **Scope**: This document is the primary instruction manual for any AI coding assistant (Antigravity, Claude, Copilot, Cursor, Windsurf) or human engineer working on this repository.
->
-> **Core Mandate**: PyLabs runs on **Cloudflare Workers (`workerd`)** via OpenNext in production, with native **Cloudflare D1** (`DB`) and **Cloudflare R2** (`BUCKET`) bindings. It retains a local **Node.js + `better-sqlite3` + local filesystem** fallback for development and testing. Any change that breaks the Cloudflare Workers runtime bundle or its portable data layer is a fatal regression.
+This is the operating manual for the hardened source release. The implementation record is docs/SECURITY_AUDIT_SUMMARY.md; deployment acceptance is docs/DEPLOYMENT_CHECKLIST.md. The original 42/100 audit remains a historical baseline, not a passing launch certificate.
 
----
+## Runtime and deployment
 
-## 1. Golden Rules & Invariants (NEVER VIOLATE)
+- Production is OpenNext on Cloudflare Workers with native DB (D1), BUCKET (R2), and ASSETS bindings. Keep the application on the Next Node runtime. The small Web-API-only src/middleware.ts deliberately retains Edge middleware while this pinned OpenNext adapter treats Node Proxy as experimental; do not add a competing src/proxy.ts.
+- Read the installed Next documentation before framework changes. Pin dependencies, use the lockfile, and validate the actual generated Worker.
+- Never statically import better-sqlite3 in app code or add it to serverExternalPackages. The local native driver must remain opaque/lazy. Never add an S3 SDK or R2 access-key path.
+- Missing production bindings fail closed. ALLOW_LOCAL_DATABASE/ALLOW_LOCAL_STORAGE permit explicitly selected standalone Node tests only and must never be deployed to Workers.
+- Generated native environment types are in cloudflare-env.d.ts and checked through tsconfig.worker.json. Keep them isolated from browser DOM globals. Regenerate with pnpm cf:types and check CI drift.
+- Production and staging have separate Workers, D1, R2, OAuth callbacks and secrets. NEXT_PUBLIC_* variables are build inputs and must match the selected environment.
+- D1 cost means native rows scanned/written, not queries, returned rows or active users. Use `pnpm benchmark:d1:reads` for local native evidence and hosted Row Metrics for actual usage. Migration 0016 owns playground counters and partial history indexes; exact unread/rank/history-dependent costs remain documented.
+- No code-only change proves 10,000-learner capacity. Record hosted runtime, load, backup/rollback, monitoring, mobile and accessibility gates separately.
 
-### 1.1 Dual Runtime Isolation (Workers vs. Node)
-* **RULE**: Never import `better-sqlite3` or any native Node addon at module scope.
-  * In `src/db/client.ts`, `better-sqlite3` is imported lazily via an opaque dynamic runtime import (`['better', 'sqlite3'].join('-')`) ONLY when Cloudflare D1 binding `env.DB` is absent.
-  * Next's output tracer scans static imports; a static `import "better-sqlite3"` will pull native binaries into `.open-next` and cause the Worker deployment to crash.
-* **RULE**: Never add `better-sqlite3` to `serverExternalPackages` in `next.config.ts`. (Tested by `tests/next-config.test.ts`).
-* **RULE**: Never import `@aws-sdk/client-s3` or direct S3 SDKs. Cloudflare R2 is accessed directly via native `env.BUCKET` binding methods (`put`, `get`, `head`, `delete`).
+## Database consistency
 
-### 1.2 Database & Migration Invariants
-* **RULE**: No runtime DDL. The application must perform **zero schema DDL at boot**.
-  * The schema is owned strictly by files in `migrations/` (`0001_initial_schema.sql`, etc.).
-  * Schema changes are applied via `pnpm db:migrate:local` (local SQLite) or `pnpm db:migrate:d1` (Cloudflare D1).
-* **RULE**: Every query in `src/lib/queries.ts` MUST be `async` and MUST be `await`ed.
-  * Cloudflare D1 only supports asynchronous execution.
-  * ESLint rules `@typescript-eslint/no-floating-promises` and `@typescript-eslint/no-misused-promises` are set to `error` and run with `projectService` type information. A forgotten `await` will fail CI.
-* **RULE**: Driver differences are normalized ONLY in `src/db/client.ts`.
-  * Use `rowsWritten(result)` to get affected row count (`result.changes` on SQLite vs `result.meta.changes` on D1).
-  * Use `insertedRowId(result)` to get the last insert row ID (`result.lastInsertRowid` on SQLite vs `result.meta.last_row_id` on D1).
-  * Use `runAtomic(buildFn)` for atomic multiple statements. D1 has no interactive transactions (`BEGIN/COMMIT`), so it passes an array of unawaited Drizzle builders to D1's `db.batch()`. On SQLite, `runAtomic` executes inside a real `BEGIN / COMMIT` block.
+- No runtime DDL. migrations/*.sql own schema; existing applied migrations are immutable. New migrations use unique numeric sequence names.
+- All exported query functions remain async and callers await them. One driver boundary, src/db/client.ts, normalizes affected rows and inserted IDs.
+- D1 has no interactive transaction callback. Use conditional SQL/UPSERT, affected-row checks, or bounded rawBatch/runAtomic builders. Never hold a database transaction across R2/network work.
+- The local SQLite multi-statement transaction executes synchronously, with no await allowing unrelated work to enter it. Do not reintroduce manual BEGIN/await sequences on a shared connection.
+- Respect D1's 100-bound-parameter statement budget. Review row-read/write cost and query plans, not only output size.
+- Ordinary lesson views cannot undo completion. Activity timestamps are milliseconds; touchUser conditionally throttles at 300,000ms.
+- Ranking/admin pages use indexed incremental summaries, not global attempt-history scans. Rank lookup covers all eligible learners. Native primary consistency takes precedence over stale authorization caches.
+- Version notifications use conflict-safe insertion and bounded process memoization. Unread counts are independent of feed pagination; receipt mutations require current visibility.
+- Do not restore archived sessions, OTPs or forged quiz authority during import/recovery. Current full backups use D1-native tools and matching R2 recovery, not the legacy import script.
 
-### 1.3 Security & Storage Invariants
-* **RULE**: Use Web Crypto PBKDF2-SHA256 for all passwords (`src/lib/password.ts`).
-  * Never use bcrypt for newly hashed passwords. Worker CPU limits (~50-100ms) will throttle or terminate CPU-heavy pure-JS bcrypt.
-  * Legacy bcrypt hashes are verified lazily and automatically upgraded to PBKDF2 upon successful sign-in.
-* **RULE**: Uploaded files must be served with `Content-Disposition: attachment`.
-  * Uploaded `.html`, `.svg`, etc., must download rather than render in-browser to prevent Stored XSS.
-* **RULE**: Enforce Storage Quotas and Class A operation limits.
-  * Per-file limit: `MAX_FILE_BYTES = 10 MB` (Server Actions body limit is 12 MB in `next.config.ts`).
-  * Global monthly ceiling: `MAX_GLOBAL_MONTHLY_BYTES = 9.8 GB` (to stay within Cloudflare R2 free tier of 10 GB).
-  * Monthly Class A mutations cap: `MAX_GLOBAL_MONTHLY_CLASS_A_OPS = 900,000` (free tier is 1,000,000).
-  * Rate limit: `MAX_UPLOADS_PER_USER_PER_HOUR = 30`.
-  * Emergency kill-switch: `process.env.STORAGE_PAUSED = "true"` halts all upload writes instantly.
-* **RULE**: No Online Presence Polling.
-  * `/api/online` and `online_heartbeats` table were intentionally removed. Never re-introduce per-tab heartbeat writes to D1 (which exhausts metered write quotas).
-* **RULE**: Single Admin via `ADMIN_EMAIL`.
-  * Only the exact email matching `process.env.ADMIN_EMAIL` receives the `admin` role (`src/lib/roles.ts`).
-  * The first visitor to sign in does NOT become admin.
-* **RULE**: Throttled User Activity Writes (`touchUser`).
-  * `currentUser()` in `src/lib/session.ts` throttles `touchUser` activity writes to at most once per 5 minutes per user (`Math.floor(Date.now() / 1000) - 300`).
-  * Never re-introduce unthrottled synchronous `UPDATE users SET lastSeenAt` database writes on every page navigation.
-* **RULE**: Navigation Query Efficiency & In-Memory Memoization.
-  * Never call heavy multi-table aggregations or global ranking queries (e.g. `progressSnapshot` or `leaderboard(500)`) in layout or navigation bars. Use targeted, isolated queries (e.g. `xpForUser`).
-  * In-memory memoization (`verifiedVersionNotifications` set in `src/lib/queries.ts`) must be maintained for broadcast notification checks to avoid redundant `SELECT` queries on every navigation.
+## P2 database, caching and module ownership
 
-### 1.4 Client-Side Execution & CORS
-* **RULE**: Python code executes 100% in the learner's browser tab via Pyodide v314 (CPython 3.14 WebAssembly).
-  * The server NEVER executes learner Python code.
-* **RULE**: `next.config.ts` must maintain CORS `*` header for `/_next/static/*` so embedded sandboxed iframes can load Next.js scripts without origin blocking.
+- Preserve applied migrations 0001–0013. P2 additions are 0014_performance_indexes.sql and 0015_summary_tables.sql; never recycle existing 0010/0011 numbers. No startup DDL or competing writable XP total.
+- Canonical user_learning_stats remains the verified XP authority. user_learning_totals is a derived view, and coding completion remains practice. Daily XP begins at the migration; historical award dates must not be invented. Per-user summary/cache rows cascade on erasure.
+- Summary jobs claim bounded database leases. Hourly work aggregates today and catches up at most two missing/stale closed UTC days from the preceding 31 days. Inspect catchUp.remaining, busy leases and over-limit errors. Never publish a truncated aggregate as complete.
+- Native read replication uses the existing logical DB binding and D1 Sessions. Never create an unrelated DB_READ database or claim a timer proves replica freshness. Request-scoped sessions/bookmarks are isolated with AsyncLocalStorage; no session object or bookmark is global across learners.
+- Authentication, revocation, file grants, quotas, certificate validity and mutation decisions stay on primary. Display-only read helpers may use the request-owned session; a completed primary write invalidates the read cursor and forces the next display read through first-primary. A retained prepared builder must not bypass that barrier.
+- Domain implementations live in src/db/queries/users, auth, sessions, learning, files, notifications, certificates, analytics, admin and feedback. Import the owning module for new callers. Compatibility re-exports preserve old consumers; avoid a new central implementation file or circular domain dependencies.
+- Public caching is restricted to fingerprinted static assets and explicitly projected curriculum metadata. The content-addressed curriculum contains no questions, keys, exercises, solutions or learner data. Public responses carry no cookies, request IDs or D1 bookmarks. Errors and all personalized HTML/files/mutations remain private/no-store.
+- Cache purge is an operator action with an optional narrowly scoped credential. Versioned URLs prevent mixing payload revisions; purging edge caches does not delete copies already held by browsers. Do not apply stale-while-revalidate to authenticated dashboard HTML containing CSP nonces.
+- Read installed framework docs when tuning React Compiler or Tailwind. Keep actual server dashboard sections streamed with Suspense instead of inventing heavy client charts. Measure emitted browser chunks and the actual deployable Worker separately; a compiler flag is not a latency result.
 
----
+## Authentication and assessment trust
 
-## 2. Repository & Tech Stack Blueprint
+- Only the exact ADMIN_EMAIL identity is an administrator. Stale admin roles are demoted. Destructive/admin and recovery-enrollment operations require recent authentication.
+- Sessions use host-only Secure/HttpOnly/SameSite=Lax cookies in production; the database stores only token digests. Password/channel changes and reset proof consumption revoke competing bearers atomically.
+- New PBKDF2 hashes are versioned. Target 600,000 rounds, prove the actual selected cost with workerd and hosted CPU tests, and require production attestation. Legacy hashes verify and upgrade with credential CAS. Never silently weaken a work factor on failure.
+- Authentication, SMS, feedback, telemetry and learning writes enforce distributed budgets before expensive work. Do not trust client-forwarded IP headers; production CF-Connecting-IP is edge-supplied. Edge bot/WAF protection is additionally required for high-cardinality abuse.
+- SMS is HTTPS, bounded and fail-closed. Never log OTPs, phone numbers or SMS bodies. The explicit loopback test gateway cannot operate in workerd.
+- Absent learner emails use reserved .invalid addresses. Google does not silently link to a password account by matching email; explicit logged-in account linking is required.
+- Only choices belonging to a server-issued, unexpired, owned assessment can be finalized. Score, correctness, target, question revision and awards are server-owned. Atomic one-time finalization and bounded XP are mandatory.
+- Migration 0017 snapshots the actual incremental quiz XP inside atomic finalization before summary triggers run. Return that immutable xp_earned on replay; historical NULL means unknown, never reconstruct an award from final score. Selected answers need visible and semantic state; signed-in answer keys stay hidden until finalization.
+- Browser code/output never proves mastery. Exercise completion is self-reported practice, with no verified exercise XP. Guest practice remains usable. Certificates use the shared80% verified final policy and immutable random issuance/name/date/hash records; public lookup returns minimal fields.
+- Review choices require stable question identities, revision, due time and a conditional schedule update. Replays cannot advance a card.
 
-```
-Runtime: Node >=20.11 (dev/scripts) | Cloudflare Workers / workerd (production)
-Framework: Next.js 16.3.3 (App Router, Turbopack, React 19.2.8)
-Adapter: @opennextjs/cloudflare 1.20.5
-Deployment Tooling: Wrangler ^4.127.1
-Database: Cloudflare D1 (production) | better-sqlite3 12.11.1 (local dev/test)
-ORM: Drizzle ORM 0.45.2
-Storage: Cloudflare R2 (production) | Local filesystem storage/uploads (dev)
-Styling: Tailwind CSS v4 (@tailwindcss/postcss, @theme inline)
-Components: Radix UI primitives + Lucide icons + Recharts
-Validation: Zod 4.5.4
-Testing: Vitest 4.1.11 (unit/integration) | Playwright 1.62.1 (E2E)
-```
+## Python and browser boundaries
 
-### Key Directories & Files
+- Visiting/mounting an editor must not create a runner iframe or fetch Python assets before an explicit valid Run. Replenishment is allowed after activation only while visible editor leases exist; final unmount and pagehide reset activation, including BFCache returns. The standard library uses the pinned extensionless stdlib resource with inline disposition; never redirect it to a ZIP download URL.
+- Learner Python executes only in a disposable module Worker hosted by an independent runner origin inside a sandboxed iframe. It must never run in the authenticated application origin, its DOM, or its Worker context.
+- Validate exact parent/runner origins, message source, runID and random capability token; allow no arbitrary URL/query. Send only bounded code, stdin and execution results, never app cookies/tokens/user records.
+- Parent and runner-frame watchdogs terminate runaway execution. Each complete program run consumes an unused interpreter and retains it through all input prompts; one clean interpreter may be prewarmed behind a persistent trusted iframe coordinator. Never reuse an interpreter for a separate program after it has executed learner code. Input responses resume the same execution and must never replay source. Stop disposes execution resources. Python tracing is not a security timeout. Stream only bounded, rate-bounded text with current source/origin/session/run/capability checks.
+- Live input uses feature-tested JSPI with a real suspension probe; unsupported browsers use explicit batch stdin, with no automatic rerun. User-visible Starting/Running/Waiting/Finished state is separate from background preparation. One bounded prompt at a time is matched by origin/source/session/capability/run/prompt identifiers; answers and source must never enter logs. Accounting fires once per started logical Run, never per answer.
+- The normal active elapsed budget is five seconds, an input wait is bounded to 120 seconds, and an independent absolute program lifetime is bounded to 300 seconds. Input transitions never extend that absolute deadline. Both parent and runner frame enforce timeouts; the frame checks suspended-worker responsiveness. These are elapsed/response watchdogs, not a rigorous CPU quota. Stop and pagehide/final editor unmount terminate running or waiting programs. A brief hidden-tab interval retains existing resources under their timers; focus alone must not revive an expired coordinator.
+- Playground Run/input/Stop must keep the editor and terminal mounted. Retain prior output until current output/input/result arrives, label it clearly, and keep control dimensions stable. Focus and scroll input within the terminal without moving the page. Autosave returns updated file metadata directly; do not revalidate paths from it and refresh the active program. Serialize/coalesce saves, read draft and committed version at dispatch, and reject stale UI responses after document switches or unmount. Do not pretend this cancels a committed PUT. A same-tab dirty revision may refresh only an active Drive page, including cached Back/Forward returns; never refresh the running Playground. Drive reads current authorized data when opened.
+- Runner has no app bindings, auth routes or credentials. Self-hosted pinned Pyodide assets have verified hashes and licenses. Do not broaden egress to allow user-selected package URLs.
+- All code surfaces share bounded output publication at animation-frame cadence, with a timer fallback when frames are unavailable. Flush before input and Stop; flush or replace with the complete returned transcript at finalization. Dispose pending publications on cancellation/unmount, and never use UI scheduling to change runner watchdogs. Prepared Runs may show Running directly; background preparation must not flash Starting or create additional activity records.
+- Exercise grading and progress persistence have separate lifetimes. Release Run/Stop ownership once local grading finishes; a slow save must not hold execution busy or erase its verdict. Cancelled grading is not a failed practice attempt and must not invoke persistence. Successful practice saves return their snapshot/zero XP without path revalidation. Mark same-tab learning views dirty, then refresh only upon actual navigation or BFCache restoration, never when a delayed save settles in a current editor. Bound route metadata; do not add polling, cross-tab claims or automatic save retries. Reject stale parent save-status responses and apply refreshed progress without discarding drafts. Explicit lesson-completion controls still update their server-rendered badges.
+- Keep the shared CodeMirror loader deduplicated, timeout-bounded and retryable after failed assets. Long snippets use a finite viewport; clear an error by its retained line handle rather than scanning every line on each Run. Preserve native editor labels, Escape navigation, shortcuts and the named textarea fallback.
+- Interpreter memory limits cannot be guaranteed per process by browserJavaScript. Test memory-pressure behavior on target browsers; do not advertise a hard memory quota that does not exist.
+- CSP nonces are unique per response, with server-rendered nonce propagation. Do not allow production unsafe-eval/unsafe-inline scripts. Keep styles needed by bounded React style attributes and verify editor/hydration.
+- Static Next chunks retain Access-Control-Allow-Origin:*; user data/files never inherit public CORS. Explicit external embedding is restricted to public tool routes.
+- Vendored CodeMirror/Pyodide code is integrity-checked and excluded from applicationlint; changing a manifest requires reviewing the pinned upstream release.
 
-```
-├── .open-next/              # OpenNext build output (generated, never edit)
-├── content/                 # Course source JSON files (modules, quizzes, references, cheatsheets)
-├── docs/                    # Complete architecture, audits, runbooks, and specs
-│   ├── ARCHITECTURE.md      # Master system architecture & data flows
-│   ├── DATABASE_AND_MIGRATIONS.md  # D1 & SQLite schema & migration guide
-│   ├── STORAGE_AND_R2.md    # R2 storage, quotas, and security defenses
-│   ├── AUTHENTICATION_AND_SECURITY.md # Web Crypto sessions & auth guide
-│   ├── CONTENT_AND_LEARNING_ENGINE.md # Content compiler & Pyodide engine
-│   ├── DEVELOPER_GUIDE.md   # Setup, conventions, and test instructions
-│   ├── CLOUDFLARE_DEPLOYMENT.md # Deployment runbook
-│   └── DATA_IMPORT.md       # Legacy SQLite data migration runbook
-├── migrations/              # Ordered SQL schema migrations (0001_initial_schema.sql, etc.)
-├── script/                  # Automation, migration, seed, and verification scripts
-│   ├── auto-version.mjs     # Version synchronization and bumping
-│   ├── clean-build.mjs      # Build artifact cleanup (.open-next, .wrangler)
-│   ├── content.mjs          # Content compiler: content/*.json -> src/content/bundle.json
-│   ├── deploy-preflight.mjs # Preflight check ensuring D1 UUID is set
-│   ├── import-sqlite.ts     # Converts legacy SQLite DB to D1 import SQL
-│   ├── migrate-local.ts     # Applies migrations to local SQLite DB
-│   ├── seed.ts              # Seeds local SQLite DB
-│   ├── seed-d1.ts           # Seeds remote Cloudflare D1 DB
-│   ├── verify-readiness.mjs # Validates async queries, bindings, and clean imports
-│   └── verify-worker-bundle.mjs # Inspects .open-next to ensure zero native addons
-├── src/
-│   ├── app/                 # Next.js App Router (pages, layouts, server actions, route handlers)
-│   │   ├── actions/         # Server Actions (auth, admin, learn, files, feedback, theme)
-│   │   ├── admin/           # Admin portal (dashboard, learners, activity, recovery, files, feedback)
-│   │   └── api/             # Route handlers (auth/google, files/[id])
-│   ├── components/          # Reusable UI components & Radix wrappers
-│   ├── content/             # Compiled course bundle and TypeScript accessors
-│   ├── db/
-│   │   ├── client.ts        # Database handle resolver (D1 binding vs local SQLite)
-│   │   └── schema.ts        # Drizzle schema definitions (20+ tables)
-│   └── lib/                 # Core domain logic
-│       ├── achievements.ts  # Badge definitions & unlock checks
-│       ├── password.ts      # Web Crypto PBKDF2-SHA256 & bcrypt dual verification
-│       ├── python.ts        # Pyodide WASM loader and runner
-│       ├── queries.ts       # 120+ async query functions (portable Drizzle layer)
-│       ├── recovery.ts      # Account recovery (SMS OTP, security questions, admin reset)
-│       ├── review.ts        # Spaced-repetition Leitner interval ladder
-│       ├── roles.ts         # Role resolution (ADMIN_EMAIL)
-│       ├── scoring.ts       # XP, streaks, level progression calculation
-│       ├── session.ts       # Opaque cookie sessions & Web Crypto tokens
-│       └── storage.ts       # Unified R2 / local filesystem storage abstraction
-├── tests/                   # 21 Vitest test suites (123+ unit & integration tests)
-├── next.config.ts           # Next.js configuration (CORS headers, 12MB body limit)
-├── open-next.config.ts      # OpenNext Cloudflare Workers adapter configuration
-├── package.json             # Scripts and dependencies
-└── wrangler.jsonc           # Wrangler Worker, D1, and R2 resource declarations
-```
+## Storage, privacy and accessibility
 
----
+- Reserve capacity atomically before consuming an upload stream/performing a PUT. Per-file 10 MiB, per-user 100 MiB and global 9,800,000,000-byte retained caps include reservations, old overwrite versions and objects awaiting deletion.
+- Never erase historical PUT consumption on file/account deletion. MonthlyClassA900,000 and ClassB9,000,000 budgets and30PUTs/user/hour cover overwrite/retry paths. DELETE is free; retained storage is not monthly upload turnover.
+- Every object has an immutable key, inventory record and durable cleanup path. Overwrites require expectedVersion at admission and finalization. Failed deletes remain unreconciled/dead-lettered; no catch that reports success.
+- Existing databases require verified real R2 inventory/billing baseline before storage access is unlocked. The sweeper only owns this application's dedicatedbucket. STORAGE_PAUSED is a rolled-out flag, not cancellation of in-flight work.
+- Downloads authenticate/authorize before R2, range or 304. Always attachment, nosniff and private,no-store. Shared Python opens read-only with Save a copy; never auto-execute a shared file.
+- The operator-approved upload allowlist contains all 56 extensions in src/lib/storage.ts, including documents, macros, images, web files and archives. The picker and both upload paths must use this single policy. Stream binary bytes without text/NUL rejection, preserve exact length checks and recognizable executable-prefix rejection, and never render or extract uploads in the app origin. This policy does not provide malware scanning. Existing quarantine flags remain authoritative; do not bulk-release flags without reliable provenance. Reporting does not grant administrators blanket private-file access.
+- Account erasure queues objects before deleting metadata and erases identifying feedback. Retention jobs are bounded/idempotent; backup retention and deletion replay are operational obligations.
+- Self-service erasure requires a recent authenticated learner, exact typed intent, rate limiting and a same-statement current-bearer check. Clear the cookie only after commit. Sole operator deletion needs a controlled transfer. Never replace linked feedback erasure with NULL-only pseudonymization of identifying free text.
+- Logs/telemetry must use field allowlists. Never record tokens, OTPs, request bodies, learner code, arbitrary error stacks or full URLs/querystrings. Provider log redaction/access must be verified separately.
+- API request IDs are generated by the server. Treat input D1 bookmarks as bounded opaque consistency hints, never identity. Public liveness performs no dependency I/O; protected readiness reports ok/degraded/error and checks R2 binding presence, not a live provider write.
+- Use semantic controls, associated labels, bounded aria-live status, focus-visible styles and keyboard exit. Preserve drafts on Escape. Test browser and assistive-technology behavior without claiming unmeasured compliance.
+- Privacy/terms must match implemented retention and supported learner ages. Do not invent a verified guardian-consent flow, an institutional agreement, a mailbox or regulatory compliance. Preserve a published support channel that remains usable after account deletion.
 
-## 3. Essential Commands Cheat-Sheet
+## Release and verification
 
-| Task | Command | Notes |
-|---|---|---|
-| **Start Dev Server** | `pnpm dev` | Runs predev (content + auto-version) then `next dev -p 3000` |
-| **Compile Content** | `pnpm content` | Recompiles `content/*.json` into `src/content/bundle.json` |
-| **Type Check** | `pnpm typecheck` | `tsc --noEmit` (must exit 0) |
-| **Lint** | `pnpm lint --max-warnings=0` | Runs ESLint with promise-safety rules |
-| **Unit/Integration Tests** | `pnpm test` | Runs 21 test suites in Vitest |
-| **E2E Tests** | `pnpm test:e2e` | Runs Playwright browser tests |
-| **Verify Readiness** | `pnpm verify` | Checks query exports, bindings, zero native imports |
-| **Verify Worker Bundle** | `pnpm verify:bundle` | Scans `.open-next` for native addons and S3 SDK |
-| **Migrate Local SQLite** | `pnpm db:migrate:local` | Applies `migrations/*.sql` to local `pyquest.db` |
-| **Migrate Remote D1** | `pnpm db:migrate:d1` | Applies `migrations/*.sql` to remote Cloudflare D1 |
-| **Seed Local Database** | `ADMIN_EMAIL=... ADMIN_PASSWORD=... pnpm seed` | Creates admin & initial course state |
-| **Seed Remote D1** | `ADMIN_EMAIL=... ADMIN_PASSWORD=... pnpm seed:d1` | Seeds remote D1 via Wrangler |
-| **Build for Cloudflare** | `pnpm build:cf` | Cleans build and runs `opennextjs-cloudflare build` |
-| **Preview Cloudflare Worker** | `pnpm preview:cf` | Builds and runs locally in `wrangler dev` |
-| **Deploy to Cloudflare** | `pnpm deploy:cf` | Runs verify, preflight, build, and deploy |
+Run pnpm typecheck, pnpm lint --max-warnings=0, pnpm test, pnpm test:security, pnpm test:integration, pnpm test:coverage:check, pnpm docs:validate and pnpm verify. Run pnpm test:runner:assets for native ASSETS/Node-loader verification and pnpm test:runner:input for the actual emitted runtime in Node worker threads with JSPI. Node execution is not a browser integration result. Run pnpm test:a11y and pnpm test:runner against their configured browser fixtures, then pnpm build:cf, pnpm verify:bundle, pnpm analyze:bundle and pnpm test:worker. Use pnpm benchmark:database for reproducible local SQL measurements. Inspect actual headers and keep tests/builds that share outputs sequential.
 
----
+V8 coverage covers production behavior in lib, db, actions, API handlers and jobs, with schema declarations excluded. Minimums are 70% lines/functions/statements, 60% branches and 95% for all password-module metrics. Do not exclude uncovered behavior or auto-update thresholds to pass. UI/a11y/browser, hosted replication/load and native Worker execution are separate evidence; see docs/COVERAGE_POLICY.md.
 
-## 4. Workflows & Patterns for Agents
+Run pnpm audit:deps, pnpm sbom:generate and pnpm scan:secrets with the pinned tools. CI also scans full available Git history. Preserve production/build dependency inventories and vendored asset license/hash manifests. Missing registries, validators or scanners fail closed; do not claim a clean current scan from an old report. OpenAPI paths must match real handlers; Next Server Actions belong in the vendor-extension catalog, not fabricated REST URLs.
 
-### 4.1 Adding or Modifying a Database Table or Column
-1. **Never edit existing migration files** that have been applied. Create a new sequential migration file in `migrations/`:
-   `migrations/0007_your_feature.sql`
-2. **Update `src/db/schema.ts`**:
-   Add the Drizzle schema definition using `sqliteTable`, `integer`, `text`, `index`, `uniqueIndex`.
-3. **Update `src/lib/queries.ts`**:
-   Implement type-safe async query functions using `getDb()`, `rowsWritten()`, `insertedRowId()`, or `runAtomic()`.
-4. **Update or add tests** in `tests/`:
-   Verify both SQLite local behavior and schema migration consistency.
-5. **Run validation**:
-   `pnpm typecheck && pnpm lint --max-warnings=0 && pnpm test`
+Record only executed results in docs/TESTING_EVIDENCE.md and docs/PERFORMANCE_IMPROVEMENTS.md. Hosted mixed-load acceptance, alert delivery, regional read routing, backup/rollback rehearsal, provider rotation, mobile memory and assistive-technology checks remain operator gates until measured. Never claim 10,000-learner readiness from unit coverage or a local benchmark.
 
-### 4.2 Adding a Server Action
-1. Place the action in `src/app/actions/<domain>.ts`.
-2. Add `"use server";` at top.
-3. Authenticate with `requireUser()` or `requireAdmin()` from `src/lib/session.ts`.
-4. Validate input with Zod (`z.object({...}).safeParse(...)`).
-5. Execute queries from `src/lib/queries.ts`.
-6. Call `revalidatePath(...)` if relevant pages need cache invalidation.
-
-### 4.3 Writing UI Components (React 19 & Next 16 Rules)
-1. **No synchronous `setState` inside `useEffect`**:
-   React 19 flags cascading renders (`react-hooks/set-state-in-effect`).
-   - If adjusting state on prop/pathname change, adjust state during render (compare prev vs current).
-   - If detecting client hydration / mounting, use:
-     ```tsx
-     const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
-     ```
-   - If reading external state asynchronously, schedule with `requestAnimationFrame` or `setTimeout(..., 0)`.
-2. **Use Design System & Radix primitives**:
-   Reuse components from `src/components/ui/` (button, card, dialog, table, badge, etc.).
-3. **Support Dark and Light Modes**:
-   Use Tailwind classes (`bg-card`, `text-foreground`, `border-border`, `bg-muted`).
-4. **Accurate Page Loading Skeletons & Navigation Progress**:
-   - Navigation transitions provide instant visual feedback via the 0ms top progress bar (`src/components/navigation-progress.tsx`).
-   - Page loading skeletons (`loading.tsx`) must **accurately mirror the specific page's actual visual structure** (e.g., storage meter + uploader + files table for `/files`; Leitner card + stat cards for `/review`; telemetry stat grid + charts for `/admin`). Never use a generic one-size-fits-all card grid for pages with distinct layouts.
-5. **Button Consistency & Design System Tokens**:
-   - All interactive triggers must use `<Button>` or `<ButtonLink>` from `src/components/ui.tsx`. Never use raw `<button>` elements with ad-hoc styling.
-   - Confirmation modal cancel buttons must always use `variant="ghost"`.
-   - Active counter badges must use `text-primary-fg bg-primary-fg/20 font-bold` for high contrast across themes.
-   - Primary "Start free" call-to-action buttons must maintain the `pulse-ring` halo effect.
-   - The Certificate link is omitted from the global footer and preserved in the course completion flow and learner menus.
-
-### 4.4 Managing Content
-1. Course content lives in `content/*.json` (`m1.json` through `m6.json`, `quizzes/`, `reference/`, `cheatsheets.json`).
-2. After modifying any file in `content/`, run:
-   ```bash
-   pnpm content
-   ```
-3. This regenerates `src/content/bundle.json` and updates `src/content/index.ts`.
-4. Run `pnpm test` (specifically `tests/practice-content.test.ts`) to verify schema integrity.
-
----
-
-## 5. Agent Verification Checklist Before Finishing Any Task
-
-Before completing your turn or declaring work done, run and confirm:
-```bash
-pnpm typecheck
-pnpm lint --max-warnings=0
-pnpm test
-pnpm verify
-```
-All four checks MUST pass with exit code 0. If any check fails, resolve the issue immediately.
-
+Create source packages only with pnpm release, then inspect the actual ZIP. Never package databases/WALs, localenv, uploads, logs, node_modules, private source maps or build state. Keep complete changed files and migration/API documentation in the source release. Record the ZIP SHA-256, dependency inventory, exact test evidence and complete-file manifest. Use Wrangler secret storage; no production secrets in examples/config.

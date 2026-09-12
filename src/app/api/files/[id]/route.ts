@@ -1,69 +1,38 @@
+import { withApiContext } from "@/lib/api-context";
+import { createLogger } from "@/lib/logging";
 import { NextResponse } from "next/server";
-import {
-  canDownloadFile,
-  getFile,
-} from "@/lib/queries";
+import { canDownloadFile, getFile } from "@/db/queries/files";
 import { currentUser } from "@/lib/session";
-import { readObject } from "@/lib/storage";
+import { readObject, type ObjectRange } from "@/lib/storage";
+import { recordStorageRead } from "@/lib/storage-accounting";
 
-/**
- * Streams a stored file back to its owner or an explicitly granted recipient.
- *
- * Two decisions worth naming:
- *
- * 1. `Content-Disposition: attachment` on everything. An uploaded .svg or .html
- *    served inline would run in the app's own origin, which turns the drive into
- *    a stored-XSS vector against its own users. Forcing a download removes the
- *    entire class of problem, and the `X-Content-Type-Options: nosniff` header
- *    stops a browser from second-guessing the type.
- * 2. A Node stream, converted to a web stream, rather than reading the file into
- *    a Buffer. Ten concurrent 10 MB downloads should not be 100 MB of heap.
- */
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
-  const user = await currentUser();
-  if (!user)
-    return new NextResponse("Sign in to download files.", { status: 401 });
+const handleGET = async function GET(request: Request, {params}: {params:Promise<{id:string}>}) {
+ const user=await currentUser();
+ if(!user) return new NextResponse("Sign in to download files.",{status:401});
+ const {id}=await params; const fileId=Number(id);
+ if(!Number.isSafeInteger(fileId)||fileId<1) return new NextResponse("Not found",{status:404});
+ const file=await getFile(fileId);
+ if(!file||file.quarantined||!await canDownloadFile(file,user)) return new NextResponse("Not found",{status:404});
+ const etag=`"${file.storageKey}"`;
+ const headers:Record<string,string>={"Content-Type":file.mimeType,"Content-Disposition":`attachment; filename="${file.name.replace(/[^\x20-\x7e]|["\\]/g,"_")}"; filename*=UTF-8''${encodeURIComponent(file.name)}`,"X-Content-Type-Options":"nosniff","Cache-Control":"private, no-store","Accept-Ranges":"bytes",ETag:etag};
+ if(request.headers.get("if-none-match")?.split(/\s*,\s*/).includes(etag)) return new NextResponse(null,{status:304,headers});
+ let range:ObjectRange|undefined;
+ const rawRange=request.headers.get("range");
+ if(rawRange && (!request.headers.get("if-range") || request.headers.get("if-range")===etag)) {
+  const match=/^bytes=(\d*)-(\d*)$/.exec(rawRange);
+  if(!match || (!match[1]&&!match[2])) return new NextResponse(null,{status:416,headers:{...headers,"Content-Range":`bytes */${file.size}`}});
+  const start=match[1]?Number(match[1]):Math.max(0,file.size-Number(match[2]));
+  const end=match[1]&&match[2]?Math.min(Number(match[2]),file.size-1):file.size-1;
+  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>end||start>=file.size) return new NextResponse(null,{status:416,headers:{...headers,"Content-Range":`bytes */${file.size}`}});
+  range={offset:start,length:end-start+1}; headers["Content-Range"]=`bytes ${start}-${end}/${file.size}`;
+ }
+ try {
+  await recordStorageRead();
+  const object=await readObject(file.storageKey,range);
+  if(!object) return new NextResponse("That file is no longer on storage.",{status:410,headers});
+  headers["Content-Length"]=String(range?.length??file.size);
+  return new NextResponse(object.body,{status:range?206:200,headers});
+ } catch { createLogger().error("storage.download_failed", {component:"r2"}); return new NextResponse("Storage temporarily unavailable",{status:503,headers}); }
+};
 
-  const { id } = await params;
-  const fileId = Number(id);
-  if (!Number.isInteger(fileId))
-    return new NextResponse("Not found", { status: 404 });
-
-  const file = await getFile(fileId);
-  // Administrator status alone grants no access. An admin must have the group
-  // grant, while another learner needs a grant to their exact user id. A 404
-  // for every refused id prevents either role from enumerating private files.
-  const permitted =
-    file &&
-    await canDownloadFile(file, { id: user.id, role: user.role });
-  if (!file || !permitted)
-    return new NextResponse("Not found", { status: 404 });
-
-  let body: ReadableStream<Uint8Array>;
-  try {
-    const object = await readObject(file.storageKey);
-    if (!object) throw new Error("Stored object not found.");
-    body = object.body;
-  } catch {
-    return new NextResponse("That file is no longer on storage.", {
-      status: 410,
-    });
-  }
-
-  // RFC 6266: a plain ASCII fallback plus a UTF-8 form, so non-Latin filenames
-  // survive the round trip.
-  const ascii = file.name.replace(/[^\x20-\x7e]/g, "_");
-  return new NextResponse(body, {
-    headers: {
-      "Content-Type": file.mimeType,
-      "Content-Length": String(file.size),
-      "Content-Disposition": `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(file.name)}`,
-      "X-Content-Type-Options": "nosniff",
-      "Cache-Control": "private, no-cache, no-store, must-revalidate",
-      ETag: `"${file.storageKey}"`,
-    },
-  });
-}
+export const GET = withApiContext("/api/files/[id]", handleGET);

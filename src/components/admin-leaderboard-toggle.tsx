@@ -58,8 +58,8 @@ export function AdminLeaderboardToggle({
       } ${
         included
           ? isVisibleOnBoard
-            ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-400"
-            : "border-amber-500/30 bg-amber-500/10 text-amber-700 hover:bg-amber-500/20 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-400"
+            ? "border-good/30 bg-good/10 text-good hover:bg-good/20"
+            : "border-warn/30 bg-warn/10 text-warn hover:bg-warn/20"
           : "border-border bg-bg-subtle text-muted-fg hover:border-fg/20 hover:text-fg dark:bg-card dark:hover:bg-bg-subtle"
       }`}
       data-testid={`toggle-leaderboard-${userId}`}
@@ -71,8 +71,8 @@ export function AdminLeaderboardToggle({
           size={size === "sm" ? 12 : 14}
           className={`shrink-0 ${
             isVisibleOnBoard
-              ? "text-emerald-600 dark:text-emerald-400"
-              : "text-amber-600 dark:text-amber-400"
+              ? "text-good"
+              : "text-warn"
           }`}
         />
       ) : (
@@ -88,8 +88,8 @@ export function AdminLeaderboardToggle({
         className={`ml-0.5 size-1.5 rounded-full transition-colors ${
           included
             ? isVisibleOnBoard
-              ? "bg-emerald-500"
-              : "bg-amber-500"
+              ? "bg-good"
+              : "bg-warn"
             : "bg-muted-fg/40"
         }`}
       />

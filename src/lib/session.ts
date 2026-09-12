@@ -9,17 +9,13 @@
  * stops working immediately — something a self-contained JWT cannot offer.
  */
 import "server-only";
+import { redirect } from "next/navigation";
+import { rawGet } from "@/db/client";
+import { sessionTokenHash } from "./auth-security";
 import { cookies } from "next/headers";
 import { cache } from "react";
-import {
-  getSessionUser,
-  createSession,
-  deleteSession,
-  pruneExpiredSessions,
-  setUserRole,
-  toAuthUser,
-  touchUserConditional,
-} from "./queries";
+import { getSessionUser, createSession, deleteSession } from "@/db/queries/auth";
+import { setUserRole, toAuthUser, touchUser } from "@/db/queries/users";
 import { isAdminEmail } from "./roles";
 import {
   hashPassword,
@@ -30,7 +26,7 @@ import type { AuthUser } from "./scoring";
 
 export { hashPassword, passwordHashNeedsUpgrade, verifyPassword };
 
-export const SESSION_COOKIE = "MahadiLabs_session";
+export const SESSION_COOKIE = process.env.NODE_ENV === "production" ? "__Host-MahadiLabs_session" : "MahadiLabs_session";
 const SESSION_DAYS = 30;
 
 export function newToken(): string {
@@ -54,16 +50,16 @@ export const currentUser = cache(async (): Promise<AuthUser | null> => {
   if (token) {
     const user = await getSessionUser(token);
     if (user) {
-      if (user.email && isAdminEmail(user.email) && user.role !== "admin") {
-        await setUserRole(user.id, "admin");
-        user.role = "admin";
+      const desiredRole = isAdminEmail(user.email) ? "admin" : "learner";
+      if (user.role !== desiredRole) {
+        await setUserRole(user.id, desiredRole);
+        user.role = desiredRole;
       }
-      // Throttle activity writes to at most once every 5 minutes (300,000 ms)
+      // Throttle activity writes to at most once every 5 minutes (300s)
       // to avoid synchronous DB writes on every single page transition.
-      const nowMs = Date.now();
-      const fiveMinutesAgo = nowMs - 300_000;
+      const fiveMinutesAgo = Date.now() - 300_000;
       if (!user.lastSeenAt || user.lastSeenAt < fiveMinutesAgo) {
-        await touchUserConditional(user.id, nowMs, fiveMinutesAgo);
+        await touchUser(user.id);
       }
       return toAuthUser(user);
     }
@@ -81,6 +77,7 @@ export async function requireUser(): Promise<AuthUser> {
 export async function requireAdmin(): Promise<AuthUser> {
   const user = await requireUser();
   if (user.role !== "admin") throw new Error("FORBIDDEN");
+  await requireRecentAuthentication("/admin");
   return user;
 }
 
@@ -92,10 +89,9 @@ export async function signInPath(next: string): Promise<string> {
   return `/signin?${params.toString()}`;
 }
 
-export async function startSession(userId: number): Promise<void> {
-  await pruneExpiredSessions();
+export async function startSession(userId: number, verifiedPasswordHash?: string): Promise<void> {
   const token = newToken();
-  await createSession(userId, token, SESSION_DAYS);
+  await createSession(userId, token, SESSION_DAYS, verifiedPasswordHash);
   const store = await cookies();
   store.set(SESSION_COOKIE, token, {
     httpOnly: true,
@@ -111,4 +107,13 @@ export async function endSession(): Promise<void> {
   const token = store.get(SESSION_COOKIE)?.value;
   if (token) await deleteSession(token);
   store.delete(SESSION_COOKIE);
+}
+
+/** Recovery-channel enrollment and administrative access require a fresh login. */
+export async function requireRecentAuthentication(next = "/account"): Promise<void> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const session = token ? await rawGet<{ created_at: number }>("SELECT created_at FROM sessions WHERE token = ? AND expires_at > ?", sessionTokenHash(token), Date.now()) : undefined;
+  if (!session || session.created_at < Date.now() - 15 * 60_000) {
+    redirect(`/signin?${new URLSearchParams({ next, reason: "reauthenticate" })}`);
+  }
 }

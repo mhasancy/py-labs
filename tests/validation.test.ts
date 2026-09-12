@@ -12,7 +12,7 @@ import {
   signupSchema,
 } from "@/lib/scoring";
 
-const STRONG = "Sunset#7";
+const STRONG = "Sunset#7-long";
 
 describe("signupSchema", () => {
   const base = {
@@ -35,22 +35,32 @@ describe("signupSchema", () => {
     if (parsed.success) expect(parsed.data.username).toBe("ada_99_x");
   });
 
-  it("enforces the 5–12 character ID window", () => {
-    for (const handle of ["a", "ab", "abc", "abcd", "a".repeat(13)]) {
+  it("enforces the 4–15 character ID window", () => {
+    for (const handle of ["a", "ab", "abc", "a".repeat(16)]) {
       expect(
         signupSchema.safeParse({ ...base, username: handle }).success,
       ).toBe(false);
     }
     expect(
-      signupSchema.safeParse({ ...base, username: "a".repeat(5) }).success,
+      signupSchema.safeParse({ ...base, username: "a".repeat(4) }).success,
     ).toBe(true);
     expect(
-      signupSchema.safeParse({ ...base, username: "a".repeat(12) }).success,
+      signupSchema.safeParse({ ...base, username: "a".repeat(15) }).success,
     ).toBe(true);
   });
 
-  it("still rejects digit starts, spaces and symbols in usernames", () => {
-    for (const handle of ["1stplace", "has space", "has!mark"]) {
+  it("accepts dots and hyphens but still rejects digit starts, spaces and other symbols", () => {
+    for (const handle of [
+      "ada.lovelace",
+      "ada-lovelace",
+      "py_coder.1",
+      "ada-1",
+    ]) {
+      expect(
+        signupSchema.safeParse({ ...base, username: handle }).success,
+      ).toBe(true);
+    }
+    for (const handle of ["1stplace", "has space", "has!mark", ".leading"]) {
       expect(
         signupSchema.safeParse({ ...base, username: handle }).success,
       ).toBe(false);
@@ -75,9 +85,9 @@ describe("signupSchema", () => {
 });
 
 describe("password policy", () => {
-  it("accepts a 6–64 character mix of cases, digits and symbols", () => {
-    expect(passwordFailedRules("Sunset#7")).toEqual([]);
-    expect(passwordFailedRules("Ab1!xy")).toEqual([]);
+  it("accepts an 8–64 character mix of cases, digits and symbols", () => {
+    expect(passwordFailedRules("Sunset#7-long")).toEqual([]);
+    expect(passwordFailedRules("Ab1!xy-longer")).toEqual([]);
     expect(passwordFailedRules("VeryLongPassword123!WithPlentyOfCharacters456@")).toEqual([]);
   });
 
@@ -94,14 +104,14 @@ describe("password policy", () => {
     );
   });
 
-  it("enforces the 6–64 window from both ends", () => {
+  it("enforces the 8–64 window from both ends", () => {
     const labels = (pw: string) =>
       passwordFailedRules(pw).map((rule) => rule.label);
-    expect(labels("Aa1!a")).toContain("Between 6 and 64 characters"); // 5
+    expect(labels("Aa1!a")).toContain("Between 8 and 64 characters"); // 5
     expect(labels(`Aa1!${"a".repeat(61)}`)).toContain(
-      "Between 6 and 64 characters",
+      "Between 8 and 64 characters",
     ); // 65
-    expect(labels("Aa1!aa")).not.toContain("Between 6 and 64 characters"); // 6
+    expect(labels("Aa1!aaaa")).not.toContain("Between 8 and 64 characters"); // 8
   });
 });
 

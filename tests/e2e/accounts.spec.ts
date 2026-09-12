@@ -16,16 +16,16 @@ import {
  * recovery number, then forget the password and get back in with a code.
  *
  * This branch has no on-screen echo of one-time codes, so the code is read out
- * of the server's console transport log (see `readSmsCode` in helpers). That is
- * the same code path a self-hosted deployment without an SMS gateway takes.
+ * from the explicit loopback test gateway (see `readSmsCode` in helpers). That is
+ * a test-only path; production SMS requires an HTTPS gateway.
  *
  * Each test creates its own username and its own number, so nothing here
  * depends on another test's state even though the specs share one database.
  */
 
-// A second password that also satisfies the 6-12 character policy with all four
+// A second password that also satisfies the 8–64 character policy with all four
 // character classes, for the "the old one stops working" assertions.
-const NEW_PASSWORD = "Zz9!qwerty";
+const NEW_PASSWORD = "Zz9!qwertySecure";
 
 test("a new ID needs only a username, a name and a password", async ({
   page,
@@ -37,7 +37,7 @@ test("a new ID needs only a username, a name and a password", async ({
   // has no way back in and that is the moment to say so.
   await expect(page).toHaveURL(/\/account/);
   await expect(page.getByTestId("text-no-recovery")).toContainText(
-    /cannot be recovered automatically/i,
+    /No recovery method configured/i,
   );
   await expect(page.getByTestId("text-account-username")).toContainText(
     `@${username}`,
@@ -48,33 +48,30 @@ test("a new ID needs only a username, a name and a password", async ({
   // Username-only accounts carry an internal placeholder address, which must
   // never be shown as if it were the learner's own email.
   await expect(page.getByTestId("text-account-email")).not.toContainText(
-    "pyquest.local",
+    /pylabs\.local|accounts\.invalid/,
   );
-  await expect(page.getByTestId("link-dashboard")).toBeVisible();
+  const accountTrigger = page.getByRole("button", { name: "Account menu for Fresh Learner" });
+  await expect(accountTrigger).toBeVisible();
 
-  // Practice, Playground, Drive, Dashboard and Account stay in the navbar;
-  // none is repeated in the hamburger drawer.
-  for (const testId of [
-    "link-practice",
-    "link-playground",
-    "link-drive",
-    "link-dashboard",
-    "link-account",
-  ]) {
-    await expect(page.getByTestId(testId)).toBeVisible();
-  }
-  await page.getByTestId("button-menu").click();
-  const menu = page.getByTestId("menu-panel");
-  for (const label of [
-    "Practice",
-    "Playground",
-    "Drive",
-    "Dashboard",
-    "Account & profile",
-  ]) {
-    await expect(
-      menu.getByRole("link", { name: label, exact: true }),
-    ).toHaveCount(0);
+  // Dashboard and profile live in the account dropdown at every viewport.
+  await accountTrigger.click();
+  const accountMenu = page.getByRole("menu");
+  await expect(accountMenu.getByRole("menuitem", { name: "Dashboard", exact: true })).toBeVisible();
+  await expect(accountMenu.getByRole("menuitem", { name: "Account & Profile", exact: true })).toBeVisible();
+  await expect(accountMenu.getByRole("menuitem", { name: "My Drive", exact: true })).toBeVisible();
+  await accountMenu.getByRole("menuitem", { name: "Dashboard", exact: true }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+
+  // The desktop primary links collapse into a smaller resource drawer on mobile.
+  if ((page.viewportSize()?.width ?? 0) >= 1024) {
+    for (const testId of ["link-practice", "link-playground", "link-drive"]) {
+      await expect(page.getByTestId(testId)).toBeVisible();
+    }
+  } else {
+    await page.getByTestId("button-menu").click();
+    const menu = page.getByTestId("menu-panel");
+    await expect(menu.getByRole("link", { name: "Course", exact: true })).toBeVisible();
+    await expect(menu.getByRole("link", { name: "Quizzes", exact: true })).toBeVisible();
   }
 
   await page.goto("/");
@@ -121,9 +118,7 @@ test("a mismatched confirmation is called out live and refused on submit", async
     /Passwords do not match/i,
   );
 
-  // Correcting it clears the hint and lets the ID through. The username and
-  // display name have to be typed again because the refusal emptied them -- see
-  // the next test, which pins that down as the defect it is.
+  // Correcting the confirmation clears the hint and lets the existing values through.
   await page.getByTestId("input-username").fill(username);
   await page.getByTestId("input-name").fill("Mismatch Learner");
   await page.getByTestId("input-confirm").fill(GOOD_PASSWORD);
@@ -371,7 +366,7 @@ test("forgot-password refuses an ID that does not exist", async ({ page }) => {
   await page.getByTestId("button-start-recovery").click();
 
   await expect(page.getByTestId("text-recovery-unknown")).toContainText(
-    /No account answers to that ID/i,
+    /Recovery is unavailable for that ID/i,
   );
 });
 
@@ -464,20 +459,18 @@ test("a spent code cannot be used a second time", async ({ page }) => {
   await page.getByTestId("button-confirm-recovery").click();
   await expect(page).toHaveURL(/\/signin\?reset=1/);
 
-  // Back through the flow with the same six digits. A burnt code has to be
-  // refused, or an SMS left on a lock screen would be a standing key.
-  await page.goto("/forgot");
-  await page.getByTestId("input-recovery-identity").fill(username);
-  await page.getByTestId("button-start-recovery").click();
+  // Select the phone method again and issue one fresh proof. The spent code
+  // must remain invalid, while the newly delivered proof is accepted.
+  const second = await requestRecoveryCode(page, username, phone);
   await page.getByTestId("input-otp").fill(code);
   await page.getByTestId("input-new-password").fill(GOOD_PASSWORD);
   await page.getByTestId("input-confirm-new-password").fill(GOOD_PASSWORD);
   await page.getByTestId("button-confirm-recovery").click();
   await expect(page.getByTestId("text-recovery-error")).toBeVisible();
+  await page.getByTestId("input-otp").fill(second);
+  await page.getByTestId("button-confirm-recovery").click();
+  await expect(page).toHaveURL(/\/signin\?reset=1/);
 
-  // Requesting a fresh code issues a different one, and that one works.
-  const second = await requestRecoveryCode(page, username, phone);
-  expect(second).not.toBe(code);
 });
 
 test("a signed-in learner has no use for the recovery flow", async ({

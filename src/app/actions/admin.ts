@@ -7,24 +7,12 @@
  */
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/scoring";
-import {
-  setUserRole,
-  setUserActive,
-  deleteUser,
-  deleteFileRow,
-  deleteSessionsForUser,
-  getFile,
-  fileIsSharedWithAdmin,
-  logActivity,
-  getUserById,
-  getUserByUsername,
-  getUserByIdentity,
-  setUserUsername,
-  listFiles,
-  approveAdminRecoveryRequest,
-  rejectAdminRecoveryRequest,
-  setLeaderboardOverride,
-} from "@/lib/queries";
+import { setUserRole, setUserActive, deleteUser, getUserById, getUserByUsername, getUserByIdentity, setUserUsername } from "@/db/queries/users";
+import { deleteFileRow, getFile, fileIsSharedWithAdmin, listFiles } from "@/db/queries/files";
+import { deleteSessionsForUser } from "@/db/queries/auth";
+import { logActivity } from "@/db/queries/learning";
+import { approveAdminRecoveryRequest, rejectAdminRecoveryRequest } from "@/db/queries/auth";
+import { setLeaderboardOverride } from "@/db/queries/admin";
 import {
   USERNAME_PATTERN,
   USERNAME_MIN,
@@ -32,7 +20,6 @@ import {
   normalizeUsername,
 } from "@/lib/scoring";
 import { requireAdmin } from "@/lib/session";
-import { deleteObject } from "@/lib/storage";
 import { ADMIN_APPROVAL_TTL_MS, placeholderEmail } from "@/lib/recovery";
 
 /** Admins may not lock themselves out of their own console. */
@@ -91,10 +78,9 @@ export async function removeUser(userId: number): Promise<ActionResult> {
 
   // ON DELETE CASCADE clears sessions, progress, attempts, notes, saves, review
   // cards, achievements and file rows. What it cannot do is reach the bytes on
-  // disk, so those are collected before the row disappears and removed after.
+  // disk. Migration 0010 queues every object before cascades; maintenance retries deletion.
   const orphanKeys = (await listFiles(userId)).map((file) => file.storageKey);
   await deleteUser(userId);
-  await Promise.all(orphanKeys.map((key) => deleteObject(key)));
   await logActivity(
     me.id,
     "admin-delete",
@@ -119,8 +105,7 @@ export async function adminDeleteFile(fileId: number): Promise<ActionResult> {
   }
 
   await deleteFileRow(file.id);
-  await deleteObject(file.storageKey);
-  await logActivity(me.id, "admin-file-delete", `${file.name} (user ${file.userId})`);
+  await logActivity(me.id, "admin-file-delete", `file ${file.id} removed`);
   revalidatePath("/admin/files");
   revalidatePath(`/admin/users/${file.userId}`);
   return { ok: true };
@@ -225,7 +210,7 @@ export async function checkUsernameAvailability(
       ok: false,
       available: false,
       message:
-        `Usernames are ${USERNAME_MIN}–${USERNAME_MAX} characters: lowercase letters, digits and underscores, starting with a letter.`,
+        `Usernames are ${USERNAME_MIN}–${USERNAME_MAX} characters: lowercase letters, digits, dots, hyphens and underscores, starting with a letter.`,
     };
   }
 
@@ -285,7 +270,7 @@ export async function updateUserUsername(
     return {
       ok: false,
       message:
-        `Usernames are ${USERNAME_MIN}–${USERNAME_MAX} characters: lowercase letters, digits and underscores, starting with a letter.`,
+        `Usernames are ${USERNAME_MIN}–${USERNAME_MAX} characters: lowercase letters, digits, dots, hyphens and underscores, starting with a letter.`,
     };
   }
 

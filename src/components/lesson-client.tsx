@@ -9,16 +9,20 @@
  * quiz state machine. Results go straight to server actions; there is no fetch
  * wrapper, no API client and no token handling anywhere in the browser.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Circle, CircleCheck, Code2, ScrollText } from "lucide-react";
 import { ExerciseCard } from "@/components/code";
-import { Quiz, type QuizOutcome } from "@/components/quiz";
+import { QuizRunner } from "@/components/quiz-runner";
 import { Badge, Button, ButtonLink, Progress } from "@/components/ui";
 import { prewarmPython } from "@/lib/python";
-import { touchLesson, submitExercise, submitQuiz } from "@/app/actions/learn";
-import { XP } from "@/lib/scoring";
-import type { Exercise, QuizQuestion } from "@/content";
+import { markLearningDirty } from "@/lib/learning-refresh";
+import { touchLesson, submitExercise } from "@/app/actions/learn";
+import { useXpTimer } from "@/hooks/use-xp-timer";
+import { XpTimerBanner } from "@/components/xp-timer-banner";
+import { emitXpToast } from "@/components/xp-toast";
+import type { Exercise } from "@/content";
+import type { PublicQuestion } from "@/lib/assessment-contract";
 
 type Props = {
   lessonId: string;
@@ -27,7 +31,10 @@ type Props = {
   signedIn: boolean;
   exercise?: Exercise;
   exercisePassed: boolean;
-  questions: QuizQuestion[];
+  exerciseEarnedXp?: number;
+  exerciseInitialStatus?: string;
+  requiredMinutes?: number;
+  questions: PublicQuestion[];
   quizBest: { best: number; total: number } | null;
   completed: boolean;
   hasCheatSheet: boolean;
@@ -42,6 +49,9 @@ export function LessonClient({
   signedIn,
   exercise,
   exercisePassed,
+  exerciseEarnedXp,
+  exerciseInitialStatus,
+  requiredMinutes = 5,
   questions,
   quizBest,
   completed,
@@ -50,18 +60,41 @@ export function LessonClient({
   initialModuleCompleted,
 }: Props) {
   const [note, setNote] = useState<string | null>(null);
-  const [done, setDone] = useState(completed);
-  const [best, setBest] = useState(quizBest);
+  const [locallyCompleted, setDone] = useState(completed);
+  const done = completed || locallyCompleted;
+
   const [saving, setSaving] = useState(false);
-  const [moduleCompleted, setModuleCompleted] = useState(
+  const [locallyCompletedCount, setModuleCompleted] = useState(
     initialModuleCompleted,
   );
-
-  // Download the Python runtime while the learner is still reading, so the
-  // first click on "Run" feels instant instead of waiting ~4s for Pyodide.
+  const moduleCompleted = Math.max(initialModuleCompleted, locallyCompletedCount);
+  const exerciseSave = useRef({ sequence: 0 });
+  const mounted = useRef(true);
   useEffect(() => {
-    prewarmPython();
-  }, []);
+    mounted.current = true;
+    const saves = exerciseSave.current;
+    return () => {
+      mounted.current = false;
+      saves.sequence++;
+    };
+  }, [lessonId]);
+
+  const requiredSeconds = (requiredMinutes ?? 5) * 60;
+  const {
+    progressPercent,
+    isCompleted: timerCompleted,
+    isPaused,
+    pauseReason,
+    formattedActive,
+    formattedRequired,
+  } = useXpTimer({
+    feature: "lesson",
+    requiredSeconds,
+    resetOnReload: true,
+  });
+
+  // Prepare one unused isolated interpreter while reading; release it on navigation.
+  useEffect(() => prewarmPython(), []);
 
   // Viewing a lesson while signed in is what feeds the daily streak.
   useEffect(() => {
@@ -75,48 +108,39 @@ export function LessonClient({
       hintsUsed: number;
       code: string;
       solutionViewed?: boolean;
+      reportedOutput: string;
     }) => {
+      const save = ++exerciseSave.current.sequence;
       if (!signedIn) {
-        setNote("Sign in to save exercise results and earn XP.");
+        setNote("Sign in to save coding practice.");
         return;
       }
       try {
-        const res = await submitExercise({ lessonId, ...result });
-        if (!res.ok) setNote(res.message);
-        else if (res.message) setNote(res.message);
-        else setNote(null);
+        const res = await submitExercise({
+          lessonId,
+          code: result.code,
+          hintsUsed: result.hintsUsed,
+          reportedOutput: result.reportedOutput,
+          solutionViewed: result.solutionViewed,
+        });
+        // A completed write remains relevant to other views even after this
+        // editor unmounts. Only the latest save may change this editor's status.
+        if (res.ok) {
+          markLearningDirty();
+          if (res.data?.earnedXp && res.data.earnedXp > 0) {
+            emitXpToast(res.data.earnedXp, "Practice exercise solved");
+          }
+        }
+        if (!mounted.current || save !== exerciseSave.current.sequence) return;
+        // The card already explains practice and zero assessment XP. Inserting
+        // a success banner above its editor would move the next run on screen.
+        setNote(res.ok ? null : res.message);
       } catch {
+        if (!mounted.current || save !== exerciseSave.current.sequence) return;
         setNote(
           "Your checks ran, but the result could not be saved. Try again when your connection returns.",
         );
       }
-    },
-    [signedIn, lessonId],
-  );
-
-  const onQuizFinish = useCallback(
-    async (outcome: QuizOutcome) => {
-      const earnedXp =
-        outcome.score * XP.quizCorrect +
-        (outcome.score === outcome.total && outcome.total > 0 ? XP.perfectQuizBonus : 0);
-      if (!signedIn) {
-        setNote(
-          `You scored ${outcome.score}/${outcome.total} (+${earnedXp} XP)! Sign in to save your marks and climb the leaderboard.`,
-        );
-        return;
-      }
-      const res = await submitQuiz({
-        scope: "lesson",
-        targetId: lessonId,
-        ...outcome,
-      });
-      if (!res.ok) {
-        setNote(res.message);
-        return;
-      }
-      setNote(`Quiz completed! You earned +${earnedXp} XP.`);
-      const saved = res.data.quizzes[`lesson:${lessonId}`];
-      if (saved) setBest({ best: saved.best, total: saved.total });
     },
     [signedIn, lessonId],
   );
@@ -131,6 +155,7 @@ export function LessonClient({
       const res = await touchLesson(lessonId, true);
       if (res?.ok) {
         setDone(true);
+        emitXpToast(requiredMinutes ?? 5, "Lesson completed");
         setModuleCompleted(
           moduleLessonIds.filter((id) => res.data.lessons[id]?.completed).length,
         );
@@ -164,18 +189,18 @@ export function LessonClient({
       ) : null}
 
       {exercise ? (
-        <section aria-label="Lesson coding practice">
+        <section className="my-8 scroll-mt-20" id="exercise" aria-label="Practice exercise">
           <ExerciseCard
             exercise={exercise}
             exerciseId={lessonId}
+            title={`${lessonTitle} practice`}
             passed={exercisePassed}
+            earnedXp={exerciseEarnedXp}
+            initialStatus={exerciseInitialStatus}
             signedIn={signedIn}
             onResult={onExerciseResult}
           />
-          <div className="-mt-4 mb-8 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-bg-subtle/30 px-3 py-2.5 text-sm">
-            <span className="text-muted-fg">
-              Want another challenge on this module?
-            </span>
+          <div className="mt-3 flex justify-end">
             <ButtonLink
               href={`/practice/${moduleId}`}
               variant="outline"
@@ -188,15 +213,28 @@ export function LessonClient({
         </section>
       ) : null}
 
-      <section className="my-8 scroll-mt-20" id="quiz">
-        <h2 className="mb-3 text-xl font-semibold">Check yourself</h2>
-        <Quiz
-          questions={questions}
-          title={`${lessonTitle} quiz`}
-          best={best}
-          signedIn={signedIn}
-          onFinish={onQuizFinish}
-        />
+      <section className="my-8 scroll-mt-20" id="quiz" aria-label="Lesson practice quiz">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+          Practice quiz
+        </p>
+        <h2 className="mt-2 text-xl font-semibold">Check yourself</h2>
+        <p className="mt-1 text-sm text-muted-fg">
+          {questions.length} questions with explanations after submission, so you can
+          correct course as you go.
+        </p>
+        <div className="mt-4">
+          <QuizRunner
+            questions={questions}
+            title={`${lessonTitle} quiz`}
+            best={quizBest}
+            mode="practice"
+            scope="lesson"
+            targetId={lessonId}
+            signedIn={signedIn}
+            lessonCompleted={done}
+            lessonUrl={`/lesson/${lessonId}`}
+          />
+        </div>
       </section>
 
       <div
@@ -208,6 +246,24 @@ export function LessonClient({
         data-testid="lesson-completion-panel"
         aria-live="polite"
       >
+        {!done && (
+          <div className="mb-4">
+            <XpTimerBanner isPaused={isPaused} reason={pauseReason} />
+            <div className="mt-3 rounded-lg border border-border/80 bg-bg-subtle/50 p-3 text-xs">
+              <div className="flex items-center justify-between font-medium">
+                <span>Active study timer (required to complete)</span>
+                <span className="tabular-nums font-semibold text-primary">
+                  {formattedActive} / {formattedRequired}
+                </span>
+              </div>
+              <Progress value={progressPercent} label="Lesson study timer" className="mt-2" />
+              <p className="mt-1.5 text-[11px] text-muted-fg">
+                Timer pauses if inactive, multiple tabs are open, or 2+ devices are active. Resets on reload.
+              </p>
+            </div>
+          </div>
+        )}
+
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
@@ -225,9 +281,11 @@ export function LessonClient({
             </div>
             <p className="mt-1 text-sm text-muted-fg">
               {done
-                ? "Saved to your progress. You earned 10 XP for this lesson."
+                ? `Saved to your progress. You earned ${requiredMinutes} XP for this lesson.`
                 : signedIn
-                  ? "Finish when you are ready, then save this lesson to your progress."
+                  ? !timerCompleted
+                    ? `Study for ${formattedRequired} active time to unlock completion.`
+                    : "Required study time reached! You can now mark this lesson complete."
                   : "Create an ID or sign in to save lesson completion across devices."}
             </p>
           </div>
@@ -235,11 +293,15 @@ export function LessonClient({
             <Button
               type="button"
               onClick={markComplete}
-              disabled={saving}
+              disabled={saving || !timerCompleted}
               data-testid="button-complete"
             >
               <CircleCheck size={16} />
-              {saving ? "Saving…" : "Mark lesson complete"}
+              {saving
+                ? "Saving…"
+                : !timerCompleted
+                ? `Study ${formattedRequired} (${formattedActive})`
+                : `Mark lesson complete (+${requiredMinutes} XP)`}
             </Button>
           ) : (
             <ButtonLink

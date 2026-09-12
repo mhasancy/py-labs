@@ -549,7 +549,7 @@
               "note": "Create an object from a class and read its attribute."
             },
             {
-              "code": "class Student:\n    school = \"PyQuest Academy\"",
+              "code": "class Student:\n    school = \"PyLabs Academy\"",
               "note": "A class attribute is shared by objects of that class."
             },
             {

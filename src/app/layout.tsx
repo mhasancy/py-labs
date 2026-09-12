@@ -1,7 +1,15 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
+
+export const dynamic = "force-dynamic";
 import { Nav, Footer } from "@/components/nav";
 import { NavigationProgress } from "@/components/navigation-progress";
+import { LearningRefresh } from "@/components/learning-refresh";
 import { FeedbackButton } from "@/components/feedback-button";
+import { XpToastContainer } from "@/components/xp-toast";
+import { ActiveTimerBar } from "@/components/active-timer-bar";
+import { Toaster } from "@/components/ui/toaster";
+import { ForcePasswordChangeModal } from "@/components/force-password-change-modal";
 import { getTheme } from "@/lib/theme";
 import "./globals.css";
 
@@ -118,6 +126,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const theme = await getTheme();
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html
       lang="en"
@@ -127,28 +136,41 @@ export default async function RootLayout({
       <head>
         <script
           type="application/ld+json"
+          nonce={nonce}
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
       <body
-        className="min-h-dvh antialiased dot-grid-bg"
+        className="flex min-h-dvh flex-col antialiased dot-grid-bg"
       >
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-fg"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-fg"
         >
           Skip to content
         </a>
+        <a
+          href="#navigation"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-fg"
+        >
+          Skip to navigation
+        </a>
         <NavigationProgress />
+        <LearningRefresh />
         <Nav />
         <main
           id="main"
-          className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10"
         >
           {children}
         </main>
         <Footer />
         <FeedbackButton />
+        <XpToastContainer />
+        <ActiveTimerBar />
+        <Toaster />
+        <ForcePasswordChangeModal />
       </body>
     </html>
   );

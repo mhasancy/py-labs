@@ -15,6 +15,8 @@ export type AchievementStats = {
   perfectQuizzes: number;
   modulesCompleted: number;
   finalExamPassed: boolean;
+  /** Best final-exam score as a percentage, for the binary badge's display. */
+  finalExamScore?: number;
   streak: number;
   xp: number;
   reviewsCleared: number;
@@ -52,7 +54,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     code: "first-exercise",
     title: "It runs",
-    body: "Pass your first coding exercise.",
+    body: "Complete your first self-reported coding practice.",
     icon: "Play",
     ...count("exercisesPassed", 1),
   },
@@ -73,14 +75,14 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     code: "ten-exercises",
     title: "Hands on",
-    body: "Pass ten coding exercises.",
+    body: "Complete ten self-reported coding practice exercises.",
     icon: "Terminal",
     ...count("exercisesPassed", 10),
   },
   {
     code: "all-exercises",
     title: "Every exercise",
-    body: `Pass all ${STATS.exercises} coding exercises.`,
+    body: `Complete all ${STATS.exercises} self-reported coding practice exercises.`,
     icon: "Wrench",
     ...count("exercisesPassed", STATS.exercises),
   },
@@ -122,7 +124,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     code: "final-exam",
     title: "Certified",
-    body: "Pass the final exam.",
+    body: "Score at least 80% on a server-scored final exam.",
     icon: "Award",
     earned: (stats) => stats.finalExamPassed,
   },

@@ -1,0 +1,70 @@
+{
+  "release": "1.7.6",
+  "label": "current",
+  "measuredAt": "2026-09-12T12:52:53.021Z",
+  "source": "local generated artifacts; not a hosted latency benchmark",
+  "worker": {
+    "bytes": 13644560,
+    "limitBytes": 67108864,
+    "remainingBytes": 53464304,
+    "files": 1,
+    "largest": [
+      {
+        "path": "custom-worker.js",
+        "bytes": 13644560
+      }
+    ]
+  },
+  "openNext": {
+    "totalBytes": 47857557,
+    "files": 2078,
+    "largest": [
+      {
+        "path": "server-functions/default/handler.mjs",
+        "bytes": 9643565
+      },
+      {
+        "path": "server-functions/default/node_modules/.pnpm/next@16.3.4_@babel+core@7.2_b17f8d5ca6c16a49f5986038a2fbf921/node_modules/next/dist/server/capsize-font-metrics.json",
+        "bytes": 4301622
+      },
+      {
+        "path": "server-functions/default/storage/uploads/pq-26aba138-deeb-4ec9-b61f-244bbb513af4",
+        "bytes": 1844665
+      },
+      {
+        "path": "server-functions/default/storage/uploads/pq-d18caa69-9ec3-4a29-a501-d3f25445ccc5",
+        "bytes": 1844665
+      },
+      {
+        "path": "server-functions/default/storage/uploads/pq-fb147ee7-1df3-40b4-a3d1-15bce5117009",
+        "bytes": 1844665
+      },
+      {
+        "path": "server-functions/default/storage/uploads/pq-c7f4b3e9-56b4-4100-a453-c023e704befc",
+        "bytes": 1804705
+      },
+      {
+        "path": "server-functions/default/storage/uploads/pq-f83cad72-7a05-4479-bcb1-5e72d7e25ad8",
+        "bytes": 1804705
+      },
+      {
+        "path": "server-functions/default/node_modules/.pnpm/next@16.3.4_@babel+core@7.2_b17f8d5ca6c16a49f5986038a2fbf921/node_modules/next/dist/compiled/@edge-runtime/primitives/load.js",
+        "bytes": 800754
+      },
+      {
+        "path": "server-functions/default/handler.mjs.meta.json",
+        "bytes": 776949
+      },
+      {
+        "path": "server-functions/default/node_modules/.pnpm/next@16.3.4_@babel+core@7.2_b17f8d5ca6c16a49f5986038a2fbf921/node_modules/next/dist/compiled/next-server/app-page-turbo-experimental.runtime.prod.js",
+        "bytes": 704675
+      }
+    ]
+  },
+  "browser": {
+    "allEmittedJavaScriptBytes": 2154454,
+    "allEmittedJavaScriptGzipBytes": 651474,
+    "note": "Sum of all emitted chunks, not the initial payload of one route."
+  },
+  "limitSource": "https://developers.cloudflare.com/workers/platform/limits/#worker-size"
+}

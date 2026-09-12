@@ -4,11 +4,12 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Lightbulb } from "lucide-react";
 import { Badge, ButtonLink } from "@/components/ui";
 import { CodeCard } from "@/components/code";
+import { highlightPython } from "@/components/python-code";
 import { getReferenceEntry, getReferenceGroup, REFERENCE } from "@/content";
 import { Crumbs } from "@/components/crumbs";
 import { SaveButton } from "@/components/save-button";
 import { currentUser } from "@/lib/session";
-import { isBookmarked } from "@/lib/queries";
+import { isBookmarked } from "@/db/queries/learning";
 
 export function generateStaticParams() {
   return REFERENCE.flatMap((group) =>
@@ -78,8 +79,8 @@ export default async function ReferenceEntryPage({
             />
           ) : null}
         </div>
-        <pre className="mt-5 overflow-x-auto rounded-lg border border-primary/30 bg-accent p-4 font-mono text-sm text-fg">
-          {entry.signature}
+        <pre className="cm-s-PyLabs mt-5 overflow-x-auto rounded-lg border border-primary/30 bg-accent p-4 font-mono text-sm text-fg">
+          <code>{highlightPython(entry.signature)}</code>
         </pre>
       </header>
       <div

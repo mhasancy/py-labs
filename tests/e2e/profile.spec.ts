@@ -10,7 +10,7 @@ import { GOOD_PASSWORD, signIn, signOut, signUp, uniqueUsername } from "./helper
  * assumed, because a rename control appearing here would be a policy change.
  */
 
-const NEW_PASSWORD = "Zz9!qwerty";
+const NEW_PASSWORD = "Zz9!qwertySecure";
 
 test("the username is shown but locked, and only the display name can be saved", async ({
   page,
@@ -18,15 +18,14 @@ test("the username is shown but locked, and only the display name can be saved",
   const username = uniqueUsername("locked");
   await signUp(page, username, GOOD_PASSWORD, "Locked Learner");
 
-  const idField = page.locator('input[value="@' + username + '"]');
-  await expect(idField).toBeDisabled();
-  // A permanent handle needs the hint that says so, otherwise the disabled box
+  const idField = page.getByTestId("text-profile-username");
+  await expect(idField).toContainText(`@${username}`);
+  // A permanent handle needs the hint that says so, otherwise the box
   // just looks broken.
   await expect(page.getByText(/Usernames are permanent/i)).toBeVisible();
 
-  await expect(page.getByTestId("input-display-name")).toHaveValue(
-    "Locked Learner",
-  );
+  await expect(page.getByTestId("input-first-name")).toHaveValue("Locked");
+  await expect(page.getByTestId("input-last-name")).toHaveValue("Learner");
   await expect(page.getByTestId("button-save-profile")).toBeEnabled();
 });
 
@@ -35,10 +34,11 @@ test("a new display name is saved and used everywhere the learner is named", asy
 }) => {
   await signUp(page, uniqueUsername("rename"), GOOD_PASSWORD, "Before Rename");
 
-  await page.getByTestId("input-display-name").fill("Nadia Rahman");
+  await page.getByTestId("input-first-name").fill("Nadia");
+  await page.getByTestId("input-last-name").fill("Rahman");
   await page.getByTestId("button-save-profile").click();
   await expect(page.getByTestId("text-profile-status")).toContainText(
-    /Display name updated/i,
+    /Profile updated/i,
   );
   await expect(page.getByTestId("text-account-name")).toContainText(
     "Nadia Rahman",
@@ -57,10 +57,11 @@ test("a display name that is only padding is refused", async ({ page }) => {
 
   // Five characters as far as the input's minlength is concerned, one character
   // once the server trims it. The check has to happen after trimming.
-  await page.getByTestId("input-display-name").fill("  a  ");
+  await page.getByTestId("input-last-name").fill("");
+  await page.getByTestId("input-first-name").fill("  a  ");
   await page.getByTestId("button-save-profile").click();
   await expect(page.getByTestId("text-profile-status")).toContainText(
-    /Display names are 2–60 characters/i,
+    /Names are 4–30 characters/i,
   );
 });
 
@@ -70,10 +71,11 @@ test("a display name may contain punctuation", async ({ page }) => {
   // There is no character-class rule on display names, only a length rule.
   // Names with apostrophes, hyphens and other marks are ordinary, so a
   // letters-only filter here would be a bug rather than a safeguard.
-  await page.getByTestId("input-display-name").fill("Nadia O'Brien-Rahman");
+  await page.getByTestId("input-first-name").fill("Nadia");
+  await page.getByTestId("input-last-name").fill("O'Brien-Rahman");
   await page.getByTestId("button-save-profile").click();
   await expect(page.getByTestId("text-profile-status")).toContainText(
-    /Display name updated/i,
+    /Profile updated/i,
   );
   await expect(page.getByTestId("text-account-name")).toContainText(
     "Nadia O'Brien-Rahman",
@@ -98,23 +100,24 @@ test("the password checklist stays quiet until typing starts, then tracks each r
   // Lowercase only, and too short.
   await expect(met).toHaveCount(1);
 
-  await passwordBox.fill("abcdefgh");
+  await passwordBox.fill("abcdefghijkl");
   await expect(met).toHaveCount(2);
 
-  await passwordBox.fill("Abcdefgh");
+  await passwordBox.fill("Abcdefghijkl");
   await expect(met).toHaveCount(3);
 
-  await passwordBox.fill("Abcdefg1");
+  await passwordBox.fill("Abcdefghijk1");
   await expect(met).toHaveCount(4);
 
   await passwordBox.fill(GOOD_PASSWORD);
   await expect(met).toHaveCount(5);
 
-  // The upper bound cannot be broken from the keyboard: the box stops at twelve
-  // characters, so the rule can never go red for being too long.
-  await expect(passwordBox).toHaveAttribute("maxlength", "12");
-  await passwordBox.fill("Pq1!abcdefghi");
-  await expect(passwordBox).toHaveValue("Pq1!abcdefgh");
+  // Every form follows the 8–64-character server contract.
+  await expect(passwordBox).toHaveAttribute("minlength", "8");
+  await expect(passwordBox).toHaveAttribute("maxlength", "64");
+  const maximum = `Aa1!${"x".repeat(60)}`;
+  await passwordBox.fill(maximum + "z");
+  await expect(passwordBox).toHaveValue(maximum);
   await expect(met).toHaveCount(5);
 });
 

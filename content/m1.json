@@ -9,7 +9,7 @@
       "id": "what-is-python",
       "title": "Introduction to Python",
       "summary": "Explain what Python does, where it is used, and run code in the editor.",
-      "minutes": 7,
+      "minutes": 11,
       "blocks": [
         {
           "type": "heading",
@@ -116,15 +116,19 @@
         "starter": "# Write your code below\n",
         "solution": "print(\"I am learning Python\")\n",
         "expectedOutput": "I am learning Python",
-      "hints": ["Use print() to show the sentence.", "Put the exact words inside quotes and pass them to print().", "Try: print(\"I am learning Python\")"],
-      "tests": "assert OUTPUT.strip() == \"I am learning Python\", \"Use print() to display the exact sentence: I am learning Python.\"\nassert len(LINES) == 1, \"Print the sentence once on a single line.\"\n"
+        "hints": [
+          "Use print() to show the sentence.",
+          "Put the exact words inside quotes and pass them to print().",
+          "Try: print(\"I am learning Python\")"
+        ],
+        "tests": "assert OUTPUT.strip() == \"I am learning Python\", \"Use print() to display the exact sentence: I am learning Python.\"\nassert len(LINES) == 1, \"Print the sentence once on a single line.\"\n"
       }
     },
     {
       "id": "first-program",
       "title": "Your First Python Program",
       "summary": "Use print() to show text and values, including the sep and end arguments.",
-      "minutes": 8,
+      "minutes": 13,
       "blocks": [
         {
           "type": "heading",
@@ -231,15 +235,19 @@
         "starter": "# Write your code below\n",
         "solution": "print(\"red\", \"green\", \"blue\", sep=\" | \")\n",
         "expectedOutput": "red | green | blue",
-      "hints": ["A single print() call can show several values.", "Use the sep argument to choose what goes between the colors.", "Try: print(\"red\", \"green\", \"blue\", sep=\" | \")"],
-      "tests": "assert LINES == [\"red | green | blue\"], \"Print red, green, and blue once, separated by a space, a vertical bar, and a space.\"\nassert OUTPUT.strip().count(\"|\") == 2, \"Use a vertical bar between each pair of colors.\"\n"
+        "hints": [
+          "A single print() call can show several values.",
+          "Use the sep argument to choose what goes between the colors.",
+          "Try: print(\"red\", \"green\", \"blue\", sep=\" | \")"
+        ],
+        "tests": "assert LINES == [\"red | green | blue\"], \"Print red, green, and blue once, separated by a space, a vertical bar, and a space.\"\nassert OUTPUT.strip().count(\"|\") == 2, \"Use a vertical bar between each pair of colors.\"\n"
       }
     },
     {
       "id": "syntax-comments",
       "title": "Python Syntax and Comments",
       "summary": "Write correctly structured statements and add comments that explain your code.",
-      "minutes": 10,
+      "minutes": 16,
       "blocks": [
         {
           "type": "heading",
@@ -358,15 +366,19 @@
         "starter": "# Write your code below\n",
         "solution": "if True:\n    print(\"Indented correctly\")\n",
         "expectedOutput": "Indented correctly",
-      "hints": ["A colon starts the indented part of an if statement.", "Place print() on the next line and indent it with spaces.", "Write if True: and then indent print(\"Indented correctly\")."],
-      "tests": "assert OUTPUT.strip() == \"Indented correctly\", \"Make the indented print() display: Indented correctly.\"\nassert len(LINES) == 1, \"Print the message once on its own line.\"\n"
+        "hints": [
+          "A colon starts the indented part of an if statement.",
+          "Place print() on the next line and indent it with spaces.",
+          "Write if True: and then indent print(\"Indented correctly\")."
+        ],
+        "tests": "assert OUTPUT.strip() == \"Indented correctly\", \"Make the indented print() display: Indented correctly.\"\nassert len(LINES) == 1, \"Print the message once on its own line.\"\n"
       }
     },
     {
       "id": "variables-constants",
       "title": "Variables and Constants",
       "summary": "Store, change, name, and swap values with variables and recognize constants by convention.",
-      "minutes": 10,
+      "minutes": 16,
       "blocks": [
         {
           "type": "heading",
@@ -484,15 +496,19 @@
         "starter": "# Write your code below\n",
         "solution": "first = \"sun\"\nsecond = \"moon\"\nfirst, second = second, first\nprint(first, second)\n",
         "expectedOutput": "moon sun",
-      "hints": ["Start by giving each variable its original value.", "You can swap two variables together with tuple assignment.", "Use: first, second = second, first"],
-      "tests": "assert globals().get(\"first\") == \"moon\", \"After the swap, first should hold 'moon'.\"\nassert globals().get(\"second\") == \"sun\", \"After the swap, second should hold 'sun'.\"\nassert OUTPUT.strip().split() == [\"moon\", \"sun\"], \"Print first and second in that order after swapping them.\"\n"
+        "hints": [
+          "Start by giving each variable its original value.",
+          "You can swap two variables together with tuple assignment.",
+          "Use: first, second = second, first"
+        ],
+        "tests": "assert globals().get(\"first\") == \"moon\", \"After the swap, first should hold 'moon'.\"\nassert globals().get(\"second\") == \"sun\", \"After the swap, second should hold 'sun'.\"\nassert OUTPUT.strip().split() == [\"moon\", \"sun\"], \"Print first and second in that order after swapping them.\"\n"
       }
     },
     {
       "id": "data-types-conversion",
       "title": "Data Types and Type Conversion",
       "summary": "Recognize common data types and convert values explicitly when your program needs it.",
-      "minutes": 11,
+      "minutes": 18,
       "blocks": [
         {
           "type": "heading",
@@ -639,8 +655,12 @@
         "starter": "# Write your code below\n",
         "solution": "number = int(\"12\")\nprint(number + 3)\n",
         "expectedOutput": "15",
-      "hints": ["Text digits need converting before arithmetic.", "Pass \"12\" to int() before adding 3.", "Try: print(int(\"12\") + 3)"],
-      "tests": "assert OUTPUT.strip() == \"15\", \"Convert 12 to a number, add 3, and print 15.\"\nassert len(LINES) == 1, \"Print the result once on a single line.\"\n"
+        "hints": [
+          "Text digits need converting before arithmetic.",
+          "Pass \"12\" to int() before adding 3.",
+          "Try: print(int(\"12\") + 3)"
+        ],
+        "tests": "assert OUTPUT.strip() == \"15\", \"Convert 12 to a number, add 3, and print 15.\"\nassert len(LINES) == 1, \"Print the result once on a single line.\"\n"
       }
     }
   ]

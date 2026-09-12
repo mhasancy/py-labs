@@ -45,7 +45,7 @@
     },
     {
       "id": "file-handling-q4",
-      "q": "What does this print?<pre>with open('/tmp/pyquest_file_q4.txt', 'w', encoding='utf-8') as file:\n    file.write('sun\\nmoon')\n\nwith open('/tmp/pyquest_file_q4.txt', 'r', encoding='utf-8') as file:\n    print(file.read())</pre>",
+      "q": "What does this print?<pre>with open('/tmp/pylabs_file_q4.txt', 'w', encoding='utf-8') as file:\n    file.write('sun\\nmoon')\n\nwith open('/tmp/pylabs_file_q4.txt', 'r', encoding='utf-8') as file:\n    print(file.read())</pre>",
       "options": [
         "sun\nmoon",
         "sun moon",
@@ -59,7 +59,7 @@
     },
     {
       "id": "file-handling-q5",
-      "q": "What does this print?<pre>with open('/tmp/pyquest_file_q5.txt', 'w', encoding='utf-8') as file:\n    file.write('A')\nwith open('/tmp/pyquest_file_q5.txt', 'a', encoding='utf-8') as file:\n    file.write('B')\nwith open('/tmp/pyquest_file_q5.txt', 'r', encoding='utf-8') as file:\n    print(file.read())</pre>",
+      "q": "What does this print?<pre>with open('/tmp/pylabs_file_q5.txt', 'w', encoding='utf-8') as file:\n    file.write('A')\nwith open('/tmp/pylabs_file_q5.txt', 'a', encoding='utf-8') as file:\n    file.write('B')\nwith open('/tmp/pylabs_file_q5.txt', 'r', encoding='utf-8') as file:\n    print(file.read())</pre>",
       "options": [
         "A",
         "B",
@@ -73,7 +73,7 @@
     },
     {
       "id": "file-handling-q6",
-      "q": "What does this print?<pre>with open('/tmp/pyquest_file_q6.txt', 'w', encoding='utf-8') as file:\n    file.write('one\\ntwo\\nthree\\n')\nwith open('/tmp/pyquest_file_q6.txt', 'r', encoding='utf-8') as file:\n    first = file.readline().strip()\n    rest = file.readlines()\nprint(first)\nprint(len(rest))</pre>",
+      "q": "What does this print?<pre>with open('/tmp/pylabs_file_q6.txt', 'w', encoding='utf-8') as file:\n    file.write('one\\ntwo\\nthree\\n')\nwith open('/tmp/pylabs_file_q6.txt', 'r', encoding='utf-8') as file:\n    first = file.readline().strip()\n    rest = file.readlines()\nprint(first)\nprint(len(rest))</pre>",
       "options": [
         "one\n2",
         "one\n3",

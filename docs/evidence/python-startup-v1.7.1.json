@@ -1,0 +1,51 @@
+{
+  "recordedAt": "2026-09-08T01:33:58.400Z",
+  "browser": "151.0.7922.34",
+  "environment": "Local native Chromium; same-origin pinned runner assets served on loopback; one browser context",
+  "interpretation": "Unprepared starts on a fresh fixture page with no prewarm; asset/browser caches may already be warm. Prepared moves initialization before the measured Run request. Preparation is reported separately. These are local samples, not hosted or Windows device performance guarantees.",
+  "unprepared": [
+    {
+      "preparationMs": 0,
+      "clickToStartedMs": 1953.9000000059605,
+      "clickToResultMs": 2013.2000000029802
+    },
+    {
+      "preparationMs": 0,
+      "clickToStartedMs": 1987.9000000059605,
+      "clickToResultMs": 2041.6000000089407
+    },
+    {
+      "preparationMs": 0,
+      "clickToStartedMs": 1849.7999999970198,
+      "clickToResultMs": 1901.5
+    }
+  ],
+  "prepared": [
+    {
+      "preparationMs": 1986.7999999970198,
+      "clickToStartedMs": 0.5,
+      "clickToResultMs": 36.1000000089407
+    },
+    {
+      "preparationMs": 2070.2999999970198,
+      "clickToStartedMs": 0.5,
+      "clickToResultMs": 27.100000008940697
+    },
+    {
+      "preparationMs": 2041.800000011921,
+      "clickToStartedMs": 0.5,
+      "clickToResultMs": 53.20000000298023
+    }
+  ],
+  "median": {
+    "unprepared": {
+      "clickToStartedMs": 1953.9000000059605,
+      "clickToResultMs": 2013.2000000029802
+    },
+    "prepared": {
+      "preparationMs": 2041.800000011921,
+      "clickToStartedMs": 0.5,
+      "clickToResultMs": 36.1000000089407
+    }
+  }
+}

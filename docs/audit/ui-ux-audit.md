@@ -1,4 +1,6 @@
-# UI/UX & Accessibility Audit — PyQuest
+> Historical discovery/audit snapshot, preserved as evidence of earlier code. This file does not describe v1.7 configuration, current dependencies or current test results. Use the [current architecture](../ARCHITECTURE.md), [security implementation summary](../SECURITY_AUDIT_SUMMARY.md) and [testing evidence](../TESTING_EVIDENCE.md) for present decisions.
+
+# UI/UX & Accessibility Audit — PyLabs
 
 **Headline: the UI is in materially better shape than the brief's "modernize" framing implies.**
 This audit's most useful output is therefore as much about *what to leave alone* as what to change.

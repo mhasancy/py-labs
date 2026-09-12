@@ -1,3 +1,4 @@
+import { withApiContext } from "@/lib/api-context";
 /**
  * Starts the Google sign-in flow.
  *
@@ -5,6 +6,9 @@
  * verifier, state and nonce are stashed in one httpOnly cookie with a ten-minute
  * life, because they only need to survive the round trip to Google.
  */
+import { safeInternalDestination } from "@/lib/auth-navigation";
+import { requireUser, requireRecentAuthentication } from "@/lib/session";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import {
@@ -13,10 +17,9 @@ import {
   googleEnabled,
 } from "@/lib/google";
 
-import { safeInternalDestination } from "@/lib/auth-navigation";
-
-export async function GET(request: NextRequest) {
+const handleGET = async function GET(request: NextRequest) {
   const origin = request.nextUrl.origin;
+  if (!await enforceRateLimit("oauth", undefined, request.headers)) return new NextResponse("Please try again later.", { status: 429, headers: { "Retry-After": "900" } });
 
   if (!googleEnabled()) {
     return NextResponse.redirect(
@@ -24,22 +27,27 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const next = safeInternalDestination(
-    request.nextUrl.searchParams.get("next"),
-    "/dashboard",
-  );
+  const rawNext = request.nextUrl.searchParams.get("next") ?? "/dashboard";
+  // Only allow same-site destinations, so `?next=` cannot be used as an open redirect.
+  const next = safeInternalDestination(rawNext, "/dashboard");
 
   // `mode=link` attaches the Google identity to the signed-in account instead
   // of signing in / creating one. It is only reachable from /account.
   const mode =
     request.nextUrl.searchParams.get("mode") === "link" ? "link" : "signin";
 
+  let linkUserId: number | undefined;
+  if (mode === "link") {
+    const me = await requireUser();
+    await requireRecentAuthentication();
+    linkUserId = me.id;
+  }
   const auth = createAuthRequest(origin, next);
 
   const store = await cookies();
   store.set(
     GOOGLE_STATE_COOKIE,
-    JSON.stringify({ ...auth, mode }),
+    JSON.stringify({ ...auth, mode, linkUserId }),
     {
       httpOnly: true,
       sameSite: "lax",
@@ -50,4 +58,6 @@ export async function GET(request: NextRequest) {
   );
 
   return NextResponse.redirect(auth.url);
-}
+};
+
+export const GET = withApiContext("/api/auth/google", handleGET);

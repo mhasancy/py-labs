@@ -1,0 +1,85 @@
+{
+  "release": "1.7.6",
+  "runtime": "v24.19.0",
+  "platform": "win32",
+  "scope": "Production output-batcher helper executed in Node with an injected deterministic frame clock",
+  "browserTest": false,
+  "pythonTest": false,
+  "limitations": [
+    "The callback reduction follows the declared synthetic chunk schedule; it is not a measured browser frame rate.",
+    "No React rendering, browser layout, worker transport, device CPU contention, network or Python startup is timed.",
+    "The immediate reference models the former callback-per-chunk behavior, not a historical whole-application benchmark.",
+    "CPU timings are observations only; functional gates cover exact output, coalescing, flush and disposal."
+  ],
+  "results": [
+    {
+      "name": "6000 short writes delivered in one synthetic frame",
+      "writes": 6000,
+      "syntheticChunksPerFrame": 6000,
+      "immediate": {
+        "publishes": 6000,
+        "finalBytes": 28890,
+        "scheduledFrames": 0,
+        "cancelledFrames": 0,
+        "medianDurationMs": 0.117,
+        "p95DurationMs": 0.383,
+        "trials": 21
+      },
+      "coalesced": {
+        "publishes": 1,
+        "finalBytes": 28890,
+        "scheduledFrames": 1,
+        "cancelledFrames": 0,
+        "medianDurationMs": 0.149,
+        "p95DurationMs": 0.616,
+        "trials": 21
+      }
+    },
+    {
+      "name": "6000 writes delivered over 120 synthetic frames",
+      "writes": 6000,
+      "syntheticChunksPerFrame": 50,
+      "immediate": {
+        "publishes": 6000,
+        "finalBytes": 58890,
+        "scheduledFrames": 0,
+        "cancelledFrames": 0,
+        "medianDurationMs": 0.053,
+        "p95DurationMs": 0.224,
+        "trials": 21
+      },
+      "coalesced": {
+        "publishes": 120,
+        "finalBytes": 58890,
+        "scheduledFrames": 120,
+        "cancelledFrames": 0,
+        "medianDurationMs": 0.142,
+        "p95DurationMs": 0.423,
+        "trials": 21
+      }
+    },
+    {
+      "name": "Unicode writes with an explicit input-boundary flush",
+      "writes": 4000,
+      "syntheticChunksPerFrame": 4000,
+      "immediate": {
+        "publishes": 4000,
+        "finalBytes": 102890,
+        "scheduledFrames": 0,
+        "cancelledFrames": 0,
+        "medianDurationMs": 0.047,
+        "p95DurationMs": 0.105,
+        "trials": 21
+      },
+      "coalesced": {
+        "publishes": 2,
+        "finalBytes": 102890,
+        "scheduledFrames": 2,
+        "cancelledFrames": 1,
+        "medianDurationMs": 0.21,
+        "p95DurationMs": 0.354,
+        "trials": 21
+      }
+    }
+  ]
+}

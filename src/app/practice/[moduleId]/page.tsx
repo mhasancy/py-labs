@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, BookOpen, Code2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Code2, Lock } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
 import {
   ExerciseCollection,
@@ -16,7 +16,7 @@ import {
   practiceLabProgressId,
 } from "@/content";
 import { currentUser } from "@/lib/session";
-import { progressSnapshot } from "@/lib/queries";
+import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 
 export function generateStaticParams() {
@@ -56,6 +56,14 @@ export default async function PracticeModulePage({
     (exerciseId) => progress.exercises[exerciseId]?.passed,
   ).length;
 
+  const incompleteLessons = courseModule.lessons.filter(
+    (l) => !progress.lessons[l.id]?.completed,
+  );
+  const incompleteQuizzes = courseModule.lessons.filter(
+    (l) => !progress.quizzes["lesson:" + l.id],
+  );
+  const isPracticeLocked = Boolean(user) && (incompleteLessons.length > 0 || incompleteQuizzes.length > 0);
+
   const lessonItems: ExerciseCollectionItem[] = courseModule.lessons.flatMap(
     (lesson, index) =>
       lesson.exercise
@@ -74,15 +82,27 @@ export default async function PracticeModulePage({
       Boolean(progress.exercises[item.progressId]?.passed),
     ]),
   );
+  const lessonXp = Object.fromEntries(
+    lessonItems.map((item) => [
+      item.progressId,
+      progress.exercises[item.progressId]?.xpEarned ?? 0,
+    ]),
+  );
   const labPassed = Object.fromEntries(
     (courseModule.practice?.labs ?? []).map((lab) => [
-      lab.id,
+      practiceLabProgressId(lab.id),
       Boolean(progress.exercises[practiceLabProgressId(lab.id)]?.passed),
+    ]),
+  );
+  const labXp = Object.fromEntries(
+    (courseModule.practice?.labs ?? []).map((lab) => [
+      practiceLabProgressId(lab.id),
+      progress.exercises[practiceLabProgressId(lab.id)]?.xpEarned ?? 0,
     ]),
   );
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
+    <div className="mx-auto max-w-5xl space-y-8">
       <Crumbs
         items={[
           { label: "Practice", href: "/practice" },
@@ -113,24 +133,56 @@ export default async function PracticeModulePage({
         />
       </Card>
 
-      <ExerciseCollection
-        key={`lessons:${courseModule.id}`}
-        title="Lesson coding drills"
-        description="One focused editor exercise for every lesson in this module."
-        items={lessonItems}
-        signedIn={Boolean(user)}
-        initialPassed={lessonPassed}
-        sectionId="lesson-exercises"
-      />
+      {isPracticeLocked ? (
+        <Card className="space-y-4 p-6 sm:p-8 text-center border-amber-500/30 bg-amber-500/5" data-testid="practice-locked">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/10 text-amber-500">
+            <Lock className="h-7 w-7" />
+          </div>
+          <div className="space-y-1.5 max-w-lg mx-auto">
+            <h2 className="text-xl font-semibold text-fg">Module Practice Locked</h2>
+            <p className="text-sm text-muted-fg leading-relaxed">
+              To unlock coding practice for <strong className="text-fg">{courseModule.title}</strong>, you must first complete all lessons (including required reading time) and pass all lesson quizzes in this module ({courseModule.lessons.length - incompleteLessons.length}/{courseModule.lessons.length} lessons complete, {courseModule.lessons.length - incompleteQuizzes.length}/{courseModule.lessons.length} quizzes complete).
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+            {incompleteLessons.length > 0 ? (
+              <ButtonLink href={`/lesson/${incompleteLessons[0].id}`}>
+                Next lesson: {incompleteLessons[0].title}
+              </ButtonLink>
+            ) : incompleteQuizzes.length > 0 ? (
+              <ButtonLink href={`/lesson/${incompleteQuizzes[0].id}/quiz`}>
+                Next quiz: {incompleteQuizzes[0].title}
+              </ButtonLink>
+            ) : null}
+            <ButtonLink href={`/module/${courseModule.id}`} variant="outline">
+              View module curriculum
+            </ButtonLink>
+          </div>
+        </Card>
+      ) : (
+        <>
+          <ExerciseCollection
+            key={`lessons:${courseModule.id}`}
+            title="Lesson coding drills"
+            description="One focused editor exercise for every lesson in this module."
+            items={lessonItems}
+            signedIn={Boolean(user)}
+            initialPassed={lessonPassed}
+            initialXp={lessonXp}
+            sectionId="lesson-exercises"
+          />
 
-      <ModuleLabs
-        key={`labs:${courseModule.id}`}
-        moduleId={courseModule.id}
-        labs={courseModule.practice?.labs ?? []}
-        signedIn={Boolean(user)}
-        initialPassed={labPassed}
-        showPracticeLink={false}
-      />
+          <ModuleLabs
+            key={`labs:${courseModule.id}`}
+            moduleId={courseModule.id}
+            labs={courseModule.practice?.labs ?? []}
+            signedIn={Boolean(user)}
+            initialPassed={labPassed}
+            initialXp={labXp}
+            showPracticeLink={false}
+          />
+        </>
+      )}
 
       <FurtherReading references={courseModule.practice?.references ?? []} />
 

@@ -30,12 +30,14 @@ import { ConfirmModal } from "@/components/confirm-modal";
 import { ShareModal } from "@/components/share-modal";
 import { NavTooltip } from "@/components/nav-tooltip";
 import { ClientDate } from "@/components/client-date";
+import { FileReportControl } from "@/components/file-report-control";
 import type { FileKind } from "@/lib/storage";
 
 export type FileListItem = {
   id: number;
   name: string;
   kind: FileKind;
+  quarantined?: boolean;
   size: number;
   sizeLabel: string;
   createdAt: number;
@@ -124,7 +126,7 @@ export function FileList({ files, emptyBody }: FileListProps) {
             {files.map((file, index) => {
               const Icon = KIND_ICONS[file.kind] ?? KIND_ICONS.other;
               const editing = editingId === file.id;
-              const isPythonOrCode = file.name.toLowerCase().endsWith(".py") || file.kind === "code";
+              const isPythonOrCode = file.name.toLowerCase().endsWith(".py");
               const normalizedStamp = file.createdAt < 1e12 ? file.createdAt * 1000 : file.createdAt;
 
               return (
@@ -161,7 +163,7 @@ export function FileList({ files, emptyBody }: FileListProps) {
                                   }}
                                   autoFocus
                                   data-testid={`input-rename-${file.id}`}
-                                  className="h-8 text-xs"
+                                  className="h-8 text-base md:text-xs"
                                 />
                               </label>
                               <Button
@@ -189,7 +191,7 @@ export function FileList({ files, emptyBody }: FileListProps) {
                             </p>
                           </div>
                         ) : (
-                          <span className="font-medium text-fg break-all">{file.name}</span>
+                          <span className="font-medium text-fg break-all">{file.name}{file.quarantined && <span className="ml-2 text-xs text-warn">Quarantined — downloads paused</span>}</span>
                         )}
                       </div>
                     </div>
@@ -243,7 +245,8 @@ export function FileList({ files, emptyBody }: FileListProps) {
                   </td>
                   <td className="py-3.5 px-4 text-right whitespace-nowrap">
                     <div className="inline-flex items-center justify-end gap-1">
-                      <NavTooltip label="Download file" side="top">
+                      <FileReportControl fileId={file.id} />
+                    <NavTooltip label="Download file" side="top">
                         <a
                           href={`/api/files/${file.id}`}
                           aria-label="Download file"

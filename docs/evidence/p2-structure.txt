@@ -1,0 +1,4 @@
+$ node script/verify-readiness.mjs && node script/verify-editor-assets.mjs && node script/verify-assessment-boundary.mjs
+Readiness structure verified (131 async query exports).
+PASS: 6 pinned CodeMirror browser assets and MIT license verified
+PASS: 78 client component graphs do not bundle the complete curriculum/answer bank

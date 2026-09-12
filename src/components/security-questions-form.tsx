@@ -1,11 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useEffect, useActionState } from "react";
 import { Loader2, ShieldQuestion } from "lucide-react";
 import { updateMySecurityQuestions } from "@/app/actions/auth";
-import { Button, Field, Input, inputClass } from "@/components/ui";
+import { Button, Field, Input, Select } from "@/components/ui";
 import { PasswordInput } from "@/components/password-input";
 import { SECURITY_QUESTIONS } from "@/lib/security-questions";
+import { useAutoDismiss } from "@/lib/use-auto-dismiss";
+import { emitXpToast } from "@/components/xp-toast";
 import type { FormResult } from "@/lib/scoring";
 
 export function SecurityQuestionsForm({
@@ -21,6 +23,16 @@ export function SecurityQuestionsForm({
   );
   const first = configuredKeys[0] ?? SECURITY_QUESTIONS[0].key;
   const second = configuredKeys[1] ?? SECURITY_QUESTIONS[1].key;
+  const showSuccess = useAutoDismiss(state?.ok ? state : null);
+
+  useEffect(() => {
+    if (state?.ok && (state as { xpAwarded?: number }).xpAwarded) {
+      const xp = (state as { xpAwarded?: number }).xpAwarded;
+      if (xp && xp > 0) {
+        emitXpToast(xp, "Security questions added");
+      }
+    }
+  }, [state]);
 
   return (
     <form action={submit} className="space-y-4">
@@ -45,7 +57,7 @@ export function SecurityQuestionsForm({
         </Field>
       ) : null}
 
-      {state ? (
+      {state && (state.ok ? showSuccess : true) ? (
         <p
           role={state.ok ? "status" : "alert"}
           className={
@@ -92,19 +104,17 @@ function QuestionField({ index, defaultKey }: { index: 1 | 2; defaultKey: string
   return (
     <div className="space-y-3 rounded-lg border border-border p-3">
       <Field label={`Question ${index}`}>
-        <select
+        <Select
           name={`question${index}`}
           defaultValue={defaultKey}
-          className={inputClass}
           required
+          aria-label={`Security question ${index}`}
           data-testid={`select-security-question-${index}`}
-        >
-          {SECURITY_QUESTIONS.map((question) => (
-            <option key={question.key} value={question.key}>
-              {question.prompt}
-            </option>
-          ))}
-        </select>
+          options={SECURITY_QUESTIONS.map((question) => ({
+            value: question.key,
+            label: question.prompt,
+          }))}
+        />
       </Field>
       <Field label={`Private answer ${index}`} hint="2–80 characters; capitalisation does not matter.">
         <Input

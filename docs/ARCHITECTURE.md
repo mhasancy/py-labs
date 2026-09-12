@@ -1,182 +1,58 @@
-# System Architecture & Runtime Blueprint
+# Architecture
 
-## 1. Overview & Core Philosophy
+The production application uses Next.js on OpenNext/Cloudflare Workers, one native D1 `DB` binding, native R2 `BUCKET`, and an independent Python runner Worker. Read [AGENTS.md](../AGENTS.md) for mandatory invariants and [the deployment checklist](DEPLOYMENT_CHECKLIST.md) for measured acceptance gates. P2 extends the v1.6 security design; it does not replace its authorization, scoring, storage or isolation boundaries.
 
-**PyLabs** (also referred to as **PyQuest**) is a production-grade, interactive Python learning platform built with **Next.js 16 (App Router)** and deployed to **Cloudflare Workers** using `@opennextjs/cloudflare`.
+## Server data domains
 
-### Fundamental Architecture Tenets:
-1. **Zero Server Code Execution**: Learner Python code is **never** sent to or executed by the server. All code evaluation occurs 100% inside the user's browser tab via **Pyodide** (CPython compiled to WebAssembly). The backend is completely shielded from remote code execution vulnerabilities, resource abuse, and sandbox escaping.
-2. **Dual Runtime Portability**: The application runs natively on **Cloudflare Workers (`workerd`)** in production using native D1 (`DB`) and R2 (`BUCKET`) bindings, while providing a zero-configuration local fallback using Node.js, `better-sqlite3`, and the local filesystem for rapid local development and automated testing.
-3. **No Dynamic Schema Boot**: The application never executes schema DDL at startup. Database schema migrations are strictly owned by sequential SQL files in `migrations/`.
-4. **Edge Metering Safety**: Background write polling (such as presence tracking) has been eliminated to prevent exhausting Cloudflare D1's metered write quotas. Object storage operations are protected by global monthly byte limits (9.8 GB) and Class A operation limits (900,000 requests).
+Application pages, actions and routes import the smallest relevant module. The complete query implementations live in `src/db/queries/`; they are not wrappers around a hidden monolith.
 
----
+| Module | Ownership | Consistency and authorization |
+| --- | --- | --- |
+| `users.ts` | Identity/profile updates, username rules, active state, daily goal, account deletion | Primary. Roles remain limited to `ADMIN_EMAIL`. Deactivation revokes sessions. |
+| `auth.ts` | Recovery codes, phone verification, security questions, administrator recovery, explicit OAuth linking | Primary. Conditional writes and existing one-use proof checks remain intact. Re-exports session operations. |
+| `sessions.ts` | Hashed bearer lookup, creation, revocation, expiry | Primary-only leaf. No replica may authorize a revoked or inactive account. |
+| `learning.ts` | Lesson transitions, activity, notes, bookmarks, review compatibility and achievements | Primary. Browser exercise results remain practice; retired client score APIs reject calls. |
+| `analytics.ts` | Progress DTO, canonical XP, streak, daily goal, heatmap, rank, recent quiz display | Achievement inputs and leaderboard names/eligibility/rank stay primary. Owner-scoped display histories may use the request's D1 session; no cached result authorizes an award. |
+| `files.ts` | Metadata, explicit share grants, read authorization, quota displays | Primary. Reservation accounting and durable object operations remain in the storage subsystem. |
+| `notifications.ts` | Public/targeted feed, receipts, total unread, publication and administrator listing | Primary for recipient visibility and receipt mutation. Feeds order by timestamp and ID to resolve ties. |
+| `certificates.ts` | Immutable issuance, prerequisite recheck, public verification | Primary. SQL rechecks eligibility when inserting; random IDs and hashes are unchanged. |
+| `admin.ts` | Paginated users, summary overview, visibility override, shared-file views, feedback | Primary. Routes/actions enforce administrator and recent-authentication requirements before calling these functions. |
+| `user-record.ts` | Minimal identity lookup shared by users and sessions | Primary-only leaf prevents the users/session import cycle. |
+| `shared.ts` | Time constants | No database, network or application state. |
+| `index.ts` | Re-exports public domain APIs | Compatibility imports only; internal domains never import the barrel. |
 
-## 2. Technology Inventory
+`src/lib/queries.ts` and `src/db/queries.ts` retain the original query API through re-exports. `src/lib/certificates.ts` retains its former certificate API in the same way. These compatibility files contain no alternate SQL or duplicated implementation. Existing callers can migrate incrementally:
 
-| Layer | Component | Version | Role in Architecture |
-|---|---|---|---|
-| **Framework** | Next.js | `16.3.3` | App Router, Server Actions, SSR, route handlers |
-| **UI Library** | React / React DOM | `19.2.8` | Component rendering, server and client components |
-| **Edge Adapter** | `@opennextjs/cloudflare` | `1.20.5` | Compiles Next.js into Cloudflare Worker bundle |
-| **Deployment** | Wrangler | `^4.127.1` | Cloudflare CLI for resource binding and edge deployments |
-| **Database** | Cloudflare D1 / SQLite | Cloudflare D1 / `better-sqlite3` `12.11.1` | Relational storage for users, progress, reviews, bookmarks |
-| **ORM** | Drizzle ORM | `^0.45.2` | Type-safe SQL query builder and schema abstraction |
-| **Object Store** | Cloudflare R2 / Local FS | Native `BUCKET` binding / `storage/uploads` | Blob storage for user files ("My Drive") |
-| **Python Runtime** | Pyodide | `v314.0.5` | CPython 3.14 WebAssembly runtime in the browser |
-| **Styling** | Tailwind CSS | `v4` (`@tailwindcss/postcss`) | CSS design tokens, dark/light themes |
-| **UI Primitives** | Radix UI | `^1.6.7` | Accessible UI dialogs, dropdowns, accordions, tabs |
-| **Charts** | Recharts | `^3.2.1` | Analytics charts on the admin dashboard |
-| **Testing** | Vitest / Playwright | `4.1.11` / `1.62.1` | Fast unit/integration tests and browser E2E tests |
-
----
-
-## 3. High-Level Request & Data Flow
-
-```mermaid
-flowchart TD
-    subgraph Browser ["User Browser Environment"]
-        UI["React 19 UI (Client Components)"]
-        WASM["Pyodide WebAssembly (CPython 3.14)"]
-        UI <-->|"Runs Python locally"| WASM
-    end
-
-    subgraph Edge ["Cloudflare Workers Edge Network (Production)"]
-        CF_Worker["OpenNext Worker (.open-next/worker.js)"]
-        D1[("Cloudflare D1 (env.DB)")]
-        R2[("Cloudflare R2 (env.BUCKET)")]
-        CF_Assets["Static Assets (env.ASSETS)"]
-    end
-
-    subgraph Local ["Local Development Fallback (Node.js)"]
-        Node_Server["Next.js Dev Server (Node 22)"]
-        Local_DB[("Local SQLite (pyquest.db)")]
-        Local_FS[("Local Disk (storage/uploads)")]
-    end
-
-    Browser -->|"HTTP / Server Actions"| CF_Worker
-    Browser -.->|"Local Development"| Node_Server
-
-    CF_Worker -->|"Drizzle async queries"| D1
-    CF_Worker -->|"Native object streaming"| R2
-    CF_Worker -->|"Serves _next/static"| CF_Assets
-
-    Node_Server -->|"Dynamic lazy import"| Local_DB
-    Node_Server -->|"node:fs streaming"| Local_FS
+```typescript
+import { getUserById } from "@/db/queries/users";
+import { recentQuizAttempts } from "@/db/queries/analytics";
+import { canDownloadFile } from "@/db/queries/files";
 ```
 
----
+Keep query methods asynchronous. `toAuthUser` is a synchronous DTO conversion and `invalidateLeaderboardCache` is a retained synchronous no-op because triggers update the canonical shared summary. Neither performs I/O. A type-only UI import must use `import type`; browser components must never import executable data-domain code.
 
-## 4. Dual Runtime Architecture: Edge vs. Node
+## Database boundary and read sessions
 
-A major technical achievement of this codebase is that a single unified query layer (`src/lib/queries.ts`) and storage layer (`src/lib/storage.ts`) operates across two fundamentally distinct execution runtimes:
+`src/db/client.ts` is the sole adapter for native D1 and explicitly enabled local SQLite. It owns driver normalization, bounded batches, local synchronous transactions and binding resolution. Domains do not open connections or issue schema changes.
 
-### 4.1 Production: Cloudflare Workers (`workerd`)
-* **Context Resolution**: In production, `src/db/client.ts` calls `@opennextjs/cloudflare`'s `getCloudflareContext()` dynamically to retrieve `env.DB` (the D1 binding).
-* **Bundle Protection**: Native Node addons (like `better-sqlite3`) and Node-only standard modules (like `node:fs` with write access) **cannot run on workerd**.
-  * `better-sqlite3` is kept as a `devDependency`.
-  * In `src/db/client.ts`, `better-sqlite3` is imported via an opaque runtime dynamic expression (`['better', 'sqlite3'].join('-')`). Next's static build tracer does not trace opaque specifiers, preventing native binaries from leaking into `.open-next/worker.js`.
-  * Pre-deployment verification (`script/verify-worker-bundle.mjs`) scans all generated files in `.open-next` to guarantee zero native binaries.
+`getDb`, `rawGet`, `rawAll`, `rawRun` and atomic helpers remain primary paths. `getReadDb`, `rawReadGet` and `rawReadAll` are explicit display-read paths using the request-scoped D1 Sessions API. They must not be used for passwords, recovery proofs, account/session status, file/share permissions, retained-byte budgets, certificate issuance or public leaderboard names/eligibility. Leaderboard and rank queries use the indexed primary summary so exclusion and erasure are effective immediately. The D1 primary binding owns read replication; a second `DB_READ` database is not a replica. See [D1 read replicas](D1_READ_REPLICAS.md) for bookmarks and post-write consistency.
 
-### 4.2 Development & Testing: Local Node.js
-* When `getCloudflareContext()` fails (under `next dev`, `vitest`, or Node CLI scripts), the runtime gracefully falls back to:
-  * **Database**: Local file-backed SQLite database (`pyquest.db`), using `better-sqlite3` with WAL mode (`PRAGMA journal_mode = WAL`), foreign keys enabled, and a 5-second busy timeout.
-  * **Storage**: Local filesystem under `storage/uploads` (or `process.env.STORAGE_DIR`).
+The canonical XP authority remains `user_learning_stats` and `learning_quiz_best`, maintained by transactional triggers. P2's `user_learning_totals` view composes that authority with practice summaries. `learning_exercise_summary` and `user_daily_activity` replace grouped lifetime attempt scans for progress and calendar displays. Summary jobs maintain reporting snapshots; they cannot independently grant XP or certificate eligibility. See [performance improvements](PERFORMANCE_IMPROVEMENTS.md) for measured query costs and the new migration order.
 
-### 4.3 Runtime Contract Comparison
+## Browser and execution boundary
 
-| Feature | Cloudflare Production | Local Development |
-|---|---|---|
-| **Host** | Cloudflare Workers (`workerd`) | Node.js 22 |
-| **Database Driver** | Drizzle D1 (`drizzle-orm/d1`) | Drizzle SQLite (`drizzle-orm/better-sqlite3`) |
-| **Transactions** | `db.batch()` via `runAtomic()` | `BEGIN ... COMMIT` via `runAtomic()` |
-| **Write Metrics** | `result.meta.changes` via `rowsWritten()` | `result.changes` via `rowsWritten()` |
-| **Insert ID** | `result.meta.last_row_id` via `insertedRowId()` | `result.lastInsertRowid` via `insertedRowId()` |
-| **Object Storage** | Native R2 `BUCKET` binding | Local directory `storage/uploads` |
-| **Passwords** | Web Crypto PBKDF2-SHA256 | Web Crypto PBKDF2-SHA256 |
-| **Legacy Passwords** | bcrypt verified lazily, then upgraded | same |
+The app sends only bounded code, stdin, live answers and execution parameters to the separate runner. Visits do not initialize Python. After Run, the trusted iframe may quietly prepare one unused interpreter; every independent Run consumes a fresh disposable Worker. v1.7.3 probes actual JSPI/Pyodide suspension and resumes the same execution across input calls without source replay. Explicit input-before-Run mode supports batch stdin. Protocol v3 validates exact origin/source, session/capability, run and current prompt identities.
 
----
+Outside-thread watchdogs bound active elapsed execution to five seconds, each input wait to 120 seconds and total lifetime to 300 seconds, with waiting responsiveness checks. A brief hidden interval may preserve an existing run within its deadlines; final unmount/pagehide stop it and reset activation. Quiet preparation leaves Finished status intact. The runner has no app credentials and serves unchanged pinned stdlib bytes through an inline extensionless resource. One started Playground run submits one activity event; answers submit none. Browser results never prove mastery. See [the runner runbook](IMPLEMENTATION_RUNNER.md) and [v1.7.3 upgrade notes](V1_7_3_UPDATE.md).
 
-## 5. Course Content Pipeline (Build-Time, Not Runtime)
+The app keeps nonce CSP and private/no-store responses for authenticated state. Public versioned curriculum payloads and immutable assets have separate explicit cache policies. Public caching must not include cookies, personalized HTML, exercise answer keys, file contents or authorization decisions. See [caching strategy](CACHING_STRATEGY.md).
 
-Course content is completely decoupled from the database:
+## Storage and erasure
 
-```mermaid
-flowchart LR
-    A["content/*.json (Modules, Quizzes, References)"] -->|"script/content.mjs (predev / prebuild)"| B["src/content/bundle.json"]
-    B --> C["src/content/index.ts (Type-safe accessors)"]
-    C --> D["Server Components & Pages"]
-```
+Storage mutations reserve before consuming a stream or making a PUT. Immutable object keys, optimistic version checks, permanent operation counters and an outbox prevent deletion from refunding history or losing failed cleanup work. File authorization occurs before R2, range or conditional handling. Account erasure queues object cleanup while ownership is still available and then relies on migrations' cleanup/cascade rules. See [data retention](DATA_RETENTION.md) and [storage implementation](IMPLEMENTATION_STORAGE.md).
 
-* **Zero Database Queries for Curriculum**: All modules, lessons, quizzes, code exercises, cheat sheets, and references are versioned in Git under `content/*.json`.
-* **Automated Compilation**: The `script/content.mjs` script compiles and validates these files before every `next dev` and `next build` (configured via `predev` and `prebuild` scripts in `package.json`).
-* **Curriculum Scale**:
-  * 6 Modules
-  * 29 Lessons
-  * 290 Quiz Questions
-  * 53 Interactive Exercises
-  * 171 Python Reference Entries
-  * 124 Cheat Sheet Rows
-* **Implication**: Course content changes require **zero database migrations** or database downtime.
+## Change and regression gates
 
----
+Every new data method belongs in a domain and uses the single driver boundary. Avoid domain cycles and barrel imports inside the query directory. Authorization belongs at the action/route boundary and must also be present in relevant conditional SQL when a race could invalidate an earlier check. React request caching is a rendering optimization, never an authorization store or cross-request cache.
 
-## 6. Route Hierarchy & Access Control
-
-The application contains 40+ routes categorized into three distinct security zones:
-
-### 6.1 Public & Educational Routes
-Accessible anonymously without authentication:
-* `/` — Landing page with interactive code terminal preview
-* `/course` — Course overview and curriculum map
-* `/module/[id]` & `/lesson/[id]` — Lesson content, reading material, and interactive coding labs
-* `/quiz/[lessonId]` & `/quizzes` — Interactive multiple-choice quizzes
-* `/practice` & `/practice/[moduleId]` — Code challenge playground with automated test runner
-* `/reference` & `/reference/[category]/[id]` — Standard library and language reference dictionary
-* `/cheatsheets` & `/cheatsheet/[id]` — Printable Python syntax cheat sheets
-* `/flashcards` — Interactive flashcard study deck
-* `/playground` — Free-form CPython sandbox
-* `/leaderboard` — Platform-wide learner XP ranking
-* `/signin`, `/signup`, `/forgot` — Authentication and account recovery workflows
-
-### 6.2 Authenticated Learner Routes
-Protected by session verification (`requireUser()` in `src/lib/session.ts`):
-* `/dashboard` — Personal learning dashboard (streak, daily goal progress, recent activity)
-* `/account` — Profile settings, phone verification, and security question setup
-* `/files` — "My Drive" private object storage manager with upload and sharing controls
-* `/notes` — Private per-lesson study notebook
-* `/saved` — Bookmarked lessons, reference articles, and cheat sheets
-* `/review` — Spaced-repetition Leitner flashcard review queue
-* `/achievements` — Unlocked badges and learning trophies
-* `/certificate` — Earned course completion certificates
-
-### 6.3 Admin & Moderation Routes
-Protected by strict role verification (`requireAdmin()` in `src/lib/session.ts`):
-* `/admin` — System overview, aggregate platform statistics, and growth metrics
-* `/admin/learners` & `/admin/users/[id]` — User management, account deactivation, session revocation, and role updates
-* `/admin/activity` — Real-time platform-wide activity feed
-* `/admin/recovery` — Operator review portal for assisted account recovery requests
-* `/admin/feedback` — User bug reports and curriculum suggestions
-* `/admin/notifications` — Platform-wide announcement broadcast manager
-* `/admin/files` — Global storage quota monitor, per-user file audits, and emergency storage controls
-
----
-
-## 7. Security Architecture & Boundary Controls
-
-1. **Sandboxed Iframe Compatibility (CORS)**:
-   * Next.js sets `crossorigin=""` on static script assets. When the application is embedded within sandboxed iframes (e.g., coding exercise previews or third-party LMS platforms), the origin becomes `null`.
-   * In `next.config.ts`, `/_next/static/*` is explicitly configured with `Access-Control-Allow-Origin: *` to prevent CORS script execution blockage, while document and API routes remain strictly origin-restricted.
-2. **Strict MIME & Attachment Headers**:
-   * File downloads from `/api/files/[id]` always set `Content-Disposition: attachment; filename="safe-name"`. This prevents uploaded HTML, XHTML, or SVG files from executing client-side JavaScript in the application's domain (Stored XSS mitigation).
-3. **Session Cookie Security**:
-   * Session tokens are 32-byte cryptographically secure random values (`newToken()` using `crypto.getRandomValues`).
-   * Cookies are flagged `httpOnly: true`, `sameSite: "lax"`, and `secure: true` in production.
-4. **Rate Limiting & Anti-Abuse**:
-   * Upload mutations are throttled to 30 uploads per user per hour.
-   * Wrong security question answers trigger progressive lockouts via `security_recovery_limits`.
-   * SMS OTP codes are hashed with SHA-256 and burned after 3 invalid attempts.
-5. **Throttled Session Touches & Navigation Efficiency**:
-   * `currentUser()` throttles `touchUser` activity updates to at most once per 5 minutes (`now() - 300s`), eliminating synchronous database writes during active route transitions while preserving accurate user telemetry.
-   * Global transitions leverage `<NavigationProgress />` for instant visual feedback, while route skeletons mirror precise page layouts.
+`tests/db/queries/` exercises real migrations and SQLite behavior, original export compatibility, dependency cycles, primary-only authority paths, role assignment, recovery replay, explicit sharing, summary semantics and notification ordering. Existing assessment, native D1, storage and security tests remain mandatory. Structural readiness checks count actual async implementations across domain files instead of expecting the old monolith. A split by itself is a maintainability change; neither line-count reduction nor local tests prove 10,000 concurrent users.

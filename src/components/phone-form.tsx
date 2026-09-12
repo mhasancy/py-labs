@@ -4,9 +4,11 @@
  * Add, replace or clear the optional recovery number. A number is not written
  * to the account until its one-time verification code is confirmed.
  */
-import { useActionState } from "react";
+import { useEffect, useActionState } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { Button, Field, Input } from "@/components/ui";
+import { useAutoDismiss } from "@/lib/use-auto-dismiss";
+import { emitXpToast } from "@/components/xp-toast";
 import type { FormResult } from "@/lib/scoring";
 import {
   confirmPhoneVerification,
@@ -43,6 +45,20 @@ export function PhoneForm({
     removeMyPhone,
     null,
   );
+
+  // Transient successes clear themselves; the OTP form stays until it is used.
+  const showStart = useAutoDismiss(start);
+  const showConfirmSuccess = useAutoDismiss(confirm?.ok ? confirm : null);
+  const showRemoved = useAutoDismiss(removed);
+
+  useEffect(() => {
+    if (confirm?.ok && (confirm as { xpAwarded?: number }).xpAwarded) {
+      const xp = (confirm as { xpAwarded?: number }).xpAwarded;
+      if (xp && xp > 0) {
+        emitXpToast(xp, "Phone number verified");
+      }
+    }
+  }, [confirm]);
 
   return (
     <div className="space-y-4">
@@ -88,7 +104,7 @@ export function PhoneForm({
         </p>
       ) : null}
 
-      {start ? (
+      {start && showStart ? (
         <p
           role={start.ok ? "status" : "alert"}
           className={
@@ -102,7 +118,7 @@ export function PhoneForm({
         </p>
       ) : null}
 
-      {confirm?.ok ? (
+      {confirm?.ok && showConfirmSuccess ? (
         <p
           role="status"
           className="rounded-lg border border-good/35 bg-good/10 px-3 py-2 text-sm font-medium text-good"
@@ -110,7 +126,9 @@ export function PhoneForm({
         >
           {confirm.message}
         </p>
-      ) : start?.ok && start.stage === "code" ? (
+      ) : null}
+
+      {confirm?.ok ? null : start?.ok && start.stage === "code" ? (
         <form action={confirmSubmit} className="space-y-3 rounded-lg border border-border bg-bg-subtle/40 p-4">
           <Field
             label="Verification code"
@@ -160,7 +178,7 @@ export function PhoneForm({
             {removePending ? <Loader2 size={14} className="animate-spin" /> : null}
             Remove verified number
           </Button>
-          {removed ? (
+          {removed && showRemoved ? (
             <p
               role={removed.ok ? "status" : "alert"}
               className={removed.ok ? "text-sm font-medium text-good" : "text-sm font-medium text-bad"}

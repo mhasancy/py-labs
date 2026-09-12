@@ -3,8 +3,25 @@
  * CLI tools) can hash without importing `next/headers`, which only works inside
  * a request scope.
  */
-const FORMAT = "pbkdf2_sha256";
-const ITERATIONS = 100_000;
+const FORMAT = "pbkdf2_sha256_v2";
+export const PASSWORD_TARGET_ITERATIONS = 600_000;
+export function passwordIterations(): number {
+  const configured = process.env.PBKDF2_ITERATIONS;
+  const iterations = configured ? Number(configured) : PASSWORD_TARGET_ITERATIONS;
+  if (!Number.isSafeInteger(iterations) || iterations < 100_000 || iterations > PASSWORD_TARGET_ITERATIONS) {
+    throw new Error("PBKDF2_ITERATIONS must be a validated value between 100000 and 600000");
+  }
+  if (process.env.NODE_ENV === "production" && process.env.PBKDF2_VALIDATED_ITERATIONS !== String(iterations)) {
+    throw new Error("Password work factor has not been validated on the deployed Workers runtime");
+  }
+  return iterations;
+}
+let runtimeValidation: Promise<void> | undefined;
+/** Runs the selected cost in this runtime before accepting a new credential. */
+export async function validatePasswordRuntime(): Promise<void> {
+  runtimeValidation ??= derive("public-runtime-capability-probe", new Uint8Array(16), passwordIterations()).then(() => undefined);
+  await runtimeValidation;
+}
 const SALT_BYTES = 16;
 const HASH_BYTES = 32;
 
@@ -66,10 +83,12 @@ function constantTimeEqual(left: Uint8Array, right: Uint8Array): boolean {
 
 export async function hashPassword(password: string): Promise<string> {
   const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
-  const hash = await derive(password, salt, ITERATIONS);
+  await validatePasswordRuntime();
+  const iterations = passwordIterations();
+  const hash = await derive(password, salt, iterations);
   return [
     FORMAT,
-    String(ITERATIONS),
+    String(iterations),
     encodeBase64Url(salt),
     encodeBase64Url(hash),
   ].join("$");
@@ -79,6 +98,7 @@ export async function verifyPassword(
   password: string,
   encodedHash: string,
 ): Promise<boolean> {
+  if (password.length > 1024) return false;
   // Google-only accounts carry an empty hash. Treat that as no password set.
   if (!encodedHash) return false;
 
@@ -96,7 +116,7 @@ export async function verifyPassword(
   const expected = decodeBase64Url(hashText ?? "");
   if (
     extra !== undefined ||
-    format !== FORMAT ||
+    (format !== FORMAT && format !== "pbkdf2_sha256") ||
     !Number.isInteger(iterations) ||
     iterations < 10_000 ||
     iterations > 1_000_000 ||
@@ -112,5 +132,5 @@ export async function verifyPassword(
 /** True for bcrypt and older PBKDF2 work factors after successful verification. */
 export function passwordHashNeedsUpgrade(encodedHash: string): boolean {
   const [format, iterationsText] = encodedHash.split("$");
-  return format !== FORMAT || Number(iterationsText) < ITERATIONS;
+  return format !== FORMAT || Number(iterationsText) < passwordIterations();
 }

@@ -3,12 +3,19 @@
 /**
  * Learner-editable profile details. The username remains the permanent login
  * handle, and email addresses are managed through verified Google linking.
+ *
+ * The stored name is a single field, so the two visible name inputs feed one
+ * hidden `name` value rather than changing the persistence contract.
  */
-import { useActionState } from "react";
-import { Loader2 } from "lucide-react";
+import { useEffect, useActionState, useState } from "react";
+import { AlertTriangle, Loader2, Sparkles } from "lucide-react";
 import { Button, Field, Input } from "@/components/ui";
+import { UserHandle } from "@/components/user-handle";
+import { useAutoDismiss } from "@/lib/use-auto-dismiss";
 import type { FormResult } from "@/lib/scoring";
 import { updateMyProfile } from "@/app/actions/auth";
+import { isMeaningfulName } from "@/lib/xp/contracts";
+import { emitXpToast } from "@/components/xp-toast";
 
 export function ProfileNameForm({
   currentName,
@@ -24,37 +31,114 @@ export function ProfileNameForm({
     null,
   );
 
+  const parts = currentName.trim().split(/\s+/);
+  const [firstName, setFirstName] = useState(parts[0] ?? "");
+  const [lastName, setLastName] = useState(parts.slice(1).join(" "));
+  const [confirmedPenalty, setConfirmedPenalty] = useState(false);
+  const fullName = `${firstName} ${lastName}`.trim();
+  const isMeaningful = isMeaningfulName(fullName);
+
+  // Success clears itself after three seconds; a refusal stays until edited.
+  const showSuccess = useAutoDismiss(state?.ok ? state : null);
+
+  useEffect(() => {
+    if (state?.ok && (state as { xpDelta?: number }).xpDelta) {
+      const delta = (state as { xpDelta?: number }).xpDelta;
+      if (delta && delta > 0) {
+        emitXpToast(delta, "Profile name updated");
+      } else if (delta && delta < 0) {
+        emitXpToast(delta, "Profile name changed");
+      }
+    }
+  }, [state]);
+
   return (
     <form action={submit} className="space-y-4">
-      <Field label="Your ID" hint="Usernames are permanent and cannot be changed.">
-        <Input value={`@${username}`} readOnly disabled className="font-mono" />
+      <Field
+        label="Your Login ID/Username"
+        hint="Usernames are permanent and cannot be changed."
+      >
+        <p
+          className="flex h-10 items-center rounded-lg border border-border bg-bg-subtle/60 px-3 dark:bg-input-bg"
+          data-testid="text-profile-username"
+        >
+          <UserHandle username={username} size="sm" />
+        </p>
       </Field>
-      <Field label="Display name" hint="2–60 characters. Shown on the leaderboard, certificates and your profile.">
-        <Input
-          name="name"
-          defaultValue={currentName}
-          required
-          minLength={2}
-          maxLength={60}
-          autoComplete="name"
-          data-testid="input-display-name"
-        />
+
+      <input type="hidden" name="name" value={fullName} readOnly />
+      <Field
+        label="Display name"
+        hint="4–30 characters. Shown on the leaderboard, certificates and your profile."
+      >
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Input
+            aria-label="First name"
+            placeholder="First name"
+            value={firstName}
+            onChange={(event) => setFirstName(event.target.value)}
+            required
+            minLength={2}
+            maxLength={30}
+            autoComplete="given-name"
+            data-testid="input-first-name"
+          />
+          <Input
+            aria-label="Last name (optional)"
+            placeholder="Last name (optional)"
+            value={lastName}
+            onChange={(event) => setLastName(event.target.value)}
+            maxLength={30}
+            autoComplete="family-name"
+            data-testid="input-last-name"
+          />
+        </div>
+        {isMeaningful ? (
+          <p className="mt-1.5 flex items-center gap-1.5 text-xs text-good font-medium">
+            <Sparkles size={13} /> Meaningful first &amp; last name (+20 XP award on first set)
+          </p>
+        ) : fullName.length >= 4 ? (
+          <div className="mt-2 rounded-lg border border-warn/40 bg-warn/10 p-3 text-xs text-fg space-y-2">
+            <div className="flex items-start gap-2 font-semibold text-warn">
+              <AlertTriangle size={15} className="shrink-0 mt-0.5" />
+              <span>Non-meaningful name penalty warning</span>
+            </div>
+            <p className="text-muted-fg leading-relaxed">
+              Meaningful names require a realistic first and last name (e.g. &quot;Ada Lovelace&quot;).
+              Saving a non-meaningful or single-word handle will deduct <strong>20 XP immediately</strong>,
+              plus an ongoing <strong>-5 XP per day</strong> penalty until a meaningful name is set.
+            </p>
+            <label className="flex items-center gap-2 font-medium cursor-pointer pt-1 text-fg">
+              <input
+                type="checkbox"
+                checked={confirmedPenalty}
+                onChange={(e) => setConfirmedPenalty(e.target.checked)}
+                className="rounded border-border text-primary focus:ring-primary/20"
+                data-testid="checkbox-confirm-penalty"
+              />
+              <span>I understand and accept the 20 XP deduction and -5 XP/day penalty</span>
+            </label>
+          </div>
+        ) : null}
       </Field>
+
+      <input type="hidden" name="forceProceed" value={confirmedPenalty ? "1" : "0"} />
+
       <Field
         label="School name (optional)"
-        hint="Up to 100 characters. This stays on your profile and is not used to sign in."
+        hint="Up to 60 characters. This stays on your profile and is not used to sign in."
       >
         <Input
           name="school"
           defaultValue={currentSchool ?? ""}
-          maxLength={100}
+          maxLength={60}
           autoComplete="organization"
           placeholder="Your school or learning group"
           data-testid="input-school"
         />
       </Field>
 
-      {state ? (
+      {state && (state.ok ? showSuccess : true) ? (
         <p
           role={state.ok ? "status" : "alert"}
           className={
@@ -68,7 +152,12 @@ export function ProfileNameForm({
         </p>
       ) : null}
 
-      <Button type="submit" size="sm" disabled={pending} data-testid="button-save-profile">
+      <Button
+        type="submit"
+        size="sm"
+        disabled={pending || (!isMeaningful && fullName.length >= 4 && !confirmedPenalty)}
+        data-testid="button-save-profile"
+      >
         {pending ? <Loader2 size={14} className="animate-spin" /> : null}
         Save profile
       </Button>

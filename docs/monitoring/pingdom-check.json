@@ -1,0 +1,14 @@
+{
+  "name": "PyLabs production liveness",
+  "type": "http",
+  "host": "mahadi.net",
+  "url": "/api/health",
+  "encryption": true,
+  "port": 443,
+  "resolution": 1,
+  "sendnotificationwhendown": 3,
+  "notifywhenbackup": true,
+  "shouldcontain": "\"status\":\"ok\"",
+  "userids": "",
+  "paused": false
+}

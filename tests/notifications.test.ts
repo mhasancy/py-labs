@@ -7,8 +7,8 @@ import { applyLocalMigrations } from "../script/migrations";
 import { APP_VERSION, CHANGELOG, getVersionDetails } from "../src/lib/version";
 
 // Set environment for test DB
-process.env.PYQUEST_DB = join(
-  mkdtempSync(join(tmpdir(), "pyquest-notifications-")),
+process.env.PYLABS_DB = join(
+  mkdtempSync(join(tmpdir(), "pylabs-notifications-")),
   "test.db",
 );
 vi.mock("server-only", () => ({}));
@@ -31,7 +31,7 @@ let notificationActions: typeof import("@/app/actions/notifications");
 let sqlite: Database.Database;
 
 beforeAll(async () => {
-  sqlite = new Database(process.env.PYQUEST_DB);
+  sqlite = new Database(process.env.PYLABS_DB);
   applyLocalMigrations(sqlite);
 
   // Insert test users

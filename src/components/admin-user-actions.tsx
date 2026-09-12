@@ -55,6 +55,17 @@ export function AdminUserActions({
   const handleConfirmSignOut = () => invoke(() => revokeSessions(userId));
   const handleConfirmToggleActive = () => invoke(() => updateActive(userId, !active));
 
+
+  // Single compact identity row — shown once inside each modal body
+  const learnerIdentityTarget = (
+    <div className="rounded-lg bg-bg-subtle border border-border/70 px-3 py-2.5 text-sm flex items-center justify-between gap-3 my-1 min-w-0">
+      <span className="font-sans text-sm text-fg/90 truncate">{name}</span>
+      {activeUsername ? (
+        <span className="font-sans text-xs text-fg/90 shrink-0">@{activeUsername}</span>
+      ) : null}
+    </div>
+  );
+
   const modals = (
     <>
       {message ? (
@@ -78,39 +89,45 @@ export function AdminUserActions({
       <AdminConfirmModal
         open={confirmBanOpen}
         onOpenChange={setConfirmBanOpen}
-        title={active ? `Ban ${name}?` : `Unban ${name}?`}
+        title={active ? "Ban Account?" : "Unban Account?"}
         description={
           active
-            ? `Are you sure you want to ban ${name}? They will be immediately signed out and blocked from logging in.`
-            : `Restore account access for ${name}? They will be allowed to log in again.`
+            ? "This learner will be immediately signed out and blocked from logging in."
+            : "This learner will be allowed to log in again."
         }
         confirmLabel={active ? "Ban Account" : "Unban Account"}
         tone={active ? "warn" : "neutral"}
         icon={active ? "ban" : "unban"}
         onConfirm={handleConfirmToggleActive}
-      />
+      >
+        {learnerIdentityTarget}
+      </AdminConfirmModal>
 
       <AdminConfirmModal
         open={confirmSignOutOpen}
         onOpenChange={setConfirmSignOutOpen}
-        title={`Sign ${name} out of every device?`}
-        description={`This will immediately terminate all active sessions and cookies across every phone, tablet, and browser for this learner.`}
+        title="Sign Out?"
+        description="This will immediately terminate all active sessions and cookies across every phone, tablet, and browser."
         confirmLabel="Sign out"
         tone="warn"
         icon="logout"
         onConfirm={handleConfirmSignOut}
-      />
+      >
+        {learnerIdentityTarget}
+      </AdminConfirmModal>
 
       <AdminConfirmModal
         open={confirmDeleteOpen}
         onOpenChange={setConfirmDeleteOpen}
-        title={`Delete ${name}'s account?`}
-        description={`This cannot be undone. All of ${name}'s learning progress, quiz scores, exercise submissions, notes, and uploaded files will be permanently deleted.`}
+        title="Delete Account?"
+        description="This cannot be undone. All learning progress, quiz scores, exercise submissions, notes, and uploaded files will be permanently deleted."
         confirmLabel="Delete Account"
         tone="danger"
         icon="delete"
         onConfirm={handleConfirmDelete}
-      />
+      >
+        {learnerIdentityTarget}
+      </AdminConfirmModal>
     </>
   );
 

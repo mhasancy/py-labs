@@ -3,9 +3,8 @@
  *
  * SQLite keeps the whole course in a single file, which makes local runs and
  * backups trivial. Every table below is append-only history except `users` and
- * `lesson_progress`; XP, streaks and leaderboard positions are derived from the
- * history at read time instead of being stored, so scoring rules can change
- * without a migration.
+ * `lesson_progress`. Migration 0011 maintains bounded, indexed XP summaries;
+ * changing scoring weights requires a migration and a matching XP contract.
  */
 import {
   sqliteTable,
@@ -57,10 +56,7 @@ export const sessions = sqliteTable(
     createdAt: integer("created_at").notNull(),
     expiresAt: integer("expires_at").notNull(),
   },
-  (table) => [
-    index("sessions_user_idx").on(table.userId),
-    index("sessions_expires_idx").on(table.expiresAt),
-  ],
+  (table) => [index("sessions_user_idx").on(table.userId)],
 );
 
 export const lessonProgress = sqliteTable(
@@ -90,14 +86,14 @@ export const exerciseAttempts = sqliteTable(
       .references(() => users.id, { onDelete: "cascade" }),
     lessonId: text("lesson_id").notNull(),
     passed: integer("passed").notNull(),
+    practiceOnly: integer("practice_only").notNull().default(1),
+    practiceCompleted: integer("practice_completed").notNull().default(0),
+    reportedOutput: text("reported_output"),
     hintsUsed: integer("hints_used").notNull().default(0),
     code: text("code"),
     createdAt: integer("created_at").notNull(),
   },
-  (table) => [
-    index("exercise_user_idx").on(table.userId),
-    index("exercise_attempts_user_created_idx").on(table.userId, table.createdAt),
-  ],
+  (table) => [index("exercise_user_idx").on(table.userId)],
 );
 
 export const quizAttempts = sqliteTable(
@@ -109,6 +105,10 @@ export const quizAttempts = sqliteTable(
       .references(() => users.id, { onDelete: "cascade" }),
     scope: text("scope", { enum: ["lesson", "module", "final"] }).notNull(),
     targetId: text("target_id").notNull(),
+    verified: integer("verified").notNull().default(0),
+    issuedAttemptId: text("issued_attempt_id"),
+    /** Immutable actual incremental award; historical attempts remain unknown. */
+    xpEarned: integer("xp_earned"),
     score: integer("score").notNull(),
     total: integer("total").notNull(),
     seconds: integer("seconds").notNull().default(0),
@@ -117,7 +117,6 @@ export const quizAttempts = sqliteTable(
   },
   (table) => [
     index("quiz_user_idx").on(table.userId, table.scope, table.targetId),
-    index("quiz_attempts_user_created_idx").on(table.userId, table.createdAt),
   ],
 );
 
@@ -132,10 +131,7 @@ export const activity = sqliteTable(
     detail: text("detail"),
     createdAt: integer("created_at").notNull(),
   },
-  (table) => [
-    index("activity_created_idx").on(table.createdAt),
-    index("activity_user_kind_idx").on(table.userId, table.kind),
-  ],
+  (table) => [index("activity_created_idx").on(table.createdAt)],
 );
 
 /**
@@ -218,6 +214,9 @@ export const reviewItems = sqliteTable(
       .references(() => users.id, { onDelete: "cascade" }),
     lessonId: text("lesson_id").notNull(),
     questionIndex: integer("question_index").notNull(),
+    questionId: text("question_id"),
+    curriculumRevision: text("curriculum_revision"),
+    revision: integer("revision").notNull().default(0),
     box: integer("box").notNull().default(0),
     dueAt: integer("due_at").notNull(),
     lapses: integer("lapses").notNull().default(0),
@@ -274,6 +273,8 @@ export const files = sqliteTable(
     mimeType: text("mime_type").notNull(),
     size: integer("size").notNull(),
     storageKey: text("storage_key").notNull(),
+    version: integer("version").notNull().default(1),
+    quarantined: integer("quarantined").notNull().default(0),
     kind: text("kind").notNull().default("other"),
     createdAt: integer("created_at").notNull(),
   },
@@ -505,49 +506,38 @@ export const notificationDismissals = sqliteTable(
   ],
 );
 
-export const leaderboardOverrides = sqliteTable("leaderboard_overrides", {
-  userId: integer("user_id")
-    .primaryKey()
-    .references(() => users.id, { onDelete: "cascade" }),
-  included: integer("included").notNull(),
-  updatedAt: integer("updated_at").notNull(),
+
+
+/** Server-issued immutable assessment snapshots. Answer keys never belong in client props. */
+export const issuedAssessmentAttempts = sqliteTable("issued_assessment_attempts", {
+  id: text("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, {onDelete:"cascade"}),
+  scope: text("scope", {enum:["lesson","module","final"]}).notNull(),
+  targetId: text("target_id").notNull(),
+  curriculumRevision: text("curriculum_revision").notNull(),
+  questionsJson: text("questions_json").notNull(),
+  createdAt: integer("created_at").notNull(),
+  expiresAt: integer("expires_at").notNull(),
+  finalizedAt: integer("finalized_at"),
 });
+export const certificateIssuance = sqliteTable("certificate_issuance", {
+  id: text("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, {onDelete:"cascade"}),
+  courseId: text("course_id").notNull(),
+  qualifyingAttemptId: integer("qualifying_attempt_id").notNull().references(() => quizAttempts.id, {onDelete:"cascade"}),
+  issuedAt: integer("issued_at").notNull(),
+  recipientName: text("recipient_name").notNull(),
+  verificationHash: text("verification_hash").notNull(),
+  revoked: integer("revoked").notNull().default(0),
+}, table => [uniqueIndex("certificate_user_course_unique").on(table.userId,table.courseId)]);
 
-export const storageOperationsLedger = sqliteTable(
-  "storage_operations_ledger",
-  {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    userId: integer("user_id").references(() => users.id, {
-      onDelete: "cascade",
-    }),
-    operation: text("operation").notNull(),
-    bytes: integer("bytes").notNull().default(0),
-    fileId: integer("file_id"),
-    storageKey: text("storage_key"),
-    createdAt: integer("created_at").notNull(),
-  },
-  (table) => [
-    index("storage_ledger_created_idx").on(table.createdAt),
-    index("storage_ledger_user_idx").on(table.userId, table.createdAt),
-  ],
-);
+export * from "./learning-schema";
+export * from "./privacy-schema";
 
-export const certificateIssuances = sqliteTable(
-  "certificate_issuances",
-  {
-    id: text("id").primaryKey(),
-    userId: integer("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    userName: text("user_name").notNull(),
-    courseId: text("course_id").notNull().default("pyquest-foundations"),
-    finalScore: integer("final_score").notNull(),
-    passingScore: integer("passing_score").notNull().default(80),
-    issuedAt: integer("issued_at").notNull(),
-    revokedAt: integer("revoked_at"),
-  },
-  (table) => [index("certificate_issuances_user_idx").on(table.userId)],
-);
+export const assessmentQuestionSnapshots = sqliteTable("assessment_question_snapshots", {
+  curriculumRevision: text("curriculum_revision").notNull(),
+  questionId: text("question_id").notNull(),
+  questionJson: text("question_json").notNull(),
+}, table => [uniqueIndex("assessment_question_revision_unique").on(table.curriculumRevision,table.questionId)]);
 
-
-
+export * from "./storage-schema";

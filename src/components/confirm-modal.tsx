@@ -52,11 +52,11 @@ export function ConfirmModal({
     tone === "danger"
       ? "danger"
       : tone === "warn"
-        ? "outline"
+        ? "warn"
         : "primary";
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={pending ? undefined : onOpenChange}>
       <DialogContent className="sm:max-w-md border border-border bg-card/95 backdrop-blur-xl shadow-2xl p-6">
         <DialogHeader className="gap-3 sm:gap-3 text-left">
           <div className="flex items-center gap-3">

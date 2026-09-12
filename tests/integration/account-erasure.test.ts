@@ -1,0 +1,62 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import Database from "better-sqlite3";
+import { applyLocalMigrations } from "../../script/migrations";
+
+const state = vi.hoisted(() => ({ db: undefined as Database.Database | undefined }));
+vi.mock("server-only", () => ({}));
+vi.mock("@/db/client", () => ({
+  rawRun: async (sql: string, ...params: unknown[]) => state.db!.prepare(sql).run(...params).changes,
+}));
+import { eraseOwnAccount } from "../../src/lib/account-erasure";
+import { sessionTokenHash } from "../../src/lib/auth-security";
+
+const now = Date.now();
+const bearer = "fixture-bearer-account-erasure";
+beforeEach(() => {
+  state.db = new Database(":memory:");
+  state.db.pragma("foreign_keys = ON");
+  applyLocalMigrations(state.db);
+  const insert = state.db.prepare("INSERT INTO users (id,email,username,name,password_hash,created_at) VALUES (?,?,?,?,?,?)");
+  insert.run(1, "erase@example.test", "eraseuser", "Erase", "hash", now);
+  insert.run(2, "remain@example.test", "remainuser", "Remain", "hash", now);
+  state.db.prepare("INSERT INTO sessions(token,user_id,created_at,expires_at) VALUES(?,?,?,?)")
+    .run(sessionTokenHash(bearer), 1, now, now + 60_000);
+});
+afterEach(() => { state.db?.close(); });
+
+describe("self-service account erasure transaction", () => {
+  it("erases only the bearer owner and queues physical storage without refunding retained bytes", async () => {
+    const db = state.db!;
+    db.prepare("INSERT INTO feedback(user_id,message,created_at) VALUES(1,'Name and identifying screenshot',?)").run(now);
+    db.prepare("INSERT INTO feedback(user_id,message,created_at) VALUES(NULL,'Anonymous separate feedback',?)").run(now);
+    db.prepare("INSERT INTO files(id,user_id,name,mime_type,size,storage_key,kind,created_at) VALUES(1,1,'lesson.py','text/x-python',42,'erase-object','code',?)").run(now);
+    db.prepare("INSERT INTO file_shares(file_id,recipient_user_id,share_key,created_at) VALUES(1,2,'user:2',?)").run(now);
+    db.prepare("INSERT INTO notifications(user_id,title,message,created_at) VALUES(1,'Notice','Private reply',?)").run(now);
+    const retainedBefore = db.prepare("SELECT retained_bytes FROM storage_accounts WHERE scope='global'").get();
+    expect(await eraseOwnAccount(1, bearer, now)).toBe(true);
+    for (const table of ["sessions", "files", "file_shares", "notifications"]) {
+      expect(db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get()).toEqual({ n: 0 });
+    }
+    expect(db.prepare("SELECT message FROM feedback").all()).toEqual([{ message: "Anonymous separate feedback" }]);
+    expect(db.prepare("SELECT id FROM users").all()).toEqual([{ id: 2 }]);
+    expect(db.prepare("SELECT object_key,reconciled FROM orphan_cleanup_queue").all()).toEqual([{ object_key: "erase-object", reconciled: 0 }]);
+    expect(db.prepare("SELECT retained_bytes FROM storage_accounts WHERE scope='global'").get()).toEqual(retainedBefore);
+    expect(db.prepare("SELECT user_id,state FROM storage_objects WHERE object_key='erase-object'").get()).toEqual({ user_id: null, state: "deleting" });
+    expect(db.pragma("foreign_key_check")).toEqual([]);
+    expect(await eraseOwnAccount(1, bearer, now)).toBe(false);
+  });
+  it("rejects another account ID and a session revoked by a concurrent password reset", async () => {
+    expect(await eraseOwnAccount(2, bearer, now)).toBe(false);
+    state.db!.prepare("UPDATE users SET password_hash='changed' WHERE id=1").run();
+    expect(await eraseOwnAccount(1, bearer, now)).toBe(false);
+    expect(state.db!.prepare("SELECT COUNT(*) AS n FROM users").get()).toEqual({ n: 2 });
+  });
+  it("rejects stale, expired, disabled and operator sessions", async () => {
+    expect(await eraseOwnAccount(1, bearer, now + 16 * 60_000)).toBe(false);
+    state.db!.prepare("UPDATE users SET active=0 WHERE id=1").run();
+    expect(await eraseOwnAccount(1, bearer, now)).toBe(false);
+    state.db!.prepare("UPDATE users SET active=1,role='admin' WHERE id=1").run();
+    expect(await eraseOwnAccount(1, bearer, now)).toBe(false);
+    expect(await eraseOwnAccount(Number.NaN, bearer, now)).toBe(false);
+  });
+});

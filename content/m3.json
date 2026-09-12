@@ -9,7 +9,7 @@
       "id": "lists",
       "title": "Python Lists",
       "summary": "Create, read, change, sort, and safely copy lists of values.",
-      "minutes": 12,
+      "minutes": 19,
       "blocks": [
         {
           "type": "heading",
@@ -143,15 +143,19 @@
         "starter": "# Write your code below\n",
         "solution": "numbers = [4, 1, 3]\nnumbers.append(2)\nnumbers.sort()\nprint(numbers)\n",
         "expectedOutput": "[1, 2, 3, 4]",
-      "hints": ["Lists can be changed with methods such as append() and sort().", "Append 2 first, then call sort() on the same list.", "Use numbers.append(2), numbers.sort(), then print(numbers)."],
-      "tests": "assert globals().get(\"numbers\") == [1, 2, 3, 4], \"Append 2 and sort numbers so it becomes [1, 2, 3, 4].\"\nassert OUTPUT.strip() == \"[1, 2, 3, 4]\", \"Print the sorted list after updating it.\"\n"
+        "hints": [
+          "Lists can be changed with methods such as append() and sort().",
+          "Append 2 first, then call sort() on the same list.",
+          "Use numbers.append(2), numbers.sort(), then print(numbers)."
+        ],
+        "tests": "assert globals().get(\"numbers\") == [1, 2, 3, 4], \"Append 2 and sort numbers so it becomes [1, 2, 3, 4].\"\nassert OUTPUT.strip() == \"[1, 2, 3, 4]\", \"Print the sorted list after updating it.\"\n"
       }
     },
     {
       "id": "tuples",
       "title": "Tuples",
       "summary": "Store fixed values in tuples and unpack them into useful names.",
-      "minutes": 10,
+      "minutes": 16,
       "blocks": [
         {
           "type": "heading",
@@ -272,15 +276,19 @@
         "starter": "# Write your code below\n",
         "solution": "city = ('Paris', 'France')\nname, country = city\nprint(name)\n",
         "expectedOutput": "Paris",
-      "hints": ["A tuple can hold the city name and country together.", "Use two names on the left side of = to unpack the tuple.", "Write name, country = city, then print(name)."],
-      "tests": "assert globals().get(\"city\") == (\"Paris\", \"France\"), \"Create city as the tuple (Paris, France).\"\nassert globals().get(\"name\") == \"Paris\", \"Unpack the first tuple value into name.\"\nassert globals().get(\"country\") == \"France\", \"Unpack the second tuple value into country.\"\nassert OUTPUT.strip() == \"Paris\", \"Print name so the output is Paris.\"\n"
+        "hints": [
+          "A tuple can hold the city name and country together.",
+          "Use two names on the left side of = to unpack the tuple.",
+          "Write name, country = city, then print(name)."
+        ],
+        "tests": "assert globals().get(\"city\") == (\"Paris\", \"France\"), \"Create city as the tuple (Paris, France).\"\nassert globals().get(\"name\") == \"Paris\", \"Unpack the first tuple value into name.\"\nassert globals().get(\"country\") == \"France\", \"Unpack the second tuple value into country.\"\nassert OUTPUT.strip() == \"Paris\", \"Print name so the output is Paris.\"\n"
       }
     },
     {
       "id": "strings",
       "title": "Working with Strings",
       "summary": "Read, combine, search, clean, and loop through text with strings.",
-      "minutes": 12,
+      "minutes": 19,
       "blocks": [
         {
           "type": "heading",
@@ -391,15 +399,19 @@
         "starter": "# Write your code below\n",
         "solution": "text = '  red,blue  '\ncolors = text.strip().split(',')\nprint(' | '.join(colors))\n",
         "expectedOutput": "red | blue",
-      "hints": ["Remove the spaces at the ends before splitting the text.", "Call strip(), then split the cleaned text at the comma.", "Join the two colors with ' | ' and print the result."],
-      "tests": "assert globals().get(\"text\") == \"  red,blue  \", \"Set text to the given string, including its surrounding spaces.\"\nassert OUTPUT.strip() == \"red | blue\", \"Strip the outside spaces, split at the comma, and join the colors with a vertical-bar separator.\"\nassert len(LINES) == 1, \"Print the joined colors once on a single line.\"\n"
+        "hints": [
+          "Remove the spaces at the ends before splitting the text.",
+          "Call strip(), then split the cleaned text at the comma.",
+          "Join the two colors with ' | ' and print the result."
+        ],
+        "tests": "assert globals().get(\"text\") == \"  red,blue  \", \"Set text to the given string, including its surrounding spaces.\"\nassert OUTPUT.strip() == \"red | blue\", \"Strip the outside spaces, split at the comma, and join the colors with a vertical-bar separator.\"\nassert len(LINES) == 1, \"Print the joined colors once on a single line.\"\n"
       }
     },
     {
       "id": "sets-dicts",
       "title": "Sets and Dictionaries",
       "summary": "Use sets for unique values and dictionaries for named values.",
-      "minutes": 14,
+      "minutes": 22,
       "blocks": [
         {
           "type": "heading",
@@ -535,15 +547,19 @@
         "starter": "# Write your code below\n",
         "solution": "fruit = {'apple': 3, 'pear': 2}\nfruit['banana'] = 5\nprint(fruit['banana'])\n",
         "expectedOutput": "5",
-      "hints": ["Dictionary values are stored under keys in square brackets.", "Assign 5 to the new key fruit['banana'].", "Use fruit['banana'] = 5, then print(fruit['banana'])."],
-      "tests": "assert isinstance(globals().get(\"fruit\"), dict) and globals()[\"fruit\"].get(\"banana\") == 5, \"Add the key banana to fruit with the value 5.\"\nassert OUTPUT.strip() == \"5\", \"Print the value stored for the banana key.\"\nassert len(LINES) == 1, \"Print the banana value once on its own line.\"\n"
+        "hints": [
+          "Dictionary values are stored under keys in square brackets.",
+          "Assign 5 to the new key fruit['banana'].",
+          "Use fruit['banana'] = 5, then print(fruit['banana'])."
+        ],
+        "tests": "assert isinstance(globals().get(\"fruit\"), dict) and globals()[\"fruit\"].get(\"banana\") == 5, \"Add the key banana to fruit with the value 5.\"\nassert OUTPUT.strip() == \"5\", \"Print the value stored for the banana key.\"\nassert len(LINES) == 1, \"Print the banana value once on its own line.\"\n"
       }
     },
     {
       "id": "comprehensions",
       "title": "Comprehensions",
       "summary": "Build lists, sets, and dictionaries quickly from iterable values.",
-      "minutes": 12,
+      "minutes": 19,
       "blocks": [
         {
           "type": "heading",
@@ -660,8 +676,12 @@
         "starter": "# Write your code below\n",
         "solution": "numbers = [2, 3, 4]\ndoubled = [number * 2 for number in numbers]\nprint(doubled)\n",
         "expectedOutput": "[4, 6, 8]",
-      "hints": ["A list comprehension builds a new list from each item in another list.", "Multiply each number by 2 inside the expression before the for keyword.", "Use: doubled = [number * 2 for number in numbers]"],
-      "tests": "assert globals().get(\"numbers\") == [2, 3, 4], \"Start with numbers set to [2, 3, 4].\"\nassert globals().get(\"doubled\") == [4, 6, 8], \"Create doubled with every value in numbers multiplied by 2.\"\nassert OUTPUT.strip() == \"[4, 6, 8]\", \"Print the completed doubled list.\"\n"
+        "hints": [
+          "A list comprehension builds a new list from each item in another list.",
+          "Multiply each number by 2 inside the expression before the for keyword.",
+          "Use: doubled = [number * 2 for number in numbers]"
+        ],
+        "tests": "assert globals().get(\"numbers\") == [2, 3, 4], \"Start with numbers set to [2, 3, 4].\"\nassert globals().get(\"doubled\") == [4, 6, 8], \"Create doubled with every value in numbers multiplied by 2.\"\nassert OUTPUT.strip() == \"[4, 6, 8]\", \"Print the completed doubled list.\"\n"
       }
     }
   ]

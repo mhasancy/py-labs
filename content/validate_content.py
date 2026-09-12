@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate PyQuest quiz banks and reference entries.
+"""Validate PyLabs quiz banks and reference entries.
 
 - quizzes/<lessonId>.json : 10 questions, 4 options, unique ids, answer spread,
   every <pre> snippet in predict-output questions runs and matches an option.

@@ -1,24 +1,12 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "main": ".open-next/worker.js",
+  "main": "custom-worker.mjs",
   "name": "pylabs",
   "compatibility_date": "2026-09-02",
   "compatibility_flags": [
     "nodejs_compat",
     "global_fetch_strictly_public"
   ],
-  "observability": {
-    "enabled": true,
-    "logs": {
-      "enabled": true,
-      "invocation_logs": true,
-      "head_sampling_rate": 0.1
-    },
-    "traces": {
-      "enabled": true,
-      "head_sampling_rate": 0.05
-    }
-  },
   "routes": [
     {
       "pattern": "mahadi.net",
@@ -26,8 +14,13 @@
     }
   ],
   "vars": {
-    "ADMIN_EMAIL": "mhasancy@gmail.com",
-    "NEXT_PUBLIC_APP_URL": "https://mahadi.net"
+    "NEXT_PUBLIC_APP_URL": "https://mahadi.net",
+    "NEXT_PUBLIC_PYTHON_RUNNER_URL": "https://runner.mahadi.net/python-runner.html",
+    "PBKDF2_ITERATIONS": "100000",
+    "PBKDF2_VALIDATED_ITERATIONS": "100000",
+    "STORAGE_PAUSED": "false",
+    "PUBLIC_EMBED_ORIGINS": "",
+    "PRIVACY_CONTACT_EMAIL": ""
   },
   "assets": {
     "directory": ".open-next/assets",
@@ -46,5 +39,59 @@
       "binding": "BUCKET",
       "bucket_name": "mahadi-labs"
     }
-  ]
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "head_sampling_rate": 0.1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.05
+    }
+  },
+  "triggers": {
+    "crons": [
+      "0 * * * *",
+      "0 0 * * *"
+    ]
+  },
+  "env": {
+    "staging": {
+      "name": "pylabs-staging",
+      "workers_dev": true,
+      "routes": [],
+      "vars": {
+        "NEXT_PUBLIC_APP_URL": "https://pylabs-staging.mhasancy.workers.dev",
+        "NEXT_PUBLIC_PYTHON_RUNNER_URL": "https://pylabs-python-runner-staging.mhasancy.workers.dev/python-runner.html",
+        "PBKDF2_ITERATIONS": "100000",
+        "PBKDF2_VALIDATED_ITERATIONS": "100000",
+        "STORAGE_PAUSED": "false",
+        "PUBLIC_EMBED_ORIGINS": "",
+        "PRIVACY_CONTACT_EMAIL": ""
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "mahadi-labs-staging",
+          "database_id": "c8e9e2a0-1bce-4537-a76e-84bdb8b89d69",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "BUCKET",
+          "bucket_name": "mahadi-labs-staging"
+        }
+      ],
+      "triggers": {
+        "crons": [
+          "0 * * * *",
+          "0 0 * * *"
+        ]
+      }
+    }
+  }
 }

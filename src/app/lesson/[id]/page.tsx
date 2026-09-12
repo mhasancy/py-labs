@@ -1,3 +1,4 @@
+import { publicQuestion } from "@/lib/assessment-contract";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import {
@@ -23,7 +24,8 @@ import {
   getCheatSheet,
 } from "@/content";
 import { currentUser } from "@/lib/session";
-import { getNote, isBookmarked, progressSnapshot } from "@/lib/queries";
+import { getNote, isBookmarked } from "@/db/queries/learning";
+import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 
 /**
@@ -113,7 +115,7 @@ export default async function LessonPage({
       </header>
 
       <div className="prose-lesson mt-6 max-w-none">
-        <Blocks blocks={lesson.blocks} />
+        <Blocks blocks={lesson.blocks} lessonId={lesson.id} />
       </div>
 
       {lesson.keyPoints?.length ? (
@@ -132,7 +134,9 @@ export default async function LessonPage({
         </section>
       ) : null}
 
-      {lesson.practice ? <PracticeSection practice={lesson.practice} /> : null}
+      {lesson.practice ? (
+        <PracticeSection practice={lesson.practice} lessonId={lesson.id} />
+      ) : null}
 
       <NoteEditor
         lessonId={lesson.id}
@@ -148,7 +152,10 @@ export default async function LessonPage({
         signedIn={Boolean(user)}
         exercise={lesson.exercise}
         exercisePassed={Boolean(exerciseState?.passed)}
-        questions={lesson.quiz}
+        exerciseEarnedXp={exerciseState?.xpEarned}
+        exerciseInitialStatus={exerciseState?.status}
+        requiredMinutes={lesson.minutes}
+        questions={user ? lesson.quiz.map(publicQuestion) : lesson.quiz}
         quizBest={
           quizBest ? { best: quizBest.best, total: quizBest.total } : null
         }

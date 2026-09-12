@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   BellRing,
   Cloud,
+  Flag,
   HardDrive,
   KeyRound,
   LayoutDashboard,
@@ -25,6 +26,7 @@ import { NavTooltip } from "@/components/nav-tooltip";
 export interface AdminSidebarProps {
   feedbackCount?: number;
   recoveryCount?: number;
+  reportCount?: number;
   storagePercent?: number;
   storageBackend?: string;
   isEmergencyPaused?: boolean;
@@ -38,6 +40,7 @@ interface NavItem {
   badgeTone?: "primary" | "warn" | "bad" | "neutral" | "good";
   section?: string;
   exact?: boolean;
+  testId?: string;
 }
 
 const emptySubscribe = () => () => {};
@@ -45,6 +48,7 @@ const emptySubscribe = () => () => {};
 export function AdminSidebar({
   feedbackCount = 0,
   recoveryCount = 0,
+  reportCount = 0,
   storagePercent = 0,
   storageBackend = "Local Disk",
   isEmergencyPaused = false,
@@ -53,6 +57,7 @@ export function AdminSidebar({
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [collapsed, setCollapsed] = useState<boolean>(false);
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
+  const mobileTriggerRef = useRef<HTMLButtonElement>(null);
   const [prevPathname, setPrevPathname] = useState<string>(pathname);
 
   // Close mobile drawer on route change during render
@@ -64,7 +69,7 @@ export function AdminSidebar({
   // Restore collapse state from localStorage after mount
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("pyquest_admin_sidebar_collapsed");
+      const saved = localStorage.getItem("pylabs_admin_sidebar_collapsed");
       if (saved !== null) {
         const isCollapsed = saved === "true";
         requestAnimationFrame(() => {
@@ -80,7 +85,7 @@ export function AdminSidebar({
     setCollapsed((prev) => {
       const next = !prev;
       try {
-        localStorage.setItem("pyquest_admin_sidebar_collapsed", String(next));
+        localStorage.setItem("pylabs_admin_sidebar_collapsed", String(next));
       } catch {
         // Ignore storage errors
       }
@@ -88,16 +93,33 @@ export function AdminSidebar({
     });
   };
 
+  const closeMobileMenu = () => {
+    setMobileOpen(false);
+    mobileTriggerRef.current?.focus();
+  };
+
   // Handle ESC key for mobile drawer
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && mobileOpen) {
         setMobileOpen(false);
+        mobileTriggerRef.current?.focus();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [mobileOpen]);
+
+  // Lock body scroll while the mobile drawer is open so the page behind it
+  // cannot scroll under the finger on touch devices.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [mobileOpen]);
 
   // Sync shell collapsed/expanded class on mount and change
   useEffect(() => {
@@ -150,6 +172,14 @@ export function AdminSidebar({
       section: "Moderation",
     },
     {
+      href: "/admin/reports",
+      label: "File reports",
+      icon: Flag,
+      badge: reportCount > 0 ? reportCount : undefined,
+      badgeTone: "bad",
+      section: "Moderation",
+    },
+    {
       href: "/admin/notifications",
       label: "Notifications",
       icon: BellRing,
@@ -166,6 +196,8 @@ export function AdminSidebar({
           : undefined,
       badgeTone: isEmergencyPaused ? "bad" : "warn",
       section: "Platform",
+      exact: true,
+      testId: "link-admin-files",
     },
   ];
 
@@ -188,10 +220,13 @@ export function AdminSidebar({
       <div className="flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-card/90 px-4 py-2.5 backdrop-blur-md lg:hidden">
         <div className="flex items-center gap-2.5">
           <button
+            ref={mobileTriggerRef}
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open admin sidebar menu"
-            className="flex size-9 items-center justify-center rounded-lg border border-border bg-bg-subtle text-fg hover:bg-accent transition-colors"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-admin-navigation"
+            className="flex size-10 items-center justify-center rounded-lg border border-border bg-bg-subtle text-fg hover:bg-accent transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <Menu size={18} />
           </button>
@@ -214,18 +249,21 @@ export function AdminSidebar({
       {mobileOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs lg:hidden transition-opacity"
-          onClick={() => setMobileOpen(false)}
+          onClick={closeMobileMenu}
           aria-hidden="true"
         />
       )}
 
       {/* Mobile Slide-over Drawer Panel */}
       <aside
+        id="mobile-admin-navigation"
         className={cn(
           "fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-card border-r border-border p-4 shadow-xl transition-transform duration-300 ease-in-out lg:hidden",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
         aria-label="Mobile admin navigation"
+        aria-hidden={!mobileOpen}
+        inert={!mobileOpen}
       >
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2.5">
@@ -239,15 +277,15 @@ export function AdminSidebar({
           </div>
           <button
             type="button"
-            onClick={() => setMobileOpen(false)}
+            onClick={closeMobileMenu}
             aria-label="Close admin menu"
-            className="flex size-8 items-center justify-center rounded-lg text-muted-fg hover:bg-accent hover:text-fg"
+            className="flex size-10 items-center justify-center rounded-lg text-muted-fg hover:bg-accent hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <X size={18} />
           </button>
         </div>
 
-        <nav className="mt-4 flex-1 space-y-4 overflow-y-auto" aria-label="Mobile admin links">
+        <nav className="mt-4 min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain" aria-label="Mobile admin links">
           {sections.map((section) => (
             <div key={section} className="space-y-1">
               <span className="px-2 text-[10px] font-semibold tracking-wider text-muted-fg/70 uppercase">
@@ -263,6 +301,7 @@ export function AdminSidebar({
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
+                      data-testid={item.testId}
                       className={cn(
                         "flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                         active
@@ -279,7 +318,7 @@ export function AdminSidebar({
                           className={cn(
                             "rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums shadow-xs",
                             item.badgeTone === "bad"
-                              ? "bg-red-500 text-white animate-pulse"
+                              ? "bg-bad text-primary-fg animate-pulse"
                               : item.badgeTone === "warn"
                                 ? "bg-warn/15 text-warn"
                                 : "bg-bg-subtle text-muted-fg",
@@ -318,41 +357,53 @@ export function AdminSidebar({
       {/* Desktop Sidebar (Collapsible, Full-Height Top to Bottom) */}
       <aside
         className={cn(
-          "admin-dashboard-sidebar hidden lg:flex flex-col fixed inset-y-0 left-0 z-40 h-dvh border-r border-border/80 bg-card/95 backdrop-blur-xl shadow-xs transition-all duration-300 ease-in-out select-none overflow-x-hidden",
+          "admin-dashboard-sidebar hidden lg:flex flex-col fixed top-14 bottom-0 left-0 z-40 h-[calc(100dvh-3.5rem)] border-r border-border/80 bg-card/95 backdrop-blur-xl shadow-xs transition-all duration-300 ease-in-out select-none overflow-x-hidden",
           collapsed ? "w-[4.5rem] p-2.5" : "w-64 p-4",
         )}
         aria-label="Admin sidebar"
         data-hydrated={mounted ? "true" : undefined}
       >
-        {/* Border Floating Collapse/Expand Toggle Button (Matches user screenshot) */}
-        <NavTooltip
-          label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          side="right"
-          sideOffset={10}
-        >
-          <button
-            type="button"
-            onClick={toggleCollapse}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="absolute -right-3.5 top-5 z-50 hidden lg:flex size-7 items-center justify-center rounded-full border border-border/80 bg-card text-muted-fg shadow-sm hover:bg-accent hover:text-fg hover:border-primary/50 transition-all cursor-pointer"
-            data-testid="button-collapse-sidebar"
-          >
-            {collapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
-          </button>
-        </NavTooltip>
-
         {/* Sidebar Header */}
         <div
           className={cn(
-            "flex items-center border-b border-border pb-3 transition-all",
+            "flex min-h-12 shrink-0 items-center border-b border-border pb-3 transition-all",
             collapsed ? "justify-center" : "justify-between",
           )}
         >
-          {!collapsed ? (
-            <div className="flex items-center gap-2.5 overflow-hidden">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <Shield size={18} />
-              </div>
+          <div className={cn("flex items-center gap-2.5", collapsed ? "justify-center" : "min-w-0")}>
+            {/* The admin mark doubles as the collapse control: hovering it
+                swaps the Shield for the collapse glyph, ChatGPT-style. */}
+            <NavTooltip
+              label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              side={collapsed ? "right" : "bottom"}
+              sideOffset={collapsed ? 12 : 8}
+            >
+              <button
+                type="button"
+                onClick={toggleCollapse}
+                aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                aria-expanded={!collapsed}
+                aria-controls="admin-console-navigation"
+                data-testid="button-collapse-sidebar"
+                className="group flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <span className="relative flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/15">
+                  <Shield
+                    size={18}
+                    aria-hidden="true"
+                    className="transition-opacity group-hover:opacity-0 group-focus-visible:opacity-0"
+                  />
+                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                    {collapsed ? (
+                      <PanelLeftOpen size={18} aria-hidden="true" />
+                    ) : (
+                      <PanelLeftClose size={18} aria-hidden="true" />
+                    )}
+                  </span>
+                </span>
+              </button>
+            </NavTooltip>
+            {!collapsed && (
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
                   <span className="text-sm font-bold text-fg truncate">Admin Console</span>
@@ -360,20 +411,12 @@ export function AdminSidebar({
                 </div>
                 <p className="text-[11px] text-muted-fg truncate">Command & Controls</p>
               </div>
-            </div>
-          ) : (
-            <NavTooltip label="Admin Console" side="right" sideOffset={12}>
-              <div
-                className="flex size-8 mx-auto items-center justify-center rounded-lg bg-primary/10 text-primary cursor-default"
-              >
-                <Shield size={18} />
-              </div>
-            </NavTooltip>
-          )}
+            )}
+          </div>
         </div>
 
         {/* Navigation Items */}
-        <nav className="mt-3.5 flex-1 space-y-4 overflow-y-auto overflow-x-hidden pr-0.5" aria-label="Admin console navigation">
+        <nav id="admin-console-navigation" className="mt-3.5 min-h-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden pr-0.5" aria-label="Admin console navigation">
           {sections.map((section) => (
             <div key={section} className="space-y-1">
               {!collapsed ? (
@@ -401,6 +444,7 @@ export function AdminSidebar({
                           <Link
                             href={item.href}
                             aria-label={item.label}
+                            data-testid={item.testId}
                             className={cn(
                               "flex size-10 items-center justify-center rounded-xl transition-colors relative",
                               active
@@ -410,7 +454,7 @@ export function AdminSidebar({
                           >
                             <Icon size={18} />
                             {item.badge !== undefined && (
-                              <span className="absolute -top-1.5 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-extrabold text-white shadow-md ring-2 ring-card animate-pulse">
+                              <span className="absolute -top-1.5 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-bad px-1 text-[10px] font-extrabold text-primary-fg shadow-md ring-2 ring-card animate-pulse">
                                 {typeof item.badge === "number" && item.badge > 99 ? "99+" : item.badge}
                               </span>
                             )}
@@ -424,6 +468,7 @@ export function AdminSidebar({
                     <Link
                       key={item.href}
                       href={item.href}
+                      data-testid={item.testId}
                       className={cn(
                         "flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition-colors",
                         active
@@ -440,7 +485,7 @@ export function AdminSidebar({
                           className={cn(
                             "rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums shadow-xs",
                             item.badgeTone === "bad"
-                              ? "bg-red-500 text-white animate-pulse"
+                              ? "bg-bad text-primary-fg animate-pulse"
                               : item.badgeTone === "warn"
                                 ? "bg-warn/15 text-warn"
                                 : "bg-bg-subtle text-muted-fg",

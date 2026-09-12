@@ -1,17 +1,4 @@
-/**
- * Local disk storage for uploaded files.
- *
- * Everything here is free and self-hosted on purpose: bytes go to a directory
- * on the same machine that runs the app, and the metadata row lives in the same
- * SQLite file as the rest of the data. No object store, no bucket, no billing
- * account. A backup is `cp -r` of two things — the database file and the storage
- * directory.
- *
- * The trade-off worth stating: this does not survive an ephemeral filesystem. If
- * the app is ever deployed to a platform with a read-only or disposable disk,
- * `STORAGE_DIR` needs to point at a mounted volume, and only the two functions
- * at the bottom of this file would change to swap in another backend.
- */
+/** Native R2 storage with an explicit local development adapter. Accounting lives in storage-accounting.ts. */
 import "server-only";
 
 /** Per-file ceiling. Big enough for a notebook or a dataset, small enough to stream. */
@@ -24,7 +11,7 @@ export const MAX_TOTAL_BYTES = 100 * 1024 * 1024;
  * Global safety ceiling for all uploads per monthly billing cycle (9.8 GB).
  * Pauses uploads across all users when exceeded to protect Cloudflare R2 / free storage tiers (10 GB free).
  */
-export const MAX_GLOBAL_MONTHLY_BYTES = 9.8 * 1024 * 1024 * 1024;
+export const MAX_GLOBAL_MONTHLY_BYTES = 9_800_000_000;
 
 /** Maximum uploads allowed per user per hour to prevent Class A operation exhaustion. */
 export const MAX_UPLOADS_PER_USER_PER_HOUR = 30;
@@ -62,7 +49,6 @@ export function getMonthlyResetInfo() {
     hour: "numeric",
     minute: "2-digit",
     timeZone: "UTC",
-    timeZoneName: "short",
   }).format(reset);
 
   return {
@@ -171,10 +157,10 @@ export function describeExtension(name: string) {
 /** Human-readable size. Used in the UI and in the admin console. */
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KiB`;
   if (bytes < 1024 * 1024 * 1024)
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GiB`;
 }
 
 /* ------------------------------------------------- the swappable backend */
@@ -184,136 +170,128 @@ export function formatBytes(bytes: number): string {
  * S3-compatible API. Otherwise the original local-disk backend is used,
  * so a developer can still run without any cloud account.
  */
-type R2Metadata = { size: number; httpMetadata?: { contentType?: string } };
+export type ObjectRange = { offset: number; length: number };
+export type R2Metadata = { size: number; etag?: string; httpMetadata?: { contentType?: string } };
 type R2Body = R2Metadata & { body: ReadableStream<Uint8Array> };
-type R2BucketBinding = {
-  put(
-    key: string,
-    value: Uint8Array,
-    options?: { httpMetadata?: { contentType?: string } },
-  ): Promise<unknown>;
+export type R2BucketBinding = {
+  put(key: string, value: Uint8Array | ReadableStream<Uint8Array>, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
   head(key: string): Promise<R2Metadata | null>;
-  get(key: string): Promise<R2Body | null>;
+  get(key: string, options?: { range?: ObjectRange }): Promise<R2Body | null>;
   delete(key: string): Promise<void>;
+  list?(options: { limit: number; cursor?: string }): Promise<{ objects: Array<{ key: string; size: number; uploaded: Date }>; truncated: boolean; cursor?: string }>;
 };
 
-async function resolveR2(): Promise<R2BucketBinding | undefined> {
+export async function resolveR2(): Promise<R2BucketBinding | undefined> {
   try {
     const { getCloudflareContext } = await import("@opennextjs/cloudflare");
     const { env } = getCloudflareContext();
-    return (env as { BUCKET?: R2BucketBinding }).BUCKET;
-  } catch {
-    return undefined;
+    const binding = (env as { BUCKET?: R2BucketBinding }).BUCKET;
+    if (binding) return binding;
+  } catch (error) {
+    if (process.env.NODE_ENV === "production" && process.env.ALLOW_LOCAL_STORAGE !== "true") {
+      throw new Error("R2 binding unavailable", { cause: error });
+    }
   }
+  if (process.env.NODE_ENV === "production" && process.env.ALLOW_LOCAL_STORAGE !== "true") throw new Error("R2 binding required");
+  return undefined;
 }
 
-export async function isR2Configured(): Promise<boolean> {
-  return (await resolveR2()) !== undefined;
-}
-
-export async function getStorageBackendName(): Promise<
-  "cloudflare-r2" | "local-disk"
-> {
+export async function isR2Configured(): Promise<boolean> { return (await resolveR2()) !== undefined; }
+export async function getStorageBackendName(): Promise<"cloudflare-r2" | "local-disk"> {
   return (await isR2Configured()) ? "cloudflare-r2" : "local-disk";
 }
 
-/* ---- Local-disk backend (fallback) ---- */
-
 async function localPaths(key: string): Promise<{ root: string; target: string }> {
-  if (!/^[a-z0-9-]+$/i.test(key)) {
-    throw new Error("Invalid storage key.");
-  }
+  if (!/^[a-z0-9-]+$/i.test(key)) throw new Error("Invalid storage key.");
   const path = await import("node:path");
-  const root = process.env.STORAGE_DIR
-    ? path.resolve(process.env.STORAGE_DIR)
-    : path.join(process.cwd(), "storage", "uploads");
+  const root = process.env.STORAGE_DIR ? path.resolve(process.env.STORAGE_DIR) : path.join(process.cwd(), "storage", "uploads");
   return { root, target: path.join(root, key) };
 }
 
-/* ---- Unified interface ---- */
-
-/** Writes bytes and returns the key needed to read them back. */
-export async function putObject(
-  bytes: Uint8Array,
-  mimeType?: string,
-): Promise<string> {
-  const key = `${Date.now().toString(36)}-${crypto.randomUUID()}`;
+/** Internal primitive: every user write MUST reserve capacity before calling this. */
+export async function putObjectAtKey(key: string, value: Uint8Array | ReadableStream<Uint8Array>, mimeType?: string): Promise<void> {
   const r2 = await resolveR2();
-
   if (r2) {
-    await r2.put(key, bytes, {
-      httpMetadata: { contentType: mimeType || "application/octet-stream" },
-    });
+    await r2.put(key, value, { httpMetadata: { contentType: mimeType || "application/octet-stream" } });
   } else {
-    const { mkdir, writeFile } = await import("node:fs/promises");
+    const [{ mkdir }, { createWriteStream }, { Readable }, { pipeline }] = await Promise.all([
+      import("node:fs/promises"), import("node:fs"), import("node:stream"), import("node:stream/promises"),
+    ]);
     const { root, target } = await localPaths(key);
     await mkdir(root, { recursive: true });
-    await writeFile(target, bytes);
+    const source = value instanceof Uint8Array ? Readable.from([value]) : Readable.fromWeb(value as import("node:stream/web").ReadableStream);
+    await pipeline(source, createWriteStream(target, { flags: "wx" }));
   }
+}
 
+/** Local tests/import tooling only. Application upload paths use writeFileWithReservation. */
+export async function putObject(bytes: Uint8Array, mimeType?: string): Promise<string> {
+  const key = `${Date.now().toString(36)}-${crypto.randomUUID()}`;
+  await putObjectAtKey(key, bytes, mimeType);
   return key;
 }
 
 export async function objectExists(key: string): Promise<boolean> {
   const r2 = await resolveR2();
-  if (r2) {
-    try {
-      return (await r2.head(key)) !== null;
-    } catch {
-      return false;
-    }
-  }
+  if (r2) return (await r2.head(key)) !== null;
   try {
     const { stat } = await import("node:fs/promises");
-    const info = await stat((await localPaths(key)).target);
-    return info.isFile();
-  } catch {
-    return false;
+    return (await stat((await localPaths(key)).target)).isFile();
+  } catch (error) {
+    if ((error as { code?: string }).code === "ENOENT") return false;
+    throw error;
   }
 }
 
-/**
- * Returns one web stream shape for both R2 and the local development fallback.
- */
-export async function readObject(
-  key: string,
-): Promise<{ body: ReadableStream<Uint8Array>; size?: number } | null> {
+export async function readObject(key: string, range?: ObjectRange): Promise<{ body: ReadableStream<Uint8Array>; size?: number } | null> {
   const r2 = await resolveR2();
   if (r2) {
-    const object = await r2.get(key);
-    return object ? { body: object.body, size: object.size } : null;
+    const object = await r2.get(key, range ? { range } : undefined);
+    return object ? { body: object.body, size: range?.length ?? object.size } : null;
   }
-
   try {
-    const [{ createReadStream }, { Readable }] = await Promise.all([
-      import("node:fs"),
-      import("node:stream"),
-    ]);
-    const stream = createReadStream((await localPaths(key)).target);
-    return {
-      body: Readable.toWeb(stream) as ReadableStream<Uint8Array>,
-    };
-  } catch {
-    return null;
+    const [{ createReadStream }, { Readable }, { stat }] = await Promise.all([import("node:fs"), import("node:stream"), import("node:fs/promises")]);
+    const { target } = await localPaths(key);
+    const info = await stat(target);
+    const stream = createReadStream(target, range ? { start: range.offset, end: range.offset + range.length - 1 } : undefined);
+    return { body: Readable.toWeb(stream) as ReadableStream<Uint8Array>, size: range?.length ?? info.size };
+  } catch (error) {
+    if ((error as { code?: string }).code === "ENOENT") return null;
+    throw error;
   }
 }
 
+/** Errors propagate: only confirmed deletion permits inventory/capacity release. */
 export async function deleteObject(key: string): Promise<void> {
   const r2 = await resolveR2();
-  if (r2) {
-    try {
-      await r2.delete(key);
-    } catch {
-      // Already gone.
-    }
-    return;
-  }
+  if (r2) { await r2.delete(key); return; }
   try {
     const { unlink } = await import("node:fs/promises");
     await unlink((await localPaths(key)).target);
-  } catch {
-    // Already gone. The metadata row is the source of truth for what exists, so
-    // a missing file is not worth failing a delete over.
+  } catch (error) {
+    if ((error as { code?: string }).code !== "ENOENT") throw error;
   }
 }
 
+/** Operator-approved file types. This is an extension policy, not a malware scan. */
+export function uploadPolicy(name: string): { allowed: boolean; reason?: string } {
+  return ALLOWED.has(extensionOf(name))
+    ? { allowed: true }
+    : { allowed: false, reason: "Unsupported file type." };
+}
+
+export async function readTextBounded(body: ReadableStream<Uint8Array>, limit = MAX_FILE_BYTES): Promise<string> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let result = "", size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) throw new Error("File exceeds its allowed size.");
+      result += decoder.decode(value, { stream: true });
+    }
+    return result + decoder.decode();
+  } finally { await reader.cancel().catch(() => undefined); reader.releaseLock(); }
+}

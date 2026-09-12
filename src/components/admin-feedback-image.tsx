@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Maximize2 } from "lucide-react";
+import { Button } from "@/components/ui";
 import {
   Dialog,
   DialogContent,
@@ -22,7 +23,7 @@ export function AdminFeedbackImage({
 
   return (
     <div className="mt-3">
-      <button
+      <Button variant="ghost"
         type="button"
         onClick={() => setOpen(true)}
         className="group relative block max-w-sm overflow-hidden rounded-lg border border-border bg-bg/80 p-1 transition-all hover:border-primary/50 hover:shadow-md text-left"
@@ -39,10 +40,10 @@ export function AdminFeedbackImage({
             <Maximize2 size={13} /> View full image
           </span>
         </div>
-      </button>
+      </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-4xl border-border bg-card p-4 sm:p-6">
+        <DialogContent className="max-w-[calc(100%-2rem)] border-border bg-card p-4 sm:max-w-4xl sm:p-6">
           <DialogHeader className="flex flex-row items-center justify-between pb-2 border-b border-border">
             <DialogTitle className="text-sm font-semibold">
               Feedback Screenshot Preview

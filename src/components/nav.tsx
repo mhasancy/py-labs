@@ -22,6 +22,7 @@ import {
   Trophy,
   Award,
   Medal,
+  Search,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Logo } from "./logo";
@@ -37,13 +38,11 @@ import { ButtonLink, buttonClass } from "./ui";
 import { signOut } from "@/app/actions/auth";
 import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
-import {
-  xpForUser,
-  getUserNotificationFeed,
-  ensureVersionNotification,
-} from "@/lib/queries";
-import type { NotificationItem } from "@/lib/queries";
-import { APP_VERSION, getLatestRelease } from "@/lib/version";
+import { isPlaceholderEmail } from "@/lib/recovery";
+import { getUserNotificationFeed } from "@/db/queries/notifications";
+import type { NotificationItem } from "@/db/queries/notifications";
+import { xpForUser } from "@/db/queries/analytics";
+import { APP_VERSION } from "@/lib/version";
 import { NotificationBell } from "./notification-bell";
 import { cn } from "@/lib/utils";
 
@@ -60,6 +59,8 @@ const LINK_REFERENCE: NavLinkItem = { href: "/reference", label: "Reference", ic
 const LINK_CHEATSHEETS: NavLinkItem = { href: "/cheatsheets", label: "Cheat sheets", icon: FileText };
 const LINK_LEADERBOARD: NavLinkItem = { href: "/leaderboard", label: "Leaderboard", icon: Trophy };
 const LINK_CERTIFICATE: NavLinkItem = { href: "/certificate", label: "Certificate", icon: Award };
+const LINK_BOOKMARKS: NavLinkItem = { href: "/bookmarks", label: "Bookmarks", icon: BookOpen };
+const LINK_XP: NavLinkItem = { href: "/xp", label: "XP Tracker", icon: Zap };
 
 type DrawerSection = {
   title: string;
@@ -70,7 +71,7 @@ function getDrawerSections(isLoggedIn: boolean): DrawerSection[] {
   return [
     {
       title: "Course & Learning",
-      links: isLoggedIn ? [LINK_COURSE, LINK_CERTIFICATE] : [LINK_COURSE],
+      links: isLoggedIn ? [LINK_COURSE, LINK_BOOKMARKS, LINK_CERTIFICATE] : [LINK_COURSE],
     },
     {
       title: "Practice & Quizzes",
@@ -85,8 +86,8 @@ function getDrawerSections(isLoggedIn: boolean): DrawerSection[] {
     {
       title: "Community",
       links: isLoggedIn
-        ? [LINK_LEADERBOARD, LINK_ACHIEVEMENTS]
-        : [LINK_LEADERBOARD],
+        ? [LINK_LEADERBOARD, LINK_ACHIEVEMENTS, LINK_XP]
+        : [LINK_LEADERBOARD, LINK_XP],
     },
   ];
 }
@@ -98,7 +99,6 @@ export async function Nav() {
   let userXp = 0;
   if (user) {
     try {
-      await ensureVersionNotification(getLatestRelease());
       const [feed, xp] = await Promise.all([
         getUserNotificationFeed(user.id, 20),
         xpForUser(user.id),
@@ -120,6 +120,7 @@ export async function Nav() {
       label: "Quizzes & Exams",
       description: "Lesson checks, module exams & final exam",
       iconName: "book-open",
+      section: "Assess",
     },
     ...(user
       ? [
@@ -128,6 +129,7 @@ export async function Nav() {
             label: "Spaced Review",
             description: "Leitner repetition for missed questions",
             iconName: "rotate-ccw",
+            section: "Reinforce",
           },
         ]
       : []),
@@ -136,6 +138,7 @@ export async function Nav() {
       label: "Flashcards",
       description: "Interactive bite-sized syntax memory cards",
       iconName: "sparkles",
+      section: "Reinforce",
     },
   ];
 
@@ -145,36 +148,48 @@ export async function Nav() {
       label: "Python Reference",
       description: "Built-in functions, data structures & methods",
       iconName: "book-open",
+      section: "Learn",
     },
     {
       href: "/cheatsheets",
       label: "Cheat Sheets",
       description: "Quick-reference syntax & recipe cards",
       iconName: "file-text",
+      section: "Learn",
     },
     {
       href: "/docs",
       label: "Documentation",
       description: "Platform guides & architectural overviews",
       iconName: "compass",
+      section: "Learn",
     },
     {
       href: "/leaderboard",
       label: "Leaderboard",
       description: "Learner streaks, XP & rank standings",
       iconName: "trophy",
+      section: "Progress",
     },
     {
       href: "/certificate",
       label: "Course Certificate",
       description: "Verified course completion & credentials",
       iconName: "award",
+      section: "Progress",
+    },
+    {
+      href: "/xp",
+      label: "XP Tracker",
+      description: "XP breakdown, mechanics & personal history",
+      iconName: "zap",
+      section: "Progress",
     },
   ];
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 w-full border-b border-border/80 nav-glass nav-gradient-line">
+      <header id="navigation" tabIndex={-1} aria-label="Site navigation" className="fixed top-0 left-0 right-0 z-50 w-full border-b border-border/80 nav-glass nav-gradient-line">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 sm:gap-3 px-3 sm:px-6">
         {/* 1. Pylabs Logo */}
         <HomeLogoLink />
@@ -199,7 +214,7 @@ export async function Nav() {
                 data-testid="link-course"
               >
                 <GraduationCap size={15} className="text-primary" />
-                <span>Course</span>
+                <span className="hidden xl:inline">Course</span>
               </ButtonLink>
             </NavTooltip>
 
@@ -213,7 +228,7 @@ export async function Nav() {
                 data-testid="link-practice"
               >
                 <Code2 size={15} className="text-primary" />
-                <span>Practice</span>
+                <span className="hidden xl:inline">Practice</span>
               </ButtonLink>
             </NavTooltip>
 
@@ -227,7 +242,7 @@ export async function Nav() {
                 data-testid="link-playground"
               >
                 <TerminalSquare size={15} className="text-primary" />
-                <span>Playground</span>
+                <span className="hidden xl:inline">Playground</span>
               </ButtonLink>
             </NavTooltip>
 
@@ -241,7 +256,7 @@ export async function Nav() {
                 data-testid="link-drive"
               >
                 <HardDrive size={15} className="text-primary" />
-                <span>Drive</span>
+                <span className="hidden xl:inline">Drive</span>
               </ButtonLink>
             </NavTooltip>
 
@@ -254,14 +269,15 @@ export async function Nav() {
 
           {user ? (
             <>
-              <NavTooltip label={`${userXp.toLocaleString()} total XP earned`}>
-                <span
-                  className="hidden shrink-0 whitespace-nowrap items-center gap-1 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary sm:flex"
-                  aria-label={`${userXp.toLocaleString()} XP`}
+              <NavTooltip label={`${userXp.toLocaleString()} total XP earned — View XP Tracker`}>
+                <Link
+                  href="/xp"
+                  className="hidden shrink-0 whitespace-nowrap items-center gap-1 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary transition hover:bg-primary/20 sm:flex"
+                  aria-label={`${userXp.toLocaleString()} XP — View XP Tracker`}
                 >
                   <Zap size={11} className="fill-primary text-primary" />
                   <span>{userXp.toLocaleString()}</span>
-                </span>
+                </Link>
               </NavTooltip>
 
               <NotificationBell
@@ -269,7 +285,12 @@ export async function Nav() {
                 initialUnreadCount={unreadCount}
               />
 
-              <UserNavDropdown user={user} />
+              <UserNavDropdown
+                user={user}
+                displayEmail={
+                  isPlaceholderEmail(user.email) ? null : user.email
+                }
+              />
             </>
           ) : (
             <>
@@ -313,6 +334,27 @@ export async function Nav() {
               className="card absolute right-0 mt-2 max-h-[calc(100dvh-4.5rem)] w-64 space-y-3 overflow-y-auto overscroll-contain p-2.5 text-left shadow-2xl border border-border bg-card rounded-2xl"
               data-testid="menu-panel"
             >
+              <form action="/search" role="search" className="px-0.5">
+                <label htmlFor="mobile-menu-search" className="sr-only">
+                  Search the course
+                </label>
+                <div className="relative flex items-center">
+                  <Search
+                    size={14}
+                    className="pointer-events-none absolute left-2.5 text-muted-fg"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="mobile-menu-search"
+                    name="q"
+                    type="search"
+                    autoComplete="off"
+                    placeholder="Search the course"
+                    className="h-10 w-full rounded-lg border border-border bg-input-bg pl-8 pr-3 text-base text-fg outline-none placeholder:text-muted-fg/70 focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors md:text-sm"
+                    data-testid="input-mobile-search"
+                  />
+                </div>
+              </form>
               {drawerSections.map((section, idx) => (
                 <div key={section.title} className={cn("space-y-0.5", idx > 0 && "border-t border-border/60 pt-2")}>
                   <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted-fg/70">
@@ -392,7 +434,7 @@ export function Footer() {
           <span>Learn Python by writing it.</span>
         </p>
 
-        {/* Version, Policy & Logs */}
+        {/* Version, Policy & Legal */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <Link
             href="/docs"
@@ -400,6 +442,14 @@ export function Footer() {
             data-testid="link-footer-docs"
           >
             Docs
+          </Link>
+          <span className="text-muted-fg/40">·</span>
+          <Link
+            href="/certificate/verify"
+            className="font-medium text-muted-fg hover:text-fg hover:underline transition-colors"
+            data-testid="link-footer-verify"
+          >
+            Verify Certificate
           </Link>
           <span className="text-muted-fg/40">·</span>
           <Link
@@ -416,14 +466,6 @@ export function Footer() {
             data-testid="link-footer-terms"
           >
             Terms
-          </Link>
-          <span className="text-muted-fg/40">·</span>
-          <Link
-            href="/logs"
-            className="font-medium text-primary hover:underline transition-colors"
-            data-testid="link-footer-logs"
-          >
-            Logs
           </Link>
           <span className="text-muted-fg/40">·</span>
           <span className="font-semibold text-fg/80">{APP_VERSION}</span>

@@ -1,5 +1,183 @@
 [
   {
+    "version": "v1.7.6",
+    "date": 1789171200000,
+    "releaseDate": "Sep 12, 2026",
+    "type": "patch",
+    "title": "One consistent, touch-ready interface",
+    "summary": "Buttons, dialogs and status colours now come from a single theme kit, and the layout adapts cleanly to phones, tablets and desktop. Long dialogs stay reachable, the admin drawer no longer scrolls the page behind it, and inputs no longer trigger mobile zoom.",
+    "features": [
+      "Consistent button variants: primary, secondary, outline, ghost, warning, danger and danger-outline",
+      "Fuller size set for compact and icon-only controls, with larger tap targets on touch devices",
+      "Dialogs scroll within the viewport so headers, footers and the close control stay reachable on short screens"
+    ],
+    "improvements": [
+      "Status colours (success, warning, error) use the shared theme tokens in both light and dark mode",
+      "Dark input, dialog and terminal surfaces come from one token instead of repeated hex values",
+      "Admin mobile drawer locks page scroll and keeps its navigation scrollable",
+      "Course module meta wraps on narrow screens instead of colliding",
+      "Primary navigation collapses to icons at tablet width so header controls stay on screen",
+      "Search is reachable from the mobile navigation drawer",
+      "Text inputs use a 16px mobile size to prevent iOS focus zoom",
+      "Long notification and feedback text wraps instead of overflowing",
+      "Admin learner pagination wraps on small screens"
+    ],
+    "fixes": [
+      "Confirmation dialogs can no longer be dismissed while their action is running",
+      "Admin file/notification deletion uses the styled confirmation dialog instead of a native browser prompt",
+      "Feedback screenshot preview opens at its intended large size on desktop",
+      "Dialog close control has a full-size, labelled touch target"
+    ]
+  },
+  {
+    "version": "v1.7.5",
+    "date": 1788825600000,
+    "releaseDate": "Sep 8, 2026",
+    "type": "patch",
+    "title": "Smoother code execution across PyLabs",
+    "summary": "Output streams in batches so the editor stays responsive. Code examples and practice checks keep their results and controls steady, with progress saving separately.",
+    "features": [
+      "Smoother output in Playground, lesson examples and practice exercises",
+      "Run practice checks again without waiting for progress to save"
+    ],
+    "improvements": [
+      "Printed output updates together at the next screen refresh",
+      "Long code examples use a bounded scrolling editor",
+      "Stable output areas and Run/Stop controls across code cards"
+    ],
+    "fixes": [
+      "Print-heavy programs keep streaming instead of appearing to freeze before completion",
+      "Practice saves no longer refresh the active code editor",
+      "Cancelled practice checks do not save a failed attempt"
+    ]
+  },
+  {
+    "version": "v1.7.4",
+    "date": 1788825600000,
+    "releaseDate": "Sep 8, 2026",
+    "type": "patch",
+    "title": "Clear quiz feedback and a steadier playground",
+    "summary": "See selected answers, correct and incorrect results, and the XP earned by each new quiz attempt. Playground controls and output stay steady during execution.",
+    "features": [
+      "Selected quiz answers keep a visible cyan highlight",
+      "Green and red answer review with explanations and actual XP earned"
+    ],
+    "improvements": [
+      "Previous output stays visible while the next run starts",
+      "Stable Run and Stop controls and input pane layout",
+      "Admin navigation toggle sits below the site header"
+    ],
+    "fixes": [
+      "Autosave no longer refreshes the active playground page",
+      "Input focuses without jumping the page",
+      "Retry buttons include a relevant restart icon"
+    ]
+  },
+  {
+    "version": "v1.7.3",
+    "date": 1788825600000,
+    "releaseDate": "Sep 8, 2026",
+    "type": "patch",
+    "title": "Continuous Python input and clearer run status",
+    "summary": "Answer input prompts without restarting your program on supported browsers. Finished and waiting states stay clear while the next run prepares quietly.",
+    "features": [
+      "Live input resumes the same run without repeating earlier code",
+      "Supply all input before Run when live input is unavailable",
+      "Fresh interpreters for independent runs, with no downloads before your first Run"
+    ],
+    "improvements": [
+      "Clear Finished and Waiting for input status during quiet preparation",
+      "Stop works while a program is waiting for an answer"
+    ],
+    "fixes": [
+      "Input answers no longer repeat previous output or random choices",
+      "One playground activity record per started run instead of per answer"
+    ]
+  },
+  {
+    "version": "v1.7.2",
+    "date": 1788825600000,
+    "releaseDate": "Sep 8, 2026",
+    "type": "patch",
+    "title": "Python starts when you choose Run",
+    "summary": "Browsing no longer starts Python runtime downloads. The runner uses an inline runtime resource to reduce download-manager interruptions.",
+    "features": [
+      "Python initialization begins with your first Run",
+      "Fresh interpreters remain prepared for subsequent runs"
+    ],
+    "improvements": [
+      "Standard-library requests use an inline resource without a ZIP filename",
+      "Clearer guidance when runtime loading is interrupted"
+    ],
+    "fixes": [
+      "No automatic Python loading just from opening an editor",
+      "Local runner startup verifies all pinned assets"
+    ]
+  },
+  {
+    "version": "v1.7.1",
+    "date": 1788825600000,
+    "releaseDate": "Sep 8, 2026",
+    "type": "patch",
+    "title": "Faster Python startup and lighter database reads",
+    "summary": "Prepares an isolated Python interpreter while you work, shows output during execution, and reduces database work for notifications and learning statistics.",
+    "features": [
+      "Prepared, isolated Python interpreter with a fresh environment for each run",
+      "Live code output while a program runs"
+    ],
+    "improvements": [
+      "Lower database read costs for playground statistics and notification feeds",
+      "Efficient recent quizzes and expired assessment cleanup"
+    ],
+    "fixes": [
+      "Retains all 56 supported upload formats",
+      "Includes localhost and 127.0.0.1 development support"
+    ]
+  },
+  {
+    "version": "v1.7.0",
+    "date": 1788739200000,
+    "releaseDate": "Sep 7, 2026",
+    "type": "minor",
+    "title": "Faster dashboards and clearer account controls",
+    "summary": "Faster learning summaries, improved keyboard access, clearer privacy controls and more reliable platform operations.",
+    "features": [
+      "Self-service account deletion with durable file cleanup",
+      "Public curriculum catalog with versioned caching"
+    ],
+    "improvements": [
+      "Dashboard sections load independently",
+      "Keyboard access and accessible editor controls",
+      "Reliable learning summaries and request diagnostics"
+    ],
+    "fixes": [
+      "Fresh authentication checks during account deletion",
+      "Consistent notification ordering and display summaries"
+    ]
+  },
+  {
+    "version": "v1.6.0",
+    "date": 1788739200000,
+    "releaseDate": "Sep 7, 2026",
+    "type": "minor",
+    "title": "Verified Quiz XP and safer learning",
+    "summary": "Server-scored assessments, verifiable certificates, isolated Python execution and reliable file saves.",
+    "features": [
+      "Server-scored quiz XP and verifiable certificates",
+      "Python execution with Stop and fresh interpreter state",
+      "Feedback privacy controls and safer file sharing"
+    ],
+    "improvements": [
+      "Version-aware saves and clearer practice-completion labels",
+      "Account security and recovery improvements",
+      "Accessibility and platform maintenance"
+    ],
+    "fixes": [
+      "Reliable storage accounting and cleanup",
+      "Concurrent recovery and notification fixes"
+    ]
+  },
+  {
     "version": "v1.5.0",
     "date": 1788730000000,
     "releaseDate": "Sep 7, 2026",
@@ -39,7 +217,7 @@
       "Dedicated 'Shared With You' Drive table separating personal uploads from files shared with you, complete with owner attribution, direct downloads, and playground loading",
       "Practice Exercise Solution Warning Modal: protects learners by warning of 0 XP forfeiture before revealing official solutions",
       "Dedicated In-App Notification Detail Dialog Modal in the header bell, allowing full message inspection without leaving active learning pages",
-      "Standardized 5–12 Character Username Policy: strict alphanumeric handles enforced across registration, file sharing, and account management",
+      "Standardized 5\u201312 Character Username Policy: strict alphanumeric handles enforced across registration, file sharing, and account management",
       "Redesigned User Profile dropdown menu with avatar, stats, streak counter, quick links, and theme toggle",
       "Sleek Radix-based navigation dropdown menus for Quizzes and Resources with rich previews and smooth transitions",
       "Interactive Feedback modal supporting user issue reports and optional screenshot attachments",

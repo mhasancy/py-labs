@@ -17,7 +17,7 @@ import { TerminalTyping } from "@/components/terminal-typing";
 import { TypewriterHeading } from "@/components/typewriter-heading";
 import { MODULES, STATS, LESSONS } from "@/content";
 import { currentUser } from "@/lib/session";
-import { progressSnapshot } from "@/lib/queries";
+import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 
 const HIGHLIGHTS = [

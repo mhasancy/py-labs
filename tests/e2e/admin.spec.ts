@@ -10,9 +10,9 @@ import {
 
 /**
  * The admin console: who may open it, what the learner table shows, and the
- * four account controls (promote, ban, sign out everywhere, delete).
+ * account controls (ban, sign out everywhere, edit username, delete).
  *
- * Only the seeded ADMIN_EMAIL account may be an admin at creation time, so
+ * Only the configured ADMIN_EMAIL account may hold the admin role, so
  * every test here signs in as the seeded admin and operates on throwaway
  * learners it creates itself. There is no multi-admin switch on this branch.
  */
@@ -85,7 +85,7 @@ test("the console lists learners with their progress columns", async ({
   await expect(
     page.getByRole("heading", { name: "Admin console" }),
   ).toBeVisible();
-  await expect(page.getByTestId("stat-storage")).toBeVisible();
+  await expect(page.getByTestId("chart-storage-quota")).toBeVisible();
   await expect(page.getByTestId("chart-signups")).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Learning activity" }),
@@ -98,8 +98,9 @@ test("the console lists learners with their progress columns", async ({
     .filter({ hasText: name });
   await expect(row).toHaveCount(1);
   // A brand new learner: learner role, active, and nothing earned yet.
-  await expect(row).toContainText("learner");
+  await expect(row.locator("td").nth(3)).toHaveText("learner");
   await expect(row).toContainText("Active");
+  await expect(row.getByRole("button", { name: /promote|make admin/i })).toHaveCount(0);
 
   // The table identifies people by display name and email. The username is
   // deliberately absent, so a search has to be phrased in those terms.
@@ -111,6 +112,7 @@ test("the console lists learners with their progress columns", async ({
     .filter({ has: page.locator('[data-testid^="row-admin-user-"]') })
     .locator("thead th");
   await expect(headers).toHaveText([
+    "SL",
     "Name",
     "Email",
     "Role",
@@ -118,7 +120,12 @@ test("the console lists learners with their progress columns", async ({
     "XP",
     "Lessons",
     "Accuracy",
+    "Leaderboard",
     "Last seen",
+    "View",
+    "Ban",
+    "Sign out",
+    "Edit ID",
     "Actions",
   ]);
 });
@@ -129,16 +136,14 @@ test("the learner search narrows the table and says when nothing matches", async
   const { name } = await makeLearner(page, "findme");
 
   await page.getByTestId("input-user-search").fill(name);
-  await page.getByTestId("input-user-search").press("Enter");
-  await expect(page).toHaveURL(/[?&]q=/);
+  // The current directory filters its loaded page immediately in the browser.
   await expect(page.locator('[data-testid^="row-admin-user-"]')).toHaveCount(1);
   await expect(
     page.locator('[data-testid^="row-admin-user-"]').first(),
   ).toContainText(name);
 
   await page.getByTestId("input-user-search").fill("zzz-nobody-zzz");
-  await page.getByTestId("input-user-search").press("Enter");
-  await expect(page.getByText(/No learners match this search/i)).toBeVisible();
+  await expect(page.getByText(/No learners match your current search/i)).toBeVisible();
 });
 
 test("banning a learner locks them out, and unbanning lets them back in", async ({
@@ -148,6 +153,7 @@ test("banning a learner locks them out, and unbanning lets them back in", async 
   const id = await rowIdFor(page, name);
 
   await page.getByTestId(`button-active-${id}`).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Ban Account", exact: true }).click();
   await expect(page.getByTestId(`row-admin-user-${id}`)).toContainText(
     "Banned",
   );
@@ -171,6 +177,7 @@ test("banning a learner locks them out, and unbanning lets them back in", async 
   await signIn(page, ADMIN.username, ADMIN.password);
   await page.goto("/admin/learners");
   await page.getByTestId(`button-active-${id}`).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Unban Account", exact: true }).click();
   await expect(page.getByTestId(`row-admin-user-${id}`)).toContainText(
     "Active",
   );
@@ -289,10 +296,18 @@ test("a learner detail page gathers everything known about one account", async (
   await expect(page).toHaveURL(/\/admin$/);
 });
 
-test("the stored-files page is reachable from the console", async ({ page }) => {
+test("the stored-files page is reachable from the console", async ({
+  page,
+  isMobile,
+}) => {
   await signIn(page, ADMIN.username, ADMIN.password);
   await page.goto("/admin");
-  await page.getByTestId("link-admin-files").click();
+  // The files link lives in the sidebar: the mobile drawer has to be opened
+  // first, and the desktop nav is hidden below `lg`.
+  if (isMobile) {
+    await page.getByRole("button", { name: "Open admin sidebar menu" }).click();
+  }
+  await page.locator('[data-testid="link-admin-files"]:visible').click();
 
   await expect(
     page.getByRole("heading", { name: "Stored files" }),

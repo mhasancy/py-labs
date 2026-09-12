@@ -3,8 +3,9 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, KeyRound, ShieldAlert } from "lucide-react";
 import { AdminRecoveryActions } from "@/components/admin-recovery-actions";
 import { UserHandle } from "@/components/user-handle";
+import { Crumbs } from "@/components/crumbs";
 import { Badge, ButtonLink, Card, PageHeader } from "@/components/ui";
-import { listAdminRecoveryRequests } from "@/lib/queries";
+import { listAdminRecoveryRequests } from "@/db/queries/auth";
 import { requireAdmin, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -42,7 +43,13 @@ export default async function AdminRecoveryPage() {
 
   const requests = await listAdminRecoveryRequests();
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      <Crumbs
+        items={[
+          { label: "Admin console", href: "/admin" },
+          { label: "Recovery requests" },
+        ]}
+      />
       <PageHeader
         eyebrow="Account safety"
         title="Recovery requests"

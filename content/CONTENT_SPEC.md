@@ -1,6 +1,6 @@
-# PyQuest content spec (v3)
+# PyLabs content spec (v3)
 
-All content lives in `/home/user/workspace/pyquest-app/content/`.
+All content lives in `/home/user/workspace/pylabs-app/content/`.
 
 - `m1.json` … `m6.json` — course modules (existing, do NOT restructure).
 - `cheatsheets.json` — per-module cheat sheets (existing).
@@ -9,7 +9,7 @@ All content lives in `/home/user/workspace/pyquest-app/content/`.
 
 Audience: absolute beginners. Tone: plain, warm, concrete. British/American neutral English.
 Lesson and module further-reading links are curated in `related-references.json`. Each value
-is an id from PyQuest's own `reference/<category>.json` library, so lesson links and the
+is an id from PyLabs's own `reference/<category>.json` library, so lesson links and the
 dedicated `/reference` area always share one source of truth. No emojis. Straight quotes only
 in prose; code is verbatim Python.
 
@@ -115,6 +115,6 @@ Rules:
 
 ## 3. Validation
 
-`python3 /home/user/workspace/pyquest-app/content/validate_content.py` checks quizzes and
+`python3 /home/user/workspace/pylabs-app/content/validate_content.py` checks quizzes and
 reference files (counts, ids, option counts, answer index spread, and re-runs every snippet and
 compares real stdout to the declared output). Run it and fix everything it reports before finishing.

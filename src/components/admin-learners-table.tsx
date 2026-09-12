@@ -16,7 +16,8 @@ import { AdminUserActions } from "@/components/admin-user-actions";
 import { ClientDate } from "@/components/client-date";
 import { UserHandle } from "@/components/user-handle";
 import { Badge, Button, Card, Input } from "@/components/ui";
-import type { AdminUserListRow } from "@/lib/queries";
+import { isPlaceholderEmail } from "@/lib/scoring";
+import type { AdminUserListRow } from "@/db/queries/admin";
 
 type SortField =
   | "sl"
@@ -36,7 +37,7 @@ type SortState = {
   order: SortOrder;
 };
 
-const STORAGE_KEY = "pyquest_learners_sort";
+const STORAGE_KEY = "pylabs_learners_sort";
 
 function getSavedSort(): SortState {
   if (typeof window === "undefined") {
@@ -156,7 +157,11 @@ export function AdminLearnersTable({
         const matchName = u.name?.toLowerCase().includes(q);
         const matchEmail = u.email?.toLowerCase().includes(q);
         const matchUsername = u.username?.toLowerCase().includes(q);
-        if (!matchName && !matchEmail && !matchUsername) return false;
+        const syntheticHandle = u.username ? `${u.username.toLowerCase()}@mahadi.net` : "";
+        const syntheticMahati = u.username ? `${u.username.toLowerCase()}@mahati.net` : "";
+        const isUnlinked = isPlaceholderEmail(u.email);
+        const matchUnlinked = isUnlinked && (q === "unlinked" || syntheticHandle.includes(q) || syntheticMahati.includes(q));
+        if (!matchName && !matchEmail && !matchUsername && !matchUnlinked) return false;
       }
 
       if (roleFilter !== "all" && u.role !== roleFilter) return false;
@@ -268,8 +273,9 @@ export function AdminLearnersTable({
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-fg hover:text-fg cursor-pointer p-0.5"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-fg hover:text-fg cursor-pointer"
                 title="Clear search"
+                aria-label="Clear search"
               >
                 <X size={14} />
               </button>
@@ -364,7 +370,7 @@ export function AdminLearnersTable({
               onClick={() => setLeaderboardFilter("shown")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
                 leaderboardFilter === "shown"
-                  ? "bg-card text-emerald-700 dark:text-emerald-400 shadow-xs font-semibold"
+                  ? "bg-card text-good shadow-xs font-semibold"
                   : "text-muted-fg hover:text-fg"
               }`}
             >
@@ -375,7 +381,7 @@ export function AdminLearnersTable({
               onClick={() => setLeaderboardFilter("off")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
                 leaderboardFilter === "off"
-                  ? "bg-card text-amber-700 dark:text-amber-400 shadow-xs font-semibold"
+                  ? "bg-card text-warn shadow-xs font-semibold"
                   : "text-muted-fg hover:text-fg"
               }`}
             >
@@ -473,7 +479,13 @@ export function AdminLearnersTable({
                     </td>
 
                     {/* Email */}
-                    <td className="px-3 py-3 text-muted-fg">{row.email}</td>
+                    <td className="px-3 py-3 text-muted-fg">
+                      <span className="font-sans text-xs text-fg/90">
+                        {isPlaceholderEmail(row.email)
+                          ? (row.username ? `${row.username}@mahadi.net` : "No email")
+                          : row.email}
+                      </span>
+                    </td>
 
                     {/* Role */}
                     <td className="px-2.5 py-3">
@@ -554,7 +566,7 @@ export function AdminLearnersTable({
 
       {/* Pagination summary */}
       {totalPages > 1 ? (
-        <div className="mt-6 flex items-center justify-between border-t border-border pt-4 text-xs text-muted-fg">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-xs text-muted-fg">
           <span>
             Page {currentPage} of {totalPages} ({totalLearners.toLocaleString()} learners total)
           </span>

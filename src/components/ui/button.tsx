@@ -17,6 +17,10 @@ const buttonVariants = cva(
           "border border-primary/40 bg-primary/5 text-primary shadow-xs hover:border-primary/70 hover:bg-primary/15 hover:shadow-sm hover:shadow-primary/15 hover:text-primary dark:border-primary/45 dark:bg-primary/10 dark:hover:bg-primary/20",
         secondary:
           "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80 hover:shadow-sm",
+        warn:
+          "border border-warn/40 bg-warn/10 text-warn shadow-xs hover:border-warn/60 hover:bg-warn/20",
+        "danger-outline":
+          "border border-bad/40 bg-bad/5 text-bad shadow-xs hover:border-bad/60 hover:bg-bad/10",
         ghost:
           "hover:bg-accent hover:text-accent-foreground hover:shadow-xs dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline hover:translate-y-0",

@@ -1,0 +1,10 @@
+$ vitest run tests/security tests/assessment-security.test.ts tests/auth-security.test.ts tests/python-isolation.test.ts tests/rate-limit.test.ts tests/upload-stream.security.test.ts tests/sms.test.ts tests/seed-safety.test.ts
+
+ RUN  v4.1.11 <repository>
+
+
+ Test Files  12 passed (12)
+      Tests  57 passed (57)
+   Start at  02:26:38
+   Duration  1.68s (transform 2.31s, setup 0ms, import 3.19s, tests 3.52s, environment 1ms)
+

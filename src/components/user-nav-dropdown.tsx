@@ -14,6 +14,7 @@ import {
   UserRound,
   LayoutDashboard,
   HardDrive,
+  Bookmark,
   Trophy,
   Award,
   Shield,
@@ -27,22 +28,23 @@ export interface UserNavDropdownProps {
   user: {
     id: number;
     name: string;
+    username?: string | null;
     email: string;
     role: string;
   };
+  /**
+   * A real account email (verified Google address). Accounts created with a
+   * username only carry a reserved `.invalid` placeholder, which the server
+   * passes through as null so the dropdown falls back to `@username`.
+   */
+  displayEmail?: string | null;
 }
 
-export function UserNavDropdown({ user }: UserNavDropdownProps) {
+export function UserNavDropdown({ user, displayEmail }: UserNavDropdownProps) {
   const [open, setOpen] = React.useState(false);
-  const initials =
-    user.name
-      .split(" ")
-      .map((n) => n[0])
-      .filter(Boolean)
-      .slice(0, 2)
-      .join("")
-      .toUpperCase() || "U";
-  const firstName = user.name.split(" ")[0];
+  const firstName = user.name.trim().split(" ")[0] || "User";
+  // Just the first letter of the first name, per the compact avatar design.
+  const initial = firstName[0]?.toUpperCase() ?? "U";
 
   return (
     <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
@@ -55,7 +57,7 @@ export function UserNavDropdown({ user }: UserNavDropdownProps) {
         aria-label={`Account menu for ${user.name}`}
       >
         <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-extrabold text-primary">
-          {initials}
+          {initial}
         </span>
         <span className="hidden xl:inline max-w-[80px] truncate">{firstName}</span>
         <ChevronDown
@@ -85,7 +87,13 @@ export function UserNavDropdown({ user }: UserNavDropdownProps) {
                 </span>
               )}
             </div>
-            <span className="text-[11px] text-muted-fg truncate">{user.email}</span>
+            <span className="text-[11px] text-muted-fg truncate">
+              {displayEmail
+                ? displayEmail
+                : user.username
+                  ? `@ ${user.username}`
+                  : user.email}
+            </span>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="my-1 bg-border/70" />
@@ -109,6 +117,17 @@ export function UserNavDropdown({ user }: UserNavDropdownProps) {
           <Link href="/account" className="flex items-center gap-2.5 w-full">
             <UserRound size={15} className="text-muted-fg shrink-0" />
             <span>Account & Profile</span>
+          </Link>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem
+          asChild
+          className="animate-dropdown-item cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium text-fg focus:bg-accent focus:text-fg transition-colors"
+          style={{ animationDelay: "50ms" }}
+        >
+          <Link href="/bookmarks" className="flex items-center gap-2.5 w-full" data-testid="link-dropdown-bookmarks">
+            <Bookmark size={15} className="text-muted-fg shrink-0" />
+            <span>Bookmarks</span>
           </Link>
         </DropdownMenuItem>
 

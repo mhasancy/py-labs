@@ -1,0 +1,19 @@
+{
+  "release": "1.7.3",
+  "scope": "pnpm audit; pinned runtime and development dependency advisory records at verification time",
+  "hosted": false,
+  "advisories": {},
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "dependencies": 221,
+    "devDependencies": 773,
+    "optionalDependencies": 208,
+    "totalDependencies": 1033
+  }
+}

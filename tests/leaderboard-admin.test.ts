@@ -6,8 +6,8 @@ import Database from "better-sqlite3";
 import { applyLocalMigrations } from "../script/migrations";
 
 // Set environment for test DB
-process.env.PYQUEST_DB = join(
-  mkdtempSync(join(tmpdir(), "pyquest-leaderboard-")),
+process.env.PYLABS_DB = join(
+  mkdtempSync(join(tmpdir(), "pylabs-leaderboard-")),
   "test.db",
 );
 vi.mock("server-only", () => ({}));
@@ -29,7 +29,7 @@ let queries: typeof import("@/lib/queries");
 let sqlite: Database.Database;
 
 beforeAll(async () => {
-  sqlite = new Database(process.env.PYQUEST_DB);
+  sqlite = new Database(process.env.PYLABS_DB);
   applyLocalMigrations(sqlite);
 
   const now = Date.now();

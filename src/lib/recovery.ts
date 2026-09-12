@@ -6,11 +6,18 @@
  * Node built-ins are the only imports, so both the server bundle and Vitest
  * (`tests/recovery.test.ts`) can use it directly.
  */
-import { createHash, randomInt } from "node:crypto";
+import { createHash, createHmac, randomInt } from "node:crypto";
+import {
+  PLACEHOLDER_EMAIL_SUFFIX,
+  LEGACY_PLACEHOLDER_EMAIL_SUFFIX,
+  isPlaceholderEmail,
+} from "@/lib/scoring";
 
-/** Placeholder domain for accounts that have not linked an email yet. */
-export const PLACEHOLDER_EMAIL_SUFFIX = "@mahadi.net";
-export const LEGACY_PLACEHOLDER_EMAIL_SUFFIX = "@pyquest.local";
+export {
+  PLACEHOLDER_EMAIL_SUFFIX,
+  LEGACY_PLACEHOLDER_EMAIL_SUFFIX,
+  isPlaceholderEmail,
+};
 
 /**
  * Normalises a phone number to digits with an optional leading +, tolerant of
@@ -68,7 +75,9 @@ export function generateOtp(): string {
 
 /** Codes are stored hashed, like passwords — a leaked table must not leak codes. */
 export function hashCode(code: string): string {
-  return createHash("sha256").update(`MahadiLabs-otp:${code}`).digest("hex");
+  const pepper = process.env.RECOVERY_PEPPER;
+  if (process.env.NODE_ENV === "production" && (!pepper || pepper.length < 32)) throw new Error("RECOVERY_PEPPER is not configured");
+  return createHmac("sha256", pepper || "development-only-recovery-pepper").update(`pylabs-otp-v2:${code}`).digest("hex");
 }
 
 /** Browser grant tokens use their own domain separator, independent of SMS codes. */
@@ -83,11 +92,3 @@ export function placeholderEmail(username: string): string {
   return `${username.trim().toLowerCase()}${PLACEHOLDER_EMAIL_SUFFIX}`;
 }
 
-export function isPlaceholderEmail(email: string | null | undefined): boolean {
-  if (!email) return false;
-  const lower = email.toLowerCase();
-  return (
-    lower.endsWith(PLACEHOLDER_EMAIL_SUFFIX) ||
-    lower.endsWith(LEGACY_PLACEHOLDER_EMAIL_SUFFIX)
-  );
-}

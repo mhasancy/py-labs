@@ -9,7 +9,7 @@
       "id": "project-guessing-game",
       "title": "Project: Number Guessing Game",
       "summary": "Build a number guessing game that gives feedback and counts each attempt.",
-      "minutes": 18,
+      "minutes": 29,
       "blocks": [
         {
           "type": "heading",
@@ -147,7 +147,7 @@
       "id": "project-tip-calculator",
       "title": "Project: Tip and Bill Splitter",
       "summary": "Build a bill splitter with functions, rounded money, and an aligned results table.",
-      "minutes": 17,
+      "minutes": 27,
       "blocks": [
         {
           "type": "heading",
@@ -285,7 +285,7 @@
       "id": "project-word-stats",
       "title": "Project: Word Statistics Tool",
       "summary": "Build a text tool that counts lines and words, finds a longest word, and ranks frequencies.",
-      "minutes": 19,
+      "minutes": 30,
       "blocks": [
         {
           "type": "heading",
@@ -423,7 +423,7 @@
       "id": "project-todo-list",
       "title": "Project: To-Do List Manager",
       "summary": "Build a small task manager with classes that add, complete, remove, and report tasks.",
-      "minutes": 20,
+      "minutes": 32,
       "blocks": [
         {
           "type": "heading",

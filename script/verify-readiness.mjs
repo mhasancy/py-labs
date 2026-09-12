@@ -16,7 +16,12 @@ for (const file of [
   "wrangler.jsonc",
 ]) requireFile(file);
 
-const querySource = readFileSync("src/lib/queries.ts", "utf8");
+const queryDirectory = "src/db/queries";
+const queryFiles = readdirSync(queryDirectory).filter((file) => file.endsWith(".ts"));
+for (const domain of ["users", "auth", "learning", "files", "notifications", "certificates", "analytics", "admin"]) {
+  requireFile(`${queryDirectory}/${domain}.ts`);
+}
+const querySource = queryFiles.map((file) => readFileSync(`${queryDirectory}/${file}`, "utf8")).join("\n");
 const asyncExports = querySource.match(/^export async function /gm)?.length ?? 0;
 if (asyncExports < 105) failures.push(`only ${asyncExports} async query exports found`);
 
@@ -41,7 +46,7 @@ const apiFiles = existsSync("src/app/api")
 if (apiFiles.some((file) => file.includes("online"))) failures.push("/api/online still exists");
 
 const wrangler = readFileSync("wrangler.jsonc", "utf8");
-for (const expected of ['"main": ".open-next/worker.js"', '"binding": "DB"', '"binding": "BUCKET"']) {
+for (const expected of ['"main": "custom-worker.mjs"', '"binding": "DB"', '"binding": "BUCKET"']) {
   if (!wrangler.includes(expected)) failures.push(`wrangler missing ${expected}`);
 }
 

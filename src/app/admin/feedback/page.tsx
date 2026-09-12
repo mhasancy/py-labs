@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, MessageSquare, ShieldAlert, Globe, MapPin, Monitor, Smartphone, Tablet, Compass, Clock } from "lucide-react";
+import { ArrowLeft, MessageSquare, ShieldAlert, Monitor, Smartphone, Tablet, Compass } from "lucide-react";
 import { Badge, ButtonLink, Card, PageHeader } from "@/components/ui";
 import { Crumbs } from "@/components/crumbs";
 import { AdminFeedbackDelete } from "@/components/admin-feedback-delete";
 import { AdminFeedbackSolutionModal } from "@/components/admin-feedback-solution-modal";
 import { AdminFeedbackImage } from "@/components/admin-feedback-image";
 import { UserHandle } from "@/components/user-handle";
-import { adminFeedbackList } from "@/lib/queries";
+import { adminFeedbackList } from "@/db/queries/admin";
 import { requireAdmin, signInPath } from "@/lib/session";
 import type { FeedbackTelemetry } from "@/app/actions/feedback";
 
@@ -35,7 +35,8 @@ function parseFeedbackMessage(raw: string): ParsedFeedback {
   if (messageText.includes("<!--SCREENSHOT-->")) {
     const parts = messageText.split(/\r?\n*<!--SCREENSHOT-->\r?\n*/);
     messageText = parts[0] ?? "";
-    screenshotUrl = parts[1]?.trim();
+    const image = parts[1]?.trim();
+    screenshotUrl = image && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(image) ? image : undefined;
   }
 
   if (messageText.includes("<!--CLIENT_META-->")) {
@@ -87,7 +88,7 @@ export default async function AdminFeedbackPage() {
       <PageHeader
         eyebrow="Moderation"
         title="Learner feedback"
-        lead="Review bug reports, suggestions, and feedback sent by learners."
+        lead="Feedback is retained for 30 days. Screenshots may contain personal information; use only to investigate the reported issue."
         actions={
           <ButtonLink href="/admin" variant="outline">
             <ArrowLeft size={16} /> Admin console
@@ -132,7 +133,7 @@ export default async function AdminFeedbackPage() {
                   <>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm leading-relaxed whitespace-pre-wrap text-fg">
+                        <p className="text-sm leading-relaxed whitespace-pre-wrap break-words text-fg">
                           {messageText}
                         </p>
                       </div>
@@ -154,22 +155,6 @@ export default async function AdminFeedbackPage() {
 
                     {telemetry ? (
                       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border/80 bg-bg-subtle/50 px-3.5 py-2.5 text-xs text-muted-fg">
-                        {telemetry.ip && (
-                          <div className="flex items-center gap-1.5 font-mono">
-                            <Globe size={13} className="text-primary shrink-0" />
-                            <span className="font-semibold text-fg">{telemetry.ip}</span>
-                          </div>
-                        )}
-                        {(telemetry.city || telemetry.region || telemetry.country) && (
-                          <div className="flex items-center gap-1.5">
-                            <MapPin size={13} className="text-warn shrink-0" />
-                            <span className="font-medium text-fg">
-                              {[telemetry.city, telemetry.region, telemetry.country]
-                                .filter(Boolean)
-                                .join(", ")}
-                            </span>
-                          </div>
-                        )}
                         {(telemetry.device || telemetry.os || telemetry.browser) && (
                           <div className="flex items-center gap-1.5">
                             {telemetry.device === "Mobile" ? (
@@ -184,9 +169,9 @@ export default async function AdminFeedbackPage() {
                                 .filter(Boolean)
                                 .join(" · ")}
                             </span>
-                            {telemetry.screen ? (
+                            {telemetry.viewport ? (
                               <span className="opacity-70 font-mono text-[11px]">
-                                ({telemetry.screen})
+                                ({telemetry.viewport})
                               </span>
                             ) : null}
                           </div>
@@ -198,12 +183,6 @@ export default async function AdminFeedbackPage() {
                           >
                             <Compass size={13} className="text-primary shrink-0" />
                             <span className="truncate">{telemetry.url}</span>
-                          </div>
-                        )}
-                        {telemetry.timezone && (
-                          <div className="flex items-center gap-1.5">
-                            <Clock size={13} className="text-muted-fg shrink-0" />
-                            <span>{telemetry.timezone}</span>
                           </div>
                         )}
                       </div>

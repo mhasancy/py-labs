@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Award, Crown, Medal } from "lucide-react";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui";
-import { leaderboard } from "@/lib/queries";
+import { leaderboard } from "@/db/queries/analytics";
 import { currentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -94,6 +94,7 @@ export default async function LeaderboardPage() {
                 <p className="mt-1 text-xs text-muted-fg font-medium">
                   {plural(row.lessonsCompleted, "lesson")} ·{" "}
                   {plural(row.exercisesPassed, "exercise")}
+                  {row.otherXp > 0 ? ` · +${row.otherXp.toLocaleString()} other` : ""}
                 </p>
               </div>
               <div className="mt-4 pt-3 border-t border-border/50 flex items-center justify-between">
@@ -118,6 +119,7 @@ export default async function LeaderboardPage() {
                 <th className="px-4 py-3 font-semibold">Exercises</th>
                 <th className="px-4 py-3 font-semibold">Quiz points</th>
                 <th className="px-4 py-3 font-semibold">Accuracy</th>
+                <th className="px-4 py-3 font-semibold">Other XP</th>
               </tr>
             </thead>
             <tbody>
@@ -149,6 +151,9 @@ export default async function LeaderboardPage() {
                   </td>
                   <td className="px-4 py-3 tabular-nums">{row.quizPoints}</td>
                   <td className="px-4 py-3 tabular-nums">{row.accuracy}%</td>
+                  <td className="px-4 py-3 tabular-nums font-medium text-muted-fg">
+                    {row.otherXp > 0 ? `+${row.otherXp.toLocaleString()}` : row.otherXp.toLocaleString()}
+                  </td>
                 </tr>
               ))}
             </tbody>

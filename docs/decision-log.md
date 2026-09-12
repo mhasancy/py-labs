@@ -1,3 +1,5 @@
+> Historical planning/decision record. Version claims and verification counts below refer to the recorded earlier snapshot, not the v1.7 release. Current authority is [AGENTS.md](../AGENTS.md), [SECURITY_AUDIT_SUMMARY.md](SECURITY_AUDIT_SUMMARY.md) and [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md).
+
 # Decision Log
 
 | # | Decision | Status | Rationale |
@@ -11,7 +13,7 @@
 | D-07 | No UI redesign; complete the state matrix instead | **Decided** | Token system + 24 Radix primitives are already good; real defects are structural (missing loading/error/empty states, no pagination) |
 | D-08 | bcrypt → PBKDF2 (Web Crypto) with lazy dual-verify migration | **AWAITING APPROVAL** | Auth change. ~50–100 ms blocking CPU per sign-in is the most likely Workers runtime failure |
 | D-09 | Boot-time DDL → ordered D1 migration files | **AWAITING APPROVAL** | Destructive-migration boundary |
-| D-10 | Migrate existing `pyquest.db` learner data into D1? | **AWAITING DECISION** | Not touched. Will not migrate real user data without instruction |
+| D-10 | Migrate existing `pylabs.db` learner data into D1? | **AWAITING DECISION** | Not touched. Will not migrate real user data without instruction |
 | D-11 | Presence polling (`/api/online`): remove / Durable Objects / accept D1 writes | **AWAITING DECISION** | Per-heartbeat-per-tab writes to a metered DB |
 | D-12 | `ADMIN_EMAIL` must be set explicitly in production | **PROPOSED** | Currently defaults to a real personal address in `src/lib/roles.ts` |
 | D-13 | Credential rotation | **YOURS — cannot be done by me** | Exclusion from the repo is not rotation |

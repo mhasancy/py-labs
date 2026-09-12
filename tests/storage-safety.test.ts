@@ -16,16 +16,16 @@ import { globalStorageStatus, recentUserUploadsCount } from "@/lib/queries";
 
 vi.mock("server-only", () => ({}));
 
-process.env.PYQUEST_DB = join(mkdtempSync(join(tmpdir(), "pyquest-storage-")), "test.db");
+process.env.PYLABS_DB = join(mkdtempSync(join(tmpdir(), "pylabs-storage-")), "test.db");
 beforeAll(() => {
-  const database = new Database(process.env.PYQUEST_DB);
+  const database = new Database(process.env.PYLABS_DB);
   applyLocalMigrations(database);
   database.close();
 });
 
 describe("monthly storage quota & safety limits", () => {
-  it("enforces 9.8 GB global monthly upload threshold", async () => {
-    expect(MAX_GLOBAL_MONTHLY_BYTES).toBe(9.8 * 1024 * 1024 * 1024);
+  it("enforces 9.8 decimal GB retained capacity", async () => {
+    expect(MAX_GLOBAL_MONTHLY_BYTES).toBe(9_800_000_000);
   });
 
   it("enforces Class A operations cap (900k) and rate limiting (30/hr)", async () => {
@@ -47,10 +47,10 @@ describe("monthly storage quota & safety limits", () => {
 
   it("formats bytes accurately including Gigabytes (GB)", async () => {
     expect(formatBytes(500)).toBe("500 B");
-    expect(formatBytes(1024)).toBe("1.0 KB");
-    expect(formatBytes(10 * 1024 * 1024)).toBe("10.0 MB");
-    expect(formatBytes(1024 * 1024 * 1024)).toBe("1.00 GB");
-    expect(formatBytes(9.8 * 1024 * 1024 * 1024)).toBe("9.80 GB");
+    expect(formatBytes(1024)).toBe("1.0 KiB");
+    expect(formatBytes(10 * 1024 * 1024)).toBe("10.0 MiB");
+    expect(formatBytes(1024 * 1024 * 1024)).toBe("1.00 GiB");
+    expect(formatBytes(9.8 * 1024 * 1024 * 1024)).toBe("9.80 GiB");
   });
 
   it("calculates globalStorageStatus accurately with Class A metrics", async () => {
@@ -60,7 +60,7 @@ describe("monthly storage quota & safety limits", () => {
     expect(typeof status.wouldExceed).toBe("boolean");
     expect(typeof status.isEmergencyPaused).toBe("boolean");
     expect(status.maxBytes).toBe(MAX_GLOBAL_MONTHLY_BYTES);
-    expect(status.maxLabel).toBe("9.80 GB");
+    expect(status.maxLabel).toBe("9.13 GiB");
     expect(status.classAMaxOps).toBe(900_000);
     expect(status.percentUsed).toBeGreaterThanOrEqual(0);
     expect(status.percentUsed).toBeLessThanOrEqual(100);
@@ -81,7 +81,7 @@ describe("monthly storage quota & safety limits", () => {
     if (prevEnv !== undefined) {
       process.env.STORAGE_PAUSED = prevEnv;
     } else {
-      delete process.env.STORAGE_PAUSED;
+      Reflect.deleteProperty(process.env,"STORAGE_PAUSED");
     }
   });
 
@@ -93,7 +93,7 @@ describe("monthly storage quota & safety limits", () => {
   it("blocks uploads when incoming bytes would reach or exceed 9.8 GB lifetime limit", async () => {
     const status = await globalStorageStatus(MAX_GLOBAL_MONTHLY_BYTES);
     expect(status.wouldExceed).toBe(true);
-    expect(status.pauseReason).toContain("Data Volume Lifetime Limit");
-    expect(status.pauseReason).toContain("9.80 GB");
+    expect(status.pauseReason).toContain("Retained Storage Capacity");
+    expect(status.pauseReason).toContain("9.13 GiB");
   });
 });

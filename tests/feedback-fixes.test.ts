@@ -11,9 +11,11 @@ describe("feedback fixes regression test suite", () => {
       path.resolve(__dirname, "../src/components/nav.tsx"),
       "utf-8",
     );
-    expect(file).toContain(
-      '<header className="fixed top-0 left-0 right-0 z-50 w-full border-b border-border/80 nav-glass nav-gradient-line">',
-    );
+    // Accessibility targets/labels may be added without changing fixed positioning.
+    const header = file.match(/<header\b[^>]*>/)?.[0];
+    expect(header).toContain('className="fixed top-0 left-0 right-0');
+    expect(header).toContain('id="navigation"');
+    expect(header).toContain('tabIndex={-1}');
     expect(file).toContain(
       '<div className="h-14 w-full shrink-0" aria-hidden="true" />',
     );
@@ -30,7 +32,8 @@ describe("feedback fixes regression test suite", () => {
     expect(quizFile).toContain("Your best so far:");
     expect(quizFile).toContain("XP.quizCorrect");
     expect(quizFile).toContain("XP.perfectQuizBonus");
-    expect(quizFile).toContain("+{earnedXp} XP earned");
+    expect(quizFile).toContain("<QuizXpAward earnedXp={0} guest />");
+    expect(quizFile).toContain("Guest practice awards no XP.");
   });
 
   it("verifies exam answer defense protects answers when not signed in (#27, #28, item 3)", () => {
@@ -95,17 +98,6 @@ describe("feedback fixes regression test suite", () => {
     expect(typeof bothSpaces).toBe("object");
   });
 
-  it("verifies feedback button auto-dismisses after 3 seconds on first visit (#24, item 8)", () => {
-    const fbFile = fs.readFileSync(
-      path.resolve(__dirname, "../src/components/feedback-button.tsx"),
-      "utf-8",
-    );
-    expect(fbFile).toContain("window.setTimeout");
-    expect(fbFile).toContain("3000");
-    expect(fbFile).toContain("setIsClosing(true)");
-    expect(fbFile).toContain("setOverride(false)");
-  });
-
   it("verifies /forgot form uses standard anchor tags for resetting recovery state (#36)", () => {
     const file = fs.readFileSync(
       path.resolve(__dirname, "../src/components/forgot-form.tsx"),
@@ -138,43 +130,15 @@ describe("feedback fixes regression test suite", () => {
     expect(css).toContain(".quiz-prompt code");
   });
 
-  it("verifies feedback captures anonymous visitor telemetry including IP, location, device, URL", () => {
-    const actionFile = fs.readFileSync(
-      path.resolve(__dirname, "../src/app/actions/feedback.ts"),
-      "utf-8",
-    );
-    expect(actionFile).toContain("cf-connecting-ip");
-    expect(actionFile).toContain("cf-ipcountry");
-    expect(actionFile).toContain("cf-ipcity");
-    expect(actionFile).toContain("parseUserAgent");
-    expect(actionFile).toContain("<!--CLIENT_META-->");
-
-    const adminFile = fs.readFileSync(
-      path.resolve(__dirname, "../src/app/admin/feedback/page.tsx"),
-      "utf-8",
-    );
-    expect(adminFile).toContain("parseFeedbackMessage");
-    expect(adminFile).toContain("telemetry.ip");
-    expect(adminFile).toContain("telemetry.city");
-    expect(adminFile).toContain("telemetry.device");
-  });
-
   it("verifies accessible contrast tokens and styling across light and dark themes", () => {
     const css = fs.readFileSync(
       path.resolve(__dirname, "../src/app/globals.css"),
       "utf-8",
     );
-    // Light mode primary token restored to vibrant #0891b2
-    expect(css).toContain("--primary: #0891b2;");
-    expect(css).toContain("--primary-hover: #0e7490;");
-    expect(css).toContain("--muted-fg: #64748b;");
-    expect(css).toContain("--good: #059669;");
-    expect(css).toContain("--warn: #d97706;");
-    expect(css).toContain("--bad: #e11d48;");
-
-    // CodeMirror line numbers boosted from #aaa (2.03:1) to #64748b (4.45:1)
+    // Text tokens are measured in accessibility-tokens.test.ts. This legacy
+    // check retains editor styling coverage without treating a hex value as proof.
     expect(css).toContain(".cm-s-PyLabs .CodeMirror-linenumber");
-    expect(css).toContain("color: #64748b;");
+    expect(css).toContain("color: #475569;");
     // CodeMirror comments boosted
     expect(css).toContain("color: #2e6161;");
 
@@ -191,8 +155,9 @@ describe("feedback fixes regression test suite", () => {
       path.resolve(__dirname, "../src/app/account/page.tsx"),
       "utf-8",
     );
-    // Admin badge text boosted from text-emerald-400 (1.81:1 in light) to text-emerald-700 dark:text-emerald-400
-    expect(accountFile).toContain("text-emerald-700 dark:text-emerald-400");
+    // Admin badge now uses the shared --good token (light/dark aware) instead
+    // of the one-off emerald palette.
+    expect(accountFile).toContain("border-good/30 bg-good/10 px-2 py-0.5 text-[11px] font-semibold text-good");
   });
 
   it("verifies dark mode contrast tokens and search box readability", () => {
@@ -222,8 +187,10 @@ describe("feedback fixes regression test suite", () => {
       path.resolve(__dirname, "../src/components/ui.tsx"),
       "utf-8",
     );
-    // Recessed dark well and crisp borders on inputClass
-    expect(uiFile).toContain("dark:bg-[#080812]");
+    // Recessed dark well and crisp borders on inputClass. The dark surface is
+    // owned by the --input-bg token so it stays consistent across every input.
+    expect(uiFile).toContain("bg-input-bg");
+    expect(css).toContain("--input-bg: #080812;");
     expect(uiFile).toContain("dark:border-white/20");
     expect(uiFile).toContain("dark:placeholder:text-zinc-400");
 

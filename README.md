@@ -1,111 +1,99 @@
-# PyLabs (PyQuest)
+# PyLabs / PyLabs — v1.7.5
 
-> **Production-Ready Interactive Python Learning Platform on Cloudflare Workers**
-> Built with Next.js 16 App Router, React 19, Tailwind CSS v4, Drizzle ORM, and client-side Pyodide WebAssembly. Targets Cloudflare Workers (`workerd`) via OpenNext with native D1 (`DB`) and R2 (`BUCKET`) bindings, featuring a complete zero-config SQLite and local filesystem fallback.
+Complete source for the P0/P1 security fixes and the P2 performance, operations, accessibility and maintainability improvements. The app uses Next.js/OpenNext with native Cloudflare D1/R2. Learner Python executes in disposable browser workers on an independent origin.
 
----
+Code execution now batches Python messages and screen updates across the Playground, lesson examples and practice exercises. Previous output remains visible, Run/Stop controls stay in place, and practice checks become available while progress saves separately. Long snippets render within a bounded editor viewport. Read the [v1.7.5 update and installation notes](docs/V1_7_5_UPDATE.md) and [D1 read-quota measurements](docs/D1_READ_QUOTA_STATUS.md). There is no new migration after **0017**; apply any outstanding migrations before starting the app. Quiz feedback/XP, continuous Python input, protocol v3 isolation, no Python downloads before first Run and all 56 upload extensions are retained.
 
-## 📚 Complete Documentation Suite
+[![Coverage gate thresholds: 70 percent statements, lines and functions; 60 percent branches; password 95 percent](docs/coverage-policy.svg)](docs/COVERAGE_POLICY.md)
 
-Comprehensive engineering documentation and operational runbooks are located in **[`docs/`](docs/INDEX.md)**:
+The badge states the configured thresholds. Actual measured results are in [testing evidence](docs/TESTING_EVIDENCE.md); coverage scope is defined in [COVERAGE_POLICY.md](docs/COVERAGE_POLICY.md). This repository does not establish 10,000 concurrent-learner capacity. Hosted credentials, resources, replication, load, alerts and recovery require deployment evidence.
 
-* **[Documentation Portal (`docs/INDEX.md`)](docs/INDEX.md)** — Master index and navigation hub.
-* **[Architecture & Runtime Blueprint (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)** — Dual runtime design (workerd vs Node), request lifecycles, and edge constraints.
-* **[Database & Migrations Guide (`docs/DATABASE_AND_MIGRATIONS.md`)](docs/DATABASE_AND_MIGRATIONS.md)** — Drizzle schema dictionary (20+ tables), D1 vs SQLite abstraction, and migration runbook.
-* **[Object Storage & R2 Manual (`docs/STORAGE_AND_R2.md`)](docs/STORAGE_AND_R2.md)** — R2 bucket bindings, monthly quotas (9.8 GB ceiling, 900k Class A ops), and attachment-only XSS defense.
-* **[Authentication & Security Specification (`docs/AUTHENTICATION_AND_SECURITY.md`)](docs/AUTHENTICATION_AND_SECURITY.md)** — Web Crypto PBKDF2 hashing, opaque cookie sessions, Google OAuth, and 3-tier recovery.
-* **[Content & Learning Engine (`docs/CONTENT_AND_LEARNING_ENGINE.md`)](docs/CONTENT_AND_LEARNING_ENGINE.md)** — JSON curriculum compiler, browser-side Pyodide execution, and Leitner spaced repetition.
-* **[Developer & Contributor Guide (`docs/DEVELOPER_GUIDE.md`)](docs/DEVELOPER_GUIDE.md)** — Local setup, React 19 state guidelines, testing, and deployment commands.
-* **[Cloudflare Deployment Runbook (`docs/CLOUDFLARE_DEPLOYMENT.md`)](docs/CLOUDFLARE_DEPLOYMENT.md)** — Step-by-step production deployment guide.
-* **[Legacy Data Import Runbook (`docs/DATA_IMPORT.md`)](docs/DATA_IMPORT.md)** — SQLite import rehearsal and migration tools.
+## Start here
 
-### 🤖 For AI Coding Assistants (Agents)
-Before modifying code in this repository, **all AI agents must read [AGENTS.md](AGENTS.md)** for mandatory architectural invariants, isolation rules, and command checklists.
+| Need | Document |
+|---|---|
+| Every finding, implementation and compatibility change | [Security audit summary](docs/SECURITY_AUDIT_SUMMARY.md) |
+| Deployment sequence and acceptance record | [Deployment checklist](docs/DEPLOYMENT_CHECKLIST.md) and [Cloudflare runbook](docs/CLOUDFLARE_DEPLOYMENT.md) |
+| Measured performance, coverage and test scope | [Performance improvements](docs/PERFORMANCE_IMPROVEMENTS.md), [testing evidence](docs/TESTING_EVIDENCE.md), [accessibility report](docs/ACCESSIBILITY_REPORT.md) |
+| Migrations 0001–0017 and safe recovery | [Migration runbook](docs/MIGRATION_RUNBOOK.md), [v1.7.4 migration notes](docs/V1_7_4_UPDATE.md), [rollback procedures](docs/MIGRATION_ROLLBACK.md) |
+| D1 sessions, summaries and cache rules | [D1 read replication](docs/D1_READ_REPLICAS.md), [database performance](docs/DATABASE_PERFORMANCE.md), [caching strategy](docs/CACHING_STRATEGY.md) |
+| Actual HTTP endpoints and typed actions | [API reference](docs/API_REFERENCE.md), [contracts](docs/API_CONTRACTS.md), [OpenAPI](openapi.yaml) |
+| Monitoring, incidents and credentials | [Alert rules](docs/ALERTING_RULES.md), [incident response](docs/INCIDENT_RESPONSE.md), [credential rotation](docs/CREDENTIAL_ROTATION.md) |
+| Privacy, erasure and dependencies | [Data retention](docs/DATA_RETENTION.md), [privacy assessment](docs/PRIVACY_IMPACT_ASSESSMENT.md), [dependency management](docs/DEPENDENCY_MANAGEMENT.md) |
+| Complete copyable files and developer rules | [Complete changed files](docs/COMPLETE_UPDATED_FILES.md), [AGENTS.md](AGENTS.md), [architecture](docs/ARCHITECTURE.md) |
 
----
+## Local setup
 
-## Runtime Architecture
-
-| Concern | Cloudflare Production (`workerd`) | Local Development (Node.js) |
-| --- | --- | --- |
-| **Application** | OpenNext Worker (`.open-next/worker.js`) | Next.js Dev Server (`next dev -p 3000`) |
-| **Database** | Native D1 binding `env.DB` | Lazy `better-sqlite3` (`pyquest.db`) |
-| **Object Storage** | Native R2 binding `env.BUCKET` | Local directory (`storage/uploads`) |
-| **Passwords** | Web Crypto PBKDF2-SHA256 | Web Crypto PBKDF2-SHA256 |
-| **Legacy Passwords** | bcrypt verified lazily, then upgraded | same |
-| **Python Execution** | Client-side Pyodide WASM in browser tab | Client-side Pyodide WASM in browser tab |
-
-The application performs **no schema DDL at boot**. `migrations/` is the sole schema source of truth. The production Worker requires no D1 API tokens, R2 access keys, or external S3 SDKs.
-
----
-
-## Local Setup
-
-**Requirements**: Node `>=20.11` (Node 22 recommended), `pnpm 11`, and Python 3 (for curriculum verifiers).
+Use Node 24 and pnpm 11.19.0. Copy `.env.example` to `.env.local` and fill the required local values; distributed secrets are blank. Keep the app and runner origins distinct even during development.
 
 ```bash
-# 1. Install dependencies
 pnpm install --frozen-lockfile
-
-# 2. Configure environment
-cp .env.example .env.local
-
-# 3. Apply schema migrations to local SQLite
 pnpm db:migrate:local
-
-# 4. Seed database with initial admin account
-ADMIN_EMAIL=mahadi.gphis@gmail.com ADMIN_PASSWORD='strongPass1@' pnpm seed
-
-# 5. (Optional) Seed multi-tier test personas for full feature preview
-pnpm seed:learners
-
-# 6. Start dev server
-pnpm dev
+pnpm runner:assets
+pnpm password:probe
 ```
 
-### Feature Highlights (v1.4.0)
+Start `pnpm runner:dev` in one terminal and `pnpm dev` in another. The runner command verifies or installs its pinned assets before building. When upgrading, preserve local configuration/data, apply missing migrations through **0017**, stop and restart **both** servers, and hard-reload open app tabs. v1.7.5 retains `pylabs-python-v3`; existing administrators do not need seeding again. The default app is `http://127.0.0.1:3000`; `NEXT_PUBLIC_PYTHON_RUNNER_URL` must be `http://127.0.0.1:8788/python-runner.html`, including that path. The runner root `/` is not the execution page. `localhost` and `127.0.0.1` are explicitly permitted development hosts; use one app hostname consistently.
 
-* **Verified Course Certificates (`/certificate`)**: Automatically generated certificates with unique verification IDs, PDF/print exports, and direct discovery links across all platform views.
-* **Drive File Sharing (`/files`)**: Interactive modal dialog for sharing Python scripts with other learners by `@username` or ID, collaborator management, and one-click revoke.
-* **Practice Solution Warning Guard**: Modal confirmation preventing accidental XP loss when viewing official exercise solutions.
-* **In-App Notification Center**: Popover notification bell with in-place detail view modal and dedicated `/notifications` management feed.
-* **Drive Workspace Rebalance & UI Polish**: 45%/55% storage layout, click-anywhere dropzone, uniform navigation micro-interactions, and synchronized tooltips.
+Live input uses an actual suspend/resume capability probe; the Playground always runs programs interactively and never restarts source with old answers. Browsers without live-input support cannot run Playground programs that read `input()` (no batch mode exists). Stop also works while waiting. Active execution has a five-second elapsed budget, each input wait allows 120 seconds, and the entire run has a 300-second lifetime; browser support and real device behavior require separate verification.
 
----
+Explicit local flags enable SQLite/filesystem fallback and must never be configured on Cloudflare Workers. `ADMIN_PASSWORD` is needed only for deliberate operator provisioning with the seed command; it must meet the 8–64-character policy and never enter source or a release archive.
 
-## Verification & Quality Assurance
+## P2 behavior
 
-Run the automated 4-tier verification suite before submitting changes or deploying:
+- Database queries have domain owners. Incremental practice/daily summaries and indexed reads replace additional history scans. Current verified XP keeps one authoritative source; historical daily XP is not invented.
+- Request-scoped D1 Sessions permit eligible display reads on native replicas. Authentication, revocation, file grants, quotas and finalization remain primary. Bookmarks and primary barriers establish consistency; a five-second timer cannot prove a replica caught up.
+- React Compiler is enabled using the installed framework's supported configuration. Dashboard server sections stream independently. The bundle report measures actual Wrangler upload output separately from assets and all emitted browser chunks.
+- Public curriculum metadata uses content-addressed URLs and ETags. Personalized HTML, assessments, private files and errors remain private/no-store. The public metadata endpoint contains no answer keys.
+- Hourly jobs clean storage/retention, refresh the leaderboard and aggregate today. Bounded catch-up repairs at most two missing or stale closed UTC dates from the previous 31 days. A midnight job aggregates yesterday; over-limit jobs fail without accepting truncated totals.
+- API request correlation, alert configuration, dependency/history secret scans, production/build SBOMs, OpenAPI validation, coverage gates and axe/keyboard tests are part of the maintained workflow.
+- Learners can erase their own account after a fresh login and explicit confirmation. Sessions, linked feedback, shares, progress, certificates and per-account summaries are removed; durable cleanup tracks physical R2 deletion. Operator-account transfer and provider/backup retention are separate responsibilities.
+
+P2 schema files are **0014** and **0015**; v1.7.1 adds **0016_read_budget.sql** for an atomic playground counter and partial history indexes. v1.7.4 adds **0017_quiz_xp_awards.sql** to record each newly finalized attempt's actual incremental award; historical awards remain unknown rather than fabricated. Existing migrations remain unchanged; apply them in order and budget the one-time backfills. Historical client-scored quiz results still require a verified final retake at 80% for certification, browser coding results remain practice, legacy storage must be reconciled and existing quarantine flags remain enforced. The upload-format update accepts all 56 requested extensions for new uploads; see [installation and policy details](docs/UPLOAD_FORMATS_UPDATE.md).
+
+## Contributing and verification
+
+Run the production behavior and contract gates:
 
 ```bash
-pnpm typecheck               # TypeScript strict typecheck (tsc --noEmit)
-pnpm lint --max-warnings=0   # Strict Promise-safety linting (no floating/misused promises)
-pnpm test                    # 21 test suites (123+ unit & integration tests in Vitest)
-pnpm verify                  # Production readiness structural scan
+pnpm typecheck
+pnpm lint --max-warnings=0
+pnpm test
+pnpm test:security
+pnpm test:integration
+pnpm test:coverage:check
+pnpm docs:validate
+pnpm verify
 ```
 
----
+The V8 gate measures `src/lib`, database behavior, actions, API routes and jobs, including unimported files in those globs. Minimums are 70% lines/functions/statements and 60% branches; `password.ts` requires 95% for every metric. Do not lower thresholds, exclude untested business functions or use generated percentages as evidence without running the tests. React rendering, generated assets and tools have separate verification scopes. Inspect the JSON/HTML coverage report and add assertions for missing behavior rather than tests that merely import a module.
 
-## Cloudflare Deployment
-
-Follow the full runbook in [docs/CLOUDFLARE_DEPLOYMENT.md](docs/CLOUDFLARE_DEPLOYMENT.md):
+Then exercise browser and Worker boundaries. Build/test commands sharing `.next` or `.open-next` must run sequentially:
 
 ```bash
-# 1. Apply schema migrations to Cloudflare D1
-pnpm db:migrate:d1
-
-# 2. Preflight verification, clean build, and deployment
-pnpm deploy:cf
+pnpm exec playwright install chromium
+pnpm test:a11y
+pnpm test:runner
+pnpm build:cf
+pnpm verify:bundle
+pnpm analyze:bundle
+pnpm test:worker
+pnpm benchmark:database
+pnpm benchmark:d1:reads
+pnpm benchmark:execution
 ```
 
----
+For dependency and source-release verification:
 
-## Important Security Notes
+```bash
+pnpm audit:deps
+pnpm sbom:generate
+python3 script/install-security-tools.py
+pnpm scan:secrets
+pnpm release
+pnpm release:check
+```
 
-* **Credential Secrets**: Store secrets using `wrangler secret put ADMIN_EMAIL`, `wrangler secret put GOOGLE_CLIENT_SECRET`, etc. Never commit sensitive keys to source control.
-* **XSS Defense**: Uploaded HTML, XHTML, and SVG files are always served with `Content-Disposition: attachment` to prevent Stored XSS attacks.
-* **No Write Polling**: The ephemeral `/api/online` route and `online_heartbeats` table were permanently eliminated to protect metered Cloudflare D1 write quotas.
-* **Storage Protection**: Monthly R2 uploads are capped at 9.8 GB and 900,000 Class A operations. The global upload switch can be immediately toggled off with `STORAGE_PAUSED=true`.
+The CI secret workflow additionally scans full available Git history. A source ZIP has no Git history to attest. The package includes pinned hash-verified Pyodide/CodeMirror assets, licenses, complete source, migrations and runbooks. Dependencies are installed from the lockfile; databases, uploads, local environment files, raw logs, node_modules and private source maps are excluded.
 
-See [docs/READINESS_REPORT.md](docs/READINESS_REPORT.md) and [MANIFEST.md](MANIFEST.md) for production readiness evidence.
-
+Production defaults retain the original `mahadi.net` / `mahadi-labs` configuration; confirm ownership before use. Staging placeholders intentionally fail deployment preflight. Provision separate app/runner/D1/R2 resources, set real secrets, apply migrations explicitly and complete the [deployment checklist](docs/DEPLOYMENT_CHECKLIST.md) before running `pnpm deploy:cf:staging` or `pnpm deploy:cf`.

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Library, Search } from "lucide-react";
 import { Badge, Button, Card, PageHeader, inputClass } from "@/components/ui";
 import { REFERENCE, STATS } from "@/content";
+import { PageVisitTracker } from "@/components/page-visit-tracker";
 
 export const metadata: Metadata = {
   title: "Python Reference Library",
@@ -144,6 +145,7 @@ export default function ReferencePage() {
           })}
         </div>
       </section>
+      <PageVisitTracker rewardKey="first_reference" />
     </div>
   );
 }

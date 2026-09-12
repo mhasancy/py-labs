@@ -9,13 +9,8 @@ import {
 import { FileList } from "@/components/file-list";
 import { FileUploader } from "@/components/file-uploader";
 import { SharedFileList } from "@/components/shared-file-list";
-import {
-  globalStorageStatus,
-  listFiles,
-  listFileSharesForOwner,
-  listFilesSharedWithUser,
-  storageUsed,
-} from "@/lib/queries";
+import { DriveRefresh } from "@/components/drive-refresh";
+import { globalStorageStatus, listFiles, listFileSharesForOwner, listFilesSharedWithUser, storageUsed } from "@/db/queries/files";
 import { currentUser, signInPath } from "@/lib/session";
 import {
   ALLOWED_EXTENSIONS,
@@ -49,6 +44,7 @@ export default async function FilesPage() {
     id: file.id,
     name: file.name,
     kind: file.kind as FileKind,
+    quarantined: !!file.quarantined,
     size: file.size,
     sizeLabel: formatBytes(file.size),
     createdAt: file.createdAt,
@@ -73,6 +69,7 @@ export default async function FilesPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
+      <DriveRefresh />
       <PageHeader
         eyebrow="Cloud Storage"
         title="PyLabs Drive"

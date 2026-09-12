@@ -4,7 +4,7 @@ import { ArrowLeft, ShieldAlert } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
 import { ButtonLink, Card, PageHeader } from "@/components/ui";
 import { AdminLearnersTable } from "@/components/admin-learners-table";
-import { adminUsers } from "@/lib/queries";
+import { adminUsers } from "@/db/queries/admin";
 import { requireAdmin, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {

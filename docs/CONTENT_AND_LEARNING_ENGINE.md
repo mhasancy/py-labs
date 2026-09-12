@@ -1,145 +1,49 @@
-# Content & Learning Engine Specification
+# Content and learning engine
 
-## 1. Curriculum Structure & Content Pipeline
+The source of curriculum truth is `content/`; `pnpm content` compiles it to `src/content/bundle.json` and typed accessors. Current inventory is 6 modules, 29 lessons, 290 questions and 53 coding exercises. Treat `STATS` in the compiled bundle as authoritative when content changes.
 
-PyLabs is structured as a complete, 6-module interactive Python curriculum.
+## Assessments
 
-### 1.1 Course Architecture
+`src/actions/quiz-submit.ts` exposes authenticated `beginQuiz(scope, targetId)` and `submitQuiz({attemptId,selections})`. Each selection contains only `questionId` and `chosenOptionId`. Client scores, total counts, elapsed times and correctness flags are rejected.
 
-```
-Module 1: Python Fundamentals (Variables, Types, Operators, Input/Output)
-Module 2: Control Flow & Logic (Conditionals, While Loops, For Loops)
-Module 3: Data Structures (Lists, Tuples, Dictionaries, Sets)
-Module 4: Functions & Modularity (Def, Arguments, Scope, Modules, Imports)
-Module 5: Object-Oriented Programming (Classes, Objects, Methods, Inheritance)
-Module 6: Advanced Topics & File Handling (Exceptions, File I/O, Generators, Lambdas)
-```
+The server validates a canonical lesson/module/final target, chooses questions, and issues an unpredictable UUID owned by the session user. The attempt expires after 60 minutes. Lesson questions preserve curriculum order; module and final exams sample 15 and 30 questions respectively. Issuance is limited to 30 attempts per user per hour, including abandoned attempts.
 
-### 1.2 Content Volume & Inventory
-* **Modules**: 6
-* **Lessons**: 29 structured lesson units
-* **Quizzes**: 290 multiple-choice questions
-* **Interactive Exercises**: 53 auto-graded coding challenges
-* **Reference Library**: 171 documented Python functions, keywords, and modules
-* **Cheat Sheets**: 124 categorized syntax and concept cheat-sheet rows
+`assessment_question_snapshots` stores immutable revisioned course questions once per curriculum pool. The issued row stores only ordered question IDs. This avoids copying full question text into every learner attempt. Scoring reads the stored revision, so deploying edited content cannot silently change the answer key for an active attempt.
 
----
+Authenticated client props contain public prompts/options only. The server returns answer keys and explanations after finalization. The curriculum and guest practice are public: this is an unproctored learning assessment, not a secret question bank or identity verification system.
 
-## 2. Build-Time Content Compiler (`script/content.mjs`)
+Finalization uses one conditional SQL insert, a unique issued-attempt key and database triggers. The result, finalized timestamp and missed-question review cards commit together. A repeated submission returns the existing committed result. Missing selections count wrong; unknown/duplicate question IDs and nonexistent options reject the submission. Failed network responses can safely be retried.
 
-Rather than storing curriculum text and quiz questions in the database, all content is maintained in version-controlled JSON files under `content/`:
+Historical client-supplied quiz results remain available to administrators as unverified history. They do not contribute to verified progress, quiz XP or certificate eligibility. Learners must retake their final exam after this security migration.
 
-```
-content/
-├── m1.json ... m6.json       # Lessons, code snippets, theory, exercises
-├── coding-practice.json      # Standalone coding challenges
-├── cheatsheets.json          # Syntax reference tables
-├── related-references.json   # Inter-topic linking graph
-├── reference/                # Categorized standard library docs
-└── quizzes/                  # Module and lesson quiz question banks
-```
+## Python and coding practice
 
-### 2.1 Compilation & Validation Workflow
-When `node script/content.mjs` (or `pnpm content`) runs:
-1. It validates all JSON files against schema expectations.
-2. It aggregates modules, lessons, questions, and references into a single optimized payload: `src/content/bundle.json`.
-3. It generates type-safe TypeScript accessors in `src/content/index.ts`.
-4. It is wired into `package.json` as both `predev` and `prebuild` scripts, ensuring bundle freshness across local development and production builds.
+Python runs only in the learner's browser, using disposable workers on the separately deployed runner origin. See `IMPLEMENTATION_RUNNER.md` and the runner deployment documentation. Neither the application Worker nor D1 executes learner Python. Stop and timeout terminate the worker; the next execution starts with clean state.
 
----
+Coding submissions contain bounded source, hint count and reported stdout. The server compares reported stdout with the canonical expected output for practice feedback. Because browsers can fabricate stdout, matching output is stored as **self-reported practice completion**, with `practice_only=1`, `passed=0` and **zero assessment XP**. Practice completion badges describe practice participation. Viewing a solution no longer pretends to be a server-enforceable mastery rule.
 
-## 3. Client-Side Python WebAssembly Engine (`src/lib/python.ts`)
+## Review schedule
 
-PyLabs executes Python **entirely on the client** inside the learner's browser tab using **Pyodide** (CPython compiled to WebAssembly via Emscripten).
+A missed lesson quiz answer is immediately due. Review submissions contain the stable question ID, selected option ID, curriculum hash and row revision. The server computes correctness and conditionally changes a due row once. Replays, stale revisions, other users' rows, future cards and changed curricula cannot advance the schedule.
 
-### 3.1 Interpreter Details
-* **Pyodide Version**: `v314.0.5`
-* **Python Interpreter**: CPython 3.14
-* **Distribution CDN**: `https://cdn.jsdelivr.net/pyodide/v314.0.5/full/`
-* **Zero Server Overhead**: Cloudflare Workers do not need container runners, Docker sandboxes, or remote code execution endpoints.
+| Box | Wait after a review |
+|---|---|
+| 0 | 10 minutes |
+| 1 | 4 hours |
+| 2 | 1 day |
+| 3 | 3 days |
+| 4 | 7 days |
+| 5 | 16 days |
+| 6 | 35 days |
 
-### 3.2 Runtime Lifecycle & State Machine
-The Pyodide instance is managed as a singleton with reactive state broadcasting:
+Correct answers advance one box; a miss returns to box 0. The scheduling source is `src/lib/review.ts`. Legacy positional cards and cards whose curriculum revision changed are excluded from active statistics and due sessions; retaking a lesson quiz refreshes that lesson's queue from stable current IDs.
 
-```mermaid
-stateDiagram-v2
-    [*] --> idle: Page Mount
-    idle --> loading: User clicks 'Run Code' (first time)
-    loading --> ready: pyodide.js & WASM bundle loaded
-    ready --> running: Executing Python script
-    running --> ready: Execution complete (stdout returned)
-    running --> error: Execution error or syntax exception
-    loading --> error: CDN network failure
-```
+## XP and certificates
 
-### 3.3 Stream Interception & Execution Wrapper
-`src/lib/python.ts` redirects CPython standard streams (`sys.stdout`, `sys.stderr`, `sys.stdin`) into React state:
-* **`setStdout` / `setStderr`**: Captures printed output and error tracebacks.
-* **`setStdin`**: Implements custom prompt modal hooks for Python `input()` calls.
-* **Execution Isolation**: Runs inside an isolated global scope with standard library access.
+Lesson participation earns 10 XP per completed lesson. Verified quizzes earn 5 XP per correct answer in the learner's best result for that target, plus a single 15 XP perfect-result bonus. Retakes and request replays do not repeatedly earn points. Browser practice, notes, reviews and playground runs earn no assessment XP. Indexed database summaries maintain authoritative quiz/lesson totals.
 
----
+A course certificate requires every canonical lesson completed and at least **80%** on a verified final exam. The shared constant is `FINAL_PASS_RATIO` in `assessment-contract.ts`. Issuance atomically rechecks account status, lesson coverage and qualifying result, captures the recipient name, and stores a random UUID and SHA-256 of canonical fields. This hash detects inconsistent stored fields; it is not a digital signature or a substitute for database access control.
 
-## 4. Spaced-Repetition System (Leitner Interval Ladder)
+`/certificate/verify` is the public lookup page. `/api/certificate/verify/[id]` returns only validity, course name, recipient name, issue timestamp and revocation state. It returns no user IDs, grades, email addresses or source code. Revoked certificates cannot verify as valid. Account erasure cascades to issuance records; their previous public URLs then stop verifying.
 
-To promote long-term retention of Python programming concepts, missed quiz questions are routed into an automated spaced-repetition review queue (`src/lib/review.ts`).
-
-### 4.1 Leitner Box Schedule
-Review intervals expand geometrically as learners successfully recall concepts:
-
-| Box Level | Interval Duration | Mastery Status | Next Review Calculation |
-|---|---|---|---|
-| **Box 0** | Immediate (1 hour) | New / Lapsed | `now + 1 * HOUR` |
-| **Box 1** | 1 day (24 hours) | Learning | `now + 1 * DAY` |
-| **Box 2** | 3 days (72 hours) | Familiar | `now + 3 * DAYS` |
-| **Box 3** | 7 days (1 week) | Proficient | `now + 7 * DAYS` |
-| **Box 4** | 14 days (2 weeks) | Advanced | `now + 14 * DAYS` |
-| **Box 5** | 30 days (1 month) | Mastered | `now + 30 * DAYS` |
-
-### 4.2 Spaced Repetition Rules
-* **Correct Recall**: Advances the item by 1 box (up to Box 5).
-* **Lapse (Incorrect Recall)**: Immediately drops the item back to **Box 0**, increments `lapses`, and schedules an immediate re-test.
-* **Mastery Criterion**: Items reaching Box 5 are considered mastered (`isMastered(item) === true`).
-
----
-
-## 5. Gamification, Streaks & Progression (`src/lib/scoring.ts`)
-
-PyLabs derives learner XP, levels, streaks, and ranks from raw historical event records.
-
-### 5.1 Experience Point (XP) Matrix
-```ts
-export const XP = {
-  LESSON_VIEW: 5,        // First time viewing a lesson
-  LESSON_COMPLETE: 20,    // Completing reading and basic lab
-  EXERCISE_PASS: 30,      // Successfully passing an interactive code challenge
-  QUIZ_PER_CORRECT: 10,   // Per correct quiz answer
-  PERFECT_QUIZ_BONUS: 25, // Bonus for 100% quiz score
-  REVIEW_CORRECT: 15,     // Correct spaced-repetition recall
-  DAILY_GOAL_BONUS: 50,   // Meeting daily target lessons
-  STREAK_DAY_BONUS: 20,   // Per day of consecutive learning
-} as const;
-```
-
-### 5.2 Streak Calculation
-* Calculated dynamically by inspecting the user's timestamps in `activity` and `lesson_progress`.
-* Activities are bucketed into UTC calendar days.
-* A streak continues if activity occurred today or yesterday; a 48+ hour gap resets the streak counter to 0.
-
-### 5.3 Badges & Achievements (`src/lib/achievements.ts`)
-* Evaluated dynamically after significant learning events:
-  * `'first_lesson'`, `'first_code'`, `'first_quiz'`
-  * `'streak_3'`, `'streak_7'`, `'streak_30'`
-  * `'module_1_complete'` ... `'module_6_complete'`
-  * `'course_completed'`
-* Earned achievements are recorded in the `achievements` table and showcased on `/achievements` and `/certificate`.
-
-### 5.4 Practice Solutions & Course Certification
-* **Solution Reveal Warning Guard**:
-  * In practice exercises (`src/components/code.tsx`), viewing the official solution forfeits the 25 XP reward for that challenge.
-  * A modal confirmation (`ConfirmModal`) warns the learner before revealing the code.
-* **Course Completion & Certification Requirements (`/certificate`)**:
-  * Complete all 29 core lessons across the 6 modules.
-  * Pass the Comprehensive Final Exam with a score of $\ge 80\%$.
-  * Earns the official verified certificate with a unique tamper-proof ID (e.g., `PQ-1Z-B...`), learner name, completion timestamp, and PDF/print export capabilities.
-
+Run `pnpm test:security` and `pnpm test:integration`. Assessment tests cover ownership, expiry, canonical answer validation, concurrent finalization, bounded issuance, practice classification, review replay protection and certificate eligibility/revocation.

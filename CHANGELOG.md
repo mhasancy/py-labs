@@ -7,6 +7,114 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.7.6] - 2026-09-12
+
+- Extend the design kit so every button resolves to a named variant and size: `primary`, `secondary`, `outline`, `ghost`, `warn`, `danger` and `danger-outline`, plus `xs` through `lg` and `icon`/`icon-sm`/`icon-lg`. Icon-only controls gain a 44px minimum hit area on coarse pointers.
+- Own the dark input, dialog and terminal surfaces through `--input-bg`, `--panel-bg` and `--terminal-bg` tokens instead of repeated `#080812`/`#0d0d18`/`#07070f` literals, and replace one-off emerald/amber/rose/red utilities with the shared `good`/`warn`/`bad` tokens across admin, account, privacy, terms, docs, notifications and playground surfaces.
+- Make dialogs fit short viewports: `DialogContent` now caps its height and scrolls internally, keeps a full-size labelled close control, and the feedback image preview opens at its intended `sm:max-w-4xl`.
+- Guard both confirmation modals against dismissal while an action is pending, and replace the last native `confirm()` in admin notification deletion with the shared modal.
+- Responsive fixes for phones and tablets: the admin mobile drawer locks body scroll and keeps its nav scrollable, the course module meta wraps instead of colliding, the primary nav collapses to icon-only at tablet width, search is reachable from the mobile drawer, text inputs use a 16px mobile size (no iOS focus zoom), long notification/feedback text wraps, and admin learner pagination wraps.
+- Route hand-rolled notifications CTAs through `ButtonLink`, add missing `aria-label`s, and tokenize the leaderboard visibility toggle.
+
+See [V1_7_6_UPDATE.md](docs/V1_7_6_UPDATE.md). This is a UI/theming patch: no migration, dependency, secret, runner-protocol or data-contract change. Executed checks are recorded in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md); unmeasured browser/assistive-technology acceptance remains an operator gate.
+
+## [1.7.5] - 2026-09-08
+
+- Batch Python stdout/stderr transport with bounded UTF-8 messages; flush before prompts and final results so print-heavy programs do not exhaust the streaming message budget prematurely.
+- Pace screen output updates across Playground, lesson and exercise editors; flush on input, Stop and completion, and discard stale scheduled updates when a run is replaced or an editor unmounts.
+- Retain previous output and stable controls in shared code cards. Release exercise Run after execution while progress saves separately; cancelled checks never become practice submissions.
+- Stop practice saves from revalidating the active page. Refresh dirty progress on subsequent navigation or Back/Forward, with bounded same-tab metadata and stale-response guards.
+- Bound CodeMirror rendering for long snippets and clear error highlights by line identity rather than walking the document.
+
+See [V1_7_5_UPDATE.md](docs/V1_7_5_UPDATE.md). Rebuild/restart or deploy both runner and app; the emitted runner now includes `output-buffer.mjs`. No new migration, dependency, secret, or Python engine change. Preserve outstanding migration 0017 and earlier security fixes. Node output-message measurements and unexecuted browser acceptance are distinguished in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md).
+
+## [1.7.4] - 2026-09-08
+
+- Restore distinct cyan answer selection, green/red finalized review, chosen/correct-answer labels and play/retry icons. Server-issued questions and server-only scoring remain authoritative.
+- Show the actual XP added by each committed attempt. Migration 0017 records the best-score improvement and first-perfect bonus atomically; safe retries return the original receipt, repeat/lower results add no duplicate XP, and historical unrecorded awards remain unavailable.
+- Keep previous terminal output visible while a Run starts, prevent prompt focus from scrolling the page, and retain output/help layout through input transitions. Editor autosave no longer requests active-page revalidation; run accounting retains its existing non-refreshing behavior. Toolbar controls wrap and terminal streaming respects a learner who scrolls up.
+- Serialize/coalesce editor saves, protect a switched document from delayed responses, and refresh dirty same-tab Drive data only when Drive is active, including a cached Back/Forward return.
+- Move the administrator collapse/expand control below its header, inside the sidebar and clear of the site navigation; improve keyboard state and mobile drawer focus behavior.
+
+See [V1_7_4_UPDATE.md](docs/V1_7_4_UPDATE.md). Apply **0017_quiz_xp_awards.sql before the app**, preserve configuration/database/uploads, restart both components and hard-refresh clients. No administrator reseeding is required. Protocol v3, the pinned Python/WebAssembly engine and existing execution/storage/security limits are retained. Browser visual execution remains an operator verification gate; current executed evidence is in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md).
+
+## [1.7.3] - 2026-09-08
+
+- Continue the same Python execution across live input prompts after an actual suspend/resume capability probe. Freeze source for that Run; do not replay previous statements or answers.
+- Provide an explicit **Supply input before running** mode for batch stdin. Unsupported live input does not automatically restart the program.
+- Keep Finished/Waiting status stable while preparing a fresh interpreter quietly for the next independent Run. Stop remains available while awaiting input.
+- Enforce five seconds of active elapsed execution, 120 seconds per input wait and a 300-second absolute run lifetime using outside-thread watchdogs and waiting responsiveness checks.
+- Preserve an already running/waiting program across a brief hidden-tab interval within its deadlines; do not initialize Python on a hidden page. Final unmount/pagehide still stop execution and reset activation.
+- Record an authenticated playground run once on actual execution start, with no extra activity writes for input answers. Preserve all 56 upload types, no Python downloads before first Run and the pinned extensionless standard-library resource.
+
+See [V1_7_3_UPDATE.md](docs/V1_7_3_UPDATE.md). Deploy/restart both components with protocol `pylabs-python-v3` and hard-refresh clients. No new migration, dependency version or environment variable is required; migration 0016 remains necessary. Existing admin accounts do not need reseeding. Actual checks belong in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md); no unmeasured browser compatibility or numerical speedup is claimed.
+
+## [1.7.2] - 2026-09-08
+
+- Wait for an explicit valid Run before creating the runner or fetching Python assets. Reset activation after the final editor unmount and on pagehide, including back/forward-cache returns.
+- Keep clean interpreter preparation after Run for subsequent executions; preserve fresh-worker isolation, bounded streamed output and independent watchdogs.
+- Serve the unchanged pinned standard library through `/pyodide/v314.0.5/stdlib`, mapped internally with inline disposition and no redirect or download filename. This reduces the obvious ZIP-download trigger but does not guarantee every download manager's behavior.
+- Check or install pinned assets before `runner:dev` starts, and provide actionable startup-error guidance.
+- Preserve all 56 upload formats and v1.7.1 D1 improvements. No new migration, secret, dependency version or protocol version; migration 0016 remains required.
+
+See [V1_7_2_UPDATE.md](docs/V1_7_2_UPDATE.md). Restart/deploy both app and runner, with the runner first, and hard-reload old tabs. Current executed checks and blocked browser validation are recorded separately from historical evidence in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md).
+
+## [1.7.1] - 2026-09-08
+
+- Prepare one fresh isolated Python interpreter before Run; consume it once, stream bounded output and dispose it after execution. Stop, hidden pages and editor unmount release resources.
+- Keep the trusted runner coordinator available across runs, with versioned session/capability/run checks. Deploy app and runner protocol v2 together; refresh old clients.
+- Add migration 0016 for an atomic playground run counter and partial indexes on verified results and unfinished assessment expiry.
+- Bound notification preview candidate merging and receipt queries while retaining the exact unread count.
+- Preserve all 56 requested upload extensions and loopback development support.
+- Include reproducible native local D1 row-read measurements and browser startup samples. These do not establish hosted daily quota usage or 10,000-user capacity.
+
+See [V1_7_1_UPDATE.md](docs/V1_7_1_UPDATE.md), [D1_READ_QUOTA_STATUS.md](docs/D1_READ_QUOTA_STATUS.md) and [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md). Apply migration 0016 after the existing migrations; no existing migration is edited.
+
+## [1.7.0] - 2026-09-07
+
+### Added
+
+- P2 performance indexes and summary migrations 0014/0015, domain-owned queries, bounded daily aggregation/leaderboard jobs and catch-up for missed closed UTC days.
+- Request-scoped native D1 Sessions for eligible display reads, primary write/authorization barriers and safe request correlation.
+- Public content-addressed curriculum metadata, ETag handling and narrowly scoped operator cache purge.
+- Coverage gates, real HTTP/OpenAPI and Server Action catalogs, accessibility/keyboard scans, production/build SBOM validation and pinned source/history secret detection.
+- Learner self-service erasure with recent authentication, explicit confirmation and atomic current-session revalidation, plus an optional configured privacy contact.
+- Incident, rollback, retention, dependency, accessibility and operational runbooks.
+
+### Changed
+
+- Enable the supported React Compiler configuration, stream actual server dashboard sections and restrict Tailwind scanning to application source.
+- Keep authenticated HTML, files, mutations and errors private/no-store; only public projected metadata/static assets receive public caching.
+- Preserve all P0/P1 scoring, isolation, revocation and durable storage invariants. Per-account summaries and cached identities disappear with account erasure.
+- Update the user guide to the actual XP, certificate, sharing, storage and practice contracts.
+
+### Verification and deployment
+
+- Recorded results and their scope are in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md); measured comparisons are in [PERFORMANCE_IMPROVEMENTS.md](docs/PERFORMANCE_IMPROVEMENTS.md). A command or test definition is not evidence that a hosted gate ran.
+- Apply 0014 then 0015 after unchanged 0001–0013. Existing migration numbers are not recycled. Read [DEPLOYMENT_CHECKLIST.md](docs/DEPLOYMENT_CHECKLIST.md) before deployment.
+- Current-source packaging excludes runtime state and Git history. The inspected existing history contains three historical credential-fallback findings; they are not suppressed or proof of current live credential validity. Rotate any affected credentials and resolve retained history before importing it into a protected deployment repository.
+- No claim of 10,000-learner capacity, WCAG certification, legal compliance, provider rotation or installed external alerts follows from this release.
+
+---
+
+## [1.6.0] - 2026-09-07
+
+### Added
+
+- Server-owned quiz attempts and scoring, immutable certificate issuance/verification, and self-reported coding practice without assessment XP.
+- Independent runner origin with disposable Pyodide workers, validated messages, Stop and external execution deadlines.
+- Distributed authentication/recovery/SMS budgets, versioned runtime-validated password hashing, atomic proof consumption and session revocation.
+- Durable storage reservations, immutable operation ledger, overwrite versions, physical-deletion reconciliation and quarantine.
+- CSP/security headers, bounded diagnostics/retention, privacy erasure, native Worker/CI gates and clean source packaging.
+
+### Compatibility
+
+Historical client-scored results cannot qualify for verified XP/certificates; old sessions/proofs are revoked by the security migration. Storage baseline reconciliation and live credential/provider configuration remain operator responsibilities. This entry describes the prior implementation, not a rerun of its tests in v1.7.
+
+---
+
+> Entries below describe historical pre-hardening behavior. Their statements about browser-earned XP, privacy telemetry, public credentials, availability or compliance do not describe the current implementation. Current contracts are in [API_REFERENCE.md](docs/API_REFERENCE.md), the privacy/terms pages and the v1.7 release records.
+
 ## [1.5.0] - 2026-09-07
 
 ### Added

@@ -204,29 +204,29 @@ export function TerminalTyping() {
 
   return (
     <div
-      className="terminal-window w-full h-full min-h-[260px] flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#07070f] text-left shadow-xl shadow-slate-900/5 dark:shadow-2xl transition-all hover:border-primary/40 card-glow-top"
+      className="terminal-window w-full h-full min-h-[260px] flex flex-col overflow-hidden rounded-2xl border border-border bg-terminal-bg text-left shadow-xl shadow-slate-900/5 dark:shadow-2xl transition-all hover:border-primary/40 card-glow-top"
       aria-label="Interactive Python terminal simulation"
       role="presentation"
     >
       {/* Terminal Title Bar */}
-      <div className="terminal-titlebar flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-[#0d0d18] px-4 py-2.5 sm:px-5">
+      <div className="terminal-titlebar flex shrink-0 items-center justify-between gap-3 border-b border-border bg-bg-subtle px-4 py-2.5 sm:px-5">
         <div className="flex items-center gap-2 shrink-0">
           <span className="h-3 w-3 rounded-full bg-[#ff5f56]" />
           <span className="h-3 w-3 rounded-full bg-[#ffbd2e]" />
           <span className="h-3 w-3 rounded-full bg-[#27c93f]" />
-          <span className="ml-1.5 font-mono text-xs text-slate-700 dark:text-muted-fg tracking-tight font-medium whitespace-nowrap">
+          <span className="ml-1.5 font-mono text-xs text-muted-fg tracking-tight font-medium whitespace-nowrap">
             python3.14 --interactive
           </span>
         </div>
         {currentSnippet.comment ? (
-          <span className="hidden sm:inline-block font-mono text-xs text-slate-500 dark:text-muted-fg whitespace-nowrap truncate max-w-[180px] lg:max-w-[240px]">
+          <span className="hidden sm:inline-block font-mono text-xs text-muted-fg whitespace-nowrap truncate max-w-[180px] lg:max-w-[240px]">
             {currentSnippet.comment}
           </span>
         ) : null}
       </div>
 
       {/* Terminal Body */}
-      <div className="flex-1 p-5 sm:p-6 font-mono text-sm leading-relaxed bg-white dark:bg-[#07070f] overflow-hidden flex flex-col justify-between">
+      <div className="flex-1 p-5 sm:p-6 font-mono text-sm leading-relaxed bg-terminal-bg overflow-hidden flex flex-col justify-between">
         <div className="space-y-1.5">
           {/* Completed lines */}
           {completedLines.map((line, i) => (

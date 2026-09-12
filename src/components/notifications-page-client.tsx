@@ -17,6 +17,7 @@ import {
   Eye,
   LogIn,
 } from "lucide-react";
+import { Button, ButtonLink } from "@/components/ui";
 import { ClientDate } from "@/components/client-date";
 import {
   markNotificationReadAction,
@@ -24,7 +25,8 @@ import {
   clearNotificationAction,
   clearAllNotificationsAction,
 } from "@/app/actions/notifications";
-import type { NotificationItem } from "@/lib/queries";
+import type { NotificationItem } from "@/db/queries/notifications";
+import { remainingUnread } from "@/lib/notification-validation";
 
 type NotificationsPageClientProps = {
   initialNotifications: NotificationItem[];
@@ -40,13 +42,13 @@ export function NotificationsPageClient({
   isSignedIn,
 }: NotificationsPageClientProps) {
   const [filter, setFilter] = useState<"all" | "unread">("all");
-  const [readIds, setReadIds] = useState<number[]>(() =>
-    selectedId && isSignedIn ? [selectedId] : [],
-  );
+  const [readIds, setReadIds] = useState<number[]>([]);
   const [clearedIds, setClearedIds] = useState<number[]>([]);
   const [markedAllRead, setMarkedAllRead] = useState(false);
   const [clearedAll, setClearedAll] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const [mutationError, setMutationError] = useState("");
+  const [status, setStatus] = useState("");
   const highlightedRef = useRef<HTMLDivElement>(null);
 
   const readIdSet = new Set(readIds);
@@ -61,10 +63,7 @@ export function NotificationsPageClient({
     isRead: n.isRead || markedAllRead || readIdSet.has(n.id),
   }));
 
-  const localUnreadCount = notifications.filter((n) => !n.isRead).length;
-  const unreadCount = markedAllRead || clearedAll
-    ? 0
-    : Math.min(localUnreadCount, Math.max(0, initialUnreadCount));
+  const unreadCount = remainingUnread(initialUnreadCount, initialNotifications, readIds, clearedIds, markedAllRead, clearedAll);
 
   const filteredNotifications =
     filter === "unread"
@@ -77,37 +76,29 @@ export function NotificationsPageClient({
       highlightedRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
     }
     if (selectedId && isSignedIn) {
-      void markNotificationReadAction(selectedId);
+      void markNotificationReadAction(selectedId).then(result => {
+        if (result.ok) setReadIds(prev => prev.includes(selectedId) ? prev : [...prev, selectedId]);
+        else setMutationError("The selected notification could not be marked as read.");
+      }).catch(() => setMutationError("The selected notification could not be marked as read."));
     }
   }, [selectedId, isSignedIn]);
 
-  const handleMarkRead = (id: number) => {
-    setReadIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  const runMutation = (action: () => Promise<{ ok: boolean; error?: string }>, commit: () => void, message: string) => {
+    if (isPending) return;
+    setMutationError("");
     startTransition(async () => {
-      await markNotificationReadAction(id);
+      try {
+        const result = await action();
+        if (!result.ok) { setMutationError(result.error || "The update failed. Please try again."); return; }
+        commit();
+        setStatus(message);
+      } catch { setMutationError("The update failed. Your notifications have not been changed here; try again."); }
     });
   };
-
-  const handleMarkAllRead = () => {
-    setMarkedAllRead(true);
-    startTransition(async () => {
-      await markAllNotificationsReadAction();
-    });
-  };
-
-  const handleClear = (id: number) => {
-    setClearedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
-    startTransition(async () => {
-      await clearNotificationAction(id);
-    });
-  };
-
-  const handleClearAll = () => {
-    setClearedAll(true);
-    startTransition(async () => {
-      await clearAllNotificationsAction();
-    });
-  };
+  const handleMarkRead = (id: number) => runMutation(() => markNotificationReadAction(id), () => setReadIds(prev => prev.includes(id) ? prev : [...prev, id]), "Notification marked as read.");
+  const handleMarkAllRead = () => runMutation(markAllNotificationsReadAction, () => setMarkedAllRead(true), "All notifications marked as read.");
+  const handleClear = (id: number) => runMutation(() => clearNotificationAction(id), () => setClearedIds(prev => prev.includes(id) ? prev : [...prev, id]), "Notification cleared.");
+  const handleClearAll = () => runMutation(clearAllNotificationsAction, () => setClearedAll(true), "All notifications cleared.");
 
   const getTypeBadge = (type: string) => {
     switch (type) {
@@ -141,6 +132,8 @@ export function NotificationsPageClient({
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+      <p role="status" aria-live="polite" className="sr-only">{status}</p>
+      <p role="alert" className="mb-3 text-sm text-bad">{mutationError}</p>
       {/* Back Link & Header */}
       <div className="mb-6">
         <Link
@@ -167,29 +160,29 @@ export function NotificationsPageClient({
           {/* Quick Action Buttons */}
           <div className="flex flex-wrap items-center gap-2">
             {unreadCount > 0 && isSignedIn ? (
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 onClick={handleMarkAllRead}
                 disabled={isPending}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-fg transition-all hover:bg-bg-subtle hover:border-border/80 shadow-sm"
                 data-testid="button-mark-all-read-page"
               >
                 <CheckCheck size={14} className="text-primary" />
                 <span>Mark all as read</span>
-              </button>
+              </Button>
             ) : null}
 
             {notifications.length > 0 && isSignedIn ? (
-              <button
+              <Button
+                variant="danger-outline"
                 type="button"
                 onClick={handleClearAll}
                 disabled={isPending}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-fg transition-all hover:bg-bad/10 hover:text-bad hover:border-bad/30 shadow-sm"
                 data-testid="button-clear-all-page"
               >
                 <Trash2 size={13} />
                 <span>Clear all</span>
-              </button>
+              </Button>
             ) : null}
           </div>
         </div>
@@ -202,21 +195,23 @@ export function NotificationsPageClient({
             <span className="font-semibold text-fg">Browsing public announcements.</span>{" "}
             Sign in to receive personalized alerts and notifications about your feedback solutions.
           </div>
-          <Link
+          <ButtonLink
             href="/signin?next=/notifications"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-fg hover:opacity-90 transition-opacity shrink-0"
+            size="sm"
+            className="shrink-0"
           >
             <LogIn size={13} />
             <span>Sign in</span>
-          </Link>
+          </ButtonLink>
         </div>
       ) : null}
 
       {/* Filter Tabs */}
       <div className="mb-6 flex items-center justify-between border-b border-border/80 pb-3">
         <div className="flex items-center gap-2">
-          <button
+          <Button variant="ghost"
             type="button"
+            aria-pressed={filter === "all"}
             onClick={() => setFilter("all")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
               filter === "all"
@@ -233,10 +228,11 @@ export function NotificationsPageClient({
             >
               {notifications.length}
             </span>
-          </button>
+          </Button>
 
-          <button
+          <Button variant="ghost"
             type="button"
+            aria-pressed={filter === "unread"}
             onClick={() => setFilter("unread")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
               filter === "unread"
@@ -255,7 +251,7 @@ export function NotificationsPageClient({
                 {unreadCount}
               </span>
             ) : null}
-          </button>
+          </Button>
         </div>
 
         <div className="text-xs text-muted-fg">
@@ -329,55 +325,57 @@ export function NotificationsPageClient({
                 </h2>
 
                 {/* Full Message Body */}
-                <div className="text-sm text-fg/90 leading-relaxed whitespace-pre-wrap mb-4">
+                <div className="text-sm text-fg/90 leading-relaxed whitespace-pre-wrap break-words mb-4">
                   {item.message}
                 </div>
 
                 {/* Card Footer Actions */}
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border/60">
                   <div className="flex items-center gap-2">
-                    {item.link ? (
-                      <Link
+                    {item.link && !item.link.startsWith("/logs") ? (
+                      <ButtonLink
                         href={item.link}
+                        size="sm"
                         onClick={() => {
                           if (!item.isRead && isSignedIn) handleMarkRead(item.id);
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-fg hover:opacity-95 shadow-sm transition-all"
                         data-testid={`link-card-action-${item.id}`}
                       >
-                        <span>
-                          {item.link === "/logs" ? "View Release Logs" : "Open Link"}
-                        </span>
+                        <span>Open Link</span>
                         <ExternalLink size={12} />
-                      </Link>
+                      </ButtonLink>
                     ) : null}
                   </div>
 
                   {isSignedIn ? (
                     <div className="flex items-center gap-2 ml-auto">
                       {!item.isRead ? (
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           type="button"
+                          disabled={isPending}
                           onClick={() => handleMarkRead(item.id)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-border/80 bg-card px-2.5 py-1.5 text-xs font-medium text-muted-fg hover:bg-bg-subtle hover:text-fg transition-colors"
                           title="Mark as read"
                           data-testid={`btn-mark-read-${item.id}`}
                         >
                           <Check size={12} />
                           <span>Mark read</span>
-                        </button>
+                        </Button>
                       ) : null}
 
-                      <button
+                      <Button
+                        variant="danger-outline"
+                        size="sm"
                         type="button"
+                        disabled={isPending}
                         onClick={() => handleClear(item.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-border/80 bg-card px-2.5 py-1.5 text-xs font-medium text-muted-fg hover:bg-bad/10 hover:text-bad hover:border-bad/30 transition-colors"
                         title="Clear notification"
                         data-testid={`btn-clear-${item.id}`}
                       >
                         <Trash2 size={12} />
                         <span>Clear</span>
-                      </button>
+                      </Button>
                     </div>
                   ) : null}
                 </div>
@@ -396,18 +394,18 @@ export function NotificationsPageClient({
             </h3>
             <p className="mt-1 text-sm text-muted-fg">
               {filter === "unread"
-                ? "You are completely caught up!"
+                ? (unreadCount > 0 ? "Older unread notifications remain outside this page. Use Mark all as read to acknowledge them." : "You are caught up.")
                 : "You don't have any notifications at the moment."}
             </p>
             {filter === "unread" && notifications.length > 0 ? (
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setFilter("all")}
                 className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/5 transition-colors"
               >
                 <Filter size={13} />
                 <span>Show all notifications</span>
-              </button>
+              </Button>
             ) : null}
           </div>
         )}
