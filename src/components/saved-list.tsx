@@ -54,13 +54,13 @@ export function SavedList({ groups }: SavedListProps) {
           <section key={group.kind}>
             <h2 className="text-lg font-semibold">{group.label}</h2>
             <ul
-              className="mt-3 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card"
+              className="mt-3 grid gap-3 sm:grid-cols-2"
               role="list"
             >
               {group.items.map((item) => (
                 <li
                   key={item.id}
-                  className="flex items-center gap-3 p-3 sm:px-4"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 sm:px-4 transition-colors hover:border-primary/45"
                 >
                   <Link
                     href={item.href}
