@@ -133,6 +133,8 @@ async function execute(request) {
         // An explicitly supplied stdin buffer is consumed once, never replayed.
         if (cursor < lines.length)
             return Promise.resolve(lines[cursor++]);
+        if (!request.interactive)
+            throw new Error("EOFError: EOF when reading a line");
         const text = typeof prompt === "string" ? prompt : "";
         const input = { runId: request.runId, promptId: crypto.randomUUID(), prompt: new TextDecoder().decode(encoder.encode(text).subarray(0, MAX_PROMPT_BYTES - 4)), index: taken++ };
         return new Promise((resolve, reject) => {
