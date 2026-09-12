@@ -206,3 +206,63 @@ export async function setDailyGoal(userId: number, goal: number): Promise<void> 
     .where(eq(users.id, userId))
     .run();
 }
+
+/* ----------------------------------------------------------- font preferences */
+
+export type StoredFontPreferences = {
+  globalScale: number;
+  localScales: Record<string, number>;
+};
+
+export async function getUserFontPreferences(
+  userId: number,
+): Promise<StoredFontPreferences | null> {
+  try {
+    const row = await rawGet<{
+      global_scale: number;
+      local_scales: string;
+    }>(
+      `SELECT global_scale, local_scales FROM user_font_preferences WHERE user_id = ?`,
+      userId,
+    );
+    if (!row) return null;
+    let localScales: Record<string, number> = {};
+    try {
+      localScales = JSON.parse(row.local_scales || "{}");
+    } catch {
+      localScales = {};
+    }
+    return {
+      globalScale: Number(row.global_scale) || 1.0,
+      localScales: typeof localScales === "object" && localScales !== null ? localScales : {},
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function setUserFontPreferences(
+  userId: number,
+  prefs: { globalScale: number; localScales: Record<string, number> },
+): Promise<void> {
+  const stamp = Date.now();
+  const safeGlobal = Math.max(0.85, Math.min(1.40, Number(prefs.globalScale) || 1.0));
+  const safeLocalJson = JSON.stringify(prefs.localScales ?? {});
+  try {
+    await rawRun(
+      `INSERT INTO user_font_preferences (user_id, global_scale, local_scales, updated_at)
+       VALUES (?, ?, ?, ?)
+       ON CONFLICT(user_id) DO UPDATE SET
+         global_scale = excluded.global_scale,
+         local_scales = excluded.local_scales,
+         updated_at = excluded.updated_at`,
+      userId,
+      safeGlobal,
+      safeLocalJson,
+      stamp,
+    );
+  } catch {
+    // Graceful fallback if table is waiting for remote D1 execution
+  }
+}
+
