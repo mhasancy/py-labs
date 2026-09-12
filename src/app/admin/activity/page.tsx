@@ -66,28 +66,28 @@ export default async function AdminActivityPage() {
         </div>
 
         {activity.length ? (
-          <ul className="mt-4 divide-y divide-border" role="list">
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2" role="list">
             {activity.map((event) => (
               <li
                 key={event.id}
-                className="flex flex-col gap-1.5 py-3.5 sm:flex-row sm:items-center sm:justify-between hover:bg-bg-subtle/40 px-2 rounded-lg transition-colors"
+                className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-bg-subtle/30 px-3.5 py-2.5 transition-colors hover:bg-bg-subtle/60"
               >
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <Badge tone="neutral">
+                <div className="flex min-w-0 items-center gap-2 truncate">
+                  <Badge tone="neutral" className="shrink-0">
                     {event.kind.replace(/-/g, " ")}
                   </Badge>
-                  <span className="text-sm font-semibold text-fg">
+                  <span className="truncate text-sm font-semibold text-fg">
                     {event.name ?? event.email ?? "System"}
                   </span>
                   {event.detail ? (
-                    <span className="text-sm text-muted-fg">
+                    <span className="truncate text-sm text-muted-fg">
                       {event.detail}
                     </span>
                   ) : null}
                 </div>
                 <ClientDate
                   stamp={event.createdAt}
-                  className="whitespace-nowrap text-xs text-muted-fg"
+                  className="shrink-0 whitespace-nowrap text-xs text-muted-fg"
                 />
               </li>
             ))}

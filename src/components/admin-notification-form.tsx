@@ -66,7 +66,7 @@ export function AdminNotificationForm() {
             <button
               type="button"
               onClick={() => setTargetType("broadcast")}
-              className={`flex h-9 items-center justify-center gap-1.5 rounded-lg border px-2 text-xs font-semibold transition-all ${
+              className={`flex h-10 items-center justify-center gap-1.5 rounded-lg border px-2 text-xs font-semibold transition-all ${
                 targetType === "broadcast"
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-border bg-bg-subtle text-muted-fg hover:bg-card hover:text-fg"
@@ -79,7 +79,7 @@ export function AdminNotificationForm() {
             <button
               type="button"
               onClick={() => setTargetType("specific")}
-              className={`flex h-9 items-center justify-center gap-1.5 rounded-lg border px-2 text-xs font-semibold transition-all ${
+              className={`flex h-10 items-center justify-center gap-1.5 rounded-lg border px-2 text-xs font-semibold transition-all ${
                 targetType === "specific"
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-border bg-bg-subtle text-muted-fg hover:bg-card hover:text-fg"
