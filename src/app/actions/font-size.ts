@@ -1,0 +1,69 @@
+"use server";
+
+import { cookies } from "next/headers";
+import { currentUser } from "@/lib/session";
+import { setUserFontPreferences, getUserFontPreferences } from "@/db/queries/users";
+import { FONT_SCALE_COOKIE, clampFontScale, DEFAULT_FONT_SCALE } from "@/lib/font-size";
+
+/**
+ * Persists font size preferences to server cookie and user account in the database.
+ */
+export async function saveFontPreferencesAction(params: {
+  globalScale: number;
+  localScales: Record<string, number>;
+  activeScale: number;
+}): Promise<{ ok: boolean }> {
+  try {
+    const store = await cookies();
+    const safeActive = clampFontScale(params.activeScale);
+    store.set(FONT_SCALE_COOKIE, String(safeActive), {
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+      sameSite: "lax",
+    });
+
+    const user = await currentUser();
+    if (user) {
+      await setUserFontPreferences(user.id, {
+        globalScale: clampFontScale(params.globalScale),
+        localScales: params.localScales,
+      });
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false };
+  }
+}
+
+/**
+ * Reads initial font scale from server cookie for SSR.
+ */
+export async function getServerFontScale(): Promise<number> {
+  try {
+    const store = await cookies();
+    const cookieVal = store.get(FONT_SCALE_COOKIE)?.value;
+    if (cookieVal) {
+      const parsed = parseFloat(cookieVal);
+      if (!isNaN(parsed)) return clampFontScale(parsed);
+    }
+    return DEFAULT_FONT_SCALE;
+  } catch {
+    return DEFAULT_FONT_SCALE;
+  }
+}
+
+/**
+ * Fetches stored font preferences for the signed-in user if available.
+ */
+export async function getAccountFontPreferences(): Promise<{
+  globalScale: number;
+  localScales: Record<string, number>;
+} | null> {
+  try {
+    const user = await currentUser();
+    if (!user) return null;
+    return await getUserFontPreferences(user.id);
+  } catch {
+    return null;
+  }
+}

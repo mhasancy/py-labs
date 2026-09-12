@@ -10,6 +10,9 @@ import { XpToastContainer } from "@/components/xp-toast";
 import { ActiveTimerBar } from "@/components/active-timer-bar";
 import { Toaster } from "@/components/ui/toaster";
 import { ForcePasswordChangeModal } from "@/components/force-password-change-modal";
+import { FontSizeProvider } from "@/components/font-size-provider";
+import { FontSizeControl } from "@/components/font-size-control";
+import { getServerFontScale, getAccountFontPreferences } from "@/app/actions/font-size";
 import { getTheme } from "@/lib/theme";
 import "./globals.css";
 
@@ -125,15 +128,30 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const theme = await getTheme();
+  const [theme, initialScale, accountPreferences] = await Promise.all([
+    getTheme(),
+    getServerFontScale(),
+    getAccountFontPreferences(),
+  ]);
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html
       lang="en"
       className={theme === "dark" ? "dark" : undefined}
+      style={
+        initialScale && initialScale !== 1
+          ? ({ "--font-scale": initialScale } as React.CSSProperties)
+          : undefined
+      }
       data-scroll-behavior="smooth"
     >
       <head>
+        <script
+          nonce={nonce}
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var p=window.location.pathname;var l=JSON.parse(localStorage.getItem('pylabs_font_local_scales')||'{}');var g=parseFloat(localStorage.getItem('pylabs_font_scale'));var s=l[p]||g;if(s&&s>=0.85&&s<=1.40){document.documentElement.style.setProperty('--font-scale',s);}}catch(e){}})();`,
+          }}
+        />
         <script
           type="application/ld+json"
           nonce={nonce}
@@ -143,34 +161,40 @@ export default async function RootLayout({
       <body
         className="flex min-h-dvh flex-col antialiased dot-grid-bg"
       >
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-fg"
+        <FontSizeProvider
+          initialScale={initialScale}
+          accountPreferences={accountPreferences}
         >
-          Skip to content
-        </a>
-        <a
-          href="#navigation"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-fg"
-        >
-          Skip to navigation
-        </a>
-        <NavigationProgress />
-        <LearningRefresh />
-        <Nav />
-        <main
-          id="main"
-          tabIndex={-1}
-          className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10"
-        >
-          {children}
-        </main>
-        <Footer />
-        <FeedbackButton />
-        <XpToastContainer />
-        <ActiveTimerBar />
-        <Toaster />
-        <ForcePasswordChangeModal />
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-fg"
+          >
+            Skip to content
+          </a>
+          <a
+            href="#navigation"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-fg"
+          >
+            Skip to navigation
+          </a>
+          <NavigationProgress />
+          <LearningRefresh />
+          <Nav />
+          <main
+            id="main"
+            tabIndex={-1}
+            className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10"
+          >
+            {children}
+          </main>
+          <Footer />
+          <FeedbackButton />
+          <FontSizeControl variant="floating" />
+          <XpToastContainer />
+          <ActiveTimerBar />
+          <Toaster />
+          <ForcePasswordChangeModal />
+        </FontSizeProvider>
       </body>
     </html>
   );
