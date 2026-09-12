@@ -101,11 +101,24 @@ export type AdminUsersPage = {
   totalPages: number;
 };
 
+export type AdminUserSortField =
+  | "name"
+  | "status"
+  | "xp"
+  | "lessons"
+  | "accuracy"
+  | "leaderboard"
+  | "lastSeen";
+
+export type AdminUserSortOrder = "asc" | "desc";
+
 /** Server-side admin pagination; search, aggregation, ordering, and slicing run in SQL. */
 export async function adminUsers(
   search = "",
   requestedPage = 1,
   requestedPageSize = 25,
+  sortField: AdminUserSortField = "lastSeen",
+  sortOrder: AdminUserSortOrder = "desc",
 ): Promise<AdminUsersPage> {
   const pageSize = Math.min(100, Math.max(10, Math.trunc(requestedPageSize)));
   const term = search.trim().toLowerCase();
@@ -122,6 +135,27 @@ export async function adminUsers(
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const page = Math.min(totalPages, Math.max(1, Math.trunc(requestedPage)));
   const offset = (page - 1) * pageSize;
+
+  const dir = sortOrder === "asc" ? "ASC" : "DESC";
+  let orderClause = `COALESCE(u.last_seen_at, u.created_at, 0) ${dir}, u.id ${dir}`;
+
+  if (sortField === "name") {
+    orderClause = `lower(COALESCE(u.name, u.username, '')) ${dir}, u.id ${dir}`;
+  } else if (sortField === "status") {
+    orderClause = `u.active ${dir}, u.id ${dir}`;
+  } else if (sortField === "xp") {
+    const xpExpr = `(COALESCE(s.lessons_completed, 0) * ${XP.lessonCompleted} + COALESCE(s.exercises_passed, 0) * ${XP.exercisePassed} + COALESCE(s.quiz_points, 0) * ${XP.quizCorrect} + COALESCE(s.perfect_quizzes, 0) * ${XP.perfectQuizBonus})`;
+    orderClause = `${xpExpr} ${dir}, u.id ${dir}`;
+  } else if (sortField === "lessons") {
+    orderClause = `COALESCE(s.lessons_completed, 0) ${dir}, u.id ${dir}`;
+  } else if (sortField === "accuracy") {
+    orderClause = `(CASE WHEN COALESCE(s.answered, 0) > 0 THEN (s.quiz_points * 1.0 / s.answered) ELSE 0 END) ${dir}, u.id ${dir}`;
+  } else if (sortField === "leaderboard") {
+    const xpExpr = `(COALESCE(s.lessons_completed, 0) * ${XP.lessonCompleted} + COALESCE(s.exercises_passed, 0) * ${XP.exercisePassed} + COALESCE(s.quiz_points, 0) * ${XP.quizCorrect} + COALESCE(s.perfect_quizzes, 0) * ${XP.perfectQuizBonus})`;
+    orderClause = `(CASE WHEN COALESCE(s.included, 0) = 0 THEN 0 WHEN ${xpExpr} = 0 THEN 1 ELSE 2 END) ${dir}, u.id ${dir}`;
+  } else if (sortField === "lastSeen") {
+    orderClause = `COALESCE(u.last_seen_at, u.created_at, 0) ${dir}, u.id ${dir}`;
+  }
 
   const rows = await rawAll<{
     id: number;
@@ -149,7 +183,7 @@ export async function adminUsers(
             s.answered AS answered,s.quiz_points AS correct,s.perfect_quizzes AS perfect
      FROM users u JOIN user_learning_stats s ON s.user_id=u.id
      WHERE ? = '' OR lower(u.name) LIKE ? OR lower(u.email) LIKE ? OR lower(COALESCE(u.username, '')) LIKE ?
-     ORDER BY u.last_seen_at DESC, u.id DESC LIMIT ? OFFSET ?`,
+     ORDER BY ${orderClause} LIMIT ? OFFSET ?`,
     term,
     pattern,
     pattern,

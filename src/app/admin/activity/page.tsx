@@ -66,7 +66,7 @@ export default async function AdminActivityPage() {
         </div>
 
         {activity.length ? (
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2" role="list">
+          <ul className="mt-4 grid grid-cols-2 gap-3" role="list">
             {activity.map((event) => (
               <li
                 key={event.id}
