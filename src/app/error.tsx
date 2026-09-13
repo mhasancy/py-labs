@@ -17,8 +17,8 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <div className="page-center">
-      <div className="w-full max-w-xl">
+    <div className="mx-auto max-w-xl py-12 text-center">
+      <div className="card p-8">
         <p className="text-sm font-semibold text-bad">Something went wrong</p>
         <h1 className="mt-2 text-2xl font-bold">This page could not load.</h1>
         <p className="mt-3 text-sm text-muted-fg">
