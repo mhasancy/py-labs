@@ -13,8 +13,8 @@
       "custom_domain": true
     },
     {
-      "pattern": "pylabs.mahadi.net",
-      "custom_domain": true
+      "pattern": "pylabs.mahadi.net/*",
+      "zone_name": "mahadi.net"
     }
   ],
   "vars": {

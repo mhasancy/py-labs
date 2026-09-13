@@ -11,7 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Button, Input } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { adminSendFeedbackSolutionAction } from "@/app/actions/notifications";
 
 type AdminFeedbackSolutionModalProps = {
@@ -103,17 +103,6 @@ export function AdminFeedbackSolutionModal({
               placeholder="Explain the fix, resolution, or instructions for this learner..."
               defaultValue={`Hi ${userName?.split(" ")[0] ?? "there"},\n\nWe have resolved the issue you reported. Please try again, and feel free to let us know if you need any more help!`}
               className="w-full rounded-lg border border-border bg-bg p-3 text-sm text-fg placeholder:text-muted-fg/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-fg">
-              Destination Link (Optional)
-            </label>
-            <Input
-              name="link"
-              defaultValue="/dashboard"
-              placeholder="/dashboard, /signup, etc."
             />
           </div>
 

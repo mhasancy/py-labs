@@ -16,7 +16,7 @@ import {
   FileCode,
   Sparkles,
 } from "lucide-react";
-import { Card, PageHeader, Badge, ButtonLink } from "@/components/ui";
+import { Card, PageHeader, Badge } from "@/components/ui";
 import { PrivacyContact } from "@/components/privacy-contact";
 import { PageVisitTracker } from "@/components/page-visit-tracker";
 

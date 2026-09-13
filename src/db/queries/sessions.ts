@@ -1,9 +1,8 @@
 /** Server-only sessions data access. See docs/ARCHITECTURE.md for consistency boundaries. */
 import "server-only";
 import { sessionTokenHash } from "@/lib/auth-security";
-import { rawRun, rawGet, getDb } from "@/db/client";
+import { rawRun, rawGet, rawAll, getDb } from "@/db/client";
 import { sessions } from "@/db/schema";
-import { isAdminEmail } from "@/lib/roles";
 import type { User } from "@/lib/scoring";
 import { eq, sql } from "drizzle-orm";
 import { now, DAY } from "./shared";
@@ -45,6 +44,56 @@ export async function deleteSession(token: string): Promise<void> {
 
 export async function deleteSessionsForUser(userId: number): Promise<void> {
   await (await getDb()).delete(sessions).where(eq(sessions.userId, userId)).run();
+}
+
+export type UserSessionInfo = {
+  id: string;
+  isCurrent: boolean;
+  createdAt: number;
+  lastSeenAt: number;
+  expiresAt: number;
+};
+
+export async function getActiveSessionsForUser(
+  userId: number,
+  currentToken?: string,
+): Promise<UserSessionInfo[]> {
+  const currentHash =
+    currentToken && /^[A-Za-z0-9_-]{43}$/.test(currentToken)
+      ? sessionTokenHash(currentToken)
+      : null;
+
+  const rows = await rawAll<{
+    token: string;
+    created_at: number;
+    last_seen_at: number;
+    expires_at: number;
+  }>(
+    "SELECT token, created_at, last_seen_at, expires_at FROM sessions WHERE user_id = ? AND expires_at > ? ORDER BY last_seen_at DESC",
+    userId,
+    now(),
+  );
+
+  return rows.map((r) => ({
+    id: r.token.slice(0, 10),
+    isCurrent: r.token === currentHash,
+    createdAt: r.created_at,
+    lastSeenAt: r.last_seen_at,
+    expiresAt: r.expires_at,
+  }));
+}
+
+export async function deleteOtherSessionsForUser(
+  userId: number,
+  currentToken: string,
+): Promise<number> {
+  if (!/^[A-Za-z0-9_-]{43}$/.test(currentToken)) return 0;
+  const currentHash = sessionTokenHash(currentToken);
+  return await rawRun(
+    "DELETE FROM sessions WHERE user_id = ? AND token != ?",
+    userId,
+    currentHash,
+  );
 }
 
 export async function pruneExpiredSessions(): Promise<void> {

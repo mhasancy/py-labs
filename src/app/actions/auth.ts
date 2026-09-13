@@ -58,6 +58,8 @@ import {
   createAdminRecoveryRequest,
   deleteSessionsForUser,
 } from "@/db/queries/auth";
+import { deleteOtherSessionsForUser } from "@/db/queries/sessions";
+import { rawRun } from "@/db/client";
 import {
   logActivity,
 } from "@/db/queries/learning";
@@ -70,6 +72,7 @@ import {
   requireUser,
   requireRecentAuthentication,
   SESSION_COOKIE,
+  currentSessionToken,
 } from "@/lib/session";
 import {
   generateOtp,
@@ -460,6 +463,7 @@ export async function updateMyProfile(
   }
 
   await setUserProfile(me.id, { name, school: school || null });
+  await rawRun("UPDATE users SET force_name_change = 0 WHERE id = ?", me.id);
   await logActivity(me.id, "profile-change", school ? `${name} · ${school}` : name);
   revalidatePath("/account");
   revalidatePath("/dashboard");
@@ -884,4 +888,26 @@ export async function signOutAllDevices(): Promise<void> {
   await endSession();
   revalidatePath("/", "layout");
   redirect("/signin?reason=signed-out-all");
+}
+
+/**
+ * Signs out of all sessions except the current browser session.
+ * Fixes multi-device timer pauses while keeping the learner signed in.
+ */
+export async function signOutOtherDevices(): Promise<{ ok: boolean; count?: number; message?: string }> {
+  try {
+    const me = await requireUser();
+    const token = await currentSessionToken();
+    if (!token) {
+      return { ok: false, message: "No active session found." };
+    }
+    const count = await deleteOtherSessionsForUser(me.id, token);
+    await logActivity(me.id, "auth-signout-others", `cleared other sessions`);
+    revalidatePath("/dashboard");
+    revalidatePath("/account");
+    revalidatePath("/", "layout");
+    return { ok: true, count, message: "Successfully signed out of all other devices." };
+  } catch {
+    return { ok: false, message: "Could not sign out of other devices." };
+  }
 }

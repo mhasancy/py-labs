@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, MessageSquare, ShieldAlert, Monitor, Smartphone, Tablet, Compass } from "lucide-react";
+import { ArrowLeft, MessageSquare, ShieldAlert, Monitor, Smartphone, Tablet, Compass, Globe, ExternalLink } from "lucide-react";
 import { Badge, ButtonLink, Card, PageHeader } from "@/components/ui";
 import { Crumbs } from "@/components/crumbs";
 import { AdminFeedbackDelete } from "@/components/admin-feedback-delete";
@@ -184,7 +184,24 @@ export default async function AdminFeedbackPage() {
                             title={telemetry.url}
                           >
                             <Compass size={13} className="text-primary shrink-0" />
-                            <span className="truncate">{telemetry.url}</span>
+                            <a
+                              href={telemetry.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="truncate text-primary hover:underline font-mono inline-flex items-center gap-1"
+                            >
+                              <span>{telemetry.url}</span>
+                              <ExternalLink size={10} className="shrink-0 opacity-70" />
+                            </a>
+                          </div>
+                        )}
+                        {telemetry.ip && (
+                          <div
+                            className="flex items-center gap-1.5 font-mono text-[11px] text-fg/80"
+                            title={`IP Address: ${telemetry.ip}`}
+                          >
+                            <Globe size={13} className="text-primary shrink-0" />
+                            <span>{telemetry.ip}</span>
                           </div>
                         )}
                       </div>

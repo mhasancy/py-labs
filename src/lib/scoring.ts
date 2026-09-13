@@ -241,6 +241,7 @@ export type AuthUser = {
   phoneVerifiedAt: number | null;
   school: string | null;
   dailyGoal: number;
+  forceNameChange?: boolean;
   createdAt: number;
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
+import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -36,34 +36,7 @@ type SortState = {
   order: SortOrder;
 };
 
-const STORAGE_KEY = "pylabs_learners_sort";
 
-function getSavedSort(): SortState {
-  if (typeof window === "undefined") {
-    return { field: "lastSeen", order: "desc" };
-  }
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as SortState;
-      if (parsed.field && parsed.order && parsed.field !== ("sl" as any) && parsed.field !== ("role" as any)) {
-        return parsed;
-      }
-    }
-  } catch {
-    // ignore
-  }
-  return { field: "lastSeen", order: "desc" };
-}
-
-function saveSort(state: SortState) {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // ignore
-  }
-}
 
 function SortHeader({
   field,
@@ -134,14 +107,16 @@ export function AdminLearnersTable({
     "all" | "shown" | "off" | "hidden"
   >("all");
 
+  const [prevSort, setPrevSort] = useState({ field: initialSortField, order: initialSortOrder });
   const [sort, setSort] = useState<SortState>({
     field: initialSortField,
     order: initialSortOrder,
   });
 
-  useEffect(() => {
+  if (prevSort.field !== initialSortField || prevSort.order !== initialSortOrder) {
+    setPrevSort({ field: initialSortField, order: initialSortOrder });
     setSort({ field: initialSortField, order: initialSortOrder });
-  }, [initialSortField, initialSortOrder]);
+  }
 
   // Listen to hydration/storage synchronization safely
   const isHydrated = useSyncExternalStore(
@@ -156,7 +131,6 @@ export function AdminLearnersTable({
         ? (sort.order === "asc" ? "desc" : "asc")
         : (field === "name" ? "asc" : "desc");
     const nextState: SortState = { field, order: nextOrder };
-    saveSort(nextState);
     setSort(nextState);
 
     const params = new URLSearchParams();
@@ -453,6 +427,7 @@ export function AdminLearnersTable({
                 <th className="px-2 py-3 font-medium text-center whitespace-nowrap">Ban</th>
                 <th className="px-2 py-3 font-medium text-center whitespace-nowrap">Sign out</th>
                 <th className="px-2 py-3 font-medium text-center whitespace-nowrap">Edit ID</th>
+                <th className="px-2 py-3 font-medium text-center whitespace-nowrap">Edit Name</th>
                 <th className="px-2 py-3 font-medium text-center whitespace-nowrap">Actions</th>
               </tr>
             </thead>
@@ -541,13 +516,14 @@ export function AdminLearnersTable({
                       <ClientDate stamp={row.lastSeenAt} twoLine />
                     </td>
 
-                    {/* 2 & 6: Action cells (View, Ban, Sign out, Edit ID, Delete with confirmation modals) */}
+                    {/* 2 & 6: Action cells (View, Ban, Sign out, Edit ID, Edit Name, Delete with confirmation modals) */}
                     <AdminUserActions
                       userId={row.id}
                       name={row.name ?? row.username ?? "Learner"}
                       username={row.username}
                       active={row.active}
                       role={row.role}
+                      forceNameChange={row.forceNameChange}
                       mode="cells"
                     />
                   </tr>

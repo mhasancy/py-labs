@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   ArrowLeft,
   BellRing,
-  ExternalLink,
   ShieldAlert,
   Users,
   User,
@@ -101,16 +99,6 @@ export default async function AdminNotificationsPage() {
                           </span>
                         </div>
                         <p className="mt-0.5 text-xs text-muted-fg line-clamp-2">{n.message}</p>
-                        {n.link && (
-                          <Link
-                            href={n.link}
-                            target="_blank"
-                            className="mt-1 inline-flex items-center gap-1 text-[11px] text-primary hover:underline"
-                          >
-                            <span>{n.link}</span>
-                            <ExternalLink size={10} />
-                          </Link>
-                        )}
                       </td>
 
                       <td className="px-3 py-3 whitespace-nowrap">
