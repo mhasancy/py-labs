@@ -42,7 +42,7 @@ import { isPlaceholderEmail } from "@/lib/recovery";
 import { getUserNotificationFeed } from "@/db/queries/notifications";
 import type { NotificationItem } from "@/db/queries/notifications";
 import { xpForUser } from "@/db/queries/analytics";
-import { APP_VERSION } from "@/lib/version";
+import { DISPLAY_VERSION } from "@/lib/version";
 import { NotificationBell } from "./notification-bell";
 import { cn } from "@/lib/utils";
 
@@ -469,7 +469,7 @@ export function Footer() {
             Terms
           </Link>
           <span className="text-muted-fg/40">·</span>
-          <span className="font-semibold text-fg/80">{APP_VERSION}</span>
+          <span className="font-semibold text-fg/80">{DISPLAY_VERSION}</span>
         </div>
 
         <p className="flex items-center gap-1.5 text-xs">

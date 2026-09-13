@@ -65,10 +65,10 @@ export function FeedbackButton() {
   }
 
   return <>
-    <Button ref={triggerRef} type="button" onClick={() => { setOpen(true); setSent(false); }} aria-label="Send feedback" aria-expanded={open} aria-controls="feedback-panel" data-testid="button-feedback-collapsed" className={`fixed right-[max(1rem,env(safe-area-inset-right,1rem))] bottom-[max(1rem,env(safe-area-inset-bottom,1rem))] z-50 size-11 rounded-full shadow-lg ${open ? "hidden" : ""}`}>
+    <Button ref={triggerRef} type="button" onClick={() => { setOpen(true); setSent(false); }} aria-label="Send feedback" aria-expanded={open} aria-controls="feedback-panel" data-testid="button-feedback-collapsed" style={{ zoom: "calc(1 / var(--font-scale, 1))" }} className={`fixed right-[max(1rem,env(safe-area-inset-right,1rem))] bottom-[max(1rem,env(safe-area-inset-bottom,1rem))] z-50 size-11 rounded-full shadow-lg ${open ? "hidden" : ""}`}>
       <MessageSquarePlus size={18} />
     </Button>
-    {open ? <section id="feedback-panel" role="region" aria-labelledby="feedback-title" onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); close(); } }} className="fixed right-[max(1rem,env(safe-area-inset-right,1rem))] bottom-[max(1rem,env(safe-area-inset-bottom,1rem))] z-50 max-h-[85vh] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-border bg-card p-4 shadow-xl" data-testid="panel-feedback">
+    {open ? <section id="feedback-panel" role="region" aria-labelledby="feedback-title" onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); close(); } }} style={{ zoom: "calc(1 / var(--font-scale, 1))" }} className="fixed right-[max(1rem,env(safe-area-inset-right,1rem))] bottom-[max(1rem,env(safe-area-inset-bottom,1rem))] z-50 max-h-[85vh] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-border bg-card p-4 shadow-xl" data-testid="panel-feedback">
       <div className="flex items-center justify-between">
         <h2 id="feedback-title" className="text-sm font-semibold">Send feedback</h2>
         <Button variant="ghost" size="sm" onClick={close} aria-label="Close feedback"><X size={14} /></Button>

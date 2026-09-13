@@ -17,6 +17,9 @@ export const CHANGELOG: ChangelogEntry[] = changelogData as ChangelogEntry[];
 /** Current active application version string (e.g. 'v1.7.6') */
 export const APP_VERSION = CHANGELOG[0]?.version ?? "v1.7.6";
 
+/** Publicly displayed active version in footer */
+export const DISPLAY_VERSION = "v1.8";
+
 /** Gets the full release details for a specific version */
 export function getVersionDetails(version: string): ChangelogEntry | undefined {
   return CHANGELOG.find((entry) => entry.version.toLowerCase() === version.toLowerCase());

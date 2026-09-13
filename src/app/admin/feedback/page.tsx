@@ -32,13 +32,6 @@ function parseFeedbackMessage(raw: string): ParsedFeedback {
   let screenshotUrl: string | undefined;
   let telemetry: FeedbackTelemetry | undefined;
 
-  if (messageText.includes("<!--SCREENSHOT-->")) {
-    const parts = messageText.split(/\r?\n*<!--SCREENSHOT-->\r?\n*/);
-    messageText = parts[0] ?? "";
-    const image = parts[1]?.trim();
-    screenshotUrl = image && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(image) ? image : undefined;
-  }
-
   if (messageText.includes("<!--CLIENT_META-->")) {
     const metaMatch = messageText.match(/<!--CLIENT_META-->\s*([\s\S]*?)\s*<!--\/CLIENT_META-->/);
     if (metaMatch && metaMatch[1]) {
@@ -49,6 +42,23 @@ function parseFeedbackMessage(raw: string): ParsedFeedback {
       }
     }
     messageText = messageText.replace(/<!--CLIENT_META-->[\s\S]*?<!--\/CLIENT_META-->/, "").trim();
+  }
+
+  if (messageText.includes("<!--SCREENSHOT-->")) {
+    const parts = messageText.split(/\r?\n*<!--SCREENSHOT-->\r?\n*/);
+    messageText = parts[0] ?? "";
+    const rawImage = parts.slice(1).join("\n").trim();
+    if (rawImage.startsWith("data:image/") || rawImage.startsWith("http://") || rawImage.startsWith("https://")) {
+      screenshotUrl = rawImage;
+    }
+  }
+
+  if (!screenshotUrl) {
+    const directMatch = messageText.match(/(data:image\/[a-zA-Z0-9+.-]+;base64,[A-Za-z0-9+/=\r\n]+)/);
+    if (directMatch && directMatch[1]) {
+      screenshotUrl = directMatch[1].replace(/\s+/g, "");
+      messageText = messageText.replace(directMatch[1], "").trim();
+    }
   }
 
   return { messageText: messageText.trim(), screenshotUrl, telemetry };

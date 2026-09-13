@@ -9,7 +9,7 @@
       "id": "lists",
       "title": "Python Lists",
       "summary": "Create, read, change, sort, and safely copy lists of values.",
-      "minutes": 19,
+      "minutes": 13,
       "blocks": [
         {
           "type": "heading",
@@ -155,7 +155,7 @@
       "id": "tuples",
       "title": "Tuples",
       "summary": "Store fixed values in tuples and unpack them into useful names.",
-      "minutes": 16,
+      "minutes": 13,
       "blocks": [
         {
           "type": "heading",
@@ -288,7 +288,7 @@
       "id": "strings",
       "title": "Working with Strings",
       "summary": "Read, combine, search, clean, and loop through text with strings.",
-      "minutes": 19,
+      "minutes": 14,
       "blocks": [
         {
           "type": "heading",
@@ -411,7 +411,7 @@
       "id": "sets-dicts",
       "title": "Sets and Dictionaries",
       "summary": "Use sets for unique values and dictionaries for named values.",
-      "minutes": 22,
+      "minutes": 15,
       "blocks": [
         {
           "type": "heading",
@@ -559,7 +559,7 @@
       "id": "comprehensions",
       "title": "Comprehensions",
       "summary": "Build lists, sets, and dictionaries quickly from iterable values.",
-      "minutes": 19,
+      "minutes": 15,
       "blocks": [
         {
           "type": "heading",

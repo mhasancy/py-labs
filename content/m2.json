@@ -9,7 +9,7 @@
       "id": "operators",
       "title": "Python Operators",
       "summary": "You will use Python operators to calculate, compare values, and combine conditions.",
-      "minutes": 16,
+      "minutes": 12,
       "blocks": [
         {
           "type": "heading",
@@ -301,7 +301,7 @@
       "id": "input-output",
       "title": "Input, Output and f-strings",
       "summary": "You will format output clearly and understand how text entered with input becomes a string.",
-      "minutes": 14,
+      "minutes": 12,
       "blocks": [
         {
           "type": "heading",
@@ -424,7 +424,7 @@
       "id": "if-else",
       "title": "if...elif...else Statements",
       "summary": "You will choose which code runs by writing conditions with if, elif, and else.",
-      "minutes": 16,
+      "minutes": 13,
       "blocks": [
         {
           "type": "heading",
@@ -540,7 +540,7 @@
       "id": "for-loop",
       "title": "for Loops and range()",
       "summary": "You will repeat work over collections and number ranges with for loops.",
-      "minutes": 16,
+      "minutes": 13,
       "blocks": [
         {
           "type": "heading",
@@ -657,7 +657,7 @@
       "id": "while-break-continue",
       "title": "while Loops, break and continue",
       "summary": "You will repeat code while a condition is true and control a loop with break and continue.",
-      "minutes": 16,
+      "minutes": 13,
       "blocks": [
         {
           "type": "heading",

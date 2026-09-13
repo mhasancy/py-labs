@@ -9,7 +9,7 @@
       "id": "what-is-python",
       "title": "Introduction to Python",
       "summary": "Explain what Python does, where it is used, and run code in the editor.",
-      "minutes": 11,
+      "minutes": 8,
       "blocks": [
         {
           "type": "heading",
@@ -128,7 +128,7 @@
       "id": "first-program",
       "title": "Your First Python Program",
       "summary": "Use print() to show text and values, including the sep and end arguments.",
-      "minutes": 13,
+      "minutes": 10,
       "blocks": [
         {
           "type": "heading",
@@ -247,7 +247,7 @@
       "id": "syntax-comments",
       "title": "Python Syntax and Comments",
       "summary": "Write correctly structured statements and add comments that explain your code.",
-      "minutes": 16,
+      "minutes": 8,
       "blocks": [
         {
           "type": "heading",
@@ -378,7 +378,7 @@
       "id": "variables-constants",
       "title": "Variables and Constants",
       "summary": "Store, change, name, and swap values with variables and recognize constants by convention.",
-      "minutes": 16,
+      "minutes": 12,
       "blocks": [
         {
           "type": "heading",
@@ -508,7 +508,7 @@
       "id": "data-types-conversion",
       "title": "Data Types and Type Conversion",
       "summary": "Recognize common data types and convert values explicitly when your program needs it.",
-      "minutes": 18,
+      "minutes": 12,
       "blocks": [
         {
           "type": "heading",
