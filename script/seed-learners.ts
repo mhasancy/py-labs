@@ -32,10 +32,58 @@ export async function seedSyntheticLearners(env: SeedEnvironment = process.env):
       { username: "sample_gamma", name: "Sample Learner C", views: 2 },
       { username: "sample_delta", name: "Sample Learner D", views: 0 },
     ];
+    // Demo personas showcasing all leaderboard column states.
+    // Varied stats: full activity, lessons-only, platform-XP-only, perfect accuracy.
+    const demoPersonas = [
+      {
+        username: "demo_ali",
+        name: "Ali Rahman",
+        views: 12,
+        exercisesPassed: 7,
+        quizzesTaken: 4,
+        quizPoints: 4,   // 100% accuracy (4/4)
+        answered: 4,
+        perfectQuizzes: 1,
+        platformXp: 25,
+      },
+      {
+        username: "demo_sara",
+        name: "Sara Noor",
+        views: 6,
+        exercisesPassed: 3,
+        quizzesTaken: 5,
+        quizPoints: 3,   // 60% accuracy (3/5)
+        answered: 5,
+        perfectQuizzes: 0,
+        platformXp: 10,
+      },
+      {
+        username: "demo_karim",
+        name: "Karim Uddin",
+        views: 3,
+        exercisesPassed: 0,
+        quizzesTaken: 0,
+        quizPoints: 0,
+        answered: 0,
+        perfectQuizzes: 0,
+        platformXp: 45,  // platform XP only (Google + phone + name reward)
+      },
+    ];
     const insertUser = db.prepare("INSERT INTO users (email, username, name, password_hash, role, active, created_at, last_seen_at, daily_goal) VALUES (?, ?, ?, ?, 'learner', 1, ?, ?, 2)");
     const insertView = db.prepare("INSERT INTO lesson_progress (user_id, lesson_id, module_id, viewed_at, completed, completed_at) VALUES (?, ?, ?, ?, 0, NULL)");
     const insertNote = db.prepare("INSERT INTO notes (user_id, lesson_id, body, updated_at) VALUES (?, ?, ?, ?)");
     const insertBookmark = db.prepare("INSERT INTO bookmarks (user_id, kind, target_id, created_at) VALUES (?, 'lesson', ?, ?)");
+    const insertXpEvent = db.prepare("INSERT INTO user_xp_events (user_id, amount, source, created_at) VALUES (?, ?, ?, ?)");
+    const updateStats = db.prepare(`
+      UPDATE user_learning_stats SET
+        lessons_completed = ?,
+        exercises_passed  = ?,
+        quizzes_taken     = ?,
+        quiz_points       = ?,
+        answered          = ?,
+        perfect_quizzes   = ?,
+        xp                = xp + ?
+      WHERE user_id = ?`);
     const stamp = Date.now();
     let viewedLessons = 0;
     db.transaction(() => {
@@ -51,8 +99,34 @@ export async function seedSyntheticLearners(env: SeedEnvironment = process.env):
           insertBookmark.run(userId, viewed[0].id, stamp);
         }
       }
+
+      // Demo users with rich, varied stats for leaderboard display.
+      // Direct UPDATE on user_learning_stats avoids depending on trigger chains
+      // that require the full app action context (quiz finalization, exercise grading).
+      for (const demo of demoPersonas) {
+        const userId = Number(insertUser.run(`${demo.username}@accounts.invalid`, demo.username, demo.name, passwordHash, stamp, stamp).lastInsertRowid);
+        // Platform / one-time XP event (Google account, phone, name reward, etc.)
+        if (demo.platformXp > 0) {
+          insertXpEvent.run(userId, demo.platformXp, "one_time_reward", stamp);
+        }
+        // Set all activity stats and total XP in one UPDATE
+        const lessonXp = demo.views * 10;         // 10 XP per completed lesson
+        const totalXp = lessonXp + demo.platformXp;
+        updateStats.run(
+          demo.views,
+          demo.exercisesPassed,
+          demo.quizzesTaken,
+          demo.quizPoints,
+          demo.answered,
+          demo.perfectQuizzes,
+          totalXp,
+          userId,
+        );
+        // Ensure leaderboard eligible
+        db.prepare("UPDATE user_learning_stats SET included=1, active=1 WHERE user_id=?").run(userId);
+      }
     })();
-    return { learners: personas.length, viewedLessons };
+    return { learners: personas.length + demoPersonas.length, viewedLessons };
   } finally {
     db.close();
   }

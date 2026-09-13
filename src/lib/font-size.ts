@@ -23,10 +23,20 @@ export interface FontPreferences {
   scope: "global" | "local";
 }
 
+/**
+ * Snaps an arbitrary scale value to the nearest valid STEP_FONT_SCALE grid point.
+ * This prevents "stuck" states when stored preferences used a different step size.
+ */
+export function snapToStep(value: number): number {
+  const steps = Math.round((value - MIN_FONT_SCALE) / STEP_FONT_SCALE);
+  const snapped = MIN_FONT_SCALE + steps * STEP_FONT_SCALE;
+  return Math.round(snapped * 1000) / 1000;
+}
+
 export function clampFontScale(value: number): number {
   if (isNaN(value)) return DEFAULT_FONT_SCALE;
   const clamped = Math.max(MIN_FONT_SCALE, Math.min(MAX_FONT_SCALE, value));
-  return Math.round(clamped * 1000) / 1000;
+  return snapToStep(clamped);
 }
 
 export function formatFontScale(scale: number): string {
