@@ -1,51 +1,31 @@
 {
   "release": "1.7.6",
   "label": "current",
-  "measuredAt": "2026-09-13T20:20:35.675Z",
+  "measuredAt": "2026-09-13T20:34:39.853Z",
   "source": "local generated artifacts; not a hosted latency benchmark",
   "worker": {
-    "bytes": 14028285,
+    "bytes": 14029175,
     "limitBytes": 67108864,
-    "remainingBytes": 53080579,
+    "remainingBytes": 53079689,
     "files": 1,
     "largest": [
       {
         "path": "custom-worker.js",
-        "bytes": 14028285
+        "bytes": 14029175
       }
     ]
   },
   "openNext": {
-    "totalBytes": 48770047,
-    "files": 2205,
+    "totalBytes": 39390469,
+    "files": 1677,
     "largest": [
       {
         "path": "server-functions/default/handler.mjs",
-        "bytes": 9971992
+        "bytes": 9972886
       },
       {
         "path": "server-functions/default/node_modules/.pnpm/next@16.3.4_@babel+core@7.2_b17f8d5ca6c16a49f5986038a2fbf921/node_modules/next/dist/server/capsize-font-metrics.json",
         "bytes": 4301622
-      },
-      {
-        "path": "server-functions/default/storage/uploads/pq-26aba138-deeb-4ec9-b61f-244bbb513af4",
-        "bytes": 1844665
-      },
-      {
-        "path": "server-functions/default/storage/uploads/pq-d18caa69-9ec3-4a29-a501-d3f25445ccc5",
-        "bytes": 1844665
-      },
-      {
-        "path": "server-functions/default/storage/uploads/pq-fb147ee7-1df3-40b4-a3d1-15bce5117009",
-        "bytes": 1844665
-      },
-      {
-        "path": "server-functions/default/storage/uploads/pq-c7f4b3e9-56b4-4100-a453-c023e704befc",
-        "bytes": 1804705
-      },
-      {
-        "path": "server-functions/default/storage/uploads/pq-f83cad72-7a05-4479-bcb1-5e72d7e25ad8",
-        "bytes": 1804705
       },
       {
         "path": "server-functions/default/handler.mjs.meta.json",
@@ -58,12 +38,32 @@
       {
         "path": "server-functions/default/node_modules/.pnpm/next@16.3.4_@babel+core@7.2_b17f8d5ca6c16a49f5986038a2fbf921/node_modules/next/dist/compiled/next-server/app-page-turbo-experimental.runtime.prod.js",
         "bytes": 704675
+      },
+      {
+        "path": "server-functions/default/node_modules/.pnpm/next@16.3.4_@babel+core@7.2_b17f8d5ca6c16a49f5986038a2fbf921/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js",
+        "bytes": 695655
+      },
+      {
+        "path": "server-functions/default/node_modules/.pnpm/next@16.3.4_@babel+core@7.2_b17f8d5ca6c16a49f5986038a2fbf921/node_modules/next/dist/compiled/edge-runtime/index.js",
+        "bytes": 525791
+      },
+      {
+        "path": "server-functions/default/.next/server/chunks/ssr/src_content_20kbil2._.js",
+        "bytes": 415748
+      },
+      {
+        "path": "server-functions/default/.next/server/chunks/src_content_0wqrn5-._.js",
+        "bytes": 413520
+      },
+      {
+        "path": "middleware/handler.mjs",
+        "bytes": 406743
       }
     ]
   },
   "browser": {
-    "allEmittedJavaScriptBytes": 2246372,
-    "allEmittedJavaScriptGzipBytes": 680397,
+    "allEmittedJavaScriptBytes": 2246364,
+    "allEmittedJavaScriptGzipBytes": 680398,
     "note": "Sum of all emitted chunks, not the initial payload of one route."
   },
   "limitSource": "https://developers.cloudflare.com/workers/platform/limits/#worker-size"
