@@ -247,19 +247,9 @@ export async function recordWorkedExampleRun(
     return { awarded: false, xpAwarded: 0 };
   }
 
-  // Must produce valid output
-  const trimmed = params.output.trim();
-  if (!trimmed || trimmed === "(no output)") {
+  // Must not have failed with runtime/syntax error
+  if (params.output.includes("Traceback (most recent call last):") || params.output.includes("SyntaxError:")) {
     return { awarded: false, xpAwarded: 0 };
-  }
-
-  // Output must be DIFFERENT from the unchanged starter output
-  const starter = params.starterOutput ?? params.expectedOutput;
-  if (starter !== undefined) {
-    const norm = (s: string) => s.trim().replace(/\r\n/g, "\n");
-    if (norm(params.output) === norm(starter)) {
-      return { awarded: false, xpAwarded: 0 };
-    }
   }
 
   const stamp = Date.now();

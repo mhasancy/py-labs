@@ -183,11 +183,11 @@ export function getSuggestedChange(code: string): string {
   const trimmed = code.trim();
   const varStringMatch = trimmed.match(/([a-zA-Z_]\w*)\s*=\s*(["'])(.+?)\2/);
   if (varStringMatch) {
-    return `Change the text "${varStringMatch[3]}" in ${varStringMatch[1]} to your name or custom words`;
+    return `Change the variable name (${varStringMatch[1]}), the text "${varStringMatch[3]}", or print() to your custom words`;
   }
   const printStringMatch = trimmed.match(/print\s*\(\s*(["'])(.+?)\1/);
   if (printStringMatch) {
-    return `Change the text "${printStringMatch[2]}" inside print() to your own message`;
+    return `Change the text inside print() or customize the message`;
   }
   const numMatch = trimmed.match(/(\d+)\s*([\+\-\*\/%]|==|<|>)\s*(\d+)/);
   if (numMatch) {

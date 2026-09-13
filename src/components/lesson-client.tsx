@@ -79,7 +79,8 @@ export function LessonClient({
     };
   }, [lessonId]);
 
-  const requiredSeconds = (requiredMinutes ?? 5) * 60;
+  const effectiveMinutes = Math.max(1, Math.ceil((requiredMinutes ?? 5) * 0.9));
+  const requiredSeconds = effectiveMinutes * 60;
   const {
     progressPercent,
     isCompleted: timerCompleted,
@@ -155,7 +156,7 @@ export function LessonClient({
       const res = await touchLesson(lessonId, true);
       if (res?.ok) {
         setDone(true);
-        emitXpToast(requiredMinutes ?? 5, "Lesson completed");
+        emitXpToast(effectiveMinutes, "Lesson completed");
         setModuleCompleted(
           moduleLessonIds.filter((id) => res.data.lessons[id]?.completed).length,
         );
@@ -281,7 +282,7 @@ export function LessonClient({
             </div>
             <p className="mt-1 text-sm text-muted-fg">
               {done
-                ? `Saved to your progress. You earned ${requiredMinutes} XP for this lesson.`
+                ? `Saved to your progress. You earned ${effectiveMinutes} XP for this lesson.`
                 : signedIn
                   ? !timerCompleted
                     ? `Study for ${formattedRequired} active time to unlock completion.`
@@ -301,7 +302,7 @@ export function LessonClient({
                 ? "Saving…"
                 : !timerCompleted
                 ? `Study ${formattedRequired} (${formattedActive})`
-                : `Mark lesson complete (+${requiredMinutes} XP)`}
+                : `Mark lesson complete (+${effectiveMinutes} XP)`}
             </Button>
           ) : (
             <ButtonLink

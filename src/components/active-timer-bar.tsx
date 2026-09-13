@@ -130,7 +130,7 @@ export function ActiveTimerBar() {
           className={`h-full transition-all duration-300 ease-linear ${
             timer.isPaused
               ? "bg-warn shadow-[0_0_8px_rgba(245,158,11,0.5)]"
-              : "bg-primary shadow-[0_0_8px_rgba(var(--primary-rgb),0.5)]"
+              : "bg-primary shadow-[0_0_8px_rgba(8,145,178,0.5)] dark:shadow-[0_0_8px_rgba(34,211,238,0.5)]"
           }`}
         />
       </div>

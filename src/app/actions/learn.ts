@@ -61,7 +61,7 @@ export async function touchLesson(
     parsed.data.completed,
   );
   if (becameCompleted) {
-    await recordLessonCompletionXp(me.id, parsed.data.lessonId, lesson.minutes);
+    await recordLessonCompletionXp(me.id, parsed.data.lessonId, Math.max(1, Math.ceil(lesson.minutes * 0.9)));
     await logActivity(me.id, "lesson-complete", parsed.data.lessonId);
     await syncAchievements(me.id);
   }
