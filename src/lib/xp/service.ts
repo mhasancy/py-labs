@@ -317,7 +317,7 @@ export async function recordTimerCompletion(
   timerKey: "cheatsheet" | "docs",
   activeSeconds: number,
 ): Promise<{ awarded: boolean; xpAwarded: number }> {
-  const requiredSeconds = timerKey === "cheatsheet" ? 300 : 900;
+  const requiredSeconds = timerKey === "cheatsheet" ? 300 : XP_VALUES.DOCS_MINUTES * 60;
   const xpAmount = timerKey === "cheatsheet" ? XP_VALUES.CHEAT_SHEET_TIMER : XP_VALUES.DOCS_TIMER;
 
   if (activeSeconds < requiredSeconds) {

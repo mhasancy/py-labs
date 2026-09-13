@@ -20,6 +20,7 @@ import { currentUser } from "@/lib/session";
 import { progressSnapshot, rankForUser } from "@/db/queries/analytics";
 import { getUserXpBreakdown, getUserXpEvents } from "@/lib/xp/service";
 import { PageVisitTracker } from "@/components/page-visit-tracker";
+import { ClientDate } from "@/components/client-date";
 
 export const metadata: Metadata = {
   title: "XP System & Tracker",
@@ -145,12 +146,7 @@ export default async function XpTrackerPage() {
                         {evt.detail ?? evt.source.replace(/_/g, " ")}
                       </p>
                       <p className="text-[11px] text-muted-fg">
-                        {new Date(evt.createdAt).toLocaleString(undefined, {
-                          month: "short",
-                          day: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                        <ClientDate stamp={evt.createdAt} />
                       </p>
                     </div>
                     <Badge
@@ -225,7 +221,7 @@ export default async function XpTrackerPage() {
               <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
                 <div className="space-y-0.5">
                   <p className="font-medium text-fg">Documentation</p>
-                  <p className="text-muted-fg leading-relaxed">Awarded after completing 15 minutes of active reading.</p>
+                  <p className="text-muted-fg leading-relaxed">Awarded after completing 10 minutes of active reading.</p>
                 </div>
                 <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+15 XP</Badge>
               </div>

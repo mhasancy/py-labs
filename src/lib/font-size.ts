@@ -7,8 +7,8 @@ export const FONT_SCALE_STORAGE_KEY = "pylabs_font_preferences";
 
 export const DEFAULT_FONT_SCALE = 1.0;
 export const MIN_FONT_SCALE = 0.85;
-export const MAX_FONT_SCALE = 1.40;
-export const STEP_FONT_SCALE = 0.075;
+export const MAX_FONT_SCALE = 1.30;
+export const STEP_FONT_SCALE = 0.05;
 
 export const FONT_SCALE_PRESETS = [
   { scale: 0.85, label: "85%", name: "Small" },

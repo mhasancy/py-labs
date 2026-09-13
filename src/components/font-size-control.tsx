@@ -157,13 +157,16 @@ export function FontSizeControl({
   // 2. Floating Variant: Quick accessibility trigger pinned at bottom corner
   if (variant === "floating") {
     return (
-      <div className={cn("fixed left-[max(1rem,env(safe-area-inset-left,1rem))] bottom-[max(1rem,env(safe-area-inset-bottom,1rem))] z-40", className)}>
+      <div
+        className={cn("fixed left-[max(1rem,env(safe-area-inset-left,1rem))] bottom-[max(1rem,env(safe-area-inset-bottom,1rem))] z-40", className)}
+        style={{ zoom: "calc(1 / var(--font-scale, 1))" }}
+      >
         <Popover open={isOpen} onOpenChange={setIsOpen}>
           <PopoverTrigger asChild>
             <Button
               type="button"
               aria-label="Adjust font size"
-              className="size-11 rounded-full shadow-lg shadow-primary/35 border border-primary/40 bg-primary hover:bg-primary-hover text-primary-fg hover:scale-105 active:scale-95 transition-all duration-200 flex items-center justify-center p-0 cursor-pointer ring-2 ring-primary/30 hover:ring-primary/60"
+              className="size-11 rounded-full shadow-lg shadow-primary/25 border border-primary/40 bg-primary hover:bg-primary-hover text-primary-fg hover:scale-105 active:scale-95 transition-all duration-200 flex items-center justify-center p-0 cursor-pointer ring-2 ring-primary/25 hover:ring-primary/50"
             >
               <Type size={18} className="text-primary-fg stroke-[2.5]" />
             </Button>
@@ -171,7 +174,8 @@ export function FontSizeControl({
           <PopoverContent
             align="start"
             side="top"
-            sideOffset={8}
+            sideOffset={12}
+            style={{ zoom: "calc(1 / var(--font-scale, 1))" }}
             className="w-72 p-3 rounded-xl border border-border/80 bg-card/95 backdrop-blur-xl shadow-xl z-50 font-size-menu"
           >
             {/* Header */}

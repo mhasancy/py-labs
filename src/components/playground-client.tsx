@@ -59,6 +59,7 @@ import {
   loadPlaygroundFile,
   savePlaygroundFile,
 } from "@/app/actions/playground";
+import { ClientDate } from "@/components/client-date";
 
 const START = `# The playground runs Python in your browser.\n# Press Ctrl+Enter (or Cmd+Enter) to run.\n\nprint("Hello, PyLabs!")\n\nname = "Ada"\nage = 10\n\nprint(f"{name} is {age} years old.")\nprint(f"Next year, {name} will be {age + 1}.")\n`;
 
@@ -1410,7 +1411,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                         </div>
                         <div className="mt-0.5 text-[11px] text-muted-fg">
                           {formatByteSize(f.size)} ·{" "}
-                          {new Date(f.createdAt).toLocaleDateString()}
+                          <ClientDate stamp={f.createdAt} />
                         </div>
                       </div>
                       <Button

@@ -42,6 +42,14 @@ export function ProfileNameForm({
   // Success clears itself after three seconds; a refusal stays until edited.
   const showSuccess = useAutoDismiss(state?.ok ? state : null);
 
+  const [prevCurrentName, setPrevCurrentName] = useState(currentName);
+  if (currentName !== prevCurrentName) {
+    setPrevCurrentName(currentName);
+    const p = currentName.trim().split(/\s+/);
+    setFirstName(p[0] ?? "");
+    setLastName(p.slice(1).join(" "));
+  }
+
   useEffect(() => {
     if (state?.ok && (state as { xpDelta?: number }).xpDelta) {
       const delta = (state as { xpDelta?: number }).xpDelta;
@@ -174,11 +182,7 @@ export function ProfileNameForm({
       <Button
         type="submit"
         size="sm"
-        disabled={
-          pending ||
-          nameValidation.isForbidden ||
-          (!isMeaningful && fullName.length >= 4 && !confirmedPenalty)
-        }
+        disabled={pending}
         data-testid="button-save-profile"
       >
         {pending ? <Loader2 size={14} className="animate-spin" /> : null}

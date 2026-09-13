@@ -51,7 +51,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
     pauseReason,
   } = useXpTimer({
     feature: "docs",
-    requiredSeconds: 900, // 15 minutes
+    requiredSeconds: 600, // 10 minutes
     resetOnReload: true,
     onComplete: async (secs) => {
       if (!signedIn) return;
@@ -614,7 +614,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     <span className="font-semibold text-good tabular-nums">+5 XP</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span>Documentation Study (15 min):</span>
+                    <span>Documentation Study (10 min):</span>
                     <span className="font-semibold text-good tabular-nums">+15 XP</span>
                   </div>
                 </div>
@@ -1024,7 +1024,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
               </span>
             ) : (
               <span className="text-muted-fg">
-                {signedIn ? "+15 XP for 15 min active study" : "Sign in to earn +15 XP"}
+                {signedIn ? "+15 XP for 10 min active study" : "Sign in to earn +15 XP"}
               </span>
             )}
           </div>

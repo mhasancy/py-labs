@@ -35,7 +35,7 @@ function formatBrowserDateTime(
 ): string {
   if (!stamp) return fallback;
   try {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat("en-US", {
       month: "short",
       day: "numeric",
       year: "numeric",
@@ -43,11 +43,12 @@ function formatBrowserDateTime(
         ? {
             hour: "numeric",
             minute: "2-digit",
+            hour12: true,
           }
         : {}),
     }).format(new Date(stamp));
   } catch {
-    return new Date(stamp).toLocaleString();
+    return new Date(stamp).toLocaleString("en-US");
   }
 }
 
@@ -57,13 +58,13 @@ function formatBrowserDateOnly(
 ): string {
   if (!stamp) return fallback;
   try {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat("en-US", {
       month: "short",
       day: "numeric",
       year: "numeric",
     }).format(new Date(stamp));
   } catch {
-    return new Date(stamp).toLocaleDateString();
+    return new Date(stamp).toLocaleDateString("en-US");
   }
 }
 
@@ -72,12 +73,13 @@ function formatBrowserTimeOnly(
 ): string {
   if (!stamp) return "";
   try {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat("en-US", {
       hour: "numeric",
       minute: "2-digit",
+      hour12: true,
     }).format(new Date(stamp));
   } catch {
-    return new Date(stamp).toLocaleTimeString();
+    return new Date(stamp).toLocaleTimeString("en-US");
   }
 }
 

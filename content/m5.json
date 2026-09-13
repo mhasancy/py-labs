@@ -9,7 +9,7 @@
       "id": "errors-exceptions",
       "title": "Errors and Exceptions",
       "summary": "You will handle errors safely and create your own exception type.",
-      "minutes": 16,
+      "minutes": 15,
       "blocks": [
         {
           "type": "heading",
@@ -152,7 +152,7 @@
       "id": "file-handling",
       "title": "File Handling",
       "summary": "You will write, read, append, and loop through text files safely.",
-      "minutes": 16,
+      "minutes": 14,
       "blocks": [
         {
           "type": "heading",
@@ -310,7 +310,7 @@
       "id": "oop-classes",
       "title": "Classes and Objects",
       "summary": "You will create classes, objects, attributes, methods, and useful string output.",
-      "minutes": 18,
+      "minutes": 15,
       "blocks": [
         {
           "type": "heading",
@@ -447,7 +447,7 @@
       "id": "inheritance",
       "title": "Inheritance and Polymorphism",
       "summary": "You will reuse parent class code and call matching methods on different objects.",
-      "minutes": 16,
+      "minutes": 15,
       "blocks": [
         {
           "type": "heading",
@@ -568,7 +568,7 @@
       "id": "iterators-generators",
       "title": "Iterators, Generators and Next Steps",
       "summary": "You will get values one at a time with iterators and generators, then plan your next practice.",
-      "minutes": 16,
+      "minutes": 15,
       "blocks": [
         {
           "type": "heading",
