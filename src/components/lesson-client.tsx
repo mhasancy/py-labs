@@ -92,6 +92,7 @@ export function LessonClient({
     feature: "lesson",
     requiredSeconds,
     resetOnReload: true,
+    enabled: signedIn,
   });
 
   // Prepare one unused isolated interpreter while reading; release it on navigation.
@@ -247,7 +248,7 @@ export function LessonClient({
         data-testid="lesson-completion-panel"
         aria-live="polite"
       >
-        {!done && (
+        {!done && signedIn && (
           <div className="mb-4">
             <XpTimerBanner isPaused={isPaused} reason={pauseReason} />
             <div className="mt-3 rounded-lg border border-border/80 bg-bg-subtle/50 p-3 text-xs">

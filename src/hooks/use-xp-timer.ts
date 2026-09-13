@@ -11,6 +11,7 @@ type UseXpTimerProps = {
   initialSeconds?: number;
   onComplete?: (activeSeconds: number) => void;
   resetOnReload?: boolean;
+  enabled?: boolean;
 };
 
 export function useXpTimer({
@@ -19,6 +20,7 @@ export function useXpTimer({
   initialSeconds = 0,
   onComplete,
   resetOnReload = false,
+  enabled = true,
 }: UseXpTimerProps) {
   const [activeSeconds, setActiveSeconds] = useState(resetOnReload ? 0 : initialSeconds);
   const [isPaused, setIsPaused] = useState(false);
@@ -32,6 +34,10 @@ export function useXpTimer({
 
   useEffect(() => {
     const timerId = `${feature}_timer`;
+    if (!enabled) {
+      clearActiveTimerBar(timerId);
+      return;
+    }
     if (activeSeconds < requiredSeconds) {
       const remainingSeconds = Math.max(0, requiredSeconds - activeSeconds);
       const label =
@@ -50,7 +56,7 @@ export function useXpTimer({
     } else {
       clearActiveTimerBar(timerId);
     }
-  }, [feature, activeSeconds, requiredSeconds, isPaused]);
+  }, [feature, activeSeconds, requiredSeconds, isPaused, enabled]);
 
   useEffect(() => {
     const timerId = `${feature}_timer`;
@@ -60,6 +66,7 @@ export function useXpTimer({
   }, [feature]);
 
   useEffect(() => {
+    if (!enabled) return;
     const coordinator = getTimerCoordinator();
 
     // Check multi-device session on mount and periodically every 30s
@@ -105,7 +112,7 @@ export function useXpTimer({
       window.clearInterval(sessionInterval);
       unsubscribe();
     };
-  }, [requiredSeconds]);
+  }, [enabled, requiredSeconds]);
 
   const progressPercent = Math.min(100, Math.round((activeSeconds / requiredSeconds) * 100));
   const isCompleted = activeSeconds >= requiredSeconds;

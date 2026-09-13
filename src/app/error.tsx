@@ -17,17 +17,17 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <div className="mx-auto max-w-xl py-12 text-center">
-      <div className="card p-8">
-        <p className="text-sm font-semibold text-bad">Something went wrong</p>
-        <h1 className="mt-2 text-2xl font-bold">This page could not load.</h1>
-        <p className="mt-3 text-sm text-muted-fg">
+    <div className="page-center pop-in">
+      <div className="w-full max-w-xl p-7 sm:p-10 text-center glass-card border border-bad/30 rounded-2xl shadow-xl">
+        <p className="text-sm font-semibold uppercase tracking-wider text-bad">Something went wrong</p>
+        <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-fg">This page could not load.</h1>
+        <p className="mt-3 text-sm leading-relaxed text-muted-fg mx-auto max-w-md">
           The request could not finish. Check the latest state before retrying a change.
         </p>
         <Button
           type="button"
           onClick={retry}
-          className="mt-6"
+          className="mt-6 mx-auto"
         >
           Try again
         </Button>

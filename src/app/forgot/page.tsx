@@ -11,8 +11,10 @@ export default async function ForgotPage() {
   if (await currentUser()) redirect("/account");
 
   return (
-    <div className="py-6 sm:py-12">
-      <ForgotForm />
+    <div className="page-center slide-up">
+      <div className="w-full max-w-md">
+        <ForgotForm />
+      </div>
     </div>
   );
 }

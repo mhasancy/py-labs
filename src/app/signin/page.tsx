@@ -21,40 +21,42 @@ export default async function SignInPage({
   if (await currentUser() && reason !== "reauthenticate") redirect("/dashboard");
 
   return (
-    <div className="auth-page auth-center py-0 slide-up">
-      {reason === "reauthenticate" ? (
-        <p role="status" className="mx-auto mb-4 max-w-md rounded-lg border border-warn/35 bg-warn/10 px-3 py-2 text-sm">
-          Confirm your sign-in again to continue with this security-sensitive action.
-        </p>
-      ) : null}
-      {reset === "1" ? (
-        <div className="mx-auto mb-4 max-w-md">
-          <p
-            role="status"
-            className="rounded-lg border border-good/35 bg-good/10 px-3 py-2 text-sm font-medium text-good"
-            data-testid="text-reset-done"
-          >
-            Password updated. Sign in with your new password.
+    <div className="page-center slide-up">
+      <div className="w-full max-w-md space-y-4">
+        {reason === "reauthenticate" ? (
+          <p role="status" className="rounded-lg border border-warn/35 bg-warn/10 px-3 py-2 text-sm">
+            Confirm your sign-in again to continue with this security-sensitive action.
           </p>
-        </div>
-      ) : null}
-      {reason === "session-expired" ? (
-        <div className="mx-auto mb-4 max-w-md">
-          <p
-            role="status"
-            className="rounded-lg border border-warn/35 bg-warn/10 px-3 py-2 text-sm font-medium text-warn"
-          >
-            Your session expired. Sign in again to continue where you left off.
-          </p>
-        </div>
-      ) : null}
-      <AuthForm
-        mode="signin"
-        action={signIn}
-        next={next}
-        googleEnabled={googleEnabled()}
-        error={error}
-      />
+        ) : null}
+        {reset === "1" ? (
+          <div>
+            <p
+              role="status"
+              className="rounded-lg border border-good/35 bg-good/10 px-3 py-2 text-sm font-medium text-good"
+              data-testid="text-reset-done"
+            >
+              Password updated. Sign in with your new password.
+            </p>
+          </div>
+        ) : null}
+        {reason === "session-expired" ? (
+          <div>
+            <p
+              role="status"
+              className="rounded-lg border border-warn/35 bg-warn/10 px-3 py-2 text-sm font-medium text-warn"
+            >
+              Your session expired. Sign in again to continue where you left off.
+            </p>
+          </div>
+        ) : null}
+        <AuthForm
+          mode="signin"
+          action={signIn}
+          next={next}
+          googleEnabled={googleEnabled()}
+          error={error}
+        />
+      </div>
     </div>
   );
 }

@@ -204,7 +204,7 @@ export default async function RootLayout({
           <FeedbackButton />
           <FontSizeControl variant="floating" />
           <XpToastContainer />
-          <ActiveTimerBar />
+          {user ? <ActiveTimerBar /> : null}
           <Toaster />
           <ForcePasswordChangeModal />
           <ForceNameChangeBanner
