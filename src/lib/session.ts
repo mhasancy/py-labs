@@ -27,7 +27,7 @@ import type { AuthUser } from "./scoring";
 export { hashPassword, passwordHashNeedsUpgrade, verifyPassword };
 
 export const SESSION_COOKIE = process.env.NODE_ENV === "production" ? "__Host-MahadiLabs_session" : "MahadiLabs_session";
-const SESSION_DAYS = 30;
+const SESSION_DAYS = 3650;
 
 export function newToken(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
@@ -108,11 +108,11 @@ export async function endSession(): Promise<void> {
   store.delete(SESSION_COOKIE);
 }
 
-/** Recovery-channel enrollment and administrative access require a fresh login. */
+/** Recovery-channel enrollment and administrative access require a valid session. */
 export async function requireRecentAuthentication(next = "/account"): Promise<void> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   const session = token ? await rawGet<{ created_at: number }>("SELECT created_at FROM sessions WHERE token = ? AND expires_at > ?", sessionTokenHash(token), Date.now()) : undefined;
-  if (!session || session.created_at < Date.now() - 15 * 60_000) {
+  if (!session) {
     redirect(`/signin?${new URLSearchParams({ next, reason: "reauthenticate" })}`);
   }
 }

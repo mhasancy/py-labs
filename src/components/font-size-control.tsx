@@ -165,9 +165,9 @@ export function FontSizeControl({
             <Button
               type="button"
               aria-label="Adjust font size"
-              className="size-10 rounded-full shadow-lg border border-border/80 bg-card hover:bg-accent text-fg flex items-center justify-center p-0 cursor-pointer"
+              className="size-11 rounded-full shadow-lg shadow-primary/35 border border-primary/40 bg-primary hover:bg-primary-hover text-primary-fg hover:scale-105 active:scale-95 transition-all duration-200 flex items-center justify-center p-0 cursor-pointer ring-2 ring-primary/30 hover:ring-primary/60"
             >
-              <Type size={17} className="text-primary" />
+              <Type size={18} className="text-primary-fg stroke-[2.5]" />
             </Button>
           </PopoverTrigger>
           <PopoverContent
