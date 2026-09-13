@@ -11,6 +11,10 @@
     {
       "pattern": "mahadi.net",
       "custom_domain": true
+    },
+    {
+      "pattern": "pylabs.mahadi.net",
+      "custom_domain": true
     }
   ],
   "vars": {
