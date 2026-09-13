@@ -1074,6 +1074,37 @@
   }
 }
 
+/* ---- Page layout helpers ----------------------------------------------- */
+
+/**
+ * .page-center — used on sparse pages (sign-in, sign-up, forgot, errors).
+ * Centers the content both vertically and horizontally within the flex-col main.
+ */
+.page-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+/**
+ * .page-content — standard content pages with normal top/bottom padding.
+ * Use on pages with lots of content that should not be vertically centered.
+ */
+.page-content {
+  flex: 1;
+  width: 100%;
+  padding-top: 2rem;
+  padding-bottom: 2.5rem;
+}
+@media (min-width: 640px) {
+  .page-content { padding-top: 2.5rem; padding-bottom: 3rem; }
+}
+
 /* ---- Slide-up entrance ------------------------------------------------- */
 
 .slide-up {
