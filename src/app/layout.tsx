@@ -141,18 +141,28 @@ export default async function RootLayout({
     <html
       lang="en"
       className={theme === "dark" ? "dark" : undefined}
-      style={
-        initialScale && initialScale !== 1
-          ? ({ "--font-scale": initialScale } as React.CSSProperties)
-          : undefined
-      }
+      style={{
+        "--font-scale": String(initialScale),
+        fontSize: `${Math.round(initialScale * 100)}%`,
+      } as React.CSSProperties}
       data-scroll-behavior="smooth"
     >
       <head>
         <script
           nonce={nonce}
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var p=window.location.pathname;var l=JSON.parse(localStorage.getItem('pylabs_font_local_scales')||'{}');var g=parseFloat(localStorage.getItem('pylabs_font_scale'));var s=l[p]||g;if(s&&s>=0.85&&s<=1.40){document.documentElement.style.setProperty('--font-scale',s);}}catch(e){}})();`,
+            __html: `(function(){try{
+  var p=window.location.pathname;
+  var raw=localStorage.getItem('pylabs_font_preferences');
+  if(raw){
+    var prefs=JSON.parse(raw);
+    var s=(prefs.localScales&&prefs.localScales[p])||prefs.globalScale||1;
+    if(s>=0.85&&s<=1.40){
+      document.documentElement.style.setProperty('--font-scale',s);
+      document.documentElement.style.fontSize=(Math.round(s*100))+'%';
+    }
+  }
+}catch(e){}})();`,
           }}
         />
         <script
