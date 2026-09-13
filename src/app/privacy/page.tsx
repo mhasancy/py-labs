@@ -32,7 +32,7 @@ export default function PrivacyPolicyPage() {
       <PageHeader
         eyebrow="Legal & Privacy"
         title="Privacy Policy"
-        lead="Last updated: September 12, 2026. A clear, transparent breakdown of how your learning data is handled, protected, and removed."
+        lead="Last updated: September 14, 2026. A clear, transparent breakdown of how your learning data is handled, protected, and removed."
       />
 
       {/* Core Principles */}

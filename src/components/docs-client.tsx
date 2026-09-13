@@ -952,6 +952,10 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                 q: "What should I do if I forget my password?",
                 a: "Visit the Forgot Password page (/forgot). If you linked Google, a phone number, or answered security questions, you can reset it immediately. If not, you can request supervised admin recovery.",
               },
+              {
+                q: "Can I use PyLabs on mobile phones and tablets?",
+                a: "Yes! PyLabs is fully responsive across mobile phones, tablets, and desktops. Tap targets meet 44px touch standards, multi-column tables scroll horizontally without breaking screen layouts, bottom activity bars automatically clear phone gesture indicators, and typography can be zoomed globally or per-page.",
+              },
             ].map((faq, index) => {
               const isOpen = expandedFaq === `faq-${index}`;
               return (

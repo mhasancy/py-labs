@@ -1,4 +1,21 @@
-# v1.7.5 verification evidence
+# v1.9.0 verification evidence
+
+## Addendum — v1.9.0 server optimization, centering & device accessibility (executed 2026-09-14)
+
+Executed 2026-09-14 in this workspace on Node 24 / pnpm 12.4.1 with the locked dependencies. v1.9.0 hardens server D1 row reads and request memoization, adds scroll-safe `.page-center` layout engine, gates study timers strictly to authenticated learners, introduces high-fidelity loading skeletons, and enforces mobile gesture bar clearances.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm typecheck` | **Passed** (app and Worker TypeScript projects). |
+| `pnpm lint --max-warnings=0` | **Passed** with 0 errors and 0 warnings. |
+| `pnpm test:security` | **249 tests in 16 files passed.** |
+| `pnpm test:integration` | **101 tests in 14 files passed.** |
+| `pnpm benchmark:d1:reads` | **Passed** across 15,000 and 150,000 attempt fixtures; leaderboard query reads 15 rows for 15 returned items. |
+| Browser viewport midpoint verification | **Passed**: Sign-in card center Y on 1280x800 is `397.9px` (midpoint 400px); on 1920x1080 is `537.7px` (midpoint 540px). |
+| Mobile gesture bar clearance | **Passed**: `ActiveTimerBar`, `FeedbackButton`, and `FontSizeControl` incorporate `env(safe-area-inset-bottom)`. |
+| Guest timer boundary | **Passed**: Lesson reading countdowns and bottom activity pills absent for unauthenticated visitors. |
+
+---
 
 ## Addendum — v1.7.6 interface consistency (executed 2026-09-12)
 

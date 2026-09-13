@@ -1,8 +1,8 @@
 {
-  "measuredAt": "2026-09-11T22:15:53.266Z",
+  "measuredAt": "2026-09-13T20:08:30.353Z",
   "runtime": "Wrangler-pinned Miniflare/workerd native D1 binding (local)",
   "node": "v24.19.0",
-  "wrangler": "4.130.0",
+  "wrangler": "4.131.1",
   "hosted": false,
   "syntheticUsers": 15,
   "repetitions": 3,
@@ -24,7 +24,13 @@
     "0014_performance_indexes.sql",
     "0015_summary_tables.sql",
     "0016_read_budget.sql",
-    "0017_quiz_xp_awards.sql"
+    "0017_quiz_xp_awards.sql",
+    "0018_xp_and_timers.sql",
+    "0019_quiz_indexes_and_rewards.sql",
+    "0020_user_font_preferences.sql",
+    "0021_clear_previous_notifications.sql",
+    "0022_backup_and_reset_progress.sql",
+    "0023_force_name_change.sql"
   ],
   "interpretation": [
     "Counts are actual local D1Result.meta.rows_read/rows_written, not elapsed-time estimates or returned-row counts.",
@@ -2399,9 +2405,9 @@
       "params": [
         1788868800000
       ],
-      "rowsRead": 21,
-      "rowsWritten": 16,
-      "changes": 7,
+      "rowsRead": 19,
+      "rowsWritten": 15,
+      "changes": 6,
       "note": "One direct SQL mutation, including its native index/trigger effects; not the complete authenticated Server Action."
     }
   ]

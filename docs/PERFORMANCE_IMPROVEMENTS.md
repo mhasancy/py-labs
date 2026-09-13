@@ -1,6 +1,37 @@
-# Performance changes and measurement history — v1.7.5
+# Performance changes and measurement history — v1.9.0
 
-## v1.7.5 smoother execution across editors
+## v1.9.0 Server Performance, D1 Read Optimization & Device Accessibility
+
+Measured on 2026-09-14 with Node 24, pnpm 12.4, Next 16.3.4, and Wrangler-pinned Miniflare/workerd native D1 runtime.
+
+### 1. D1 Database Read Efficiency & Row Costs
+
+Local native workerd measurements using `pnpm benchmark:d1:reads` across synthetic workloads of 15,000 and 150,000 attempts demonstrate consistent indexed lookups:
+
+| Query Operation | Legacy v1.5 Unindexed Scans | v1.9.0 Summary Indexes | Reduction |
+| --- | ---: | ---: | ---: |
+| **Leaderboard Rankings (50 items)** | 225,403 rows read | **15 rows read** | **99.993%** |
+| **Learner Practice Summary** | 10,001 rows read | **11 rows read** | **99.89%** |
+| **Learner Quizzes Summary** | 5,001 rows read | **11 rows read** | **99.78%** |
+| **Learning Totals Point Lookup** | Unindexed full scan | **2 rows read** | Near Instant |
+| **Playground Run Count** | 5,001 rows read | **1 row read** | **99.98%** |
+| **Notification Feed (20 items)** | 13,502 rows read | **94 rows read** | **99.30%** |
+
+### 2. Request-Level Memoization & Debouncing
+
+- **Server-Side Render Memoization**: `getAccountFontPreferences()` is memoized via React `cache()`, ensuring zero duplicate queries to `user_font_preferences` during SSR layout and server component execution passes.
+- **Activity Write Throttling**: User activity writes (`touchUser`) are debounced to a 300,000ms (5-minute) threshold. Page navigation and lesson browsing do not generate synchronous database writes unless the learner has been inactive for at least five minutes.
+- **Zero Server CPU Coding Load**: All learner Python execution runs client-side in an isolated WebAssembly Web Worker (Pyodide). Backend Cloudflare Workers never execute learner scripts, preserving near 0% server CPU usage and eliminating arbitrary code execution vectors.
+
+### 3. Cross-Device Accessibility & Layout Metrics
+
+- **Scroll-Safe Viewport Centering**: Sparse pages (`/signin`, `/signup`, `/forgot`, `/not-found`, `/error`, etc.) utilize `.page-center` with `my-auto` children. Measured midpoint on 1080p is within 2px of true center; on short viewports or high zoom (125%–150%), margins collapse to 0, preventing top-clipping and preserving full page scrolling.
+- **Gesture Bar Safety**: Floating controls (`ActiveTimerBar`, `FeedbackButton`, `FontSizeControl`) incorporate `env(safe-area-inset-bottom)` to clear iOS and Android home swipe bars.
+- **Zero CLS Transitions**: High-fidelity skeletons mirror actual component geometry, eliminating Cumulative Layout Shift during loading.
+
+---
+
+## Historical v1.7.5 smoother execution across editors
 
 The runner coalesces tiny Python writes into bounded UTF-8 messages, and the shared browser helper publishes accumulated output at frame cadence. Both flush at input/final boundaries; UI Stop flushes received text and disposes stale scheduled work. This reduces avoidable transport and rendering work while preserving output ordering within each stream and the existing resource bounds.
 
