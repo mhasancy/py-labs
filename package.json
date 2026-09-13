@@ -1,6 +1,6 @@
 {
   "name": "pylabs",
-  "version": "1.9.0",
+  "version": "1.7.6",
   "private": true,
   "scripts": {
     "content": "node script/content.mjs",
@@ -90,7 +90,7 @@
     "@cyclonedx/cyclonedx-library": "10.2.0",
     "@opennextjs/cloudflare": "1.20.6",
     "@playwright/test": "^1.63.0",
-    "@redocly/cli": "2.51.2",
+    "@redocly/cli": "2.52.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^22.20.1",
