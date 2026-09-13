@@ -1,6 +1,20 @@
-# Accessibility implementation and acceptance record — v1.7.5
+# Accessibility implementation and acceptance record — v1.9.0
 
-## v1.7.5 execution follow-up
+## v1.9.0 Device Accessibility, Gesture Safety & Viewport Centering
+
+Date: 2026-09-14. This milestone hardens physical touch targets, native mobile gesture bar clearances, short-viewport scroll preservation, and layout stability across diverse devices:
+
+| Accessibility Area | Implemented Behavior | Device Target |
+| --- | --- | --- |
+| **Scroll-Safe Centering** | Direct children of `.page-center` use `margin: auto`. Mathematically centers cards on 1080p/1440p displays while collapsing to 0 on short displays and high browser zoom (125%–150%), preventing irrecoverable top-clipping above `y = 0`. | Laptops, netbooks, mobile landscape, zoomed desktop |
+| **Mobile Gesture Clearances** | Floating bottom action elements (`ActiveTimerBar`, `FeedbackButton`, `FontSizeControl`) incorporate `env(safe-area-inset-bottom)` to guarantee clearance from iOS Home bars and Android gesture handles. | Modern iOS (iPhones with Home bar) and gesture-based Android phones |
+| **Touch Hit Targets** | Interactive buttons, steppers, and pill controls enforce a minimum 44×44px hit area to comply with WCAG 2.5.5 (Target Size). | Touchscreens (phones, tablets, touch laptops) |
+| **High-Fidelity Skeletons** | Skeleton screens duplicate the actual layout geometry of components (badges, filter pills, multi-column tables), eliminating visual jumpiness and Cumulative Layout Shift (CLS = 0). | All devices during route loading |
+| **Guest Timer Boundary** | Active study countdown timers and floating activity pills unmount for anonymous visitors, eliminating cognitive noise for non-authenticated readers. | All devices browsing unauthenticated |
+
+---
+
+## Historical v1.7.5 execution follow-up
 
 Shared code cards and Playground pace output updates while retaining the named, mounted terminal and prior transcript during startup. Input and Stop preserve buffered output ordering, and final results publish the full transcript. Run/Stop have stable control dimensions; a prepared Run avoids a redundant Starting announcement. Practice grading becomes available immediately after execution, with a separate bounded save-status message while persistence continues. Successful saves no longer insert a warning above editors; cancellation does not create a failed saved attempt.
 

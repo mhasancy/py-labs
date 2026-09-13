@@ -52,18 +52,22 @@ export async function getServerFontScale(): Promise<number> {
   }
 }
 
+import { cache } from "react";
+
 /**
- * Fetches stored font preferences for the signed-in user if available.
+ * Fetches stored font preferences for the signed-in user if available (cached per request).
  */
-export async function getAccountFontPreferences(): Promise<{
-  globalScale: number;
-  localScales: Record<string, number>;
-} | null> {
-  try {
-    const user = await currentUser();
-    if (!user) return null;
-    return await getUserFontPreferences(user.id);
-  } catch {
-    return null;
-  }
-}
+export const getAccountFontPreferences = cache(
+  async (): Promise<{
+    globalScale: number;
+    localScales: Record<string, number>;
+  } | null> => {
+    try {
+      const user = await currentUser();
+      if (!user) return null;
+      return await getUserFontPreferences(user.id);
+    } catch {
+      return null;
+    }
+  },
+);

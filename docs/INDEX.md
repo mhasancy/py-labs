@@ -1,10 +1,10 @@
-# PyLabs documentation index — v1.7.7
+# PyLabs documentation index — v1.9.0
 
 Use the current implementation and measured evidence for decisions. Historical audits and pre-hardening reports remain available to explain the changes; their older test totals, resource placeholders and product claims are not current acceptance results.
 
 | Area | Current references |
 |---|---|
-| Release overview and copyable source | [README](../README.md), [release notes since v1.5](RELEASE_NOTES_SINCE_1_5.md), [developer guide](DEVELOPER_GUIDE.md), [v1.7.6 update](V1_7_6_UPDATE.md), [v1.7.3 update](V1_7_3_UPDATE.md), [manifest](../MANIFEST.md), [P2 implementation](P2_IMPLEMENTATION.md), [complete files](COMPLETE_UPDATED_FILES.md) |
+| Release overview and copyable source | [README](../README.md), [release notes since v1.5](RELEASE_NOTES_SINCE_1_5.md), [developer guide](DEVELOPER_GUIDE.md), [v1.9.0 update](V1_9_0_UPDATE.md), [v1.7.6 update](V1_7_6_UPDATE.md), [v1.7.3 update](V1_7_3_UPDATE.md), [manifest](../MANIFEST.md), [P2 implementation](P2_IMPLEMENTATION.md), [complete files](COMPLETE_UPDATED_FILES.md) |
 | Architecture and developer rules | [Architecture](ARCHITECTURE.md), [AGENTS](../AGENTS.md), [developer guide](DEVELOPER_GUIDE.md), [domain refactoring](P2_DOMAIN_REFACTOR.md) |
 | Database, sessions and performance | [Database performance](DATABASE_PERFORMANCE.md), [D1 read replication](D1_READ_REPLICAS.md), [migration runbook](MIGRATION_RUNBOOK.md), [rollback procedures](MIGRATION_ROLLBACK.md) |
 | Storage and recovery | [Storage implementation](IMPLEMENTATION_STORAGE.md), [legacy import](DATA_IMPORT.md), [retention](DATA_RETENTION.md) |

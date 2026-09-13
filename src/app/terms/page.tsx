@@ -29,7 +29,7 @@ export default function TermsPage() {
       <PageHeader
         eyebrow="Legal & Terms"
         title="Terms and Conditions"
-        lead="Last updated: September 13, 2026. Clear, fair, and learner-first rules for using the PyLabs interactive platform."
+        lead="Last updated: September 14, 2026. Clear, fair, and learner-first rules for using the PyLabs interactive platform."
       />
 
       {/* Core Principles */}

@@ -101,7 +101,7 @@ export function ActiveTimerBar() {
       role="status"
       aria-live="polite"
       aria-label={`${timer.label} countdown: ${formatRemaining(timer.remainingSeconds)} remaining`}
-      className="fixed bottom-3.5 left-1/2 -translate-x-1/2 z-40 max-w-[92vw] rounded-full border border-border/80 bg-card/95 px-4 py-2 text-xs shadow-2xl backdrop-blur-md flex items-center gap-3 transition-all duration-200 hover:border-primary/50"
+      className="fixed bottom-[max(0.875rem,env(safe-area-inset-bottom,0.875rem))] left-1/2 -translate-x-1/2 z-40 max-w-[92vw] rounded-full border border-border/80 bg-card/95 px-4 py-2 text-xs shadow-2xl backdrop-blur-md flex items-center gap-3 transition-all duration-200 hover:border-primary/50"
     >
       {/* Left side: clock icon + remaining time */}
       <div className="flex items-center gap-1.5 shrink-0 font-medium text-fg">

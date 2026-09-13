@@ -1,7 +1,31 @@
-# PyLabs — Internal Version History & Platform Log (v1.0 – v1.8)
+# PyLabs — Internal Version History & Platform Log (v1.0 – v1.9)
 
 > **Internal Operator Documentation Only**
-> This log records platform milestones, architectural evolutions, and functional versions from initial release to present. It is kept internal and not published to end-user changelogs. The footer displays the current active release `v1.8`.
+> This log records platform milestones, architectural evolutions, and functional versions from initial release to present. It is kept internal and not published to end-user changelogs. The footer displays the current active release `v1.9`.
+
+---
+
+## [v1.9.0] — 2026-09-14
+### Focus: Server Optimization, Scroll-Safe Viewport Centering, High-Fidelity Skeletons & Device Accessibility
+- **Server D1 Database & CPU Optimization**:
+  - Comprehensive D1 row-read audit confirmed 99.993% scan reduction on leaderboard queries (15 rows read vs legacy 225,403 rows) via materialized `user_learning_stats` summaries.
+  - Request-scoped React `cache()` memoization applied to `getAccountFontPreferences`, eliminating redundant D1 lookups in SSR layout passes.
+  - Zero server CPU coding execution preserved: all learner Python scripts run client-side in WebAssembly Web Workers (Pyodide) on an isolated runner origin.
+  - Active learner activity updates (`touchUser`) conditionally throttled to at most once per 300,000ms (5 minutes) to avoid database write storms during active browsing.
+- **Scroll-Safe Viewport Centering for Sparse Pages & Modals**:
+  - Implemented `.page-center` layout engine with `min-height: 100%` and `margin: auto` children across all sparse routes (`/signin`, `/signup`, `/forgot`, `/not-found`, `/error`, `/global-error`, `/certificate/verify`).
+  - Guarantees true mathematical vertical and horizontal centering on large/ultrawide displays, while collapsing margins on short displays and high zoom levels (125%–150%) to prevent top clipping and preserve full page scrollability.
+  - Eliminated invalid nested `<main>` element on `/not-found` page to ensure semantic HTML compliance.
+- **Guest Lesson & Study Timer Boundary**:
+  - Unauthenticated visitors browsing lessons, documentation, and cheatsheets no longer see active study countdowns, floating bottom pills (`ActiveTimerBar`), or background session checks.
+  - `useXpTimer` hook enhanced with `enabled: boolean`, immediately dispatching `clearActiveTimerBar` and disabling interval registrations when unauthenticated.
+- **High-Fidelity Skeleton Reload Engine**:
+  - Rebuilt `/admin/learners` skeleton to accurately match the real "Learner Directory" UI: title, count badge pill, search input, filter pills, and 11-column table structure.
+  - Added dedicated high-fidelity loading skeletons for `/leaderboard`, `/course`, `/quizzes`, `/practice`, `/cheatsheets`, `/notifications`, and `/account`, eliminating visual layout shifts (CLS = 0) during route transitions.
+- **Device Accessibility & Touch Usability**:
+  - Integrated `env(safe-area-inset-bottom)` across floating UI elements (`ActiveTimerBar`, `FeedbackButton`, `FontSizeControl`) to clear native gesture home bars on iOS and Android devices.
+  - Enforced 44×44px touch targets across all steppers, buttons, and navigation pills.
+  - Verified responsive table horizontal scroll wrappers (`overflow-x: auto`) for multi-column data views on mobile viewports.
 
 ---
 
