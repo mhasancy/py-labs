@@ -6,7 +6,7 @@
   "workers_dev": true,
   "routes": [{ "pattern": "runner.mahadi.net", "custom_domain": true }],
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
-  "vars": { "RUNNER_ALLOWED_ORIGINS": "https://mahadi.net" },
+  "vars": { "RUNNER_ALLOWED_ORIGINS": "https://mahadi.net,https://pylabs.mahadi.net" },
   "observability": { "enabled": false },
   "env": {
     "staging": {
