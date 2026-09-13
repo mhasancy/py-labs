@@ -24,21 +24,20 @@ export default async function SignUpPage({
   }
 
   return (
-    // The form leads on narrow screens and sits on the right on wide ones, so
-    // the reasons to bother reading it come first in the visual order without
-    // ever pushing the form below the fold on a phone.
-    <div className="auth-page mx-auto grid max-w-5xl gap-8 py-0 lg:grid-cols-[1fr_28rem] lg:items-stretch lg:gap-10 slide-up">
-      <div className="order-2 lg:order-1 lg:h-full">
-        <SignupBenefits variant="aside" />
-      </div>
-      <div className="order-1 lg:order-2">
-        <AuthForm
-          mode="signup"
-          action={signUp}
-          next={next}
-          googleEnabled={googleEnabled()}
-          error={error}
-        />
+    <div className="page-center slide-up">
+      <div className="mx-auto grid w-full max-w-5xl gap-8 lg:grid-cols-[1fr_28rem] lg:items-center lg:gap-10">
+        <div className="order-2 lg:order-1">
+          <SignupBenefits variant="aside" />
+        </div>
+        <div className="order-1 lg:order-2">
+          <AuthForm
+            mode="signup"
+            action={signUp}
+            next={next}
+            googleEnabled={googleEnabled()}
+            error={error}
+          />
+        </div>
       </div>
     </div>
   );
