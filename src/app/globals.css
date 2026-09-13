@@ -1568,18 +1568,30 @@ body {
   }
 }
 
-/* ---- Auth pages: keep the signup form inside one viewport --------------- */
-main:has(.auth-page) {
-  padding-top: 0.25rem;
-  padding-bottom: 0.25rem;
-}
-
-/* Sign-in has no side panel, so centre the card in the viewport. `safe`
-   keeps the top reachable if the card is ever taller than the space. */
-main:has(.auth-center) {
+/* ---- Centered layout for sparse/focused pages (sign-in, sign-up, forgot, errors, not-found, verify) ---- */
+main:has(.page-center) {
   display: flex;
   flex-direction: column;
-  justify-content: safe center;
+  flex: 1;
+  padding-top: 1rem;
+  padding-bottom: 1.5rem;
+}
+
+.page-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+  min-height: 100%;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.page-center > * {
+  margin-top: auto;
+  margin-bottom: auto;
 }
 
 /* ---- Admin Dashboard Layout Expansion ----------------------------------- */

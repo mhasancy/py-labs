@@ -53,6 +53,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
     feature: "docs",
     requiredSeconds: 600, // 10 minutes
     resetOnReload: true,
+    enabled: signedIn,
     onComplete: async (secs) => {
       if (!signedIn) return;
       try {
@@ -1000,37 +1001,39 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <div className="w-full space-y-8">
       {/* Active Study Timer */}
-      <div className="space-y-2.5" data-testid="docs-study-timer">
-        <XpTimerBanner isPaused={isPaused} reason={pauseReason} />
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 bg-card/60 px-4 py-3 text-xs">
-          <div className="flex items-center gap-2">
-            <Clock size={15} className={isPaused ? "text-warn" : "text-primary"} />
-            <span className="font-semibold text-fg">Active Study Timer</span>
-            <Badge tone={isCompleted ? "good" : "neutral"} className="text-[11px]">
-              {isCompleted ? "15m target reached" : `${formattedActive} / ${formattedRequired}`}
-            </Badge>
-            {isPaused && (
-              <Badge tone="warn" className="text-[11px]">Paused</Badge>
-            )}
+      {signedIn ? (
+        <div className="space-y-2.5" data-testid="docs-study-timer">
+          <XpTimerBanner isPaused={isPaused} reason={pauseReason} />
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 bg-card/60 px-4 py-3 text-xs">
+            <div className="flex items-center gap-2">
+              <Clock size={15} className={isPaused ? "text-warn" : "text-primary"} />
+              <span className="font-semibold text-fg">Active Study Timer</span>
+              <Badge tone={isCompleted ? "good" : "neutral"} className="text-[11px]">
+                {isCompleted ? "15m target reached" : `${formattedActive} / ${formattedRequired}`}
+              </Badge>
+              {isPaused && (
+                <Badge tone="warn" className="text-[11px]">Paused</Badge>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              {xpNotice ? (
+                <span
+                  role="status"
+                  aria-live="polite"
+                  className="inline-flex items-center gap-1 rounded-full bg-good/20 px-2.5 py-0.5 text-xs font-semibold text-good animate-in fade-in"
+                >
+                  <Sparkles size={12} /> +{xpNotice} XP earned!
+                </span>
+              ) : (
+                <span className="text-muted-fg">
+                  +15 XP for 10 min active study
+                </span>
+              )}
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            {xpNotice ? (
-              <span
-                role="status"
-                aria-live="polite"
-                className="inline-flex items-center gap-1 rounded-full bg-good/20 px-2.5 py-0.5 text-xs font-semibold text-good animate-in fade-in"
-              >
-                <Sparkles size={12} /> +{xpNotice} XP earned!
-              </span>
-            ) : (
-              <span className="text-muted-fg">
-                {signedIn ? "+15 XP for 10 min active study" : "Sign in to earn +15 XP"}
-              </span>
-            )}
-          </div>
+          <Progress value={progressPercent} label="Docs study progress" />
         </div>
-        <Progress value={progressPercent} label="Docs study progress" />
-      </div>
+      ) : null}
 
       {/* Hero Header */}
       <header className="rounded-2xl border border-border/70 bg-gradient-to-br from-card via-bg-subtle/30 to-card p-6 sm:p-8 shadow-xs">

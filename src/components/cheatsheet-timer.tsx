@@ -26,6 +26,7 @@ export function CheatSheetTimer({ signedIn }: CheatSheetTimerProps) {
     feature: "cheatsheet",
     requiredSeconds: 300, // 5 minutes
     resetOnReload: true,
+    enabled: signedIn,
     onComplete: async (secs) => {
       if (!signedIn) return;
       try {
@@ -40,6 +41,8 @@ export function CheatSheetTimer({ signedIn }: CheatSheetTimerProps) {
       }
     },
   });
+
+  if (!signedIn) return null;
 
   return (
     <div className="space-y-2" data-testid="cheatsheet-study-timer">
