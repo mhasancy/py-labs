@@ -54,7 +54,6 @@ function formatRemaining(secs: number): string {
 
 export function ActiveTimerBar() {
   const [timer, setTimer] = useState<NormalizedActiveTimerData | null>(null);
-  const [isHovered, setIsHovered] = useState(false);
 
   useEffect(() => {
     const handleUpdate = (e: Event) => {
@@ -99,40 +98,39 @@ export function ActiveTimerBar() {
   return (
     <div
       data-testid="bottom-activity-timer-bar"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className="fixed bottom-0 left-0 right-0 z-40 group cursor-pointer transition-all duration-200"
-      aria-label={`${timer.label} countdown`}
+      role="status"
+      aria-live="polite"
+      aria-label={`${timer.label} countdown: ${formatRemaining(timer.remainingSeconds)} remaining`}
+      className="fixed bottom-3.5 left-1/2 -translate-x-1/2 z-40 max-w-[92vw] rounded-full border border-border/80 bg-card/95 px-4 py-2 text-xs shadow-2xl backdrop-blur-md flex items-center gap-3 transition-all duration-200 hover:border-primary/50"
     >
-      {/* Hover tooltip */}
-      <div
-        className={`absolute bottom-3 left-1/2 -translate-x-1/2 rounded-lg border border-border/80 bg-card/95 px-3 py-1.5 text-xs font-medium shadow-xl backdrop-blur-md transition-all duration-200 flex items-center gap-2 ${
-          isHovered ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 translate-y-2 pointer-events-none"
-        }`}
-      >
-        <Clock size={13} className={timer.isPaused ? "text-warn" : "text-primary"} />
-        <span className="font-semibold text-fg">
-          {formatRemaining(timer.remainingSeconds)} remaining
+      {/* Left side: clock icon + remaining time */}
+      <div className="flex items-center gap-1.5 shrink-0 font-medium text-fg">
+        <Clock size={14} className={timer.isPaused ? "text-warn animate-pulse" : "text-primary"} />
+        <span className="tabular-nums font-semibold tracking-tight">
+          {formatRemaining(timer.remainingSeconds)}
         </span>
-        <span className="text-muted-fg font-normal">•</span>
-        <span className="text-muted-fg">{timer.label}</span>
         {timer.isPaused && (
-          <span className="inline-flex items-center gap-1 rounded bg-warn/15 px-1.5 py-0.5 text-[10px] font-semibold text-warn">
+          <span className="inline-flex items-center gap-1 rounded bg-warn/15 px-1.5 py-0.5 text-[10px] font-semibold text-warn ml-0.5">
             <Pause size={10} /> Paused
           </span>
         )}
       </div>
 
-      {/* Track and fill running in reverse (counts down) */}
-      <div className="h-1.5 group-hover:h-3.5 transition-all duration-200 bg-bg-subtle/80 dark:bg-bg-subtle/60 border-t border-border/30 overflow-hidden relative">
+      {/* Center: progress track and fill */}
+      <div className="h-2 w-24 sm:w-36 md:w-48 bg-bg-subtle rounded-full overflow-hidden border border-border/40 relative shrink-0">
         <div
           style={{ width: `${percent}%` }}
-          className={`h-full transition-all duration-300 ease-linear ${
+          className={`h-full transition-all duration-300 ease-linear rounded-full ${
             timer.isPaused
               ? "bg-warn shadow-[0_0_8px_rgba(245,158,11,0.5)]"
               : "bg-primary shadow-[0_0_8px_rgba(8,145,178,0.5)] dark:shadow-[0_0_8px_rgba(34,211,238,0.5)]"
           }`}
         />
+      </div>
+
+      {/* Right side: label */}
+      <div className="text-muted-fg truncate max-w-[120px] sm:max-w-[180px] font-normal">
+        {timer.label}
       </div>
     </div>
   );

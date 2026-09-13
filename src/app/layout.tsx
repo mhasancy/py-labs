@@ -180,10 +180,6 @@ export default async function RootLayout({
           >
             Skip to navigation
           </a>
-          <ForceNameChangeBanner
-            forceRequired={Boolean(user?.forceNameChange)}
-            currentName={user?.name ?? ""}
-          />
           <NavigationProgress />
           <LearningRefresh />
           <Nav />
@@ -201,6 +197,10 @@ export default async function RootLayout({
           <ActiveTimerBar />
           <Toaster />
           <ForcePasswordChangeModal />
+          <ForceNameChangeBanner
+            forceRequired={Boolean(user?.forceNameChange)}
+            currentName={user?.name ?? ""}
+          />
         </FontSizeProvider>
       </body>
     </html>

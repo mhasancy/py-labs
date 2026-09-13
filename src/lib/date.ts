@@ -24,6 +24,7 @@ export function formatDateTime(
         ? {
             hour: "numeric",
             minute: "2-digit",
+            hour12: true,
             timeZone,
           }
         : {}),
@@ -60,9 +61,10 @@ export function formatTimeOnly(
     return new Intl.DateTimeFormat("en-US", {
       hour: "numeric",
       minute: "2-digit",
+      hour12: true,
       timeZone,
     }).format(new Date(stamp));
   } catch {
-    return new Date(stamp).toLocaleTimeString();
+    return new Date(stamp).toLocaleTimeString("en-US");
   }
 }

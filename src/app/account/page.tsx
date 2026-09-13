@@ -46,7 +46,7 @@ export const metadata: Metadata = {
 };
 
 const memberSince = (stamp: number) =>
-  new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(
+  new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(
     new Date(stamp),
   );
 

@@ -5,6 +5,7 @@ import { Laptop, Smartphone, Shield, LogOut, CheckCircle2, AlertCircle, RefreshC
 import { Button, Badge, Card } from "@/components/ui";
 import { signOutAllDevices, signOutOtherDevices } from "@/app/actions/auth";
 import type { UserSessionInfo } from "@/db/queries/sessions";
+import { ClientDate } from "@/components/client-date";
 
 function formatTimeAgo(stamp: number): string {
   const diffMs = Date.now() - stamp;
@@ -111,7 +112,7 @@ export function ActiveSessionsCard({
                   )}
                 </div>
                 <p className="text-[11px] text-muted-fg">
-                  Signed in {new Date(session.createdAt).toLocaleDateString()} · Active {formatTimeAgo(session.lastSeenAt)}
+                  Signed in <ClientDate stamp={session.createdAt} /> · Active {formatTimeAgo(session.lastSeenAt)}
                 </p>
               </div>
             </div>

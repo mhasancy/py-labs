@@ -1,0 +1,104 @@
+# PyLabs — Internal Version History & Platform Log (v1.0 – v1.8)
+
+> **Internal Operator Documentation Only**
+> This log records platform milestones, architectural evolutions, and functional versions from initial release to present. It is kept internal and not published to end-user changelogs. The footer displays the current active release `v1.8`.
+
+---
+
+## [v1.8.0] — 2026-09-13
+### Focus: Learner Retention, Multi-Session Security & Administrative Moderation
+- **Session Persistence & Multi-Device Control**:
+  - Implemented persistent 10-year session tokens so learners remain logged in across tab closures and inactivity.
+  - Added "Active Sessions" dashboard with 1-click "Sign out of all other sessions" to allow learners to secure their accounts on demand.
+  - Clear explanations and direct action links if concurrent-device or timer issues occur.
+- **Name Moderation & Urgent Flashing Alerts**:
+  - Enhanced admin name moderation modal with two distinct options: (1) Issue urgent warning flag requiring learner to fix their name, or (2) Admin directly assigns verified First and Last Name.
+  - Implemented prominent, eye-catching flashing banner alert (`animate-pulse` with animated beacon) displayed to flagged learners across all pages until resolved.
+  - Fixed admin learner directory badge to display true total learner count accurately.
+- **Curriculum & Timer Optimization**:
+  - Reduced Docs Study requirement to 10 minutes.
+  - Balanced lesson study times across all 29 curriculum modules based on empirical hardness analysis.
+  - Quiz timer calibrated to 30 seconds per question.
+- **Feedback & Visuals**:
+  - Restored full feedback screenshot support across all image encodings and formats with modal zoom.
+  - Synchronized server and client-side timestamp formatting identically (`Sep 13, 2026, 10:38 PM`).
+  - Isolated floating UI elements (font size controls, feedback buttons) from page zoom scaling.
+
+---
+
+## [v1.7.6] — 2026-09-12
+### Focus: Touch-Ready Interface & Unified Theme Tokens
+- Unified button variants (`primary`, `secondary`, `outline`, `ghost`, `warning`, `danger`) into a standardized design system.
+- Standardized tap targets (minimum 44px) for mobile and tablet touch usability.
+- Mobile drawer navigation locks body scrolling and preserves drawer accessibility.
+- Dialog scrolling isolated to viewport so action buttons remain reachable on short mobile screens.
+- Replaced native browser confirmation alerts with styled, accessible modal dialogs.
+
+---
+
+## [v1.7.0 – v1.7.5] — 2026-09-08
+### Focus: Isolated Python Runner, Live Stdin & Output Streaming
+- Sandboxed Python runner executed in isolated module worker within sandboxed iframe.
+- Implemented JSPI (JavaScript Promise Integration) for continuous interactive Python `input()` without restarting execution.
+- Bounded batch output dispatch at animation-frame cadence to ensure fluid terminal performance without DOM freezing.
+- Decoupled exercise grading from background progress persistence.
+- Verified answer review with semantic highlights and immutable quiz XP snapshots.
+
+---
+
+## [v1.6.0] — 2026-09-07
+### Focus: P2 Database Performance, Replicas & Summary Leases
+- Added performance indexes (`0014_performance_indexes.sql`) and rollup summary tables (`0015_summary_tables.sql`).
+- Distributed transactional leases for background daily and hourly learner XP aggregation.
+- D1 read-replication integration with request-scoped session isolation (`AsyncLocalStorage`).
+- Atomic one-time assessment finalization with strict statement budgets.
+
+---
+
+## [v1.5.0] — 2026-09-01
+### Focus: Cloudflare Edge Hardening & OpenNext Migration
+- Migrated production deployment to OpenNext on Cloudflare Workers with native D1, R2, and Assets bindings.
+- Security audit remediation: upgraded password hashing to PBKDF2 600,000 iterations with credential CAS.
+- Enforced strict edge rate limiting, CF-Connecting-IP attribution, and tamper-proof session tokens.
+- Storage budget enforcement (10 MiB per file, 100 MiB per user, 9.8 GB global safety cap).
+
+---
+
+## [v1.4.0] — 2026-08-20
+### Focus: Account Security, Recovery & Multi-Channel Auth
+- Added SMS-based phone verification and password recovery.
+- Implemented dual security questions with normalized answers.
+- Google OAuth integration with explicit account linking and state validation.
+- Secure session revocation upon password or credential modification.
+
+---
+
+## [v1.3.0] — 2026-08-05
+### Focus: Assessment Engine & Cryptographic Certificates
+- Built comprehensive final examination module with 80% passing threshold.
+- Immutable digital certificate generation with unique SHA-256 verification hashes.
+- Public certificate validation directory with minimal disclosure.
+
+---
+
+## [v1.2.0] — 2026-07-15
+### Focus: Gamification, Streaks & XP System
+- Canonical learning XP tracker and leaderboard with rank lookups.
+- Daily learning streaks with timezone-aware midnight boundaries.
+- Milestone achievements (exploration badges, security verification bonuses).
+
+---
+
+## [v1.1.0] — 2026-07-01
+### Focus: Cloudflare R2 Cloud Storage & PyLabs Drive
+- PyLabs Drive: cloud workspace allowing learners to save, autosave, and open Python scripts.
+- Quota reservations, versioning, and secure attachment downloads.
+- Admin file management with quarantine and abuse reporting.
+
+---
+
+## [v1.0.0] — 2026-06-15
+### Focus: Initial PyLabs Platform Launch
+- Interactive Python curriculum covering introductory to intermediate programming concepts.
+- In-browser CodeMirror editor with client-side Pyodide execution.
+- Basic user registration, lesson progress tracking, and foundational quiz assessments.
