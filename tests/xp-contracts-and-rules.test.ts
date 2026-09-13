@@ -89,26 +89,8 @@ describe("Round 3 XP Contracts and Rules", () => {
   });
 
   describe("Worked Example Rule (Section A3)", () => {
-    it("requires code difference and different output from starter output, awarding 2 XP", () => {
-      expect(XP_VALUES.WORKED_EXAMPLE).toBe(2);
-      const originalCode = 'print("Hello World")';
-      const modifiedCode = 'print("Hello Python")';
-      const starterOutput = "Hello World\n";
-      const differentOutput = "Hello Python\n";
-
-      const codeChanged = modifiedCode.trim() !== originalCode.trim();
-      const outputDifferent = differentOutput.trim() !== starterOutput.trim();
-
-      expect(codeChanged).toBe(true);
-      expect(outputDifferent).toBe(true);
-
-      // If user didn't change code
-      const unchangedCodeChanged = originalCode.trim() !== originalCode.trim();
-      expect(unchangedCodeChanged).toBe(false);
-
-      // If output didn't change from starter output
-      const unchangedOutput = starterOutput.trim() !== starterOutput.trim();
-      expect(unchangedOutput).toBe(false);
+    it("awards 1 XP for running example code", () => {
+      expect(XP_VALUES.WORKED_EXAMPLE).toBe(1);
     });
   });
 

@@ -11,7 +11,6 @@ import { CodeCard } from "@/components/code";
 
 export function PracticeSection({
   practice,
-  lessonId,
 }: {
   practice: PracticeSet;
   lessonId?: string;
@@ -21,7 +20,7 @@ export function PracticeSection({
   return (
     <section className="my-10 space-y-8" data-testid="practice-section">
       {practice.example ? (
-        <WorkedExampleCard example={practice.example} lessonId={lessonId} />
+        <WorkedExampleCard example={practice.example} />
       ) : null}
       <FurtherReading references={practice.references ?? []} />
     </section>
@@ -68,10 +67,8 @@ export function FurtherReading({
 
 function WorkedExampleCard({
   example,
-  lessonId,
 }: {
   example: PracticeSet["example"];
-  lessonId?: string;
 }) {
   if (!example) return null;
   return (
@@ -89,8 +86,7 @@ function WorkedExampleCard({
           code={example.code}
           caption="Example"
           expectedOutput={example.output}
-          lessonId={lessonId}
-          isWorkedExample={true}
+          isWorkedExample={false}
         />
       </div>
       {example.steps?.length ? (
