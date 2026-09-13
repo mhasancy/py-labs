@@ -226,7 +226,7 @@ export async function hasCompletedWorkedExample(userId: number, lessonId: string
   return (row?.count ?? 0) > 0;
 }
 
-/** Records a worked example run: +2 XP for running meaningfully modified code producing valid, different output. */
+/** Records a worked example run: +1 XP for running example code producing clean output. */
 export async function recordWorkedExampleRun(
   userId: number,
   params: {
@@ -238,14 +238,6 @@ export async function recordWorkedExampleRun(
     expectedOutput?: string;
   },
 ): Promise<{ awarded: boolean; xpAwarded: number }> {
-  // Strip trivial whitespace and comments to check for meaningful code change
-  const strip = (s: string) => s.replace(/#.*$/gm, "").replace(/\s+/g, " ").trim();
-  const modified = strip(params.currentCode) !== strip(params.originalCode);
-
-  if (!modified) {
-    return { awarded: false, xpAwarded: 0 };
-  }
-
   // Must not have failed with runtime/syntax error
   if (params.output.includes("Traceback (most recent call last):") || params.output.includes("SyntaxError:")) {
     return { awarded: false, xpAwarded: 0 };
@@ -267,7 +259,7 @@ export async function recordWorkedExampleRun(
       amount: XP_VALUES.WORKED_EXAMPLE,
       source: "worked_example",
       targetId: params.lessonId,
-      detail: "Worked example completed with modified code",
+      detail: "Worked example run completed",
     });
     return { awarded: true, xpAwarded: XP_VALUES.WORKED_EXAMPLE };
   }

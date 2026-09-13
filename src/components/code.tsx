@@ -339,21 +339,18 @@ export function CodeCard({
       settled = !result.cancelled;
 
       if (result.ok && isWorkedExample && lessonId) {
-        const strip = (s: string) => s.replace(/#.*$/gm, "").replace(/\s+/g, " ").trim();
-        if (strip(source) !== strip(code)) {
-          void submitWorkedExample({
-            lessonId,
-            originalCode: code,
-            currentCode: source,
-            output: result.output,
-            expectedOutput,
-          }).then((res) => {
-            if (res?.ok && res.data?.awarded) {
-              setWorkedExampleXp(res.data.xpAwarded);
-              emitXpToast(res.data.xpAwarded, "Worked example completed");
-            }
-          });
-        }
+        void submitWorkedExample({
+          lessonId,
+          originalCode: code,
+          currentCode: source,
+          output: result.output,
+          expectedOutput,
+        }).then((res) => {
+          if (res?.ok && res.data?.awarded) {
+            setWorkedExampleXp(res.data.xpAwarded);
+            emitXpToast(res.data.xpAwarded, "Worked example completed");
+          }
+        });
       }
     } catch {
       if (!isCurrent()) return;
@@ -411,7 +408,7 @@ export function CodeCard({
               </Badge>
             ) : (
               <span className="text-xs normal-case font-medium text-primary flex items-center gap-1">
-                <Sparkles className="h-3.5 w-3.5 inline text-primary shrink-0" /> Make a change and run it to earn +2 XP
+                <Sparkles className="h-3.5 w-3.5 inline text-primary shrink-0" /> Run to earn +1 XP
               </span>
             )
           ) : null}
@@ -502,16 +499,16 @@ export function CodeCard({
             <>
               <Check className="h-3.5 w-3.5 text-good shrink-0" />
               <span>
-                Completed! You earned <strong>+{workedExampleXp} bonus XP</strong> for modifying and running this code.
+                Completed! You earned <strong>+{workedExampleXp} XP</strong> for running this example.
               </span>
             </>
           ) : (
             <>
               <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
               <span>
-                <strong className="font-semibold text-fg">Suggested change for +2 bonus XP:</strong>{" "}
-                {suggestedChange || getSuggestedChange(code)} — then select{" "}
-                <strong className="font-semibold text-primary">Run</strong>!
+                <strong className="font-semibold text-fg">Run to earn +1 XP:</strong>{" "}
+                Select <strong className="font-semibold text-primary">Run</strong>
+                {suggestedChange ? ` — or try: ${suggestedChange}` : " (or edit code first to experiment)"}!
               </span>
             </>
           )}

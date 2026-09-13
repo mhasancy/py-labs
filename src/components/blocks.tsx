@@ -97,7 +97,8 @@ export function Blocks({
               </figure>
             );
 
-          case "code":
+          case "code": {
+            const exampleId = lessonId ? `${lessonId}#${block.caption ?? index}` : undefined;
             return (
               <CodeCard
                 key={index}
@@ -106,10 +107,11 @@ export function Blocks({
                 runnable={block.runnable !== false}
                 expectedOutput={block.output}
                 suggestedChange={block.suggestedChange}
-                lessonId={lessonId}
+                lessonId={exampleId}
                 isWorkedExample={Boolean(lessonId && block.runnable !== false)}
               />
             );
+          }
 
           default:
             return null;

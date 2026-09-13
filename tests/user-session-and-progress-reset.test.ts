@@ -56,25 +56,22 @@ describe("User session persistence, progress reset, timer 90%, and bonus XP", ()
     expect(userAfterMonth?.id).toBe(userId);
   });
 
-  it("awards +2 bonus XP when renaming a variable even if the output text matches starter", async () => {
-    const originalCode = 'message = "I can edit this code"\nprint(message)';
-    const renamedCode = 'greeting = "I can edit this code"\nprint(greeting)';
+  it("awards +1 XP when running example code even without modifications", async () => {
+    const starterCode = 'message = "I can edit this code"\nprint(message)';
     const output = "I can edit this code";
-    const starterOutput = "I can edit this code";
 
     const result = await xpService.recordWorkedExampleRun(userId, {
-      lessonId: "test-lesson-var-rename",
-      originalCode,
-      currentCode: renamedCode,
+      lessonId: "test-lesson-unmodified",
+      originalCode: starterCode,
+      currentCode: starterCode,
       output,
-      starterOutput,
     });
 
     expect(result.awarded).toBe(true);
-    expect(result.xpAwarded).toBe(2);
+    expect(result.xpAwarded).toBe(1);
   });
 
-  it("awards +2 bonus XP when modifying the print statement", async () => {
+  it("awards +1 XP when modifying code and running", async () => {
     const originalCode = 'message = "I can edit this code"\nprint(message)';
     const customPrintCode = 'message = "I can edit this code"\nprint("My custom output!")';
     const output = "My custom output!";
@@ -87,10 +84,10 @@ describe("User session persistence, progress reset, timer 90%, and bonus XP", ()
     });
 
     expect(result.awarded).toBe(true);
-    expect(result.xpAwarded).toBe(2);
+    expect(result.xpAwarded).toBe(1);
   });
 
-  it("rejects bonus XP if python code produced a traceback error", async () => {
+  it("rejects XP if python code produced a traceback error", async () => {
     const originalCode = 'message = "I can edit this code"\nprint(message)';
     const brokenCode = 'message = "I can edit this code"\nprint(unknown_var)';
     const output = "Traceback (most recent call last):\nNameError: name 'unknown_var' is not defined";
