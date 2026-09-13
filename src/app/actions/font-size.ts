@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { currentUser } from "@/lib/session";
-import { setUserFontPreferences, getUserFontPreferences } from "@/db/queries/users";
+import { setUserFontPreferences, getUserFontPreferences, type StoredFontPreferences } from "@/db/queries/users";
 import { FONT_SCALE_COOKIE, clampFontScale, DEFAULT_FONT_SCALE } from "@/lib/font-size";
 
 /**
@@ -54,20 +54,24 @@ export async function getServerFontScale(): Promise<number> {
 
 import { cache } from "react";
 
+const getAccountFontPreferencesCached = cache(
+  async (userId: number): Promise<StoredFontPreferences | null> => {
+    return await getUserFontPreferences(userId);
+  },
+);
+
 /**
  * Fetches stored font preferences for the signed-in user if available (cached per request).
  */
-export const getAccountFontPreferences = cache(
-  async (): Promise<{
-    globalScale: number;
-    localScales: Record<string, number>;
-  } | null> => {
-    try {
-      const user = await currentUser();
-      if (!user) return null;
-      return await getUserFontPreferences(user.id);
-    } catch {
-      return null;
-    }
-  },
-);
+export async function getAccountFontPreferences(): Promise<{
+  globalScale: number;
+  localScales: Record<string, number>;
+} | null> {
+  try {
+    const user = await currentUser();
+    if (!user) return null;
+    return await getAccountFontPreferencesCached(user.id);
+  } catch {
+    return null;
+  }
+}
