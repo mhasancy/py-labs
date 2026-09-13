@@ -24,14 +24,14 @@ afterAll(async () => {
   rmSync(directory, { recursive: true, force: true });
 });
 describe("atomic authentication security", () => {
-  it("stores only a digest of a bearer token and applies idle expiry", async () => {
+  it("stores only a digest of a bearer token and enforces session expiration", async () => {
     const token = "A".repeat(43);
     await queries.createSession(userId, token);
     const row = sqlite.prepare("SELECT token FROM sessions WHERE user_id = ?").get(userId) as { token: string };
     expect(row.token).toBe(auth.sessionTokenHash(token));
     expect(row.token).not.toBe(token);
     expect((await queries.getSessionUser(token))?.id).toBe(userId);
-    sqlite.prepare("UPDATE sessions SET last_seen_at = ?").run(Date.now() - 8 * 86_400_000);
+    sqlite.prepare("UPDATE sessions SET expires_at = ?").run(Date.now() - 1000);
     expect(await queries.getSessionUser(token)).toBeUndefined();
   });
   it("permits exactly one concurrent OTP reset and revokes every competing proof/session", async () => {

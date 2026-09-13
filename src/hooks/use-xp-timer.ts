@@ -50,10 +50,14 @@ export function useXpTimer({
     } else {
       clearActiveTimerBar(timerId);
     }
+  }, [feature, activeSeconds, requiredSeconds, isPaused]);
+
+  useEffect(() => {
+    const timerId = `${feature}_timer`;
     return () => {
       clearActiveTimerBar(timerId);
     };
-  }, [feature, activeSeconds, requiredSeconds, isPaused]);
+  }, [feature]);
 
   useEffect(() => {
     const coordinator = getTimerCoordinator();

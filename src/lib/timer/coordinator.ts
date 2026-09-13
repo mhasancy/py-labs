@@ -66,8 +66,11 @@ export class TimerCoordinator {
 
   private initEngagementListeners() {
     const onUserActivity = () => {
+      const wasPaused = this.lastStatus?.isPaused;
       this.lastActivityTime = Date.now();
-      this.notify();
+      if (wasPaused) {
+        this.notify();
+      }
     };
 
     window.addEventListener("mousemove", onUserActivity, { passive: true });
@@ -128,8 +131,18 @@ export class TimerCoordinator {
     };
   }
 
+  private lastStatus: { isPaused: boolean; reason: TimerPauseReason } | null = null;
+
   private notify() {
     const status = this.getStatus();
+    if (
+      this.lastStatus &&
+      this.lastStatus.isPaused === status.isPaused &&
+      this.lastStatus.reason === status.reason
+    ) {
+      return;
+    }
+    this.lastStatus = status;
     for (const listener of this.activeListeners) {
       try {
         listener(status);
