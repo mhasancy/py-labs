@@ -38,7 +38,9 @@ function sum(files: FileSize[]): number { return files.reduce((total, file) => t
 // the deployable Wrangler output, excluding maps/README, is the enforced budget.
 const bundleDirectory = argument("--bundle-dir", ".wrangler/bundle-analysis");
 if (!process.argv.includes("--existing")) {
-  const result = spawnSync("pnpm", ["exec", "wrangler", "deploy", "--dry-run", "--env=", "--outdir", bundleDirectory], { stdio: "inherit", shell: process.platform === "win32" });
+  const result = process.platform === "win32"
+    ? spawnSync(`pnpm exec wrangler deploy --dry-run --env= --outdir ${bundleDirectory}`, { stdio: "inherit", shell: true })
+    : spawnSync("pnpm", ["exec", "wrangler", "deploy", "--dry-run", "--env=", "--outdir", bundleDirectory], { stdio: "inherit" });
   if (result.status !== 0) throw new Error("Wrangler dry-run failed; no size report accepted");
 }
 const built = inventory(".open-next");
