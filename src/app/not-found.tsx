@@ -4,8 +4,8 @@ import { ButtonLink, Card } from "@/components/ui";
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex min-h-[60vh] max-w-xl items-center px-4 py-12">
-      <Card className="w-full space-y-5 p-7 text-center sm:p-10 glass-card border border-primary/20 pop-in gradient-border-spin">
+    <div className="page-center pop-in">
+      <Card className="w-full max-w-xl space-y-5 p-7 text-center sm:p-10 glass-card border border-primary/20 gradient-border-spin">
         <Compass size={30} className="mx-auto text-primary spin-slow" />
         <div className="space-y-2">
           <p className="font-mono text-sm font-semibold tracking-[0.16em] uppercase text-primary">
@@ -30,6 +30,6 @@ export default function NotFound() {
           Back to the home page
         </Link>
       </Card>
-    </main>
+    </div>
   );
 }
