@@ -1221,6 +1221,26 @@ x-next-server-actions:
   arguments: (userId,included:boolean)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
+  name: adminDeleteFileCompletely
+  arguments: (fileId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
+  name: adminLiftQuarantine
+  arguments: (fileId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
+  name: adminUpdateUserName
+  arguments: (userId,firstName,lastName)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
+  name: adminToggleForceNameChange
+  arguments: (userId,force:boolean)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/auth.ts
   name: deleteAccount
   arguments: '(_previous, FormData: confirmation=DELETE)'
@@ -1312,6 +1332,11 @@ x-next-server-actions:
   arguments: ()
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/auth.ts
+  name: signOutOtherDevices
+  arguments: ()
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/feedback.ts
   name: submitFeedback
   arguments: (message,screenshot?,clientMeta?)
@@ -1360,6 +1385,21 @@ x-next-server-actions:
 - module: src/app/actions/files.ts
   name: setFileQuarantine
   arguments: (fileId,quarantined:boolean)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/font-size.ts
+  name: saveFontPreferencesAction
+  arguments: (params:{globalScale,localScales,activeScale})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/font-size.ts
+  name: getServerFontScale
+  arguments: ()
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/font-size.ts
+  name: getAccountFontPreferences
+  arguments: ()
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/learn.ts

@@ -7,8 +7,10 @@
  */
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/scoring";
-import { setUserRole, setUserActive, deleteUser, getUserById, getUserByUsername, getUserByIdentity, setUserUsername } from "@/db/queries/users";
+import { setUserRole, setUserActive, deleteUser, getUserById, getUserByUsername, getUserByIdentity, setUserUsername, setUserName } from "@/db/queries/users";
 import { deleteFileRow, getFile, fileIsSharedWithAdmin, listFiles } from "@/db/queries/files";
+import { deleteFileWithReconciliation } from "@/lib/storage-accounting";
+import { rawRun } from "@/db/client";
 import { deleteSessionsForUser } from "@/db/queries/auth";
 import { logActivity } from "@/db/queries/learning";
 import { approveAdminRecoveryRequest, rejectAdminRecoveryRequest } from "@/db/queries/auth";
@@ -109,6 +111,47 @@ export async function adminDeleteFile(fileId: number): Promise<ActionResult> {
   revalidatePath("/admin/files");
   revalidatePath(`/admin/users/${file.userId}`);
   return { ok: true };
+}
+
+/**
+ * Permanently deletes any file (including quarantined/reported files),
+ * purging the storage blob from R2, reconciling quotas, and removing the database row.
+ */
+export async function adminDeleteFileCompletely(fileId: number): Promise<ActionResult> {
+  const me = await requireAdmin();
+  const file = await getFile(fileId);
+  if (!file) {
+    return { ok: false, message: "File not found." };
+  }
+
+  const ok = await deleteFileWithReconciliation(file.userId, file.id);
+  if (!ok) {
+    return { ok: false, message: "Could not completely purge the file." };
+  }
+
+  await logActivity(me.id, "admin-file-delete-quarantined", `file ${fileId} (${file.name}) permanently purged`);
+  revalidatePath("/admin/reports");
+  revalidatePath("/admin/files");
+  revalidatePath(`/admin/users/${file.userId}`);
+  return { ok: true, message: `File "${file.name}" permanently deleted.` };
+}
+
+/**
+ * Lifts quarantine from a file, restoring access and downloadability.
+ */
+export async function adminLiftQuarantine(fileId: number): Promise<ActionResult> {
+  const me = await requireAdmin();
+  const file = await getFile(fileId);
+  if (!file) {
+    return { ok: false, message: "File not found." };
+  }
+
+  await rawRun("UPDATE files SET quarantined = 0, version = version + 1 WHERE id = ?", fileId);
+  await logActivity(me.id, "admin-file-quarantine-lifted", `file ${fileId} (${file.name}) quarantine lifted`);
+  revalidatePath("/admin/reports");
+  revalidatePath("/admin/files");
+  revalidatePath(`/admin/users/${file.userId}`);
+  return { ok: true, message: `Quarantine lifted for "${file.name}". Access restored.` };
 }
 
 /**
@@ -340,6 +383,89 @@ export async function toggleLeaderboardVisibility(
       ? `${target.name} is now enabled for the leaderboard.`
       : `${target.name} is now hidden from the leaderboard.`,
     included,
+  };
+}
+
+/**
+ * Allows an administrator to set a learner's full name (first name and last name).
+ */
+export async function adminUpdateUserName(
+  userId: number,
+  firstName: string,
+  lastName: string,
+): Promise<{ ok: boolean; message: string; name?: string }> {
+  const me = await requireAdmin();
+  const target = await getUserById(userId);
+  if (!target) {
+    return { ok: false, message: "That user no longer exists." };
+  }
+
+  const cleanFirst = firstName.trim();
+  const cleanLast = lastName.trim();
+  const fullName = cleanLast ? `${cleanFirst} ${cleanLast}` : cleanFirst;
+
+  if (!fullName || fullName.length < 2 || fullName.length > 80) {
+    return {
+      ok: false,
+      message: "Please enter a valid full name between 2 and 80 characters.",
+    };
+  }
+
+  await setUserName(userId, fullName);
+  await logActivity(
+    me.id,
+    "admin-name-update",
+    `${userId} (${target.name}) → ${fullName}`,
+  );
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/learners");
+  revalidatePath(`/admin/users/${userId}`);
+  revalidatePath("/leaderboard");
+
+  return {
+    ok: true,
+    message: `Name updated to "${fullName}".`,
+    name: fullName,
+  };
+}
+
+/**
+ * Toggles the "force name change" requirement for a learner.
+ * When enabled, the user sees a prominent banner requiring them to set their real name.
+ */
+export async function adminToggleForceNameChange(
+  userId: number,
+  force: boolean,
+): Promise<{ ok: boolean; message: string; forced: boolean }> {
+  const me = await requireAdmin();
+  const target = await getUserById(userId);
+  if (!target) {
+    return { ok: false, message: "That user no longer exists.", forced: !force };
+  }
+
+  await rawRun(
+    "UPDATE users SET force_name_change = ? WHERE id = ?",
+    force ? 1 : 0,
+    userId,
+  );
+
+  await logActivity(
+    me.id,
+    "admin-force-name-toggle",
+    `${userId} (${target.name}) force_name_change → ${force ? 1 : 0}`,
+  );
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/learners");
+  revalidatePath(`/admin/users/${userId}`);
+
+  return {
+    ok: true,
+    message: force
+      ? `Name change requirement active for ${target.name}. They will see a notice to update their name.`
+      : `Name change requirement cleared for ${target.name}.`,
+    forced: force,
   };
 }
 

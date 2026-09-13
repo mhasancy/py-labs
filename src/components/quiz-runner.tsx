@@ -3,13 +3,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Clock, Lock, Play, RotateCcw, Trophy } from "lucide-react";
 import { beginQuiz, submitQuiz } from "@/actions/quiz-submit";
-import { Quiz, QuizOptionButton, QuizReview, QuizXpAward } from "@/components/quiz";
+import { QuizOptionButton, QuizReview, QuizXpAward } from "@/components/quiz";
 import { Button, ButtonLink, Card, Progress, Badge } from "@/components/ui";
 import { optionId, FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { emitXpToast } from "@/components/xp-toast";
 import { updateActiveTimerBar, clearActiveTimerBar } from "@/components/active-timer-bar";
 import type { AssessmentResult, AssessmentScope, IssuedAssessment, PublicQuestion } from "@/lib/assessment-contract";
-import type { QuizQuestion } from "@/content";
 
 type QuizRunnerProps = {
   questions: PublicQuestion[];
@@ -71,7 +70,7 @@ export function QuizRunner({
         setPicked({});
         setIndex(0);
         setResult(null);
-        setSecondsLeft(response.data.questions.length * 60);
+        setSecondsLeft(response.data.questions.length * 30);
       } else setMessage(response.message);
     } catch {
       setMessage("Could not start the assessment. Check your connection and retry.");
@@ -118,7 +117,7 @@ export function QuizRunner({
       clearActiveTimerBar();
       return;
     }
-    const totalSeconds = attempt.questions.length * 60;
+    const totalSeconds = attempt.questions.length * 30;
     const updateCountdown = () => {
       const diffMs = attempt.expiresAt - Date.now();
       const remaining = Math.max(0, Math.ceil(diffMs / 1000));
@@ -145,12 +144,37 @@ export function QuizRunner({
     };
   }, [attempt, result, title]);
 
-  if (!signedIn) return (
-    <div className="space-y-3">
-      <p className="text-sm text-muted-fg">Guest practice is not saved. <ButtonLink href="/signin" size="sm" variant="outline">Sign in to save an assessment</ButtonLink></p>
-      <Quiz questions={questions as QuizQuestion[]} title={title} mode={mode} best={best} signedIn={false} />
-    </div>
-  );
+  if (!signedIn) {
+    const nextPath = lessonUrl || (scope === "lesson" ? `/lesson/${targetId}` : scope === "module" ? `/exam/module/${targetId}` : "/quizzes");
+    const signinUrl = `/signin?next=${encodeURIComponent(nextPath)}`;
+    const signupUrl = `/signup?next=${encodeURIComponent(nextPath)}`;
+    return (
+      <Card className="space-y-4 p-6 sm:p-8 text-center border-border/80" data-testid="quiz-locked">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <Lock className="h-7 w-7" />
+        </div>
+        <div className="space-y-1.5 max-w-md mx-auto">
+          <div className="flex items-center justify-center gap-2">
+            <h3 className="text-xl font-semibold text-fg">{title}</h3>
+            <Badge tone="warn" className="gap-1 text-xs">
+              <Lock size={11} /> Locked
+            </Badge>
+          </div>
+          <p className="text-sm text-muted-fg leading-relaxed">
+            You must be signed in to take this {mode === "exam" ? "exam" : "quiz"}. Sign in to test your understanding, track your answers, and earn XP.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+          <ButtonLink href={signinUrl} variant="primary" size="sm">
+            Sign in to start {mode === "exam" ? "exam" : "quiz"}
+          </ButtonLink>
+          <ButtonLink href={signupUrl} variant="outline" size="sm">
+            Create free account
+          </ButtonLink>
+        </div>
+      </Card>
+    );
+  }
 
   const isLocked = locked || (scope === "lesson" && lessonCompleted === false);
 

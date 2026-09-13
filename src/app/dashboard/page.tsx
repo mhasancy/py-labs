@@ -31,7 +31,9 @@ import {
   rankForUser,
 } from "@/db/queries/analytics";
 import { reviewStats } from "@/db/queries/learning";
-import { currentUser, signInPath } from "@/lib/session";
+import { getActiveSessionsForUser } from "@/db/queries/sessions";
+import { currentUser, currentSessionToken, signInPath } from "@/lib/session";
+import { ActiveSessionsCard } from "@/components/active-sessions-card";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -51,11 +53,13 @@ export default async function DashboardPage() {
   const user = await currentUser();
   if (!user) redirect(await signInPath("/dashboard"));
 
-  const [progress, userRank, dailyGoal, reviews] = await Promise.all([
+  const currentToken = await currentSessionToken();
+  const [progress, userRank, dailyGoal, reviews, activeSessions] = await Promise.all([
     progressSnapshot(user.id),
     rankForUser(user.id),
     dailyGoalProgress(user.id),
     reviewStats(user.id),
+    getActiveSessionsForUser(user.id, currentToken ?? undefined),
   ]);
   const completedLessons = Object.values(progress.lessons).filter(
     (lesson) => lesson.completed,
@@ -374,6 +378,8 @@ export default async function DashboardPage() {
           </Card>
         </div>
       </section>
+
+      <ActiveSessionsCard sessions={activeSessions} />
 
       <Suspense fallback={<DashboardSectionSkeleton title="Recent quiz attempts" />}>
         <RecentQuizAttempts userId={user.id} />

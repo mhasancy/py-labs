@@ -11,6 +11,7 @@ export type FeedbackTelemetry = {
   viewport?: string;
   url?: string;
   language?: string;
+  ip?: string;
 };
 
 /** Keep a route shape only: never persist origin, search, hash, IDs or user slugs. */
@@ -19,12 +20,17 @@ export function feedbackRoute(value: unknown): string | undefined {
   try {
     const url = new URL(value, "https://feedback.invalid");
     if (!/^https?:$/.test(url.protocol)) return undefined;
-    const safeSegments = new Set(["learn", "quiz", "practice", "review", "playground", "files", "dashboard", "account", "settings", "notifications", "certificate", "privacy", "signin", "signup", "recover", "admin", "users", "feedback", "logs", "reference", "cheatsheets", "exam", "course", "profile", "help", "terms"]);
+    const safeSegments = new Set([
+      "learn", "lesson", "quiz", "practice", "review", "playground", "files",
+      "dashboard", "account", "settings", "notifications", "certificate", "privacy",
+      "signin", "signup", "recover", "admin", "users", "feedback", "logs",
+      "reference", "cheatsheets", "exam", "course", "profile", "help", "terms"
+    ]);
     return "/" + url.pathname.split("/").filter(Boolean).slice(0, 5).map((segment) => safeSegments.has(segment) ? segment : ":item").join("/");
   } catch { return undefined; }
 }
 
-export function feedbackTelemetry(ua: string | null, value: unknown): FeedbackTelemetry {
+export function feedbackTelemetry(ua: string | null, value: unknown, ip?: string | null): FeedbackTelemetry {
   const userAgent = (ua ?? "").slice(0, 512);
   const meta = value && typeof value === "object" ? value as Record<string, unknown> : {};
   const os = /android/i.test(userAgent) ? "Android" : /iphone|ipad/i.test(userAgent) ? "iOS" : /windows/i.test(userAgent) ? "Windows" : /macintosh/i.test(userAgent) ? "macOS" : /linux/i.test(userAgent) ? "Linux" : "Other";
@@ -32,7 +38,18 @@ export function feedbackTelemetry(ua: string | null, value: unknown): FeedbackTe
   const device = /ipad|tablet/i.test(userAgent) ? "Tablet" : /mobile/i.test(userAgent) ? "Mobile" : "Desktop";
   const viewport = typeof meta.viewport === "string" && /^\d{1,4}x\d{1,4}$/.test(meta.viewport) ? meta.viewport : undefined;
   const language = typeof meta.language === "string" && /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}$/.test(meta.language) ? meta.language : undefined;
-  return { os, browser, device, viewport, language, url: feedbackRoute(meta.url) };
+  const route = feedbackRoute(meta.url);
+  const safeIp = ip && typeof ip === "string" && ip.trim() ? ip.trim().slice(0, 50) : undefined;
+  const result: FeedbackTelemetry = {
+    os,
+    browser,
+    device,
+    ...(viewport ? { viewport } : {}),
+    ...(language ? { language } : {}),
+    ...(route ? { url: route } : {}),
+    ...(safeIp ? { ip: safeIp } : {}),
+  };
+  return result;
 }
 
 /**

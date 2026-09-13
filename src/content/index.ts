@@ -249,66 +249,74 @@ type SearchDoc = {
   haystack: string;
 };
 
-const searchDocs: SearchDoc[] = [
-  ...LESSONS.map((lesson) => ({
-    kind: "lesson" as const,
-    id: lesson.id,
-    href: `/lesson/${lesson.id}`,
-    title: lesson.title,
-    subtitle: moduleOfLesson.get(lesson.id)?.title ?? "Lesson",
-    haystack: [
-      lesson.title,
-      lesson.summary,
-      ...(lesson.keyPoints ?? []),
-      ...lesson.blocks.map((block) => {
-        if (block.type === "text" || block.type === "note")
-          return stripTags(block.html);
-        if (block.type === "heading") return block.text;
-        if (block.type === "code" || block.type === "syntax") return block.code;
-        if (block.type === "table")
-          return [...block.headers, ...block.rows.flat()].join(" ");
-        return "";
-      }),
-    ]
-      .join(" ")
-      .toLowerCase(),
-  })),
-  ...REFERENCE.flatMap((group) =>
-    group.entries.map((entry) => ({
-      kind: "reference" as const,
-      id: entry.id,
-      href: `/reference/${group.category}/${entry.id}`,
-      title: entry.name,
-      subtitle: group.label,
+let cachedSearchDocs: SearchDoc[] | undefined;
+
+function getSearchDocs(): SearchDoc[] {
+  if (cachedSearchDocs) return cachedSearchDocs;
+
+  cachedSearchDocs = [
+    ...LESSONS.map((lesson) => ({
+      kind: "lesson" as const,
+      id: lesson.id,
+      href: `/lesson/${lesson.id}`,
+      title: lesson.title,
+      subtitle: moduleOfLesson.get(lesson.id)?.title ?? "Lesson",
       haystack: [
-        entry.name,
-        entry.signature,
-        entry.summary,
-        stripTags(entry.description),
-        entry.example,
+        lesson.title,
+        lesson.summary,
+        ...(lesson.keyPoints ?? []),
+        ...lesson.blocks.map((block) => {
+          if (block.type === "text" || block.type === "note")
+            return stripTags(block.html);
+          if (block.type === "heading") return block.text;
+          if (block.type === "code" || block.type === "syntax") return block.code;
+          if (block.type === "table")
+            return [...block.headers, ...block.rows.flat()].join(" ");
+          return "";
+        }),
       ]
         .join(" ")
         .toLowerCase(),
     })),
-  ),
-  ...CHEATSHEETS.map((sheet) => ({
-    kind: "cheatsheet" as const,
-    id: sheet.moduleId,
-    href: `/cheatsheet/${sheet.moduleId}`,
-    title: sheet.title,
-    subtitle: "Cheat sheet",
-    haystack: [
-      sheet.title,
-      sheet.intro,
-      ...sheet.sections.flatMap((section) => [
-        section.heading,
-        ...section.rows.flatMap((row) => [row.code, row.note]),
-      ]),
-    ]
-      .join(" ")
-      .toLowerCase(),
-  })),
-];
+    ...REFERENCE.flatMap((group) =>
+      group.entries.map((entry) => ({
+        kind: "reference" as const,
+        id: entry.id,
+        href: `/reference/${group.category}/${entry.id}`,
+        title: entry.name,
+        subtitle: group.label,
+        haystack: [
+          entry.name,
+          entry.signature,
+          entry.summary,
+          stripTags(entry.description),
+          entry.example,
+        ]
+          .join(" ")
+          .toLowerCase(),
+      })),
+    ),
+    ...CHEATSHEETS.map((sheet) => ({
+      kind: "cheatsheet" as const,
+      id: sheet.moduleId,
+      href: `/cheatsheet/${sheet.moduleId}`,
+      title: sheet.title,
+      subtitle: "Cheat sheet",
+      haystack: [
+        sheet.title,
+        sheet.intro,
+        ...sheet.sections.flatMap((section) => [
+          section.heading,
+          ...section.rows.flatMap((row) => [row.code, row.note]),
+        ]),
+      ]
+        .join(" ")
+        .toLowerCase(),
+    })),
+  ];
+
+  return cachedSearchDocs;
+}
 
 export type SearchResult = SearchDoc & { score: number; snippet: string };
 
@@ -318,7 +326,7 @@ export function searchContent(query: string, limit = 24): SearchResult[] {
   const phrase = query.toLowerCase().trim();
 
   const results: SearchResult[] = [];
-  for (const doc of searchDocs) {
+  for (const doc of getSearchDocs()) {
     if (!terms.every((term) => doc.haystack.includes(term))) continue;
     let score = 0;
     if (doc.title.toLowerCase().includes(phrase)) score += 40;

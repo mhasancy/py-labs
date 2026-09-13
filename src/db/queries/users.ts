@@ -23,6 +23,7 @@ export function toAuthUser(user: User): AuthUser {
     phoneVerifiedAt: user.phoneVerifiedAt ?? null,
     school: user.school ?? null,
     dailyGoal: user.dailyGoal ?? 2,
+    forceNameChange: Boolean(user.forceNameChange),
     createdAt: user.createdAt,
   };
 }

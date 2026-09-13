@@ -37,7 +37,6 @@ export function FontSizeControl({
 }: FontSizeControlProps) {
   const {
     currentScale,
-    globalScale,
     scope,
     isLocalOverride,
     canIncrease,
@@ -46,7 +45,6 @@ export function FontSizeControl({
     increase,
     decrease,
     reset,
-    resetAll,
     setScale,
     setScope,
   } = useFontSize();

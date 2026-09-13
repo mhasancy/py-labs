@@ -4,7 +4,6 @@ import {
   EXERCISE_BASE_XP,
   XP_VALUES,
   calculateExerciseAvailableXp,
-  isMeaningfulName,
   validateNameMeaningfulness,
   type ExerciseDifficulty,
   type ExerciseSubmissionResult,

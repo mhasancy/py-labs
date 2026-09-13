@@ -68,7 +68,11 @@ export default async function QuizzesPage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
-            {isFinalExamLocked ? (
+            {!user ? (
+              <Badge tone="warn" className="gap-1 text-xs">
+                <Lock size={12} /> Sign-in required
+              </Badge>
+            ) : isFinalExamLocked ? (
               <Badge tone="warn" className="gap-1 text-xs">
                 <Lock size={12} /> Prerequisites remaining
               </Badge>
@@ -82,13 +86,13 @@ export default async function QuizzesPage() {
               <Award size={15} className="mr-1.5 text-primary" /> Certificate
             </ButtonLink>
             <ButtonLink
-              href="/exam/final"
+              href={!user ? "/signin?next=/exam/final" : "/exam/final"}
               data-testid="button-final-exam"
-              variant={isFinalExamLocked ? "outline" : "primary"}
-              className={isFinalExamLocked ? "" : "pulse-ring"}
+              variant={!user || isFinalExamLocked ? "outline" : "primary"}
+              className={!user || isFinalExamLocked ? "" : "pulse-ring"}
             >
-              {isFinalExamLocked ? <Lock size={14} className="mr-1.5" /> : null}
-              {isFinalExamLocked ? "View final exam status" : "Start final exam"}
+              {!user || isFinalExamLocked ? <Lock size={14} className="mr-1.5" /> : null}
+              {!user ? "Sign in to take exam" : isFinalExamLocked ? "View final exam status" : "Start final exam"}
             </ButtonLink>
           </div>
         </div>
@@ -143,6 +147,10 @@ export default async function QuizzesPage() {
                           <Badge tone="primary" className="tabular-nums">
                             Best {best.best}/{best.total}
                           </Badge>
+                        ) : !user ? (
+                          <Badge tone="warn" className="gap-1 text-[11px]">
+                            <Lock size={11} /> Sign-in required
+                          </Badge>
                         ) : isModuleExamLocked ? (
                           <Badge tone="warn" className="gap-1 text-[11px]">
                             <Lock size={11} /> Locked
@@ -151,13 +159,13 @@ export default async function QuizzesPage() {
                           <span className="text-xs text-muted-fg">Not attempted</span>
                         )}
                         <ButtonLink
-                          href={`/exam/module/${courseModule.id}`}
+                          href={!user ? `/signin?next=${encodeURIComponent(`/exam/module/${courseModule.id}`)}` : `/exam/module/${courseModule.id}`}
                           size="sm"
                           variant="outline"
                           className="shrink-0 gap-1.5"
                         >
-                          {isModuleExamLocked ? <Lock size={13} /> : <Play size={13} />}
-                          {isModuleExamLocked ? "Locked" : "Take exam"}
+                          {!user || isModuleExamLocked ? <Lock size={13} /> : <Play size={13} />}
+                          {!user ? "Sign in" : isModuleExamLocked ? "Locked" : "Take exam"}
                         </ButtonLink>
                       </>
                     );
@@ -221,7 +229,11 @@ export default async function QuizzesPage() {
                           <Badge className="tabular-nums" tone="good">
                             Completed ({best.best}/{best.total})
                           </Badge>
-                        ) : !isLessonComplete && Boolean(user) ? (
+                        ) : !user ? (
+                          <span className="text-xs text-muted-fg flex items-center gap-1">
+                            <Lock size={12} /> Sign-in required
+                          </span>
+                        ) : !isLessonComplete ? (
                           <span className="text-xs text-muted-fg flex items-center gap-1">
                             <Lock size={12} /> Lesson incomplete
                           </span>
@@ -230,7 +242,17 @@ export default async function QuizzesPage() {
                             Not attempted
                           </span>
                         )}
-                        {user && !isLessonComplete ? (
+                        {!user ? (
+                          <ButtonLink
+                            href={`/signin?next=${encodeURIComponent(`/quiz/${lesson.id}`)}`}
+                            size="sm"
+                            variant="outline"
+                            className="shrink-0 gap-1.5"
+                            title="Sign in to take this quiz"
+                          >
+                            <Lock size={13} /> Sign in
+                          </ButtonLink>
+                        ) : !isLessonComplete ? (
                           <ButtonLink
                             href={`/lesson/${lesson.id}`}
                             size="sm"

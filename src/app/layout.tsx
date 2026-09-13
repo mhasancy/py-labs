@@ -10,9 +10,11 @@ import { XpToastContainer } from "@/components/xp-toast";
 import { ActiveTimerBar } from "@/components/active-timer-bar";
 import { Toaster } from "@/components/ui/toaster";
 import { ForcePasswordChangeModal } from "@/components/force-password-change-modal";
+import { ForceNameChangeBanner } from "@/components/force-name-change-banner";
 import { FontSizeProvider } from "@/components/font-size-provider";
 import { FontSizeControl } from "@/components/font-size-control";
 import { getServerFontScale, getAccountFontPreferences } from "@/app/actions/font-size";
+import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
 import "./globals.css";
 
@@ -128,10 +130,11 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [theme, initialScale, accountPreferences] = await Promise.all([
+  const [theme, initialScale, accountPreferences, user] = await Promise.all([
     getTheme(),
     getServerFontScale(),
     getAccountFontPreferences(),
+    currentUser(),
   ]);
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
@@ -177,6 +180,10 @@ export default async function RootLayout({
           >
             Skip to navigation
           </a>
+          <ForceNameChangeBanner
+            forceRequired={Boolean(user?.forceNameChange)}
+            currentName={user?.name ?? ""}
+          />
           <NavigationProgress />
           <LearningRefresh />
           <Nav />

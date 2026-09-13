@@ -23,7 +23,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { Button, ButtonLink, Card, PageHeader } from "@/components/ui";
-import { signOut, signOutAllDevices } from "@/app/actions/auth";
+import { signOut } from "@/app/actions/auth";
 import { ChangePasswordForm } from "@/components/change-password-form";
 import { DeleteAccountForm } from "@/components/delete-account-form";
 import { PhoneForm } from "@/components/phone-form";
@@ -32,9 +32,11 @@ import { GoogleMark } from "@/components/google-mark";
 import { UserHandle } from "@/components/user-handle";
 import { SecurityQuestionsForm } from "@/components/security-questions-form";
 import { fileStorageSummary } from "@/db/queries/files";
-import { hasPassword, linkedProviders, listSecurityQuestions } from "@/db/queries/auth";
 import { progressSnapshot } from "@/db/queries/analytics";
-import { currentUser, signInPath } from "@/lib/session";
+import { hasPassword, linkedProviders, listSecurityQuestions } from "@/db/queries/auth";
+import { ActiveSessionsCard } from "@/components/active-sessions-card";
+import { getActiveSessionsForUser } from "@/db/queries/sessions";
+import { currentUser, currentSessionToken, signInPath } from "@/lib/session";
 import { googleEnabled } from "@/lib/google";
 import { isPlaceholderEmail, maskPhone } from "@/lib/recovery";
 
@@ -55,11 +57,15 @@ export default async function AccountPage({
 }) {
   const user = await currentUser();
   if (!user) redirect(await signInPath("/account"));
+  const currentToken = await currentSessionToken();
+  const [passwordEnabled, providers, securityQuestions, activeSessions] = await Promise.all([
+    hasPassword(user.id),
+    linkedProviders(user.id),
+    listSecurityQuestions(user.id),
+    getActiveSessionsForUser(user.id, currentToken ?? undefined),
+  ]);
   const { link } = await searchParams;
-  const passwordEnabled = await hasPassword(user.id);
-  const providers = await linkedProviders(user.id);
   const googleLinked = providers.includes("google");
-  const securityQuestions = await listSecurityQuestions(user.id);
   const verifiedPhone = user.phoneVerifiedAt ? user.phone : null;
   const noRecoveryYet =
     !googleLinked && !verifiedPhone && securityQuestions.length < 2;
@@ -68,7 +74,7 @@ export default async function AccountPage({
   const progress = await progressSnapshot(user.id);
   const storage = await fileStorageSummary(user.id);
   const completedLessonsCount = Object.values(progress.lessons).filter(
-    (l: { completed?: boolean }) => Boolean(l.completed),
+    (l) => Boolean(l.completed),
   ).length;
 
   const initials = (user.name || user.username || "U")
@@ -524,28 +530,7 @@ export default async function AccountPage({
       </div>
 
       {/* Active sessions */}
-      <Card className="p-4 sm:p-5 border-border/80">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="space-y-0.5">
-            <p className="text-xs font-semibold text-fg">Active sessions</p>
-            <p className="text-[11px] text-muted-fg">
-              Sign out all devices revokes every active session, including this one.
-            </p>
-          </div>
-          <form action={signOutAllDevices}>
-            <Button
-              variant="danger-outline"
-              type="submit"
-              size="sm"
-              className="text-xs"
-              data-testid="button-account-signout-bottom"
-            >
-              <LogOut size={13} />
-              <span>Sign out all devices</span>
-            </Button>
-          </form>
-        </div>
-      </Card>
+      <ActiveSessionsCard sessions={activeSessions} />
     </div>
   );
 }

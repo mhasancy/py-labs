@@ -50,7 +50,12 @@ export default async function ModuleExamPage({
   let lockedActionHref = `/module/${courseModule.id}`;
   let lockedActionLabel = "Go to module lessons";
 
-  if (user && progress) {
+  if (!user) {
+    locked = true;
+    lockedReason = `This module exam is locked. You must sign in to take the ${courseModule.title} module exam, test your knowledge, and earn exam XP.`;
+    lockedActionHref = `/signin?next=${encodeURIComponent(`/exam/module/${courseModule.id}`)}`;
+    lockedActionLabel = "Sign in to take exam";
+  } else if (progress) {
     const incompleteLessons = courseModule.lessons.filter((l) => !progress.lessons[l.id]?.completed);
     const incompleteQuizzes = courseModule.lessons.filter((l) => !progress.quizzes["lesson:" + l.id]);
     const exerciseIds = exerciseIdsForModule(courseModule);

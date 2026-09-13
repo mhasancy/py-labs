@@ -14,7 +14,7 @@ import { UserHandle } from "@/components/user-handle";
 import { useAutoDismiss } from "@/lib/use-auto-dismiss";
 import type { FormResult } from "@/lib/scoring";
 import { updateMyProfile } from "@/app/actions/auth";
-import { isMeaningfulName, validateNameMeaningfulness } from "@/lib/xp/contracts";
+import { validateNameMeaningfulness } from "@/lib/xp/contracts";
 import { emitXpToast } from "@/components/xp-toast";
 
 export function ProfileNameForm({

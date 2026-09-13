@@ -326,6 +326,40 @@ export async function fileReportOverview() {
   };
 }
 
+export type QuarantinedFileInfo = {
+  id: number;
+  name: string;
+  size: number;
+  mimeType: string;
+  userId: number;
+  userName: string;
+  userUsername: string | null;
+  userEmail: string;
+  createdAt: number;
+  version: number;
+};
+
+/** List all files currently quarantined in the system for admin inspection and moderation. */
+export async function listQuarantinedFiles(): Promise<QuarantinedFileInfo[]> {
+  return await rawAll<QuarantinedFileInfo>(
+    `SELECT
+       f.id,
+       f.name,
+       f.size,
+       f.mime_type AS mimeType,
+       f.user_id AS userId,
+       u.name AS userName,
+       u.username AS userUsername,
+       u.email AS userEmail,
+       f.created_at AS createdAt,
+       f.version
+     FROM files f
+     JOIN users u ON u.id = f.user_id
+     WHERE f.quarantined = 1
+     ORDER BY f.created_at DESC`,
+  );
+}
+
 /** Number of file safety reports awaiting administrator review. */
 export async function openFileReportsCount(): Promise<number> {
   const row = await rawGet<{ count: number }>(

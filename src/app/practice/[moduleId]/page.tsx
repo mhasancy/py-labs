@@ -133,7 +133,27 @@ export default async function PracticeModulePage({
         />
       </Card>
 
-      {isPracticeLocked ? (
+      {!user ? (
+        <Card className="space-y-4 p-6 sm:p-8 text-center border-amber-500/30 bg-amber-500/5" data-testid="practice-locked">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/10 text-amber-500">
+            <Lock className="h-7 w-7" />
+          </div>
+          <div className="space-y-1.5 max-w-lg mx-auto">
+            <h2 className="text-xl font-semibold text-fg">Coding Practice Locked</h2>
+            <p className="text-sm text-muted-fg leading-relaxed">
+              Sign in to unlock interactive Python coding drills and labs for <strong className="text-fg">{courseModule.title}</strong>, run automated checks, and earn XP.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+            <ButtonLink href={`/signin?next=${encodeURIComponent(`/practice/${courseModule.id}`)}`} variant="primary">
+              Sign in to practice
+            </ButtonLink>
+            <ButtonLink href={`/signup?next=${encodeURIComponent(`/practice/${courseModule.id}`)}`} variant="outline">
+              Create free account
+            </ButtonLink>
+          </div>
+        </Card>
+      ) : isPracticeLocked ? (
         <Card className="space-y-4 p-6 sm:p-8 text-center border-amber-500/30 bg-amber-500/5" data-testid="practice-locked">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/10 text-amber-500">
             <Lock className="h-7 w-7" />

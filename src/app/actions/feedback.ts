@@ -18,7 +18,9 @@ export async function submitFeedback(message: string, screenshot?: string, clien
     if (!(await enforceRateLimit("feedback", user ? String(user.id) : undefined))) return { ok: false, error: "Feedback could not be sent. Please try again later." };
     const text = normalizeFeedbackMessage(message);
     const image = sanitizeFeedbackScreenshot(screenshot);
-    const telemetry = feedbackTelemetry((await headers()).get("user-agent"), clientMeta);
+    const h = await headers();
+    const clientIp = h.get("cf-connecting-ip") || h.get("x-real-ip") || h.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
+    const telemetry = feedbackTelemetry(h.get("user-agent"), clientMeta, clientIp);
     const storedMessage = `${text}\n\n<!--CLIENT_META-->\n${JSON.stringify(telemetry)}\n<!--/CLIENT_META-->${image ? `\n\n<!--SCREENSHOT-->\n${image}` : ""}`;
     // The migration adds atomic daily count/byte guards. Deleted feedback does
     // not refund the daily budget, so deleting and resubmitting cannot bypass it.

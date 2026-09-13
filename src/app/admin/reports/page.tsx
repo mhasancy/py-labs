@@ -5,7 +5,8 @@ import { Badge, ButtonLink, Card, EmptyState, PageHeader, Stat } from "@/compone
 import { Crumbs } from "@/components/crumbs";
 import { FileModerationControl } from "@/components/file-report-control";
 import { UserHandle } from "@/components/user-handle";
-import { fileReportOverview, recentFileReports } from "@/db/queries/files";
+import { fileReportOverview, recentFileReports, listQuarantinedFiles } from "@/db/queries/files";
+import { AdminQuarantinedFiles } from "@/components/admin-quarantined-files";
 import { formatDateOnly } from "@/lib/date";
 import { requireAdmin, signInPath } from "@/lib/session";
 import { formatBytes } from "@/lib/storage";
@@ -37,9 +38,10 @@ export default async function FileReportsPage() {
     );
   }
 
-  const [reports, overview] = await Promise.all([
+  const [reports, overview, quarantinedFiles] = await Promise.all([
     recentFileReports(100),
     fileReportOverview(),
+    listQuarantinedFiles(),
   ]);
 
   return (
@@ -77,6 +79,9 @@ export default async function FileReportsPage() {
           hint="Access blocked"
         />
       </section>
+
+      {/* Quarantined Files Management Section */}
+      <AdminQuarantinedFiles initialFiles={quarantinedFiles} />
 
       {reports.length ? (
         <div className="space-y-4">

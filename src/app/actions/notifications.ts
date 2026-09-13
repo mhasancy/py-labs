@@ -65,7 +65,7 @@ export async function adminSendFeedbackSolutionAction(formData: FormData): Promi
     if (!userId.success || typeof solution !== "string" || !solution.trim() || solution.length > 3000 || (feedback !== null && (typeof feedback !== "string" || feedback.length > 2000))) return { ok: false, error: "Provide a valid recipient and a reply under 3,000 characters." };
     const target = await getUserById(userId.data);
     if (!target?.active) return { ok: false, error: "The target learner is unavailable." };
-    const link = safeNotificationLink(formData.get("link")) ?? "/dashboard";
+    const link = safeNotificationLink(formData.get("link")) ?? null;
     const preview = typeof feedback === "string" ? feedback.trim().slice(0, 50) : "";
     await createNotification({ userId: userId.data, title: "Update regarding your feedback", message: `${preview ? `Regarding your feedback: "${preview}"\n\n` : ""}${solution.trim()}`, link, type: "feedback_reply" });
     revalidatePath("/admin/feedback"); revalidatePath("/", "layout");
