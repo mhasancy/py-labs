@@ -7,13 +7,20 @@ const config = target === "staging" ? { ...root, ...root.env.staging } : root;
 const deployEnv = {
   ...process.env,
   DEPLOY_ENV: target,
+  CLOUDFLARE_ENV: target === "staging" ? "staging" : "",
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL ?? config.vars.NEXT_PUBLIC_APP_URL,
   NEXT_PUBLIC_PYTHON_RUNNER_URL: process.env.NEXT_PUBLIC_PYTHON_RUNNER_URL ?? config.vars.NEXT_PUBLIC_PYTHON_RUNNER_URL,
 };
 function run(command, args) {
-  const result = spawnSync(command, args, { stdio: "inherit", env: deployEnv, shell: process.platform === "win32" });
+  const result = process.platform === "win32"
+    ? spawnSync(`${command} ${args.map((a) => (a.includes(" ") || a === "" ? `"${a}"` : a)).join(" ")}`, {
+        stdio: "inherit",
+        env: deployEnv,
+        shell: true,
+      })
+    : spawnSync(command, args, { stdio: "inherit", env: deployEnv });
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 run("node", ["script/deploy-preflight.mjs", target]);
 for (const task of ["cf:types:check", "typecheck", "lint", "test:coverage:check", "docs:validate", "audit:deps", "verify", "build:cf", "verify:bundle", "analyze:bundle", "test:worker"]) run("pnpm", [task]);
-run("pnpm", ["exec", "opennextjs-cloudflare", "deploy", ...(target === "staging" ? ["--env", "staging"] : [])]);
+run("pnpm", ["exec", "opennextjs-cloudflare", "deploy", ...(target === "staging" ? ["--env", "staging"] : ["--env", ""])]);
