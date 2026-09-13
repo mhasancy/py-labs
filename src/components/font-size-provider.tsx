@@ -101,6 +101,11 @@ export function FontSizeProvider({
     ? clampFontScale(localScales[pathname])
     : clampFontScale(globalScale);
 
+  // The scale that the current scope operates on.
+  // In "All Pages" mode this is the global scale (not the local page override).
+  // In "This Page" mode this is the effective page scale (local if set, else global).
+  const displayScale = scope === "global" ? clampFontScale(globalScale) : currentScale;
+
   // 2. Immediate DOM & cookie synchronization with 0ms latency
   useEffect(() => {
     try {
@@ -141,11 +146,16 @@ export function FontSizeProvider({
     [pathname],
   );
 
+  // In "All Pages" mode: increase global AND remove the current page's local override
+  // so the effect is immediately visible on the current page.
   const increase = useCallback(() => {
     if (scope === "global") {
       const next = clampFontScale(globalScale + STEP_FONT_SCALE);
+      const nextLocals = { ...localScales };
+      delete nextLocals[pathname]; // clear page override so global takes effect here
       setGlobalScale(next);
-      persist(next, localScales, scope);
+      setLocalScales(nextLocals);
+      persist(next, nextLocals, scope);
     } else {
       const base = localScales[pathname] ?? globalScale;
       const next = clampFontScale(base + STEP_FONT_SCALE);
@@ -158,8 +168,11 @@ export function FontSizeProvider({
   const decrease = useCallback(() => {
     if (scope === "global") {
       const next = clampFontScale(globalScale - STEP_FONT_SCALE);
+      const nextLocals = { ...localScales };
+      delete nextLocals[pathname];
       setGlobalScale(next);
-      persist(next, localScales, scope);
+      setLocalScales(nextLocals);
+      persist(next, nextLocals, scope);
     } else {
       const base = localScales[pathname] ?? globalScale;
       const next = clampFontScale(base - STEP_FONT_SCALE);
@@ -171,15 +184,16 @@ export function FontSizeProvider({
 
   const reset = useCallback(() => {
     if (scope === "local") {
-      // Clear override for this page, falling back to globalScale
+      // Clear override for this page only, falling back to globalScale
       const nextLocals = { ...localScales };
       delete nextLocals[pathname];
       setLocalScales(nextLocals);
       persist(globalScale, nextLocals, scope);
     } else {
-      // Reset global scale to default 100%
+      // "All Pages" reset: clear global back to 100% AND wipe ALL local overrides
       setGlobalScale(DEFAULT_FONT_SCALE);
-      persist(DEFAULT_FONT_SCALE, localScales, scope);
+      setLocalScales({});
+      persist(DEFAULT_FONT_SCALE, {}, scope);
     }
   }, [scope, globalScale, localScales, pathname, persist]);
 
@@ -189,12 +203,16 @@ export function FontSizeProvider({
     persist(DEFAULT_FONT_SCALE, {}, "global");
   }, [persist]);
 
+  // In "All Pages" mode: setScale updates global AND removes current page's local override
   const setScale = useCallback(
     (targetScale: number) => {
       const clamped = clampFontScale(targetScale);
       if (scope === "global") {
+        const nextLocals = { ...localScales };
+        delete nextLocals[pathname];
         setGlobalScale(clamped);
-        persist(clamped, localScales, scope);
+        setLocalScales(nextLocals);
+        persist(clamped, nextLocals, scope);
       } else {
         const nextLocals = { ...localScales, [pathname]: clamped };
         setLocalScales(nextLocals);
@@ -223,14 +241,19 @@ export function FontSizeProvider({
     [globalScale, localScales, hydrated],
   );
 
-  const canIncrease = currentScale < MAX_FONT_SCALE - 0.01;
-  const canDecrease = currentScale > MIN_FONT_SCALE + 0.01;
-  const canReset = scope === "local" ? hasLocalOverride : currentScale !== DEFAULT_FONT_SCALE;
+  // canReset in "All Pages" mode: true if global isn't 100% OR any local overrides exist
+  const hasAnyLocalOverride = Object.keys(localScales).length > 0;
+  const canIncrease = displayScale < MAX_FONT_SCALE - 0.01;
+  const canDecrease = displayScale > MIN_FONT_SCALE + 0.01;
+  const canReset =
+    scope === "local"
+      ? hasLocalOverride
+      : globalScale !== DEFAULT_FONT_SCALE || hasAnyLocalOverride;
 
   return (
     <FontSizeContext.Provider
       value={{
-        currentScale,
+        currentScale: displayScale, // expose displayScale so the badge/buttons reflect active scope
         globalScale,
         scope,
         isLocalOverride: hasLocalOverride,

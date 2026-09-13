@@ -198,7 +198,7 @@ export function FontSizeControl({
               style={{ animationDelay: "45ms" }}
             >
               <span className="block text-[11px] font-bold uppercase tracking-wider text-muted-fg/70 mb-1">
-                Apply setting:
+                Where to apply:
               </span>
               <div className="grid grid-cols-2 gap-1 rounded-lg border border-border/70 bg-bg-subtle p-1 text-xs">
                 <button
@@ -208,14 +208,15 @@ export function FontSizeControl({
                     setScope("global");
                   }}
                   className={cn(
-                    "flex items-center justify-center gap-1.5 rounded-md py-1 font-medium transition cursor-pointer select-none",
+                    "flex items-center justify-center gap-1.5 rounded-md py-1.5 font-medium transition cursor-pointer select-none",
                     scope === "global"
                       ? "bg-card text-primary font-semibold shadow-xs"
                       : "text-muted-fg hover:text-fg",
                   )}
+                  title="Scale text on every page"
                 >
                   <Globe size={12} />
-                  <span>All pages</span>
+                  <span>All Pages</span>
                 </button>
                 <button
                   type="button"
@@ -224,16 +225,22 @@ export function FontSizeControl({
                     setScope("local");
                   }}
                   className={cn(
-                    "flex items-center justify-center gap-1.5 rounded-md py-1 font-medium transition cursor-pointer select-none",
+                    "flex items-center justify-center gap-1.5 rounded-md py-1.5 font-medium transition cursor-pointer select-none",
                     scope === "local"
                       ? "bg-card text-primary font-semibold shadow-xs"
                       : "text-muted-fg hover:text-fg",
                   )}
+                  title="Override text size on this page only"
                 >
                   <FileText size={12} />
-                  <span>This page only</span>
+                  <span>This Page</span>
                 </button>
               </div>
+              <p className="mt-1 text-[10px] text-muted-fg/60">
+                {scope === "global"
+                  ? "Changes apply to all pages."
+                  : "Overrides size on the current page only."}
+              </p>
             </div>
 
             {/* Stepper buttons */}
@@ -330,9 +337,9 @@ export function FontSizeControl({
               <span>
                 {scope === "local"
                   ? isLocalOverride
-                    ? "Custom for this page"
-                    : "Using global setting"
-                  : "Applies to all pages"}
+                    ? "Custom size for this page"
+                    : "Using global size on this page"
+                  : "Applies to every page"}
               </span>
               <span className="text-good flex items-center gap-0.5 font-medium">
                 <Check size={10} /> Saved

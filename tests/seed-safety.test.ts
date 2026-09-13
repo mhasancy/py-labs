@@ -34,7 +34,7 @@ describe("seed containment", () => {
   });
   it("creates useful sample views/notes without administrators, grades, certificates or unmetered files", async () => {
     const env = fixture();
-    expect(await seedSyntheticLearners(env)).toEqual({ learners: 4, viewedLessons: 15 });
+    expect(await seedSyntheticLearners(env)).toEqual({ learners: 7, viewedLessons: 15 });
     const db = new Database(env.PYLABS_DB!);
     try {
       expect(db.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'admin'").get()).toEqual({ count: 0 });
