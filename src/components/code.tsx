@@ -29,7 +29,7 @@ import {
   runPython,
   type RuntimeState,
 } from "@/lib/python";
-import { Button, Badge } from "@/components/ui";
+import { Button, ButtonLink, Badge } from "@/components/ui";
 import { ConfirmModal } from "@/components/confirm-modal";
 import type { Exercise } from "@/content";
 import { submitWorkedExample } from "@/app/actions/learn";
@@ -654,6 +654,7 @@ export function ExerciseCard({
   const [showSolution, setShowSolution] = useState(false);
   const [confirmSolutionOpen, setConfirmSolutionOpen] = useState(false);
   const [signInRequiredOpen, setSignInRequiredOpen] = useState(false);
+  const [signInReason, setSignInReason] = useState<"hint" | "solution">("solution");
   const [pasteBlockedNotice, setPasteBlockedNotice] = useState(false);
   const activeRunRef = useRef<AbortController | null>(null);
   const outputBatchRef = useRef<ReturnType<typeof createOutputBatcher> | null>(null);
@@ -803,6 +804,50 @@ export function ExerciseCard({
     onPasteBlocked: handlePasteBlocked,
   });
 
+  if (!signedIn) {
+    const nextUrl = encodeURIComponent(pathname || "/course");
+    return (
+      <section
+        className="my-8 rounded-lg border border-border bg-card p-5 sm:p-6"
+        id={`exercise-${exerciseId.replace(/[^a-z0-9_-]/gi, "-")}`}
+        data-exercise-id={exerciseId}
+        data-testid="exercise-locked"
+      >
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
+          <div className="flex items-center gap-2">
+            <h2 className="m-0 text-xl font-semibold">{title}</h2>
+          </div>
+          <Badge tone="warn" className="gap-1 text-xs">
+            <Lock size={12} /> Sign-in required
+          </Badge>
+        </div>
+
+        <div
+          className="prose-lesson text-[15px] text-muted-fg select-none"
+          dangerouslySetInnerHTML={{ __html: exercise.prompt }}
+        />
+
+        <div className="mt-5 rounded-xl border border-dashed border-border bg-bg-subtle/40 p-6 text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <Lock size={22} />
+          </div>
+          <h3 className="text-base font-semibold text-fg">Coding Practice is Locked</h3>
+          <p className="mx-auto mt-1 max-w-md text-xs text-muted-fg leading-relaxed">
+            Sign in to access the interactive Python editor, write and run code checks against automated tests, use hints, and earn XP.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+            <ButtonLink href={`/signin?next=${nextUrl}`} variant="primary" size="sm">
+              Sign in to practice
+            </ButtonLink>
+            <ButtonLink href={`/signup?next=${nextUrl}`} variant="outline" size="sm">
+              Create free account
+            </ButtonLink>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section
       data-python-editor
@@ -893,9 +938,14 @@ export function ExerciseCard({
         <Button
           type="button"
           variant="outline"
-          onClick={() =>
-            setHintsShown((n) => Math.min(n + 1, exercise.hints.length))
-          }
+          onClick={() => {
+            if (!signedIn) {
+              setSignInReason("hint");
+              setSignInRequiredOpen(true);
+              return;
+            }
+            setHintsShown((n) => Math.min(n + 1, exercise.hints.length));
+          }}
           disabled={hintsShown >= exercise.hints.length}
           data-testid="button-hint"
         >
@@ -930,6 +980,7 @@ export function ExerciseCard({
             variant="ghost"
             onClick={() => {
               if (!signedIn) {
+                setSignInReason("solution");
                 setSignInRequiredOpen(true);
                 return;
               }
@@ -954,7 +1005,7 @@ export function ExerciseCard({
         {pendingSaves > 0 && signedIn ? "Saving practice…" : saveFailed ? "Your checks ran, but practice could not be saved. Try again when your connection returns." : ""}
       </p>
 
-      {hintsShown > 0 && (
+      {hintsShown > 0 && signedIn && (
         <div className="mt-3 space-y-2">
           <p className="text-xs text-muted-fg">
             Each hint revealed deducts {hintPenalty} XP. Remaining reward: <span className="font-semibold text-fg">{potentialXp} XP</span>.
@@ -1072,9 +1123,13 @@ export function ExerciseCard({
       <ConfirmModal
         open={signInRequiredOpen}
         onOpenChange={setSignInRequiredOpen}
-        title="Sign In to Reveal Solution"
-        description="Sign in to reveal solutions and save your practice code."
-        confirmText="Sign in to view solution"
+        title={signInReason === "hint" ? "Sign In to View Hints" : "Sign In to Reveal Solution"}
+        description={
+          signInReason === "hint"
+            ? "Sign in to view exercise hints, track your progress, and earn XP."
+            : "Sign in to reveal solutions and save your practice code."
+        }
+        confirmText={signInReason === "hint" ? "Sign in to view hint" : "Sign in to view solution"}
         cancelText="Keep trying"
         tone="primary"
         icon={Lock}

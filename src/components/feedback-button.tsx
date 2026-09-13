@@ -54,7 +54,7 @@ export function FeedbackButton() {
     startTransition(async () => {
       try {
         const result = await submitFeedback(message.trim(), screenshot ?? undefined, {
-          url: window.location.pathname,
+          url: (window.location.pathname + window.location.search + window.location.hash) || "/",
           viewport: `${window.innerWidth}x${window.innerHeight}`,
           language: navigator.language,
         });

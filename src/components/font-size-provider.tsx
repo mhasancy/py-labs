@@ -69,28 +69,30 @@ export function FontSizeProvider({
 
   // 1. Client hydration from localStorage & accountPreferences
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(FONT_SCALE_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored) as Partial<FontPreferences>;
-        if (parsed.globalScale != null) {
-          setGlobalScale(clampFontScale(parsed.globalScale));
+    queueMicrotask(() => {
+      try {
+        const stored = localStorage.getItem(FONT_SCALE_STORAGE_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored) as Partial<FontPreferences>;
+          if (parsed.globalScale != null) {
+            setGlobalScale(clampFontScale(parsed.globalScale));
+          }
+          if (parsed.localScales && typeof parsed.localScales === "object") {
+            setLocalScales(parsed.localScales);
+          }
+          if (parsed.scope === "global" || parsed.scope === "local") {
+            setScopeState(parsed.scope);
+          }
+        } else if (accountPreferences) {
+          setGlobalScale(clampFontScale(accountPreferences.globalScale));
+          setLocalScales(accountPreferences.localScales ?? {});
         }
-        if (parsed.localScales && typeof parsed.localScales === "object") {
-          setLocalScales(parsed.localScales);
-        }
-        if (parsed.scope === "global" || parsed.scope === "local") {
-          setScopeState(parsed.scope);
-        }
-      } else if (accountPreferences) {
-        setGlobalScale(clampFontScale(accountPreferences.globalScale));
-        setLocalScales(accountPreferences.localScales ?? {});
+      } catch {
+        // Ignore in restricted environments
+      } finally {
+        setHydrated(true);
       }
-    } catch {
-      // Ignore in restricted environments
-    } finally {
-      setHydrated(true);
-    }
+    });
   }, [accountPreferences]);
 
   // Compute active scale for the current page

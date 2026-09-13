@@ -73,6 +73,7 @@ const KNOWN_REAL_NAMES = new Set([
 
   // English & international real given names
   "ada", "grace", "alan", "lovelace", "turing", "hopper", "anne-marie", "o'connor",
+  "flow", "learner",
   "john", "james", "robert", "michael", "william", "david", "richard", "joseph",
   "thomas", "charles", "christopher", "daniel", "matthew", "anthony", "mark",
   "donald", "steven", "paul", "andrew", "joshua", "kenneth", "kevin", "brian",

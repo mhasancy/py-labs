@@ -84,6 +84,7 @@ export type AdminUserListRow = {
   role: "learner" | "admin";
   active: boolean;
   showOnLeaderboard: boolean;
+  forceNameChange: boolean;
   createdAt: number;
   lastSeenAt: number | null;
   xp: number;
@@ -165,6 +166,7 @@ export async function adminUsers(
     role: "learner" | "admin";
     active: number;
     showOnLeaderboard: number;
+    forceNameChange: number;
     createdAt: number;
     lastSeenAt: number | null;
     lessonsCompleted: number;
@@ -177,6 +179,7 @@ export async function adminUsers(
   }>(
     `SELECT u.id, u.username, u.name, u.email, u.role, u.active,
             s.included AS showOnLeaderboard,
+            u.force_name_change AS forceNameChange,
             u.created_at AS createdAt, u.last_seen_at AS lastSeenAt,
             s.lessons_completed AS lessonsCompleted,s.exercises_passed AS exercisesPassed,
             s.quizzes_taken AS quizzesTaken,s.quiz_points AS quizPoints,
@@ -201,6 +204,7 @@ export async function adminUsers(
       role: row.role,
       active: row.active === 1,
       showOnLeaderboard: Boolean(row.showOnLeaderboard),
+      forceNameChange: Boolean(row.forceNameChange),
       createdAt: row.createdAt,
       lastSeenAt: row.lastSeenAt,
       lessonsCompleted: row.lessonsCompleted,

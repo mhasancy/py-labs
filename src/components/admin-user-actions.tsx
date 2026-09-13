@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { AtSign, Eye, LogOut, Power, Trash2 } from "lucide-react";
+import { AtSign, Eye, LogOut, Power, Trash2, User } from "lucide-react";
 import {
   removeUser,
   revokeSessions,
@@ -9,6 +9,7 @@ import {
 } from "@/app/actions/admin";
 import { Button, ButtonLink } from "@/components/ui";
 import { AdminEditUsernameModal } from "@/components/admin-edit-username-modal";
+import { AdminEditNameModal } from "@/components/admin-edit-name-modal";
 import { AdminConfirmModal } from "@/components/admin-confirm-modal";
 
 type AdminUserActionsProps = {
@@ -17,6 +18,7 @@ type AdminUserActionsProps = {
   name: string;
   username?: string | null;
   role?: string;
+  forceNameChange?: boolean;
   /** False on the learner detail page, where the link points at the page itself. */
   showView?: boolean;
   mode?: "cells" | "inline";
@@ -27,17 +29,23 @@ export function AdminUserActions({
   active,
   name,
   username = null,
+  forceNameChange = false,
   showView = true,
   mode = "inline",
 }: AdminUserActionsProps) {
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   const [editUsernameOpen, setEditUsernameOpen] = useState(false);
+  const [editNameOpen, setEditNameOpen] = useState(false);
   const [confirmBanOpen, setConfirmBanOpen] = useState(false);
   const [confirmSignOutOpen, setConfirmSignOutOpen] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [overrideUsername, setOverrideUsername] = useState<string | null>(null);
+  const [overrideName, setOverrideName] = useState<string | null>(null);
+  const [overrideForceName, setOverrideForceName] = useState<boolean | null>(null);
   const activeUsername = overrideUsername ?? username;
+  const activeName = overrideName ?? name;
+  const activeForceName = overrideForceName ?? forceNameChange;
 
   const invoke = (work: () => Promise<{ ok: boolean; message?: string }>) =>
     startTransition(async () => {
@@ -78,11 +86,25 @@ export function AdminUserActions({
         open={editUsernameOpen}
         onOpenChange={setEditUsernameOpen}
         userId={userId}
-        name={name}
+        name={activeName}
         currentUsername={activeUsername}
         onSuccess={(newUsername) => {
           setOverrideUsername(newUsername);
           setMessage(`Updated to @${newUsername}`);
+        }}
+      />
+
+      <AdminEditNameModal
+        open={editNameOpen}
+        onOpenChange={setEditNameOpen}
+        userId={userId}
+        currentName={activeName}
+        username={activeUsername}
+        initialForceNameChange={activeForceName}
+        onNameUpdated={(newName, force) => {
+          setOverrideName(newName);
+          setOverrideForceName(force);
+          setMessage(`Updated to ${newName}${force ? " (Forced)" : ""}`);
         }}
       />
 
@@ -193,6 +215,25 @@ export function AdminUserActions({
     </Button>
   );
 
+  const editNameButton = (
+    <Button
+      type="button"
+      size="sm"
+      variant="ghost"
+      disabled={pending}
+      onClick={() => setEditNameOpen(true)}
+      className="cursor-pointer relative inline-flex items-center gap-1"
+      data-testid={`button-edit-name-${userId}`}
+      title="Change learner's name or force name update"
+    >
+      <User size={14} />
+      <span>Edit Name</span>
+      {activeForceName ? (
+        <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" title="Force name change active" />
+      ) : null}
+    </Button>
+  );
+
   const deleteButton = (
     <Button
       type="button"
@@ -225,6 +266,9 @@ export function AdminUserActions({
           {editIdButton}
         </td>
         <td className="px-2 py-3 whitespace-nowrap text-center">
+          {editNameButton}
+        </td>
+        <td className="px-2 py-3 whitespace-nowrap text-center">
           {deleteButton}
           {modals}
         </td>
@@ -238,6 +282,7 @@ export function AdminUserActions({
       {banButton}
       {signOutButton}
       {editIdButton}
+      {editNameButton}
       {deleteButton}
       {modals}
     </div>

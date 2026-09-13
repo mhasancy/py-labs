@@ -23,7 +23,12 @@ export default async function FinalExamPage() {
   let lockedActionHref = "/course";
   let lockedActionLabel = "View course curriculum";
 
-  if (user && progress) {
+  if (!user) {
+    locked = true;
+    lockedReason = "The Final Exam is locked. You must sign in and complete the course curriculum before taking the full-course final examination.";
+    lockedActionHref = "/signin?next=/exam/final";
+    lockedActionLabel = "Sign in to continue";
+  } else if (progress) {
     let missingLessonCount = 0;
     let missingQuizCount = 0;
     let missingExerciseCount = 0;

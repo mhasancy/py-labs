@@ -68,6 +68,11 @@ export const currentUser = cache(async (): Promise<AuthUser | null> => {
   return null;
 });
 
+export const currentSessionToken = cache(async (): Promise<string | null> => {
+  const store = await cookies();
+  return store.get(SESSION_COOKIE)?.value ?? null;
+});
+
 export async function requireUser(): Promise<AuthUser> {
   const user = await currentUser();
   if (!user) throw new Error("UNAUTHENTICATED");
@@ -108,11 +113,11 @@ export async function endSession(): Promise<void> {
   store.delete(SESSION_COOKIE);
 }
 
-/** Recovery-channel enrollment and administrative access require a valid session. */
+/** Recovery-channel enrollment and administrative access require a fresh login within 15 minutes. */
 export async function requireRecentAuthentication(next = "/account"): Promise<void> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   const session = token ? await rawGet<{ created_at: number }>("SELECT created_at FROM sessions WHERE token = ? AND expires_at > ?", sessionTokenHash(token), Date.now()) : undefined;
-  if (!session) {
+  if (!session || session.created_at < Date.now() - 15 * 60_000) {
     redirect(`/signin?${new URLSearchParams({ next, reason: "reauthenticate" })}`);
   }
 }
