@@ -314,9 +314,6 @@ export function CodeCard({
     // for genuinely cold starts — warm re-runs must look exactly like the
     // first run instead of flashing the note.
     setPreviousOutput(!isPythonPrepared());
-    const watchdogTimer = window.setTimeout(() => {
-      if (isCurrent()) controller.abort();
-    }, 10000);
     try {
       const result = await runPython(source, {
         stdin,
@@ -361,7 +358,6 @@ export function CodeCard({
       setConcluded(true);
       settled = true;
     } finally {
-      window.clearTimeout(watchdogTimer);
       stream.dispose();
       if (isCurrent()) {
         outputBatchRef.current = null;
