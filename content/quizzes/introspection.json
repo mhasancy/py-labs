@@ -1,0 +1,145 @@
+{
+  "lessonId": "introspection",
+  "questions": [
+    {
+      "q": "What does the type() built-in function return?",
+      "options": [
+        "The memory address",
+        "The class/type of an object",
+        "The length of an object",
+        "The documentation"
+      ],
+      "answer": 1,
+      "explain": "type(obj) returns the type or class to which the object belongs.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "introspection-q1"
+    },
+    {
+      "q": "What does this print?<pre>x = 42\nprint(isinstance(x, int))</pre>",
+      "options": [
+        "int",
+        "True",
+        "False",
+        "42"
+      ],
+      "answer": 1,
+      "explain": "isinstance(42, int) returns True because 42 is an instance of int.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "introspection-q2"
+    },
+    {
+      "q": "What does dir(obj) return?",
+      "options": [
+        "A list of valid attributes and methods on the object",
+        "The directory path on disk",
+        "A dictionary of values",
+        "The source code string"
+      ],
+      "answer": 0,
+      "explain": "dir() returns a list of valid attribute and method names for the given object.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "introspection-q3"
+    },
+    {
+      "q": "What does this print?<pre>msg = \"hello\"\nprint(hasattr(msg, \"upper\"))</pre>",
+      "options": [
+        "False",
+        "True",
+        "None",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "hasattr(msg, 'upper') is True because strings have an .upper() method.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "introspection-q4"
+    },
+    {
+      "q": "What does callable(obj) check?",
+      "options": [
+        "Whether obj is a phone number",
+        "Whether obj can be called as a function",
+        "Whether obj is public",
+        "Whether obj is imported"
+      ],
+      "answer": 1,
+      "explain": "callable(obj) returns True if the object appears to be callable (functions, methods, classes).",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "introspection-q5"
+    },
+    {
+      "q": "What does this print?<pre>class Box:\n    size = 10\nb = Box()\nprint(getattr(b, \"size\", 0))</pre>",
+      "options": [
+        "0",
+        "10",
+        "Box",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "getattr(b, 'size', 0) retrieves the attribute 'size', which is 10.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "introspection-q6"
+    },
+    {
+      "q": "Which line has a bug if you want to safely get attribute 'color' from obj with a fallback of 'red'?",
+      "options": [
+        "c = getattr(obj, 'color', 'red')",
+        "c = obj.color if hasattr(obj, 'color') else 'red'",
+        "c = obj.getattr('color', 'red')",
+        "c = getattr(obj, 'color') if hasattr(obj, 'color') else 'red'"
+      ],
+      "answer": 2,
+      "explain": "getattr is a top-level built-in function, not an object method. obj.getattr() causes AttributeError.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "introspection-q7"
+    },
+    {
+      "q": "What does this print?<pre>def greet(): pass\nprint(callable(greet))</pre>",
+      "options": [
+        "False",
+        "True",
+        "function",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "Functions are callable, so callable(greet) is True.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "introspection-q8"
+    },
+    {
+      "q": "Which built-in displays the interactive documentation and help text for an object?",
+      "options": [
+        "help()",
+        "doc()",
+        "info()",
+        "describe()"
+      ],
+      "answer": 0,
+      "explain": "help(obj) opens Python's built-in documentation reader for that object.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "introspection-q9"
+    },
+    {
+      "q": "What does this print?<pre>class Point: pass\np = Point()\nsetattr(p, \"x\", 5)\nprint(getattr(p, \"x\"))</pre>",
+      "options": [
+        "5",
+        "Point",
+        "x",
+        "None"
+      ],
+      "answer": 0,
+      "explain": "setattr(p, 'x', 5) sets attribute x, and getattr(p, 'x') returns 5.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "introspection-q10"
+    }
+  ]
+}

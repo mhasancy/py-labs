@@ -1,0 +1,546 @@
+{
+  "module": {
+    "id": "oop",
+    "title": "Object-Oriented Programming",
+    "blurb": "Model real-world systems using classes, constructors, methods, inheritance, properties, and dunder protocols."
+  },
+  "lessons": [
+    {
+      "id": "oop-classes",
+      "title": "Classes and Objects",
+      "summary": "You will create classes, objects, attributes, methods, and useful string output.",
+      "minutes": 15,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Build your own object type"
+        },
+        {
+          "type": "text",
+          "html": "<p>A <strong>class</strong> is a blueprint. An <strong>object</strong> is one thing made from that blueprint. Classes help you group related data and actions.</p>"
+        },
+        {
+          "type": "syntax",
+          "html": "<p>A class can store data on each object and define methods.</p>",
+          "code": "class ClassName:\n    def __init__(self, value):\n        self.value = value\n\n    def show(self):\n        print(self.value)\n"
+        },
+        {
+          "type": "code",
+          "code": "class Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def introduce(self):\n        print(f'My name is {self.name}.')\n\npet = Dog('Milo', 3)\nprint(pet.age)\npet.introduce()\n",
+          "runnable": true,
+          "caption": "Example: __init__, self, and a method",
+          "output": "3\nMy name is Milo."
+        },
+        {
+          "type": "text",
+          "html": "<p><code>__init__</code> runs when you create an object. <code>self</code> means the current object, so <code>self.name</code> and <code>self.age</code> belong to that dog.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Instance and class attributes"
+        },
+        {
+          "type": "code",
+          "code": "class Student:\n    school = 'PyLabs Academy'\n\n    def __init__(self, name):\n        self.name = name\n\n    def describe(self):\n        print(f'{self.name} studies at {self.school}.')\n\nfirst = Student('Ava')\nsecond = Student('Noah')\nfirst.describe()\nsecond.describe()\nprint(Student.school)\n",
+          "runnable": true,
+          "caption": "Example: multiple objects and a class attribute",
+          "output": "Ava studies at PyLabs Academy.\nNoah studies at PyLabs Academy.\nPyLabs Academy"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Attribute type",
+            "Where it is stored",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Instance attribute",
+              "On one object",
+              "self.name"
+            ],
+            [
+              "Class attribute",
+              "On the class, shared by objects",
+              "Student.school"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "html": "<p>Each student has its own <code>name</code> instance attribute. Both students can use the shared <code>school</code> class attribute. A function inside a class is called a <strong>method</strong>.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Choose a readable string"
+        },
+        {
+          "type": "code",
+          "code": "class Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n\n    def __str__(self):\n        return f'{self.title} ({self.pages} pages)'\n\nbook = Book('Python Basics', 120)\nprint(book)\n",
+          "runnable": true,
+          "caption": "Example: __str__ controls print()",
+          "output": "Python Basics (120 pages)"
+        },
+        {
+          "type": "note",
+          "variant": "tip",
+          "html": "<p>Use <code>__str__</code> to return a short, useful description of an object. Python uses that string when you pass the object to <code>print()</code>.</p>"
+        }
+      ],
+      "keyPoints": [
+        "A class is a blueprint for objects.",
+        "__init__ sets up a new object.",
+        "self refers to the current object.",
+        "Instance attributes belong to one object.",
+        "__str__ makes printed objects readable."
+      ],
+      "quiz": [
+        {
+          "q": "What runs when you create a new object?",
+          "options": [
+            "__str__",
+            "__init__",
+            "print",
+            "return"
+          ],
+          "answer": 1,
+          "explain": "Python calls __init__ when a new object is created."
+        },
+        {
+          "q": "Which attribute belongs to each separate object?",
+          "options": [
+            "An instance attribute",
+            "A class attribute",
+            "A module attribute",
+            "A built-in attribute"
+          ],
+          "answer": 0,
+          "explain": "Each object can have its own instance attributes."
+        },
+        {
+          "q": "What does __str__ provide?",
+          "options": [
+            "A number only",
+            "A readable string for an object",
+            "A new class",
+            "A file name"
+          ],
+          "answer": 1,
+          "explain": "__str__ returns the string used by print() for an object."
+        }
+      ],
+      "exercise": {
+        "prompt": "<p>Create a <code>Circle</code> class. Its <code>__init__</code> method should save a <code>radius</code>. Add a <code>show_radius</code> method that prints <code>Radius: 4</code> for a circle with radius 4.</p>",
+        "starter": "# Write your code below\n",
+        "solution": "class Circle:\n    def __init__(self, radius):\n        self.radius = radius\n\n    def show_radius(self):\n        print(f'Radius: {self.radius}')\n\ncircle = Circle(4)\ncircle.show_radius()\n",
+        "expectedOutput": "Radius: 4",
+        "hints": [
+          "Define the class first, then use __init__ to receive the radius value.",
+          "Store the supplied value as self.radius so other methods can use it.",
+          "In show_radius, print f'Radius: {self.radius}' and call it on Circle(4)."
+        ],
+        "tests": "import io\nfrom contextlib import redirect_stdout\nassert callable(globals().get('Circle')), \"Define a class named Circle.\"\ncircle_for_test = Circle(4)\nassert getattr(circle_for_test, 'radius', None) == 4, \"Store the constructor's radius value as self.radius.\"\nassert callable(getattr(circle_for_test, 'show_radius', None)), \"Add a show_radius method to Circle.\"\ncircle_output = io.StringIO()\nwith redirect_stdout(circle_output):\n    circle_for_test.show_radius()\nassert '4' in circle_output.getvalue() and '4' in OUTPUT, \"Have show_radius use the saved radius, then call it for Circle(4).\""
+      }
+    },
+    {
+      "id": "init-self-attributes",
+      "title": "Constructors (__init__) & Self Mechanics",
+      "summary": "Master object initialization: the __init__ constructor, the self binding convention, instance attributes vs class attributes, and mutable state traps.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "The Anatomy of Object Initialization"
+        },
+        {
+          "type": "text",
+          "html": "<p>When you create an instance of a class by calling <code>User(\"Alice\")</code>, Python performs two steps behind the scenes:<br>1. Allocates a new empty object in memory using <code>__new__</code>.<br>2. Calls <code>__init__(self, ...)</code> to initialize the object's instance attributes.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. What is self?"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>self</code> is not a Python keyword\u2014it is an explicit parameter representing the specific instance object being acted upon. When you call <code>u.greet()</code>, Python automatically translates this call to <code>User.greet(u)</code>, passing the instance as the first argument.</p>"
+        },
+        {
+          "type": "code",
+          "code": "class Server:\n    def __init__(self, hostname, port=80):\n        self.hostname = hostname\n        self.port = port\n        self.is_running = False\n\n    def start(self):\n        self.is_running = True\n        print(f\"Server {self.hostname}:{self.port} started.\")\n\ns1 = Server(\"api-gateway\", 8080)\ns1.start()\n",
+          "runnable": true,
+          "caption": "Initializing instance state inside __init__.",
+          "output": "Server api-gateway:8080 started."
+        },
+        {
+          "type": "heading",
+          "text": "2. Instance Attributes vs. Class Attributes"
+        },
+        {
+          "type": "text",
+          "html": "<p>&bull; <strong>Instance attributes</strong> (defined on <code>self.name</code>): Unique to each individual object.<br>&bull; <strong>Class attributes</strong> (defined directly in the class body): Shared across <em>all</em> instances of that class.</p>"
+        },
+        {
+          "type": "code",
+          "code": "class Robot:\n    species = \"Autonomous Android\"  # Class attribute (shared)\n\n    def __init__(self, name):\n        self.name = name            # Instance attribute (unique)\n\nr1 = Robot(\"R2\")\nr2 = Robot(\"BB8\")\nprint(f\"{r1.name}: {r1.species}\")\nprint(f\"{r2.name}: {r2.species}\")\n",
+          "runnable": true,
+          "caption": "Distinguishing shared class attributes from unique instance state.",
+          "output": "R2: Autonomous Android\nBB8: Autonomous Android"
+        },
+        {
+          "type": "note",
+          "tone": "warn",
+          "html": "<p><strong>The Mutable Class Attribute Trap:</strong> Never declare a mutable collection (like a list or dict) as a class attribute: <code>class Account: history = []</code>. Because class attributes are shared, appending to <code>history</code> in one account will contaminate every other account across your entire application!</p>"
+        }
+      ],
+      "keyPoints": [
+        "__init__ is the initializer called immediately after a new instance is created in memory.",
+        "self represents the current instance, enabling distinct state per object.",
+        "Instance attributes belong to specific instances; class attributes are shared across all instances.",
+        "Never store mutable collections (lists, dicts) as class attributes unless intentionally shared."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Create a class <code>Counter</code> with an <code>__init__</code> that initializes <code>self.count = 0</code>. Add a method <code>increment(self)</code> that adds 1 to <code>self.count</code>. Instantiate <code>c = Counter()</code>, call <code>increment()</code> twice, and print: <code>Final count: 2</code>.</p>",
+        "starter": "# Define Counter class with __init__ and increment\n# Instantiate, call increment twice, and print\n",
+        "solution": "class Counter:\n    def __init__(self):\n        self.count = 0\n    def increment(self):\n        self.count += 1\n\nc = Counter()\nc.increment()\nc.increment()\nprint(f\"Final count: {c.count}\")\n",
+        "expectedOutput": "Final count: 2",
+        "hints": [
+          "def __init__(self): self.count = 0",
+          "def increment(self): self.count += 1",
+          "Print with f'Final count: {c.count}'."
+        ],
+        "tests": "assert c.count == 2, 'Count should be 2.'\nassert OUTPUT.strip() == 'Final count: 2', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "methods-class-static",
+      "title": "Instance, Class & Static Methods",
+      "summary": "Master Python's three method types: instance methods bound to self, class methods (@classmethod) with cls for alternative constructors, and utility @staticmethods.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "The Three Method Types in Python"
+        },
+        {
+          "type": "text",
+          "html": "<p>Classes in Python can define three distinct categories of methods depending on what state they need access to:<br>&bull; <strong>Instance Method:</strong> Receives <code>self</code> (the instance). Can read/modify individual instance state.<br>&bull; <strong>Class Method (<code>@classmethod</code>):</strong> Receives <code>cls</code> (the class itself). Can access class state and serve as alternative constructors.<br>&bull; <strong>Static Method (<code>@staticmethod</code>):</strong> Receives neither <code>self</code> nor <code>cls</code>. Plain functions housed inside a class namespace for organizational clarity.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Alternative Constructors with @classmethod"
+        },
+        {
+          "type": "text",
+          "html": "<p>Class methods are commonly used to create instances from different formats (e.g. from JSON strings, timestamps, or configuration dictionaries).</p>"
+        },
+        {
+          "type": "code",
+          "code": "class Date:\n    def __init__(self, year, month, day):\n        self.year = year\n        self.month = month\n        self.day = day\n\n    @classmethod\n    def from_dash_string(cls, date_str):\n        \"\"\"Alternative constructor parsing 'YYYY-MM-DD'.\"\"\"\n        y, m, d = map(int, date_str.split(\"-\"))\n        return cls(y, m, d)\n\n    def format_iso(self):\n        return f\"{self.year:04d}-{self.month:02d}-{self.day:02d}\"\n\nd = Date.from_dash_string(\"2026-09-14\")\nprint(\"Parsed date:\", d.format_iso())\n",
+          "runnable": true,
+          "caption": "Using @classmethod as an alternative factory constructor.",
+          "output": "Parsed date: 2026-09-14"
+        },
+        {
+          "type": "heading",
+          "text": "2. Utility Functions with @staticmethod"
+        },
+        {
+          "type": "text",
+          "html": "<p>Static methods do not need instance or class state. They are logically grouped within the class because they are tightly coupled to the class's purpose.</p>"
+        },
+        {
+          "type": "code",
+          "code": "class MathUtils:\n    @staticmethod\n    def is_even(n):\n        return n % 2 == 0\n\nprint(\"Is 42 even?\", MathUtils.is_even(42))\n",
+          "runnable": true,
+          "caption": "Using @staticmethod for self-contained utility functions.",
+          "output": "Is 42 even? True"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>Subclassing and cls:</strong> When writing alternative constructors in a class method, always instantiate with <code>cls(...)</code> rather than the hardcoded class name. This ensures that if a subclass calls the factory, an instance of the subclass is returned!</p>"
+        }
+      ],
+      "keyPoints": [
+        "Instance methods operate on self (the instance) to inspect and modify instance state.",
+        "@classmethod receives cls (the class) and commonly acts as an alternative constructor/factory.",
+        "@staticmethod receives no implicit first argument and acts as a namespaced utility function.",
+        "Always instantiate with cls() inside class methods to support proper subclass polymorphism."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Create a class <code>Temperature</code> with <code>__init__(self, celsius)</code> storing <code>self.celsius</code>. Add a <code>@classmethod def from_fahrenheit(cls, f):</code> that calculates <code>c = (f - 32) * 5 / 9</code> and returns a new instance. Instantiate with <code>t = Temperature.from_fahrenheit(212)</code> and print: <code>Celsius: 100.0</code>.</p>",
+        "starter": "# Define Temperature with from_fahrenheit\n# Instantiate with 212F and print result\n",
+        "solution": "class Temperature:\n    def __init__(self, celsius):\n        self.celsius = celsius\n\n    @classmethod\n    def from_fahrenheit(cls, f):\n        c = (f - 32) * 5 / 9\n        return cls(c)\n\nt = Temperature.from_fahrenheit(212)\nprint(f\"Celsius: {t.celsius:.1f}\")\n",
+        "expectedOutput": "Celsius: 100.0",
+        "hints": [
+          "@classmethod def from_fahrenheit(cls, f): return cls((f - 32) * 5 / 9)",
+          "Print with f'Celsius: {t.celsius:.1f}'."
+        ],
+        "tests": "assert t.celsius == 100.0, '212F should be 100C.'\nassert OUTPUT.strip() == 'Celsius: 100.0', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "inheritance",
+      "title": "Inheritance and Polymorphism",
+      "summary": "You will reuse parent class code and call matching methods on different objects.",
+      "minutes": 15,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Start with a parent class"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Inheritance</strong> lets a child class reuse a parent class. The child can keep a method, add a method, or replace a method with its own version.</p>"
+        },
+        {
+          "type": "syntax",
+          "html": "<p>Put the parent class in parentheses after the child class name.</p>",
+          "code": "class Parent:\n    def action(self):\n        print('Parent action')\n\nclass Child(Parent):\n    pass\n"
+        },
+        {
+          "type": "code",
+          "code": "class Animal:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        print(f'{self.name} makes a sound.')\n\nclass Dog(Animal):\n    def speak(self):\n        print(f'{self.name} says woof!')\n\n    def describe(self):\n        super().speak()\n\npet = Dog('Milo')\npet.speak()\npet.describe()\n",
+          "runnable": true,
+          "caption": "Example: override a method and use super()",
+          "output": "Milo says woof!\nMilo makes a sound."
+        },
+        {
+          "type": "text",
+          "html": "<p><code>Dog.speak()</code> overrides, or replaces, the parent version. Inside <code>describe()</code>, <code>super().speak()</code> calls the parent class method.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Check an object's type"
+        },
+        {
+          "type": "code",
+          "code": "class Animal:\n    pass\n\nclass Cat(Animal):\n    pass\n\nwhiskers = Cat()\nprint(isinstance(whiskers, Cat))\nprint(isinstance(whiskers, Animal))\n",
+          "runnable": true,
+          "caption": "Example: isinstance() with inheritance",
+          "output": "True\nTrue"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>isinstance(object, ClassName)</code> checks whether an object is made from a class or one of its child classes. A <code>Cat</code> is also an <code>Animal</code>.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "One method, many object types"
+        },
+        {
+          "type": "code",
+          "code": "class Dog:\n    def speak(self):\n        return 'Woof'\n\nclass Cat:\n    def speak(self):\n        return 'Meow'\n\nclass Duck:\n    def speak(self):\n        return 'Quack'\n\nanimals = [Dog(), Cat(), Duck()]\nfor animal in animals:\n    print(animal.speak())\n",
+          "runnable": true,
+          "caption": "Example: polymorphism in a loop",
+          "output": "Woof\nMeow\nQuack"
+        },
+        {
+          "type": "text",
+          "html": "<p>This is <strong>polymorphism</strong>: the loop uses the same <code>speak()</code> call, while each object responds in its own way. The classes do not need identical internal code.</p>"
+        },
+        {
+          "type": "note",
+          "variant": "info",
+          "html": "<p>Python also supports <strong>multiple inheritance</strong>, where a class has more than one parent: <code>class FlyingDog(Dog, Flyer):</code>. Use it sparingly because it can make code harder to follow.</p>"
+        }
+      ],
+      "keyPoints": [
+        "A child class can reuse a parent class.",
+        "Overriding replaces an inherited method.",
+        "super() calls a parent implementation.",
+        "isinstance() recognizes parent-child relationships.",
+        "Polymorphism lets one call work with many objects."
+      ],
+      "quiz": [
+        {
+          "q": "What does method overriding do?",
+          "options": [
+            "Deletes a class",
+            "Replaces an inherited method in a child",
+            "Creates a file",
+            "Stops a loop"
+          ],
+          "answer": 1,
+          "explain": "A child can define a method with the same name to replace the inherited version."
+        },
+        {
+          "q": "What does super() usually help you do?",
+          "options": [
+            "Call a parent class method",
+            "Create a syntax error",
+            "Read a file",
+            "Convert a string"
+          ],
+          "answer": 0,
+          "explain": "super() gives access to behavior from the parent class."
+        },
+        {
+          "q": "What is polymorphism in the animal loop?",
+          "options": [
+            "Every object returns the same sound",
+            "One method call works with different object behaviors",
+            "A class has no methods",
+            "An object has no type"
+          ],
+          "answer": 1,
+          "explain": "Each object responds to speak() in its own way."
+        }
+      ],
+      "exercise": {
+        "prompt": "<p>Create a parent class <code>Vehicle</code> with a <code>move</code> method that prints <code>Moving</code>. Create a child class <code>Bike</code> that overrides it to print <code>Pedaling</code>. Create a Bike and call <code>move()</code>.</p>",
+        "starter": "# Write your code below\n",
+        "solution": "class Vehicle:\n    def move(self):\n        print('Moving')\n\nclass Bike(Vehicle):\n    def move(self):\n        print('Pedaling')\n\nbike = Bike()\nbike.move()\n",
+        "expectedOutput": "Pedaling",
+        "hints": [
+          "Write Vehicle first, with a move method that prints Moving.",
+          "Make Bike inherit from Vehicle by writing class Bike(Vehicle).",
+          "Define move again inside Bike so it prints Pedaling, then call Bike().move()."
+        ],
+        "tests": "import io\nfrom contextlib import redirect_stdout\nassert callable(globals().get('Vehicle')) and callable(globals().get('Bike')), \"Define both the Vehicle parent class and the Bike child class.\"\nbike_for_test = Bike()\nassert isinstance(bike_for_test, Vehicle), \"Make Bike inherit from Vehicle.\"\nassert callable(getattr(Vehicle(), 'move', None)) and callable(getattr(bike_for_test, 'move', None)), \"Give both classes a move method.\"\nbike_output = io.StringIO()\nwith redirect_stdout(bike_output):\n    bike_for_test.move()\nassert 'pedaling' in bike_output.getvalue().lower() and 'pedaling' in OUTPUT.lower(), \"Override Bike.move so a Bike pedals when move is called.\""
+      }
+    },
+    {
+      "id": "encapsulation-property",
+      "title": "Encapsulation, Getters & @property",
+      "summary": "Protect class invariants with encapsulation: private naming conventions (_protected, __mangled), getters, setters, and Pythonic @property attributes.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Encapsulation in Python"
+        },
+        {
+          "type": "text",
+          "html": "<p>In languages like Java or C++, variables are locked with <code>private</code> keywords. Python follows the philosophy that <em>'we are all consenting adults here'</em>\u2014attributes are not physically locked away, but protected through conventions and descriptors.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Naming Conventions: Protected vs Private"
+        },
+        {
+          "type": "text",
+          "html": "<p>&bull; <strong>Single underscore prefix (<code>_variable</code>):</strong> Internal implementation detail. Signals to callers not to touch directly.<br>&bull; <strong>Double underscore prefix (<code>__variable</code>):</strong> Triggers Python <strong>name mangling</strong> (renamed to <code>_ClassName__variable</code>) to avoid naming collisions in deep inheritance trees.</p>"
+        },
+        {
+          "type": "code",
+          "code": "class Account:\n    def __init__(self, owner, balance):\n        self.owner = owner\n        self._balance = balance  # Protected internal attribute\n\na = Account(\"Alice\", 1000)\nprint(\"Owner:\", a.owner)\nprint(\"Internal balance:\", a._balance)\n",
+          "runnable": true,
+          "caption": "Indicating protected internal state with a leading underscore.",
+          "output": "Owner: Alice\nInternal balance: 1000"
+        },
+        {
+          "type": "heading",
+          "text": "2. Pythonic Getters & Setters with @property"
+        },
+        {
+          "type": "text",
+          "html": "<p>Instead of writing clunky Java-style methods like <code>get_price()</code> and <code>set_price(val)</code>, Python provides the <code>@property</code> decorator. It allows you to wrap attribute access with validation logic while preserving clean attribute syntax (<code>product.price = 50</code>)!</p>"
+        },
+        {
+          "type": "code",
+          "code": "class Product:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price  # Invokes the @price.setter below!\n\n    @property\n    def price(self):\n        \"\"\"Getter returning the price.\"\"\"\n        return self._price\n\n    @price.setter\n    def price(self, new_price):\n        \"\"\"Setter validating non-negative price.\"\"\"\n        if new_price < 0:\n            raise ValueError(\"Price cannot be negative\")\n        self._price = new_price\n\np = Product(\"Keyboard\", 75.0)\np.price = 80.0  # Runs validation transparently\nprint(f\"{p.name} price: ${p.price:.2f}\")\n",
+          "runnable": true,
+          "caption": "Using @property and @setter for transparent attribute validation.",
+          "output": "Keyboard price: $80.00"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>Read-Only Properties:</strong> Need a computed attribute that callers cannot modify? Define a <code>@property</code> getter without providing a corresponding <code>@setter</code>!</p>"
+        }
+      ],
+      "keyPoints": [
+        "Leading underscore _attr signals internal implementation details to other developers.",
+        "Double underscore __attr triggers name mangling to prevent accidental subclass override collisions.",
+        "@property defines a getter method accessed cleanly like a normal attribute.",
+        "@attr.setter intercepts assignment to enforce data validation and business rules."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Create a class <code>User</code> with an <code>__init__(self, username, age)</code> that stores <code>self.username = username</code> and uses a <code>@property</code> for <code>age</code>. The setter should raise <code>ValueError(\"Age cannot be negative\")</code> if <code>new_age &lt; 0</code>, otherwise store in <code>self._age</code>. Create <code>u = User(\"Sam\", 25)</code>, update <code>u.age = 26</code>, and print: <code>User Sam is 26 years old</code>.</p>",
+        "starter": "# Define User with age property and validation setter\n# Instantiate with 'Sam', 25, update to 26, and print\n",
+        "solution": "class User:\n    def __init__(self, username, age):\n        self.username = username\n        self.age = age\n\n    @property\n    def age(self):\n        return self._age\n\n    @age.setter\n    def age(self, val):\n        if val < 0:\n            raise ValueError(\"Age cannot be negative\")\n        self._age = val\n\nu = User(\"Sam\", 25)\nu.age = 26\nprint(f\"User {u.username} is {u.age} years old\")\n",
+        "expectedOutput": "User Sam is 26 years old",
+        "hints": [
+          "@property def age(self): return self._age",
+          "@age.setter def age(self, val): ... self._age = val",
+          "Print with f'User {u.username} is {u.age} years old'."
+        ],
+        "tests": "assert u.age == 26, 'Age should be 26.'\nassert OUTPUT.strip() == 'User Sam is 26 years old', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "dunder-methods",
+      "title": "Dunder Methods & Magic Protocols",
+      "summary": "Master Python's special double-underscore methods: string representations with __str__ and __repr__, arithmetic overloading, sequence indexing with __len__ and __getitem__.",
+      "minutes": 30,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "What are Dunder Methods?"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Dunder methods</strong> (short for <strong>d</strong>ouble <strong>under</strong>score, like <code>__init__</code>) are Python's operator overloading and protocol hooks. They allow custom classes to integrate seamlessly with Python's built-in operators: <code>+</code>, <code>==</code>, <code>len()</code>, <code>str()</code>, and iteration loops.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. __str__ vs. __repr__"
+        },
+        {
+          "type": "text",
+          "html": "<p>&bull; <strong><code>__str__</code>:</strong> Aimed at end users. Returns a clean, human-friendly string (invoked by <code>print()</code> and <code>str()</code>).<br>&bull; <strong><code>__repr__</code>:</strong> Aimed at developers and debugging. Returns an unambiguous representation of the object (ideally code that could recreate the object).</p>"
+        },
+        {
+          "type": "code",
+          "code": "class Book:\n    def __init__(self, title, author):\n        self.title = title\n        self.author = author\n\n    def __str__(self):\n        return f\"'{self.title}' by {self.author}\"\n\n    def __repr__(self):\n        return f\"Book(title={self.title!r}, author={self.author!r})\"\n\nb = Book(\"Fluent Python\", \"Luciano Ramalho\")\nprint(\"User display (str):\", str(b))\nprint(\"Dev display (repr):\", repr(b))\n",
+          "runnable": true,
+          "caption": "Contrasting __str__ and __repr__ representations.",
+          "output": "User display (str): 'Fluent Python' by Luciano Ramalho\nDev display (repr): Book(title='Fluent Python', author='Luciano Ramalho')"
+        },
+        {
+          "type": "heading",
+          "text": "2. Operator Overloading: __eq__ and __len__"
+        },
+        {
+          "type": "text",
+          "html": "<p>Implementing <code>__eq__</code> allows objects to be compared with <code>==</code> by value instead of memory identity, while <code>__len__</code> enables the built-in <code>len()</code> function.</p>"
+        },
+        {
+          "type": "code",
+          "code": "class Cart:\n    def __init__(self):\n        self.items = []\n\n    def add(self, item):\n        self.items.append(item)\n\n    def __len__(self):\n        return len(self.items)\n\n    def __getitem__(self, index):\n        return self.items[index]\n\nc = Cart()\nc.add(\"Laptop\")\nc.add(\"Mouse\")\nprint(\"Cart item count:\", len(c))\nprint(\"First item:\", c[0])\n",
+          "runnable": true,
+          "caption": "Enabling len() and indexing with __len__ and __getitem__.",
+          "output": "Cart item count: 2\nFirst item: Laptop"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>Arithmetic Overloading:</strong> Want objects to support addition with <code>+</code>? Define <code>__add__(self, other)</code>! Want subtraction with <code>-</code>? Define <code>__sub__(self, other)</code>!</p>"
+        }
+      ],
+      "keyPoints": [
+        "Dunder methods enable custom objects to emulate built-in Python behaviors and operators.",
+        "__str__ provides human-friendly output for print(); __repr__ provides unambiguous debugging info.",
+        "__len__ connects an object to len(); __getitem__ enables indexing and slicing brackets obj[0].",
+        "__eq__ defines custom equality logic for the == operator."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Create a 2D <code>Point</code> class with <code>__init__(self, x, y)</code>. Implement <code>__add__(self, other)</code> so that adding two points returns a new <code>Point(self.x + other.x, self.y + other.y)</code>, and implement <code>__repr__(self)</code> returning <code>f\"Point({self.x}, {self.y})\"</code>. Add <code>p1 = Point(1, 2)</code> and <code>p2 = Point(3, 4)</code>, and print: <code>Point(4, 6)</code>.</p>",
+        "starter": "# Define Point with __init__, __add__, and __repr__\n# Add p1 and p2 and print the result\n",
+        "solution": "class Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n    def __add__(self, other):\n        return Point(self.x + other.x, self.y + other.y)\n    def __repr__(self):\n        return f\"Point({self.x}, {self.y})\"\n\np1 = Point(1, 2)\np2 = Point(3, 4)\np3 = p1 + p2\nprint(p3)\n",
+        "expectedOutput": "Point(4, 6)",
+        "hints": [
+          "def __add__(self, other): return Point(self.x + other.x, self.y + other.y)",
+          "def __repr__(self): return f'Point({self.x}, {self.y})'",
+          "print(p1 + p2) invokes __repr__."
+        ],
+        "tests": "assert p3.x == 4 and p3.y == 6, 'Point sum should be (4, 6).'\nassert repr(p3) == 'Point(4, 6)', 'Repr must match Point(4, 6).'\nassert OUTPUT.strip() == 'Point(4, 6)', 'Output must match exactly.'"
+      }
+    }
+  ]
+}

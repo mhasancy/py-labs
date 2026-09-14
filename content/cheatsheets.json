@@ -2,7 +2,7 @@
   "sheets": [
     {
       "moduleId": "basics",
-      "title": "Python Basics — cheat sheet",
+      "title": "Python Basics \u2014 cheat sheet",
       "intro": "Use these building blocks to write small Python programs that are clear and easy to test.",
       "sections": [
         {
@@ -114,7 +114,7 @@
     },
     {
       "moduleId": "flow",
-      "title": "Operators and Control Flow — cheat sheet",
+      "title": "Operators and Control Flow \u2014 cheat sheet",
       "intro": "Use expressions, decisions, and loops to make your program calculate and choose what happens next.",
       "sections": [
         {
@@ -247,7 +247,7 @@
     },
     {
       "moduleId": "data-structures",
-      "title": "Data Structures — cheat sheet",
+      "title": "Data Structures \u2014 cheat sheet",
       "intro": "Choose the right collection to organize values, text, and named information in your programs.",
       "sections": [
         {
@@ -359,7 +359,7 @@
     },
     {
       "moduleId": "functions",
-      "title": "Functions and Modules — cheat sheet",
+      "title": "Functions and Modules \u2014 cheat sheet",
       "intro": "Put repeated work in named functions, then use built-in tools and modules to keep code organized.",
       "sections": [
         {
@@ -471,7 +471,7 @@
     },
     {
       "moduleId": "next-steps",
-      "title": "Errors, Files and OOP — cheat sheet",
+      "title": "Errors, Files and OOP \u2014 cheat sheet",
       "intro": "Handle problems safely, save text, and use classes to group related data and behavior.",
       "sections": [
         {
@@ -583,7 +583,7 @@
     },
     {
       "moduleId": "projects",
-      "title": "Projects — cheat sheet",
+      "title": "Projects \u2014 cheat sheet",
       "intro": "Reuse these small-program patterns to turn an idea into a working project one clear step at a time.",
       "sections": [
         {
@@ -688,6 +688,216 @@
             {
               "code": "def mark_done(task):\n    task.done = True",
               "note": "Put one task action in a small named method or function."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "dictionaries-sets",
+      "title": "Dictionaries & Sets \u2014 cheat sheet",
+      "intro": "Fast key-value mapping and mathematical set operations in Python.",
+      "sections": [
+        {
+          "heading": "Dictionary basics",
+          "rows": [
+            {
+              "code": "d = {\"name\": \"Alice\", \"age\": 25}",
+              "note": "Define key-value pairs."
+            },
+            {
+              "code": "d[\"email\"] = \"a@b.com\"",
+              "note": "Insert new or update existing key."
+            },
+            {
+              "code": "val = d.get(\"role\", \"guest\")",
+              "note": "Safe lookup with default fallback."
+            }
+          ]
+        },
+        {
+          "heading": "Set operations",
+          "rows": [
+            {
+              "code": "s = {1, 2, 3}",
+              "note": "Set of unique items."
+            },
+            {
+              "code": "union = s1 | s2",
+              "note": "Combine items from both sets."
+            },
+            {
+              "code": "common = s1 & s2",
+              "note": "Intersection: items present in both."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "functional-python",
+      "title": "Functional Python \u2014 cheat sheet",
+      "intro": "Write concise, expressive data transformations using functional tools.",
+      "sections": [
+        {
+          "heading": "Lambdas & Higher-Order Functions",
+          "rows": [
+            {
+              "code": "square = lambda x: x ** 2",
+              "note": "Inline anonymous function."
+            },
+            {
+              "code": "list(map(lambda x: x*2, nums))",
+              "note": "Transform every element lazily."
+            },
+            {
+              "code": "list(filter(lambda x: x>0, nums))",
+              "note": "Keep elements matching predicate."
+            }
+          ]
+        },
+        {
+          "heading": "Decorators",
+          "rows": [
+            {
+              "code": "@my_decorator\ndef func(): pass",
+              "note": "Wrap function execution with decorator."
+            },
+            {
+              "code": "@functools.wraps(func)",
+              "note": "Preserve original function __name__ and __doc__."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "files-data",
+      "title": "Files & Data Formats \u2014 cheat sheet",
+      "intro": "Read, write, and process modern file formats with pathlib, CSV, and JSON.",
+      "sections": [
+        {
+          "heading": "Modern pathlib",
+          "rows": [
+            {
+              "code": "p = Path(\"data\") / \"file.txt\"",
+              "note": "Cross-platform path composition."
+            },
+            {
+              "code": "text = p.read_text(encoding=\"utf-8\")",
+              "note": "Read entire file into string."
+            }
+          ]
+        },
+        {
+          "heading": "JSON & CSV",
+          "rows": [
+            {
+              "code": "data = json.loads(raw_json_str)",
+              "note": "Parse JSON string to Python dict."
+            },
+            {
+              "code": "reader = csv.DictReader(f)",
+              "note": "Iterate CSV lines as dictionaries."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "oop",
+      "title": "Object-Oriented Programming \u2014 cheat sheet",
+      "intro": "Design modular, reusable systems with classes, inheritance, and properties.",
+      "sections": [
+        {
+          "heading": "Classes and constructors",
+          "rows": [
+            {
+              "code": "class User:\n    def __init__(self, name):\n        self.name = name",
+              "note": "Constructor initializing instance state."
+            },
+            {
+              "code": "@classmethod\ndef factory(cls): return cls()",
+              "note": "Alternative constructor receiving cls."
+            }
+          ]
+        },
+        {
+          "heading": "Properties and magic methods",
+          "rows": [
+            {
+              "code": "@property\ndef price(self): return self._price",
+              "note": "Getter attribute wrapper."
+            },
+            {
+              "code": "def __str__(self): return self.name",
+              "note": "User-friendly string representation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "protocols-advanced",
+      "title": "Protocols & Iteration \u2014 cheat sheet",
+      "intro": "Memory-efficient streaming with generators, context managers, and type hints.",
+      "sections": [
+        {
+          "heading": "Generators & yield",
+          "rows": [
+            {
+              "code": "def gen():\n    yield 1\n    yield 2",
+              "note": "Lazy evaluation pausing at yield."
+            },
+            {
+              "code": "item = next(my_gen)",
+              "note": "Advance generator to next yielded value."
+            }
+          ]
+        },
+        {
+          "heading": "Context managers & types",
+          "rows": [
+            {
+              "code": "with open(path) as f: pass",
+              "note": "Guaranteed cleanup on block exit."
+            },
+            {
+              "code": "def fn(x: int) -> str: pass",
+              "note": "Type hints for parameters and return."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "stdlib-tools",
+      "title": "Standard Library Tools \u2014 cheat sheet",
+      "intro": "Essential standard library utilities: regex, dates, randomness, and statistics.",
+      "sections": [
+        {
+          "heading": "Regular Expressions (re)",
+          "rows": [
+            {
+              "code": "m = re.search(r\"\\d+\", text)",
+              "note": "Find first matching pattern in string."
+            },
+            {
+              "code": "re.sub(r\"\\s+\", \" \", text)",
+              "note": "Replace all matching patterns."
+            }
+          ]
+        },
+        {
+          "heading": "Dates and Randomness",
+          "rows": [
+            {
+              "code": "datetime.now(timezone.utc)",
+              "note": "Current timezone-aware UTC datetime."
+            },
+            {
+              "code": "secrets.token_hex(16)",
+              "note": "Cryptographically secure random token."
             }
           ]
         }

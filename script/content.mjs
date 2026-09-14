@@ -2,7 +2,7 @@
  * Merges the authored JSON in /content into one bundle the client imports.
  * Run with `node script/content.mjs` (also wired into `npm run dev` / `build`).
  */
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -71,8 +71,12 @@ const modulePractice = readOptional("coding-practice.json");
 // stores entry ids rather than duplicate labels/descriptions, so a reference
 // edit is reflected everywhere it appears.
 
-for (let i = 1; i <= 6; i += 1) {
-  const doc = read(`m${i}.json`);
+const moduleFiles = readdirSync(contentDir)
+  .filter((file) => /^m\d+\.json$/.test(file))
+  .sort((a, b) => parseInt(a.slice(1)) - parseInt(b.slice(1)));
+
+for (const moduleFile of moduleFiles) {
+  const doc = read(moduleFile);
   const labs = doc.lessons.map((lesson) => {
     const bank = read("quizzes", `${lesson.id}.json`);
     lessonIndex.push({ id: lesson.id, moduleId: doc.module.id, title: lesson.title });

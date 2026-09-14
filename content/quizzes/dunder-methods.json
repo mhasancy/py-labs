@@ -1,0 +1,145 @@
+{
+  "lessonId": "dunder-methods",
+  "questions": [
+    {
+      "q": "What does 'dunder' stand for in Python terminology?",
+      "options": [
+        "Data Underflow",
+        "Double Underscore",
+        "Dynamic Universal",
+        "Direct Unpack"
+      ],
+      "answer": 1,
+      "explain": "Dunder is shorthand for 'Double Underscore', referring to special methods like __str__ and __init__.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "dunder-methods-q1"
+    },
+    {
+      "q": "What special method defines the human-readable string representation returned by str() and print()?",
+      "options": [
+        "__repr__",
+        "__str__",
+        "__print__",
+        "__format__"
+      ],
+      "answer": 1,
+      "explain": "__str__ returns an informal, nicely printable string representation of an object.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "dunder-methods-q2"
+    },
+    {
+      "q": "What does this print?<pre>class Book:\n    def __init__(self, title):\n        self.title = title\n    def __str__(self):\n        return f\"Book: {self.title}\"\nprint(str(Book(\"Python\")))</pre>",
+      "options": [
+        "Book",
+        "Book: Python",
+        "Python",
+        "<Book object>"
+      ],
+      "answer": 1,
+      "explain": "str(b) invokes __str__, returning 'Book: Python'.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "dunder-methods-q3"
+    },
+    {
+      "q": "What special method is called when using the built-in len(obj)?",
+      "options": [
+        "__count__",
+        "__size__",
+        "__len__",
+        "__length__"
+      ],
+      "answer": 2,
+      "explain": "len(obj) translates directly to obj.__len__().",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "dunder-methods-q4"
+    },
+    {
+      "q": "What special method overloads the addition operator + (a + b)?",
+      "options": [
+        "__plus__",
+        "__add__",
+        "__sum__",
+        "__concat__"
+      ],
+      "answer": 1,
+      "explain": "The + operator is handled by the __add__ dunder method.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "dunder-methods-q5"
+    },
+    {
+      "q": "What does this print?<pre>class Basket:\n    def __init__(self, items):\n        self.items = items\n    def __len__(self):\n        return len(self.items)\nprint(len(Basket([\"apple\", \"pear\"])))</pre>",
+      "options": [
+        "1",
+        "2",
+        "apple",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "__len__ returns the length of self.items (2).",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "dunder-methods-q6"
+    },
+    {
+      "q": "Which line has a bug when defining an equality comparison method __eq__?",
+      "options": [
+        "def __eq__(self, other): return self.id == other.id",
+        "def __eq__(self): return self == other",
+        "def __eq__(self, other): return isinstance(other, Item) and self.id == other.id",
+        "def __eq__(self, other): return self.x == getattr(other, 'x', None)"
+      ],
+      "answer": 1,
+      "explain": "__eq__ requires an 'other' parameter representing the object being compared against.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "dunder-methods-q7"
+    },
+    {
+      "q": "What does this print?<pre>class Point:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n    def __add__(self, o):\n        return Point(self.x + o.x, self.y + o.y)\np = Point(1, 2) + Point(3, 4)\nprint(p.x, p.y)</pre>",
+      "options": [
+        "4 6",
+        "1 2",
+        "3 4",
+        "Error"
+      ],
+      "answer": 0,
+      "explain": "__add__ adds coordinates: 1+3=4 and 2+4=6.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "dunder-methods-q8"
+    },
+    {
+      "q": "Which decorator from the dataclasses module automatically generates __init__, __repr__, and __eq__?",
+      "options": [
+        "@classmodel",
+        "@dataclass",
+        "@autoclass",
+        "@struct"
+      ],
+      "answer": 1,
+      "explain": "@dataclass (from dataclasses) automatically synthesizes boilerplate dunder methods.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "dunder-methods-q9"
+    },
+    {
+      "q": "What does this print?<pre>from dataclasses import dataclass\n@dataclass\nclass Box:\n    size: int\nb1 = Box(10)\nb2 = Box(10)\nprint(b1 == b2)</pre>",
+      "options": [
+        "False",
+        "True",
+        "10",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "@dataclass generates an __eq__ method that compares attribute values: 10 == 10 is True.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "dunder-methods-q10"
+    }
+  ]
+}

@@ -1,0 +1,409 @@
+{
+  "module": {
+    "id": "protocols-advanced",
+    "title": "Protocols and Advanced Iteration",
+    "blurb": "Build memory-efficient iterators, custom context managers, and type-annotated code."
+  },
+  "lessons": [
+    {
+      "id": "iterators-generators",
+      "title": "Iterators, Generators and Next Steps",
+      "summary": "You will get values one at a time with iterators and generators, then plan your next practice.",
+      "minutes": 15,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Get one value at a time"
+        },
+        {
+          "type": "text",
+          "html": "<p>An <strong>iterator</strong> remembers its position in a collection. Call <code>iter()</code> to get an iterator and <code>next()</code> to request its next value.</p>"
+        },
+        {
+          "type": "code",
+          "code": "colors = ['red', 'green', 'blue']\ncolor_iterator = iter(colors)\n\nprint(next(color_iterator))\nprint(next(color_iterator))\nprint(next(color_iterator))\n",
+          "runnable": true,
+          "caption": "Example: iter() and next()",
+          "output": "red\ngreen\nblue"
+        },
+        {
+          "type": "text",
+          "html": "<p>Each call to <code>next()</code> moves forward. A fourth call here would raise <code>StopIteration</code> because there are no values left.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Make a generator"
+        },
+        {
+          "type": "code",
+          "code": "def countdown(start):\n    while start > 0:\n        yield start\n        start -= 1\n\nfor number in countdown(3):\n    print(number)\nprint('Go!')\n",
+          "runnable": true,
+          "caption": "Example: yield creates a generator",
+          "output": "3\n2\n1\nGo!"
+        },
+        {
+          "type": "text",
+          "html": "<p>A function containing <code>yield</code> is a <strong>generator</strong>. It pauses after each yielded value and continues when the next value is requested.</p>"
+        },
+        {
+          "type": "code",
+          "code": "squares = (number * number for number in range(1, 5))\n\nfor square in squares:\n    print(square)\n",
+          "runnable": true,
+          "caption": "Example: a generator expression",
+          "output": "1\n4\n9\n16"
+        },
+        {
+          "type": "text",
+          "html": "<p>Parentheses make this a generator expression, not a list. Generators produce values when needed, so they can save memory when you work with many values.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Where to go next"
+        },
+        {
+          "type": "text",
+          "html": "<p>Build small practice projects, such as a quiz, to-do list, or text adventure. Projects help you combine the skills you have learned.</p><p>Explore Python's <strong>standard library</strong> for built-in tools such as <code>math</code>, <code>json</code>, and <code>pathlib</code>. When a project needs extra packages, learn to use a <strong>virtual environment</strong> so its packages stay separate from other projects.</p>"
+        },
+        {
+          "type": "note",
+          "variant": "tip",
+          "html": "<p>Keep experimenting. Read error messages, change one small thing at a time, and write programs that solve a problem you care about.</p>"
+        }
+      ],
+      "keyPoints": [
+        "iter() creates an iterator from a collection.",
+        "next() gets the next iterator value.",
+        "yield turns a function into a generator.",
+        "Generator expressions use parentheses.",
+        "Generators can save memory by producing values on demand."
+      ],
+      "quiz": [
+        {
+          "q": "What does next() do with an iterator?",
+          "options": [
+            "Restarts it",
+            "Gets its next value",
+            "Sorts it",
+            "Turns it into a file"
+          ],
+          "answer": 1,
+          "explain": "next() returns the next available value and moves the iterator forward."
+        },
+        {
+          "q": "Which keyword makes a function a generator?",
+          "options": [
+            "return",
+            "yield",
+            "class",
+            "with"
+          ],
+          "answer": 1,
+          "explain": "A function with yield creates a generator."
+        },
+        {
+          "q": "Why can generators save memory?",
+          "options": [
+            "They store every result twice",
+            "They never produce values",
+            "They produce values only when needed",
+            "They remove all variables"
+          ],
+          "answer": 2,
+          "explain": "Generators do not need to build all their values in memory at once."
+        }
+      ],
+      "exercise": {
+        "prompt": "<p>Write a generator function named <code>count_up</code> that yields 1, 2, and 3. Loop over it and print each value on its own line.</p>",
+        "starter": "# Write your code below\n",
+        "solution": "def count_up():\n    yield 1\n    yield 2\n    yield 3\n\nfor number in count_up():\n    print(number)\n",
+        "expectedOutput": "1\n2\n3",
+        "hints": [
+          "A generator function uses yield to provide one value at a time.",
+          "Place three yield statements in count_up, for 1, then 2, then 3.",
+          "Loop with for number in count_up(): and print(number)."
+        ],
+        "tests": "assert callable(globals().get('count_up')), \"Define a generator function named count_up.\"\nassert list(count_up()) == [1, 2, 3], \"Have count_up yield 1, then 2, then 3.\"\nassert [line.strip() for line in LINES] == ['1', '2', '3'], \"Loop over count_up() and print each yielded value on its own line.\""
+      }
+    },
+    {
+      "id": "generators-yield",
+      "title": "Generators & The Yield Protocol",
+      "summary": "Master generator functions: state suspension with yield, building infinite sequences, memory-efficient data streaming, and generator methods.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "How Does yield Work?"
+        },
+        {
+          "type": "text",
+          "html": "<p>A regular function computes its results and terminates, handing back a single value via <code>return</code> and destroying its local stack frame.<br>A <strong>generator function</strong> contains the <code>yield</code> keyword. When called, it does not execute immediately; instead, it returns a <strong>generator iterator</strong>. Each time <code>next()</code> is called on it, execution runs until it encounters <code>yield</code>, pauses, and sends that value out while preserving its exact execution state and local variables in memory.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Writing a Generator Function"
+        },
+        {
+          "type": "text",
+          "html": "<p>Generators turn iterative logic into clean, readable code without needing to manually manage classes with <code>__iter__</code> and <code>__next__</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def countdown(start):\n    print(f\"Starting countdown from {start}...\")\n    current = start\n    while current > 0:\n        yield current\n        current -= 1\n    print(\"Blastoff!\")\n\nfor count in countdown(3):\n    print(f\"T-minus {count}\")\n",
+          "runnable": true,
+          "caption": "Suspension and resumption of execution with yield.",
+          "output": "Starting countdown from 3...\nT-minus 3\nT-minus 2\nT-minus 1\nBlastoff!"
+        },
+        {
+          "type": "heading",
+          "text": "2. Infinite Generators"
+        },
+        {
+          "type": "text",
+          "html": "<p>Because generators evaluate lazily on-demand, they can effortlessly model infinite mathematical sequences without infinite loops crashing memory.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def fibonacci():\n    a, b = 0, 1\n    while True:\n        yield a\n        a, b = b, a + b\n\nfib = fibonacci()\nfirst_six = [next(fib) for _ in range(6)]\nprint(\"First 6 Fibonacci numbers:\", first_six)\n",
+          "runnable": true,
+          "caption": "Generating Fibonacci numbers lazily from an infinite sequence.",
+          "output": "First 6 Fibonacci numbers: [0, 1, 1, 2, 3, 5]"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>yield from for Delegation:</strong> When a generator needs to yield all values from another sub-generator or iterable, use <code>yield from sub_gen</code> instead of writing a manual <code>for item in sub_gen: yield item</code> loop!</p>"
+        }
+      ],
+      "keyPoints": [
+        "yield pauses function execution, saves local variables, and returns a value to the caller.",
+        "Subsequent calls to next() resume execution immediately after the yield statement.",
+        "Generators can represent infinite sequences in O(1) memory space.",
+        "yield from sub_iterable delegates iteration cleanly to nested generators."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Write a generator function <code>evens(limit)</code> that yields even numbers from <code>0</code> up to (and including) <code>limit</code>. Consume it with a list comprehension up to <code>6</code> and print: <code>Evens: [0, 2, 4, 6]</code>.</p>",
+        "starter": "# Define evens(limit) generator\n# Consume up to 6 and print result\n",
+        "solution": "def evens(limit):\n    n = 0\n    while n <= limit:\n        yield n\n        n += 2\n\nres = list(evens(6))\nprint(f\"Evens: {res}\")\n",
+        "expectedOutput": "Evens: [0, 2, 4, 6]",
+        "hints": [
+          "def evens(limit): while n <= limit: yield n; n += 2",
+          "res = list(evens(6))",
+          "Print with f'Evens: {res}'."
+        ],
+        "tests": "assert list(evens(6)) == [0, 2, 4, 6], 'Must yield 0, 2, 4, 6.'\nassert OUTPUT.strip() == 'Evens: [0, 2, 4, 6]', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "context-managers",
+      "title": "Context Managers & The with Statement",
+      "summary": "Master deterministic resource management: the __enter__ and __exit__ protocol, exception handling in context managers, and contextlib.contextmanager.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Why Context Managers Matter"
+        },
+        {
+          "type": "text",
+          "html": "<p>When managing scarce operating system resources\u2014such as open file handles, network sockets, database connections, or mutex locks\u2014you must guarantee that resources are cleanly released, even if your code crashes halfway through with an uncaught exception.<br>Python's <strong><code>with</code></strong> statement enforces this deterministic cleanup pattern (known in C++ as RAII).</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. The __enter__ and __exit__ Protocol"
+        },
+        {
+          "type": "text",
+          "html": "<p>Any class can become a context manager by implementing two dunder methods:<br>&bull; <code>__enter__(self)</code>: Sets up the resource and returns the target bound to <code>as var</code>.<br>&bull; <code>__exit__(self, exc_type, exc_val, exc_tb)</code>: Runs on block exit. If an exception occurred inside the block, its details are passed in. Returning <code>True</code> suppresses the exception; returning <code>False</code> or <code>None</code> lets it propagate.</p>"
+        },
+        {
+          "type": "code",
+          "code": "class DatabaseTransaction:\n    def __enter__(self):\n        print(\"[DB] BEGIN transaction\")\n        return self\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        if exc_type is not None:\n            print(f\"[DB] ROLLBACK due to error: {exc_val}\")\n            return False  # Propagate error\n        print(\"[DB] COMMIT transaction\")\n        return True\n\nwith DatabaseTransaction():\n    print(\"[APP] Updating user balance...\")\n",
+          "runnable": true,
+          "caption": "Managing transactions with a custom context manager class.",
+          "output": "[DB] BEGIN transaction\n[APP] Updating user balance...\n[DB] COMMIT transaction"
+        },
+        {
+          "type": "heading",
+          "text": "2. Using @contextlib.contextmanager"
+        },
+        {
+          "type": "text",
+          "html": "<p>For simple use cases, writing a full class with <code>__enter__</code> and <code>__exit__</code> is unnecessary. The <code>contextlib.contextmanager</code> decorator turns any generator with a single <code>yield</code> into a complete context manager!</p>"
+        },
+        {
+          "type": "code",
+          "code": "from contextlib import contextmanager\n\n@contextmanager\ndef tag_logger(tag):\n    print(f\"<{tag}>\")\n    try:\n        yield\n    finally:\n        print(f\"</{tag}>\")\n\nwith tag_logger(\"section\"):\n    print(\"Inside tagged content\")\n",
+          "runnable": true,
+          "caption": "Creating context managers cleanly using contextlib.",
+          "output": "<section>\nInside tagged content\n</section>"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>Guaranteed Cleanup:</strong> Always wrap the code around <code>yield</code> in a <code>try ... finally</code> block inside <code>@contextmanager</code> so cleanup runs even if an exception occurs inside the with block!</p>"
+        }
+      ],
+      "keyPoints": [
+        "The with statement guarantees deterministic resource cleanup via context managers.",
+        "__enter__ sets up state; __exit__ cleans up, receiving any exception information.",
+        "Returning True from __exit__ suppresses the exception from propagating.",
+        "contextlib.contextmanager turns a generator containing try/finally around yield into a context manager."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Create a context manager class <code>TimerSession</code> with <code>__enter__(self)</code> printing <code>Session started</code> and <code>__exit__(self, exc_type, exc_val, exc_tb)</code> printing <code>Session closed</code>. Use it in a <code>with TimerSession():</code> block printing <code>Working...</code>.</p>",
+        "starter": "# Define TimerSession class\n# Use with TimerSession() and print Working...\n",
+        "solution": "class TimerSession:\n    def __enter__(self):\n        print(\"Session started\")\n        return self\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        print(\"Session closed\")\n        return False\n\nwith TimerSession():\n    print(\"Working...\")\n",
+        "expectedOutput": "Session started\nWorking...\nSession closed",
+        "hints": [
+          "def __enter__(self): print('Session started'); return self",
+          "def __exit__(self, *args): print('Session closed')",
+          "Use with TimerSession(): print('Working...')"
+        ],
+        "tests": "assert OUTPUT.strip() == 'Session started\\nWorking...\\nSession closed', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "itertools-tools",
+      "title": "Itertools & High-Performance Iteration",
+      "summary": "Process data streams efficiently with the standard itertools module: chain, islice, cycle, product, combinations, and cumulative accumulators.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "The Python itertools Powerhouse"
+        },
+        {
+          "type": "text",
+          "html": "<p>The standard library <strong><code>itertools</code></strong> module provides high-performance, memory-efficient building blocks implemented in optimized C. They allow you to combine, slice, cycle, and permute data streams without materializing intermediate lists in memory.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Stream Combining and Slicing"
+        },
+        {
+          "type": "text",
+          "html": "<p>&bull; <strong><code>itertools.chain(*iterables)</code>:</strong> Concatenates multiple sequences into a single seamless stream.<br>&bull; <strong><code>itertools.islice(iterable, start, stop, [step])</code>:</strong> Slices any iterator or generator without loading the entire collection into memory.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import itertools\n\nlist1 = [1, 2, 3]\nlist2 = [4, 5, 6]\ncombined = itertools.chain(list1, list2)\n\n# Take first 4 items from the stream\nfirst_four = list(itertools.islice(combined, 4))\nprint(\"First four items:\", first_four)\n",
+          "runnable": true,
+          "caption": "Chaining and slicing iterators on the fly.",
+          "output": "First four items: [1, 2, 3, 4]"
+        },
+        {
+          "type": "heading",
+          "text": "2. Combinatoric Generators"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python makes combinatorics effortless:<br>&bull; <strong><code>itertools.product(A, B)</code>:</strong> Cartesian cross-product.<br>&bull; <strong><code>itertools.combinations(iterable, r)</code>:</strong> Unordered combinations of length r.<br>&bull; <strong><code>itertools.permutations(iterable, r)</code>:</strong> Ordered permutations of length r.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import itertools\n\ncolors = [\"red\", \"blue\"]\nsizes = [\"S\", \"M\"]\ncartesian = list(itertools.product(colors, sizes))\nprint(\"SKU combinations:\", cartesian)\n\npairs = list(itertools.combinations([\"A\", \"B\", \"C\"], 2))\nprint(\"Unique pairs:\", pairs)\n",
+          "runnable": true,
+          "caption": "Generating combinatorial pairs and products.",
+          "output": "SKU combinations: [('red', 'S'), ('red', 'M'), ('blue', 'S'), ('blue', 'M')]\nUnique pairs: [('A', 'B'), ('A', 'C'), ('B', 'C')]"
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "html": "<p><strong>accumulate():</strong> <code>itertools.accumulate([1, 2, 3, 4])</code> computes running cumulative totals (yielding 1, 3, 6, 10), perfect for running financial balance calculations.</p>"
+        }
+      ],
+      "keyPoints": [
+        "itertools functions are written in C and process iterators in O(1) memory.",
+        "itertools.chain() links multiple iterables without creating combined intermediate lists.",
+        "itertools.islice() slices lazy iterators and generators where normal [a:b] syntax fails.",
+        "product, combinations, and permutations solve complex combinatorial math in one line."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Use <code>itertools.chain</code> to combine <code>['alpha', 'beta']</code> and <code>['gamma', 'delta']</code>. Use <code>itertools.islice</code> to extract the first <code>3</code> elements, and print the resulting list: <code>['alpha', 'beta', 'gamma']</code>.</p>",
+        "starter": "import itertools\n\n# Chain the two lists, islice the first 3, and print\n",
+        "solution": "import itertools\n\ncombined = itertools.chain(['alpha', 'beta'], ['gamma', 'delta'])\nres = list(itertools.islice(combined, 3))\nprint(res)\n",
+        "expectedOutput": "['alpha', 'beta', 'gamma']",
+        "hints": [
+          "combined = itertools.chain(['alpha', 'beta'], ['gamma', 'delta'])",
+          "res = list(itertools.islice(combined, 3))",
+          "print(res)"
+        ],
+        "tests": "assert res == ['alpha', 'beta', 'gamma'], 'Should match first 3 items.'\nassert OUTPUT.strip() == \"['alpha', 'beta', 'gamma']\", 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "type-annotations",
+      "title": "Type Annotations & Static Analysis",
+      "summary": "Write self-documenting code with Python typing: primitive hints, Optional, Union / pipe syntax, collections typing, Callable signatures, and mypy verification.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Why Type Annotations?"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python is dynamically typed: variables can hold any value at runtime. However, in large team codebases and production microservices, lack of type information leads to insidious bugs (e.g. passing a string where an integer ID was expected).<br>Type hints (PEP 484) add <strong>static type safety</strong>, empowering IDE autocomplete, catching bugs via static analyzers like <code>mypy</code>, and self-documenting architectures.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Modern Type Syntax (Python 3.10+)"
+        },
+        {
+          "type": "text",
+          "html": "<p>Modern Python uses built-in collections directly for type hints (<code>list[str]</code>, <code>dict[str, int]</code>) and the pipe operator <code>|</code> for unions instead of importing <code>Union</code> or <code>Optional</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def find_user(user_id: int, tags: list[str]) -> dict[str, str] | None:\n    if user_id > 0:\n        return {\"id\": str(user_id), \"tag\": tags[0] if tags else \"none\"}\n    return None\n\nuser = find_user(42, [\"admin\", \"verified\"])\nprint(\"User found:\", user)\n",
+          "runnable": true,
+          "caption": "Annotating parameters, collections, and union return types.",
+          "output": "User found: {'id': '42', 'tag': 'admin'}"
+        },
+        {
+          "type": "heading",
+          "text": "2. Callable and Any from typing"
+        },
+        {
+          "type": "text",
+          "html": "<p>For higher-order functions accepting callbacks, use <code>Callable[[ArgTypes...], ReturnType]</code> from the <code>typing</code> module.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from typing import Callable\n\ndef apply_transform(val: int, operation: Callable[[int], int]) -> int:\n    return operation(val)\n\nresult = apply_transform(5, lambda x: x * 2)\nprint(\"Transformed:\", result)\n",
+          "runnable": true,
+          "caption": "Typing callback functions with Callable.",
+          "output": "Transformed: 10"
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "html": "<p><strong>Runtime Performance:</strong> Type annotations are strictly metadata; Python does not perform runtime type checking or incur execution speed penalties. Tools like Pydantic or FastAPI inspect annotations at startup to generate automated validation schemas.</p>"
+        }
+      ],
+      "keyPoints": [
+        "Type hints document expected parameter and return types for developers and static checkers.",
+        "Modern Python uses built-ins: list[int], dict[str, float], and union pipe X | Y.",
+        "Callable[[ParamTypes], ReturnType] annotates callback functions.",
+        "Type annotations do not slow down runtime execution; they are checked by tools like mypy."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Define a function <code>format_price(cents: int, currency: str = \"$\") -> str:</code> that converts cents to dollars and returns <code>f\"{currency}{cents / 100:.2f}\"</code>. Test with <code>format_price(1999)</code> and print: <code>Price: $19.99</code>.</p>",
+        "starter": "# Define format_price with type hints\n# Call with 1999 and print result\n",
+        "solution": "def format_price(cents: int, currency: str = \"$\") -> str:\n    return f\"{currency}{cents / 100:.2f}\"\n\nprint(f\"Price: {format_price(1999)}\")\n",
+        "expectedOutput": "Price: $19.99",
+        "hints": [
+          "def format_price(cents: int, currency: str = '$') -> str:",
+          "return f'{currency}{cents / 100:.2f}'",
+          "Print with f'Price: {format_price(1999)}'."
+        ],
+        "tests": "assert format_price(1999) == '$19.99', 'Should format 1999 to $19.99.'\nassert format_price.__annotations__['cents'] is int, 'cents must be annotated int.'\nassert OUTPUT.strip() == 'Price: $19.99', 'Output must match exactly.'"
+      }
+    }
+  ]
+}

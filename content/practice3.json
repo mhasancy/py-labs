@@ -13,7 +13,7 @@
   },
   "scope-recursion": {
     "example": {
-      "scenario": "Count down exam days with recursion — the function calls itself on a smaller problem until it hits the base case.",
+      "scenario": "Count down exam days with recursion \u2014 the function calls itself on a smaller problem until it hits the base case.",
       "code": "def countdown(days):\n    if days == 0:\n        return \"Exam day!\"\n    print(days)\n    return countdown(days - 1)\n\nprint(countdown(3))\n",
       "output": "3\n2\n1\nExam day!",
       "steps": [
@@ -25,7 +25,7 @@
   },
   "lambda-builtins": {
     "example": {
-      "scenario": "Sort students by marks without writing a def — a lambda supplies the sort key inline.",
+      "scenario": "Sort students by marks without writing a def \u2014 a lambda supplies the sort key inline.",
       "code": "students = [(\"Mim\", 78), (\"Rafi\", 64), (\"Joe\", 91)]\ntop_first = sorted(students, key=lambda pair: pair[1], reverse=True)\nprint(top_first[0])\n",
       "output": "('Joe', 91)",
       "steps": [
@@ -37,25 +37,25 @@
   },
   "modules-packages": {
     "example": {
-      "scenario": "Splitting a bill fairly per head needs ceiling maths — import it from the standard library instead of reinventing it.",
+      "scenario": "Splitting a bill fairly per head needs ceiling maths \u2014 import it from the standard library instead of reinventing it.",
       "code": "import math\n\ntotal = 1000\npeople = 3\nper_head = math.ceil(total / people)\nprint(per_head)\n",
       "output": "334",
       "steps": [
         "import math brings the module into scope under its name.",
-        "1000 / 3 is 333.33…; ceil rounds UP so the host is not short-changed.",
+        "1000 / 3 is 333.33\u2026; ceil rounds UP so the host is not short-changed.",
         "Standard library = batteries included, tested by thousands."
       ]
     }
   },
   "errors-exceptions": {
     "example": {
-      "scenario": "Splitting a bill when someone types 0 people would crash — handle it gracefully with try/except.",
+      "scenario": "Splitting a bill when someone types 0 people would crash \u2014 handle it gracefully with try/except.",
       "code": "try:\n    total, people = 900, 0\n    print(total / people)\nexcept ZeroDivisionError:\n    print(\"People must be more than zero\")\n",
       "output": "People must be more than zero",
       "steps": [
         "Python tries the risky block first.",
         "ZeroDivisionError fires and jumps straight to except.",
-        "The program keeps running — no red traceback."
+        "The program keeps running \u2014 no red traceback."
       ]
     }
   },
@@ -73,31 +73,31 @@
   },
   "oop-classes": {
     "example": {
-      "scenario": "Model a student once, then stamp out as many as needed — data (name, marks) plus behaviour (grade) live together.",
+      "scenario": "Model a student once, then stamp out as many as needed \u2014 data (name, marks) plus behaviour (grade) live together.",
       "code": "class Student:\n    def __init__(self, name, marks):\n        self.name = name\n        self.marks = marks\n\n    def grade(self):\n        return \"A\" if self.marks >= 80 else \"B\"\n\nprint(Student(\"Mim\", 84).grade())\n",
       "output": "A",
       "steps": [
         "__init__ runs automatically on creation, filling self.",
         "self.name / self.marks belong to THIS student.",
-        "Methods read attributes through self — grade() checks this object's marks."
+        "Methods read attributes through self \u2014 grade() checks this object's marks."
       ]
     }
   },
   "inheritance": {
     "example": {
-      "scenario": "Every vehicle honks, but buses charge fare. Bus inherits Vehicle and adds its own twist — code reuse plus specialisation.",
+      "scenario": "Every vehicle honks, but buses charge fare. Bus inherits Vehicle and adds its own twist \u2014 code reuse plus specialisation.",
       "code": "class Vehicle:\n    def describe(self):\n        return \"A vehicle\"\n\nclass Bus(Vehicle):\n    def fare(self, km):\n        return km * 2.5\n\nbus = Bus()\nprint(bus.describe(), bus.fare(10))\n",
       "output": "A vehicle 25.0",
       "steps": [
         "class Bus(Vehicle) means Bus gets everything Vehicle has.",
-        "describe() was never written twice — inheritance supplied it.",
+        "describe() was never written twice \u2014 inheritance supplied it.",
         "fare() exists only on Bus: specialisation."
       ]
     }
   },
   "iterators-generators": {
     "example": {
-      "scenario": "Hand out daily pocket money one day at a time with a generator — values appear lazily, none stored up front.",
+      "scenario": "Hand out daily pocket money one day at a time with a generator \u2014 values appear lazily, none stored up front.",
       "code": "def pocket_money(amount, days):\n    for _ in range(days):\n        yield amount\n\nwallet = pocket_money(20, 3)\nprint(next(wallet), next(wallet))\n",
       "output": "20 20",
       "steps": [
@@ -113,7 +113,7 @@
       "code": "import random\n\nrng = random.Random(42)\nsecret = rng.randint(1, 10)\nguesses = [5, secret]\nattempts = 0\nfor guess in guesses:\n    attempts += 1\n    if guess == secret:\n        break\nprint(secret, attempts)\n",
       "output": "2 2",
       "steps": [
-        "random.Random(42) is a seeded generator — same sequence everywhere, unlike random.randint directly.",
+        "random.Random(42) is a seeded generator \u2014 same sequence everywhere, unlike random.randint directly.",
         "The loop stands in for a player: keep guessing until the secret matches.",
         "attempts counts turns taken, the score of the game."
       ]
@@ -125,7 +125,7 @@
       "code": "bill = 2400\nservice = bill * 10 / 100\ntotal = bill + service\nshare = round(total / 4, 2)\nprint(total, share)\n",
       "output": "2640.0 660.0",
       "steps": [
-        "Percentage = multiply by 10 / 100 — or simply * 0.10.",
+        "Percentage = multiply by 10 / 100 \u2014 or simply * 0.10.",
         "Grand total adds the charge to the original.",
         "Divide by heads and round for clean taka amounts."
       ]
@@ -133,12 +133,12 @@
   },
   "project-word-stats": {
     "example": {
-      "scenario": "Analyse a sentence from an essay: word count, longest word and vowel tally — the core of any text tool.",
+      "scenario": "Analyse a sentence from an essay: word count, longest word and vowel tally \u2014 the core of any text tool.",
       "code": "text = \"learning python opens doors\"\nwords = text.split()\nlongest = max(words, key=len)\nvowels = sum(1 for ch in text if ch in \"aeiou\")\nprint(len(words), longest, vowels)\n",
       "output": "4 learning 8",
       "steps": [
         "split() with no arguments cuts on any whitespace.",
-        "max(key=len) finds the longest WORD — ties go to the first seen, so 'learning' (8 letters).",
+        "max(key=len) finds the longest WORD \u2014 ties go to the first seen, so 'learning' (8 letters).",
         "A generator expression counts vowels in one pass."
       ]
     }
@@ -149,9 +149,456 @@
       "code": "tasks = [\n    {\"title\": \"Math homework\", \"done\": True},\n    {\"title\": \"Buy eggs\", \"done\": False},\n]\npending = [task[\"title\"] for task in tasks if not task[\"done\"]]\nprint(pending)\n",
       "output": "['Buy eggs']",
       "steps": [
-        "Each task is a dict — fields accessed by name.",
+        "Each task is a dict \u2014 fields accessed by name.",
         "The comprehension filters on the done flag.",
         "Only unfinished titles survive."
+      ]
+    }
+  },
+  "operator-precedence": {
+    "example": {
+      "scenario": "A delivery app calculating the final bill with discount, tax, and delivery fee.",
+      "code": "subtotal = 50.0\ndiscount = 10.0\ntax_rate = 0.08\ndelivery = 4.99\nfinal_total = (subtotal - discount) * (1 + tax_rate) + delivery\nprint(f\"{final_total:.2f}\")\n",
+      "output": "48.19",
+      "steps": [
+        "Subtract the discount from subtotal inside parentheses: 50.0 - 10.0 = 40.0.",
+        "Calculate tax factor (1 + 0.08) = 1.08.",
+        "Multiply discounted subtotal by tax factor: 40.0 * 1.08 = 43.20.",
+        "Add delivery fee: 43.20 + 4.99 = 48.19."
+      ]
+    }
+  },
+  "string-methods": {
+    "example": {
+      "scenario": "Sanitizing user signup input to produce a clean URL handle.",
+      "code": "raw_username = \"   @Mahadi_Hasan 2026 !  \"\nhandle = raw_username.strip().lstrip(\"@\").replace(\" \", \"-\").lower()\nprint(handle)\n",
+      "output": "mahadi_hasan-2026-!",
+      "steps": [
+        "Strip whitespace from edges.",
+        "Remove leading @ symbol with lstrip('@').",
+        "Replace inner spaces with hyphens.",
+        "Convert to lowercase for a consistent URL slug."
+      ]
+    }
+  },
+  "list-algorithms": {
+    "example": {
+      "scenario": "Sorting e-commerce products by customer rating descending.",
+      "code": "products = [(\"Phone\", 4.7), (\"Laptop\", 4.9), (\"Cable\", 4.2)]\nproducts.sort(key=lambda item: item[1], reverse=True)\nfor name, rating in products:\n    print(f\"{name}: {rating}\")\n",
+      "output": "Laptop: 4.9\nPhone: 4.7\nCable: 4.2",
+      "steps": [
+        "Define list of products with rating tuples.",
+        "Sort in place using lambda item: item[1] as the key.",
+        "Pass reverse=True to rank highest rated first.",
+        "Iterate and print formatted ranking."
+      ]
+    }
+  },
+  "dictionaries": {
+    "example": {
+      "scenario": "Store and retrieve API response metadata using a dictionary with instant key lookup.",
+      "code": "status = {\"code\": 200, \"status\": \"OK\"}\nprint(f\"{status['code']}: {status['status']}\")\n",
+      "output": "200: OK",
+      "steps": [
+        "Define key-value pairs in curly braces.",
+        "Access values by key in O(1) time.",
+        "Format directly in an f-string."
+      ]
+    }
+  },
+  "dict-methods": {
+    "example": {
+      "scenario": "Safely read an optional setting from user configuration with a default fallback.",
+      "code": "config = {\"theme\": \"dark\"}\nlang = config.get(\"language\", \"en-US\")\nprint(f\"Language: {lang}\")\n",
+      "output": "Language: en-US",
+      "steps": [
+        ".get(key, default) avoids crashing with KeyError.",
+        "If key exists, its value is returned.",
+        "If missing, the fallback 'en-US' is returned."
+      ]
+    }
+  },
+  "sets": {
+    "example": {
+      "scenario": "Eliminate duplicate email addresses from a mailing list automatically.",
+      "code": "emails = [\"a@test.com\", \"b@test.com\", \"a@test.com\"]\nunique_emails = sorted(set(emails))\nprint(unique_emails)\n",
+      "output": "['a@test.com', 'b@test.com']",
+      "steps": [
+        "set() automatically drops duplicates.",
+        "sorted() returns a clean sorted list."
+      ]
+    }
+  },
+  "specialized-collections": {
+    "example": {
+      "scenario": "Tally poll responses instantly without manual counting loops using Counter.",
+      "code": "from collections import Counter\ncounts = Counter([\"yes\", \"no\", \"yes\", \"yes\"])\nprint(f\"Yes count: {counts['yes']}\")\n",
+      "output": "Yes count: 3",
+      "steps": [
+        "Counter wraps an iterable into frequency tallies.",
+        "Missing keys return 0 instead of KeyError."
+      ]
+    }
+  },
+  "nested-data-structures": {
+    "example": {
+      "scenario": "Navigate a nested customer profile to extract their primary shipping city.",
+      "code": "cust = {\"name\": \"Zayd\", \"address\": {\"city\": \"Dhaka\"}}\nprint(f\"City: {cust['address']['city']}\")\n",
+      "output": "City: Dhaka",
+      "steps": [
+        "Chain brackets cust['address']['city'] to access nested dicts."
+      ]
+    }
+  },
+  "variable-arguments": {
+    "example": {
+      "scenario": "Calculate geometric mean or product of any count of input numbers using *args.",
+      "code": "def prod(*nums):\n    total = 1\n    for n in nums: total *= n\n    return total\nprint(prod(2, 3, 4))\n",
+      "output": "24",
+      "steps": [
+        "*nums collects all positional arguments into a tuple."
+      ]
+    }
+  },
+  "recursion": {
+    "example": {
+      "scenario": "Compute power of a number x^n recursively using repeated multiplication.",
+      "code": "def power(x, n):\n    if n == 0: return 1\n    return x * power(x, n - 1)\nprint(power(2, 3))\n",
+      "output": "8",
+      "steps": [
+        "Base case: power(x, 0) == 1.",
+        "Recursive step: x * power(x, n-1)."
+      ]
+    }
+  },
+  "introspection": {
+    "example": {
+      "scenario": "Inspect a function's name and documentation at runtime.",
+      "code": "def ping(): \"\"\"Send ping packet.\"\"\" pass\nprint(f\"{ping.__name__}: {ping.__doc__.strip()}\")\n",
+      "output": "ping: Send ping packet.",
+      "steps": [
+        "Functions store their identifier in __name__ and docstring in __doc__."
+      ]
+    }
+  },
+  "map-filter-reduce": {
+    "example": {
+      "scenario": "Convert a list of Celsius temperatures to Fahrenheit in one functional line.",
+      "code": "celsius = [0, 100]\nfahr = list(map(lambda c: int(c * 9/5 + 32), celsius))\nprint(fahr)\n",
+      "output": "[32, 212]",
+      "steps": [
+        "map() applies the formula element-wise.",
+        "list() evaluates the lazy iterator."
+      ]
+    }
+  },
+  "decorators": {
+    "example": {
+      "scenario": "Log function execution with a reusable decorator.",
+      "code": "import functools\ndef log(f):\n    @functools.wraps(f)\n    def w(): print(\"run\"); return f()\n    return w\n@log\ndef ping(): print(\"pong\")\nping()\n",
+      "output": "run\npong",
+      "steps": [
+        "@log intercepts the call to ping()."
+      ]
+    }
+  },
+  "generator-expressions": {
+    "example": {
+      "scenario": "Sum squares of numbers without allocating an intermediate list in memory.",
+      "code": "total = sum(x**2 for x in [1, 2, 3])\nprint(f\"Total: {total}\")\n",
+      "output": "Total: 14",
+      "steps": [
+        "Generator expression streams squares directly to sum()."
+      ]
+    }
+  },
+  "pathlib-files": {
+    "example": {
+      "scenario": "Compose a file path cleanly using pathlib's / operator.",
+      "code": "from pathlib import Path\np = Path(\"var\") / \"log\" / \"app.log\"\nprint(p.as_posix())\n",
+      "output": "var/log/app.log",
+      "steps": [
+        "The division operator joins path segments safely across platforms."
+      ]
+    }
+  },
+  "csv-processing": {
+    "example": {
+      "scenario": "Parse a CSV row into clean dictionary values.",
+      "code": "import csv, io\nr = csv.DictReader(io.StringIO(\"item,qty\\npen,5\"))\nrow = next(r)\nprint(f\"{row['item']}: {row['qty']}\")\n",
+      "output": "pen: 5",
+      "steps": [
+        "csv.DictReader maps headers to values automatically."
+      ]
+    }
+  },
+  "json-handling": {
+    "example": {
+      "scenario": "Serialize user preferences into a JSON string.",
+      "code": "import json\nprint(json.dumps({\"active\": True}))\n",
+      "output": "{\"active\": true}",
+      "steps": [
+        "Python True maps to lowercase true in JSON."
+      ]
+    }
+  },
+  "encodings-binary": {
+    "example": {
+      "scenario": "Encode Unicode text into UTF-8 bytes and verify byte count.",
+      "code": "b = \"Hi\".encode(\"utf-8\")\nprint(f\"{b} has {len(b)} bytes\")\n",
+      "output": "b'Hi' has 2 bytes",
+      "steps": [
+        "encode('utf-8') turns strings into bytes."
+      ]
+    }
+  },
+  "data-pipeline": {
+    "example": {
+      "scenario": "Filter and clean raw user input data through a functional pipeline.",
+      "code": "raw = [\"  alpha \", \"\", \"beta\"]\nclean = [s.strip() for s in raw if s.strip()]\nprint(clean)\n",
+      "output": "['alpha', 'beta']",
+      "steps": [
+        "Strip whitespace and filter empty strings in one list comprehension."
+      ]
+    }
+  },
+  "try-except-blocks": {
+    "example": {
+      "scenario": "Safely convert user input to integer with error catching.",
+      "code": "try:\n    n = int(\"42\")\n    print(f\"Parsed: {n}\")\nexcept ValueError:\n    print(\"Invalid\")\n",
+      "output": "Parsed: 42",
+      "steps": [
+        "try protects the conversion; except handles failures."
+      ]
+    }
+  },
+  "custom-exceptions": {
+    "example": {
+      "scenario": "Define and catch a domain-specific business error.",
+      "code": "class EmptyCartError(Exception): pass\ntry:\n    raise EmptyCartError(\"Cart is empty\")\nexcept EmptyCartError as e:\n    print(f\"Caught: {e}\")\n",
+      "output": "Caught: Cart is empty",
+      "steps": [
+        "Custom exceptions subclass Exception."
+      ]
+    }
+  },
+  "assert-defensive": {
+    "example": {
+      "scenario": "Verify function inputs with defensive assertions.",
+      "code": "def check(x):\n    assert x > 0, \"Must be positive\"\n    return x\nprint(check(5))\n",
+      "output": "5",
+      "steps": [
+        "assert confirms internal invariants."
+      ]
+    }
+  },
+  "pattern-matching": {
+    "example": {
+      "scenario": "Route a command using structural pattern matching.",
+      "code": "match [\"quit\"]:\n    case [\"quit\"]: print(\"Bye\")\n",
+      "output": "Bye",
+      "steps": [
+        "match/case inspects sequences and matches patterns."
+      ]
+    }
+  },
+  "init-self-attributes": {
+    "example": {
+      "scenario": "Initialize instance state cleanly inside __init__.",
+      "code": "class Item:\n    def __init__(self, name): self.name = name\nprint(Item(\"Book\").name)\n",
+      "output": "Book",
+      "steps": [
+        "self.name sets instance state."
+      ]
+    }
+  },
+  "methods-class-static": {
+    "example": {
+      "scenario": "Use an alternative classmethod constructor.",
+      "code": "class Point:\n    def __init__(self, x): self.x = x\n    @classmethod\n    def zero(cls): return cls(0)\nprint(Point.zero().x)\n",
+      "output": "0",
+      "steps": [
+        "@classmethod receives cls to instantiate."
+      ]
+    }
+  },
+  "encapsulation-property": {
+    "example": {
+      "scenario": "Validate attribute assignment transparently with @property.",
+      "code": "class Box:\n    def __init__(self, s): self._s = s\n    @property\n    def s(self): return self._s\nprint(Box(10).s)\n",
+      "output": "10",
+      "steps": [
+        "@property defines a getter accessed like an attribute."
+      ]
+    }
+  },
+  "dunder-methods": {
+    "example": {
+      "scenario": "Provide custom string representations for user display.",
+      "code": "class Coin:\n    def __str__(self): return \"Gold Coin\"\nprint(str(Coin()))\n",
+      "output": "Gold Coin",
+      "steps": [
+        "__str__ provides human-friendly output for str() and print()."
+      ]
+    }
+  },
+  "generators-yield": {
+    "example": {
+      "scenario": "Stream values on demand with yield.",
+      "code": "def gen(): yield 1; yield 2\nprint(list(gen()))\n",
+      "output": "[1, 2]",
+      "steps": [
+        "yield pauses and emits values one by one."
+      ]
+    }
+  },
+  "context-managers": {
+    "example": {
+      "scenario": "Ensure setup and teardown happen deterministically.",
+      "code": "class CM:\n    def __enter__(self): print(\"in\"); return self\n    def __exit__(self, *a): print(\"out\")\nwith CM(): print(\"body\")\n",
+      "output": "in\nbody\nout",
+      "steps": [
+        "__enter__ runs before block, __exit__ runs after."
+      ]
+    }
+  },
+  "itertools-tools": {
+    "example": {
+      "scenario": "Chain multiple sequences together seamlessly.",
+      "code": "import itertools\nprint(list(itertools.chain([1, 2], [3, 4])))\n",
+      "output": "[1, 2, 3, 4]",
+      "steps": [
+        "itertools.chain connects iterables in memory-efficient stream."
+      ]
+    }
+  },
+  "type-annotations": {
+    "example": {
+      "scenario": "Add type annotations to function signatures.",
+      "code": "def add(a: int, b: int) -> int: return a + b\nprint(add(2, 3))\n",
+      "output": "5",
+      "steps": [
+        "Type hints clarify inputs and return types."
+      ]
+    }
+  },
+  "regex-basics": {
+    "example": {
+      "scenario": "Search for a digit sequence in a log line.",
+      "code": "import re\nm = re.search(r\"\\d+\", \"Score 95\")\nprint(m.group())\n",
+      "output": "95",
+      "steps": [
+        "re.search() returns a match object containing matched text."
+      ]
+    }
+  },
+  "regex-advanced": {
+    "example": {
+      "scenario": "Replace multiple whitespace characters with a single space.",
+      "code": "import re\nprint(re.sub(r\"\\s+\", \" \", \"A   B   C\"))\n",
+      "output": "A B C",
+      "steps": [
+        "re.sub() substitutes all occurrences matching regex."
+      ]
+    }
+  },
+  "datetime-dates": {
+    "example": {
+      "scenario": "Construct a calendar date and print its year.",
+      "code": "from datetime import date\nprint(date(2026, 9, 14).year)\n",
+      "output": "2026",
+      "steps": [
+        "date(y, m, d) stores year, month, and day."
+      ]
+    }
+  },
+  "datetime-parsing": {
+    "example": {
+      "scenario": "Format a date object as an ISO string.",
+      "code": "from datetime import date\nprint(date(2026, 9, 14).strftime(\"%Y/%m/%d\"))\n",
+      "output": "2026/09/14",
+      "steps": [
+        "strftime() converts datetime to custom formatted string."
+      ]
+    }
+  },
+  "random-module": {
+    "example": {
+      "scenario": "Pick a random item deterministically using a seed.",
+      "code": "import random\nrandom.seed(1)\nprint(random.choice(['apple', 'pear']))\n",
+      "output": "apple",
+      "steps": [
+        "random.choice picks an element; seed(1) makes it repeatable."
+      ]
+    }
+  },
+  "math-statistics": {
+    "example": {
+      "scenario": "Compute the average of test scores with statistics.mean.",
+      "code": "import statistics\nprint(int(statistics.mean([10, 20, 30])))\n",
+      "output": "20",
+      "steps": [
+        "statistics.mean computes the arithmetic average."
+      ]
+    }
+  },
+  "project-caesar-cipher": {
+    "example": {
+      "scenario": "Encrypt a single letter using Caesar shift of 1.",
+      "code": "print(chr((ord('A') - 65 + 1) % 26 + 65))\n",
+      "output": "B",
+      "steps": [
+        "ord() gets code, shift 1 gives B, chr() returns character."
+      ]
+    }
+  },
+  "project-credit-card": {
+    "example": {
+      "scenario": "Double a digit and reduce if greater than 9 for Luhn algorithm.",
+      "code": "d = 7; doubled = d * 2\nval = doubled - 9 if doubled > 9 else doubled\nprint(val)\n",
+      "output": "5",
+      "steps": [
+        "7 * 2 is 14; 14 - 9 is 5."
+      ]
+    }
+  },
+  "project-bank-account": {
+    "example": {
+      "scenario": "Deposit funds into an account and inspect balance.",
+      "code": "class Bank: balance = 100\nBank.balance += 50\nprint(Bank.balance)\n",
+      "output": "150",
+      "steps": [
+        "State mutation reflects updated balance."
+      ]
+    }
+  },
+  "project-log-analyzer": {
+    "example": {
+      "scenario": "Extract an HTTP status code from a structured log line.",
+      "code": "import re\nline = 'GET / 200'\nprint(re.search(r'\\d{3}', line).group())\n",
+      "output": "200",
+      "steps": [
+        "r'\\d{3}' matches the 3-digit HTTP status code."
+      ]
+    }
+  },
+  "project-password-generator": {
+    "example": {
+      "scenario": "Pick a cryptographically secure character from a pool using secrets.",
+      "code": "import secrets\nprint(secrets.choice(['A', 'B']) in ['A', 'B'])\n",
+      "output": "True",
+      "steps": [
+        "secrets.choice selects securely from collection."
+      ]
+    }
+  },
+  "project-expense-tracker": {
+    "example": {
+      "scenario": "Sum total expenses from a list of transaction dictionaries.",
+      "code": "items = [{'amt': 10}, {'amt': 20}]\nprint(sum(i['amt'] for i in items))\n",
+      "output": "30",
+      "steps": [
+        "Generator expression sums amounts directly."
       ]
     }
   }

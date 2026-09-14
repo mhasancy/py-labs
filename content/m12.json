@@ -1,0 +1,890 @@
+{
+  "module": {
+    "id": "projects",
+    "title": "Capstone Projects",
+    "blurb": "Build complete, real-world Python applications end-to-end with clear architectural milestones."
+  },
+  "lessons": [
+    {
+      "id": "project-guessing-game",
+      "title": "Project: Number Guessing Game",
+      "summary": "Build a number guessing game that gives feedback and counts each attempt.",
+      "minutes": 20,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Stage 1: Pick a secret number"
+        },
+        {
+          "type": "text",
+          "html": "<p>Our game needs a secret number. The <code>random</code> module can choose one, but we call <code>random.seed(7)</code> first so this lesson always gives the same result.</p><p>A real game would use <code>input()</code>. This app cannot pause for interactive input, so we will drive the game with a list of guesses written in the code.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import random\n\nrandom.seed(7)\nsecret = random.randint(1, 10)\nprint(f\"Secret picked: {secret}\")\n",
+          "runnable": true,
+          "caption": "Stage 1: Choose a repeatable secret",
+          "output": "Secret picked: 6"
+        },
+        {
+          "type": "text",
+          "html": "<p>The seed makes the random choice repeatable for this example. The secret is a number from 1 through 10.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Stage 2: Compare one guess"
+        },
+        {
+          "type": "text",
+          "html": "<p>Start with one guess and compare it with the secret. An <code>if</code> statement lets the program choose a helpful message.</p>"
+        },
+        {
+          "type": "code",
+          "code": "secret = 6\nguess = 4\n\nprint(f\"Guess: {guess}\")\nif guess < secret:\n    print(\"Go higher\")\nelif guess > secret:\n    print(\"Go lower\")\nelse:\n    print(\"Correct!\")\n",
+          "runnable": true,
+          "caption": "Stage 2: Give higher or lower feedback",
+          "output": "Guess: 4\nGo higher"
+        },
+        {
+          "type": "text",
+          "html": "<p>Because 4 is less than 6, the program prints <code>Go higher</code>. The other branches handle a guess that is too high or exactly right.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Stage 3: Check a list with a while loop"
+        },
+        {
+          "type": "text",
+          "html": "<p>A list gives the game several prepared guesses. A <code>while</code> loop uses an index to visit one guess at a time and increases the attempt counter.</p>"
+        },
+        {
+          "type": "code",
+          "code": "secret = 6\nguesses = [2, 8, 6]\nattempts = 0\nindex = 0\n\nwhile index < len(guesses):\n    guess = guesses[index]\n    attempts += 1\n    print(f\"Attempt {attempts}: {guess}\")\n    if guess < secret:\n        print(\"Go higher\")\n    elif guess > secret:\n        print(\"Go lower\")\n    else:\n        print(\"Correct!\")\n        break\n    index += 1\n",
+          "runnable": true,
+          "caption": "Stage 3: Loop through prepared guesses",
+          "output": "Attempt 1: 2\nGo higher\nAttempt 2: 8\nGo lower\nAttempt 3: 6\nCorrect!"
+        },
+        {
+          "type": "text",
+          "html": "<p>The loop stops early with <code>break</code> when it finds the secret. <code>attempts</code> records how many guesses were checked.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Stage 4: Finish the game"
+        },
+        {
+          "type": "text",
+          "html": "<p>Now combine the seeded secret, prepared guesses, feedback, and final attempt total into one small program.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import random\n\nrandom.seed(7)\nsecret = random.randint(1, 10)\nguesses = [2, 8, 6]\nattempts = 0\nindex = 0\n\nprint(\"Number Guessing Game\")\nwhile index < len(guesses):\n    guess = guesses[index]\n    attempts += 1\n    print(f\"Attempt {attempts}: {guess}\")\n    if guess < secret:\n        print(\"Go higher\")\n    elif guess > secret:\n        print(\"Go lower\")\n    else:\n        print(\"Correct!\")\n        break\n    index += 1\n\nif index == len(guesses):\n    print(\"No more guesses.\")\nprint(f\"Attempts used: {attempts}\")\n",
+          "runnable": true,
+          "caption": "Stage 4: Complete number guessing game",
+          "output": "Number Guessing Game\nAttempt 1: 2\nGo higher\nAttempt 2: 8\nGo lower\nAttempt 3: 6\nCorrect!\nAttempts used: 3"
+        },
+        {
+          "type": "text",
+          "html": "<p>The complete game checks every prepared guess until one is correct. It then reports the number of attempts used.</p>"
+        }
+      ],
+      "keyPoints": [
+        "random.seed() makes a random example repeatable.",
+        "A list can stand in for interactive guesses in a runnable lesson.",
+        "if, elif, and else choose higher, lower, or correct feedback.",
+        "A while loop can process guesses one at a time.",
+        "A counter tracks the number of attempts."
+      ],
+      "quiz": [
+        {
+          "q": "Why does this project use a list of guesses?",
+          "options": [
+            "To sort numbers",
+            "To avoid interactive input()",
+            "To make numbers strings",
+            "To import random"
+          ],
+          "answer": 1,
+          "explain": "The code runner cannot wait for a person to type, so the guesses are prepared in a list."
+        },
+        {
+          "q": "What does break do inside the guessing loop?",
+          "options": [
+            "Restarts the loop",
+            "Stops the loop immediately",
+            "Adds a guess",
+            "Prints the secret"
+          ],
+          "answer": 1,
+          "explain": "break exits the current loop as soon as the correct guess is found."
+        },
+        {
+          "q": "Which condition means the player should go higher?",
+          "options": [
+            "guess < secret",
+            "guess > secret",
+            "guess == secret",
+            "attempts == 0"
+          ],
+          "answer": 0,
+          "explain": "When the guess is less than the secret, the secret number is higher."
+        }
+      ],
+      "exercise": {
+        "prompt": "<p>Make a deterministic guessing check. Set <code>secret</code> to <code>5</code>, use <code>guesses = [3, 5]</code>, and count guesses in <code>attempts</code>. Print each guess as <code>Guess: number</code>. When the secret is found, print <strong>Correct!</strong>, then print <strong>Attempts: 2</strong>.</p>",
+        "starter": "# Create the secret and the list of guesses\n# Use a while loop to check the guesses\n",
+        "solution": "secret = 5\nguesses = [3, 5]\nattempts = 0\nindex = 0\n\nwhile index < len(guesses):\n    guess = guesses[index]\n    attempts += 1\n    print(f\"Guess: {guess}\")\n    if guess == secret:\n        print(\"Correct!\")\n        break\n    index += 1\n\nprint(f\"Attempts: {attempts}\")\n",
+        "expectedOutput": "Guess: 3\nGuess: 5\nCorrect!\nAttempts: 2",
+        "hints": [
+          "Use an index that starts at 0 to read from the guesses list.",
+          "Increase attempts once for each guess before checking whether it is correct.",
+          "Inside the loop, use if guess == secret: and then break."
+        ],
+        "tests": "assert secret == 5, \"Set secret to 5.\"\nassert guesses == [3, 5], \"Use the two requested guesses in order.\"\nassert attempts == 2, \"Count both guesses before the correct one.\"\nassert \"Correct!\" in OUTPUT and \"Attempts: 2\" in OUTPUT, \"Print the success message and final attempt count.\"\n"
+      }
+    },
+    {
+      "id": "project-tip-calculator",
+      "title": "Project: Tip and Bill Splitter",
+      "summary": "Build a bill splitter with functions, rounded money, and an aligned results table.",
+      "minutes": 20,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Stage 1: Calculate a tip"
+        },
+        {
+          "type": "text",
+          "html": "<p>A bill splitter starts with a bill and a tip rate. Store money as numbers, then use an f-string with <code>:.2f</code> to always show two decimal places.</p>"
+        },
+        {
+          "type": "code",
+          "code": "bill = 48.50\ntip_rate = 0.18\ntip = bill * tip_rate\n\nprint(f\"Tip: ${tip:.2f}\")\n",
+          "runnable": true,
+          "caption": "Stage 1: Find the tip",
+          "output": "Tip: $8.73"
+        },
+        {
+          "type": "text",
+          "html": "<p>The tip is 18% of the bill. The <code>.2f</code> part of the f-string formats the result like money.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Stage 2: Put the calculation in a function"
+        },
+        {
+          "type": "text",
+          "html": "<p>A function groups a reusable job under a name. This one calculates a rounded total after adding a tip.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def total_with_tip(bill, tip_rate):\n    tip = round(bill * tip_rate, 2)\n    return round(bill + tip, 2)\n\ntotal = total_with_tip(48.50, 0.18)\nprint(f\"Total: ${total:.2f}\")\n",
+          "runnable": true,
+          "caption": "Stage 2: Create a total function",
+          "output": "Total: $57.23"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>round(..., 2)</code> keeps the stored money values at two decimal places. The function returns the final total to the caller.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Stage 3: Split the total"
+        },
+        {
+          "type": "text",
+          "html": "<p>Divide the total by the number of people. A width in an f-string, such as <code>&gt;6</code>, lines up a small table.</p>"
+        },
+        {
+          "type": "code",
+          "code": "total = 57.23\npeople_counts = [1, 2, 3]\n\nprint(f\"{'People':>6}  {'Each pays':>10}\")\nfor people in people_counts:\n    share = round(total / people, 2)\n    print(f\"{people:>6}  ${share:>9.2f}\")\n",
+          "runnable": true,
+          "caption": "Stage 3: Print aligned split choices",
+          "output": "People   Each pays\n     1  $    57.23\n     2  $    28.61\n     3  $    19.08"
+        },
+        {
+          "type": "text",
+          "html": "<p>The values line up because each field has a chosen width. The share is rounded to two decimal places before it is shown.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Stage 4: Finish the bill splitter"
+        },
+        {
+          "type": "text",
+          "html": "<p>Combine the function, money formatting, rounding, and table into the complete program.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def total_with_tip(bill, tip_rate):\n    tip = round(bill * tip_rate, 2)\n    return tip, round(bill + tip, 2)\n\nbill = 48.50\ntip_rate = 0.18\ntip, total = total_with_tip(bill, tip_rate)\n\nprint(\"Bill Splitter\")\nprint(f\"Bill: ${bill:.2f}\")\nprint(f\"Tip ({tip_rate:.0%}): ${tip:.2f}\")\nprint(f\"Total: ${total:.2f}\")\nprint()\nprint(f\"{'People':>6}  {'Each pays':>10}\")\nfor people in [1, 2, 3, 4]:\n    share = round(total / people, 2)\n    print(f\"{people:>6}  ${share:>9.2f}\")\n",
+          "runnable": true,
+          "caption": "Stage 4: Complete tip and bill splitter",
+          "output": "Bill Splitter\nBill: $48.50\nTip (18%): $8.73\nTotal: $57.23\n\nPeople   Each pays\n     1  $    57.23\n     2  $    28.61\n     3  $    19.08\n     4  $    14.31"
+        },
+        {
+          "type": "text",
+          "html": "<p>The program shows the bill details first, then several ways to split the same total. You can change the bill, rate, or list of people counts.</p>"
+        }
+      ],
+      "keyPoints": [
+        "Functions package a calculation you can reuse.",
+        "round(value, 2) rounds a number to two decimal places.",
+        "An f-string can format money with :.2f.",
+        "Divide the total by the number of people to find each share.",
+        "Field widths in f-strings align table columns."
+      ],
+      "quiz": [
+        {
+          "q": "What does :.2f do in an f-string?",
+          "options": [
+            "Rounds to two whole numbers",
+            "Shows a float with two decimal places",
+            "Adds two spaces",
+            "Turns a number into a list"
+          ],
+          "answer": 1,
+          "explain": ":.2f formats a number as a fixed-point value with two decimal places."
+        },
+        {
+          "q": "What should a total function return?",
+          "options": [
+            "The final calculated value",
+            "Only its own name",
+            "A printed table only",
+            "A random number"
+          ],
+          "answer": 0,
+          "explain": "A return statement sends a calculated value back to the code that called the function."
+        },
+        {
+          "q": "How do you find an equal share for three people?",
+          "options": [
+            "total * 3",
+            "total - 3",
+            "total / 3",
+            "3 / total"
+          ],
+          "answer": 2,
+          "explain": "Dividing the total by the number of people gives one equal share."
+        }
+      ],
+      "exercise": {
+        "prompt": "<p>Set <code>bill</code> to <code>36.0</code>, <code>tip_rate</code> to <code>0.15</code>, and <code>people</code> to <code>3</code>. Calculate rounded variables named <code>total</code> and <code>share</code>. Print exactly:<br><strong>Total: $41.40<br>Each person pays: $13.80</strong></p>",
+        "starter": "# Set bill, tip_rate, and people\n# Calculate total and share, then print both values\n",
+        "solution": "bill = 36.0\ntip_rate = 0.15\npeople = 3\ntip = round(bill * tip_rate, 2)\ntotal = round(bill + tip, 2)\nshare = round(total / people, 2)\n\nprint(f\"Total: ${total:.2f}\")\nprint(f\"Each person pays: ${share:.2f}\")\n",
+        "expectedOutput": "Total: $41.40\nEach person pays: $13.80",
+        "hints": [
+          "Calculate the tip by multiplying bill by tip_rate.",
+          "Use round(value, 2) for the tip, total, and share values.",
+          "Set share with round(total / people, 2) and display it with ${share:.2f}."
+        ],
+        "tests": "assert bill == 36.0 and tip_rate == 0.15 and people == 3, \"Use the bill, rate, and number of people from the task.\"\nassert total == 41.4, \"total should include the 15% tip.\"\nassert share == 13.8, \"share should be the total split among three people.\"\nassert OUTPUT.strip() == \"Total: $41.40\\nEach person pays: $13.80\", \"Format both money amounts with two decimal places.\"\n"
+      }
+    },
+    {
+      "id": "project-todo-list",
+      "title": "Project: To-Do List Manager",
+      "summary": "Build a small task manager with classes that add, complete, remove, and report tasks.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Stage 1: Make a Task class"
+        },
+        {
+          "type": "text",
+          "html": "<p>A class is a blueprint for objects. Each <code>Task</code> will store a title and whether it is done. Its <code>__str__</code> method chooses the text shown by <code>print()</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "class Task:\n    def __init__(self, title):\n        self.title = title\n        self.done = False\n\n    def __str__(self):\n        status = \"done\" if self.done else \"todo\"\n        return f\"{self.title} [{status}]\"\n\ntask = Task(\"Buy milk\")\nprint(task)\n",
+          "runnable": true,
+          "caption": "Stage 1: Represent one task",
+          "output": "Buy milk [todo]"
+        },
+        {
+          "type": "text",
+          "html": "<p>The new task starts with <code>done</code> set to <code>False</code>. Python calls <code>__str__</code> when the task is printed.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Stage 2: Store tasks in a TodoList"
+        },
+        {
+          "type": "text",
+          "html": "<p>A second class can keep a list of Task objects. Its <code>add</code> method creates and stores a task.</p>"
+        },
+        {
+          "type": "code",
+          "code": "class Task:\n    def __init__(self, title):\n        self.title = title\n        self.done = False\n\n    def __str__(self):\n        status = \"done\" if self.done else \"todo\"\n        return f\"{self.title} [{status}]\"\n\nclass TodoList:\n    def __init__(self):\n        self.tasks = []\n\n    def add(self, title):\n        self.tasks.append(Task(title))\n\ntodo = TodoList()\ntodo.add(\"Write code\")\ntodo.add(\"Read notes\")\nfor task in todo.tasks:\n    print(task)\n",
+          "runnable": true,
+          "caption": "Stage 2: Add tasks to a list",
+          "output": "Write code [todo]\nRead notes [todo]"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>self.tasks</code> is a list of objects. Each call to <code>add</code> appends one new Task.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Stage 3: Complete and remove tasks"
+        },
+        {
+          "type": "text",
+          "html": "<p>Methods can search the task list. Mark a matching task done, or build a new list that leaves a matching task out.</p>"
+        },
+        {
+          "type": "code",
+          "code": "class Task:\n    def __init__(self, title):\n        self.title = title\n        self.done = False\n\n    def __str__(self):\n        mark = \"x\" if self.done else \" \"\n        return f\"[{mark}] {self.title}\"\n\nclass TodoList:\n    def __init__(self):\n        self.tasks = []\n\n    def add(self, title):\n        self.tasks.append(Task(title))\n\n    def complete(self, title):\n        for task in self.tasks:\n            if task.title == title:\n                task.done = True\n\n    def remove(self, title):\n        self.tasks = [task for task in self.tasks if task.title != title]\n\ntodo = TodoList()\ntodo.add(\"Write code\")\ntodo.add(\"Read notes\")\ntodo.add(\"Buy fruit\")\ntodo.complete(\"Write code\")\ntodo.remove(\"Buy fruit\")\nfor task in todo.tasks:\n    print(task)\n",
+          "runnable": true,
+          "caption": "Stage 3: Complete and remove tasks",
+          "output": "[x] Write code\n[ ] Read notes"
+        },
+        {
+          "type": "text",
+          "html": "<p>Completing changes one task object's <code>done</code> value. Removing rebuilds the list without the matching task.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Stage 4: Finish the to-do list manager"
+        },
+        {
+          "type": "text",
+          "html": "<p>Add a <code>list_tasks</code> method for the numbered view and a final report that counts completed tasks.</p>"
+        },
+        {
+          "type": "code",
+          "code": "class Task:\n    def __init__(self, title):\n        self.title = title\n        self.done = False\n\n    def __str__(self):\n        mark = \"x\" if self.done else \" \"\n        return f\"[{mark}] {self.title}\"\n\nclass TodoList:\n    def __init__(self):\n        self.tasks = []\n\n    def add(self, title):\n        self.tasks.append(Task(title))\n\n    def complete(self, title):\n        for task in self.tasks:\n            if task.title == title:\n                task.done = True\n                return\n\n    def remove(self, title):\n        self.tasks = [task for task in self.tasks if task.title != title]\n\n    def list_tasks(self):\n        print(\"To-do list:\")\n        for number, task in enumerate(self.tasks, start=1):\n            print(f\"{number}. {task}\")\n\ntodo = TodoList()\ntodo.add(\"Write code\")\ntodo.add(\"Read notes\")\ntodo.add(\"Buy fruit\")\ntodo.complete(\"Write code\")\ntodo.remove(\"Buy fruit\")\ntodo.list_tasks()\ncompleted = sum(task.done for task in todo.tasks)\nprint(f\"Completed: {completed} of {len(todo.tasks)}\")\n",
+          "runnable": true,
+          "caption": "Stage 4: Complete to-do list manager",
+          "output": "To-do list:\n1. [x] Write code\n2. [ ] Read notes\nCompleted: 1 of 2"
+        },
+        {
+          "type": "text",
+          "html": "<p>The final report lists the remaining Task objects and counts the ones marked done. The manager now adds, completes, removes, and lists tasks.</p>"
+        }
+      ],
+      "keyPoints": [
+        "A class is a blueprint for objects with data and methods.",
+        "__str__ controls how an object appears when printed.",
+        "A TodoList can store Task objects in a list.",
+        "Methods can add, complete, remove, and list tasks.",
+        "sum() can count True done values in a task list."
+      ],
+      "quiz": [
+        {
+          "q": "What does __str__ help a Task object do?",
+          "options": [
+            "Choose its printed text",
+            "Delete itself",
+            "Import a module",
+            "Start a loop"
+          ],
+          "answer": 0,
+          "explain": "__str__ returns the text Python uses when the object is converted to a string or printed."
+        },
+        {
+          "q": "Where does TodoList store its Task objects?",
+          "options": [
+            "In self.tasks",
+            "In random.seed",
+            "In a string only",
+            "In print()"
+          ],
+          "answer": 0,
+          "explain": "self.tasks is the list that holds the Task objects."
+        },
+        {
+          "q": "Which value marks a completed task in this project?",
+          "options": [
+            "task.done = True",
+            "task.title = True",
+            "task = None",
+            "print(True)"
+          ],
+          "answer": 0,
+          "explain": "The done attribute records whether a task has been completed."
+        }
+      ],
+      "exercise": {
+        "prompt": "<p>Create a <code>Task</code> class with <code>title</code>, <code>done</code>, and <code>__str__</code> that returns <code>[x] title</code> when done and <code>[ ] title</code> otherwise. Create a <code>TodoList</code> class with <code>add</code> and <code>complete</code> methods. Add <strong>Plan trip</strong>, complete it, and print exactly <strong>[x] Plan trip</strong>.</p>",
+        "starter": "# Define Task and TodoList\n# Add and complete the requested task\n",
+        "solution": "class Task:\n    def __init__(self, title):\n        self.title = title\n        self.done = False\n\n    def __str__(self):\n        mark = \"x\" if self.done else \" \"\n        return f\"[{mark}] {self.title}\"\n\nclass TodoList:\n    def __init__(self):\n        self.tasks = []\n\n    def add(self, title):\n        self.tasks.append(Task(title))\n\n    def complete(self, title):\n        for task in self.tasks:\n            if task.title == title:\n                task.done = True\n\ntodo = TodoList()\ntodo.add(\"Plan trip\")\ntodo.complete(\"Plan trip\")\nprint(todo.tasks[0])\n",
+        "expectedOutput": "[x] Plan trip",
+        "hints": [
+          "Give each Task a title and set done to False at first.",
+          "Make __str__ choose x when self.done is True and a space otherwise.",
+          "In complete, loop through self.tasks and set task.done = True when titles match."
+        ],
+        "tests": "assert len(todo.tasks) == 1, \"Add one task to the list.\"\nassert todo.tasks[0].title == 'Plan trip', \"The task title should be Plan trip.\"\nassert todo.tasks[0].done is True, \"Complete the task before printing it.\"\nassert OUTPUT.strip() == '[x] Plan trip', \"Use __str__ to print the completed task in the requested format.\"\n"
+      }
+    },
+    {
+      "id": "project-word-stats",
+      "title": "Project: Word Statistics Tool",
+      "summary": "Build a text tool that counts lines and words, finds a longest word, and ranks frequencies.",
+      "minutes": 22,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Stage 1: Count lines and words"
+        },
+        {
+          "type": "text",
+          "html": "<p>A triple-quoted string can hold several lines of text. Use <code>splitlines()</code> for lines and <code>split()</code> for words.</p>"
+        },
+        {
+          "type": "code",
+          "code": "text = \"\"\"red blue red\ngreen blue red\nyellow\"\"\"\n\nlines = text.splitlines()\nwords = text.split()\nprint(f\"Lines: {len(lines)}\")\nprint(f\"Words: {len(words)}\")\n",
+          "runnable": true,
+          "caption": "Stage 1: Count text pieces",
+          "output": "Lines: 3\nWords: 7"
+        },
+        {
+          "type": "text",
+          "html": "<p>The text has three lines and six space-separated words. <code>len()</code> counts the items in each list.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Stage 2: Find the longest word"
+        },
+        {
+          "type": "text",
+          "html": "<p>The <code>max()</code> function can choose the longest word when you give it <code>key=len</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "text = \"\"\"red blue red\ngreen blue red\nyellow\"\"\"\nwords = text.split()\nlongest_word = max(words, key=len)\n\nprint(f\"Longest word: {longest_word}\")\n",
+          "runnable": true,
+          "caption": "Stage 2: Find a longest word",
+          "output": "Longest word: yellow"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>max()</code> compares the word lengths instead of the words themselves. <code>yellow</code> has the most letters.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Stage 3: Count and sort frequencies"
+        },
+        {
+          "type": "text",
+          "html": "<p>A dictionary can map each word to its count. Sort dictionary items by negative count first, then by the word, so ties always appear in alphabetical order.</p>"
+        },
+        {
+          "type": "code",
+          "code": "words = \"red blue red green blue red yellow\".split()\ncounts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1\n\ntop_words = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:3]\nprint(f\"{'Word':<7} {'Count':>5}\")\nfor word, count in top_words:\n    print(f\"{word:<7} {count:>5}\")\n",
+          "runnable": true,
+          "caption": "Stage 3: Make a deterministic top-three table",
+          "output": "Word    Count\nred         3\nblue        2\ngreen       1"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>counts.get(word, 0)</code> starts a new word at zero. The sort rule puts larger counts first and uses alphabetical order when counts match.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Stage 4: Finish the word statistics tool"
+        },
+        {
+          "type": "text",
+          "html": "<p>Now combine the counts, longest word, frequency dictionary, and ranked table in one report.</p>"
+        },
+        {
+          "type": "code",
+          "code": "text = \"\"\"red blue red\ngreen blue red\nyellow\"\"\"\n\nlines = text.splitlines()\nwords = text.split()\nlongest_word = max(words, key=len)\ncounts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1\ntop_words = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:3]\n\nprint(\"Word Statistics\")\nprint(f\"Lines: {len(lines)}\")\nprint(f\"Words: {len(words)}\")\nprint(f\"Longest word: {longest_word}\")\nprint()\nprint(\"Top 3 words\")\nprint(f\"{'Word':<7} {'Count':>5}\")\nfor word, count in top_words:\n    print(f\"{word:<7} {count:>5}\")\n",
+          "runnable": true,
+          "caption": "Stage 4: Complete word statistics tool",
+          "output": "Word Statistics\nLines: 3\nWords: 7\nLongest word: yellow\n\nTop 3 words\nWord    Count\nred         3\nblue        2\ngreen       1"
+        },
+        {
+          "type": "text",
+          "html": "<p>The final report is stable every time it runs. Its top-three table uses the requested count-descending, word-ascending sort rule.</p>"
+        }
+      ],
+      "keyPoints": [
+        "Triple-quoted strings can contain multiple lines.",
+        "splitlines() and split() turn text into lists you can count.",
+        "max(words, key=len) finds a longest word.",
+        "A dictionary maps words to their frequencies.",
+        "Sort by (-count, word) for a deterministic ranking."
+      ],
+      "quiz": [
+        {
+          "q": "What does text.splitlines() produce?",
+          "options": [
+            "A list of lines",
+            "One longest word",
+            "A dictionary",
+            "A random order"
+          ],
+          "answer": 0,
+          "explain": "splitlines() separates a string into a list containing each line."
+        },
+        {
+          "q": "What does counts.get(word, 0) provide for a new word?",
+          "options": [
+            "The word length",
+            "A starting count of zero",
+            "The last word",
+            "An error"
+          ],
+          "answer": 1,
+          "explain": "get returns the stored count or zero when the word is not in the dictionary yet."
+        },
+        {
+          "q": "Which key sorts highest counts first, then words alphabetically?",
+          "options": [
+            "(item[1], item[0])",
+            "(-item[1], item[0])",
+            "(item[0], -item[1])",
+            "len(item)"
+          ],
+          "answer": 1,
+          "explain": "The negative count reverses numeric order while the word stays in ascending alphabetical order."
+        }
+      ],
+      "exercise": {
+        "prompt": "<p>Set <code>text</code> to <code>\"cat dog cat bird\"</code>. Build a dictionary named <code>counts</code>, then a list named <code>top_words</code> sorted by count descending and word ascending. Print exactly:<br><strong>Top words:<br>cat: 2<br>bird: 1<br>dog: 1</strong></p>",
+        "starter": "# Create text and split it into words\n# Count words and create the sorted top_words list\n",
+        "solution": "text = \"cat dog cat bird\"\ncounts = {}\nfor word in text.split():\n    counts[word] = counts.get(word, 0) + 1\ntop_words = sorted(counts.items(), key=lambda item: (-item[1], item[0]))\n\nprint(\"Top words:\")\nfor word, count in top_words:\n    print(f\"{word}: {count}\")\n",
+        "expectedOutput": "Top words:\ncat: 2\nbird: 1\ndog: 1",
+        "hints": [
+          "Split text into words and start counts as an empty dictionary.",
+          "For each word, assign counts[word] = counts.get(word, 0) + 1.",
+          "Use sorted(counts.items(), key=lambda item: (-item[1], item[0]))."
+        ],
+        "tests": "assert counts == {'cat': 2, 'dog': 1, 'bird': 1}, \"Count each word in the text.\"\nassert top_words == [('cat', 2), ('bird', 1), ('dog', 1)], \"Sort by count descending, then word ascending.\"\nassert LINES[0] == 'Top words:', \"Print the table heading first.\"\nassert 'cat: 2' in OUTPUT and 'bird: 1' in OUTPUT and 'dog: 1' in OUTPUT, \"Print every word and its count.\"\n"
+      }
+    },
+    {
+      "id": "project-caesar-cipher",
+      "title": "Project: Caesar Cipher Cryptography",
+      "summary": "Build a classic cryptographic encryption and decryption engine using modular arithmetic, ASCII manipulation with ord and chr, and case preservation.",
+      "minutes": 30,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "The Mechanics of Symmetric Ciphers"
+        },
+        {
+          "type": "text",
+          "html": "<p>Julius Caesar secured military messages using a substitution cipher that shifts each letter in the plaintext forward by a fixed number of positions (e.g. shift 3 turns <code>A &rarr; D</code>, <code>B &rarr; E</code>, <code>Z &rarr; C</code>).<br>Implementing a Caesar cipher teaches you two vital computing concepts:<br>&bull; <strong>ASCII Character Encodings:</strong> Translating characters to numerical codes with <code>ord()</code> and back with <code>chr()</code>.<br>&bull; <strong>Modular Wrap-Around:</strong> Using modulo arithmetic (<code>% 26</code>) to wrap 'Z' seamlessly back to 'A'.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Shifting Characters with Modular Arithmetic"
+        },
+        {
+          "type": "text",
+          "html": "<p>In ASCII, uppercase letters 'A' through 'Z' span integers 65 through 90. To shift an uppercase letter, we convert it to a 0-based index (<code>ord(c) - 65</code>), add the shift, apply modulo 26, and add 65 back.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def encrypt_char(char, shift):\n    if char.isupper():\n        return chr((ord(char) - 65 + shift) % 26 + 65)\n    elif char.islower():\n        return chr((ord(char) - 97 + shift) % 26 + 97)\n    return char  # Keep punctuation and spaces unchanged\n\nprint(\"Shift A by 3:\", encrypt_char(\"A\", 3))\nprint(\"Shift Z by 3:\", encrypt_char(\"Z\", 3))\nprint(\"Shift z by 1:\", encrypt_char(\"z\", 1))\n",
+          "runnable": true,
+          "caption": "Transforming single characters with modular wrap-around.",
+          "output": "Shift A by 3: D\nShift Z by 3: C\nShift z by 1: a"
+        },
+        {
+          "type": "heading",
+          "text": "2. Complete Cipher Implementation"
+        },
+        {
+          "type": "text",
+          "html": "<p>Decryption is simply the reverse transformation\u2014encrypting with a negative shift (<code>-shift</code>).</p>"
+        },
+        {
+          "type": "code",
+          "code": "def caesar_cipher(text, shift):\n    return \"\".join(encrypt_char(c, shift) for c in text)\n\nmsg = \"Attack at Dawn!\"\nencrypted = caesar_cipher(msg, 3)\ndecrypted = caesar_cipher(encrypted, -3)\n\nprint(\"Encrypted:\", encrypted)\nprint(\"Decrypted:\", decrypted)\n",
+          "runnable": true,
+          "caption": "Full Caesar cipher encoding and decoding.",
+          "output": "Encrypted: Dwwdfn dw Gdzq!\nDecrypted: Attack at Dawn!"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>ROT13:</strong> A Caesar cipher with a shift of 13 is known as ROT13. Because 13 is half of 26, encrypting and decrypting use the exact same operation!</p>"
+        }
+      ],
+      "keyPoints": [
+        "ord(c) returns the integer ASCII code of a character; chr(n) converts an integer code back to a character.",
+        "Modulo arithmetic % 26 ensures alphabet shifts wrap around from Z back to A.",
+        "Non-alphabetic characters (spaces, punctuation, digits) should pass through unmodified.",
+        "Decryption is simply shifting by -shift."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Write a function <code>caesar_encrypt(text, shift)</code> that shifts letters while preserving case and leaving non-letters unchanged. Encrypt <code>\"Hello, World!\"</code> with shift <code>3</code> and print: <code>Ciphertext: Khoor, Zruog!</code>.</p>",
+        "starter": "# Define caesar_encrypt(text, shift)\n# Encrypt 'Hello, World!' with shift 3 and print\n",
+        "solution": "def caesar_encrypt(text, shift):\n    out = []\n    for c in text:\n        if c.isupper():\n            out.append(chr((ord(c) - 65 + shift) % 26 + 65))\n        elif c.islower():\n            out.append(chr((ord(c) - 97 + shift) % 26 + 97))\n        else:\n            out.append(c)\n    return \"\".join(out)\n\ncipher = caesar_encrypt(\"Hello, World!\", 3)\nprint(f\"Ciphertext: {cipher}\")\n",
+        "expectedOutput": "Ciphertext: Khoor, Zruog!",
+        "hints": [
+          "Check c.isupper() and c.islower().",
+          "Use chr((ord(c) - base + shift) % 26 + base).",
+          "Print with f'Ciphertext: {cipher}'."
+        ],
+        "tests": "assert cipher == 'Khoor, Zruog!', 'Must produce Khoor, Zruog!.'\nassert OUTPUT.strip() == 'Ciphertext: Khoor, Zruog!', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "project-credit-card",
+      "title": "Project: Credit Card Validator (Luhn Algorithm)",
+      "summary": "Build an authentic financial checksum validator using the Luhn Algorithm: string cleaning, digit doubling, modular checksum verification, and issuer identification.",
+      "minutes": 30,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "How Credit Card Validation Works"
+        },
+        {
+          "type": "text",
+          "html": "<p>When you enter a credit card number into an e-commerce payment form, the application does not make a slow network request to Visa or Mastercard just to check for a simple typo. Instead, it validates the card number locally in milliseconds using the <strong>Luhn Algorithm</strong> (also known as the Modulus 10 formula, invented by IBM scientist Hans Peter Luhn in 1954).</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. The 4 Steps of the Luhn Algorithm"
+        },
+        {
+          "type": "text",
+          "html": "<ol><li>Starting from the rightmost check digit, move backwards to the left.</li><li>Double the value of every second digit.</li><li>If doubling a digit results in a number greater than 9 (e.g. $7 \\times 2 = 14$), subtract 9 from the product (or sum its digits: $1 + 4 = 5$).</li><li>Sum all of the final digits. If the total is divisible by 10 (<code>total % 10 == 0</code>), the card number is mathematically valid!</li></ol>"
+        },
+        {
+          "type": "code",
+          "code": "def luhn_validate(card_number):\n    digits = [int(d) for d in str(card_number) if d.isdigit()]\n    if len(digits) < 13:\n        return False\n    checksum = 0\n    reverse_digits = digits[::-1]\n    for index, digit in enumerate(reverse_digits):\n        if index % 2 == 1:\n            doubled = digit * 2\n            checksum += doubled - 9 if doubled > 9 else doubled\n        else:\n            checksum += digit\n    return checksum % 10 == 0\n\nprint(\"Valid card test:\", luhn_validate(\"4532-0150-1234-5674\"))\nprint(\"Bad card test:\", luhn_validate(\"4532-0150-1234-5675\"))\n",
+          "runnable": true,
+          "caption": "Implementing the Luhn algorithm to detect transcription typos.",
+          "output": "Valid card test: True\nBad card test: False"
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "html": "<p><strong>Card Issuer Identification:</strong> Card networks use standard prefixes: Visa starts with <code>4</code>, Mastercard with <code>51-55</code> or <code>22-27</code>, and American Express with <code>34</code> or <code>37</code>.</p>"
+        }
+      ],
+      "keyPoints": [
+        "The Luhn algorithm validates checksums locally without network calls.",
+        "Double every second digit from right to left, subtracting 9 if greater than 9.",
+        "If the sum of all digits is divisible by 10, the card number is mathematically valid.",
+        "Always strip formatting spaces and hyphens before validating numeric digits."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Write a function <code>validate_card(number_str)</code> implementing the Luhn algorithm. Test it on <code>\"79927398713\"</code> (a known valid Luhn test number) and print: <code>Card valid: True</code>.</p>",
+        "starter": "# Implement validate_card with Luhn algorithm\n# Test with '79927398713' and print result\n",
+        "solution": "def validate_card(number_str):\n    digits = [int(c) for c in number_str if c.isdigit()]\n    checksum = 0\n    for i, d in enumerate(reversed(digits)):\n        if i % 2 == 1:\n            val = d * 2\n            checksum += val - 9 if val > 9 else val\n        else:\n            checksum += d\n    return checksum % 10 == 0\n\nis_valid = validate_card(\"79927398713\")\nprint(f\"Card valid: {is_valid}\")\n",
+        "expectedOutput": "Card valid: True",
+        "hints": [
+          "Reverse digits and double odd indices (i % 2 == 1).",
+          "Subtract 9 if doubled > 9.",
+          "Check if checksum % 10 == 0."
+        ],
+        "tests": "assert is_valid is True, '79927398713 must be valid.'\nassert OUTPUT.strip() == 'Card valid: True', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "project-bank-account",
+      "title": "Project: OOP Bank Account System",
+      "summary": "Architect a production banking domain model: account encapsulation, transaction ledger auditing, withdrawal validation, and interest calculation.",
+      "minutes": 35,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Designing a Financial Domain Model"
+        },
+        {
+          "type": "text",
+          "html": "<p>Financial software requires strict data invariants: account balances must never become corrupt, every financial event must be recorded in an immutable audit ledger, and illegal operations (overdrafts, negative deposits) must be rejected before mutating state.<br>In this project, we architect a complete <code>BankAccount</code> class with full ledger tracking.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. The BankAccount Architecture"
+        },
+        {
+          "type": "code",
+          "code": "class BankAccount:\n    def __init__(self, owner, account_number, initial_balance=0.0):\n        self.owner = owner\n        self.account_number = account_number\n        self._balance = float(initial_balance)\n        self.transactions = []\n        if initial_balance > 0:\n            self.transactions.append(f\"INITIAL DEPOSIT: +${initial_balance:.2f}\")\n\n    @property\n    def balance(self):\n        return self._balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError(\"Deposit amount must be positive\")\n        self._balance += amount\n        self.transactions.append(f\"DEPOSIT: +${amount:.2f}\")\n        return self._balance\n\n    def withdraw(self, amount):\n        if amount <= 0:\n            raise ValueError(\"Withdrawal must be positive\")\n        if amount > self._balance:\n            raise ValueError(\"Insufficient funds\")\n        self._balance -= amount\n        self.transactions.append(f\"WITHDRAWAL: -${amount:.2f}\")\n        return self._balance\n\nacct = BankAccount(\"Rahim\", \"ACC-101\", 500.0)\nacct.deposit(200.0)\nacct.withdraw(150.0)\nprint(\"Current balance:\", f\"${acct.balance:.2f}\")\nprint(\"Transaction count:\", len(acct.transactions))\n",
+          "runnable": true,
+          "caption": "Complete BankAccount class with transaction auditing.",
+          "output": "Current balance: $550.00\nTransaction count: 3"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>Audit Invariant:</strong> Notice how <code>_balance</code> is protected and only accessible via a read-only <code>@property</code>. External code cannot write <code>acct.balance = 1000000</code>, ensuring all state mutations must pass through audited <code>deposit()</code> and <code>withdraw()</code> methods!</p>"
+        }
+      ],
+      "keyPoints": [
+        "Protect account balances behind read-only @property attributes to prevent unauthorized mutation.",
+        "Validate business pre-conditions (amount > 0, balance >= amount) before altering balance.",
+        "Maintain an append-only audit ledger of all transaction events.",
+        "Encapsulate financial operations into well-tested, atomic domain methods."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Create a <code>BankAccount</code> class with <code>__init__(self, owner, balance=0.0)</code>. Add <code>deposit(amount)</code> and <code>withdraw(amount)</code> (raising <code>ValueError(\"Insufficient funds\")</code> if <code>amount &gt; balance</code>). Create an account for <code>\"Alice\"</code> with <code>$100.0</code>, deposit <code>$50.0</code>, withdraw <code>$30.0</code>, and print: <code>Alice balance: $120.00</code>.</p>",
+        "starter": "# Define BankAccount class with deposit and withdraw\n# Run operations and print Alice balance\n",
+        "solution": "class BankAccount:\n    def __init__(self, owner, balance=0.0):\n        self.owner = owner\n        self.balance = float(balance)\n    def deposit(self, amount):\n        self.balance += amount\n    def withdraw(self, amount):\n        if amount > self.balance:\n            raise ValueError(\"Insufficient funds\")\n        self.balance -= amount\n\nacct = BankAccount(\"Alice\", 100.0)\nacct.deposit(50.0)\nacct.withdraw(30.0)\nprint(f\"{acct.owner} balance: ${acct.balance:.2f}\")\n",
+        "expectedOutput": "Alice balance: $120.00",
+        "hints": [
+          "deposit: self.balance += amount",
+          "withdraw: self.balance -= amount (raise if amount > self.balance)",
+          "Print with f'{acct.owner} balance: ${acct.balance:.2f}'."
+        ],
+        "tests": "assert acct.balance == 120.0, 'Balance must be 120.0.'\nassert OUTPUT.strip() == 'Alice balance: $120.00', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "project-log-analyzer",
+      "title": "Project: Web Server Log Analyzer",
+      "summary": "Build a command-line server log processor: parsing Nginx/Apache access logs with regex, computing HTTP error rates, and identifying top client IPs.",
+      "minutes": 35,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Processing Server Telemetry"
+        },
+        {
+          "type": "text",
+          "html": "<p>Production web applications generate millions of HTTP request log entries daily. Site Reliability Engineers (SREs) and backend developers build log analyzers to detect DDoS attacks, monitor 500 error spikes, and track high-traffic endpoints.<br>In this project, we build a log parser that extracts IPs, HTTP status codes, and endpoints from access logs.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Parsing Log Lines with Regex"
+        },
+        {
+          "type": "code",
+          "code": "import re\nfrom collections import Counter\n\nraw_logs = [\n    '192.168.1.1 - - [14/Sep/2026] \"GET /api/v1/users HTTP/1.1\" 200 452',\n    '10.0.0.5 - - [14/Sep/2026] \"POST /api/v1/login HTTP/1.1\" 401 128',\n    '192.168.1.1 - - [14/Sep/2026] \"GET /api/v1/users HTTP/1.1\" 200 452',\n    '172.16.0.2 - - [14/Sep/2026] \"GET /dashboard HTTP/1.1\" 500 89'\n]\n\nlog_pattern = re.compile(r'^(\\S+) - - \\[[^\\]]+\\] \"(\\S+) (\\S+) \\S+\" (\\d{3})')\nstatus_counts = Counter()\nip_counts = Counter()\n\nfor line in raw_logs:\n    match = log_pattern.search(line)\n    if match:\n        ip, method, endpoint, status = match.groups()\n        status_counts[status] += 1\n        ip_counts[ip] += 1\n\nprint(\"Top client IP:\", ip_counts.most_common(1)[0])\nprint(\"HTTP 200 count:\", status_counts[\"200\"])\nprint(\"HTTP 500 error count:\", status_counts[\"500\"])\n",
+          "runnable": true,
+          "caption": "Extracting server metrics using regex and Counter.",
+          "output": "Top client IP: ('192.168.1.1', 2)\nHTTP 200 count: 2\nHTTP 500 error count: 1"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>Streaming Logs:</strong> For production files gigabytes in size, never load all lines with <code>file.readlines()</code>. Iterate line-by-line using <code>for line in file:</code> to maintain constant <code>O(1)</code> memory consumption!</p>"
+        }
+      ],
+      "keyPoints": [
+        "Use re.compile() to parse structured server log formats reliably.",
+        "Extract groups into semantic variables: ip, method, endpoint, status.",
+        "collections.Counter aggregates traffic patterns and status code distributions in O(n) time.",
+        "Always process log files line-by-line to avoid out-of-memory errors on massive server logs."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Given a list of simple log lines <code>logs = [\"IP: 10.0.1.1 - 200\", \"IP: 10.0.1.2 - 500\", \"IP: 10.0.1.1 - 200\", \"IP: 10.0.1.3 - 404\"]</code>, use <code>re.search()</code> with pattern <code>r\"IP: (\\S+) - (\\d{3})\"</code> to count how many requests returned status <code>\"200\"</code> and print: <code>Successful 200 requests: 2</code>.</p>",
+        "starter": "import re\n\nlogs = [\"IP: 10.0.1.1 - 200\", \"IP: 10.0.1.2 - 500\", \"IP: 10.0.1.1 - 200\", \"IP: 10.0.1.3 - 404\"]\n# Count 200 responses and print\n",
+        "solution": "import re\n\nlogs = [\"IP: 10.0.1.1 - 200\", \"IP: 10.0.1.2 - 500\", \"IP: 10.0.1.1 - 200\", \"IP: 10.0.1.3 - 404\"]\ncount_200 = sum(1 for line in logs if (m := re.search(r\"IP: (\\S+) - (\\d{3})\", line)) and m.group(2) == \"200\")\nprint(f\"Successful 200 requests: {count_200}\")\n",
+        "expectedOutput": "Successful 200 requests: 2",
+        "hints": [
+          "Loop over logs and search with r'IP: (\\S+) - (\\d{3})'.",
+          "Check if match.group(2) == '200'.",
+          "Print with f'Successful 200 requests: {count_200}'."
+        ],
+        "tests": "assert count_200 == 2, 'Should count 2 successful requests.'\nassert OUTPUT.strip() == 'Successful 200 requests: 2', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "project-password-generator",
+      "title": "Project: Cryptographic Password Generator",
+      "summary": "Build a secure credential generator: character pools (letters, digits, symbols), using the secrets module for cryptographic randomness, and entropy verification.",
+      "minutes": 30,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "The Anatomy of Strong Passwords"
+        },
+        {
+          "type": "text",
+          "html": "<p>Weak passwords are the leading cause of account takeovers. A robust password generation utility must fulfill three core cryptographic criteria:<br>&bull; <strong>Cryptographic Randomness:</strong> Powered by the operating system's CSPRNG (via Python's <code>secrets</code> module).<br>&bull; <strong>Sufficient Length and Entropy:</strong> At least 12-16 characters long to prevent brute-force attacks.<br>&bull; <strong>Character Diversity:</strong> Guaranteed inclusion of at least one uppercase letter, one lowercase letter, one digit, and one special symbol.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Building a Bulletproof Generator"
+        },
+        {
+          "type": "code",
+          "code": "import secrets\nimport string\n\ndef generate_password(length=14):\n    if length < 8:\n        raise ValueError(\"Password must be at least 8 characters long\")\n    # Guaranteed characters from each pool\n    password = [\n        secrets.choice(string.ascii_uppercase),\n        secrets.choice(string.ascii_lowercase),\n        secrets.choice(string.digits),\n        secrets.choice(\"!@#$%^&*\")\n    ]\n    # Fill remaining characters from combined pool\n    all_chars = string.ascii_letters + string.digits + \"!@#$%^&*\"\n    for _ in range(length - 4):\n        password.append(secrets.choice(all_chars))\n    # Shuffle characters using secrets to eliminate predictable placement\n    shuffled = []\n    pool = list(password)\n    while pool:\n        idx = secrets.randbelow(len(pool))\n        shuffled.append(pool.pop(idx))\n    return \"\".join(shuffled)\n\npw = generate_password(16)\nprint(\"Generated password length:\", len(pw))\nprint(\"Has digit?\", any(c.isdigit() for c in pw))\nprint(\"Has symbol?\", any(c in \"!@#$%^&*\" for c in pw))\n",
+          "runnable": true,
+          "caption": "Generating secure, character-diverse passwords with secrets.",
+          "output": "Generated password length: 16\nHas digit? True\nHas symbol? True"
+        },
+        {
+          "type": "note",
+          "tone": "warn",
+          "html": "<p><strong>Why not random.shuffle?</strong> Python's <code>random.shuffle()</code> uses the pseudo-random Mersenne Twister. When building cryptographic tools, always shuffle using <code>secrets.randbelow()</code> or secure selection!</p>"
+        }
+      ],
+      "keyPoints": [
+        "Always use the secrets module rather than random for password generation.",
+        "Ensure at least one character from each required pool (upper, lower, digit, symbol).",
+        "Shuffle character positions securely to eliminate predictable prefixes.",
+        "Password length is the single most important factor for cryptographic entropy."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Write a function <code>build_pin(digits_count=4)</code> using <code>secrets.choice(string.digits)</code> that generates a numeric PIN string. Generate a PIN with <code>pin = build_pin(6)</code> and print: <code>PIN length: {len(pin)}, is numeric: {pin.isdigit()}</code>.</p>",
+        "starter": "import secrets\nimport string\n\n# Define build_pin and test with 6 digits\n",
+        "solution": "import secrets\nimport string\n\ndef build_pin(digits_count=4):\n    return \"\".join(secrets.choice(string.digits) for _ in range(digits_count))\n\npin = build_pin(6)\nprint(f\"PIN length: {len(pin)}, is numeric: {pin.isdigit()}\")\n",
+        "expectedOutput": "PIN length: 6, is numeric: True",
+        "hints": [
+          "return ''.join(secrets.choice(string.digits) for _ in range(digits_count))",
+          "Check len(pin) == 6 and pin.isdigit().",
+          "Print formatted: PIN length: {len(pin)}, is numeric: {pin.isdigit()}"
+        ],
+        "tests": "assert len(pin) == 6, 'PIN must be 6 characters long.'\nassert pin.isdigit(), 'PIN must contain only digits.'\nassert OUTPUT.strip() == 'PIN length: 6, is numeric: True', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "project-expense-tracker",
+      "title": "Project: Personal Finance & Expense Tracker",
+      "summary": "Build a modular personal finance manager: category classification, expense records, running budgets, category summaries, and formatted expense reports.",
+      "minutes": 35,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Building a Budget and Expense Tracker"
+        },
+        {
+          "type": "text",
+          "html": "<p>Personal finance applications require combining dictionaries, lists, aggregation functions, and formatted reporting. In this capstone project, we architect an <code>ExpenseTracker</code> capable of logging expenditures, enforcing categories, and generating formatted category breakdowns.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. The ExpenseTracker Implementation"
+        },
+        {
+          "type": "code",
+          "code": "class ExpenseTracker:\n    def __init__(self, monthly_budget=1000.0):\n        self.budget = float(monthly_budget)\n        self.expenses = []\n\n    def add_expense(self, title, amount, category=\"General\"):\n        if amount <= 0:\n            raise ValueError(\"Expense must be positive\")\n        self.expenses.append({\n            \"title\": title,\n            \"amount\": float(amount),\n            \"category\": category\n        })\n\n    def total_spent(self):\n        return sum(e[\"amount\"] for e in self.expenses)\n\n    def category_breakdown(self):\n        breakdown = {}\n        for e in self.expenses:\n            cat = e[\"category\"]\n            breakdown[cat] = breakdown.get(cat, 0.0) + e[\"amount\"]\n        return breakdown\n\ntracker = ExpenseTracker(1500.0)\ntracker.add_expense(\"Groceries\", 85.50, \"Food\")\ntracker.add_expense(\"Coffee\", 14.50, \"Food\")\ntracker.add_expense(\"Metro Pass\", 50.00, \"Transport\")\n\nprint(\"Total spent:\", f\"${tracker.total_spent():.2f}\")\nfor cat, total in sorted(tracker.category_breakdown().items()):\n    print(f\"  {cat}: ${total:.2f}\")\n",
+          "runnable": true,
+          "caption": "Object-oriented expense tracking with category aggregation.",
+          "output": "Total spent: $150.00\n  Food: $100.00\n  Transport: $50.00"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>Data Persistence:</strong> Because <code>tracker.expenses</code> is a list of plain Python dictionaries, persisting the user's data to disk is as simple as calling <code>json.dump(tracker.expenses, file)</code>!</p>"
+        }
+      ],
+      "keyPoints": [
+        "Structure ledger entries using dictionaries with title, amount, and category fields.",
+        "Use dict.get(key, 0.0) or collections.defaultdict to compute group aggregations cleanly.",
+        "Format money values consistently using f-strings with :.2f.",
+        "Encapsulate financial operations into a dedicated class for testability and persistence."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Create a class <code>Tracker</code> with <code>self.spent = []</code>. Add <code>log(amount)</code> that appends <code>amount</code> to <code>spent</code>, and <code>total()</code> that returns <code>sum(self.spent)</code>. Log <code>45.0</code> and <code>55.0</code>, and print: <code>Total spent: $100.00</code>.</p>",
+        "starter": "# Define Tracker class with log and total\n# Log 45.0 and 55.0 and print Total spent: $100.00\n",
+        "solution": "class Tracker:\n    def __init__(self):\n        self.spent = []\n    def log(self, amount):\n        self.spent.append(float(amount))\n    def total(self):\n        return sum(self.spent)\n\nt = Tracker()\nt.log(45.0)\nt.log(55.0)\nprint(f\"Total spent: ${t.total():.2f}\")\n",
+        "expectedOutput": "Total spent: $100.00",
+        "hints": [
+          "def log(self, amount): self.spent.append(float(amount))",
+          "def total(self): return sum(self.spent)",
+          "Print with f'Total spent: ${t.total():.2f}'."
+        ],
+        "tests": "assert t.total() == 100.0, 'Total should be 100.0.'\nassert OUTPUT.strip() == 'Total spent: $100.00', 'Output must match exactly.'"
+      }
+    }
+  ]
+}

@@ -1,0 +1,441 @@
+{
+  "module": {
+    "id": "stdlib-tools",
+    "title": "Standard Library Power Tools",
+    "blurb": "Solve practical problems using regex patterns, dates and times, randomness, and statistics."
+  },
+  "lessons": [
+    {
+      "id": "regex-basics",
+      "title": "Regular Expressions (re module)",
+      "summary": "Master pattern matching fundamentals with re: raw string syntax, character classes, anchors, quantifiers, re.search(), and re.match().",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "What is a Regular Expression?"
+        },
+        {
+          "type": "text",
+          "html": "<p>A <strong>regular expression (regex)</strong> is a specialized syntax for describing text search patterns. Instead of searching for exact substrings, regex lets you match patterns like 'an email address', 'a phone number', or 'three digits followed by an uppercase letter'.<br>Python provides regex support through the standard library <strong><code>re</code></strong> module.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Raw Strings and re.search()"
+        },
+        {
+          "type": "text",
+          "html": "<p>Always write regex patterns using raw string literals <code>r\"pattern\"</code> so Python does not interpret backslashes as escape characters.<br><code>re.search(pattern, text)</code> scans through the string looking for the first location where the pattern matches, returning a <code>Match</code> object or <code>None</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import re\n\nlog = \"2026-09-14 ERROR [worker-3] User 482 failed authentication\"\nmatch = re.search(r\"User (\\d+)\", log)\n\nif match:\n    print(\"Full match:\", match.group(0))\n    print(\"Captured user ID:\", match.group(1))\n",
+          "runnable": true,
+          "caption": "Searching text and extracting captured groups with re.search().",
+          "output": "Full match: User 482\nCaptured user ID: 482"
+        },
+        {
+          "type": "heading",
+          "text": "2. Common Metacharacters and Quantifiers"
+        },
+        {
+          "type": "text",
+          "html": "<p>&bull; <code>\\d</code>: Matches any digit (0-9).<br>&bull; <code>\\w</code>: Matches any alphanumeric character or underscore.<br>&bull; <code>\\s</code>: Matches whitespace (spaces, tabs, newlines).<br>&bull; <code>+</code>: 1 or more repetitions; <code>*</code>: 0 or more repetitions.<br>&bull; <code>^</code>: Start of string; <code>$</code>: End of string.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import re\n\ndef is_valid_username(s):\n    # 3 to 10 alphanumeric characters only\n    return bool(re.match(r\"^[a-zA-Z0-9_]{3,10}$\", s))\n\nprint(\"user_99 valid?\", is_valid_username(\"user_99\"))\nprint(\"no! spaces valid?\", is_valid_username(\"no! spaces\"))\n",
+          "runnable": true,
+          "caption": "Validating input with exact anchors ^ and $.",
+          "output": "user_99 valid? True\nno! spaces valid? False"
+        },
+        {
+          "type": "note",
+          "tone": "warn",
+          "html": "<p><strong>re.match vs re.search:</strong> <code>re.match()</code> checks for a match ONLY at the beginning of the string, while <code>re.search()</code> searches anywhere in the entire text!</p>"
+        }
+      ],
+      "keyPoints": [
+        "Always use raw strings r'...' for regex patterns to prevent Python escape character conflicts.",
+        "re.search() scans the entire string for the first match; re.match() matches only at the start.",
+        "Metacharacters \\d, \\w, \\s represent digits, word characters, and whitespace.",
+        "Use ^ (start) and $ (end) anchors to enforce full-string validation."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Given a message <code>text = \"Contact support at 555-0199 for help.\"</code>, use <code>re.search()</code> with pattern <code>r\"\\d{3}-\\d{4}\"</code> to find the phone number and print: <code>Phone: 555-0199</code>.</p>",
+        "starter": "import re\n\ntext = \"Contact support at 555-0199 for help.\"\n# Search for phone number pattern and print\n",
+        "solution": "import re\n\ntext = \"Contact support at 555-0199 for help.\"\nmatch = re.search(r\"\\d{3}-\\d{4}\", text)\nif match:\n    print(f\"Phone: {match.group(0)}\")\n",
+        "expectedOutput": "Phone: 555-0199",
+        "hints": [
+          "match = re.search(r'\\d{3}-\\d{4}', text)",
+          "match.group(0) gives the matched string.",
+          "Print with f'Phone: {match.group(0)}'."
+        ],
+        "tests": "assert match.group(0) == '555-0199', 'Phone number must be 555-0199.'\nassert OUTPUT.strip() == 'Phone: 555-0199', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "regex-advanced",
+      "title": "Advanced Regex: findall, sub & Groups",
+      "summary": "Master production text extraction and sanitization: re.findall, re.finditer, named groups (?P<name>), and text masking with re.sub.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Extracting All Matches with re.findall"
+        },
+        {
+          "type": "text",
+          "html": "<p>While <code>re.search()</code> finds only the first occurrence, <code>re.findall(pattern, text)</code> extracts <em>all</em> non-overlapping matches as a list of strings.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import re\n\ntext = \"Invoice #1042 for $45.00, Invoice #1043 for $120.50\"\nprices = re.findall(r\"\\$\\d+\\.\\d{2}\", text)\nprint(\"Extracted prices:\", prices)\n",
+          "runnable": true,
+          "caption": "Extracting all matching patterns with re.findall().",
+          "output": "Extracted prices: ['$45.00', '$120.50']"
+        },
+        {
+          "type": "heading",
+          "text": "1. Text Replacement and Masking with re.sub"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>re.sub(pattern, replacement, text)</code> replaces matches with a substitution string or the return value of a callback function\u2014essential for redacting sensitive PII (passwords, credit cards, emails) in logs.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import re\n\nlog = \"User card 4111-2222-3333-4444 charged $99\"\nredacted = re.sub(r\"\\d{4}-\\d{4}-\\d{4}-(\\d{4})\", r\"XXXX-XXXX-XXXX-\\1\", log)\nprint(\"Redacted log:\", redacted)\n",
+          "runnable": true,
+          "caption": "Sanitizing sensitive numbers using backreferences in re.sub().",
+          "output": "Redacted log: User card XXXX-XXXX-XXXX-4444 charged $99"
+        },
+        {
+          "type": "heading",
+          "text": "2. Named Capture Groups"
+        },
+        {
+          "type": "text",
+          "html": "<p>Instead of remembering numeric group indices (like <code>group(1)</code>, <code>group(2)</code>), you can assign semantic names to capture groups using <code>(?P&lt;name&gt;pattern)</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import re\n\npattern = r\"(?P<area>\\d{3})-(?P<local>\\d{3}-\\d{4})\"\nm = re.search(pattern, \"Call 800-555-0199 now\")\nif m:\n    print(\"Area code:\", m.group(\"area\"))\n    print(\"Group dict:\", m.groupdict())\n",
+          "runnable": true,
+          "caption": "Using named capture groups for self-documenting parsing.",
+          "output": "Area code: 800\nGroup dict: {'area': '800', 'local': '555-0199'}"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>Compiling Patterns with re.compile:</strong> If you use the same regex repeatedly inside a loop or request handler, pre-compile it once with <code>pattern = re.compile(...)</code> to avoid recompilation overhead!</p>"
+        }
+      ],
+      "keyPoints": [
+        "re.findall() returns a list of all matching substrings in the target text.",
+        "re.sub(pattern, repl, text) finds and replaces patterns, supporting backreferences like \\1.",
+        "Named capture groups (?P<name>pattern) allow accessing captured data via m.group('name').",
+        "re.compile() caches compiled regex byte-patterns for high-performance loops."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Given a string <code>log = \"Sensitive key: secret_12345 in session secret_99999\"</code>, use <code>re.sub()</code> with pattern <code>r\"secret_\\d+\"</code> to replace all keys with <code>\"[REDACTED]\"</code>, and print the resulting string: <code>Sensitive key: [REDACTED] in session [REDACTED]</code>.</p>",
+        "starter": "import re\n\nlog = \"Sensitive key: secret_12345 in session secret_99999\"\n# Use re.sub to redact secrets and print\n",
+        "solution": "import re\n\nlog = \"Sensitive key: secret_12345 in session secret_99999\"\ncleaned = re.sub(r\"secret_\\d+\", \"[REDACTED]\", log)\nprint(cleaned)\n",
+        "expectedOutput": "Sensitive key: [REDACTED] in session [REDACTED]",
+        "hints": [
+          "re.sub(r'secret_\\d+', '[REDACTED]', log)",
+          "Print the cleaned output string."
+        ],
+        "tests": "assert cleaned == 'Sensitive key: [REDACTED] in session [REDACTED]', 'Secrets must be redacted.'\nassert OUTPUT.strip() == 'Sensitive key: [REDACTED] in session [REDACTED]', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "datetime-dates",
+      "title": "Dates, Times & Timestamps",
+      "summary": "Master calendar data in Python: date, time, and datetime classes, extracting components, working with timestamps, and timezone awareness.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "The datetime Standard Library"
+        },
+        {
+          "type": "text",
+          "html": "<p>Handling time is notoriously complex due to leap years, month lengths, daylight saving transitions, and time zones. Python solves this via the built-in <strong><code>datetime</code></strong> module, which provides dedicated types for dates, times, and combined timestamps.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. date vs. datetime"
+        },
+        {
+          "type": "text",
+          "html": "<p>&bull; <strong><code>datetime.date(year, month, day)</code>:</strong> Calendar date with no concept of hours, minutes, or seconds.<br>&bull; <strong><code>datetime.datetime(year, month, day, hour, minute, second)</code>:</strong> Complete point in time.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from datetime import date, datetime\n\nd = date(2026, 9, 14)\nprint(\"Date:\", d)\nprint(\"Year:\", d.year, \"| Month:\", d.month, \"| Day:\", d.day)\n\ndt = datetime(2026, 9, 14, 15, 30, 0)\nprint(\"ISO format:\", dt.isoformat())\n",
+          "runnable": true,
+          "caption": "Constructing and inspecting date and datetime instances.",
+          "output": "Date: 2026-09-14\nYear: 2026 | Month: 9 | Day: 14\nISO format: 2026-09-14T15:30:00"
+        },
+        {
+          "type": "heading",
+          "text": "2. Timezone Awareness (UTC Standard)"
+        },
+        {
+          "type": "text",
+          "html": "<p>In production cloud services (and Cloudflare Workers), never use naive timestamps without timezones. Always create timezone-aware objects in <strong>UTC</strong> using <code>timezone.utc</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from datetime import datetime, timezone\n\nnow_utc = datetime.now(timezone.utc)\nprint(\"Timezone:\", now_utc.tzinfo)\nprint(\"Is aware?\", now_utc.tzinfo is not None)\n",
+          "runnable": true,
+          "caption": "Creating timezone-aware UTC datetimes.",
+          "output": "Timezone: UTC\nIs aware? True"
+        },
+        {
+          "type": "note",
+          "tone": "warn",
+          "html": "<p><strong>Avoid datetime.utcnow():</strong> Python 3.12 deprecated <code>datetime.utcnow()</code> because it returns a naive datetime that mistakenly looks like local time. Always use <code>datetime.now(timezone.utc)</code>!</p>"
+        }
+      ],
+      "keyPoints": [
+        "datetime.date represents calendar days; datetime.datetime represents full points in time.",
+        "Extract individual calendar units with attributes .year, .month, .day, .hour, .minute.",
+        "Always use timezone-aware timestamps with timezone.utc in production systems.",
+        "The .isoformat() method generates standard ISO-8601 strings accepted by all web APIs."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Using <code>datetime.date</code>, construct an object for December 25, 2026. Extract its components and print: <code>Holiday on 2026-12-25 (Year: 2026)</code>.</p>",
+        "starter": "from datetime import date\n\n# Construct date for 2026-12-25 and print requested format\n",
+        "solution": "from datetime import date\n\nholiday = date(2026, 12, 25)\nprint(f\"Holiday on {holiday} (Year: {holiday.year})\")\n",
+        "expectedOutput": "Holiday on 2026-12-25 (Year: 2026)",
+        "hints": [
+          "holiday = date(2026, 12, 25)",
+          "Print with f'Holiday on {holiday} (Year: {holiday.year})'."
+        ],
+        "tests": "assert holiday == date(2026, 12, 25), 'Date must be 2026-12-25.'\nassert OUTPUT.strip() == 'Holiday on 2026-12-25 (Year: 2026)', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "datetime-parsing",
+      "title": "Date Parsing & Formatting (strptime/strftime)",
+      "summary": "Master time arithmetic and string formatting: timedelta operations, formatting dates with strftime, and parsing incoming API strings with strptime.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Time Durations with timedelta"
+        },
+        {
+          "type": "text",
+          "html": "<p>A <strong><code>timedelta</code></strong> represents a duration of time (the difference between two dates or times). You can add or subtract a <code>timedelta</code> to a <code>datetime</code> to calculate deadlines, expirations, or past intervals.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from datetime import date, timedelta\n\ntoday = date(2026, 9, 14)\ntrial_period = timedelta(days=14)\nexpiry = today + trial_period\n\nprint(\"Today:\", today)\nprint(\"Trial expires:\", expiry)\nprint(\"Days difference:\", (expiry - today).days)\n",
+          "runnable": true,
+          "caption": "Adding and subtracting durations with timedelta.",
+          "output": "Today: 2026-09-14\nTrial expires: 2026-09-28\nDays difference: 14"
+        },
+        {
+          "type": "heading",
+          "text": "1. Formatting with strftime (String From Time)"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>dt.strftime(format)</code> converts a datetime object into a customized, human-readable string using directives:<br>&bull; <code>%Y</code>: 4-digit year (e.g. 2026)<br>&bull; <code>%m</code>: 2-digit month (01-12)<br>&bull; <code>%d</code>: 2-digit day (01-31)<br>&bull; <code>%B</code>: Full month name (e.g. September)<br>&bull; <code>%H</code> & <code>%M</code>: 24-hour time and minutes.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from datetime import datetime\n\ndt = datetime(2026, 9, 14, 18, 45)\nformatted = dt.strftime(\"%B %d, %Y at %I:%M %p\")\nprint(\"Formatted string:\", formatted)\n",
+          "runnable": true,
+          "caption": "Formatting a datetime into custom display text with strftime.",
+          "output": "Formatted string: September 14, 2026 at 06:45 PM"
+        },
+        {
+          "type": "heading",
+          "text": "2. Parsing with strptime (String Parse Time)"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>datetime.strptime(string, format)</code> parses an incoming string (from a form or API response) into a proper <code>datetime</code> object based on the matching format directive.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from datetime import datetime\n\napi_date = \"2026-05-20\"\nparsed_dt = datetime.strptime(api_date, \"%Y-%m-%d\")\nprint(\"Parsed year:\", parsed_dt.year)\nprint(\"Parsed weekday (0=Mon):\", parsed_dt.weekday())\n",
+          "runnable": true,
+          "caption": "Parsing a text date string into a datetime object with strptime.",
+          "output": "Parsed year: 2026\nParsed weekday (0=Mon): 2"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>Memory Trick:</strong> <strong>f</strong> in <code>strftime</code> stands for <strong>format</strong> (datetime &rarr; string). <strong>p</strong> in <code>strptime</code> stands for <strong>parse</strong> (string &rarr; datetime)!</p>"
+        }
+      ],
+      "keyPoints": [
+        "timedelta represents durations and supports addition/subtraction with dates.",
+        "strftime() formats a datetime into a custom string using % directives.",
+        "strptime() parses a string into a datetime object by matching against a pattern.",
+        "Remember: strftime = format to string; strptime = parse from string."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Parse the string <code>entry = \"2026-01-01\"</code> using <code>datetime.strptime</code> with <code>\"%Y-%m-%d\"</code>. Add <code>timedelta(days=30)</code> to it, format the new date with <code>.strftime(\"%Y-%m-%d\")</code>, and print: <code>Target date: 2026-01-31</code>.</p>",
+        "starter": "from datetime import datetime, timedelta\n\nentry = \"2026-01-01\"\n# Parse, add 30 days, format, and print\n",
+        "solution": "from datetime import datetime, timedelta\n\nentry = \"2026-01-01\"\ndt = datetime.strptime(entry, \"%Y-%m-%d\")\ntarget = dt + timedelta(days=30)\nprint(f\"Target date: {target.strftime('%Y-%m-%d')}\")\n",
+        "expectedOutput": "Target date: 2026-01-31",
+        "hints": [
+          "dt = datetime.strptime(entry, '%Y-%m-%d')",
+          "target = dt + timedelta(days=30)",
+          "target.strftime('%Y-%m-%d') formats back to string."
+        ],
+        "tests": "assert target.day == 31, 'Day should be 31.'\nassert OUTPUT.strip() == 'Target date: 2026-01-31', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "random-module",
+      "title": "Randomness & Cryptographic Secrets",
+      "summary": "Master random generation: pseudo-random numbers with random, seeding for reproducible tests, shuffling, choices, and cryptographic security with secrets.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Pseudo-Random Numbers in Python"
+        },
+        {
+          "type": "text",
+          "html": "<p>Computers cannot generate truly random numbers without specialized physical hardware. Instead, Python's <code>random</code> module generates <strong>pseudo-random</strong> numbers using the Mersenne Twister algorithm\u2014a deterministic mathematical formula starting from an initial <em>seed</em>.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Common Random Operations"
+        },
+        {
+          "type": "text",
+          "html": "<p>&bull; <code>random.randint(a, b)</code>: Generates integer $N$ such that $a \\le N \\le b$ (both inclusive).<br>&bull; <code>random.random()</code>: Generates a float in the range $[0.0, 1.0)$.<br>&bull; <code>random.choice(seq)</code>: Selects a single random item from a sequence.<br>&bull; <code>random.sample(seq, k)</code>: Picks $k$ unique elements without replacement.<br>&bull; <code>random.shuffle(list)</code>: Reorders a list in place.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import random\n\nrandom.seed(42)  # Ensures deterministic, reproducible output\nprint(\"Die roll (1..6):\", random.randint(1, 6))\nprint(\"Random float:\", round(random.random(), 3))\nprint(\"Choice:\", random.choice([\"heads\", \"tails\"]))\n",
+          "runnable": true,
+          "caption": "Using pseudo-random functions with a fixed seed.",
+          "output": "Die roll (1..6): 6\nRandom float: 0.025\nChoice: heads"
+        },
+        {
+          "type": "heading",
+          "text": "2. Security Invariant: The secrets Module"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Critical Security Rule:</strong> Never use the <code>random</code> module for security purposes (such as generating passwords, authentication tokens, password reset links, or cryptographic keys)! The Mersenne Twister's internal state can be completely reverse-engineered after observing 624 outputs.<br>Always use the standard library <strong><code>secrets</code></strong> module for cryptographically secure randomness.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import secrets\n\ntoken = secrets.token_hex(16)\nurl_token = secrets.token_urlsafe(16)\nprint(\"Hex token length (chars):\", len(token))\nprint(\"URL-safe token length (chars):\", len(url_token))\n",
+          "runnable": true,
+          "caption": "Generating cryptographically secure tokens with secrets.",
+          "output": "Hex token length (chars): 32\nURL-safe token length (chars): 22"
+        },
+        {
+          "type": "note",
+          "tone": "warn",
+          "html": "<p><strong>sample vs choices:</strong> <code>random.sample(seq, k)</code> selects unique items without replacement. <code>random.choices(seq, k=k)</code> allows replacement (the same item can be picked multiple times) and supports weighting!</p>"
+        }
+      ],
+      "keyPoints": [
+        "random.seed() ensures reproducible test results by locking the pseudo-random generator state.",
+        "random.randint(a, b) includes both endpoints a and b.",
+        "random.choice() selects one element; random.sample() picks k unique elements without replacement.",
+        "Always use the secrets module instead of random for passwords, sessions, and security tokens."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Set <code>random.seed(10)</code>. Use <code>random.choice(['red', 'green', 'blue'])</code> to pick a color, and <code>random.randint(1, 100)</code> to pick a number. Print: <code>Picked {color} with score {score}</code>.</p>",
+        "starter": "import random\n\n# Seed with 10, pick color and number, and print\n",
+        "solution": "import random\n\nrandom.seed(10)\ncolor = random.choice([\"red\", \"green\", \"blue\"])\nscore = random.randint(1, 100)\nprint(f\"Picked {color} with score {score}\")\n",
+        "expectedOutput": "Picked red with score 74",
+        "hints": [
+          "random.seed(10)",
+          "color = random.choice(['red', 'green', 'blue'])",
+          "score = random.randint(1, 100)"
+        ],
+        "tests": "assert color == 'red', 'Color should be red.'\nassert score == 74, 'Score should be 74 with seed 10.'\nassert OUTPUT.strip() == 'Picked red with score 74', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "math-statistics",
+      "title": "Math, Numeric Precision & Statistics",
+      "summary": "Master numerical computation: math module functions, floating-point precision caveats, and summary statistics with statistics.mean, median, and stdev.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Mathematical Computing in Python"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python includes two comprehensive standard library modules for numerical work:<br>&bull; <strong><code>math</code>:</strong> Low-level mathematical functions (trigonometry, logarithms, powers, ceilings, square roots) wrapping C library routines.<br>&bull; <strong><code>statistics</code>:</strong> Statistical metrics (averages, dispersion, medians, standard deviations).</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Essential math Functions"
+        },
+        {
+          "type": "text",
+          "html": "<p>&bull; <code>math.ceil(x)</code>: Rounds up to the nearest integer.<br>&bull; <code>math.floor(x)</code>: Rounds down to the nearest integer.<br>&bull; <code>math.sqrt(x)</code>: Square root.<br>&bull; <code>math.gcd(a, b)</code>: Greatest common divisor.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import math\n\nprint(\"Ceil 4.2:\", math.ceil(4.2))\nprint(\"Floor 4.9:\", math.floor(4.9))\nprint(\"Square root 144:\", math.sqrt(144))\nprint(\"Pi rounded:\", round(math.pi, 4))\n",
+          "runnable": true,
+          "caption": "Performing standard mathematical calculations with math.",
+          "output": "Ceil 4.2: 5\nFloor 4.9: 4\nSquare root 144: 12.0\nPi rounded: 3.1416"
+        },
+        {
+          "type": "heading",
+          "text": "2. Summary Metrics with statistics"
+        },
+        {
+          "type": "text",
+          "html": "<p>The <code>statistics</code> module computes central tendencies:<br>&bull; <code>statistics.mean(data)</code>: Arithmetic average.<br>&bull; <code>statistics.median(data)</code>: Middle value (robust against extreme outliers).<br>&bull; <code>statistics.mode(data)</code>: Most common value.<br>&bull; <code>statistics.stdev(data)</code>: Sample standard deviation measuring dispersion.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import statistics\n\nsalaries = [50000, 55000, 60000, 65000, 250000]  # Skewed by CEO\nprint(\"Mean salary:\", statistics.mean(salaries))\nprint(\"Median salary:\", statistics.median(salaries))\n",
+          "runnable": true,
+          "caption": "Comparing mean vs median on skewed data.",
+          "output": "Mean salary: 96000\nMedian salary: 60000"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>math.isclose for Float Comparisons:</strong> Due to binary representation limits (<code>0.1 + 0.2 != 0.3</code>), never compare floating-point numbers with <code>==</code>. Always use <code>math.isclose(a, b, rel_tol=1e-9)</code>!</p>"
+        }
+      ],
+      "keyPoints": [
+        "math module provides low-level functions: ceil, floor, sqrt, pow, gcd, and constants pi, e.",
+        "statistics module provides summary tools: mean, median, mode, and stdev.",
+        "Median is preferred over mean for data containing extreme outliers.",
+        "Use math.isclose() instead of == when comparing floating-point calculation results."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Given exam marks <code>scores = [70, 85, 90, 75, 80]</code>, calculate the mean and median using the <code>statistics</code> module. Print: <code>Mean: 80.0, Median: 80</code>.</p>",
+        "starter": "import statistics\n\nscores = [70, 85, 90, 75, 80]\n# Calculate mean and median and print\n",
+        "solution": "import statistics\n\nscores = [70, 85, 90, 75, 80]\navg = statistics.mean(scores)\nmed = statistics.median(scores)\nprint(f\"Mean: {avg:.1f}, Median: {med}\")\n",
+        "expectedOutput": "Mean: 80.0, Median: 80",
+        "hints": [
+          "avg = statistics.mean(scores)",
+          "med = statistics.median(scores)",
+          "Print with f'Mean: {avg:.1f}, Median: {med}'."
+        ],
+        "tests": "assert avg == 80.0, 'Mean must be 80.0.'\nassert med == 80, 'Median must be 80.'\nassert OUTPUT.strip() == 'Mean: 80.0, Median: 80', 'Output must match exactly.'"
+      }
+    }
+  ]
+}

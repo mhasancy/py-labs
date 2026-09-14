@@ -1,0 +1,145 @@
+{
+  "lessonId": "pattern-matching",
+  "questions": [
+    {
+      "q": "Which Python version introduced structural pattern matching via match...case?",
+      "options": [
+        "Python 3.6",
+        "Python 3.8",
+        "Python 3.10",
+        "Python 3.12"
+      ],
+      "answer": 2,
+      "explain": "Structural pattern matching was introduced in Python 3.10 via PEP 634.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "pattern-matching-q1"
+    },
+    {
+      "q": "What does this print?<pre>code = 200\nmatch code:\n    case 200:\n        print(\"OK\")\n    case 404:\n        print(\"Not Found\")\n    case _:\n        print(\"Other\")</pre>",
+      "options": [
+        "OK",
+        "Not Found",
+        "Other",
+        "200"
+      ],
+      "answer": 0,
+      "explain": "code matches literal 200, printing 'OK'.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "pattern-matching-q2"
+    },
+    {
+      "q": "What does the wildcard underscore _ represent in a match...case statement?",
+      "options": [
+        "A private variable",
+        "A default/catch-all pattern matching anything",
+        "An error code",
+        "An unused index"
+      ],
+      "answer": 1,
+      "explain": "case _ acts as a wildcard catch-all, matching any value if no prior case matched.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "pattern-matching-q3"
+    },
+    {
+      "q": "What does this print?<pre>status = 500\nmatch status:\n    case 200 | 201:\n        print(\"Success\")\n    case 500 | 502:\n        print(\"Server Error\")\n    case _:\n        print(\"Unknown\")</pre>",
+      "options": [
+        "Success",
+        "Server Error",
+        "Unknown",
+        "500"
+      ],
+      "answer": 1,
+      "explain": "The | operator in a pattern allows matching multiple alternatives (or-pattern). 500 matches 500 | 502.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "pattern-matching-q4"
+    },
+    {
+      "q": "What is an 'if guard' in a match...case statement?",
+      "options": [
+        "A firewall check",
+        "An additional condition appended to a case pattern (case x if condition:)",
+        "A try-except block",
+        "A loop check"
+      ],
+      "answer": 1,
+      "explain": "A guard (case pattern if expr:) ensures the case only matches if the guard expression evaluates to True.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "pattern-matching-q5"
+    },
+    {
+      "q": "What does this print?<pre>point = (0, 5)\nmatch point:\n    case (0, y):\n        print(f\"y-axis: {y}\")\n    case (x, 0):\n        print(f\"x-axis: {x}\")\n    case _:\n        print(\"other\")</pre>",
+      "options": [
+        "y-axis: 5",
+        "x-axis: 0",
+        "other",
+        "None"
+      ],
+      "answer": 0,
+      "explain": "point (0, 5) matches pattern (0, y) and binds y = 5.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "pattern-matching-q6"
+    },
+    {
+      "q": "Which line has a bug in match...case ordering?",
+      "options": [
+        "case _: print('default') before case 200: print('ok')",
+        "case 200: print('ok') before case _: print('default')",
+        "case (x, y): print(x, y)",
+        "case x if x > 0: print('positive')"
+      ],
+      "answer": 0,
+      "explain": "Putting case _ before specific cases catches everything first, rendering subsequent cases unreachable!",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "pattern-matching-q7"
+    },
+    {
+      "q": "What does this print?<pre>val = 15\nmatch val:\n    case x if x > 20:\n        print(\"high\")\n    case x if x > 10:\n        print(\"medium\")\n    case _:\n        print(\"low\")</pre>",
+      "options": [
+        "high",
+        "medium",
+        "low",
+        "15"
+      ],
+      "answer": 1,
+      "explain": "15 > 20 is False, but 15 > 10 is True, matching the second case.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "pattern-matching-q8"
+    },
+    {
+      "q": "Which syntax correctly combines two possible values in one pattern case?",
+      "options": [
+        "case 1 or 2:",
+        "case 1 | 2:",
+        "case [1, 2]:",
+        "case 1, 2:"
+      ],
+      "answer": 1,
+      "explain": "In pattern matching, alternative patterns are separated by pipe |.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "pattern-matching-q9"
+    },
+    {
+      "q": "What does this print?<pre>cmd = [\"load\", \"file.txt\"]\nmatch cmd:\n    case [\"load\", path]:\n        print(f\"Loading {path}\")\n    case _:\n        print(\"Invalid\")</pre>",
+      "options": [
+        "Loading file.txt",
+        "Invalid",
+        "load",
+        "None"
+      ],
+      "answer": 0,
+      "explain": "Structural pattern matching unpacks the 2-element sequence, binding path to 'file.txt'.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "pattern-matching-q10"
+    }
+  ]
+}
