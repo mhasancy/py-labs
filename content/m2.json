@@ -2,256 +2,298 @@
   "module": {
     "id": "flow",
     "title": "Operators and Control Flow",
-    "blurb": "Use operators and decisions to make your Python programs calculate, compare, and repeat work."
+    "blurb": "Master Python operators, user input, smart decision branching, and powerful loops."
   },
   "lessons": [
     {
       "id": "operators",
       "title": "Python Operators",
-      "summary": "You will use Python operators to calculate, compare values, and combine conditions.",
-      "minutes": 12,
+      "summary": "Master arithmetic, assignment, comparison, logical, membership, and identity operators to perform calculations and evaluations.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "heading",
-          "text": "Arithmetic operators"
+          "text": "What Are Operators?"
+        },
+        {
+          "type": "text",
+          "html": "<p>In Python, <strong>operators</strong> are special symbols that perform operations on values and variables. The values an operator acts upon are called <em>operands</em>. For example, in the expression <code>total = 10 + 5</code>, the symbols <code>=</code> and <code>+</code> are operators, while <code>10</code> and <code>5</code> are operands.</p><p>Python provides several categories of operators to handle arithmetic, update variables, test conditions, and combine logical expressions.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Arithmetic Operators"
+        },
+        {
+          "type": "text",
+          "html": "<p>Arithmetic operators are used to perform mathematical calculations. Python includes familiar basic math operations, plus specialized division and exponent tools:</p>"
         },
         {
           "type": "table",
           "headers": [
             "Operator",
-            "Meaning",
+            "Name",
+            "Description",
             "Example"
           ],
           "rows": [
             [
               "+",
               "Addition",
-              "2 + 3 gives 5"
+              "Adds two numbers together",
+              "5 + 3 &rarr; 8"
             ],
             [
               "-",
               "Subtraction",
-              "7 - 2 gives 5"
+              "Subtracts the right operand from the left",
+              "10 - 4 &rarr; 6"
             ],
             [
               "*",
               "Multiplication",
-              "4 * 3 gives 12"
+              "Multiplies two numbers",
+              "4 * 3 &rarr; 12"
             ],
             [
               "/",
               "Division",
-              "7 / 2 gives 3.5"
+              "Divides left by right (always returns a float)",
+              "7 / 2 &rarr; 3.5"
             ],
             [
               "//",
-              "Floor division",
-              "7 // 2 gives 3"
+              "Floor Division",
+              "Divides and rounds down to the nearest integer",
+              "7 // 2 &rarr; 3"
             ],
             [
               "%",
-              "Remainder",
-              "7 % 2 gives 1"
+              "Modulus",
+              "Returns the remainder of integer division",
+              "7 % 2 &rarr; 1"
             ],
             [
               "**",
-              "Power",
-              "2 ** 3 gives 8"
+              "Exponentiation",
+              "Raises the left number to the power of the right",
+              "2 ** 3 &rarr; 8"
             ]
           ]
         },
         {
           "type": "code",
-          "code": "total = 17\npeople = 4\nprint(total // people)\nprint(total % people)\nprint(2 ** 5)\n",
+          "code": "total_candies = 17\nchildren = 4\n\neach_child = total_candies // children\nleftover = total_candies % children\nexact_share = total_candies / children\n\nprint(f\"Each child receives: {each_child}\")\nprint(f\"Candies left over: {leftover}\")\nprint(f\"Exact decimal share: {exact_share}\")\nprint(f\"2 to the 5th power: {2 ** 5}\")\n",
           "runnable": true,
-          "caption": "Arithmetic operators can split a total and calculate powers.",
-          "output": "4\n1\n32"
+          "caption": "Arithmetic operators in action: floor division, modulus, and powers.",
+          "output": "Each child receives: 4\nCandies left over: 1\nExact decimal share: 4.25\n2 to the 5th power: 32"
         },
         {
-          "type": "text",
-          "html": "<p><code>17 // 4</code> keeps only the whole-number result, so it prints <code>4</code>. <code>17 % 4</code> prints the leftover <code>1</code>. Finally, <code>2 ** 5</code> means 2 to the fifth power, which is 32.</p>"
+          "type": "note",
+          "variant": "tip",
+          "html": "<p><strong>Pro-Tip:</strong> The modulus operator <code>%</code> is the standard way to test whether a number is even or odd. If <code>number % 2 == 0</code>, the number is even; if <code>number % 2 != 0</code>, it is odd.</p>"
         },
         {
           "type": "heading",
-          "text": "Assignment and comparison"
+          "text": "2. Assignment Operators"
+        },
+        {
+          "type": "text",
+          "html": "<p>Assignment operators store values into variables. The simple assignment operator <code>=</code> binds a value to a name. Python also provides <strong>augmented assignment operators</strong> (shortcuts) that perform a calculation and store the result back into the same variable in one step.</p>"
         },
         {
           "type": "table",
           "headers": [
             "Operator",
-            "Meaning",
-            "Example"
+            "Equivalent To",
+            "Description"
           ],
           "rows": [
             [
-              "=",
-              "Assign a value",
-              "score = 10"
+              "x = 10",
+              "x = 10",
+              "Assigns 10 to variable x"
             ],
             [
-              "+=",
-              "Add, then assign",
-              "score += 2"
+              "x += 5",
+              "x = x + 5",
+              "Adds 5 to x and updates x"
             ],
             [
-              "-=",
-              "Subtract, then assign",
-              "score -= 2"
+              "x -= 3",
+              "x = x - 3",
+              "Subtracts 3 from x and updates x"
             ],
             [
-              "*=",
-              "Multiply, then assign",
-              "score *= 2"
+              "x *= 2",
+              "x = x * 2",
+              "Multiplies x by 2 and updates x"
             ],
             [
-              "/=",
-              "Divide, then assign",
-              "score /= 2"
+              "x /= 4",
+              "x = x / 4",
+              "Divides x by 4 and updates x (float)"
+            ],
+            [
+              "x //= 2",
+              "x = x // 2",
+              "Floor divides x by 2 and updates x"
+            ],
+            [
+              "x %= 3",
+              "x = x % 3",
+              "Calculates remainder modulo 3 and updates x"
             ]
           ]
         },
         {
+          "type": "code",
+          "code": "points = 10\npoints += 5   # points is now 15\npoints *= 2   # points is now 30\npoints -= 6   # points is now 24\nprint(f\"Final score: {points}\")\n",
+          "runnable": true,
+          "caption": "Augmented assignment modifies variables cleanly in place.",
+          "output": "Final score: 24"
+        },
+        {
+          "type": "heading",
+          "text": "3. Comparison Operators"
+        },
+        {
+          "type": "text",
+          "html": "<p>Comparison operators compare two values and evaluate to a boolean: <code>True</code> or <code>False</code>. They form the foundation of conditional logic.</p>"
+        },
+        {
           "type": "table",
           "headers": [
             "Operator",
             "Meaning",
-            "Example"
+            "Example",
+            "Result"
           ],
           "rows": [
             [
               "==",
               "Equal to",
-              "5 == 5"
+              "5 == 5",
+              "True"
             ],
             [
               "!=",
               "Not equal to",
-              "5 != 3"
+              "5 != 3",
+              "True"
             ],
             [
               ">",
               "Greater than",
-              "5 > 3"
+              "7 > 2",
+              "True"
             ],
             [
               "<",
               "Less than",
-              "3 < 5"
+              "2 < 7",
+              "True"
             ],
             [
               ">=",
               "Greater than or equal to",
-              "5 >= 5"
+              "5 >= 5",
+              "True"
             ],
             [
               "<=",
               "Less than or equal to",
-              "3 <= 5"
+              "4 <= 5",
+              "True"
             ]
           ]
         },
         {
-          "type": "code",
-          "code": "score = 8\nscore += 4\nprint(score)\nprint(score >= 10)\nprint(score == 12)\n",
-          "runnable": true,
-          "caption": "Assignment updates a variable, and comparison operators produce Boolean values.",
-          "output": "12\nTrue\nTrue"
-        },
-        {
-          "type": "text",
-          "html": "<p><code>+=</code> adds 4 to the current score, so the first line is 12. The next two comparisons ask whether 12 meets each condition. Both answers are <code>True</code>.</p>"
+          "type": "note",
+          "tone": "warn",
+          "html": "<p><strong>Crucial Beginner Trap:</strong> Do not confuse single <code>=</code> with double <code>==</code>! A single <code>=</code> <em>assigns</em> a value (<code>age = 18</code>). A double <code>==</code> <em>compares</em> two values (<code>age == 18</code>).</p>"
         },
         {
           "type": "heading",
-          "text": "Logical membership and identity"
+          "text": "4. Logical Operators"
+        },
+        {
+          "type": "text",
+          "html": "<p>Logical operators combine two or more conditions: <code>and</code>, <code>or</code>, and <code>not</code>.</p>"
         },
         {
           "type": "table",
           "headers": [
             "Operator",
             "Meaning",
-            "Example"
+            "Rule"
           ],
           "rows": [
             [
               "and",
-              "True when both conditions are true",
-              "age >= 18 and has_ticket"
+              "Logical AND",
+              "True only if BOTH conditions are True"
             ],
             [
               "or",
-              "True when either condition is true",
-              "is_weekend or is_holiday"
+              "Logical OR",
+              "True if AT LEAST ONE condition is True"
             ],
             [
               "not",
-              "Reverses a Boolean value",
-              "not is_closed"
-            ]
-          ]
-        },
-        {
-          "type": "table",
-          "headers": [
-            "Operator",
-            "Meaning",
-            "Example"
-          ],
-          "rows": [
-            [
-              "in",
-              "Value appears in a collection",
-              "'a' in 'cat'"
-            ],
-            [
-              "not in",
-              "Value does not appear in a collection",
-              "4 not in [1, 2, 3]"
-            ]
-          ]
-        },
-        {
-          "type": "table",
-          "headers": [
-            "Operator",
-            "Meaning",
-            "Example"
-          ],
-          "rows": [
-            [
-              "is",
-              "Checks whether two names refer to the same object",
-              "item is None"
-            ],
-            [
-              "is not",
-              "Checks whether two names do not refer to the same object",
-              "item is not None"
+              "Logical NOT",
+              "Reverses truth value: True becomes False, False becomes True"
             ]
           ]
         },
         {
           "type": "code",
-          "code": "age = 20\nhas_ticket = True\nword = 'python'\nvalue = None\nprint(age >= 18 and has_ticket)\nprint('py' in word)\nprint(value is None)\nprint(2 + 3 * 4)\n",
+          "code": "age = 20\nhas_license = True\nhas_car = False\n\ncan_drive = age >= 18 and has_license\ncan_travel = has_car or can_drive\nneeds_permit = not has_license\n\nprint(f\"Can legally drive: {can_drive}\")\nprint(f\"Can travel: {can_travel}\")\nprint(f\"Needs learner permit: {needs_permit}\")\n",
           "runnable": true,
-          "caption": "Logical, membership, and identity operators help you test values.",
-          "output": "True\nTrue\nTrue\n14"
+          "caption": "Combining decisions with and, or, and not.",
+          "output": "Can legally drive: True\nCan travel: True\nNeeds learner permit: False"
+        },
+        {
+          "type": "heading",
+          "text": "5. Membership and Identity Operators"
         },
         {
           "type": "text",
-          "html": "<p>The first three tests are true: the age and ticket conditions both pass, <code>'py'</code> appears in the word, and the value is exactly <code>None</code>. Python follows precedence rules: multiplication happens before addition, so <code>2 + 3 * 4</code> is 14. Use parentheses when you want to make the order clear.</p>"
+          "html": "<p>Python includes two expressive operator types that read like plain English:<br>&bull; <strong>Membership operators</strong> (<code>in</code>, <code>not in</code>): Test if a value exists within a sequence (like a string, list, or tuple).<br>&bull; <strong>Identity operators</strong> (<code>is</code>, <code>is not</code>): Test if two variables refer to the exact same location in memory (used primarily with <code>None</code>).</p>"
+        },
+        {
+          "type": "code",
+          "code": "allowed_fruits = ['apple', 'banana', 'orange']\nprint('apple' in allowed_fruits)\nprint('grape' not in allowed_fruits)\n\nstatus = None\nprint(status is None)\nprint(status is not None)\n",
+          "runnable": true,
+          "caption": "Checking membership with in, and checking None with is.",
+          "output": "True\nTrue\nTrue\nFalse"
+        },
+        {
+          "type": "heading",
+          "text": "6. Operator Precedence"
+        },
+        {
+          "type": "text",
+          "html": "<p>Just like in mathematics, Python evaluates operators according to precedence rules (PEMDAS). Exponents (<code>**</code>) happen first, followed by multiplication/division (<code>*</code>, <code>/</code>, <code>//</code>, <code>%</code>), then addition/subtraction (<code>+</code>, <code>-</code>), comparison operators, and finally logical operators (<code>not</code>, <code>and</code>, <code>or</code>).<br>Always use parentheses <code>(...)</code> whenever you want to clarify the order of operations!</p>"
+        },
+        {
+          "type": "code",
+          "code": "result1 = 2 + 3 * 4\nresult2 = (2 + 3) * 4\nprint(f\"Without parentheses: {result1}\")\nprint(f\"With parentheses: {result2}\")\n",
+          "runnable": true,
+          "caption": "Parentheses override standard precedence.",
+          "output": "Without parentheses: 14\nWith parentheses: 20"
         }
       ],
       "keyPoints": [
-        "Use // for whole-number division and % for a remainder.",
-        "Compound assignment updates a variable in place.",
-        "Comparisons produce True or False.",
-        "Use in for membership and is mainly for None.",
-        "Parentheses make evaluation order clear."
+        "Arithmetic operators calculate numbers; // rounds down to integer, % gives the remainder.",
+        "Augmented assignment (+=, *=) updates variables in place.",
+        "Comparison operators (==, !=, <, >) return True or False.",
+        "Logical operators (and, or, not) combine multiple conditions.",
+        "The in operator tests membership; is checks identity against None.",
+        "Parentheses guarantee exact calculation order."
       ],
       "quiz": [
         {
-          "q": "What does 14 // 3 return?",
+          "q": "What does 14 // 3 return in Python?",
           "options": [
             "4",
             "4.0",
@@ -259,10 +301,10 @@
             "5"
           ],
           "answer": 0,
-          "explain": "Floor division keeps the whole-number quotient."
+          "explain": "Floor division // divides and discards any fractional part, yielding 4."
         },
         {
-          "q": "Which operator checks whether 'a' appears in 'cat'?",
+          "q": "Which operator checks whether an item exists inside a list?",
           "options": [
             "is",
             "==",
@@ -270,10 +312,10 @@
             "and"
           ],
           "answer": 2,
-          "explain": "The in operator checks membership in a string or other collection."
+          "explain": "The in operator tests whether an item is a member of a collection."
         },
         {
-          "q": "What is printed by 2 + 3 * 4?",
+          "q": "What is the value of 2 + 3 * 4?",
           "options": [
             "20",
             "14",
@@ -281,7 +323,7 @@
             "11"
           ],
           "answer": 1,
-          "explain": "Multiplication has higher precedence than addition."
+          "explain": "Multiplication has higher precedence than addition, so 3 * 4 = 12, then 2 + 12 = 14."
         }
       ],
       "exercise": {
@@ -298,113 +340,229 @@
       }
     },
     {
-      "id": "input-output",
-      "title": "Input, Output and f-strings",
-      "summary": "You will format output clearly and understand how text entered with input becomes a string.",
-      "minutes": 12,
+      "id": "operator-precedence",
+      "title": "Operator Precedence and Truthiness",
+      "summary": "Master the PEMDAS order of operations in Python, short-circuit boolean logic, and truthy/falsy evaluation rules.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "heading",
-          "text": "Printing values"
-        },
-        {
-          "type": "code",
-          "code": "name = 'Mina'\npoints = 42\nprint('Player:', name, 'Points:', points)\nprint('Ready', end='!\\n')\n",
-          "runnable": true,
-          "caption": "print() can display several values and can change its ending.",
-          "output": "Player: Mina Points: 42\nReady!"
+          "text": "Order of Operations in Python"
         },
         {
           "type": "text",
-          "html": "<p><code>print()</code> puts spaces between separate values, so the first line is easy to read. Its usual ending is a new line. Here <code>end='!\\n'</code> changes that ending to an exclamation mark and then a new line.</p>"
+          "html": "<p>When an expression contains multiple operators, Python evaluates them according to strict <strong>operator precedence</strong> rules (often remembered as PEMDAS: Parentheses, Exponentiation, Multiplication/Division, Addition/Subtraction).</p><p>Multiplication and division always take precedence over addition and subtraction, unless parentheses force a different evaluation order.</p>"
+        },
+        {
+          "type": "code",
+          "code": "result1 = 2 + 3 * 4\nresult2 = (2 + 3) * 4\nprint(\"Without parens:\", result1)\nprint(\"With parens:\", result2)\n",
+          "runnable": true,
+          "caption": "Parentheses override standard operator precedence.",
+          "output": "Without parens: 14\nWith parens: 20"
         },
         {
           "type": "heading",
-          "text": "Formatting strings"
-        },
-        {
-          "type": "code",
-          "code": "item = 'notebook'\nprice = 3.5\nquantity = 4\nprint(f'{quantity} {item}s cost ${price * quantity:.2f}')\nprint(f'Next quantity: {quantity + 1}')\n",
-          "runnable": true,
-          "caption": "An f-string puts variables and expressions directly inside text.",
-          "output": "4 notebooks cost $14.00\nNext quantity: 5"
+          "text": "Boolean Precedence: not, and, or"
         },
         {
           "type": "text",
-          "html": "<p>Put an <code>f</code> before a quoted string to make an f-string. Curly braces hold a value or expression. <code>:.2f</code> formats the price with exactly two digits after the decimal point.</p>"
-        },
-        {
-          "type": "code",
-          "code": "visitors = 1234567\ncity = 'Lima'\nprint(f'{city} had {visitors:,} visitors.')\nprint('{} has {} letters.'.format('Python', 6))\n",
-          "runnable": true,
-          "caption": "Formatting can add thousands separators, and str.format() is another option.",
-          "output": "Lima had 1,234,567 visitors.\nPython has 6 letters."
-        },
-        {
-          "type": "text",
-          "html": "<p>The <code>:</code> inside an f-string starts a format instruction. The <code>,</code> instruction adds thousands separators. You may also use <code>str.format()</code>, as in the second line, but f-strings are often easier to read.</p>"
+          "html": "<p>Logical operators also have an order of precedence:<br>1. <code>not</code> has the highest precedence.<br>2. <code>and</code> evaluates next.<br>3. <code>or</code> evaluates last.</p><p>Therefore, <code>True or False and False</code> evaluates <code>False and False</code> first (resulting in <code>False</code>), and then <code>True or False</code> (resulting in <code>True</code>).</p>"
         },
         {
           "type": "heading",
-          "text": "Getting user input"
+          "text": "Truthy and Falsy Values"
+        },
+        {
+          "type": "text",
+          "html": "<p>In Python, every object can be tested for truth value. The following values are considered <strong>falsy</strong>:<br>&bull; <code>None</code> and <code>False</code><br>&bull; Numerical zero: <code>0</code>, <code>0.0</code><br>&bull; Empty sequences and collections: <code>\"\"</code>, <code>[]</code>, <code>()</code>, <code>{}</code>, <code>set()</code></p><p>All other objects are considered <strong>truthy</strong>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "cart = []\nstatus = \"Items in cart\" if cart else \"Cart is empty\"\nprint(status)\n",
+          "runnable": true,
+          "caption": "Testing truthiness directly in an expression.",
+          "output": "Cart is empty"
         },
         {
           "type": "note",
-          "variant": "info",
-          "html": "<p><code>input()</code> pauses a program and returns what the user types as a <strong>string</strong>. This course runner cannot provide live typing, so examples use a variable such as <code>entered_age = '12'</code> instead. Convert text with <code>int()</code> when you need a whole number.</p>"
-        },
-        {
-          "type": "code",
-          "code": "entered_age = '12'\nage = int(entered_age)\nprint(f'Next year you will be {age + 1}.')\n",
-          "runnable": true,
-          "caption": "This simulates text that a user could have entered.",
-          "output": "Next year you will be 13."
-        },
-        {
-          "type": "text",
-          "html": "<p>The simulated value starts as text. <code>int()</code> changes <code>'12'</code> into the number 12, so Python can add 1 before printing the sentence.</p>"
+          "variant": "tip",
+          "html": "<p><strong>Short-Circuit Evaluation:</strong> Python stops evaluating boolean expressions as soon as the truth value is determined. In <code>A or B</code>, if <code>A</code> is truthy, <code>B</code> is never even evaluated!</p>"
         }
       ],
       "keyPoints": [
-        "print() displays values and normally starts a new line after them.",
-        "F-strings use curly braces for values and expressions.",
-        "Use :.2f for two decimal places and :, for thousands separators.",
-        "str.format() is an older formatting style you may still see.",
-        "Text returned by input() must be converted for numeric math."
+        "Parentheses have the highest precedence and clarify developer intent.",
+        "Exponentiation ** binds right-to-left, while arithmetic binds left-to-right.",
+        "Logical precedence follows: not > and > or.",
+        "Empty collections, 0, None, and False are falsy; all other values are truthy.",
+        "Python short-circuits boolean evaluations to save computation."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Calculate the final price of an item costing <code>100</code> with a <code>15</code>% discount and <code>5</code> dollars shipping. Formula: <code>price * (1 - 0.15) + shipping</code>. Print the resulting amount.</p>",
+        "starter": "price = 100\ndiscount = 0.15\nshipping = 5\n# Calculate and print total\n",
+        "solution": "price = 100\ndiscount = 0.15\nshipping = 5\ntotal = price * (1 - discount) + shipping\nprint(total)\n",
+        "expectedOutput": "90.0",
+        "hints": [
+          "Use parentheses to calculate (1 - discount) first.",
+          "Multiply price by (1 - discount), then add shipping.",
+          "print(total)"
+        ],
+        "tests": "assert '90.0' in OUTPUT, 'Expected 90.0 printed.'\n"
+      }
+    },
+    {
+      "id": "input-output",
+      "title": "Input, Output and f-strings",
+      "summary": "Master program communication: format output using print(), sep, end, and f-strings, and capture user input safely.",
+      "minutes": 15,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Communicating with Your Program"
+        },
+        {
+          "type": "text",
+          "html": "<p>Every interactive program needs a way to receive information from the outside world (<strong>Input</strong>) and show results back to the user (<strong>Output</strong>). In Python, standard input and output are handled by two foundational built-in functions: <code>input()</code> and <code>print()</code>.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Mastering print() and Separators"
+        },
+        {
+          "type": "text",
+          "html": "<p>You already know that <code>print()</code> displays text. When you pass multiple arguments separated by commas, Python prints each one in order. By default, it places a single space between them.</p><p>You can customize this spacing with the optional <code>sep</code> (separator) parameter:</p>"
+        },
+        {
+          "type": "code",
+          "code": "print(\"Python\", \"is\", \"awesome\")\nprint(\"2026\", \"09\", \"14\", sep=\"-\")\nprint(\"user\", \"example.com\", sep=\"@\")\nprint(\"A\", \"B\", \"C\", sep=\" | \")\n",
+          "runnable": true,
+          "caption": "The sep parameter controls the character between multiple arguments.",
+          "output": "Python is awesome\n2026-09-14\nuser@example.com\nA | B | C"
+        },
+        {
+          "type": "heading",
+          "text": "2. Controlling Line Endings with end"
+        },
+        {
+          "type": "text",
+          "html": "<p>By default, every <code>print()</code> call appends an invisible newline character (<code>\"\\n\"</code>) at the end, so the next <code>print()</code> starts on a fresh line. You can change this behavior using the <code>end</code> parameter.</p>"
+        },
+        {
+          "type": "code",
+          "code": "print(\"Loading\", end=\"... \")\nprint(\"Working\", end=\"... \")\nprint(\"Complete!\")\n",
+          "runnable": true,
+          "caption": "The end parameter keeps subsequent prints on the same line.",
+          "output": "Loading... Working... Complete!"
+        },
+        {
+          "type": "heading",
+          "text": "3. Modern Output Formatting with f-Strings"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python 3.6 introduced <strong>f-strings</strong> (Formatted String Literals). They are the cleanest, fastest, and most readable way to embed variables and expressions inside strings.<br>To create an f-string, place the letter <code>f</code> immediately before the opening quotation mark, and place any variable name or Python calculation inside curly braces <code>{...}</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "name = \"Sarah\"\nage = 28\nitem = \"mechanical keyboard\"\nprice = 149.99\n\nprint(f\"{name} is {age} years old.\")\nprint(f\"In 5 years, {name} will be {age + 5}.\")\nprint(f\"The {item} costs ${price}.\")\n",
+          "runnable": true,
+          "caption": "f-strings embed variables and expressions directly inside curly braces.",
+          "output": "Sarah is 28 years old.\nIn 5 years, Sarah will be 33.\nThe mechanical keyboard costs $149.99."
+        },
+        {
+          "type": "heading",
+          "text": "4. Number Formatting in f-Strings"
+        },
+        {
+          "type": "text",
+          "html": "<p>f-strings also provide powerful formatting specifiers using a colon <code>:</code> inside the braces:<br>&bull; <code>{price:.2f}</code>: Formats a floating-point number to exactly 2 decimal places.<br>&bull; <code>{number:,}</code>: Inserts comma separators for large thousands (e.g. <code>1,000,000</code>).<br>&bull; <code>{rate:.1%}</code>: Formats a ratio as a percentage.</p>"
+        },
+        {
+          "type": "code",
+          "code": "pi = 3.1415926535\npopulation = 8400000\naccuracy = 0.9675\n\nprint(f\"Pi to two decimal places: {pi:.2f}\")\nprint(f\"City population: {population:,}\")\nprint(f\"Model accuracy: {accuracy:.1%}\")\n",
+          "runnable": true,
+          "caption": "Formatting numbers with decimal precision, commas, and percentages.",
+          "output": "Pi to two decimal places: 3.14\nCity population: 8,400,000\nModel accuracy: 96.8%"
+        },
+        {
+          "type": "heading",
+          "text": "5. Capturing Input with input()"
+        },
+        {
+          "type": "text",
+          "html": "<p>The <code>input()</code> function pauses program execution, displays an optional prompt message on the screen, and waits for the user to type an answer and press <strong>Enter</strong>.</p>"
+        },
+        {
+          "type": "syntax",
+          "caption": "Capturing input into a variable",
+          "code": "user_name = input(\"Enter your name: \")\nprint(f\"Hello, {user_name}!\")\n"
+        },
+        {
+          "type": "heading",
+          "text": "6. The #1 Input Trap: Strings vs. Numbers"
+        },
+        {
+          "type": "note",
+          "tone": "warn",
+          "html": "<p><strong>CRITICAL RULE:</strong> <code>input()</code> <em>ALWAYS</em> returns the user's input as text (a <code>str</code>), even if they typed numbers! If a user enters <code>10</code> and <code>20</code>, Python reads them as <code>\"10\"</code> and <code>\"20\"</code>. Adding them with <code>+</code> will join the text to produce <code>\"1020\"</code>, not <code>30</code>!</p>"
+        },
+        {
+          "type": "heading",
+          "text": "7. Converting User Input for Calculations"
+        },
+        {
+          "type": "text",
+          "html": "<p>To perform math with input, you must explicitly convert (cast) the string using <code>int()</code> for whole numbers or <code>float()</code> for decimals.</p>"
+        },
+        {
+          "type": "code",
+          "code": "raw_val1 = \"15\"\nraw_val2 = \"25\"\n\nconcatenated = raw_val1 + raw_val2\nsum_math = int(raw_val1) + int(raw_val2)\n\nprint(f\"String concatenation: {concatenated}\")\nprint(f\"Converted math sum: {sum_math}\")\n",
+          "runnable": true,
+          "caption": "Always convert input strings to int or float before performing math.",
+          "output": "String concatenation: 1525\nConverted math sum: 40"
+        }
+      ],
+      "keyPoints": [
+        "print() separates items with spaces and ends with a newline by default.",
+        "Customize output with sep='...' and end='...'.",
+        "f-strings (f'{var}') embed variables and expressions directly into text.",
+        "Format floats with :.2f and add thousand separators with :, inside f-strings.",
+        "input() pauses the program and always returns a string.",
+        "Convert numeric input using int() or float() before calculating."
       ],
       "quiz": [
         {
-          "q": "Which f-string format shows 3.5 as 3.50?",
+          "q": "What is the default separator between items in print()?",
           "options": [
-            "{3.5:,}",
-            "{3.5:.2f}",
-            "{3.5:int}",
-            "{3.5:2}"
+            "A space",
+            "A comma",
+            "A newline",
+            "A tab"
           ],
-          "answer": 1,
-          "explain": ":.2f formats a number with two digits after the decimal point."
+          "answer": 0,
+          "explain": "By default, print() puts a single space between each argument."
         },
         {
-          "q": "What type of value does input() return?",
+          "q": "What does input() always return?",
           "options": [
-            "int",
-            "float",
-            "str",
-            "bool"
+            "A string",
+            "An integer",
+            "A boolean",
+            "A float"
           ],
-          "answer": 2,
-          "explain": "input() returns the entered characters as a string."
+          "answer": 0,
+          "explain": "input() always returns the entered data as a string (str)."
         },
         {
-          "q": "What does the :, format instruction add to a large number?",
+          "q": "Which f-string specifier adds comma separators to large numbers?",
           "options": [
-            "Decimal places",
-            "Thousands separators",
-            "A percent sign",
-            "Leading zeroes"
+            ",",
+            ".2f",
+            "%",
+            "$"
           ],
-          "answer": 1,
-          "explain": "The comma format instruction adds separators such as 1,000."
+          "answer": 0,
+          "explain": "Using :, inside an f-string adds standard thousands commas (e.g. 10,000)."
         }
       ],
       "exercise": {
@@ -423,74 +581,153 @@
     {
       "id": "if-else",
       "title": "if...elif...else Statements",
-      "summary": "You will choose which code runs by writing conditions with if, elif, and else.",
-      "minutes": 13,
+      "summary": "Direct program flow and make decisions using if, elif, and else conditional statements, chained comparisons, and truthiness.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "heading",
-          "text": "Basic if statements"
-        },
-        {
-          "type": "syntax",
-          "html": "<p>Start with <code>if</code>, put a colon after the condition, and indent the code that belongs to it.</p>",
-          "code": "if condition:\n    do_this()\nelse:\n    do_that()\n"
-        },
-        {
-          "type": "code",
-          "code": "temperature = 28\nif temperature > 30:\n    print('Hot day')\nelse:\n    print('Not a hot day')\n",
-          "runnable": true,
-          "caption": "An if statement runs one branch when its condition is true.",
-          "output": "Not a hot day"
+          "text": "Making Decisions in Code"
         },
         {
           "type": "text",
-          "html": "<p><code>temperature &gt; 30</code> is false because 28 is not greater than 30. Python skips the indented <code>if</code> block and runs the <code>else</code> block instead.</p>"
+          "html": "<p>Real programs cannot simply execute the same instructions every time they run. They must make decisions based on changing data: If a user enters the right password, log them in; if the weather is raining, suggest an umbrella; else, suggest sunglasses.<br>In Python, we build decision logic using <strong>conditional statements</strong>: <code>if</code>, <code>elif</code>, and <code>else</code>.</p>"
         },
         {
           "type": "heading",
-          "text": "Truthiness and elif"
+          "text": "1. The Basic if Statement"
         },
         {
           "type": "text",
-          "html": "<p>A condition is something Python can treat as true or false. Non-empty strings and non-zero numbers are truthy; empty strings, zero, and <code>None</code> are falsy. You can use these values directly in a condition.</p>"
+          "html": "<p>An <code>if</code> statement evaluates a condition. If the condition evaluates to <code>True</code>, Python executes the indented block of code directly below it. If the condition is <code>False</code>, Python skips that block entirely.</p>"
         },
         {
           "type": "code",
-          "code": "score = 82\nif score >= 90:\n    grade = 'A'\nelif score >= 80:\n    grade = 'B'\nelif score >= 70:\n    grade = 'C'\nelse:\n    grade = 'D'\nprint(grade)\nprint('has text' if 'go' else 'empty')\n",
+          "code": "temperature = 32\n\nif temperature > 30:\n    print(\"It is hot outside!\")\n    print(\"Stay hydrated.\")\n\nprint(\"Have a wonderful day.\")\n",
           "runnable": true,
-          "caption": "Use elif for more choices and a conditional expression for a short choice.",
-          "output": "B\nhas text"
+          "caption": "The indented block runs only when temperature > 30 evaluates to True.",
+          "output": "It is hot outside!\nStay hydrated.\nHave a wonderful day."
         },
         {
           "type": "text",
-          "html": "<p>Python tests an <code>if</code>/<code>elif</code> chain from top to bottom and runs the first matching branch. The one-line conditional expression reads as: choose <code>'has text'</code> if <code>'go'</code> is truthy; otherwise choose <code>'empty'</code>.</p>"
+          "html": "<p>Notice that <code>Have a wonderful day.</code> is not indented. That means it is outside the <code>if</code> statement and always runs, regardless of the temperature.</p>"
         },
         {
           "type": "heading",
-          "text": "Nested conditions and match"
-        },
-        {
-          "type": "code",
-          "code": "member = True\nage = 16\nif member:\n    if age < 18:\n        print('Junior member')\n    else:\n        print('Adult member')\n\ncommand = 'start'\nmatch command:\n    case 'start':\n        print('Starting')\n    case 'stop':\n        print('Stopping')\n    case _:\n        print('Unknown command')\n",
-          "runnable": true,
-          "caption": "You can nest an if inside another if; match-case can select from fixed values.",
-          "output": "Junior member\nStarting"
+          "text": "2. Two-Way Branching: if...else"
         },
         {
           "type": "text",
-          "html": "<p>The second <code>if</code> runs only because <code>member</code> is true. The <code>match</code> statement compares one value with cases; the underscore case is a fallback when no earlier case matches.</p>"
+          "html": "<p>When you want one action if a condition is met and a fallback action if it is not, use <code>if...else</code>. Exactly one branch will run\u2014never both, and never neither.</p>"
+        },
+        {
+          "type": "code",
+          "code": "age = 16\n\nif age >= 18:\n    print(\"Eligible to vote.\")\nelse:\n    print(\"Not old enough to vote yet.\")\n",
+          "runnable": true,
+          "caption": "if...else guarantees one of the two blocks executes.",
+          "output": "Not old enough to vote yet."
+        },
+        {
+          "type": "heading",
+          "text": "3. Multi-Way Decisions: if...elif...else"
+        },
+        {
+          "type": "text",
+          "html": "<p>When you need to test more than two possibilities, use the <code>elif</code> (short for <em>else if</em>) statement. Python checks each condition from top to bottom and executes <strong>only the first branch that evaluates to True</strong>. Once a match is found, all remaining branches are skipped.</p>"
+        },
+        {
+          "type": "code",
+          "code": "score = 85\n\nif score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelif score >= 70:\n    grade = \"C\"\nelif score >= 60:\n    grade = \"D\"\nelse:\n    grade = \"F\"\n\nprint(f\"Exam score {score} earned grade: {grade}\")\n",
+          "runnable": true,
+          "caption": "Python stops evaluating as soon as the first matching elif branch is found.",
+          "output": "Exam score 85 earned grade: B"
+        },
+        {
+          "type": "heading",
+          "text": "4. Chained Comparisons"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python allows you to chain comparison operators together, just like in mathematics. Instead of writing <code>13 &lt;= age and age &lt;= 19</code>, you can write the cleaner and more readable expression <code>13 &lt;= age &lt;= 19</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "age = 15\nif 13 <= age <= 19:\n    print(\"Teenager status confirmed.\")\nelse:\n    print(\"Not a teenager.\")\n",
+          "runnable": true,
+          "caption": "Chained comparisons read like natural mathematical inequalities.",
+          "output": "Teenager status confirmed."
+        },
+        {
+          "type": "heading",
+          "text": "5. Truthy and Falsy Values"
+        },
+        {
+          "type": "text",
+          "html": "<p>In Python, you can test values directly in an <code>if</code> condition without writing <code>== True</code>. Every value in Python has an inherent boolean meaning:</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Type",
+            "Falsy (Evaluates to False)",
+            "Truthy (Evaluates to True)"
+          ],
+          "rows": [
+            [
+              "Numbers",
+              "0, 0.0",
+              "Any non-zero number (1, -5, 3.14)"
+            ],
+            [
+              "Strings",
+              "'' (empty string)",
+              "Any non-empty string ('hello', ' ')"
+            ],
+            [
+              "Collections",
+              "[], (), {} (empty collections)",
+              "Any collection containing items ([1, 2])"
+            ],
+            [
+              "Special",
+              "None, False",
+              "True"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "code": "user = \"alex\"\ncart = []\n\nif user:\n    print(f\"Welcome back, {user}!\")\n\nif not cart:\n    print(\"Your shopping cart is currently empty.\")\n",
+          "runnable": true,
+          "caption": "Idiomatic Python tests strings and collections directly for truthiness.",
+          "output": "Welcome back, alex!\nYour shopping cart is currently empty."
+        },
+        {
+          "type": "heading",
+          "text": "6. Nested Conditionals and Ternary Expressions"
+        },
+        {
+          "type": "text",
+          "html": "<p>You can nest an <code>if</code> statement inside another <code>if</code> block when an action depends on multiple sequential checks. For simple two-way value assignments, Python also offers a concise one-line <strong>ternary conditional expression</strong>: <code>value_if_true if condition else value_if_false</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "age = 21\nhas_id = True\n\nif age >= 18:\n    if has_id:\n        print(\"Entry permitted with verified ID.\")\n    else:\n        print(\"Entry denied: photo ID required.\")\n\nstatus = \"Adult\" if age >= 18 else \"Minor\"\nprint(f\"Status: {status}\")\n",
+          "runnable": true,
+          "caption": "Nested if blocks check sub-conditions; ternary expressions select values inline.",
+          "output": "Entry permitted with verified ID.\nStatus: Adult"
         }
       ],
       "keyPoints": [
-        "An if condition controls whether an indented block runs.",
-        "Use elif to test another condition after if.",
-        "else is the fallback when earlier conditions are false.",
-        "Empty values and zero are falsy; many other values are truthy.",
-        "A conditional expression makes a short two-way choice."
+        "An if statement runs indented code only when its condition is True.",
+        "if...else provides a fallback branch when the condition is False.",
+        "elif chains multiple conditions; only the first true branch executes.",
+        "Chained comparisons (e.g. 10 <= x <= 20) simplify range tests.",
+        "Zero, empty strings, empty lists, and None evaluate to False (falsy).",
+        "A one-line conditional expression (a if cond else b) selects values concisely."
       ],
       "quiz": [
         {
-          "q": "Which keyword handles a condition between if and else?",
+          "q": "Which keyword handles an extra condition between if and else?",
           "options": [
             "then",
             "elif",
@@ -498,10 +735,10 @@
             "pass"
           ],
           "answer": 1,
-          "explain": "elif adds another condition to an if chain."
+          "explain": "elif adds another conditional check to an existing if statement."
         },
         {
-          "q": "Which value is falsy?",
+          "q": "Which value evaluates to False (is falsy)?",
           "options": [
             "'hello'",
             "1",
@@ -509,18 +746,18 @@
             "True"
           ],
           "answer": 2,
-          "explain": "An empty list is falsy."
+          "explain": "An empty list [] evaluates to False in a boolean context."
         },
         {
-          "q": "What does the underscore case usually mean in match-case?",
+          "q": "When does the else block of an if...elif...else chain execute?",
           "options": [
-            "Repeat the match",
-            "Fallback case",
-            "A number",
-            "Stop the program"
+            "Before the if condition",
+            "When all preceding if and elif conditions evaluate to False",
+            "Whenever an elif condition is True",
+            "On every run of the program"
           ],
           "answer": 1,
-          "explain": "The underscore pattern is commonly used as the fallback case."
+          "explain": "The else block is the final fallback and runs only when none of the earlier conditions match."
         }
       ],
       "exercise": {
@@ -539,71 +776,178 @@
     {
       "id": "for-loop",
       "title": "for Loops and range()",
-      "summary": "You will repeat work over collections and number ranges with for loops.",
-      "minutes": 13,
+      "summary": "Master definite iteration in Python: loop over sequences, generate number ranges with range(), calculate running totals, and explore nested loops.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "heading",
-          "text": "Looping through items"
+          "text": "Why Do We Need Loops?"
+        },
+        {
+          "type": "text",
+          "html": "<p>Imagine writing a program to print the numbers 1 to 100 or send notifications to 1,000 users. Writing 1,000 separate <code>print()</code> statements by hand would be repetitive, exhausting, and prone to bugs.<br>A <strong>loop</strong> solves this problem by executing a block of code repeatedly and automatically.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. The for Loop: Iterating Over Sequences"
+        },
+        {
+          "type": "text",
+          "html": "<p>In Python, a <code>for</code> loop is used to iterate over a <strong>sequence</strong> (such as a list, string, or tuple). On each pass through the loop (called an <strong>iteration</strong>), a temporary loop variable automatically takes on the value of the next item in the sequence.</p>"
         },
         {
           "type": "syntax",
-          "html": "<p>A <code>for</code> loop takes one item at a time from an iterable, such as a string, list, or range.</p>",
-          "code": "for item in collection:\n    print(item)\n"
+          "caption": "Syntax of a Python for loop",
+          "code": "for item in sequence:\n    # Code block repeated for each item\n    print(item)\n"
         },
         {
           "type": "code",
-          "code": "for letter in 'cat':\n    print(letter)\n\ncolors = ['red', 'blue']\nfor color in colors:\n    print(color)\n",
+          "code": "fruits = [\"apple\", \"banana\", \"cherry\"]\n\nfor fruit in fruits:\n    print(f\"Current fruit: {fruit}\")\n",
           "runnable": true,
-          "caption": "A for loop can visit every character in a string and every item in a list.",
-          "output": "c\na\nt\nred\nblue"
+          "caption": "The loop variable 'fruit' automatically takes each item from the list in order.",
+          "output": "Current fruit: apple\nCurrent fruit: banana\nCurrent fruit: cherry"
         },
         {
           "type": "text",
-          "html": "<p>The first loop gives <code>letter</code> one character at a time. The second loop gives <code>color</code> each list item in order.</p>"
+          "html": "<p>Let's trace the execution line by line:<br>&bull; <strong>Iteration 1:</strong> <code>fruit</code> is set to <code>\"apple\"</code> &rarr; prints <code>Current fruit: apple</code>.<br>&bull; <strong>Iteration 2:</strong> <code>fruit</code> is set to <code>\"banana\"</code> &rarr; prints <code>Current fruit: banana</code>.<br>&bull; <strong>Iteration 3:</strong> <code>fruit</code> is set to <code>\"cherry\"</code> &rarr; prints <code>Current fruit: cherry</code>.<br>&bull; There are no more items left in the list, so the loop terminates cleanly.</p>"
         },
         {
           "type": "heading",
-          "text": "Range enumerate and zip"
-        },
-        {
-          "type": "code",
-          "code": "for number in range(2, 8, 2):\n    print(number)\n\nfor index, fruit in enumerate(['pear', 'plum'], start=1):\n    print(index, fruit)\n\nfor name, score in zip(['Ana', 'Bo'], [9, 7]):\n    print(name, score)\n",
-          "runnable": true,
-          "caption": "range(), enumerate(), and zip() give a for loop useful values.",
-          "output": "2\n4\n6\n1 pear\n2 plum\nAna 9\nBo 7"
+          "text": "2. Looping Over Strings"
         },
         {
           "type": "text",
-          "html": "<p><code>range(2, 8, 2)</code> starts at 2, stops before 8, and steps by 2. <code>enumerate()</code> adds a position, while <code>zip()</code> pairs items from two collections until the shorter one ends.</p>"
+          "html": "<p>Because a string is an ordered sequence of characters, a <code>for</code> loop can inspect each individual character one by one.</p>"
+        },
+        {
+          "type": "code",
+          "code": "language = \"Python\"\nfor char in language:\n    print(f\"Letter: {char}\")\n",
+          "runnable": true,
+          "caption": "A for loop iterates over each character in a string.",
+          "output": "Letter: P\nLetter: y\nLetter: t\nLetter: h\nLetter: o\nLetter: n"
         },
         {
           "type": "heading",
-          "text": "Nested loops and else"
-        },
-        {
-          "type": "code",
-          "code": "for row in range(3):\n    line = ''\n    for column in range(row + 1):\n        line += '*'\n    print(line)\nelse:\n    print('Pattern complete')\n",
-          "runnable": true,
-          "caption": "Nested loops can build a pattern, and for can have an else clause.",
-          "output": "*\n**\n***\nPattern complete"
+          "text": "3. What is range() and Why Does Python Use It?"
         },
         {
           "type": "text",
-          "html": "<p>For each row, the inner loop adds the right number of stars to <code>line</code>. The <code>else</code> block runs after the outer loop finishes normally. It does not run if that loop ends with <code>break</code>.</p>"
+          "html": "<p>In languages like C, C++, and JavaScript, loops count using an integer counter variable: <code>for (int i = 0; i &lt; 5; i++)</code>.<br>However, Python's <code>for</code> loop is designed purely to iterate through collections of items.<br><br>So, how do we repeat an action a specific number of times (e.g. 5 times) in Python? <strong>This is why <code>range()</code> exists!</strong><br><code>range()</code> is a built-in Python function that generates a sequence of numbers on demand.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "4. The Three Forms of range()"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Form",
+            "Parameters",
+            "Numbers Produced",
+            "Example"
+          ],
+          "rows": [
+            [
+              "range(stop)",
+              "1 argument",
+              "0 up to (stop - 1)",
+              "range(4) &rarr; 0, 1, 2, 3"
+            ],
+            [
+              "range(start, stop)",
+              "2 arguments",
+              "start up to (stop - 1)",
+              "range(2, 6) &rarr; 2, 3, 4, 5"
+            ],
+            [
+              "range(start, stop, step)",
+              "3 arguments",
+              "start up to (stop - 1), incrementing by step",
+              "range(1, 10, 2) &rarr; 1, 3, 5, 7, 9"
+            ]
+          ]
         },
         {
           "type": "note",
-          "variant": "tip",
-          "html": "<p>Remember that the stop value in <code>range()</code> is excluded. <code>range(3)</code> gives 0, 1, and 2.</p>"
+          "tone": "warn",
+          "html": "<p><strong>Crucial Rule:</strong> The <strong>stop value is always exclusive</strong>! That means the range stops right before reaching that number. <code>range(5)</code> stops at 4. <code>range(1, 6)</code> stops at 5!</p>"
+        },
+        {
+          "type": "code",
+          "code": "print(\"1-argument: range(3)\")\nfor i in range(3):\n    print(i)\n\nprint(\"2-argument: range(2, 6)\")\nfor i in range(2, 6):\n    print(i)\n\nprint(\"3-argument: range(0, 10, 2)\")\nfor i in range(0, 10, 2):\n    print(i)\n",
+          "runnable": true,
+          "caption": "Comparing the 1-arg, 2-arg, and 3-arg forms of range().",
+          "output": "1-argument: range(3)\n0\n1\n2\n2-argument: range(2, 6)\n2\n3\n4\n5\n3-argument: range(0, 10, 2)\n0\n2\n4\n6\n8"
+        },
+        {
+          "type": "heading",
+          "text": "5. Counting Downwards with a Negative Step"
+        },
+        {
+          "type": "text",
+          "html": "<p>When the <code>step</code> argument is negative, <code>range()</code> counts backwards. Make sure your <code>start</code> is greater than your <code>stop</code>!</p>"
+        },
+        {
+          "type": "code",
+          "code": "print(\"Rocket Launch Countdown:\")\nfor count in range(3, 0, -1):\n    print(count)\nprint(\"Blast off!\")\n",
+          "runnable": true,
+          "caption": "Using a negative step to count backwards from 3 to 1.",
+          "output": "Rocket Launch Countdown:\n3\n2\n1\nBlast off!"
+        },
+        {
+          "type": "heading",
+          "text": "6. The Loop Accumulator Pattern"
+        },
+        {
+          "type": "text",
+          "html": "<p>One of the most frequent loop patterns is calculating a running sum or total. You initialize an <em>accumulator variable</em> (usually at <code>0</code>) before the loop starts, and add each item to it during each iteration.</p>"
+        },
+        {
+          "type": "code",
+          "code": "scores = [10, 20, 30, 40]\ntotal = 0\n\nfor score in scores:\n    total += score\n\nprint(f\"Total score: {total}\")\nprint(f\"Average: {total / len(scores)}\")\n",
+          "runnable": true,
+          "caption": "The accumulator pattern adds each value to a running total.",
+          "output": "Total score: 100\nAverage: 25.0"
+        },
+        {
+          "type": "heading",
+          "text": "7. Nested Loops"
+        },
+        {
+          "type": "text",
+          "html": "<p>A <strong>nested loop</strong> is a loop placed inside the body of another loop. For every single iteration of the outer loop, the inner loop runs through all of its iterations from start to finish. Think of a digital clock: the seconds counter runs from 0 to 59 for every single increment of the minute hand.</p>"
+        },
+        {
+          "type": "code",
+          "code": "for row in range(1, 4):\n    for col in range(1, 4):\n        print(f\"({row},{col})\", end=\" \")\n    print()\n",
+          "runnable": true,
+          "caption": "The outer loop controls the rows; the inner loop prints all columns in that row.",
+          "output": "(1,1) (1,2) (1,3) \n(2,1) (2,2) (2,3) \n(3,1) (3,2) (3,3) "
+        },
+        {
+          "type": "heading",
+          "text": "8. Helper Tools: enumerate() and zip()"
+        },
+        {
+          "type": "text",
+          "html": "<p>When iterating, you often need both the item and its index position. Rather than managing a manual counter, use <code>enumerate()</code>.<br>To iterate through two related lists at the same time, pair them with <code>zip()</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "tasks = [\"Write code\", \"Run tests\", \"Deploy\"]\nfor index, task in enumerate(tasks, start=1):\n    print(f\"{index}. {task}\")\n\nnames = [\"Alice\", \"Bob\"]\nscores = [95, 88]\nfor name, score in zip(names, scores):\n    print(f\"{name} scored {score}\")\n",
+          "runnable": true,
+          "caption": "enumerate() provides automatic indices; zip() pairs matching list elements.",
+          "output": "1. Write code\n2. Run tests\n3. Deploy\nAlice scored 95\nBob scored 88"
         }
       ],
       "keyPoints": [
-        "A for loop visits items one at a time.",
-        "range(start, stop, step) excludes the stop value.",
-        "Use enumerate() when you also need positions.",
-        "Use zip() to loop over paired collections.",
-        "Nested loops repeat one loop inside another."
+        "A for loop visits each item in a sequence (list, string, tuple) one by one.",
+        "range() generates a sequence of numbers; its stop value is always exclusive.",
+        "range(stop), range(start, stop), and range(start, stop, step) provide flexible counting.",
+        "Use a negative step in range() to count backwards.",
+        "The accumulator pattern uses a running variable to sum or collect values.",
+        "Nested loops place one loop inside another; the inner loop completes fully per outer step.",
+        "Use enumerate() for index-item pairs and zip() to loop over parallel collections."
       ],
       "quiz": [
         {
@@ -656,71 +1000,118 @@
     {
       "id": "while-break-continue",
       "title": "while Loops, break and continue",
-      "summary": "You will repeat code while a condition is true and control a loop with break and continue.",
-      "minutes": 13,
+      "summary": "Master indefinite repetition in Python: while loops, avoiding infinite loops, loop control with break and continue, pass placeholders, and loop else.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "heading",
-          "text": "Counter loops"
+          "text": "Condition-Driven Repetition"
+        },
+        {
+          "type": "text",
+          "html": "<p>A <code>for</code> loop repeats over a known sequence or range of numbers. But what if you do not know in advance how many repetitions will be needed? For example, prompting a user until they provide a valid password, waiting for a server to respond, or running a game until the player runs out of lives.<br><br>In Python, we use a <strong>while loop</strong> to repeat a block of code for <em>as long as a given condition remains True</em>.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. The Three Essentials of a while Loop"
+        },
+        {
+          "type": "text",
+          "html": "<p>Every well-behaved counting <code>while</code> loop requires three critical elements:<br>1. <strong>Initialization:</strong> Create and initialize a variable before the loop begins.<br>2. <strong>Condition:</strong> Check the variable in the <code>while condition:</code> statement.<br>3. <strong>Update:</strong> Change the variable inside the loop body so the condition eventually evaluates to <code>False</code>.</p>"
         },
         {
           "type": "syntax",
-          "html": "<p>A <code>while</code> loop checks its condition before every repeat. Its body must change something so the condition can eventually become false.</p>",
-          "code": "while condition:\n    do_work()\n"
+          "caption": "Basic while loop structure",
+          "code": "count = 1                 # 1. Initialize\nwhile count <= 3:         # 2. Condition\n    print(count)\n    count += 1            # 3. Update\n"
         },
         {
           "type": "code",
-          "code": "count = 1\nwhile count <= 3:\n    print(count)\n    count += 1\n",
+          "code": "count = 1\nwhile count <= 3:\n    print(f\"Current count: {count}\")\n    count += 1\n\nprint(\"Loop finished!\")\n",
           "runnable": true,
-          "caption": "A counter loop repeats while its counter meets the condition.",
-          "output": "1\n2\n3"
+          "caption": "A while loop continues as long as count <= 3 is True.",
+          "output": "Current count: 1\nCurrent count: 2\nCurrent count: 3\nLoop finished!"
         },
         {
           "type": "text",
-          "html": "<p>The condition is checked before each repeat. After printing a count, <code>count += 1</code> moves it closer to 4. When the count is 4, the condition is false and the loop stops.</p>"
+          "html": "<p>Let's trace what happens:<br>&bull; <code>count = 1</code>: <code>1 &lt;= 3</code> is <code>True</code> &rarr; prints count 1, then increments <code>count</code> to 2.<br>&bull; <code>count = 2</code>: <code>2 &lt;= 3</code> is <code>True</code> &rarr; prints count 2, then increments <code>count</code> to 3.<br>&bull; <code>count = 3</code>: <code>3 &lt;= 3</code> is <code>True</code> &rarr; prints count 3, then increments <code>count</code> to 4.<br>&bull; <code>count = 4</code>: <code>4 &lt;= 3</code> is <code>False</code> &rarr; Python exits the loop and prints <code>Loop finished!</code>.</p>"
         },
         {
           "type": "heading",
-          "text": "Infinite loops and continue"
+          "text": "2. The Infinite Loop Danger"
         },
         {
           "type": "note",
-          "variant": "warning",
-          "html": "<p>Be careful: <code>while True</code> never stops by itself. This is called an infinite loop. Use a changing condition or a reachable <code>break</code> statement when you need such a loop.</p>"
-        },
-        {
-          "type": "code",
-          "code": "number = 1\ntotal = 0\nwhile number <= 5:\n    if number == 3:\n        number += 1\n        continue\n    total += number\n    number += 1\nprint(total)\n",
-          "runnable": true,
-          "caption": "continue skips the rest of the current loop repeat.",
-          "output": "12"
-        },
-        {
-          "type": "text",
-          "html": "<p>The loop adds 1, 2, 4, and 5. When the number is 3, it is increased first and <code>continue</code> skips the addition, so the final total is 12.</p>"
+          "tone": "warn",
+          "html": "<p><strong>Warning:</strong> If you forget to update the loop variable, or write a condition that can never become <code>False</code>, the loop will repeat forever! This is called an <strong>infinite loop</strong>.<br>If an application freezes or becomes unresponsive, an accidental infinite loop is often the culprit.</p>"
         },
         {
           "type": "heading",
-          "text": "Break else and pass"
-        },
-        {
-          "type": "code",
-          "code": "number = 1\nwhile number <= 5:\n    if number == 4:\n        break\n    print(number)\n    number += 1\nelse:\n    print('Finished normally')\n\nif number == 4:\n    pass\n",
-          "runnable": true,
-          "caption": "break exits a loop early; pass is a placeholder that does nothing.",
-          "output": "1\n2\n3"
+          "text": "3. The break Statement (Immediate Exit)"
         },
         {
           "type": "text",
-          "html": "<p><code>break</code> stops the loop as soon as the number reaches 4, so the loop's <code>else</code> block does not run. <code>pass</code> lets you write an empty block while you plan its code; it produces no output.</p>"
+          "html": "<p>The <code>break</code> statement acts as an <strong>emergency exit</strong>. The moment Python encounters <code>break</code>, it immediately terminates the loop and jumps straight to the next line of code outside the loop.<br>You can use <code>break</code> inside both <code>while</code> loops and <code>for</code> loops.</p>"
+        },
+        {
+          "type": "code",
+          "code": "number = 1\nwhile number <= 10:\n    if number == 4:\n        print(\"Target number 4 reached! Exiting.\")\n        break\n    print(f\"Checking {number}...\")\n    number += 1\n\nprint(\"Execution resumed after loop.\")\n",
+          "runnable": true,
+          "caption": "break stops the loop immediately when the target is found.",
+          "output": "Checking 1...\nChecking 2...\nChecking 3...\nTarget number 4 reached! Exiting.\nExecution resumed after loop."
+        },
+        {
+          "type": "heading",
+          "text": "4. The continue Statement (Skip Iteration)"
+        },
+        {
+          "type": "text",
+          "html": "<p>While <code>break</code> stops the entire loop, the <code>continue</code> statement skips only the <strong>remaining code in the current iteration</strong> and immediately starts the next iteration.<br>Think of it as hitting 'Skip Turn' in a game.</p>"
+        },
+        {
+          "type": "code",
+          "code": "for number in range(1, 6):\n    if number == 3:\n        print(\"Skipping 3!\")\n        continue\n    print(f\"Processing number: {number}\")\n",
+          "runnable": true,
+          "caption": "continue skips the rest of the loop body for number == 3.",
+          "output": "Processing number: 1\nProcessing number: 2\nSkipping 3!\nProcessing number: 4\nProcessing number: 5"
+        },
+        {
+          "type": "heading",
+          "text": "5. The pass Statement (Placeholder)"
+        },
+        {
+          "type": "text",
+          "html": "<p>In Python, empty code blocks are syntactically invalid. If you create an <code>if</code> statement, loop, or function without code, Python raises an <code>IndentationError</code>.<br>The <code>pass</code> statement is a null operation\u2014it does absolutely nothing! It serves as a legal placeholder while you are structuring code.</p>"
+        },
+        {
+          "type": "code",
+          "code": "for value in range(5):\n    if value == 2:\n        pass  # TODO: implement special handler here\n    print(value, end=\" \")\nprint()\n",
+          "runnable": true,
+          "caption": "pass satisfies Python indentation syntax without executing any operation.",
+          "output": "0 1 2 3 4 "
+        },
+        {
+          "type": "heading",
+          "text": "6. The Loop else Clause"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python loops have a unique feature: an optional <code>else</code> block! The <code>else</code> block runs <strong>only if the loop finishes normally without encountering a <code>break</code></strong>.<br>If the loop is exited early with <code>break</code>, the <code>else</code> block is completely skipped.</p>"
+        },
+        {
+          "type": "code",
+          "code": "target = 7\nnumbers = [1, 3, 5, 9]\n\nfor num in numbers:\n    if num == target:\n        print(f\"Found target {target}!\")\n        break\nelse:\n    print(f\"{target} was not found in the list.\")\n",
+          "runnable": true,
+          "caption": "The loop else block executes because no break was triggered.",
+          "output": "7 was not found in the list."
         }
       ],
       "keyPoints": [
-        "A while loop repeats while its condition stays true.",
-        "Update a counter or another value to avoid an infinite loop.",
-        "Use += to accumulate a running total.",
-        "break exits the nearest loop immediately; continue skips one repeat.",
-        "while else runs only when the loop ends without break."
+        "A while loop repeats as long as its condition remains True.",
+        "Always update the loop variable to prevent an infinite loop.",
+        "break immediately exits the nearest loop.",
+        "continue skips the remainder of the current iteration and starts the next.",
+        "pass is a placeholder statement that does nothing.",
+        "The loop else block runs only if the loop completed naturally without hitting break."
       ],
       "quiz": [
         {

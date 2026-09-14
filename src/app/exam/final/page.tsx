@@ -60,7 +60,7 @@ export default async function FinalExamPage() {
       if (missingExerciseCount > 0) parts.push(`${missingExerciseCount} coding exercise${missingExerciseCount === 1 ? "" : "s"}`);
       if (missingExamCount > 0) parts.push(`${missingExamCount} module exam${missingExamCount === 1 ? "" : "s"}`);
 
-      lockedReason = `The Final Exam is locked. To take the final capstone exam, you must complete all 6 modules of the course (all lessons, quizzes, coding practice, and module exams). Remaining items: ${parts.join(", ")}.`;
+      lockedReason = `The Final Exam is locked. To take the final capstone exam, you must complete all ${MODULES.length} modules of the course (all lessons, quizzes, coding practice, and module exams). Remaining items: ${parts.join(", ")}.`;
       if (firstIncompleteModule) {
         lockedActionHref = `/module/${firstIncompleteModule.id}`;
         lockedActionLabel = `Continue ${firstIncompleteModule.title}`;
@@ -88,7 +88,7 @@ export default async function FinalExamPage() {
             </p>
             <h1 className="mt-2 text-3xl font-semibold">Final exam</h1>
             <p className="mt-2 text-sm text-muted-fg">
-              {questions.length} questions drawn from all six modules. Answers stay
+              {questions.length} questions drawn from across the curriculum. Answers stay
               hidden until you finish. Score 80%+ to qualify for your course certificate.
             </p>
           </div>

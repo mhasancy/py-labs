@@ -1,0 +1,145 @@
+{
+  "lessonId": "specialized-collections",
+  "questions": [
+    {
+      "q": "Which standard library module provides Counter, defaultdict, and deque?",
+      "options": [
+        "itertools",
+        "collections",
+        "functools",
+        "structures"
+      ],
+      "answer": 1,
+      "explain": "The 'collections' module provides high-performance container datatypes.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "specialized-collections-q1"
+    },
+    {
+      "q": "What does this print?<pre>from collections import Counter\nc = Counter(\"banana\")\nprint(c[\"a\"])</pre>",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "0"
+      ],
+      "answer": 2,
+      "explain": "The letter 'a' appears 3 times in 'banana'. Counter automatically tracks frequencies.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "specialized-collections-q2"
+    },
+    {
+      "q": "What happens when accessing a missing key in a collections.defaultdict(int)?",
+      "options": [
+        "Raises KeyError",
+        "Returns 0 and creates the key",
+        "Returns None without modifying dict",
+        "Raises ValueError"
+      ],
+      "answer": 1,
+      "explain": "defaultdict(int) calls int() (which returns 0) for any missing key and inserts it.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "specialized-collections-q3"
+    },
+    {
+      "q": "What does this print?<pre>from collections import defaultdict\nd = defaultdict(int)\nd[\"clicks\"] += 5\nprint(d[\"clicks\"])</pre>",
+      "options": [
+        "0",
+        "5",
+        "KeyError",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "The key is initialized to 0, then 5 is added, resulting in 5.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "specialized-collections-q4"
+    },
+    {
+      "q": "Why use collections.deque instead of a standard list for queues?",
+      "options": [
+        "It uses less disk space",
+        "Fast O(1) appends and pops from both ends",
+        "It sorts numbers automatically",
+        "It prevents duplicate items"
+      ],
+      "answer": 1,
+      "explain": "deque provides O(1) pops and appends at both left and right, whereas list.pop(0) is O(N).",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "specialized-collections-q5"
+    },
+    {
+      "q": "What does this print?<pre>from collections import deque\nq = deque([1, 2])\nq.appendleft(0)\nprint(list(q))</pre>",
+      "options": [
+        "[1, 2, 0]",
+        "[0, 1, 2]",
+        "[0, 2, 1]",
+        "[1, 0, 2]"
+      ],
+      "answer": 1,
+      "explain": "q.appendleft(0) inserts 0 at the front, producing [0, 1, 2].",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "specialized-collections-q6"
+    },
+    {
+      "q": "Which line has a bug when importing namedtuple from collections?",
+      "options": [
+        "from collections import namedtuple",
+        "import namedtuple from collections",
+        "import collections; NT = collections.namedtuple",
+        "from collections import defaultdict, namedtuple"
+      ],
+      "answer": 1,
+      "explain": "In Python, the syntax is 'from module import name', not 'import name from module'.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "specialized-collections-q7"
+    },
+    {
+      "q": "What does this print?<pre>from collections import Counter\nc = Counter([\"apple\", \"apple\", \"pear\"])\nprint(c.most_common(1)[0][0])</pre>",
+      "options": [
+        "pear",
+        "apple",
+        "2",
+        "1"
+      ],
+      "answer": 1,
+      "explain": "most_common(1) returns [('apple', 2)]. [0][0] is 'apple'.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "specialized-collections-q8"
+    },
+    {
+      "q": "Which syntax correctly defines a Point namedtuple with fields x and y?",
+      "options": [
+        "Point = namedtuple('Point', ['x', 'y'])",
+        "Point = new namedtuple('Point', x, y)",
+        "Point = namedtuple(x, y)",
+        "Point = class namedtuple('x', 'y')"
+      ],
+      "answer": 0,
+      "explain": "namedtuple('TypeName', ['field1', 'field2']) creates a named tuple class.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "specialized-collections-q9"
+    },
+    {
+      "q": "What does this print?<pre>from collections import namedtuple\nPoint = namedtuple('Point', ['x', 'y'])\np = Point(3, 4)\nprint(p.x + p.y)</pre>",
+      "options": [
+        "7",
+        "12",
+        "34",
+        "Error"
+      ],
+      "answer": 0,
+      "explain": "Named tuple fields can be accessed as attributes: p.x is 3, p.y is 4. 3 + 4 = 7.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "specialized-collections-q10"
+    }
+  ]
+}

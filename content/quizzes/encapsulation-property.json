@@ -1,0 +1,145 @@
+{
+  "lessonId": "encapsulation-property",
+  "questions": [
+    {
+      "q": "What naming convention indicates that an attribute is intended as private or internal in Python?",
+      "options": [
+        "A single leading underscore (_x)",
+        "A trailing exclamation mark (x!)",
+        "All capital letters (X)",
+        "A dollar sign prefix ($x)"
+      ],
+      "answer": 0,
+      "explain": "A single leading underscore (e.g. _balance) indicates internal implementation details by convention (PEP 8).",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "encapsulation-property-q1"
+    },
+    {
+      "q": "What does the @property decorator do to a method?",
+      "options": [
+        "Deletes the method",
+        "Allows the method to be accessed like a simple attribute (without parentheses)",
+        "Encrypts the return value",
+        "Makes the class static"
+      ],
+      "answer": 1,
+      "explain": "@property defines a getter method that callers can access using attribute syntax: obj.attr.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "encapsulation-property-q2"
+    },
+    {
+      "q": "What does this print?<pre>class Circle:\n    def __init__(self, r):\n        self._r = r\n    @property\n    def radius(self):\n        return self._r\nc = Circle(5)\nprint(c.radius)</pre>",
+      "options": [
+        "None",
+        "radius",
+        "5",
+        "Error"
+      ],
+      "answer": 2,
+      "explain": "c.radius calls the @property getter, returning self._r (5).",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "encapsulation-property-q3"
+    },
+    {
+      "q": "What happens if a caller tries to set obj.radius = 10 when only a getter @property is defined?",
+      "options": [
+        "Succeeds silently",
+        "Returns None",
+        "Creates a new global variable",
+        "Raises AttributeError: property 'radius' has no setter"
+      ],
+      "answer": 3,
+      "explain": "Without a corresponding @radius.setter, attempting to assign to the property raises AttributeError.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "encapsulation-property-q4"
+    },
+    {
+      "q": "What does this print?<pre>class Account:\n    def __init__(self):\n        self._bal = 100\n    @property\n    def balance(self):\n        return self._bal\n    @balance.setter\n    def balance(self, v):\n        if v >= 0: self._bal = v\na = Account()\na.balance = 250\nprint(a.balance)</pre>",
+      "options": [
+        "250",
+        "100",
+        "350",
+        "None"
+      ],
+      "answer": 0,
+      "explain": "a.balance = 250 invokes the setter, which updates self._bal to 250.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "encapsulation-property-q5"
+    },
+    {
+      "q": "What name mangling occurs for attributes with double leading underscores (e.g. __secret in class Bank)?",
+      "options": [
+        "The attribute is deleted on runtime",
+        "It is renamed internally to _Bank__secret to prevent accidental name collisions in subclasses",
+        "It is encrypted with SHA-256",
+        "Nothing happens"
+      ],
+      "answer": 1,
+      "explain": "Double leading underscores trigger name mangling, rewriting __secret to _ClassName__secret.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "encapsulation-property-q6"
+    },
+    {
+      "q": "Which line contains a bug when defining a property setter for property 'temp'?",
+      "options": [
+        "@temp.setter\ndef temp(self, val): self._temp = val",
+        "def set_temp(self, val): self._temp = val",
+        "@property.setter\ndef temp(self, val): self._temp = val",
+        "@temp.setter\ndef temp(self, val): if val > 0: self._temp = val"
+      ],
+      "answer": 2,
+      "explain": "The setter decorator must reference the property name: @temp.setter, not @property.setter.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "encapsulation-property-q7"
+    },
+    {
+      "q": "What does this print?<pre>class Temp:\n    def __init__(self, c):\n        self._c = c\n    @property\n    def fahrenheit(self):\n        return self._c * 1.8 + 32\nprint(int(Temp(0).fahrenheit))</pre>",
+      "options": [
+        "0",
+        "212",
+        "100",
+        "32"
+      ],
+      "answer": 3,
+      "explain": "0 * 1.8 + 32 = 32.0, converted to int is 32.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "encapsulation-property-q8"
+    },
+    {
+      "q": "Which decorator defines a deleter for property 'name'?",
+      "options": [
+        "@name.deleter",
+        "@delete.name",
+        "@property.del",
+        "@name.destroy"
+      ],
+      "answer": 0,
+      "explain": "@name.deleter is the decorator for property deletion handlers (del obj.name).",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "encapsulation-property-q9"
+    },
+    {
+      "q": "What does this print?<pre>class Score:\n    def __init__(self):\n        self._pts = 0\n    @property\n    def points(self):\n        return self._pts\n    @points.setter\n    def points(self, p):\n        self._pts = max(0, p)\ns = Score()\ns.points = -10\nprint(s.points)</pre>",
+      "options": [
+        "-10",
+        "0",
+        "10",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "max(0, -10) clamps negative points to 0.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "encapsulation-property-q10"
+    }
+  ]
+}

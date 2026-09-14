@@ -1,687 +1,652 @@
 {
   "module": {
-    "id": "next-steps",
-    "title": "Errors, Files and OOP",
-    "blurb": "Handle problems safely, save data in files, and organize programs with classes."
+    "id": "functions",
+    "title": "Functions and Scope",
+    "blurb": "Organize reusable code with parameters, return values, recursion, variable arguments, and introspection."
   },
   "lessons": [
     {
-      "id": "errors-exceptions",
-      "title": "Errors and Exceptions",
-      "summary": "You will handle errors safely and create your own exception type.",
+      "id": "functions",
+      "title": "Functions",
+      "summary": "Master modular programming: define reusable functions, understand parameters vs arguments, return values vs printing, and docstrings.",
       "minutes": 15,
       "blocks": [
         {
           "type": "heading",
-          "text": "When code goes wrong"
+          "text": "Why Do We Write Functions?"
         },
         {
           "type": "text",
-          "html": "<p>A <strong>syntax error</strong> means Python cannot understand how your code is written. An <strong>exception</strong> happens while Python is running code it did understand.</p><p>For example, a missing colon can cause a <code>SyntaxError</code>. Dividing by zero causes an exception at runtime.</p>"
-        },
-        {
-          "type": "table",
-          "headers": [
-            "Exception",
-            "When it happens",
-            "Example"
-          ],
-          "rows": [
-            [
-              "ZeroDivisionError",
-              "You divide by zero",
-              "10 / 0"
-            ],
-            [
-              "TypeError",
-              "You use the wrong kind of value",
-              "'2' + 2"
-            ],
-            [
-              "ValueError",
-              "A value has the wrong form",
-              "int('two')"
-            ],
-            [
-              "KeyError",
-              "A dictionary key is missing",
-              "scores['Sam']"
-            ]
-          ]
-        },
-        {
-          "type": "code",
-          "code": "print(10 / 0)\n",
-          "runnable": true,
-          "caption": "Example: an exception stops the program",
-          "output": "ZeroDivisionError: division by zero",
-          "error": true
-        },
-        {
-          "type": "text",
-          "html": "<p>This code is valid Python, so it starts running. Python then reaches <code>10 / 0</code> and raises <code>ZeroDivisionError</code>.</p>"
+          "html": "<p>In software development, one of the most fundamental rules is <strong>DRY: Don't Repeat Yourself</strong>.<br>If you find yourself copying and pasting the same block of code multiple times, that code should be packaged into a <strong>function</strong>.<br>A function is a named, reusable block of code that performs a specific task. You define it once, and call it whenever and wherever you need it.</p>"
         },
         {
           "type": "heading",
-          "text": "Catch an exception"
-        },
-        {
-          "type": "code",
-          "code": "def divide(a, b):\n    try:\n        result = a / b\n    except ZeroDivisionError:\n        print('Cannot divide by zero')\n    else:\n        print('Result:', result)\n    finally:\n        print('Finished')\n\ndivide(8, 2)\ndivide(8, 0)\n",
-          "runnable": true,
-          "caption": "Example: try, except, else, and finally",
-          "output": "Result: 4.0\nFinished\nCannot divide by zero\nFinished"
+          "text": "1. Defining and Calling a Function"
         },
         {
           "type": "text",
-          "html": "<p>Put code that might fail in <code>try</code>. Use a specific <code>except ZeroDivisionError</code> to handle only that problem. <code>else</code> runs when nothing failed, and <code>finally</code> runs either way.</p><p>You can catch other types too, such as <code>except ValueError as error</code>. Prefer specific exception types so you do not hide unrelated bugs.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Raise your own exception"
+          "html": "<p>In Python, you define a function using the <code>def</code> keyword, followed by the function name, parentheses <code>()</code>, and a colon <code>:</code>. The indented lines underneath form the body of the function.</p>"
         },
         {
           "type": "code",
-          "code": "class TooYoungError(Exception):\n    pass\n\ndef enter_event(age):\n    if age < 18:\n        raise TooYoungError('You must be 18 or older.')\n    print('Welcome!')\n\ntry:\n    enter_event(16)\nexcept TooYoungError as error:\n    print(error)\n",
+          "code": "def greet(name):\n    \"\"\"Print a personalized greeting.\"\"\"\n    print(f\"Hello, {name}! Welcome to PyLabs.\")\n\ngreet(\"Alice\")\ngreet(\"Bob\")\n",
           "runnable": true,
-          "caption": "Example: a custom exception class",
-          "output": "You must be 18 or older."
+          "caption": "Defining a function and calling it with different values.",
+          "output": "Hello, Alice! Welcome to PyLabs.\nHello, Bob! Welcome to PyLabs."
+        },
+        {
+          "type": "heading",
+          "text": "2. Parameters vs. Arguments"
+        },
+        {
+          "type": "text",
+          "html": "<p>While people often use these terms interchangeably, there is a clear difference:<br>&bull; <strong>Parameter:</strong> The variable declared inside the parentheses of the function definition (e.g. <code>name</code> in <code>def greet(name):</code>).<br>&bull; <strong>Argument:</strong> The actual concrete value passed to the function when you call it (e.g. <code>\"Alice\"</code> in <code>greet(\"Alice\")</code>).</p>"
+        },
+        {
+          "type": "heading",
+          "text": "3. Returning Values (return vs. print)"
         },
         {
           "type": "note",
-          "variant": "tip",
-          "html": "<p>Make a custom exception by inheriting from <code>Exception</code>. Use <code>raise</code> when your program reaches a situation it should not accept.</p>"
+          "tone": "warn",
+          "html": "<p><strong>Crucial Distinction:</strong><br>&bull; <code>print()</code> merely displays text on your computer monitor. It does not allow your program to save or use that value later.<br>&bull; <code>return</code> hands a value back to the code that called the function so you can store it in a variable or pass it to another calculation!</p>"
+        },
+        {
+          "type": "code",
+          "code": "def add(a, b):\n    return a + b\n\ndef multiply(x, y):\n    return x * y\n\ntotal = add(10, 5)\nfinal_result = multiply(total, 2)\nprint(f\"Total: {total}\")\nprint(f\"Final result: {final_result}\")\n",
+          "runnable": true,
+          "caption": "Functions returning values that are stored and passed to subsequent calculations.",
+          "output": "Total: 15\nFinal result: 30"
+        },
+        {
+          "type": "heading",
+          "text": "4. Functions Without a Return Statement"
+        },
+        {
+          "type": "text",
+          "html": "<p>If a Python function finishes execution without reaching a <code>return</code> statement (or reaches a bare <code>return</code> without a value), it automatically returns <code>None</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def say_hi():\n    print(\"Hi!\")\n\nresult = say_hi()\nprint(\"Return value of say_hi():\", result)\n",
+          "runnable": true,
+          "caption": "A function without an explicit return statement returns None.",
+          "output": "Hi!\nReturn value of say_hi(): None"
+        },
+        {
+          "type": "heading",
+          "text": "5. Returning Multiple Values"
+        },
+        {
+          "type": "text",
+          "html": "<p>A Python function can return multiple values separated by commas. Python automatically packs them into a single tuple, which you can immediately unpack into separate variables.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def get_dimensions():\n    width = 1920\n    height = 1080\n    return width, height\n\nw, h = get_dimensions()\nprint(f\"Resolution: {w}x{h}\")\n",
+          "runnable": true,
+          "caption": "Returning and unpacking multiple values from a function.",
+          "output": "Resolution: 1920x1080"
         }
       ],
       "keyPoints": [
-        "Syntax errors prevent code from starting.",
-        "Exceptions happen while code runs.",
-        "Use specific except clauses when possible.",
-        "else and finally have predictable jobs.",
-        "You can raise custom exceptions."
+        "Functions bundle reusable blocks of code under descriptive names.",
+        "Define functions with def name(parameters): and call them with name(arguments).",
+        "Parameters are defined in the function; arguments are values passed in.",
+        "return gives data back to the caller; print() only displays it.",
+        "Functions without a return statement return None automatically.",
+        "Functions can return multiple values as an unpacked tuple."
       ],
       "quiz": [
         {
-          "q": "Which exception is raised by 5 / 0?",
+          "q": "What keyword starts a function definition in Python?",
           "options": [
-            "TypeError",
-            "ZeroDivisionError",
-            "ValueError",
-            "KeyError"
-          ],
-          "answer": 1,
-          "explain": "Division by zero raises ZeroDivisionError."
-        },
-        {
-          "q": "When does a try block's else block run?",
-          "options": [
-            "Only after an exception",
-            "Before try",
-            "When no exception occurs",
-            "Never"
-          ],
-          "answer": 2,
-          "explain": "The else block runs if the try block finishes without an exception."
-        },
-        {
-          "q": "What should a custom exception class inherit from?",
-          "options": [
-            "object only",
-            "Exception",
-            "str",
-            "list"
-          ],
-          "answer": 1,
-          "explain": "Custom exceptions normally inherit from Exception."
-        }
-      ],
-      "exercise": {
-        "prompt": "<p>Create a <code>try</code>/<code>except</code> statement that tries to convert <code>'cat'</code> with <code>int()</code>. Catch <code>ValueError</code> and print <code>Not a number</code>.</p>",
-        "starter": "# Write your code below\n",
-        "solution": "try:\n    int('cat')\nexcept ValueError:\n    print('Not a number')\n",
-        "expectedOutput": "Not a number",
-        "hints": [
-          "Put the conversion that might fail inside a try block.",
-          "Converting the text cat with int raises a ValueError.",
-          "Use except ValueError: and print Not a number inside that block."
-        ],
-        "tests": "assert 'not a number' in OUTPUT.lower(), \"Catch the conversion error and print Not a number.\"\nassert OUTPUT.strip(), \"Your except block should print a helpful message.\""
-      }
-    },
-    {
-      "id": "file-handling",
-      "title": "File Handling",
-      "summary": "You will write, read, append, and loop through text files safely.",
-      "minutes": 14,
-      "blocks": [
-        {
-          "type": "heading",
-          "text": "Open a file"
-        },
-        {
-          "type": "text",
-          "html": "<p>A file lets your program keep text after it finishes. Use <code>open()</code> to access a file, then use <code>with</code> so Python closes it for you.</p><p>These examples use <code>demo.txt</code> in the current directory, which works in the browser sandbox.</p>"
-        },
-        {
-          "type": "table",
-          "headers": [
-            "Mode",
-            "Meaning",
-            "Use"
-          ],
-          "rows": [
-            [
-              "'r'",
-              "Read an existing file",
-              "Read text"
-            ],
-            [
-              "'w'",
-              "Write and replace existing content",
-              "Create a fresh file"
-            ],
-            [
-              "'a'",
-              "Append to the end",
-              "Add another line"
-            ],
-            [
-              "'x'",
-              "Create a new file only",
-              "Avoid overwriting"
-            ],
-            [
-              "'r+'",
-              "Read and write",
-              "Update a file"
-            ]
-          ]
-        },
-        {
-          "type": "code",
-          "code": "with open(\"demo.txt\", \"w\") as file:\n    file.write('First line\\nSecond line\\n')\n\nprint('Saved demo.txt')\n",
-          "runnable": true,
-          "caption": "Example: write a file with with open()",
-          "output": "Saved demo.txt"
-        },
-        {
-          "type": "text",
-          "html": "<p>The <code>'w'</code> mode creates the file if needed. If it already exists, its old contents are replaced. The <code>with</code> block closes the file when the indented code ends.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Read file contents"
-        },
-        {
-          "type": "code",
-          "code": "with open('demo.txt', 'w', encoding='utf-8') as file:\n    file.write('First line\\nSecond line\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as file:\n    contents = file.read()\n\nprint(contents, end='')\n",
-          "runnable": true,
-          "caption": "Example: read the whole file",
-          "output": "First line\nSecond line"
-        },
-        {
-          "type": "text",
-          "html": "<p><code>read()</code> returns the entire file as one string. Here <code>end=''</code> avoids adding an extra blank line because the file text already ends with a newline.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Reading lines from files"
-        },
-        {
-          "type": "code",
-          "code": "with open('demo.txt', 'w', encoding='utf-8') as file:\n    file.write('First line\\nSecond line\\nThird line\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as file:\n    first_line = file.readline().strip()\n    remaining_lines = file.readlines()\n\nprint(first_line)\nfor line in remaining_lines:\n    print(line.strip())\n",
-          "runnable": true,
-          "caption": "Example: readline(), readlines(), and a loop",
-          "output": "First line\nSecond line\nThird line"
-        },
-        {
-          "type": "text",
-          "html": "<p><code>readline()</code> gets one line. <code>readlines()</code> gets the remaining lines as a list. You can also loop directly over a file to handle one line at a time.</p>"
-        },
-        {
-          "type": "code",
-          "code": "with open('demo.txt', 'w', encoding='utf-8') as file:\n    file.write('First line\\nSecond line\\n')\n\nwith open('demo.txt', 'a', encoding='utf-8') as file:\n    file.write('Third line\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as file:\n    for line in file:\n        print(line.rstrip())\n",
-          "runnable": true,
-          "caption": "Example: append, then read back",
-          "output": "First line\nSecond line\nThird line"
-        },
-        {
-          "type": "note",
-          "variant": "warning",
-          "html": "<p>Use <code>'w'</code> carefully: it replaces file contents. Choose <code>'a'</code> when you want to keep what is already there and add more text.</p>"
-        }
-      ],
-      "keyPoints": [
-        "Use with open() so files close automatically.",
-        "The w mode replaces old content.",
-        "read() returns the entire file as one string.",
-        "readline() and readlines() work with lines.",
-        "Use a mode to control how you access a file."
-      ],
-      "quiz": [
-        {
-          "q": "Which mode adds text to the end of a file?",
-          "options": [
-            "'r'",
-            "'w'",
-            "'a'",
-            "'x'"
-          ],
-          "answer": 2,
-          "explain": "The a mode appends new text without replacing existing content."
-        },
-        {
-          "q": "What does file.read() return?",
-          "options": [
-            "One character",
-            "The whole file as a string",
-            "A dictionary",
-            "Only the first line"
-          ],
-          "answer": 1,
-          "explain": "read() returns all remaining file contents as one string."
-        },
-        {
-          "q": "Why use with open(...) as file?",
-          "options": [
-            "It makes files faster",
-            "It closes the file automatically",
-            "It prevents all errors",
-            "It only reads files"
-          ],
-          "answer": 1,
-          "explain": "The with block closes the file when its block finishes."
-        }
-      ],
-      "exercise": {
-        "prompt": "<p>Write <code>Hello file!</code> followed by a newline to <code>demo.txt</code>. Then read the file and print its contents without adding an extra newline.</p>",
-        "starter": "# Write your code below\n",
-        "solution": "with open('demo.txt', 'w', encoding='utf-8') as file:\n    file.write('Hello file!\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as file:\n    print(file.read(), end='')\n",
-        "expectedOutput": "Hello file!",
-        "hints": [
-          "Open demo.txt in write mode to put text into it, then open it again in read mode.",
-          "A with open(...) block closes the file automatically when the block ends.",
-          "Write 'Hello file!\\n', then print(file.read(), end='') after reopening the file."
-        ],
-        "tests": "assert OUTPUT.strip() == 'Hello file!', \"Read demo.txt back and print Hello file! without extra text.\"\nassert open('demo.txt', 'r', encoding='utf-8').read() == 'Hello file!\\n', \"Write Hello file! followed by a newline to demo.txt.\"\nassert 'Hello file!' in OUTPUT, \"Make sure the file contents are printed after reading the file.\""
-      }
-    },
-    {
-      "id": "oop-classes",
-      "title": "Classes and Objects",
-      "summary": "You will create classes, objects, attributes, methods, and useful string output.",
-      "minutes": 15,
-      "blocks": [
-        {
-          "type": "heading",
-          "text": "Build your own object type"
-        },
-        {
-          "type": "text",
-          "html": "<p>A <strong>class</strong> is a blueprint. An <strong>object</strong> is one thing made from that blueprint. Classes help you group related data and actions.</p>"
-        },
-        {
-          "type": "syntax",
-          "html": "<p>A class can store data on each object and define methods.</p>",
-          "code": "class ClassName:\n    def __init__(self, value):\n        self.value = value\n\n    def show(self):\n        print(self.value)\n"
-        },
-        {
-          "type": "code",
-          "code": "class Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def introduce(self):\n        print(f'My name is {self.name}.')\n\npet = Dog('Milo', 3)\nprint(pet.age)\npet.introduce()\n",
-          "runnable": true,
-          "caption": "Example: __init__, self, and a method",
-          "output": "3\nMy name is Milo."
-        },
-        {
-          "type": "text",
-          "html": "<p><code>__init__</code> runs when you create an object. <code>self</code> means the current object, so <code>self.name</code> and <code>self.age</code> belong to that dog.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Instance and class attributes"
-        },
-        {
-          "type": "code",
-          "code": "class Student:\n    school = 'PyLabs Academy'\n\n    def __init__(self, name):\n        self.name = name\n\n    def describe(self):\n        print(f'{self.name} studies at {self.school}.')\n\nfirst = Student('Ava')\nsecond = Student('Noah')\nfirst.describe()\nsecond.describe()\nprint(Student.school)\n",
-          "runnable": true,
-          "caption": "Example: multiple objects and a class attribute",
-          "output": "Ava studies at PyLabs Academy.\nNoah studies at PyLabs Academy.\nPyLabs Academy"
-        },
-        {
-          "type": "table",
-          "headers": [
-            "Attribute type",
-            "Where it is stored",
-            "Example"
-          ],
-          "rows": [
-            [
-              "Instance attribute",
-              "On one object",
-              "self.name"
-            ],
-            [
-              "Class attribute",
-              "On the class, shared by objects",
-              "Student.school"
-            ]
-          ]
-        },
-        {
-          "type": "text",
-          "html": "<p>Each student has its own <code>name</code> instance attribute. Both students can use the shared <code>school</code> class attribute. A function inside a class is called a <strong>method</strong>.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Choose a readable string"
-        },
-        {
-          "type": "code",
-          "code": "class Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n\n    def __str__(self):\n        return f'{self.title} ({self.pages} pages)'\n\nbook = Book('Python Basics', 120)\nprint(book)\n",
-          "runnable": true,
-          "caption": "Example: __str__ controls print()",
-          "output": "Python Basics (120 pages)"
-        },
-        {
-          "type": "note",
-          "variant": "tip",
-          "html": "<p>Use <code>__str__</code> to return a short, useful description of an object. Python uses that string when you pass the object to <code>print()</code>.</p>"
-        }
-      ],
-      "keyPoints": [
-        "A class is a blueprint for objects.",
-        "__init__ sets up a new object.",
-        "self refers to the current object.",
-        "Instance attributes belong to one object.",
-        "__str__ makes printed objects readable."
-      ],
-      "quiz": [
-        {
-          "q": "What runs when you create a new object?",
-          "options": [
-            "__str__",
-            "__init__",
-            "print",
+            "func",
+            "def",
+            "function",
             "return"
           ],
           "answer": 1,
-          "explain": "Python calls __init__ when a new object is created."
+          "explain": "Python uses the def keyword to define a function."
         },
         {
-          "q": "Which attribute belongs to each separate object?",
+          "q": "In greet('Mina'), what is 'Mina'?",
           "options": [
-            "An instance attribute",
-            "A class attribute",
-            "A module attribute",
-            "A built-in attribute"
-          ],
-          "answer": 0,
-          "explain": "Each object can have its own instance attributes."
-        },
-        {
-          "q": "What does __str__ provide?",
-          "options": [
-            "A number only",
-            "A readable string for an object",
-            "A new class",
-            "A file name"
-          ],
-          "answer": 1,
-          "explain": "__str__ returns the string used by print() for an object."
-        }
-      ],
-      "exercise": {
-        "prompt": "<p>Create a <code>Circle</code> class. Its <code>__init__</code> method should save a <code>radius</code>. Add a <code>show_radius</code> method that prints <code>Radius: 4</code> for a circle with radius 4.</p>",
-        "starter": "# Write your code below\n",
-        "solution": "class Circle:\n    def __init__(self, radius):\n        self.radius = radius\n\n    def show_radius(self):\n        print(f'Radius: {self.radius}')\n\ncircle = Circle(4)\ncircle.show_radius()\n",
-        "expectedOutput": "Radius: 4",
-        "hints": [
-          "Define the class first, then use __init__ to receive the radius value.",
-          "Store the supplied value as self.radius so other methods can use it.",
-          "In show_radius, print f'Radius: {self.radius}' and call it on Circle(4)."
-        ],
-        "tests": "import io\nfrom contextlib import redirect_stdout\nassert callable(globals().get('Circle')), \"Define a class named Circle.\"\ncircle_for_test = Circle(4)\nassert getattr(circle_for_test, 'radius', None) == 4, \"Store the constructor's radius value as self.radius.\"\nassert callable(getattr(circle_for_test, 'show_radius', None)), \"Add a show_radius method to Circle.\"\ncircle_output = io.StringIO()\nwith redirect_stdout(circle_output):\n    circle_for_test.show_radius()\nassert '4' in circle_output.getvalue() and '4' in OUTPUT, \"Have show_radius use the saved radius, then call it for Circle(4).\""
-      }
-    },
-    {
-      "id": "inheritance",
-      "title": "Inheritance and Polymorphism",
-      "summary": "You will reuse parent class code and call matching methods on different objects.",
-      "minutes": 15,
-      "blocks": [
-        {
-          "type": "heading",
-          "text": "Start with a parent class"
-        },
-        {
-          "type": "text",
-          "html": "<p><strong>Inheritance</strong> lets a child class reuse a parent class. The child can keep a method, add a method, or replace a method with its own version.</p>"
-        },
-        {
-          "type": "syntax",
-          "html": "<p>Put the parent class in parentheses after the child class name.</p>",
-          "code": "class Parent:\n    def action(self):\n        print('Parent action')\n\nclass Child(Parent):\n    pass\n"
-        },
-        {
-          "type": "code",
-          "code": "class Animal:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        print(f'{self.name} makes a sound.')\n\nclass Dog(Animal):\n    def speak(self):\n        print(f'{self.name} says woof!')\n\n    def describe(self):\n        super().speak()\n\npet = Dog('Milo')\npet.speak()\npet.describe()\n",
-          "runnable": true,
-          "caption": "Example: override a method and use super()",
-          "output": "Milo says woof!\nMilo makes a sound."
-        },
-        {
-          "type": "text",
-          "html": "<p><code>Dog.speak()</code> overrides, or replaces, the parent version. Inside <code>describe()</code>, <code>super().speak()</code> calls the parent class method.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Check an object's type"
-        },
-        {
-          "type": "code",
-          "code": "class Animal:\n    pass\n\nclass Cat(Animal):\n    pass\n\nwhiskers = Cat()\nprint(isinstance(whiskers, Cat))\nprint(isinstance(whiskers, Animal))\n",
-          "runnable": true,
-          "caption": "Example: isinstance() with inheritance",
-          "output": "True\nTrue"
-        },
-        {
-          "type": "text",
-          "html": "<p><code>isinstance(object, ClassName)</code> checks whether an object is made from a class or one of its child classes. A <code>Cat</code> is also an <code>Animal</code>.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "One method, many object types"
-        },
-        {
-          "type": "code",
-          "code": "class Dog:\n    def speak(self):\n        return 'Woof'\n\nclass Cat:\n    def speak(self):\n        return 'Meow'\n\nclass Duck:\n    def speak(self):\n        return 'Quack'\n\nanimals = [Dog(), Cat(), Duck()]\nfor animal in animals:\n    print(animal.speak())\n",
-          "runnable": true,
-          "caption": "Example: polymorphism in a loop",
-          "output": "Woof\nMeow\nQuack"
-        },
-        {
-          "type": "text",
-          "html": "<p>This is <strong>polymorphism</strong>: the loop uses the same <code>speak()</code> call, while each object responds in its own way. The classes do not need identical internal code.</p>"
-        },
-        {
-          "type": "note",
-          "variant": "info",
-          "html": "<p>Python also supports <strong>multiple inheritance</strong>, where a class has more than one parent: <code>class FlyingDog(Dog, Flyer):</code>. Use it sparingly because it can make code harder to follow.</p>"
-        }
-      ],
-      "keyPoints": [
-        "A child class can reuse a parent class.",
-        "Overriding replaces an inherited method.",
-        "super() calls a parent implementation.",
-        "isinstance() recognizes parent-child relationships.",
-        "Polymorphism lets one call work with many objects."
-      ],
-      "quiz": [
-        {
-          "q": "What does method overriding do?",
-          "options": [
-            "Deletes a class",
-            "Replaces an inherited method in a child",
-            "Creates a file",
-            "Stops a loop"
-          ],
-          "answer": 1,
-          "explain": "A child can define a method with the same name to replace the inherited version."
-        },
-        {
-          "q": "What does super() usually help you do?",
-          "options": [
-            "Call a parent class method",
-            "Create a syntax error",
-            "Read a file",
-            "Convert a string"
-          ],
-          "answer": 0,
-          "explain": "super() gives access to behavior from the parent class."
-        },
-        {
-          "q": "What is polymorphism in the animal loop?",
-          "options": [
-            "Every object returns the same sound",
-            "One method call works with different object behaviors",
-            "A class has no methods",
-            "An object has no type"
-          ],
-          "answer": 1,
-          "explain": "Each object responds to speak() in its own way."
-        }
-      ],
-      "exercise": {
-        "prompt": "<p>Create a parent class <code>Vehicle</code> with a <code>move</code> method that prints <code>Moving</code>. Create a child class <code>Bike</code> that overrides it to print <code>Pedaling</code>. Create a Bike and call <code>move()</code>.</p>",
-        "starter": "# Write your code below\n",
-        "solution": "class Vehicle:\n    def move(self):\n        print('Moving')\n\nclass Bike(Vehicle):\n    def move(self):\n        print('Pedaling')\n\nbike = Bike()\nbike.move()\n",
-        "expectedOutput": "Pedaling",
-        "hints": [
-          "Write Vehicle first, with a move method that prints Moving.",
-          "Make Bike inherit from Vehicle by writing class Bike(Vehicle).",
-          "Define move again inside Bike so it prints Pedaling, then call Bike().move()."
-        ],
-        "tests": "import io\nfrom contextlib import redirect_stdout\nassert callable(globals().get('Vehicle')) and callable(globals().get('Bike')), \"Define both the Vehicle parent class and the Bike child class.\"\nbike_for_test = Bike()\nassert isinstance(bike_for_test, Vehicle), \"Make Bike inherit from Vehicle.\"\nassert callable(getattr(Vehicle(), 'move', None)) and callable(getattr(bike_for_test, 'move', None)), \"Give both classes a move method.\"\nbike_output = io.StringIO()\nwith redirect_stdout(bike_output):\n    bike_for_test.move()\nassert 'pedaling' in bike_output.getvalue().lower() and 'pedaling' in OUTPUT.lower(), \"Override Bike.move so a Bike pedals when move is called.\""
-      }
-    },
-    {
-      "id": "iterators-generators",
-      "title": "Iterators, Generators and Next Steps",
-      "summary": "You will get values one at a time with iterators and generators, then plan your next practice.",
-      "minutes": 15,
-      "blocks": [
-        {
-          "type": "heading",
-          "text": "Get one value at a time"
-        },
-        {
-          "type": "text",
-          "html": "<p>An <strong>iterator</strong> remembers its position in a collection. Call <code>iter()</code> to get an iterator and <code>next()</code> to request its next value.</p>"
-        },
-        {
-          "type": "code",
-          "code": "colors = ['red', 'green', 'blue']\ncolor_iterator = iter(colors)\n\nprint(next(color_iterator))\nprint(next(color_iterator))\nprint(next(color_iterator))\n",
-          "runnable": true,
-          "caption": "Example: iter() and next()",
-          "output": "red\ngreen\nblue"
-        },
-        {
-          "type": "text",
-          "html": "<p>Each call to <code>next()</code> moves forward. A fourth call here would raise <code>StopIteration</code> because there are no values left.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Make a generator"
-        },
-        {
-          "type": "code",
-          "code": "def countdown(start):\n    while start > 0:\n        yield start\n        start -= 1\n\nfor number in countdown(3):\n    print(number)\nprint('Go!')\n",
-          "runnable": true,
-          "caption": "Example: yield creates a generator",
-          "output": "3\n2\n1\nGo!"
-        },
-        {
-          "type": "text",
-          "html": "<p>A function containing <code>yield</code> is a <strong>generator</strong>. It pauses after each yielded value and continues when the next value is requested.</p>"
-        },
-        {
-          "type": "code",
-          "code": "squares = (number * number for number in range(1, 5))\n\nfor square in squares:\n    print(square)\n",
-          "runnable": true,
-          "caption": "Example: a generator expression",
-          "output": "1\n4\n9\n16"
-        },
-        {
-          "type": "text",
-          "html": "<p>Parentheses make this a generator expression, not a list. Generators produce values when needed, so they can save memory when you work with many values.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Where to go next"
-        },
-        {
-          "type": "text",
-          "html": "<p>Build small practice projects, such as a quiz, to-do list, or text adventure. Projects help you combine the skills you have learned.</p><p>Explore Python's <strong>standard library</strong> for built-in tools such as <code>math</code>, <code>json</code>, and <code>pathlib</code>. When a project needs extra packages, learn to use a <strong>virtual environment</strong> so its packages stay separate from other projects.</p>"
-        },
-        {
-          "type": "note",
-          "variant": "tip",
-          "html": "<p>Keep experimenting. Read error messages, change one small thing at a time, and write programs that solve a problem you care about.</p>"
-        }
-      ],
-      "keyPoints": [
-        "iter() creates an iterator from a collection.",
-        "next() gets the next iterator value.",
-        "yield turns a function into a generator.",
-        "Generator expressions use parentheses.",
-        "Generators can save memory by producing values on demand."
-      ],
-      "quiz": [
-        {
-          "q": "What does next() do with an iterator?",
-          "options": [
-            "Restarts it",
-            "Gets its next value",
-            "Sorts it",
-            "Turns it into a file"
-          ],
-          "answer": 1,
-          "explain": "next() returns the next available value and moves the iterator forward."
-        },
-        {
-          "q": "Which keyword makes a function a generator?",
-          "options": [
-            "return",
-            "yield",
-            "class",
-            "with"
-          ],
-          "answer": 1,
-          "explain": "A function with yield creates a generator."
-        },
-        {
-          "q": "Why can generators save memory?",
-          "options": [
-            "They store every result twice",
-            "They never produce values",
-            "They produce values only when needed",
-            "They remove all variables"
+            "A parameter",
+            "A docstring",
+            "An argument",
+            "A return value"
           ],
           "answer": 2,
-          "explain": "Generators do not need to build all their values in memory at once."
+          "explain": "An argument is the actual value supplied during a function call."
+        },
+        {
+          "q": "What does return do in a function?",
+          "options": [
+            "Repeats the function",
+            "Sends a value back to the caller and terminates the function",
+            "Prints every variable",
+            "Creates a module"
+          ],
+          "answer": 1,
+          "explain": "return sends a value back to the calling code and exits the function."
         }
       ],
       "exercise": {
-        "prompt": "<p>Write a generator function named <code>count_up</code> that yields 1, 2, and 3. Loop over it and print each value on its own line.</p>",
+        "prompt": "<p>Write a function named <code>square</code> that accepts one number and returns its square. Call it with <code>3</code> and print the result.</p><p>Expected output: <code>9</code></p>",
         "starter": "# Write your code below\n",
-        "solution": "def count_up():\n    yield 1\n    yield 2\n    yield 3\n\nfor number in count_up():\n    print(number)\n",
-        "expectedOutput": "1\n2\n3",
+        "solution": "def square(number):\n    return number * number\n\nprint(square(3))\n",
+        "expectedOutput": "9",
         "hints": [
-          "A generator function uses yield to provide one value at a time.",
-          "Place three yield statements in count_up, for 1, then 2, then 3.",
-          "Loop with for number in count_up(): and print(number)."
+          "Start by defining square with one parameter and use return rather than print inside it.",
+          "Multiply the parameter by itself to produce the square.",
+          "Return number * number, then print(square(3))."
         ],
-        "tests": "assert callable(globals().get('count_up')), \"Define a generator function named count_up.\"\nassert list(count_up()) == [1, 2, 3], \"Have count_up yield 1, then 2, then 3.\"\nassert [line.strip() for line in LINES] == ['1', '2', '3'], \"Loop over count_up() and print each yielded value on its own line.\""
+        "tests": "assert callable(globals().get('square')), \"Define a function named square.\"\nassert square(3) == 9, \"square(3) should return 9.\"\nassert '9' in OUTPUT.strip(), \"Call square with 3 and print its result.\""
+      }
+    },
+    {
+      "id": "function-arguments",
+      "title": "Function Arguments",
+      "summary": "Master flexible parameters: positional and keyword arguments, default parameters, the mutable default trap, *args, and **kwargs.",
+      "minutes": 15,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Ways to Pass Arguments"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python offers great flexibility when passing arguments into functions:<br>&bull; <strong>Positional arguments:</strong> Matched strictly according to their order (first argument &rarr; first parameter).<br>&bull; <strong>Keyword arguments:</strong> Matched by the parameter name: <code>name=value</code>. When using keyword arguments, the order does not matter!</p>"
+        },
+        {
+          "type": "code",
+          "code": "def describe_pet(animal_type, pet_name):\n    print(f\"I have a {animal_type} named {pet_name}.\")\n\n# Positional call\ndescribe_pet(\"cat\", \"Whiskers\")\n\n# Keyword call (order flipped)\ndescribe_pet(pet_name=\"Rusty\", animal_type=\"dog\")\n",
+          "runnable": true,
+          "caption": "Positional vs keyword argument calls.",
+          "output": "I have a cat named Whiskers.\nI have a dog named Rusty."
+        },
+        {
+          "type": "heading",
+          "text": "1. Default Parameter Values"
+        },
+        {
+          "type": "text",
+          "html": "<p>You can make parameters optional by providing a <strong>default value</strong> using <code>param=default</code> in the function header. If the caller provides that argument, your value is used; if omitted, the default is used.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def greet_user(name, greeting=\"Hello\"):\n    print(f\"{greeting}, {name}!\")\n\ngreet_user(\"Alice\")\ngreet_user(\"Bob\", greeting=\"Welcome back\")\n",
+          "runnable": true,
+          "caption": "Default parameter values make arguments optional.",
+          "output": "Hello, Alice!\nWelcome back, Bob!"
+        },
+        {
+          "type": "heading",
+          "text": "2. The Mutable Default Argument Trap"
+        },
+        {
+          "type": "note",
+          "tone": "warn",
+          "html": "<p><strong>CRITICAL PYTHON GOTCHA:</strong> Never use a mutable object (like a list <code>[]</code> or dictionary <code>{}</code>) as a default parameter value! Python creates the default object <em>once</em> when the function is first defined, not every time it is called. Every subsequent call will share and modify the same list!</p>"
+        },
+        {
+          "type": "code",
+          "code": "# The correct, Pythonic way to handle optional lists:\ndef add_task(task, task_list=None):\n    if task_list is None:\n        task_list = []\n    task_list.append(task)\n    return task_list\n\nlist1 = add_task(\"Study\")\nlist2 = add_task(\"Exercise\")\nprint(\"List 1:\", list1)\nprint(\"List 2:\", list2)\n",
+          "runnable": true,
+          "caption": "Using task_list=None ensures each call gets a fresh list.",
+          "output": "List 1: ['Study']\nList 2: ['Exercise']"
+        },
+        {
+          "type": "heading",
+          "text": "3. Arbitrary Positional Arguments: *args"
+        },
+        {
+          "type": "text",
+          "html": "<p>When you don't know in advance how many positional arguments a caller will pass, prefix the parameter with an asterisk: <code>*args</code>.<br>Python packs all extra arguments into a <strong>tuple</strong> named <code>args</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def calculate_sum(*numbers):\n    total = 0\n    for num in numbers:\n        total += num\n    return total\n\nprint(\"Sum of 3 numbers:\", calculate_sum(10, 20, 30))\nprint(\"Sum of 5 numbers:\", calculate_sum(1, 2, 3, 4, 5))\n",
+          "runnable": true,
+          "caption": "*args collects any number of positional arguments into a tuple.",
+          "output": "Sum of 3 numbers: 60\nSum of 5 numbers: 15"
+        },
+        {
+          "type": "heading",
+          "text": "4. Arbitrary Keyword Arguments: **kwargs"
+        },
+        {
+          "type": "text",
+          "html": "<p>To accept any number of named keyword arguments, prefix the parameter with two asterisks: <code>**kwargs</code> (short for <em>keyword arguments</em>).<br>Python gathers them into a <strong>dictionary</strong> where keys are parameter names and values are the argument values.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def build_profile(first, last, **user_info):\n    profile = {\"first_name\": first, \"last_name\": last}\n    for key, value in user_info.items():\n        profile[key] = value\n    return profile\n\nuser = build_profile(\"Ada\", \"Lovelace\", field=\"Computing\", pioneer=True)\nprint(user)\n",
+          "runnable": true,
+          "caption": "**kwargs collects extra named keyword arguments into a dictionary.",
+          "output": "{'first_name': 'Ada', 'last_name': 'Lovelace', 'field': 'Computing', 'pioneer': True}"
+        }
+      ],
+      "keyPoints": [
+        "Positional arguments match parameters by order.",
+        "Keyword arguments match by parameter name (param=value).",
+        "Default values (param=default) make arguments optional.",
+        "Never use mutable objects (like []) as default arguments; use None instead.",
+        "*args collects variable positional arguments into a tuple.",
+        "**kwargs collects variable keyword arguments into a dictionary."
+      ],
+      "quiz": [
+        {
+          "q": "Which call uses keyword arguments?",
+          "options": [
+            "paint(\"red\", 3)",
+            "paint(color=\"red\", coats=3)",
+            "paint(*colors)",
+            "paint()"
+          ],
+          "answer": 1,
+          "explain": "Keyword arguments specify parameter names explicitly using the equals sign."
+        },
+        {
+          "q": "What does *args collect inside a function?",
+          "options": [
+            "Extra positional arguments as a tuple",
+            "Only strings",
+            "Extra keyword arguments as a dictionary",
+            "Return values"
+          ],
+          "answer": 0,
+          "explain": "*args gathers any extra positional arguments passed to the function into a tuple."
+        },
+        {
+          "q": "Why is def func(items=[]) considered bad practice?",
+          "options": [
+            "Lists cannot hold numbers",
+            "The default list is created once and shared across all calls",
+            "It causes a syntax error",
+            "It prevents returning values"
+          ],
+          "answer": 1,
+          "explain": "Default arguments are evaluated once at definition time, so mutable defaults persist between calls."
+        }
+      ],
+      "exercise": {
+        "prompt": "<p>Write a function named <code>repeat</code> with parameters <code>word</code> and <code>times=2</code>. Print <code>word</code> repeated <code>times</code> times. Call <code>repeat(\"go\", 3)</code>.</p><p>Expected output: <code>gogogo</code></p>",
+        "starter": "# Write your code below\n",
+        "solution": "def repeat(word, times=2):\n    print(word * times)\n\nrepeat(\"go\", 3)\n",
+        "expectedOutput": "gogogo",
+        "hints": [
+          "Give repeat a word parameter and a times parameter with a default value.",
+          "In Python, multiplying a string by a number repeats the string.",
+          "Use print(word * times) and call repeat(\"go\", 3)."
+        ],
+        "tests": "assert callable(globals().get('repeat')), \"Define a function named repeat.\"\nassert getattr(repeat, '__defaults__', None) == (2,), \"Give the times parameter a default value of 2.\"\nassert 'gogogo' in OUTPUT.replace(' ', '').replace('\\n', ''), \"Call repeat with go and 3 so it prints gogogo.\""
+      }
+    },
+    {
+      "id": "variable-arguments",
+      "title": "*args, **kwargs & Parameter Unpacking",
+      "summary": "Master flexible function signatures in Python: variadic arguments, keyword dictionaries, keyword-only parameters, and argument unpacking.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Flexible Function Signatures with *args and **kwargs"
+        },
+        {
+          "type": "text",
+          "html": "<p>When designing libraries, frameworks, or utility functions, you often cannot know ahead of time how many arguments a caller will pass. Python solves this with <strong>variadic parameters</strong>: <code>*args</code> and <code>**kwargs</code>.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Positional Packing with *args"
+        },
+        {
+          "type": "text",
+          "html": "<p>Preceding a parameter name with a single asterisk <code>*</code> packs any extra positional arguments into a <strong>tuple</strong>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def multiply_all(*numbers):\n    total = 1\n    for n in numbers:\n        total *= n\n    return total\n\nprint(\"Product:\", multiply_all(2, 3, 4))\nprint(\"Product of two:\", multiply_all(5, 6))\n",
+          "runnable": true,
+          "caption": "Accepting arbitrary positional arguments as a tuple.",
+          "output": "Product: 24\nProduct of two: 30"
+        },
+        {
+          "type": "heading",
+          "text": "2. Keyword Packing with **kwargs"
+        },
+        {
+          "type": "text",
+          "html": "<p>Preceding a parameter name with double asterisks <code>**</code> packs any extra named keyword arguments into a <strong>dictionary</strong>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def build_profile(username, **metadata):\n    print(f\"User: {username}\")\n    for key, value in sorted(metadata.items()):\n        print(f\"  {key}: {value}\")\n\nbuild_profile(\"sam_fisher\", role=\"infiltrator\", clearance=5)\n",
+          "runnable": true,
+          "caption": "Accepting arbitrary keyword arguments as a dictionary.",
+          "output": "User: sam_fisher\n  clearance: 5\n  role: infiltrator"
+        },
+        {
+          "type": "heading",
+          "text": "3. Argument Unpacking at Call Sites"
+        },
+        {
+          "type": "text",
+          "html": "<p>The asterisk operators also work in reverse when calling a function! Preceding a sequence with <code>*</code> unpacks it into positional arguments, while preceding a dictionary with <code>**</code> unpacks it into keyword arguments.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def point(x, y, z):\n    return f\"({x}, {y}, {z})\"\n\ncoords = [10, 20, 30]\nprint(\"Unpacked list:\", point(*coords))\n\nparams = {\"x\": 1, \"y\": 2, \"z\": 3}\nprint(\"Unpacked dict:\", point(**params))\n",
+          "runnable": true,
+          "caption": "Unpacking collections directly into function calls.",
+          "output": "Unpacked list: (10, 20, 30)\nUnpacked dict: (1, 2, 3)"
+        },
+        {
+          "type": "note",
+          "tone": "warn",
+          "html": "<p><strong>Mutable Default Argument Trap:</strong> Never use a mutable object like <code>def add(item, target=[])</code> as a default argument. Defaults are evaluated once at function definition time, sharing state across all subsequent calls! Always use <code>target=None</code> and initialize inside the body.</p>"
+        }
+      ],
+      "keyPoints": [
+        "*args captures arbitrary positional arguments into an immutable tuple.",
+        "**kwargs captures arbitrary keyword arguments into a dictionary.",
+        "Unpacking operators * and ** expand collections into arguments at function call sites.",
+        "Keyword-only parameters can be enforced by placing a bare * in the parameter list."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Write a function <code>sum_and_tag(tag, *numbers)</code> that sums all numbers passed in <code>*numbers</code> and prints <code>[{tag}] Total: {total}</code>. Call <code>sum_and_tag(\"Math\", 10, 20, 30)</code>.</p>",
+        "starter": "# Define sum_and_tag with *numbers\n# Call it with 'Math', 10, 20, 30\n",
+        "solution": "def sum_and_tag(tag, *numbers):\n    total = sum(numbers)\n    print(f\"[{tag}] Total: {total}\")\n\nsum_and_tag(\"Math\", 10, 20, 30)\n",
+        "expectedOutput": "[Math] Total: 60",
+        "hints": [
+          "Define def sum_and_tag(tag, *numbers):",
+          "Use sum(numbers) to add up the tuple.",
+          "Print with formatted f-string."
+        ],
+        "tests": "assert callable(sum_and_tag), 'sum_and_tag must be a callable function.'\nassert OUTPUT.strip() == '[Math] Total: 60', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "scope-recursion",
+      "title": "Scope and Recursion",
+      "summary": "Master variable visibility across local and global scopes, the global keyword, and solve complex problems with clean recursion.",
+      "minutes": 15,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "What is Variable Scope?"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Scope</strong> refers to the region of code where a particular variable is visible and accessible. Not all variables can be accessed from everywhere in a program.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Local Scope vs. Global Scope"
+        },
+        {
+          "type": "text",
+          "html": "<p>&bull; <strong>Local Scope:</strong> Variables created inside a function belong to the function's local scope. They exist only while the function is executing and are destroyed as soon as it returns.<br>&bull; <strong>Global Scope:</strong> Variables created outside of all functions belong to the global scope and are readable throughout the entire module.</p>"
+        },
+        {
+          "type": "code",
+          "code": "global_var = \"I am everywhere\"\n\ndef test_scope():\n    local_var = \"I am only inside test_scope\"\n    print(local_var)\n    print(global_var)\n\ntest_scope()\n# Trying to print(local_var) here would raise NameError!\n",
+          "runnable": true,
+          "caption": "Local variables exist only within their function; global variables are visible everywhere.",
+          "output": "I am only inside test_scope\nI am everywhere"
+        },
+        {
+          "type": "heading",
+          "text": "2. Variable Shadowing"
+        },
+        {
+          "type": "text",
+          "html": "<p>If a local variable inside a function shares the same name as a global variable, the local variable <strong>shadows</strong> (hides) the global variable while inside that function. The global variable remains completely untouched.</p>"
+        },
+        {
+          "type": "code",
+          "code": "message = \"outside\"\n\ndef show():\n    message = \"inside\"\n    print(\"Inside function:\", message)\n\nshow()\nprint(\"Outside function:\", message)\n",
+          "runnable": true,
+          "caption": "A local variable shadows a global variable of the same name.",
+          "output": "Inside function: inside\nOutside function: outside"
+        },
+        {
+          "type": "heading",
+          "text": "3. The global Keyword"
+        },
+        {
+          "type": "text",
+          "html": "<p>By default, you can read a global variable inside a function, but you cannot modify it. If you try to reassign it, Python creates a new local variable instead. To modify a global variable from inside a function, declare it with the <code>global</code> keyword.</p>"
+        },
+        {
+          "type": "code",
+          "code": "counter = 0\n\ndef increment():\n    global counter\n    counter += 1\n\nincrement()\nincrement()\nprint(\"Counter after increments:\", counter)\n",
+          "runnable": true,
+          "caption": "The global keyword permits reassigning global variables from within functions.",
+          "output": "Counter after increments: 2"
+        },
+        {
+          "type": "heading",
+          "text": "4. Understanding Recursion"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Recursion</strong> is an elegant programming technique where a function calls itself to break down and solve a problem.<br>Every valid recursive function <strong>must have two parts</strong>:<br>1. <strong>Base Case:</strong> A stopping condition that returns a value directly without making further calls.<br>2. <strong>Recursive Step:</strong> The function calls itself with a smaller input, progressing toward the base case.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def factorial(n):\n    # 1. Base case: 0! and 1! are 1\n    if n <= 1:\n        return 1\n    # 2. Recursive step: n! = n * (n - 1)!\n    return n * factorial(n - 1)\n\nprint(\"5! =\", factorial(5))\n",
+          "runnable": true,
+          "caption": "Calculating factorial using recursion: 5 * 4 * 3 * 2 * 1.",
+          "output": "5! = 120"
+        },
+        {
+          "type": "heading",
+          "text": "5. The RecursionError Danger"
+        },
+        {
+          "type": "note",
+          "tone": "warn",
+          "html": "<p><strong>Warning:</strong> If a recursive function has no base case (or the input never reaches the base case), Python will call the function indefinitely until it exhausts call stack memory and raises a <code>RecursionError: maximum recursion depth exceeded</code>. Always ensure your base case is reachable!</p>"
+        }
+      ],
+      "keyPoints": [
+        "Local variables are created inside functions and destroyed upon return.",
+        "Global variables are defined at module level and visible everywhere.",
+        "Local variables shadow globals of the same name.",
+        "Use the global keyword when a function must reassign a global variable.",
+        "Recursion is a function calling itself to solve smaller subproblems.",
+        "Every recursive function requires a base case to stop infinite calls."
+      ],
+      "quiz": [
+        {
+          "q": "What is a local variable?",
+          "options": [
+            "A name created inside a function",
+            "A name available across all files",
+            "A built-in function",
+            "A package folder"
+          ],
+          "answer": 0,
+          "explain": "A local variable is created inside a function and exists only during that function's execution."
+        },
+        {
+          "q": "What is the purpose of a base case in recursion?",
+          "options": [
+            "To start a loop",
+            "To stop further recursive calls and return a result",
+            "To import a module",
+            "To make a variable global"
+          ],
+          "answer": 1,
+          "explain": "The base case provides the terminal condition that halts recursive execution."
+        },
+        {
+          "q": "What happens if a recursive function never reaches its base case?",
+          "options": [
+            "It turns into a lambda",
+            "Python raises RecursionError",
+            "It returns None automatically",
+            "The program runs backwards"
+          ],
+          "answer": 1,
+          "explain": "Infinite recursive calls exceed Python's maximum call stack limit and raise a RecursionError."
+        }
+      ],
+      "exercise": {
+        "prompt": "<p>Write a recursive function named <code>countdown</code>. It should print the number, call itself with one less, and stop after printing <code>0</code>. Call it with <code>3</code>.</p><p>Expected output: <code>3<br>2<br>1<br>0</code></p>",
+        "starter": "# Write your code below\n",
+        "solution": "def countdown(number):\n    print(number)\n    if number == 0:\n        return\n    countdown(number - 1)\n\ncountdown(3)\n",
+        "expectedOutput": "3\n2\n1\n0",
+        "hints": [
+          "Print the current number first, then decide whether the function should stop.",
+          "Use an if statement to return when the number reaches 0.",
+          "After the base case check, call countdown(number - 1)."
+        ],
+        "tests": "assert callable(globals().get('countdown')), \"Define a function named countdown.\"\nassert [line.strip() for line in LINES] == ['3', '2', '1', '0'], \"Calling countdown(3) should print 3, 2, 1, and 0 on separate lines.\"\nassert '0' in LINES, \"Make sure the countdown includes 0 before it stops.\""
+      }
+    },
+    {
+      "id": "recursion",
+      "title": "Recursion & Call Stack Mechanics",
+      "summary": "Master recursive problem solving: base cases, recursive decomposition, the runtime call stack, stack limits, and divide-and-conquer algorithms.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "What is Recursion?"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Recursion</strong> is a programming technique where a function solves a problem by calling itself with a smaller sub-problem. Every recursive algorithm requires two fundamental components:</p><ol><li><strong>Base Case:</strong> The simplest terminating condition that returns a value immediately without making any further recursive calls.</li><li><strong>Recursive Step:</strong> Calling the function with inputs that move strictly closer toward the base case.</li></ol>"
+        },
+        {
+          "type": "heading",
+          "text": "1. The Anatomy of a Recursive Function"
+        },
+        {
+          "type": "text",
+          "html": "<p>Calculating a factorial ($n! = n \\times (n-1) \\times \\dots \\times 1$) is the canonical example of recursion. The base case is $n \\le 1 = 1$.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(\"5! =\", factorial(5))\n",
+          "runnable": true,
+          "caption": "Recursive calculation of factorial.",
+          "output": "5! = 120"
+        },
+        {
+          "type": "heading",
+          "text": "2. The Call Stack and Stack Limits"
+        },
+        {
+          "type": "text",
+          "html": "<p>Each time a function is called, Python allocates a <strong>stack frame</strong> in memory to store its local variables and return address. When a function calls itself, frames stack up until the base case is reached, after which frames resolve and pop off in reverse order (LIFO).</p><p>If a function forgets its base case or recurses too deeply, Python stops it with a <code>RecursionError: maximum recursion depth exceeded</code> to prevent memory exhaustion (default limit is usually 1,000 frames).</p>"
+        },
+        {
+          "type": "code",
+          "code": "def sum_range(n):\n    if n <= 0:\n        return 0\n    return n + sum_range(n - 1)\n\nprint(\"Sum 1..10:\", sum_range(10))\n",
+          "runnable": true,
+          "caption": "Summing integers recursively.",
+          "output": "Sum 1..10: 55"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>Recursion vs. Iteration:</strong> Any recursive algorithm can also be written iteratively using loops and an explicit stack. Use recursion when problem structures are naturally hierarchical or tree-like (e.g. file systems, DOM trees, JSON parsing).</p>"
+        }
+      ],
+      "keyPoints": [
+        "Every recursive function must have at least one base case to terminate recursion.",
+        "The recursive step must strictly reduce the problem size toward the base case.",
+        "Python limits maximum recursion depth (default ~1000) to protect system memory.",
+        "Tree structures, hierarchical files, and nested data are naturally suited for recursion."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Implement a recursive function <code>sum_digits(n)</code> that computes the sum of the digits of a positive integer (e.g. <code>1234 -> 1 + 2 + 3 + 4 = 10</code>). Print <code>sum_digits(456)</code>.</p>",
+        "starter": "# Write recursive sum_digits(n)\n# Print the result of sum_digits(456)\n",
+        "solution": "def sum_digits(n):\n    if n < 10:\n        return n\n    return (n % 10) + sum_digits(n // 10)\n\nprint(sum_digits(456))\n",
+        "expectedOutput": "15",
+        "hints": [
+          "Base case: if n < 10, return n.",
+          "Recursive step: (n % 10) + sum_digits(n // 10).",
+          "456 % 10 is 6, and 456 // 10 is 45."
+        ],
+        "tests": "assert sum_digits(456) == 15, 'sum_digits(456) should be 15.'\nassert sum_digits(9) == 9, 'sum_digits(9) should be 9.'\nassert OUTPUT.strip() == '15', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "introspection",
+      "title": "Function Introspection & Type Hints",
+      "summary": "Inspect Python code at runtime: examining __name__, __doc__, __annotations__, using callable() and isinstance(), and writing self-documenting code.",
+      "minutes": 20,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "What is Introspection?"
+        },
+        {
+          "type": "text",
+          "html": "<p>In Python, everything is an object\u2014including functions, modules, and classes! <strong>Introspection</strong> (also known as reflection) is the ability of a program to examine the type, properties, attributes, and docstrings of objects at runtime.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Essential Introspection Built-ins"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python provides powerful built-ins for dynamic inspection:<br>&bull; <code>type(obj)</code>: Returns the class/type of the object.<br>&bull; <code>isinstance(obj, cls)</code>: Checks if an object is an instance of a class (or subclass).<br>&bull; <code>callable(obj)</code>: Checks if an object can be called like a function.<br>&bull; <code>hasattr(obj, name)</code> & <code>getattr(obj, name)</code>: Check and dynamically access attributes.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def calculate(x, y):\n    \"\"\"Compute sum of two numbers.\"\"\"\n    return x + y\n\nprint(\"Function name:\", calculate.__name__)\nprint(\"Docstring:\", calculate.__doc__.strip())\nprint(\"Is callable?\", callable(calculate))\n",
+          "runnable": true,
+          "caption": "Inspecting function attributes at runtime.",
+          "output": "Function name: calculate\nDocstring: Compute sum of two numbers.\nIs callable? True"
+        },
+        {
+          "type": "heading",
+          "text": "2. Type Hints and __annotations__"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python 3.5+ supports optional type annotations. While Python does not enforce types at runtime, annotations are stored in <code>__annotations__</code> and leveraged by IDEs, static analyzers (like mypy), and runtime frameworks (like FastAPI and Pydantic).</p>"
+        },
+        {
+          "type": "code",
+          "code": "def greet(name: str, count: int = 1) -> str:\n    return f\"Hello {name}! \" * count\n\nprint(\"Annotations:\", greet.__annotations__)\n",
+          "runnable": true,
+          "caption": "Inspecting runtime type annotations.",
+          "output": "Annotations: {'name': <class 'str'>, 'count': <class 'int'>, 'return': <class 'str'>}"
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "html": "<p><strong>dir() and help():</strong> In an interactive terminal or debugging session, <code>dir(obj)</code> lists all available methods and attributes on any object, while <code>help(obj)</code> displays its full formatted documentation.</p>"
+        }
+      ],
+      "keyPoints": [
+        "Functions in Python are first-class objects with standard attributes like __name__ and __doc__.",
+        "callable(obj) tests if an object can be invoked; isinstance(obj, class) tests inheritance safely.",
+        "Type hints populate the __annotations__ dictionary without imposing runtime performance overhead.",
+        "hasattr() and getattr() enable dynamic attribute discovery and dispatch."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Write a function <code>describe(func)</code> that takes a function object and prints <code>Function '{func.__name__}' is callable: {callable(func)}</code>. Test with a function <code>demo()</code>.</p>",
+        "starter": "# Define describe(func) and a sample function demo\n# Call describe(demo)\n",
+        "solution": "def describe(func):\n    print(f\"Function '{func.__name__}' is callable: {callable(func)}\")\n\ndef demo():\n    pass\n\ndescribe(demo)\n",
+        "expectedOutput": "Function 'demo' is callable: True",
+        "hints": [
+          "Access func.__name__ to get the name string.",
+          "Use callable(func) to check if it can be called.",
+          "Format with single quotes around the name."
+        ],
+        "tests": "assert callable(describe), 'describe must be a function.'\nassert OUTPUT.strip() == \"Function 'demo' is callable: True\", 'Output must match exactly.'"
       }
     }
   ]

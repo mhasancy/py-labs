@@ -1,668 +1,553 @@
 {
   "module": {
-    "id": "functions",
-    "title": "Functions and Modules",
-    "blurb": "Organize reusable code with functions, modules, and practical built-in tools."
+    "id": "dictionaries-sets",
+    "title": "Dictionaries and Sets",
+    "blurb": "Map key-value relationships, model unique collections, and apply fast set algebra."
   },
   "lessons": [
     {
-      "id": "functions",
-      "title": "Functions",
-      "summary": "Define, call, and return values from functions so you can reuse clear pieces of code.",
-      "minutes": 14,
-      "blocks": [
-        {
-          "type": "heading",
-          "text": "Your first function"
-        },
-        {
-          "type": "text",
-          "html": "<p>A function is a named, reusable piece of code. You define it once, then call it whenever you need it.</p><p>Use <code>def</code> to define a function. The indented lines are its body.</p>"
-        },
-        {
-          "type": "syntax",
-          "html": "<p>Define a function, then call it with parentheses.</p>",
-          "code": "def function_name(parameter):\n    # code to run\n    return value\n\nfunction_name(argument)\n"
-        },
-        {
-          "type": "code",
-          "code": "def greet(name):\n    \"\"\"Print a friendly greeting.\"\"\"\n    print(f\"Hello, {name}!\")\n\ngreet(\"Mina\")\n",
-          "runnable": true,
-          "caption": "Example 1: Define and call a function",
-          "output": "Hello, Mina!"
-        },
-        {
-          "type": "text",
-          "html": "<p><code>name</code> is a <strong>parameter</strong>: a name in the function definition. <code>\"Mina\"</code> is an <strong>argument</strong>: the actual value you pass when calling the function.</p><p>The string under the definition is a <strong>docstring</strong>. It briefly tells readers what the function does.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Return a result"
-        },
-        {
-          "type": "code",
-          "code": "def add(left, right):\n    return left + right\n\nresult = add(3, 4)\nprint(result)\n",
-          "runnable": true,
-          "caption": "Example 2: Return a value",
-          "output": "7"
-        },
-        {
-          "type": "text",
-          "html": "<p><code>return</code> sends a value back to the code that called the function. Here, <code>add(3, 4)</code> produces <code>7</code>, which is stored in <code>result</code>.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Returning multiple values"
-        },
-        {
-          "type": "code",
-          "code": "def split_full_name(full_name):\n    \"\"\"Return the first and last parts of a name.\"\"\"\n    first, last = full_name.split()\n    return first, last\n\nfirst_name, last_name = split_full_name(\"Ada Lovelace\")\nprint(first_name)\nprint(last_name)\n",
-          "runnable": true,
-          "caption": "Example 3: Return multiple values",
-          "output": "Ada\nLovelace"
-        },
-        {
-          "type": "note",
-          "variant": "tip",
-          "html": "<p>Python returns multiple values as one tuple, and you can unpack that tuple into separate variables. Functions help you avoid repeating code and give each task a clear name.</p>"
-        }
-      ],
-      "keyPoints": [
-        "Define a function with def and a name.",
-        "Call a function with parentheses.",
-        "Parameters receive arguments passed to a call.",
-        "Use return to send a result back.",
-        "Docstrings explain what a function does."
-      ],
-      "quiz": [
-        {
-          "q": "What keyword starts a function definition?",
-          "options": [
-            "func",
-            "def",
-            "function",
-            "return"
-          ],
-          "answer": 1,
-          "explain": "Python uses def to begin a function definition."
-        },
-        {
-          "q": "In greet(\"Mina\"), what is \"Mina\"?",
-          "options": [
-            "A parameter",
-            "A docstring",
-            "An argument",
-            "A return value"
-          ],
-          "answer": 2,
-          "explain": "An argument is the actual value supplied in a function call."
-        },
-        {
-          "q": "What does return do in a function?",
-          "options": [
-            "Repeats the function",
-            "Sends a value back to the caller",
-            "Prints every variable",
-            "Creates a module"
-          ],
-          "answer": 1,
-          "explain": "return ends the function's work and provides a result to the calling code."
-        }
-      ],
-      "exercise": {
-        "prompt": "<p>Write a function named <code>square</code> that accepts one number and returns its square. Call it with <code>3</code> and print the result.</p><p>Expected output: <code>9</code></p>",
-        "starter": "# Write your code below\n",
-        "solution": "def square(number):\n    return number * number\n\nprint(square(3))\n",
-        "expectedOutput": "9",
-        "hints": [
-          "Start by defining square with one parameter and use return rather than print inside it.",
-          "Multiply the parameter by itself to produce the square.",
-          "Return number * number, then print(square(3))."
-        ],
-        "tests": "assert callable(globals().get('square')), \"Define a function named square.\"\nassert square(3) == 9, \"square(3) should return 9.\"\nassert '9' in OUTPUT.strip(), \"Call square with 3 and print its result.\""
-      }
-    },
-    {
-      "id": "function-arguments",
-      "title": "Function Arguments",
-      "summary": "Pass values to functions safely with positional, keyword, default, variable, and named arguments.",
+      "id": "sets-dicts",
+      "title": "Sets and Dictionaries",
+      "summary": "Master key Python collections: sets for unique values and mathematical set operations, and dictionaries for key-value pair mapping.",
       "minutes": 15,
       "blocks": [
         {
           "type": "heading",
-          "text": "Ways to pass arguments"
+          "text": "Part 1: Sets (Unique Unordered Collections)"
         },
         {
           "type": "text",
-          "html": "<p>Arguments can be matched by their position or by a parameter name. A positional argument must appear in the same order as the parameters.</p><p>A keyword argument uses <code>name=value</code>, so its order is clear.</p>"
-        },
-        {
-          "type": "syntax",
-          "html": "<p>You can mix positional and keyword arguments, but positional arguments come first.</p>",
-          "code": "def introduce(name, age):\n    print(name, age)\n\nintroduce(\"Mina\", 12)\nintroduce(age=12, name=\"Mina\")\n"
+          "html": "<p>A <strong>set</strong> is an unordered collection of <em>unique</em> elements. Duplicate items are automatically discarded.<br>Sets are created using curly braces <code>{...}</code> or the <code>set()</code> constructor.</p>"
         },
         {
           "type": "code",
-          "code": "def introduce(name, age):\n    print(f\"{name} is {age}.\")\n\nintroduce(\"Mina\", 12)\nintroduce(age=12, name=\"Mina\")\n",
+          "code": "unique_numbers = {1, 2, 2, 3, 4, 4, 4}\nprint(\"Set automatically deduplicates:\", sorted(unique_numbers))\n\nunique_numbers.add(5)\nunique_numbers.discard(2)\nprint(\"After add and discard:\", sorted(unique_numbers))\n",
           "runnable": true,
-          "caption": "Example 1: Positional and keyword arguments",
-          "output": "Mina is 12.\nMina is 12."
-        },
-        {
-          "type": "text",
-          "html": "<p>The first call is positional: the first value goes to <code>name</code> and the second goes to <code>age</code>. The second call names both parameters, so Python can match them in either order.</p>"
+          "caption": "Sets store unique elements only and discard duplicates.",
+          "output": "Set automatically deduplicates: [1, 2, 3, 4]\nAfter add and discard: [1, 3, 4, 5]"
         },
         {
           "type": "heading",
-          "text": "Default parameter values"
-        },
-        {
-          "type": "code",
-          "code": "def welcome(name, greeting=\"Hello\"):\n    print(f\"{greeting}, {name}!\")\n\nwelcome(\"Kai\")\nwelcome(\"Kai\", \"Welcome back\")\n",
-          "runnable": true,
-          "caption": "Example 2: Default values",
-          "output": "Hello, Kai!\nWelcome back, Kai!"
+          "text": "Mathematical Set Operations"
         },
         {
           "type": "text",
-          "html": "<p><code>greeting</code> has a default value. Python uses it when you do not provide that argument, and uses your value when you do.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Avoid mutable default values"
-        },
-        {
-          "type": "code",
-          "code": "def add_item(item, items=[]):\n    items.append(item)\n    return items\n\nprint(add_item(\"tea\"))\nprint(add_item(\"coffee\"))\n",
-          "runnable": true,
-          "caption": "Example 3: A shared default list",
-          "output": "['tea']\n['tea', 'coffee']"
-        },
-        {
-          "type": "note",
-          "variant": "warning",
-          "html": "<p>The default list is created once, so both calls share it. Use <code>None</code> as the default and create a new list inside the function when you need a fresh list.</p>"
-        },
-        {
-          "type": "code",
-          "code": "def show_order(item, *extras, **details):\n    print(item)\n    print(extras)\n    print(details)\n\nshow_order(\"Book\", \"Bookmark\", \"Pen\", priority=\"high\", gift=True)\n",
-          "runnable": true,
-          "caption": "Example 4: Collect extra arguments",
-          "output": "Book\n('Bookmark', 'Pen')\n{'priority': 'high', 'gift': True}"
-        },
-        {
-          "type": "text",
-          "html": "<p><code>*extras</code> collects extra positional arguments in a tuple. <code>**details</code> collects extra keyword arguments in a dictionary.</p>"
-        }
-      ],
-      "keyPoints": [
-        "Positional arguments match parameter order.",
-        "Keyword arguments name the parameter they fill.",
-        "Defaults make an argument optional.",
-        "Do not use a list or dict as a default value.",
-        "*args and **kwargs collect extra arguments."
-      ],
-      "quiz": [
-        {
-          "q": "Which call uses keyword arguments?",
-          "options": [
-            "paint(\"red\", 3)",
-            "paint(color=\"red\", coats=3)",
-            "paint(*colors)",
-            "paint()"
-          ],
-          "answer": 1,
-          "explain": "Keyword arguments use parameter names followed by equals signs."
-        },
-        {
-          "q": "What does *args collect?",
-          "options": [
-            "Extra positional arguments",
-            "Only strings",
-            "Extra keyword arguments",
-            "Return values"
-          ],
-          "answer": 0,
-          "explain": "*args gathers extra positional arguments into a tuple."
-        },
-        {
-          "q": "Why can a default [] be a problem?",
-          "options": [
-            "Lists cannot hold strings",
-            "It is shared between calls",
-            "It makes functions slow",
-            "It prevents return"
-          ],
-          "answer": 1,
-          "explain": "A mutable default object is made once and can keep changes from earlier calls."
-        }
-      ],
-      "exercise": {
-        "prompt": "<p>Write a function named <code>repeat</code> with parameters <code>word</code> and <code>times=2</code>. Print <code>word</code> repeated <code>times</code> times. Call <code>repeat(\"go\", 3)</code>.</p><p>Expected output: <code>gogogo</code></p>",
-        "starter": "# Write your code below\n",
-        "solution": "def repeat(word, times=2):\n    print(word * times)\n\nrepeat(\"go\", 3)\n",
-        "expectedOutput": "gogogo",
-        "hints": [
-          "Give repeat a word parameter and a times parameter with a default value.",
-          "In Python, multiplying a string by a number repeats the string.",
-          "Use print(word * times) and call repeat(\"go\", 3)."
-        ],
-        "tests": "assert callable(globals().get('repeat')), \"Define a function named repeat.\"\nassert getattr(repeat, '__defaults__', None) == (2,), \"Give the times parameter a default value of 2.\"\nassert 'gogogo' in OUTPUT.replace(' ', '').replace('\\n', ''), \"Call repeat with go and 3 so it prints gogogo.\""
-      }
-    },
-    {
-      "id": "scope-recursion",
-      "title": "Scope and Recursion",
-      "summary": "Control where names exist and solve repeatable problems with safe recursive functions.",
-      "minutes": 15,
-      "blocks": [
-        {
-          "type": "heading",
-          "text": "Where variables live"
-        },
-        {
-          "type": "text",
-          "html": "<p>A variable made inside a function is local to that function. A variable made outside functions is global and can be read from inside a function.</p><p>A local name can shadow a global name with the same spelling.</p>"
-        },
-        {
-          "type": "code",
-          "code": "message = \"outside\"\n\ndef show_message():\n    message = \"inside\"\n    print(message)\n\nshow_message()\nprint(message)\n",
-          "runnable": true,
-          "caption": "Example 1: Local scope and shadowing",
-          "output": "inside\noutside"
-        },
-        {
-          "type": "text",
-          "html": "<p>The local <code>message</code> shadows the global one only while <code>show_message</code> runs. After the call, the global value is still <code>\"outside\"</code>.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Changing global variables"
-        },
-        {
-          "type": "code",
-          "code": "score = 0\n\ndef add_point():\n    global score\n    score = score + 1\n\nadd_point()\nprint(score)\n",
-          "runnable": true,
-          "caption": "Example 2: Change a global name",
-          "output": "1"
-        },
-        {
-          "type": "text",
-          "html": "<p>Use <code>global score</code> only when a function must reassign a global variable. Passing values in and returning new values is usually easier to test and reuse.</p>"
-        },
-        {
-          "type": "code",
-          "code": "color = \"blue\"\n\ndef paint(color):\n    print(color)\n\npaint(\"red\")\nprint(color)\n",
-          "runnable": true,
-          "caption": "Example 3: A parameter can shadow a global",
-          "output": "red\nblue"
-        },
-        {
-          "type": "heading",
-          "text": "A function that calls itself"
-        },
-        {
-          "type": "text",
-          "html": "<p>Recursion means a function calls itself to solve a smaller version of the same problem. Every recursive function needs a <strong>base case</strong>, a condition that stops the calls.</p>"
-        },
-        {
-          "type": "code",
-          "code": "def factorial(number):\n    if number == 0:\n        return 1\n    return number * factorial(number - 1)\n\nprint(factorial(5))\n",
-          "runnable": true,
-          "caption": "Example 4: Factorial with recursion",
-          "output": "120"
-        },
-        {
-          "type": "code",
-          "code": "def fibonacci(number):\n    if number <= 1:\n        return number\n    return fibonacci(number - 1) + fibonacci(number - 2)\n\nprint(fibonacci(7))\n",
-          "runnable": true,
-          "caption": "Example 5: Fibonacci with recursion",
-          "output": "13"
-        },
-        {
-          "type": "note",
-          "variant": "warning",
-          "html": "<p>Without a reachable base case, recursion keeps calling itself until Python raises <code>RecursionError</code>. Python also has a recursion limit, so use loops for very deep repeated work.</p>"
-        }
-      ],
-      "keyPoints": [
-        "Local variables exist inside their function.",
-        "A local name can shadow a global name.",
-        "global allows reassignment of a global variable.",
-        "Recursion solves a smaller version of the same problem.",
-        "A base case stops recursive calls."
-      ],
-      "quiz": [
-        {
-          "q": "What is a local variable?",
-          "options": [
-            "A name created inside a function",
-            "A name in every module",
-            "A built-in function",
-            "A package folder"
-          ],
-          "answer": 0,
-          "explain": "A local variable belongs to the function where it is created."
-        },
-        {
-          "q": "What is the base case in recursion for?",
-          "options": [
-            "To start a loop",
-            "To stop further recursive calls",
-            "To import a module",
-            "To make a variable global"
-          ],
-          "answer": 1,
-          "explain": "The base case provides the result that ends the chain of function calls."
-        },
-        {
-          "q": "What can happen if recursive calls never reach a base case?",
-          "options": [
-            "The function becomes a lambda",
-            "Python raises RecursionError",
-            "The code returns None immediately",
-            "The global scope disappears"
-          ],
-          "answer": 1,
-          "explain": "Unstopped calls eventually reach Python's recursion limit and raise RecursionError."
-        }
-      ],
-      "exercise": {
-        "prompt": "<p>Write a recursive function named <code>countdown</code>. It should print the number, call itself with one less, and stop after printing <code>0</code>. Call it with <code>3</code>.</p><p>Expected output: <code>3<br>2<br>1<br>0</code></p>",
-        "starter": "# Write your code below\n",
-        "solution": "def countdown(number):\n    print(number)\n    if number == 0:\n        return\n    countdown(number - 1)\n\ncountdown(3)\n",
-        "expectedOutput": "3\n2\n1\n0",
-        "hints": [
-          "Print the current number first, then decide whether the function should stop.",
-          "Use an if statement to return when the number reaches 0.",
-          "After the base case check, call countdown(number - 1)."
-        ],
-        "tests": "assert callable(globals().get('countdown')), \"Define a function named countdown.\"\nassert [line.strip() for line in LINES] == ['3', '2', '1', '0'], \"Calling countdown(3) should print 3, 2, 1, and 0 on separate lines.\"\nassert '0' in LINES, \"Make sure the countdown includes 0 before it stops.\""
-      }
-    },
-    {
-      "id": "lambda-builtins",
-      "title": "Lambda and Built-in Functions",
-      "summary": "Use short lambda functions and Python built-ins to sort, transform, filter, and check data.",
-      "minutes": 15,
-      "blocks": [
-        {
-          "type": "heading",
-          "text": "Small one-line functions"
-        },
-        {
-          "type": "text",
-          "html": "<p>A lambda is a small anonymous function written on one line. It takes inputs before the colon and has one expression after it.</p><p>Lambdas are useful when another function needs a quick rule.</p>"
-        },
-        {
-          "type": "syntax",
-          "html": "<p>A lambda returns the value of its expression automatically.</p>",
-          "code": "lambda parameters: expression\n"
-        },
-        {
-          "type": "code",
-          "code": "words = [\"pear\", \"fig\", \"banana\"]\nby_length = sorted(words, key=lambda word: len(word))\nprint(by_length)\n",
-          "runnable": true,
-          "caption": "Example 1: Sort with a lambda key",
-          "output": "['fig', 'pear', 'banana']"
-        },
-        {
-          "type": "text",
-          "html": "<p><code>sorted</code> calls the lambda for each word. The returned length becomes the sort key, so shorter words appear first.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Map and filter"
-        },
-        {
-          "type": "code",
-          "code": "numbers = [1, 2, 3, 4, 5]\nsquares = list(map(lambda number: number * number, numbers))\nevens = list(filter(lambda number: number % 2 == 0, numbers))\nprint(squares)\nprint(evens)\n",
-          "runnable": true,
-          "caption": "Example 2: Transform and filter values",
-          "output": "[1, 4, 9, 16, 25]\n[2, 4]"
-        },
-        {
-          "type": "text",
-          "html": "<p><code>map</code> applies a function to every item. <code>filter</code> keeps only items for which its function returns <code>True</code>. Converting them to a list lets you see the results.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Useful built-in functions"
+          "html": "<p>Python sets excel at mathematical comparisons like finding common members or differences:</p>"
         },
         {
           "type": "table",
           "headers": [
-            "Function",
-            "What it does",
+            "Operation",
+            "Operator",
+            "Meaning",
             "Example"
           ],
           "rows": [
             [
-              "sum",
-              "Adds values",
-              "sum([2, 3]) -> 5"
+              "Union",
+              "|",
+              "Items in either set",
+              "{1, 2} | {2, 3} &rarr; {1, 2, 3}"
             ],
             [
-              "min / max",
-              "Finds the smallest / largest value",
-              "max([2, 7]) -> 7"
+              "Intersection",
+              "&",
+              "Items present in both sets",
+              "{1, 2} & {2, 3} &rarr; {2}"
             ],
             [
-              "abs",
-              "Gets distance from zero",
-              "abs(-4) -> 4"
+              "Difference",
+              "-",
+              "Items in first set but not second",
+              "{1, 2} - {2, 3} &rarr; {1}"
             ],
             [
-              "round",
-              "Rounds a number",
-              "round(3.14159, 2) -> 3.14"
-            ],
-            [
-              "any / all",
-              "Checks whether any / all values are true",
-              "all([True, False]) -> False"
-            ],
-            [
-              "sorted",
-              "Returns a new sorted list",
-              "sorted([3, 1]) -> [1, 3]"
-            ],
-            [
-              "reversed",
-              "Gives items in reverse order",
-              "list(reversed([1, 2])) -> [2, 1]"
-            ],
-            [
-              "zip",
-              "Pairs items from iterables",
-              "list(zip([1, 2], ['a', 'b'])) -> [(1, 'a'), (2, 'b')]"
-            ],
-            [
-              "len",
-              "Counts items",
-              "len('hi') -> 2"
+              "Symmetric Difference",
+              "^",
+              "Items in either set, but not both",
+              "{1, 2} ^ {2, 3} &rarr; {1, 3}"
             ]
           ]
         },
         {
           "type": "code",
-          "code": "values = [-3, 2, 5]\nprint(sum(values))\nprint(min(values), max(values))\nprint(abs(-8), round(3.14159, 2))\nprint(any([False, True]), all([True, True]))\nprint(list(reversed(sorted(values))))\nprint(list(zip([1, 2], [\"a\", \"b\"])))\n",
+          "code": "frontend = {'HTML', 'CSS', 'JavaScript'}\nbackend = {'Python', 'JavaScript', 'SQL'}\n\nprint(\"All skills (Union):\", sorted(frontend | backend))\nprint(\"Fullstack skills (Intersection):\", sorted(frontend & backend))\nprint(\"Frontend only (Difference):\", sorted(frontend - backend))\n",
           "runnable": true,
-          "caption": "Example 3: Combine built-ins",
-          "output": "4\n-3 5\n8 3.14\nTrue True\n[5, 2, -3]\n[(1, 'a'), (2, 'b')]"
+          "caption": "Performing union, intersection, and difference operations on sets.",
+          "output": "All skills (Union): ['CSS', 'HTML', 'JavaScript', 'Python', 'SQL']\nFullstack skills (Intersection): ['JavaScript']\nFrontend only (Difference): ['CSS', 'HTML']"
+        },
+        {
+          "type": "heading",
+          "text": "Part 2: Dictionaries (Key-Value Pairs)"
+        },
+        {
+          "type": "text",
+          "html": "<p>A <strong>dictionary</strong> (<code>dict</code>) maps unique <strong>keys</strong> to <strong>values</strong>. Think of a real-world dictionary: you look up a word (the key) to find its definition (the value).<br>Dictionaries are declared with curly braces containing <code>key: value</code> pairs.</p>"
+        },
+        {
+          "type": "code",
+          "code": "student = {\n    \"name\": \"Ivy\",\n    \"age\": 20,\n    \"grade\": \"A\"\n}\n\nprint(\"Student name:\", student[\"name\"])\nprint(\"Student age:\", student[\"age\"])\n",
+          "runnable": true,
+          "caption": "Accessing dictionary values by key using square brackets.",
+          "output": "Student name: Ivy\nStudent age: 20"
+        },
+        {
+          "type": "heading",
+          "text": "Safe Access with get()"
+        },
+        {
+          "type": "text",
+          "html": "<p>If you request a key with <code>student['gpa']</code> and that key does not exist, Python crashes with a <code>KeyError</code>.<br>To safely retrieve values, use the <code>.get(key, default)</code> method. If the key is missing, it returns <code>None</code> (or your custom fallback) instead of crashing.</p>"
+        },
+        {
+          "type": "code",
+          "code": "student = {\"name\": \"Ivy\", \"age\": 20}\nprint(\"Level:\", student.get(\"level\", \"Freshman\"))\nprint(\"GPA:\", student.get(\"gpa\"))\n",
+          "runnable": true,
+          "caption": "get() provides safe fallback values without raising KeyError.",
+          "output": "Level: Freshman\nGPA: None"
+        },
+        {
+          "type": "heading",
+          "text": "Updating, Deleting, and Iterating"
+        },
+        {
+          "type": "text",
+          "html": "<p>You can add or update entries with <code>dict[key] = value</code>, remove them with <code>del</code> or <code>.pop()</code>, and loop through keys and values with <code>.items()</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "user = {\"username\": \"alex\", \"role\": \"user\"}\nuser[\"role\"] = \"admin\"        # Update existing key\nuser[\"email\"] = \"alex@ex.com\" # Add new key\n\nfor key, value in user.items():\n    print(f\"{key}: {value}\")\n",
+          "runnable": true,
+          "caption": "Updating keys and looping over items() as (key, value) pairs.",
+          "output": "username: alex\nrole: admin\nemail: alex@ex.com"
         }
       ],
       "keyPoints": [
-        "A lambda has parameters, a colon, and one expression.",
-        "Use sorted(key=...) to sort by a custom rule.",
-        "map transforms every item and filter keeps matching items.",
-        "Built-ins solve common tasks with short, readable code.",
-        "sorted returns a new list rather than changing the original."
+        "Sets are unordered collections of unique elements; duplicates are removed automatically.",
+        "Set operations include union (|), intersection (&), and difference (-).",
+        "Dictionaries store key-value pairs (dict = {key: value}).",
+        "Access dictionary values with brackets [key] or safely with .get(key, default).",
+        "Add or update values by assigning dict[key] = value.",
+        "Iterate over both keys and values using for key, value in dict.items()."
       ],
       "quiz": [
         {
-          "q": "What does lambda number: number * 2 return for 4?",
+          "q": "What does a set do with duplicate values?",
           "options": [
-            "2",
-            "4",
-            "6",
-            "8"
-          ],
-          "answer": 3,
-          "explain": "The lambda multiplies its input by 2, so 4 becomes 8."
-        },
-        {
-          "q": "What does filter keep?",
-          "options": [
-            "Only the first item",
-            "Items whose test is true",
-            "Every item twice",
-            "Only strings"
+            "Keeps all of them",
+            "Keeps one copy",
+            "Sorts them",
+            "Raises an error"
           ],
           "answer": 1,
-          "explain": "filter keeps the items for which its function returns True."
+          "explain": "Sets enforce uniqueness and retain only one copy of any duplicate item."
         },
         {
-          "q": "Which built-in checks whether every value is true?",
+          "q": "Which operator finds values shared between two sets?",
           "options": [
-            "any",
-            "all",
-            "sum",
-            "zip"
+            "|",
+            "&",
+            "-",
+            "="
           ],
           "answer": 1,
-          "explain": "all returns True only when every value is truthy."
+          "explain": "The & operator computes set intersection (elements common to both sets)."
+        },
+        {
+          "q": "Which approach is safest when a dictionary key might be absent?",
+          "options": [
+            "data[key]",
+            "data.get(key)",
+            "data.del(key)",
+            "data.items(key)"
+          ],
+          "answer": 1,
+          "explain": "get() returns None or a custom fallback without raising a KeyError."
         }
       ],
       "exercise": {
-        "prompt": "<p>Use <code>filter</code> with a lambda to keep numbers greater than <code>3</code> from <code>[1, 4, 2, 5]</code>. Convert the result to a list and print it.</p><p>Expected output: <code>[4, 5]</code></p>",
+        "prompt": "<p>Create <code>fruit = {'apple': 3, 'pear': 2}</code>. Add <code>'banana'</code> with value <code>5</code>, then print <code>fruit['banana']</code>.</p><p>Expected output: <code>5</code></p>",
         "starter": "# Write your code below\n",
-        "solution": "numbers = [1, 4, 2, 5]\nresult = list(filter(lambda number: number > 3, numbers))\nprint(result)\n",
-        "expectedOutput": "[4, 5]",
+        "solution": "fruit = {'apple': 3, 'pear': 2}\nfruit['banana'] = 5\nprint(fruit['banana'])\n",
+        "expectedOutput": "5",
         "hints": [
-          "filter keeps only the items for which its first argument returns True.",
-          "Use a lambda that checks whether each number is greater than 3.",
-          "Print(list(filter(lambda number: number > 3, numbers)))."
+          "Dictionary values are stored under keys in square brackets.",
+          "Assign 5 to the new key fruit['banana'].",
+          "Use fruit['banana'] = 5, then print(fruit['banana'])."
         ],
-        "tests": "assert '[4,5]' in OUTPUT.replace(' ', '').replace('\\n', ''), \"Filter the list so the printed result contains only 4 and 5.\"\nassert '4' in OUTPUT and '5' in OUTPUT, \"The values greater than 3 should appear in your printed list.\""
+        "tests": "assert isinstance(globals().get(\"fruit\"), dict) and globals()[\"fruit\"].get(\"banana\") == 5, \"Add the key banana to fruit with the value 5.\"\nassert OUTPUT.strip() == \"5\", \"Print the value stored for the banana key.\"\nassert len(LINES) == 1, \"Print the banana value once on its own line.\"\n"
       }
     },
     {
-      "id": "modules-packages",
-      "title": "Modules and Packages",
-      "summary": "Import useful code from modules, understand packages, and recognize a script's main entry point.",
-      "minutes": 14,
+      "id": "dictionaries",
+      "title": "Dictionaries & Key-Value Stores",
+      "summary": "Master associative arrays in Python: hash maps, fast O(1) key lookups, hashable keys, and dictionary iteration patterns.",
+      "minutes": 20,
       "blocks": [
         {
           "type": "heading",
-          "text": "Reuse code from a module"
+          "text": "What is a Dictionary?"
         },
         {
           "type": "text",
-          "html": "<p>A module is a Python file that contains code you can import. Python's standard library includes many ready-to-use modules, including <code>math</code> and <code>random</code>.</p><p>Use <code>import</code> to bring in a module, then use its name and a dot to access its tools.</p>"
-        },
-        {
-          "type": "code",
-          "code": "import math\n\nprint(math.sqrt(81))\nprint(math.ceil(2.1))\n",
-          "runnable": true,
-          "caption": "Example 1: Import the math module",
-          "output": "9.0\n3"
-        },
-        {
-          "type": "text",
-          "html": "<p><code>math.sqrt</code> and <code>math.ceil</code> are names inside the <code>math</code> module. Keeping the module name makes it clear where the function came from.</p>"
-        },
-        {
-          "type": "code",
-          "code": "from math import ceil as round_up\n\nprint(round_up(4.2))\n",
-          "runnable": true,
-          "caption": "Example 2: Import one name with an alias",
-          "output": "5"
+          "html": "<p>A <strong>dictionary</strong> is an unordered (insertion-ordered in Python 3.7+) collection of key-value pairs. While lists index items by zero-based integer positions, dictionaries index values using <em>keys</em>\u2014enabling blazing-fast, direct lookup like looking up a word in a real dictionary or finding a user profile by email.</p><p>Under the hood, Python dictionaries are implemented as highly tuned <strong>hash tables</strong>, providing average <code>O(1)</code> time complexity for insertions, updates, lookups, and deletions.</p>"
         },
         {
           "type": "heading",
-          "text": "Use random predictably in examples"
-        },
-        {
-          "type": "code",
-          "code": "import random\n\nrandom.seed(0)\nprint(random.randint(1, 10))\nprint(random.choice([\"red\", \"blue\", \"green\"]))\n",
-          "runnable": true,
-          "caption": "Example 3: Seed random before using it",
-          "output": "7\nblue"
+          "text": "1. Creating and Accessing Dictionaries"
         },
         {
           "type": "text",
-          "html": "<p><code>from ... import ...</code> imports one name directly. <code>as</code> gives an imported name an alias. The <code>random.seed(0)</code> call makes this example repeatable; real programs often leave randomness unseeded.</p>"
+          "html": "<p>Dictionaries are created using curly braces <code>{key: value}</code> or the <code>dict()</code> constructor. Keys must be of an immutable, hashable type (such as strings, integers, or tuples).</p>"
+        },
+        {
+          "type": "code",
+          "code": "server = {\n    \"hostname\": \"prod-api-01\",\n    \"ip\": \"10.0.1.45\",\n    \"port\": 8000,\n    \"active\": True\n}\n\nprint(\"Server host:\", server[\"hostname\"])\nprint(\"Port:\", server[\"port\"])\n",
+          "runnable": true,
+          "caption": "Defining and accessing values in a dictionary.",
+          "output": "Server host: prod-api-01\nPort: 8000"
         },
         {
           "type": "heading",
-          "text": "Scripts, packages, and pip"
-        },
-        {
-          "type": "code",
-          "code": "def main():\n    print(\"Starting the program\")\n\nif __name__ == \"__main__\":\n    main()\n",
-          "runnable": true,
-          "caption": "Example 4: Run code only when a file is a script",
-          "output": "Starting the program"
+          "text": "2. Modifying and Adding Entries"
         },
         {
           "type": "text",
-          "html": "<p>When Python runs a file directly, its <code>__name__</code> is <code>\"__main__\"</code>, so the guarded code runs. When another file imports it, that guarded code does not run automatically.</p><p>A <strong>package</strong> is a way to organize related modules in a directory. <code>pip</code> is Python's package installer; it can install packages made by other people when your project needs them.</p>"
+          "html": "<p>Assigning to an existing key overwrites its current value. Assigning to a brand new key dynamically adds that pair to the dictionary.</p>"
+        },
+        {
+          "type": "code",
+          "code": "counts = {\"apples\": 5, \"oranges\": 3}\ncounts[\"apples\"] = 8    # Update existing\ncounts[\"bananas\"] = 12  # Insert new\nprint(\"Apples:\", counts[\"apples\"])\nprint(\"Bananas:\", counts[\"bananas\"])\n",
+          "runnable": true,
+          "caption": "Updating existing keys and inserting new entries.",
+          "output": "Apples: 8\nBananas: 12"
+        },
+        {
+          "type": "heading",
+          "text": "3. Iterating Over Dictionaries"
+        },
+        {
+          "type": "text",
+          "html": "<p>You can iterate over keys, values, or key-value pairs using dedicated dictionary view methods:<br>&bull; <code>dict.keys()</code>: Sequence of all keys.<br>&bull; <code>dict.values()</code>: Sequence of all values.<br>&bull; <code>dict.items()</code>: Sequence of <code>(key, value)</code> tuples, ideal for unpacking.</p>"
+        },
+        {
+          "type": "code",
+          "code": "prices = {\"pen\": 1.5, \"book\": 12.0}\nfor item, price in prices.items():\n    print(f\"{item}: ${price:.2f}\")\n",
+          "runnable": true,
+          "caption": "Iterating over key-value pairs with .items().",
+          "output": "pen: $1.50\nbook: $12.00"
+        },
+        {
+          "type": "note",
+          "tone": "warn",
+          "html": "<p><strong>Hashable Key Invariant:</strong> Dictionary keys MUST be immutable (strings, ints, floats, tuples of immutables). Passing a mutable object like a <code>list</code> or another <code>dict</code> as a key raises <code>TypeError: unhashable type: 'list'</code>.</p>"
         }
       ],
       "keyPoints": [
-        "A module is a Python file with reusable code.",
-        "import module keeps module names visible.",
-        "from ... import ... can import one name and as can rename it.",
-        "Seed random in repeatable examples.",
-        "Packages organize modules, and pip installs external packages."
+        "Dictionaries map unique hashable keys to arbitrary values using hash tables with average O(1) performance.",
+        "Square brackets d[key] look up a value; assigning to a non-existent key dynamically adds the entry.",
+        "Use d.items() to loop over both key and value simultaneously with tuple unpacking.",
+        "Dictionary keys must be immutable types (strings, numbers, tuples); lists cannot be keys."
       ],
-      "quiz": [
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Define a dictionary <code>metrics = {\"cpu\": 45, \"memory\": 72, \"disk\": 88}</code>. Increase <code>memory</code> by <code>5</code>, insert <code>\"network\": 12</code>, and print <code>Memory: 77, Network: 12</code>.</p>",
+        "starter": "# Initialize metrics dictionary\n# Modify memory and add network\n# Print the requested line\n",
+        "solution": "metrics = {\"cpu\": 45, \"memory\": 72, \"disk\": 88}\nmetrics[\"memory\"] += 5\nmetrics[\"network\"] = 12\nprint(f\"Memory: {metrics['memory']}, Network: {metrics['network']}\")\n",
+        "expectedOutput": "Memory: 77, Network: 12",
+        "hints": [
+          "metrics['memory'] += 5 increments the memory value.",
+          "metrics['network'] = 12 inserts the new key.",
+          "Use an f-string to format the exact output line."
+        ],
+        "tests": "assert metrics['memory'] == 77, 'Memory should be 77.'\nassert metrics['network'] == 12, 'Network should be 12.'\nassert OUTPUT.strip() == 'Memory: 77, Network: 12', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "dict-methods",
+      "title": "Dictionary Methods & Merging",
+      "summary": "Master production dictionary techniques: safe lookup with .get(), removal with .pop(), grouping with .setdefault(), and modern dictionary merging.",
+      "minutes": 20,
+      "blocks": [
         {
-          "q": "What does import math let you write?",
-          "options": [
-            "sqrt(9) only",
-            "math.sqrt(9)",
-            "random.sqrt(9)",
-            "pip.sqrt(9)"
-          ],
-          "answer": 1,
-          "explain": "After import math, names from that module are accessed with math. before them."
+          "type": "heading",
+          "text": "Safe Access with .get()"
         },
         {
-          "q": "Why call random.seed(0) in a learning example?",
-          "options": [
-            "To make results repeatable",
-            "To install random",
-            "To make a package",
-            "To increase recursion"
-          ],
-          "answer": 0,
-          "explain": "A fixed seed produces the same sequence of random results for the example."
+          "type": "text",
+          "html": "<p>Accessing a non-existent key with <code>d[key]</code> raises a crash-inducing <code>KeyError</code>. Production code handles missing keys gracefully using <code>d.get(key, default)</code>, returning a fallback value instead of raising an error.</p>"
         },
         {
-          "q": "When does code inside if __name__ == \"__main__\": run?",
-          "options": [
-            "When the file runs directly",
-            "Only during import",
-            "Only in a package",
-            "Never"
-          ],
-          "answer": 0,
-          "explain": "Python sets __name__ to __main__ when it executes that file as the main script."
+          "type": "code",
+          "code": "config = {\"timeout\": 30, \"retries\": 3}\nport = config.get(\"port\", 8080)\nprint(\"Port:\", port)\n",
+          "runnable": true,
+          "caption": "Using .get() with a default fallback value.",
+          "output": "Port: 8080"
+        },
+        {
+          "type": "heading",
+          "text": "Removing and Popping Entries"
+        },
+        {
+          "type": "text",
+          "html": "<p>To delete an entry and retrieve its value in a single atomic operation, use <code>d.pop(key, default)</code>. To remove the most recently inserted pair, use <code>d.popitem()</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "cache = {\"session\": \"abc123xyz\", \"user_id\": 42}\nsession_id = cache.pop(\"session\", None)\nprint(\"Popped session:\", session_id)\nprint(\"Remaining keys:\", list(cache.keys()))\n",
+          "runnable": true,
+          "caption": "Extracting values with .pop().",
+          "output": "Popped session: abc123xyz\nRemaining keys: ['user_id']"
+        },
+        {
+          "type": "heading",
+          "text": "Modern Dictionary Merging (Python 3.9+)"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python 3.9 introduced the union operator <code>|</code> and in-place update operator <code>|=</code> for clean, readable dictionary merging. Keys on the right-hand side overwrite matching keys on the left.</p>"
+        },
+        {
+          "type": "code",
+          "code": "defaults = {\"theme\": \"light\", \"fontSize\": 14, \"showSidebar\": True}\nuser_prefs = {\"theme\": \"dark\", \"fontSize\": 16}\nsettings = defaults | user_prefs\nprint(\"Theme:\", settings[\"theme\"])\nprint(\"Sidebar:\", settings[\"showSidebar\"])\n",
+          "runnable": true,
+          "caption": "Merging dictionaries with the pipe operator.",
+          "output": "Theme: dark\nSidebar: True"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>setdefault() for Grouping:</strong> <code>d.setdefault(key, []).append(val)</code> retrieves the existing list if key is present, or initializes an empty list, inserts it, and appends to it\u2014all in one clean line.</p>"
         }
       ],
+      "keyPoints": [
+        ".get(key, default) prevents KeyError and returns a safe fallback if the key is missing.",
+        ".pop(key) removes the key and returns its value atomically.",
+        "Python 3.9+ supports the pipe operator d1 | d2 to combine dictionaries without mutating the originals.",
+        "d.setdefault(key, default) initializes a default container only if the key does not already exist."
+      ],
+      "quiz": [],
       "exercise": {
-        "prompt": "<p>Import the <code>math</code> module. Use <code>math.floor</code> to round <code>6.9</code> down, then print the result.</p><p>Expected output: <code>6</code></p>",
-        "starter": "# Write your code below\n",
-        "solution": "import math\n\nprint(math.floor(6.9))\n",
-        "expectedOutput": "6",
+        "prompt": "<p>Given <code>profile = {\"username\": \"neo\", \"role\": \"operator\"}</code>, safely retrieve <code>\"email\"</code> using <code>.get()</code> with fallback <code>\"missing\"</code> into a variable <code>email</code>. Update <code>role</code> to <code>\"architect\"</code> using <code>.update()</code>. Print <code>Email: missing, Role: architect</code>.</p>",
+        "starter": "profile = {\"username\": \"neo\", \"role\": \"operator\"}\n# Retrieve email safely and update role\n# Print the result line\n",
+        "solution": "profile = {\"username\": \"neo\", \"role\": \"operator\"}\nemail = profile.get(\"email\", \"missing\")\nprofile.update({\"role\": \"architect\"})\nprint(f\"Email: {email}, Role: {profile['role']}\")\n",
+        "expectedOutput": "Email: missing, Role: architect",
         "hints": [
-          "Importing a module lets you access its functions with module.function_name.",
-          "math.floor returns the whole number below a decimal value.",
-          "Use import math, then print(math.floor(6.9))."
+          "Use profile.get('email', 'missing') to safely retrieve missing values.",
+          "Use profile.update({'role': 'architect'}) to update fields.",
+          "Print formatted with f-strings."
         ],
-        "tests": "assert 'math' in globals(), \"Import the math module so it is available by name.\"\nassert math.floor(6.9) == 6, \"Use math.floor to round 6.9 down to 6.\"\nassert '6' in OUTPUT.strip(), \"Print the result of rounding 6.9 down.\""
+        "tests": "assert email == 'missing', 'email should be missing.'\nassert profile['role'] == 'architect', 'role should be architect.'\nassert OUTPUT.strip() == 'Email: missing, Role: architect', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "sets",
+      "title": "Sets & Mathematical Operations",
+      "summary": "Harness hash-based set theory: deduplication, union, intersection, symmetric difference, and blazing-fast membership testing.",
+      "minutes": 20,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "What is a Set?"
+        },
+        {
+          "type": "text",
+          "html": "<p>A <strong>set</strong> is an unordered collection of distinct, hashable elements. Just like dictionary keys, set elements must be immutable and cannot contain duplicates. Sets are optimized for one primary operation: <strong>instant membership testing (<code>item in my_set</code>)</strong> in <code>O(1)</code> constant time.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Creating and Modifying Sets"
+        },
+        {
+          "type": "text",
+          "html": "<p>Create a set using literal curly braces <code>{1, 2, 3}</code> or by passing any iterable to <code>set()</code>. Note: <code>{}</code> creates an empty <em>dict</em>, not a set! To create an empty set, you must use <code>set()</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "tags = {\"python\", \"coding\", \"python\", \"backend\"}\nprint(\"Deduplicated tags:\", sorted(tags))\ntags.add(\"async\")\ntags.discard(\"frontend\")  # Safe: does not raise error if absent\nprint(\"Has coding?\", \"coding\" in tags)\n",
+          "runnable": true,
+          "caption": "Creating, adding, and safely removing elements in a set.",
+          "output": "Deduplicated tags: ['backend', 'coding', 'python']\nHas coding? True"
+        },
+        {
+          "type": "heading",
+          "text": "2. Mathematical Set Algebra"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python sets implement rich mathematical operators:<br>&bull; <strong>Union (<code>|</code>):</strong> Elements in either set.<br>&bull; <strong>Intersection (<code>&amp;</code>):</strong> Elements in both sets.<br>&bull; <strong>Difference (<code>-</code>):</strong> Elements in the first set but not the second.<br>&bull; <strong>Symmetric Difference (<code>^</code>):</strong> Elements in exactly one of the sets, but not both.</p>"
+        },
+        {
+          "type": "code",
+          "code": "team_dev = {\"Alice\", \"Bob\", \"Charlie\"}\nteam_ops = {\"Bob\", \"Diana\"}\n\ncommon = team_dev & team_ops\nall_staff = team_dev | team_ops\ndev_only = team_dev - team_ops\n\nprint(\"DevOps (common):\", sorted(common))\nprint(\"All staff:\", sorted(all_staff))\nprint(\"Dev only:\", sorted(dev_only))\n",
+          "runnable": true,
+          "caption": "Set operations for team rosters.",
+          "output": "DevOps (common): ['Bob']\nAll staff: ['Alice', 'Bob', 'Charlie', 'Diana']\nDev only: ['Alice', 'Charlie']"
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "html": "<p><strong>frozenset:</strong> Need an immutable set that can be stored inside another set or used as a dictionary key? Use <code>frozenset([1, 2, 3])</code>!</p>"
+        }
+      ],
+      "keyPoints": [
+        "Sets automatically discard duplicate values and maintain unique members.",
+        "Membership checks item in my_set run in O(1) time compared to O(n) for lists.",
+        "Use set() to create an empty set because {} creates an empty dictionary.",
+        "Mathematical operators |, &, -, ^ allow elegant comparisons between data sets."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Given a raw list of user IDs <code>raw_ids = [101, 102, 101, 103, 104, 102]</code>, convert it to a set <code>unique_ids</code>, discard ID <code>101</code>, and print the sorted list of remaining IDs: <code>[102, 103, 104]</code>.</p>",
+        "starter": "raw_ids = [101, 102, 101, 103, 104, 102]\n# Convert to set, discard 101, and print sorted list\n",
+        "solution": "raw_ids = [101, 102, 101, 103, 104, 102]\nunique_ids = set(raw_ids)\nunique_ids.discard(101)\nprint(sorted(unique_ids))\n",
+        "expectedOutput": "[102, 103, 104]",
+        "hints": [
+          "set(raw_ids) deduplicates the list.",
+          "unique_ids.discard(101) removes 101.",
+          "print(sorted(unique_ids)) produces the sorted list."
+        ],
+        "tests": "assert 101 not in unique_ids, '101 should be removed.'\nassert len(unique_ids) == 3, 'Should have 3 IDs left.'\nassert OUTPUT.strip() == '[102, 103, 104]', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "specialized-collections",
+      "title": "Specialized Collections (collections module)",
+      "summary": "Level up your data structures using Python's collections module: Counter for frequencies, defaultdict for zero-boilerplate grouping, and namedtuple for readable records.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "The Python collections Standard Library"
+        },
+        {
+          "type": "text",
+          "html": "<p>While <code>dict</code>, <code>list</code>, and <code>set</code> cover 90% of use cases, Python provides the <code>collections</code> module for specialized performance and ergonomic conveniences. Three essential tools are <code>Counter</code>, <code>defaultdict</code>, and <code>namedtuple</code>.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Counter for Frequency Analysis"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>collections.Counter</code> takes any iterable and instantly tallies the frequencies of each element as a dictionary subclass. It includes methods like <code>.most_common(n)</code> to extract top rankings.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from collections import Counter\n\nwords = [\"apple\", \"banana\", \"apple\", \"cherry\", \"apple\", \"banana\"]\ncounts = Counter(words)\nprint(\"Apple count:\", counts[\"apple\"])\nprint(\"Most common:\", counts.most_common(1))\n",
+          "runnable": true,
+          "caption": "Tallying frequencies with Counter.",
+          "output": "Apple count: 3\nMost common: [('apple', 3)]"
+        },
+        {
+          "type": "heading",
+          "text": "2. defaultdict for Boilerplate-Free Accumulation"
+        },
+        {
+          "type": "text",
+          "html": "<p>A <code>defaultdict</code> automatically initializes missing keys with a default factory function (such as <code>int</code>, <code>list</code>, or <code>set</code>) when accessed, eliminating manual <code>if key not in d:</code> guards.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from collections import defaultdict\n\ncities_by_country = defaultdict(list)\ncities_by_country[\"Bangladesh\"].append(\"Dhaka\")\ncities_by_country[\"Bangladesh\"].append(\"Chittagong\")\ncities_by_country[\"Japan\"].append(\"Tokyo\")\n\nprint(\"Bangladesh cities:\", cities_by_country[\"Bangladesh\"])\nprint(\"Unknown country:\", cities_by_country[\"Germany\"])  # Auto-initialized to empty list []\n",
+          "runnable": true,
+          "caption": "Grouping items cleanly with defaultdict(list).",
+          "output": "Bangladesh cities: ['Dhaka', 'Chittagong']\nUnknown country: []"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>namedtuple:</strong> When you need a lightweight record with named fields instead of integer tuple indices, <code>namedtuple('Point', ['x', 'y'])</code> gives you immutability and attribute syntax (<code>p.x</code>) without the overhead of a full custom class!</p>"
+        }
+      ],
+      "keyPoints": [
+        "collections.Counter automatically counts item frequencies and provides .most_common(k).",
+        "collections.defaultdict initializes missing keys on access using a factory function like int or list.",
+        "collections.namedtuple creates immutable, memory-efficient records with named attribute access.",
+        "Using specialized collections simplifies business logic and removes repetitive guard clauses."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Use <code>collections.Counter</code> to count votes in <code>votes = ['Alice', 'Bob', 'Alice', 'Charlie', 'Alice', 'Bob']</code>. Store the counter in <code>tally</code> and print the winner: <code>Winner: Alice with 3 votes</code>.</p>",
+        "starter": "from collections import Counter\nvotes = ['Alice', 'Bob', 'Alice', 'Charlie', 'Alice', 'Bob']\n# Count votes and print the winner line\n",
+        "solution": "from collections import Counter\nvotes = ['Alice', 'Bob', 'Alice', 'Charlie', 'Alice', 'Bob']\ntally = Counter(votes)\nwinner, count = tally.most_common(1)[0]\nprint(f\"Winner: {winner} with {count} votes\")\n",
+        "expectedOutput": "Winner: Alice with 3 votes",
+        "hints": [
+          "tally = Counter(votes) creates the tally.",
+          "tally.most_common(1)[0] gives the (name, count) tuple of the leader.",
+          "Use f-string formatting to print the exact line."
+        ],
+        "tests": "assert tally['Alice'] == 3, 'Alice should have 3 votes.'\nassert tally['Bob'] == 2, 'Bob should have 2 votes.'\nassert OUTPUT.strip() == 'Winner: Alice with 3 votes', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "nested-data-structures",
+      "title": "Nested Data Structures & JSON Modeling",
+      "summary": "Model and navigate real-world data: lists of dictionaries, trees, complex nested structures, and deep copying nuances.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Modeling Real-World Hierarchies"
+        },
+        {
+          "type": "text",
+          "html": "<p>In real-world applications (APIs, databases, configurations), data rarely exists as a flat array. Data is structured as <strong>nested hierarchies</strong>: dictionaries containing lists, lists of dictionaries, or dictionaries whose values are other dictionaries.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Navigating Deep Structures"
+        },
+        {
+          "type": "text",
+          "html": "<p>To read nested values, chain subscript operators <code>[]</code> from the outermost layer to the innermost leaf.</p>"
+        },
+        {
+          "type": "code",
+          "code": "company = {\n    \"name\": \"CloudTech\",\n    \"departments\": [\n        {\n            \"name\": \"Engineering\",\n            \"leads\": [\"Alex\", \"Jordan\"]\n        },\n        {\n            \"name\": \"Design\",\n            \"leads\": [\"Taylor\"]\n        }\n    ]\n}\n\nfirst_lead = company[\"departments\"][0][\"leads\"][0]\nprint(\"First engineering lead:\", first_lead)\n",
+          "runnable": true,
+          "caption": "Navigating nested dictionaries and lists.",
+          "output": "First engineering lead: Alex"
+        },
+        {
+          "type": "heading",
+          "text": "2. Shallow vs. Deep Copying"
+        },
+        {
+          "type": "text",
+          "html": "<p>When copying nested collections, <code>dict.copy()</code> or <code>list.copy()</code> creates a <strong>shallow copy</strong>\u2014only the top-level container is duplicated, while nested objects remain shared references! Modifying a nested list in the copy will mutate the original.</p><p>To create an independent clone of the entire structure at all depths, use <code>copy.deepcopy()</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import copy\n\noriginal = {\"user\": \"Alice\", \"tags\": [\"admin\", \"staff\"]}\nclone = copy.deepcopy(original)\nclone[\"tags\"].append(\"billing\")\n\nprint(\"Original tags:\", original[\"tags\"])\nprint(\"Clone tags:\", clone[\"tags\"])\n",
+          "runnable": true,
+          "caption": "Using copy.deepcopy to prevent shared reference mutations.",
+          "output": "Original tags: ['admin', 'staff']\nClone tags: ['admin', 'staff', 'billing']"
+        },
+        {
+          "type": "note",
+          "tone": "warn",
+          "html": "<p><strong>Always Validate Keys:</strong> In production data processing (e.g. parsing external REST API responses), never assume nested keys exist without validation. Use chained <code>.get()</code> or <code>try/except KeyError</code> to prevent crashes.</p>"
+        }
+      ],
+      "keyPoints": [
+        "Chain index brackets data['level1']['level2'][0] to navigate nested data trees.",
+        "Shallow copies duplicate only the outer container; inner collections remain shared references.",
+        "Use copy.deepcopy() when you need a completely isolated duplicate of a nested structure.",
+        "Model JSON API payloads naturally using combinations of dictionaries and lists."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Given a list of student records <code>students = [{\"name\": \"Amina\", \"scores\": [80, 90, 100]}, {\"name\": \"Bilal\", \"scores\": [70, 75, 80]}]</code>, compute each student's average score rounded to 1 decimal place, and print: <code>Amina: 90.0\\nBilal: 75.0</code>.</p>",
+        "starter": "students = [\n    {\"name\": \"Amina\", \"scores\": [80, 90, 100]},\n    {\"name\": \"Bilal\", \"scores\": [70, 75, 80]}\n]\n# Calculate and print each student's average\n",
+        "solution": "students = [\n    {\"name\": \"Amina\", \"scores\": [80, 90, 100]},\n    {\"name\": \"Bilal\", \"scores\": [70, 75, 80]}\n]\nfor s in students:\n    avg = sum(s[\"scores\"]) / len(s[\"scores\"])\n    print(f\"{s['name']}: {avg:.1f}\")\n",
+        "expectedOutput": "Amina: 90.0\nBilal: 75.0",
+        "hints": [
+          "Loop over each student dictionary s in students.",
+          "Compute sum(s['scores']) / len(s['scores']).",
+          "Print with f\"{s['name']}: {avg:.1f}\"."
+        ],
+        "tests": "assert len(students) == 2, 'Two students expected.'\nassert OUTPUT.strip() == 'Amina: 90.0\\nBilal: 75.0', 'Output must match exactly.'"
       }
     }
   ]

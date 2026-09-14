@@ -1,0 +1,145 @@
+{
+  "lessonId": "init-self-attributes",
+  "questions": [
+    {
+      "q": "What is the purpose of the __init__ method in a Python class?",
+      "options": [
+        "Initializes attributes on newly created class instances",
+        "Destroys the object when finished",
+        "Imports modules into the class",
+        "Converts the class to a string"
+      ],
+      "answer": 0,
+      "explain": "__init__ is the initializer method called automatically when instantiating a new object.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "init-self-attributes-q1"
+    },
+    {
+      "q": "What does the first parameter 'self' represent in an instance method?",
+      "options": [
+        "The Python interpreter itself",
+        "The specific instance of the class being operated upon",
+        "The parent superclass",
+        "A global variable"
+      ],
+      "answer": 1,
+      "explain": "'self' points to the specific object instance, giving access to its attributes and methods.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "init-self-attributes-q2"
+    },
+    {
+      "q": "What does this print?<pre>class Dog:\n    def __init__(self, name):\n        self.name = name\nd = Dog(\"Rex\")\nprint(d.name)</pre>",
+      "options": [
+        "Dog",
+        "name",
+        "Rex",
+        "None"
+      ],
+      "answer": 2,
+      "explain": "The __init__ method binds 'Rex' to self.name, which d.name accesses.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "init-self-attributes-q3"
+    },
+    {
+      "q": "What does this print?<pre>class Counter:\n    def __init__(self):\n        self.count = 0\nc1 = Counter()\nc2 = Counter()\nc1.count += 5\nprint(c2.count)</pre>",
+      "options": [
+        "5",
+        "None",
+        "1",
+        "0"
+      ],
+      "answer": 3,
+      "explain": "Instance attributes are unique to each instance. Modifying c1.count does not change c2.count (0).",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "init-self-attributes-q4"
+    },
+    {
+      "q": "What is the difference between a class attribute and an instance attribute?",
+      "options": [
+        "Class attributes are shared by all instances; instance attributes belong to a specific object",
+        "Instance attributes must be integers",
+        "Class attributes are private",
+        "There is no difference"
+      ],
+      "answer": 0,
+      "explain": "Class attributes are defined on the class body and shared across all instances.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "init-self-attributes-q5"
+    },
+    {
+      "q": "What does this print?<pre>class Car:\n    wheels = 4\n    def __init__(self, color):\n        self.color = color\nc = Car(\"blue\")\nprint(c.wheels, c.color)</pre>",
+      "options": [
+        "blue 4",
+        "4 blue",
+        "4 None",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "c accesses the class attribute wheels (4) and its instance attribute color ('blue').",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "init-self-attributes-q6"
+    },
+    {
+      "q": "Which line has a common beginner bug in an __init__ method?",
+      "options": [
+        "def __init__(self, name): self.name = name",
+        "def __init__(self): self.items = []",
+        "def __init__(name): self.name = name",
+        "def __init__(self, x=0): self.x = x"
+      ],
+      "answer": 2,
+      "explain": "Omitting 'self' as the first parameter causes a TypeError when creating an instance.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "init-self-attributes-q7"
+    },
+    {
+      "q": "What does this print?<pre>class Item:\n    def __init__(self, price=10):\n        self.price = price\nprint(Item().price + Item(20).price)</pre>",
+      "options": [
+        "None",
+        "10",
+        "20",
+        "30"
+      ],
+      "answer": 3,
+      "explain": "Item() uses default price 10; Item(20) sets price 20. 10 + 20 = 30.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "init-self-attributes-q8"
+    },
+    {
+      "q": "Can __init__ return an explicit non-None value such as return 42?",
+      "options": [
+        "No, returning anything other than None raises TypeError",
+        "Yes, it returns that value from instantiation",
+        "Only in subclasses",
+        "Only if it returns a string"
+      ],
+      "answer": 0,
+      "explain": "In Python, __init__ must return None. Returning any non-None value raises TypeError.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "init-self-attributes-q9"
+    },
+    {
+      "q": "What does this print?<pre>class Box:\n    def __init__(self, w, h):\n        self.area = w * h\nprint(Box(3, 4).area)</pre>",
+      "options": [
+        "7",
+        "12",
+        "3",
+        "4"
+      ],
+      "answer": 1,
+      "explain": "self.area is calculated as 3 * 4 = 12.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "init-self-attributes-q10"
+    }
+  ]
+}

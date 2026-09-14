@@ -1,0 +1,145 @@
+{
+  "lessonId": "itertools-tools",
+  "questions": [
+    {
+      "q": "What does itertools.chain(*iterables) do?",
+      "options": [
+        "Treats multiple iterables as a single continuous sequence",
+        "Encrypts strings together",
+        "Sorts sequences",
+        "Calculates hashes"
+      ],
+      "answer": 0,
+      "explain": "itertools.chain('ABC', 'DEF') iterates over A, B, C, D, E, F sequentially.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "itertools-tools-q1"
+    },
+    {
+      "q": "What does this print?<pre>import itertools\nres = list(itertools.chain([1, 2], [3, 4]))\nprint(res)</pre>",
+      "options": [
+        "[[1, 2], [3, 4]]",
+        "[1, 2, 3, 4]",
+        "[4, 3, 2, 1]",
+        "10"
+      ],
+      "answer": 1,
+      "explain": "chain combines the two lists into [1, 2, 3, 4].",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "itertools-tools-q2"
+    },
+    {
+      "q": "What does itertools.cycle(iterable) do?",
+      "options": [
+        "Deletes the sequence",
+        "Reverses elements",
+        "Cycles through the elements of the iterable infinitely",
+        "Computes permutation cycles"
+      ],
+      "answer": 2,
+      "explain": "itertools.cycle saves elements and repeats them endlessly in order.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "itertools-tools-q3"
+    },
+    {
+      "q": "What does this print?<pre>import itertools\nres = list(itertools.islice(range(10), 3))\nprint(res)</pre>",
+      "options": [
+        "[3]",
+        "[1, 2, 3]",
+        "[0, 1, 2, 3]",
+        "[0, 1, 2]"
+      ],
+      "answer": 3,
+      "explain": "itertools.islice(range(10), 3) slices the first 3 items: [0, 1, 2].",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "itertools-tools-q4"
+    },
+    {
+      "q": "What does itertools.permutations(p, r) produce?",
+      "options": [
+        "All possible r-length ordered arrangements of elements from p",
+        "Combinations where order does not matter",
+        "Random shuffles",
+        "Product of primes"
+      ],
+      "answer": 0,
+      "explain": "permutations generates all order-sensitive arrangements of length r.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "itertools-tools-q5"
+    },
+    {
+      "q": "What does this print?<pre>import itertools\nperms = list(itertools.permutations([1, 2]))\nprint(len(perms))</pre>",
+      "options": [
+        "1",
+        "2",
+        "4",
+        "0"
+      ],
+      "answer": 1,
+      "explain": "Permutations of 2 elements are (1, 2) and (2, 1) \u2014 2 total.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "itertools-tools-q6"
+    },
+    {
+      "q": "Which line has a bug when importing combinations from itertools?",
+      "options": [
+        "from itertools import combinations",
+        "import itertools; c = itertools.combinations",
+        "from itertools import combo",
+        "from itertools import combinations, permutations"
+      ],
+      "answer": 2,
+      "explain": "The tool name is combinations, not combo.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "itertools-tools-q7"
+    },
+    {
+      "q": "What does this print?<pre>import itertools\ncombs = list(itertools.combinations([1, 2, 3], 2))\nprint(len(combs))</pre>",
+      "options": [
+        "2",
+        "9",
+        "6",
+        "3"
+      ],
+      "answer": 3,
+      "explain": "Combinations of 3 items taken 2 at a time: (1, 2), (1, 3), (2, 3) \u2014 3 total.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "itertools-tools-q8"
+    },
+    {
+      "q": "Which itertools function computes Cartesian product of input iterables (like nested for loops)?",
+      "options": [
+        "itertools.product",
+        "itertools.cartesian",
+        "itertools.cross",
+        "itertools.matrix"
+      ],
+      "answer": 0,
+      "explain": "itertools.product(*iterables) computes the Cartesian product.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "itertools-tools-q9"
+    },
+    {
+      "q": "What does this print?<pre>import itertools\np = list(itertools.product([\"A\"], [1, 2]))\nprint(p[0])</pre>",
+      "options": [
+        "('A', 2)",
+        "('A', 1)",
+        "['A', 1]",
+        "A1"
+      ],
+      "answer": 1,
+      "explain": "The first Cartesian product pair is ('A', 1).",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "itertools-tools-q10"
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "lessonId": "math-statistics",
+  "questions": [
+    {
+      "q": "Which standard library module provides statistical functions like mean, median, and mode?",
+      "options": [
+        "math",
+        "statistics",
+        "scipy",
+        "stats"
+      ],
+      "answer": 1,
+      "explain": "The 'statistics' module provides mean, median, mode, and standard deviation.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "math-statistics-q1"
+    },
+    {
+      "q": "What does this print?<pre>import statistics\nnums = [10, 20, 30]\nprint(statistics.mean(nums))</pre>",
+      "options": [
+        "10",
+        "20",
+        "30",
+        "20.0"
+      ],
+      "answer": 1,
+      "explain": "(10 + 20 + 30) / 3 = 20.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "math-statistics-q2"
+    },
+    {
+      "q": "What does math.ceil(x) do?",
+      "options": [
+        "Rounds down to nearest integer",
+        "Rounds up to the nearest integer",
+        "Returns absolute value",
+        "Calculates square root"
+      ],
+      "answer": 1,
+      "explain": "math.ceil(x) returns the smallest integer greater than or equal to x (ceiling).",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "math-statistics-q3"
+    },
+    {
+      "q": "What does this print?<pre>import math\nprint(math.ceil(4.2))</pre>",
+      "options": [
+        "4",
+        "5",
+        "4.0",
+        "5.0"
+      ],
+      "answer": 1,
+      "explain": "math.ceil(4.2) rounds up to 5.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "math-statistics-q4"
+    },
+    {
+      "q": "What is the median of a sorted list with an odd number of elements?",
+      "options": [
+        "The middle element",
+        "The average of all elements",
+        "The maximum element",
+        "The first element"
+      ],
+      "answer": 0,
+      "explain": "The median of an odd-length dataset is the exact middle value.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "math-statistics-q5"
+    },
+    {
+      "q": "What does this print?<pre>import statistics\nprint(statistics.median([1, 5, 2]))</pre>",
+      "options": [
+        "1",
+        "2",
+        "5",
+        "2.67"
+      ],
+      "answer": 1,
+      "explain": "Sorting [1, 5, 2] gives [1, 2, 5]. The middle value is 2.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "math-statistics-q6"
+    },
+    {
+      "q": "Which line has a bug when calculating square root with math.sqrt?",
+      "options": [
+        "math.sqrt(16)",
+        "math.sqrt(-4)",
+        "math.sqrt(0)",
+        "math.sqrt(2.5)"
+      ],
+      "answer": 1,
+      "explain": "math.sqrt(-4) raises ValueError: math domain error (for complex roots, use cmath).",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "math-statistics-q7"
+    },
+    {
+      "q": "What does this print?<pre>import math\nprint(math.floor(4.9))</pre>",
+      "options": [
+        "4",
+        "5",
+        "4.0",
+        "5.0"
+      ],
+      "answer": 0,
+      "explain": "math.floor(4.9) rounds down to 4.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "math-statistics-q8"
+    },
+    {
+      "q": "Which constant in the math module represents pi (3.14159...)?",
+      "options": [
+        "math.PI",
+        "math.pi",
+        "math.Pi",
+        "math.p"
+      ],
+      "answer": 1,
+      "explain": "In Python, math.pi is the standard constant.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "math-statistics-q9"
+    },
+    {
+      "q": "What does this print?<pre>import math\nprint(math.gcd(12, 18))</pre>",
+      "options": [
+        "2",
+        "3",
+        "6",
+        "1"
+      ],
+      "answer": 2,
+      "explain": "math.gcd computes the greatest common divisor of 12 and 18, which is 6.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "math-statistics-q10"
+    }
+  ]
+}

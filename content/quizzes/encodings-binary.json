@@ -1,0 +1,145 @@
+{
+  "lessonId": "encodings-binary",
+  "questions": [
+    {
+      "q": "What is the standard character encoding used by Python 3 for strings and source files?",
+      "options": [
+        "ASCII",
+        "UTF-8",
+        "Latin-1",
+        "UTF-16"
+      ],
+      "answer": 1,
+      "explain": "Python 3 uses UTF-8 by default, supporting all world languages and symbols.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "encodings-binary-q1"
+    },
+    {
+      "q": "What does this print?<pre>b = b\"hello\"\nprint(type(b).__name__)</pre>",
+      "options": [
+        "str",
+        "bytes",
+        "bytearray",
+        "ascii"
+      ],
+      "answer": 1,
+      "explain": "Prefixing quotes with b (b'hello') creates a bytes object.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "encodings-binary-q2"
+    },
+    {
+      "q": "Which method converts a str into a bytes object?",
+      "options": [
+        ".decode()",
+        ".encode()",
+        ".tobytes()",
+        ".bytes()"
+      ],
+      "answer": 1,
+      "explain": "str.encode(encoding='utf-8') translates human text into raw machine bytes.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "encodings-binary-q3"
+    },
+    {
+      "q": "What does this print?<pre>text = \"Py\"\nb = text.encode(\"utf-8\")\nprint(len(b))</pre>",
+      "options": [
+        "1",
+        "2",
+        "4",
+        "16"
+      ],
+      "answer": 1,
+      "explain": "Each ASCII letter ('P' and 'y') occupies exactly 1 byte in UTF-8. 2 bytes total.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "encodings-binary-q4"
+    },
+    {
+      "q": "Which method converts a bytes object back into a human-readable str?",
+      "options": [
+        ".decode()",
+        ".encode()",
+        ".tostr()",
+        ".str()"
+      ],
+      "answer": 0,
+      "explain": "bytes.decode(encoding='utf-8') reconstructs text from bytes.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "encodings-binary-q5"
+    },
+    {
+      "q": "What does this print?<pre>raw = b\"world\"\nprint(raw.decode(\"utf-8\"))</pre>",
+      "options": [
+        "b'world'",
+        "world",
+        "WORLD",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "Decoding converts bytes b'world' into string 'world' without quotes or prefix.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "encodings-binary-q6"
+    },
+    {
+      "q": "Which line has a bug when opening a binary file for reading?",
+      "options": [
+        "open('image.png', 'rb')",
+        "open('image.png', 'r', encoding='binary')",
+        "open('data.bin', 'wb')",
+        "open('archive.zip', 'rb')"
+      ],
+      "answer": 1,
+      "explain": "Binary mode is specified via mode='rb', not with an encoding argument.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "encodings-binary-q7"
+    },
+    {
+      "q": "What does this print?<pre>b = b\"ABC\"\nprint(b[0])</pre>",
+      "options": [
+        "A",
+        "b'A'",
+        "65",
+        "0"
+      ],
+      "answer": 2,
+      "explain": "Indexing a bytes object yields the integer byte value (ASCII for 'A' is 65).",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "encodings-binary-q8"
+    },
+    {
+      "q": "What error occurs if decode fails to parse bytes using the requested encoding?",
+      "options": [
+        "UnicodeDecodeError",
+        "ValueError",
+        "TypeError",
+        "EncodingMismatchError"
+      ],
+      "answer": 0,
+      "explain": "Python raises UnicodeDecodeError when byte sequences are invalid in that encoding.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "encodings-binary-q9"
+    },
+    {
+      "q": "What does this print?<pre>b = bytearray(b\"abc\")\nb[0] = ord(\"z\")\nprint(b.decode())</pre>",
+      "options": [
+        "abc",
+        "zbc",
+        "ord(z)bc",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "bytearray is mutable. Changing index 0 to ASCII of 'z' produces 'zbc'.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "encodings-binary-q10"
+    }
+  ]
+}

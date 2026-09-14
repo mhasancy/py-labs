@@ -1,41 +1,355 @@
 {
   "lessons": {
-    "what-is-python": ["builtin-print", "builtin-type"],
-    "first-program": ["builtin-print", "builtin-str"],
-    "syntax-comments": ["builtin-help", "builtin-dir"],
-    "variables-constants": ["builtin-id", "builtin-type"],
-    "data-types-conversion": ["builtin-type", "builtin-int", "builtin-float", "builtin-str"],
-    "operators": ["builtin-pow", "builtin-abs", "builtin-round"],
-    "input-output": ["builtin-input", "builtin-print", "builtin-format"],
-    "if-else": ["builtin-bool", "builtin-all", "builtin-any"],
-    "for-loop": ["builtin-range", "builtin-enumerate", "builtin-zip"],
-    "while-break-continue": ["builtin-iter", "builtin-next", "builtin-bool"],
-    "lists": ["list-copy", "list-append", "list-pop"],
-    "tuples": ["tuple-count", "tuple-index"],
-    "strings": ["string-split", "string-strip", "string-replace"],
-    "sets-dicts": ["set-add", "set-union", "dict-get", "dict-items"],
-    "comprehensions": ["builtin-map", "builtin-filter", "builtin-enumerate"],
-    "functions": ["builtin-callable", "builtin-help"],
-    "function-arguments": ["builtin-zip", "builtin-map"],
-    "scope-recursion": ["builtin-globals", "builtin-locals"],
-    "lambda-builtins": ["builtin-sorted", "list-sort", "builtin-filter"],
-    "modules-packages": ["builtin-dir", "builtin-help", "builtin-vars"],
-    "errors-exceptions": ["builtin-isinstance", "builtin-issubclass"],
-    "file-handling": ["builtin-open", "file-read", "file-write", "file-close"],
-    "oop-classes": ["builtin-type", "builtin-property", "builtin-getattr", "builtin-setattr"],
-    "inheritance": ["builtin-super", "builtin-isinstance", "builtin-issubclass"],
-    "iterators-generators": ["builtin-iter", "builtin-next", "builtin-enumerate"],
-    "project-guessing-game": ["builtin-input", "builtin-int", "builtin-print"],
-    "project-tip-calculator": ["builtin-input", "builtin-float", "builtin-round"],
-    "project-word-stats": ["string-split", "dict-get", "dict-items"],
-    "project-todo-list": ["list-append", "list-copy", "list-sort"]
+    "what-is-python": [
+      "builtin-print",
+      "builtin-type"
+    ],
+    "first-program": [
+      "builtin-print",
+      "builtin-str"
+    ],
+    "syntax-comments": [
+      "builtin-help",
+      "builtin-dir"
+    ],
+    "variables-constants": [
+      "builtin-id",
+      "builtin-type"
+    ],
+    "data-types-conversion": [
+      "builtin-type",
+      "builtin-int",
+      "builtin-float",
+      "builtin-str"
+    ],
+    "operators": [
+      "builtin-pow",
+      "builtin-abs",
+      "builtin-round"
+    ],
+    "input-output": [
+      "builtin-input",
+      "builtin-print",
+      "builtin-format"
+    ],
+    "if-else": [
+      "builtin-bool",
+      "builtin-all",
+      "builtin-any"
+    ],
+    "for-loop": [
+      "builtin-range",
+      "builtin-enumerate",
+      "builtin-zip"
+    ],
+    "while-break-continue": [
+      "builtin-iter",
+      "builtin-next",
+      "builtin-bool"
+    ],
+    "lists": [
+      "list-copy",
+      "list-append",
+      "list-pop"
+    ],
+    "tuples": [
+      "tuple-count",
+      "tuple-index"
+    ],
+    "strings": [
+      "string-split",
+      "string-strip",
+      "string-replace"
+    ],
+    "sets-dicts": [
+      "set-add",
+      "set-union",
+      "dict-get",
+      "dict-items"
+    ],
+    "comprehensions": [
+      "builtin-map",
+      "builtin-filter",
+      "builtin-enumerate"
+    ],
+    "functions": [
+      "builtin-callable",
+      "builtin-help"
+    ],
+    "function-arguments": [
+      "builtin-zip",
+      "builtin-map"
+    ],
+    "scope-recursion": [
+      "builtin-globals",
+      "builtin-locals"
+    ],
+    "lambda-builtins": [
+      "builtin-sorted",
+      "list-sort",
+      "builtin-filter"
+    ],
+    "modules-packages": [
+      "builtin-dir",
+      "builtin-help",
+      "builtin-vars"
+    ],
+    "errors-exceptions": [
+      "builtin-isinstance",
+      "builtin-issubclass"
+    ],
+    "file-handling": [
+      "builtin-open",
+      "file-read",
+      "file-write",
+      "file-close"
+    ],
+    "oop-classes": [
+      "builtin-type",
+      "builtin-property",
+      "builtin-getattr",
+      "builtin-setattr"
+    ],
+    "inheritance": [
+      "builtin-super",
+      "builtin-isinstance",
+      "builtin-issubclass"
+    ],
+    "iterators-generators": [
+      "builtin-iter",
+      "builtin-next",
+      "builtin-enumerate"
+    ],
+    "project-guessing-game": [
+      "builtin-input",
+      "builtin-int",
+      "builtin-print"
+    ],
+    "project-tip-calculator": [
+      "builtin-input",
+      "builtin-float",
+      "builtin-round"
+    ],
+    "project-word-stats": [
+      "string-split",
+      "dict-get",
+      "dict-items"
+    ],
+    "project-todo-list": [
+      "list-append",
+      "list-copy",
+      "list-sort"
+    ],
+    "operator-precedence": [
+      "builtin-bool",
+      "builtin-pow",
+      "builtin-round"
+    ],
+    "string-methods": [
+      "string-split",
+      "string-strip",
+      "string-replace"
+    ],
+    "list-algorithms": [
+      "list-sort",
+      "list-copy",
+      "builtin-sorted"
+    ],
+    "dictionaries": [
+      "dict-get",
+      "dict-items",
+      "dict-keys"
+    ],
+    "dict-methods": [
+      "dict-pop",
+      "dict-setdefault",
+      "dict-update"
+    ],
+    "sets": [
+      "set-add",
+      "set-discard",
+      "set-union"
+    ],
+    "specialized-collections": [
+      "builtin-dict",
+      "builtin-list"
+    ],
+    "nested-data-structures": [
+      "dict-copy",
+      "list-copy"
+    ],
+    "variable-arguments": [
+      "builtin-tuple",
+      "builtin-dict"
+    ],
+    "recursion": [
+      "builtin-len"
+    ],
+    "introspection": [
+      "builtin-callable",
+      "builtin-isinstance",
+      "builtin-hasattr",
+      "builtin-getattr"
+    ],
+    "map-filter-reduce": [
+      "builtin-map",
+      "builtin-filter"
+    ],
+    "decorators": [
+      "builtin-callable"
+    ],
+    "generator-expressions": [
+      "builtin-iter",
+      "builtin-next"
+    ],
+    "pathlib-files": [
+      "file-read",
+      "file-write"
+    ],
+    "csv-processing": [
+      "file-readline",
+      "builtin-open"
+    ],
+    "json-handling": [
+      "builtin-dict",
+      "builtin-str"
+    ],
+    "encodings-binary": [
+      "builtin-bytes",
+      "builtin-bytearray",
+      "string-encode"
+    ],
+    "data-pipeline": [
+      "builtin-sorted",
+      "builtin-sum"
+    ],
+    "try-except-blocks": [
+      "builtin-bool"
+    ],
+    "custom-exceptions": [
+      "builtin-issubclass",
+      "builtin-isinstance"
+    ],
+    "assert-defensive": [
+      "builtin-bool"
+    ],
+    "pattern-matching": [
+      "builtin-type"
+    ],
+    "init-self-attributes": [
+      "builtin-id",
+      "builtin-type"
+    ],
+    "methods-class-static": [
+      "builtin-classmethod",
+      "builtin-staticmethod"
+    ],
+    "encapsulation-property": [
+      "builtin-property"
+    ],
+    "dunder-methods": [
+      "builtin-repr",
+      "builtin-str",
+      "builtin-len"
+    ],
+    "generators-yield": [
+      "builtin-iter",
+      "builtin-next"
+    ],
+    "context-managers": [
+      "file-close",
+      "builtin-open"
+    ],
+    "itertools-tools": [
+      "builtin-iter",
+      "builtin-next",
+      "builtin-slice"
+    ],
+    "type-annotations": [
+      "builtin-type",
+      "builtin-isinstance"
+    ],
+    "regex-basics": [
+      "string-find",
+      "string-replace"
+    ],
+    "regex-advanced": [
+      "string-split",
+      "string-replace"
+    ],
+    "datetime-dates": [
+      "builtin-format"
+    ],
+    "datetime-parsing": [
+      "builtin-format",
+      "string-split"
+    ],
+    "random-module": [
+      "builtin-round"
+    ],
+    "math-statistics": [
+      "builtin-sum",
+      "builtin-min",
+      "builtin-max"
+    ]
   },
   "modules": {
-    "basics": ["builtin-print", "builtin-input", "builtin-type"],
-    "flow": ["builtin-bool", "builtin-range", "builtin-enumerate"],
-    "data-structures": ["list-copy", "dict-get", "string-split", "set-union"],
-    "functions": ["builtin-callable", "builtin-locals", "builtin-sorted"],
-    "next-steps": ["builtin-open", "builtin-isinstance", "builtin-iter"],
-    "projects": ["builtin-input", "dict-get", "list-copy"]
+    "basics": [
+      "builtin-print",
+      "builtin-input",
+      "builtin-type"
+    ],
+    "flow": [
+      "builtin-bool",
+      "builtin-range",
+      "builtin-enumerate"
+    ],
+    "data-structures": [
+      "list-copy",
+      "dict-get",
+      "string-split",
+      "set-union"
+    ],
+    "functions": [
+      "builtin-callable",
+      "builtin-locals",
+      "builtin-sorted"
+    ],
+    "next-steps": [
+      "builtin-open",
+      "builtin-isinstance",
+      "builtin-iter"
+    ],
+    "projects": [
+      "builtin-input",
+      "dict-get",
+      "list-copy"
+    ],
+    "dictionaries-sets": [
+      "dict-get",
+      "dict-items",
+      "set-union"
+    ],
+    "functional-python": [
+      "builtin-map",
+      "builtin-filter"
+    ],
+    "files-data": [
+      "builtin-open",
+      "file-read",
+      "file-write"
+    ],
+    "oop": [
+      "builtin-property",
+      "builtin-classmethod"
+    ],
+    "protocols-advanced": [
+      "builtin-iter",
+      "builtin-next"
+    ],
+    "stdlib-tools": [
+      "builtin-round",
+      "string-replace"
+    ]
   }
 }

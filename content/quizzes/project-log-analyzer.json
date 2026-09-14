@@ -1,0 +1,145 @@
+{
+  "lessonId": "project-log-analyzer",
+  "questions": [
+    {
+      "q": "What is the primary role of a log analyzer tool?",
+      "options": [
+        "Deletes old computer files",
+        "Extracts, counts, and computes error rates from structured server logs",
+        "Runs web servers",
+        "Increases bandwidth"
+      ],
+      "answer": 1,
+      "explain": "Log analyzers parse access logs to uncover traffic patterns, error rates, and security issues.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "project-log-analyzer-q1"
+    },
+    {
+      "q": "What does this print?<pre>lines = [\"200 OK\", \"404 NOT_FOUND\", \"200 OK\"]\ncounts = {}\nfor l in lines:\n    counts[l] = counts.get(l, 0) + 1\nprint(counts[\"200 OK\"])</pre>",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "0"
+      ],
+      "answer": 1,
+      "explain": "'200 OK' appears 2 times in lines.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "project-log-analyzer-q2"
+    },
+    {
+      "q": "In HTTP log analysis, which status code range indicates client errors?",
+      "options": [
+        "200-299",
+        "300-399",
+        "400-499",
+        "500-599"
+      ],
+      "answer": 2,
+      "explain": "4xx status codes (e.g. 400 Bad Request, 404 Not Found) indicate client errors.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "project-log-analyzer-q3"
+    },
+    {
+      "q": "What does this print?<pre>log = \"GET /api/user 200 45ms\"\nparts = log.split()\nprint(parts[1], parts[2])</pre>",
+      "options": [
+        "GET /api/user",
+        "/api/user 200",
+        "200 45ms",
+        "GET 200"
+      ],
+      "answer": 1,
+      "explain": "parts[1] is '/api/user' and parts[2] is '200'.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "project-log-analyzer-q4"
+    },
+    {
+      "q": "What is the formula for calculating error rate percentage from total requests and error requests?",
+      "options": [
+        "(errors / total) * 100",
+        "total - errors",
+        "total / errors",
+        "(errors * total) / 100"
+      ],
+      "answer": 0,
+      "explain": "Error rate is the proportion of failed requests relative to total requests: (errors / total) * 100.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "project-log-analyzer-q5"
+    },
+    {
+      "q": "What does this print?<pre>total = 100\nerrors = 5\nrate = (errors / total) * 100\nprint(f\"{rate:.1f}%\")</pre>",
+      "options": [
+        "5.0%",
+        "0.05%",
+        "50.0%",
+        "5%"
+      ],
+      "answer": 0,
+      "explain": "(5 / 100) * 100 = 5.0%. Formatted with :.1f gives '5.0%'.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "project-log-analyzer-q6"
+    },
+    {
+      "q": "Which line contains a bug when reading log lines from a file path?",
+      "options": [
+        "with open('server.log') as f: lines = f.readlines()",
+        "lines = open('server.log').readlines()",
+        "with open('server.log') as f: lines = [l.strip() for l in f]",
+        "lines = open('server.log').close()"
+      ],
+      "answer": 3,
+      "explain": "Calling .close() returns None, so lines becomes None instead of reading content!",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "project-log-analyzer-q7"
+    },
+    {
+      "q": "What does this print?<pre>codes = [200, 200, 500, 404]\nerrs = sum(1 for c in codes if c >= 400)\nprint(errs)</pre>",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 1,
+      "explain": "500 and 404 are >= 400 (2 error codes).",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "project-log-analyzer-q8"
+    },
+    {
+      "q": "Which method on collections.Counter returns the N most frequently observed elements?",
+      "options": [
+        "top()",
+        "most_common(N)",
+        "highest(N)",
+        "max_keys(N)"
+      ],
+      "answer": 1,
+      "explain": "Counter.most_common(N) returns a list of the N most common elements and their counts.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "project-log-analyzer-q9"
+    },
+    {
+      "q": "What does this print?<pre>from collections import Counter\npaths = [\"/home\", \"/login\", \"/home\"]\nprint(Counter(paths).most_common(1)[0][0])</pre>",
+      "options": [
+        "/home",
+        "/login",
+        "2",
+        "1"
+      ],
+      "answer": 0,
+      "explain": "Counter('/home') has frequency 2, so the most common path is '/home'.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "project-log-analyzer-q10"
+    }
+  ]
+}
