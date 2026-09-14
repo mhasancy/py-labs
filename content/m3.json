@@ -2,106 +2,168 @@
   "module": {
     "id": "data-structures",
     "title": "Data Structures",
-    "blurb": "Organize many values with lists, tuples, strings, sets, dictionaries, and comprehensions."
+    "blurb": "Master sequences, slicing, strings, list algorithms, and powerful comprehensions."
   },
   "lessons": [
     {
       "id": "lists",
       "title": "Python Lists",
-      "summary": "Create, read, change, sort, and safely copy lists of values.",
-      "minutes": 13,
+      "summary": "Master ordered collections: indexing, slicing, in-place modification, essential methods, sorting, and avoiding alias traps.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "heading",
-          "text": "A list holds a sequence"
+          "text": "What is a List?"
         },
         {
           "type": "text",
-          "html": "<p>A <strong>list</strong> stores values in order. Put items between square brackets, separated by commas.</p><p>Positions begin at <code>0</code>. A negative position counts from the end.</p>"
+          "html": "<p>In Python, a <strong>list</strong> is an ordered, mutable collection of items. Lists can contain any type of data\u2014integers, floats, strings, and even other lists. Items are enclosed in square brackets <code>[...]</code> and separated by commas.</p>"
         },
         {
-          "type": "code",
-          "code": "colors = ['red', 'green', 'blue']\nprint(colors[0])\nprint(colors[-1])\nprint(colors[1:])\n",
-          "runnable": true,
-          "caption": "Example 1: create, index, and slice a list",
-          "output": "red\nblue\n['green', 'blue']"
-        },
-        {
-          "type": "text",
-          "html": "<p><code>colors[0]</code> is the first item. <code>colors[-1]</code> is the last item. The slice <code>colors[1:]</code> makes a new list from index 1 to the end.</p>"
+          "type": "syntax",
+          "caption": "List creation syntax",
+          "code": "fruits = [\"apple\", \"banana\", \"cherry\"]\nnumbers = [1, 2, 3, 4, 5]\nmixed = [\"Alice\", 25, 98.5, True]\n"
         },
         {
           "type": "heading",
-          "text": "Change a list"
+          "text": "1. Accessing Items: Indexing"
         },
         {
           "type": "text",
-          "html": "<p>Lists are <strong>mutable</strong>, which means you can change them after creating them. You can assign to an index or use list methods.</p>"
+          "html": "<p>Lists are 0-indexed, meaning the first item is at position <code>0</code>, the second at <code>1</code>, and so on.<br>Python also supports <strong>negative indexing</strong>: <code>-1</code> refers to the last item, <code>-2</code> to the second-to-last item, and so forth.</p>"
         },
         {
           "type": "code",
-          "code": "pets = ['cat', 'dog']\npets[1] = 'parrot'\npets.append('fish')\npets.insert(1, 'hamster')\npets.extend(['lizard', 'ant'])\npets.remove('cat')\nlast_pet = pets.pop()\ndel pets[1]\nprint(pets)\nprint(last_pet)\n",
+          "code": "colors = ['red', 'green', 'blue', 'yellow']\nprint(colors[0])\nprint(colors[2])\nprint(colors[-1])\nprint(colors[-2])\n",
           "runnable": true,
-          "caption": "Example 2: add and remove list items",
-          "output": "['hamster', 'fish', 'lizard']\nant"
-        },
-        {
-          "type": "text",
-          "html": "<p><code>append()</code> adds one item, <code>insert()</code> adds at an index, and <code>extend()</code> adds every item from another sequence. <code>remove()</code> removes a matching value, <code>pop()</code> removes and returns an item, and <code>del</code> removes by index.</p>"
+          "caption": "Accessing list items using positive and negative indices.",
+          "output": "red\nblue\nyellow\nblue"
         },
         {
           "type": "heading",
-          "text": "Order and copy lists"
+          "text": "2. Slicing Lists"
+        },
+        {
+          "type": "text",
+          "html": "<p>You can extract a portion (a slice) of a list using the syntax <code>list[start:stop:step]</code>:<br>&bull; <code>start</code>: Index where the slice begins (inclusive).<br>&bull; <code>stop</code>: Index where the slice ends (exclusive).<br>&bull; <code>step</code>: How many elements to jump forward (default 1).</p>"
         },
         {
           "type": "code",
-          "code": "scores = [8, 3, 5]\nprint(sorted(scores))\nscores.sort()\nscores.reverse()\ncopy_scores = scores.copy()\ncopy_scores.append(10)\nprint(scores)\nprint(copy_scores)\nprint(len(scores))\n",
+          "code": "numbers = [0, 10, 20, 30, 40, 50]\nprint(numbers[1:4])   # Indices 1, 2, 3\nprint(numbers[:3])    # From start up to index 3\nprint(numbers[3:])    # From index 3 to the end\nprint(numbers[::2])   # Every 2nd item\n",
           "runnable": true,
-          "caption": "Example 3: sort, reverse, and copy",
-          "output": "[3, 5, 8]\n[8, 5, 3]\n[8, 5, 3, 10]\n3"
+          "caption": "Slicing extracts sublists using [start:stop:step].",
+          "output": "[10, 20, 30]\n[0, 10, 20]\n[30, 40, 50]\n[0, 20, 40]"
+        },
+        {
+          "type": "heading",
+          "text": "3. Modifying Lists (Lists are Mutable)"
+        },
+        {
+          "type": "text",
+          "html": "<p>Unlike strings or tuples, lists are <strong>mutable</strong>: you can change their contents in place without creating a new list object.</p>"
+        },
+        {
+          "type": "code",
+          "code": "animals = [\"cat\", \"dog\", \"bird\"]\nanimals[1] = \"hamster\"\nprint(animals)\n",
+          "runnable": true,
+          "caption": "Assigning to an index updates that element in place.",
+          "output": "['cat', 'hamster', 'bird']"
+        },
+        {
+          "type": "heading",
+          "text": "4. Adding and Removing Items"
         },
         {
           "type": "table",
           "headers": [
-            "Tool",
-            "What it does",
-            "Changes the list?"
+            "Method / Statement",
+            "What It Does",
+            "Example"
           ],
           "rows": [
             [
-              "sorted(items)",
-              "Returns a sorted new list",
-              "No"
+              ".append(item)",
+              "Adds item to the very end",
+              "nums.append(5)"
             ],
             [
-              "items.sort()",
-              "Sorts the same list",
-              "Yes"
+              ".insert(index, item)",
+              "Inserts item at specified index",
+              "nums.insert(0, 99)"
             ],
             [
-              "items.reverse()",
-              "Reverses the same list",
-              "Yes"
+              ".extend(iterable)",
+              "Adds all items from another list",
+              "nums.extend([7, 8])"
             ],
             [
-              "len(items)",
-              "Counts items",
-              "No"
+              ".remove(value)",
+              "Removes the first occurrence of value",
+              "nums.remove(99)"
+            ],
+            [
+              ".pop(index)",
+              "Removes and returns item (default last)",
+              "last = nums.pop()"
+            ],
+            [
+              "del list[index]",
+              "Deletes item at index",
+              "del nums[0]"
+            ],
+            [
+              ".clear()",
+              "Empties the entire list",
+              "nums.clear()"
             ]
           ]
         },
         {
+          "type": "code",
+          "code": "cart = ['apple', 'banana']\ncart.append('orange')\ncart.insert(1, 'blueberry')\nremoved_item = cart.pop()\nprint(\"Cart:\", cart)\nprint(\"Removed:\", removed_item)\n",
+          "runnable": true,
+          "caption": "Using append(), insert(), and pop() on a list.",
+          "output": "Cart: ['apple', 'blueberry', 'banana']\nRemoved: orange"
+        },
+        {
+          "type": "heading",
+          "text": "5. Sorting and Reversing"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python gives you two ways to sort:<br>&bull; <code>list.sort()</code>: Sorts the list <em>in place</em> (modifies original list, returns <code>None</code>).<br>&bull; <code>sorted(list)</code>: Leaves original list untouched and returns a <em>new sorted copy</em>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "scores = [45, 12, 89, 33]\nprint(\"sorted() produces a new list:\", sorted(scores))\nprint(\"Original scores unchanged:\", scores)\n\nscores.sort()\nprint(\"After scores.sort():\", scores)\n",
+          "runnable": true,
+          "caption": "sorted() returns a new list; .sort() modifies in place.",
+          "output": "sorted() produces a new list: [12, 33, 45, 89]\nOriginal scores unchanged: [45, 12, 89, 33]\nAfter scores.sort(): [12, 33, 45, 89]"
+        },
+        {
+          "type": "heading",
+          "text": "6. Aliasing vs. Copying (The Memory Trap)"
+        },
+        {
           "type": "note",
-          "variant": "warning",
-          "html": "<p><code>other = scores</code> does not copy a list; both names point to the same list. Use <code>scores.copy()</code> when you need a separate shallow copy.</p>"
+          "tone": "warn",
+          "html": "<p><strong>Common Bug:</strong> Writing <code>b = a</code> does <em>not</em> copy the list! Both variable names now point to the exact same list in memory. Modifying <code>b</code> will also modify <code>a</code>!<br>To make an independent copy, use <code>b = a.copy()</code> or <code>b = list(a)</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "original = [1, 2, 3]\nalias = original\ncopy_list = original.copy()\n\nalias.append(99)\nprint(\"Original:\", original)\nprint(\"Copy:\", copy_list)\n",
+          "runnable": true,
+          "caption": "Aliasing modifies original; .copy() creates an independent duplicate.",
+          "output": "Original: [1, 2, 3, 99]\nCopy: [1, 2, 3]"
         }
       ],
       "keyPoints": [
-        "Lists use square brackets.",
-        "Indexes start at zero; -1 is the last item.",
-        "Lists can be changed with assignments and methods.",
-        "sorted() returns a new list, while sort() changes one.",
-        "Use list.copy() to avoid accidental aliasing."
+        "Lists are ordered, mutable sequences defined with square brackets [...].",
+        "Access elements with 0-based indices and negative indices for end items.",
+        "Slicing list[start:stop:step] extracts a sublist.",
+        "Modify lists with append(), insert(), extend(), remove(), and pop().",
+        "sorted() returns a new sorted list; list.sort() sorts in place.",
+        "Use list.copy() to create an independent copy and avoid aliasing bugs."
       ],
       "quiz": [
         {
@@ -113,7 +175,7 @@
             "An error"
           ],
           "answer": 2,
-          "explain": "Index -1 selects the last list item."
+          "explain": "Index -1 selects the last item in a Python sequence."
         },
         {
           "q": "Which method adds one item to the end of a list?",
@@ -124,10 +186,10 @@
             "sort()"
           ],
           "answer": 0,
-          "explain": "append() adds its one argument at the end."
+          "explain": "append() adds its single argument to the end of the list."
         },
         {
-          "q": "Which expression makes a separate shallow copy of items?",
+          "q": "Which expression makes an independent shallow copy of items?",
           "options": [
             "other = items",
             "items.copy()",
@@ -135,7 +197,7 @@
             "len(items)"
           ],
           "answer": 1,
-          "explain": "copy() creates a new list object with the same items."
+          "explain": "copy() creates a new, independent list object containing the same elements."
         }
       ],
       "exercise": {
@@ -152,93 +214,188 @@
       }
     },
     {
-      "id": "tuples",
-      "title": "Tuples",
-      "summary": "Store fixed values in tuples and unpack them into useful names.",
-      "minutes": 13,
+      "id": "list-algorithms",
+      "title": "List Sorting, Searching and Copying",
+      "summary": "Master in-place sorting vs sorted(), custom key functions, memory references, and shallow vs deep copies.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "heading",
-          "text": "A tuple is a fixed sequence"
+          "text": "list.sort() vs sorted()"
         },
         {
           "type": "text",
-          "html": "<p>A <strong>tuple</strong> holds ordered values like a list, but you cannot change its items. Tuples usually use parentheses.</p><p>For a one-item tuple, the trailing comma is important.</p>"
+          "html": "<p>Python provides two ways to sort data:<br>&bull; <code>list.sort()</code> sorts the list <em>in place</em> and returns <code>None</code>.<br>&bull; <code>sorted(iterable)</code> leaves the original list untouched and returns a <em>new sorted list</em>.</p>"
         },
         {
           "type": "code",
-          "code": "point = (3, 5)\none_item = ('hello',)\nprint(point[1])\nprint(one_item)\nprint(point.count(3))\nprint(point.index(5))\n",
+          "code": "scores = [88, 42, 95, 70]\nnew_scores = sorted(scores)\nprint(\"Original:\", scores)\nprint(\"New sorted:\", new_scores)\nscores.sort(reverse=True)\nprint(\"In-place descending:\", scores)\n",
           "runnable": true,
-          "caption": "Example 1: create and inspect tuples",
-          "output": "5\n('hello',)\n1\n1"
-        },
-        {
-          "type": "text",
-          "html": "<p>Tuples support indexing and slicing. Their two common methods are <code>count()</code>, which counts a value, and <code>index()</code>, which finds a value's position.</p>"
+          "caption": "Comparing sorted() with in-place list.sort().",
+          "output": "Original: [88, 42, 95, 70]\nNew sorted: [42, 70, 88, 95]\nIn-place descending: [95, 88, 70, 42]"
         },
         {
           "type": "heading",
-          "text": "Tuples cannot be changed"
+          "text": "Custom Sorting with key="
+        },
+        {
+          "type": "text",
+          "html": "<p>Both sorting tools accept an optional <code>key=</code> function that dictates how elements are compared. You can sort words by length, case-insensitively, or tuples by a specific index.</p>"
         },
         {
           "type": "code",
-          "code": "coordinates = (10, 20)\ncoordinates[0] = 99\n",
+          "code": "cities = [\"Dhaka\", \"Tokyo\", \"San Francisco\", \"Paris\"]\ncities.sort(key=len)\nprint(\"Sorted by length:\", cities)\n",
           "runnable": true,
-          "caption": "Example 2: an immutable tuple",
-          "output": "TypeError: 'tuple' object does not support item assignment",
-          "error": true
+          "caption": "Sorting words by length using key=len.",
+          "output": "Sorted by length: ['Dhaka', 'Tokyo', 'Paris', 'San Francisco']"
+        },
+        {
+          "type": "heading",
+          "text": "The Aliasing Trap & Shallow Copies"
+        },
+        {
+          "type": "text",
+          "html": "<p>Writing <code>b = a</code> does <strong>not</strong> make a copy of list <code>a</code>. Both variables point to the same list in computer memory. To create an independent copy, use <code>b = a.copy()</code> or <code>b = a[:]</code>.</p>"
         },
         {
           "type": "note",
-          "variant": "warning",
-          "html": "<p>This error happens because a tuple is <strong>immutable</strong>. Create a new tuple instead of assigning to one of its items.</p>"
-        },
+          "variant": "tip",
+          "html": "<p><strong>Memory Rule:</strong> Always use <code>.copy()</code> when you need to modify a list without affecting the original data!</p>"
+        }
+      ],
+      "keyPoints": [
+        "list.sort() modifies the list in place; sorted() returns a brand-new list.",
+        "Pass reverse=True to sort in descending order.",
+        "Use key= to sort by custom criteria (e.g., key=len or key=str.lower).",
+        "Assignment (b = a) creates an alias, not a copy.",
+        "Use .copy() or slice [:] to duplicate a list safely."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Given <code>words = [\"elephant\", \"cat\", \"hippopotamus\", \"dog\"]</code>, sort the list from shortest to longest word and print the result.</p>",
+        "starter": "words = [\"elephant\", \"cat\", \"hippopotamus\", \"dog\"]\n# Sort by word length and print\n",
+        "solution": "words = [\"elephant\", \"cat\", \"hippopotamus\", \"dog\"]\nsorted_words = sorted(words, key=len)\nprint(sorted_words)\n",
+        "expectedOutput": "['cat', 'dog', 'elephant', 'hippopotamus']",
+        "hints": [
+          "Use sorted() with key=len.",
+          "print(sorted(words, key=len))"
+        ],
+        "tests": "assert OUTPUT.strip() == \"['cat', 'dog', 'elephant', 'hippopotamus']\", 'List must be sorted by word length'"
+      }
+    },
+    {
+      "id": "tuples",
+      "title": "Tuples",
+      "summary": "Master immutable sequences: create tuples, single-item tuple comma rules, tuple unpacking, and choosing between lists and tuples.",
+      "minutes": 15,
+      "blocks": [
         {
           "type": "heading",
-          "text": "Unpack a tuple"
-        },
-        {
-          "type": "code",
-          "code": "person = ('Mina', 14, 'Python')\nname, age, subject = person\nfirst, *middle, last = (1, 2, 3, 4)\nprint(name)\nprint(age)\nprint(subject)\nprint(middle)\nprint(last)\n",
-          "runnable": true,
-          "caption": "Example 3: regular and starred unpacking",
-          "output": "Mina\n14\nPython\n[2, 3]\n4"
+          "text": "What is a Tuple?"
         },
         {
           "type": "text",
-          "html": "<p>Unpacking puts tuple values into variables. A starred name such as <code>*middle</code> collects any remaining values into a list.</p>"
+          "html": "<p>A <strong>tuple</strong> is an ordered sequence of values, just like a list. However, there is one crucial difference: <strong>tuples are immutable</strong>. Once created, their items cannot be changed, added, or removed.<br>Tuples are defined using parentheses <code>(...)</code> and commas.</p>"
+        },
+        {
+          "type": "code",
+          "code": "coordinates = (10.5, 20.8)\ncolors = ('red', 'green', 'blue')\n\nprint(\"Coordinates:\", coordinates)\nprint(\"First color:\", colors[0])\nprint(\"Last color:\", colors[-1])\n",
+          "runnable": true,
+          "caption": "Tuples are ordered collections that support indexing and slicing.",
+          "output": "Coordinates: (10.5, 20.8)\nFirst color: red\nLast color: blue"
+        },
+        {
+          "type": "heading",
+          "text": "1. The Single-Item Tuple Comma Rule"
+        },
+        {
+          "type": "note",
+          "tone": "warn",
+          "html": "<p><strong>Crucial Syntax Rule:</strong> If you write <code>(42)</code>, Python treats it as just an integer surrounded by math parentheses! To create a tuple containing exactly one item, you <strong>must include a trailing comma</strong>: <code>(42,)</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "not_a_tuple = (\"hello\")\nis_a_tuple = (\"hello\",)\n\nprint(type(not_a_tuple))\nprint(type(is_a_tuple))\n",
+          "runnable": true,
+          "caption": "A single-element tuple requires a trailing comma.",
+          "output": "<class 'str'>\n<class 'tuple'>"
+        },
+        {
+          "type": "heading",
+          "text": "2. Immutability in Action"
+        },
+        {
+          "type": "text",
+          "html": "<p>If you try to assign a value to a tuple index, Python immediately prevents you and raises a <code>TypeError</code>. This protects constant configuration data from being corrupted during program execution.</p>"
+        },
+        {
+          "type": "code",
+          "code": "point = (4, 7)\n# point[0] = 99  # This would raise TypeError: 'tuple' object does not support item assignment\nprint(\"Tuple remains intact:\", point)\nprint(\"Count of 4:\", point.count(4))\nprint(\"Index of 7:\", point.index(7))\n",
+          "runnable": true,
+          "caption": "Tuples are read-only and provide .count() and .index() query methods.",
+          "output": "Tuple remains intact: (4, 7)\nCount of 4: 1\nIndex of 7: 1"
+        },
+        {
+          "type": "heading",
+          "text": "3. Tuple Unpacking"
+        },
+        {
+          "type": "text",
+          "html": "<p>Tuple unpacking allows you to assign individual tuple items into separate variables in a single clean statement.<br>Python also supports <strong>starred unpacking</strong> (<code>*rest</code>) to gather excess elements into a list.</p>"
+        },
+        {
+          "type": "code",
+          "code": "user_record = (\"Maya\", 24, \"Engineer\")\nname, age, profession = user_record\nprint(f\"{name} is a {age}-year-old {profession}.\")\n\nscores = (95, 88, 72, 65, 50)\nhighest, *middle, lowest = scores\nprint(\"Highest:\", highest)\nprint(\"Middle scores:\", middle)\nprint(\"Lowest:\", lowest)\n",
+          "runnable": true,
+          "caption": "Regular unpacking and starred unpacking.",
+          "output": "Maya is a 24-year-old Engineer.\nHighest: 95\nMiddle scores: [88, 72, 65]\nLowest: 50"
+        },
+        {
+          "type": "heading",
+          "text": "4. Lists vs. Tuples: When to Use Which?"
         },
         {
           "type": "table",
           "headers": [
-            "Choose",
-            "When it fits",
-            "Example"
+            "Feature",
+            "List ([...])",
+            "Tuple ((...))"
           ],
           "rows": [
             [
-              "Tuple",
-              "Values should stay fixed",
-              "A coordinate: (x, y)"
+              "Mutability",
+              "Mutable (can be modified)",
+              "Immutable (cannot be modified)"
             ],
             [
-              "List",
-              "You expect to add, remove, or replace items",
-              "A shopping list"
+              "Performance",
+              "Slightly slower, more memory",
+              "Faster, lightweight memory usage"
+            ],
+            [
+              "Typical Use",
+              "Dynamic collections that grow/shrink",
+              "Fixed data: coordinates, database records, RGB colors"
+            ],
+            [
+              "Dictionary Key?",
+              "No (cannot be hashed)",
+              "Yes (can be used as dictionary keys)"
             ]
           ]
         }
       ],
       "keyPoints": [
-        "Tuples are ordered sequences.",
-        "A one-item tuple needs a trailing comma.",
-        "Tuple items cannot be changed.",
-        "Unpacking assigns tuple values to variables.",
-        "Use a tuple for fixed data and a list for changing data."
+        "Tuples are ordered, immutable sequences defined with parentheses (...).",
+        "A single-item tuple must have a trailing comma: (item,).",
+        "Tuples cannot be modified after creation, ensuring data integrity.",
+        "Unpacking assigns tuple elements to variables in one step.",
+        "Starred unpacking (*middle) collects remaining elements into a list.",
+        "Use tuples for fixed records and lists for collections that change."
       ],
       "quiz": [
         {
-          "q": "Which creates a one-item tuple?",
+          "q": "Which expression creates a one-item tuple?",
           "options": [
             "('hi')",
             "['hi']",
@@ -246,29 +403,29 @@
             "{ 'hi' }"
           ],
           "answer": 2,
-          "explain": "The comma makes ('hi',) a tuple."
+          "explain": "The trailing comma distinguishes a one-item tuple from parenthesized text."
         },
         {
-          "q": "What happens when you assign to tuple[0]?",
+          "q": "What happens when you attempt to assign to tuple[0]?",
           "options": [
             "The tuple grows",
             "The value changes",
-            "A TypeError occurs",
+            "A TypeError is raised",
             "Nothing happens"
           ],
           "answer": 2,
-          "explain": "Tuple items are immutable."
+          "explain": "Tuples are immutable; modifying items raises a TypeError."
         },
         {
-          "q": "What does *rest collect during unpacking?",
+          "q": "What does *rest collect during tuple unpacking?",
           "options": [
             "Only the first value",
-            "The remaining values in a list",
+            "The remaining values as a list",
             "A dictionary",
             "No values"
           ],
           "answer": 1,
-          "explain": "A starred unpacking target receives the remaining values as a list."
+          "explain": "The starred variable captures any excess elements into a standard Python list."
         }
       ],
       "exercise": {
@@ -287,115 +444,154 @@
     {
       "id": "strings",
       "title": "Working with Strings",
-      "summary": "Read, combine, search, clean, and loop through text with strings.",
-      "minutes": 14,
+      "summary": "Master text manipulation: indexing, slicing, immutability, essential string methods, search functions, and split/join workflows.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "heading",
-          "text": "Strings are text"
+          "text": "Strings Are Sequences of Characters"
         },
         {
           "type": "text",
-          "html": "<p>A <strong>string</strong> is a sequence of characters inside quotes. You can index and slice it just like a list.</p><p>Strings are immutable, so methods return new strings instead of changing the original one.</p>"
+          "html": "<p>In Python, a <strong>string</strong> (<code>str</code>) is an ordered, immutable sequence of characters enclosed in quotation marks. Because strings are sequences, they support many of the same operations as lists, such as indexing, slicing, and <code>len()</code>.</p>"
         },
         {
           "type": "code",
-          "code": "word = 'Python'\nprint(word[0])\nprint(word[-1])\nprint(word[1:4])\nprint(word + ' 3')\nprint('ha' * 3)\n",
+          "code": "text = \"PyLabs\"\nprint(\"First character:\", text[0])\nprint(\"Last character:\", text[-1])\nprint(\"Slice (first 2 chars):\", text[:2])\nprint(\"Length:\", len(text))\n",
           "runnable": true,
-          "caption": "Example 1: index, slice, and combine text",
-          "output": "P\nn\nyth\nPython 3\nhahaha"
-        },
-        {
-          "type": "text",
-          "html": "<p>The first character is at index <code>0</code>. <code>+</code> joins strings, and <code>*</code> repeats a string.</p>"
+          "caption": "Indexing and slicing strings just like lists.",
+          "output": "First character: P\nLast character: s\nSlice (first 2 chars): Py\nLength: 6"
         },
         {
           "type": "heading",
-          "text": "Clean and split text"
-        },
-        {
-          "type": "code",
-          "code": "message = '  Hello, Python  '\nclean = message.strip()\nwords = clean.lower().split(', ')\nprint(clean.upper())\nprint(words)\nprint(' - '.join(words))\nprint(clean.replace('Python', 'world'))\n",
-          "runnable": true,
-          "caption": "Example 2: useful string methods",
-          "output": "HELLO, PYTHON\n['hello', 'python']\nhello - python\nHello, world"
-        },
-        {
-          "type": "text",
-          "html": "<p><code>strip()</code> removes surrounding whitespace. <code>split()</code> makes a list, while <code>join()</code> turns a sequence of strings into one string.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Find and write special characters"
-        },
-        {
-          "type": "code",
-          "code": "path = r'C:\\new\\notes'\ntext = 'first line\\nsecond line'\nprint(path)\nprint(text)\nprint('banana'.find('na'))\nprint('Python'.startswith('Py'))\n",
-          "runnable": true,
-          "caption": "Example 3: raw strings, escapes, and searching",
-          "output": "C:\\new\\notes\nfirst line\nsecond line\n2\nTrue"
-        },
-        {
-          "type": "text",
-          "html": "<p><code>\\n</code> is an escape sequence for a new line. A raw string begins with <code>r</code>, so backslashes are kept as ordinary characters. <code>find()</code> returns the first position or <code>-1</code>; <code>startswith()</code> returns <code>True</code> or <code>False</code>.</p>"
-        },
-        {
-          "type": "code",
-          "code": "name = 'Ada'\nprint(len(name))\nfor letter in name:\n    print(letter)\n",
-          "runnable": true,
-          "caption": "Example 4: count and loop through characters",
-          "output": "3\nA\nd\na"
+          "text": "1. Strings Are Immutable"
         },
         {
           "type": "note",
-          "variant": "tip",
-          "html": "<p>Because strings are immutable, use a method result such as <code>name = name.upper()</code> when you want to keep the changed text.</p>"
+          "tone": "warn",
+          "html": "<p><strong>Important:</strong> You cannot modify a string in place (e.g. <code>text[0] = 'p'</code> raises a <code>TypeError</code>). Whenever you call a string method (like <code>.upper()</code> or <code>.replace()</code>), Python generates and returns a <strong>brand new string</strong>.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "2. Case Conversion and Cleaning"
+        },
+        {
+          "type": "text",
+          "html": "<p>User input often arrives with inconsistent casing or accidental leading/trailing spaces. Python provides dedicated methods to clean text:</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Method",
+            "Description",
+            "Example"
+          ],
+          "rows": [
+            [
+              ".lower()",
+              "Converts all characters to lowercase",
+              "'HELLO'.lower() &rarr; 'hello'"
+            ],
+            [
+              ".upper()",
+              "Converts all characters to uppercase",
+              "'hello'.upper() &rarr; 'HELLO'"
+            ],
+            [
+              ".title()",
+              "Capitalizes first letter of each word",
+              "'python guide'.title() &rarr; 'Python Guide'"
+            ],
+            [
+              ".strip()",
+              "Strips whitespace from both ends",
+              "'  text  '.strip() &rarr; 'text'"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "code": "raw_input = \"  alice_smith  \"\nclean_username = raw_input.strip()\nprint(f\"Cleaned: '{clean_username}'\")\nprint(\"Uppercase:\", clean_username.upper())\n",
+          "runnable": true,
+          "caption": "Using .strip() and .upper() to sanitize user input.",
+          "output": "Cleaned: 'alice_smith'\nUppercase: ALICE_SMITH"
+        },
+        {
+          "type": "heading",
+          "text": "3. Searching and Replacing"
+        },
+        {
+          "type": "text",
+          "html": "<p>You can test and modify string contents with intuitive methods:</p>"
+        },
+        {
+          "type": "code",
+          "code": "sentence = \"Python is fast, elegant, and fun!\"\n\nprint(\"Contains 'fast':\", \"fast\" in sentence)\nprint(\"Starts with 'Python':\", sentence.startswith(\"Python\"))\nprint(\"Ends with '!':\", sentence.endswith(\"!\"))\nprint(\"Replaced:\", sentence.replace(\"fast\", \"powerful\"))\n",
+          "runnable": true,
+          "caption": "Searching with in, startswith(), endswith(), and replacing text.",
+          "output": "Contains 'fast': True\nStarts with 'Python': True\nEnds with '!': True\nReplaced: Python is powerful, elegant, and fun!"
+        },
+        {
+          "type": "heading",
+          "text": "4. The Power Duo: split() and join()"
+        },
+        {
+          "type": "text",
+          "html": "<p>Two of the most frequently used string methods in data processing are:<br>&bull; <code>str.split(separator)</code>: Splits text into a list of strings.<br>&bull; <code>separator.join(list)</code>: Joins a list of strings back into a single text string.</p>"
+        },
+        {
+          "type": "code",
+          "code": "csv_data = \"apple,banana,orange,grape\"\nfruit_list = csv_data.split(\",\")\nprint(\"List after split:\", fruit_list)\n\njoined_text = \" | \".join(fruit_list)\nprint(\"Joined string:\", joined_text)\n",
+          "runnable": true,
+          "caption": "Splitting a CSV string into a list and joining with a custom separator.",
+          "output": "List after split: ['apple', 'banana', 'orange', 'grape']\nJoined string: apple | banana | orange | grape"
         }
       ],
       "keyPoints": [
-        "Strings are ordered, immutable characters.",
-        "You can index and slice a string.",
-        "Methods such as upper() return new strings.",
-        "split() makes a list and join() combines strings.",
-        "Use len() and a for loop to work through text."
+        "Strings are immutable sequences of text characters.",
+        "Strings support 0-based positive indexing and negative indexing from the end.",
+        "String methods always return new strings without mutating the original.",
+        "Use .strip() to trim whitespace, and .lower() / .upper() for casing.",
+        "Check content with 'in', .startswith(), and .endswith().",
+        "split() turns text into a list, and join() combines a list into text."
       ],
       "quiz": [
         {
-          "q": "What does 'cat'[1] return?",
+          "q": "What happens if you run 'hello'[0] = 'H'?",
           "options": [
-            "'c'",
-            "'a'",
-            "'t'",
-            "An error"
+            "Changes string to 'Hello'",
+            "Raises a TypeError",
+            "Creates a new string",
+            "Deletes character"
           ],
           "answer": 1,
-          "explain": "String indexes start at zero, so index 1 is 'a'."
+          "explain": "Strings in Python are immutable; item assignment raises a TypeError."
         },
         {
-          "q": "What does strip() remove by default?",
+          "q": "Which method removes whitespace from the start and end of a string?",
           "options": [
-            "All letters",
-            "Surrounding whitespace",
-            "Every space",
-            "Punctuation"
+            "clean()",
+            "strip()",
+            "trim()",
+            "cut()"
           ],
           "answer": 1,
-          "explain": "strip() removes whitespace at the beginning and end."
+          "explain": "strip() removes leading and trailing whitespace characters."
         },
         {
-          "q": "What does 'go' * 2 produce?",
+          "q": "What does ', '.join(['a', 'b']) produce?",
           "options": [
-            "'go 2'",
-            "'gogo'",
-            "'go go'",
-            "An error"
+            "'a, b'",
+            "['a, b']",
+            "'ab'",
+            "','"
           ],
-          "answer": 1,
-          "explain": "Multiplying a string repeats it."
+          "answer": 0,
+          "explain": "join() links the list items using the separator string ', '."
         }
       ],
       "exercise": {
-        "prompt": "<p>Set <code>text = '  red,blue  '</code>. Remove surrounding spaces, split on the comma, then join the colors with <code>' | '</code> and print the result.</p><p>Expected output: <code>red | blue</code></p>",
+        "prompt": "<p>Create <code>text = '  red,blue  '</code>. Strip surrounding spaces, split at the comma, and join the colors with <code>' | '</code>.</p><p>Expected output: <code>red | blue</code></p>",
         "starter": "# Write your code below\n",
         "solution": "text = '  red,blue  '\ncolors = text.strip().split(',')\nprint(' | '.join(colors))\n",
         "expectedOutput": "red | blue",
@@ -408,233 +604,169 @@
       }
     },
     {
-      "id": "sets-dicts",
-      "title": "Sets and Dictionaries",
-      "summary": "Use sets for unique values and dictionaries for named values.",
+      "id": "string-methods",
+      "title": "String Methods & Text Processing",
+      "summary": "Harness Python's built-in string methods to clean, transform, search, and split text data like a professional.",
       "minutes": 15,
       "blocks": [
         {
           "type": "heading",
-          "text": "Sets keep unique values"
+          "text": "Transforming and Normalizing Strings"
         },
         {
           "type": "text",
-          "html": "<p>A <strong>set</strong> stores unique values. Create one with braces or <code>set()</code>. Sets do not keep a useful item order, so sort them before printing examples.</p>"
+          "html": "<p>Because Python strings are <strong>immutable</strong>, string methods never modify the original string. Instead, they return a clean, new string with the transformation applied.</p>"
         },
         {
           "type": "code",
-          "code": "colors = {'red', 'blue', 'red'}\ncolors.add('green')\ncolors.remove('blue')\nprint(sorted(colors))\n",
+          "code": "raw_email = \"   Learner@PyLabs.Org   \\n\"\nclean_email = raw_email.strip().lower()\nprint(\"Cleaned email:\", clean_email)\n",
           "runnable": true,
-          "caption": "Example 1: create and change a set",
-          "output": "['green', 'red']"
-        },
-        {
-          "type": "text",
-          "html": "<p>The repeated <code>'red'</code> is kept only once. <code>add()</code> adds a value. <code>remove()</code> removes a value and raises an error if it is missing.</p>"
+          "caption": "Chaining .strip() and .lower() to normalize user inputs.",
+          "output": "Cleaned email: learner@pylabs.org"
         },
         {
           "type": "heading",
-          "text": "Set operations"
+          "text": "Splitting and Joining"
+        },
+        {
+          "type": "text",
+          "html": "<p>The two most powerful text processing methods in Python are <code>.split()</code> and <code>.join()</code>:</p><p>&bull; <code>.split(separator)</code> divides a string into a list of substrings.<br>&bull; <code>separator.join(list)</code> glues a list of strings together with a separator.</p>"
         },
         {
           "type": "code",
-          "code": "a = {1, 2, 3}\nb = {3, 4}\nprint(sorted(a | b))\nprint(sorted(a & b))\nprint(sorted(a - b))\n",
+          "code": "data = \"Python,Rust,Go,TypeScript\"\nlanguages = data.split(\",\")\nprint(\"List:\", languages)\nformatted = \" -> \".join(languages)\nprint(\"Joined:\", formatted)\n",
           "runnable": true,
-          "caption": "Example 2: compare sets",
-          "output": "[1, 2, 3, 4]\n[3]\n[1, 2]"
-        },
-        {
-          "type": "table",
-          "headers": [
-            "Operation",
-            "Meaning",
-            "Example"
-          ],
-          "rows": [
-            [
-              "a | b",
-              "Union: values in either set",
-              "{1, 2} | {2, 3}"
-            ],
-            [
-              "a & b",
-              "Intersection: shared values",
-              "{1, 2} & {2, 3}"
-            ],
-            [
-              "a - b",
-              "Difference: values only in a",
-              "{1, 2} - {2, 3}"
-            ]
-          ]
+          "caption": "Splitting CSV data and re-joining it with custom delimiters.",
+          "output": "List: ['Python', 'Rust', 'Go', 'TypeScript']\nJoined: Python -> Rust -> Go -> TypeScript"
         },
         {
           "type": "heading",
-          "text": "Dictionaries connect keys to values"
+          "text": "Searching and Replacing"
         },
         {
           "type": "text",
-          "html": "<p>A <strong>dictionary</strong> maps a unique key to a value. Use square brackets when a key must exist. Use <code>get()</code> when a missing key should return a fallback instead of an error.</p>"
-        },
-        {
-          "type": "code",
-          "code": "student = {'name': 'Ivy', 'score': 8}\nprint(student['name'])\nprint(student.get('level', 'beginner'))\nstudent['score'] = 10\nstudent['city'] = 'Lima'\ndel student['city']\nprint(student)\n",
-          "runnable": true,
-          "caption": "Example 3: read, add, update, and delete",
-          "output": "Ivy\nbeginner\n{'name': 'Ivy', 'score': 10}"
-        },
-        {
-          "type": "text",
-          "html": "<p>Assigning to a new key adds it. Assigning to an existing key updates it. <code>del</code> removes a key and its value.</p>"
-        },
-        {
-          "type": "code",
-          "code": "student = {'name': 'Ivy', 'score': 10}\nprint(list(student.keys()))\nprint(list(student.values()))\nfor key, value in student.items():\n    print(key + ':', value)\nprofile = {'user': {'name': 'Ivy', 'active': True}}\nprint(profile['user']['name'])\n",
-          "runnable": true,
-          "caption": "Example 4: loop through a dictionary and nest one",
-          "output": "['name', 'score']\n['Ivy', 10]\nname: Ivy\nscore: 10\nIvy"
+          "html": "<p>Use <code>.replace(old, new)</code> to substitute text, <code>.find(sub)</code> to locate the index of a substring (-1 if not found), and <code>.startswith()</code> or <code>.endswith()</code> for prefix/suffix validation.</p>"
         },
         {
           "type": "note",
           "variant": "tip",
-          "html": "<p>Use <code>keys()</code>, <code>values()</code>, and <code>items()</code> to view dictionary data. A nested dictionary is a dictionary stored as a value inside another dictionary.</p>"
+          "html": "<p><strong>Common Gotcha:</strong> Forgetting that <code>s.replace(\"a\", \"b\")</code> returns the modified string and does not change <code>s</code> in place. Always assign the result back: <code>s = s.replace(\"a\", \"b\")</code>.</p>"
         }
       ],
       "keyPoints": [
-        "Sets keep each value only once.",
-        "Sort a set before printing it when order matters.",
-        "Set operators compare groups of values.",
-        "Dictionaries map keys to values.",
-        "get() can safely handle a missing dictionary key."
+        "Strings are immutable; methods return brand new strings.",
+        ".strip() eliminates leading and trailing whitespace.",
+        ".lower() and .upper() normalize text for case-insensitive matching.",
+        ".split() and .join() convert seamlessly between strings and lists.",
+        ".replace() substitutes characters or words throughout a string."
       ],
-      "quiz": [
-        {
-          "q": "What does a set do with duplicate values?",
-          "options": [
-            "Keeps all of them",
-            "Keeps one copy",
-            "Sorts them",
-            "Raises an error"
-          ],
-          "answer": 1,
-          "explain": "A set stores unique values only."
-        },
-        {
-          "q": "Which operator finds values shared by two sets?",
-          "options": [
-            "|",
-            "&",
-            "-",
-            "="
-          ],
-          "answer": 1,
-          "explain": "The & operator is set intersection."
-        },
-        {
-          "q": "Which is safer when a dictionary key might be absent?",
-          "options": [
-            "data[key]",
-            "data.get(key)",
-            "data.del(key)",
-            "data.items(key)"
-          ],
-          "answer": 1,
-          "explain": "get() returns None or a supplied fallback when the key is absent."
-        }
-      ],
+      "quiz": [],
       "exercise": {
-        "prompt": "<p>Create <code>fruit = {'apple': 3, 'pear': 2}</code>. Add <code>'banana'</code> with value <code>5</code>, then print <code>fruit['banana']</code>.</p><p>Expected output: <code>5</code></p>",
-        "starter": "# Write your code below\n",
-        "solution": "fruit = {'apple': 3, 'pear': 2}\nfruit['banana'] = 5\nprint(fruit['banana'])\n",
-        "expectedOutput": "5",
+        "prompt": "<p>Given <code>filename = \"  My_Report.PDF  \"</code>, clean the filename by removing whitespace and converting it to lowercase. Print the result.</p>",
+        "starter": "filename = \"  My_Report.PDF  \"\n# Clean and print filename\n",
+        "solution": "filename = \"  My_Report.PDF  \"\nclean_name = filename.strip().lower()\nprint(clean_name)\n",
+        "expectedOutput": "my_report.pdf",
         "hints": [
-          "Dictionary values are stored under keys in square brackets.",
-          "Assign 5 to the new key fruit['banana'].",
-          "Use fruit['banana'] = 5, then print(fruit['banana'])."
+          "Use .strip() to remove outer spaces.",
+          "Use .lower() to convert to lowercase.",
+          "print(filename.strip().lower())"
         ],
-        "tests": "assert isinstance(globals().get(\"fruit\"), dict) and globals()[\"fruit\"].get(\"banana\") == 5, \"Add the key banana to fruit with the value 5.\"\nassert OUTPUT.strip() == \"5\", \"Print the value stored for the banana key.\"\nassert len(LINES) == 1, \"Print the banana value once on its own line.\"\n"
+        "tests": "assert OUTPUT.strip() == 'my_report.pdf', 'Output must be my_report.pdf'"
       }
     },
     {
       "id": "comprehensions",
       "title": "Comprehensions",
-      "summary": "Build lists, sets, and dictionaries quickly from iterable values.",
+      "summary": "Build lists, sets, and dictionaries concisely using Python comprehensions with conditions and transformations.",
       "minutes": 15,
       "blocks": [
         {
           "type": "heading",
-          "text": "Build a list in one expression"
+          "text": "The Elegance of Comprehensions"
         },
         {
           "type": "text",
-          "html": "<p>A <strong>list comprehension</strong> creates a list by transforming each item in an iterable. It is a compact form of a <code>for</code> loop.</p>"
-        },
-        {
-          "type": "code",
-          "code": "numbers = [1, 2, 3, 4]\nsquares = [number * number for number in numbers]\neven_squares = [number * number for number in numbers if number % 2 == 0]\nprint(squares)\nprint(even_squares)\n",
-          "runnable": true,
-          "caption": "Example 1: basic and filtered list comprehensions",
-          "output": "[1, 4, 9, 16]\n[4, 16]"
-        },
-        {
-          "type": "text",
-          "html": "<p>Read the expression from left to right: make a value, loop over items, then optionally keep only items that pass an <code>if</code> condition.</p>"
+          "html": "<p>In Python, a <strong>comprehension</strong> offers a shorter, cleaner syntax to create a new collection based on existing iterables. It replaces multi-line loops with a single, expressive line of code.</p>"
         },
         {
           "type": "heading",
-          "text": "Compare a loop with a comprehension"
+          "text": "1. List Comprehensions"
+        },
+        {
+          "type": "text",
+          "html": "<p>The basic anatomy of a list comprehension is: <code>[expression for item in iterable]</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "numbers = [1, 2, 3, 4, 5]\nsquares = [n ** 2 for n in numbers]\nprint(\"Squares:\", squares)\n",
+          "runnable": true,
+          "caption": "Transforming each item into its square in a single list comprehension.",
+          "output": "Squares: [1, 4, 9, 16, 25]"
+        },
+        {
+          "type": "heading",
+          "text": "2. Adding Conditional Filters"
+        },
+        {
+          "type": "text",
+          "html": "<p>You can append an <code>if</code> condition to the end of the comprehension to include only items that satisfy a check: <code>[expression for item in iterable if condition]</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "numbers = [1, 2, 3, 4, 5, 6, 7, 8]\neven_squares = [n ** 2 for n in numbers if n % 2 == 0]\nprint(\"Even squares:\", even_squares)\n",
+          "runnable": true,
+          "caption": "Filtering even numbers before squaring them.",
+          "output": "Even squares: [4, 16, 36, 64]"
+        },
+        {
+          "type": "heading",
+          "text": "3. Side-by-Side: Traditional Loop vs. Comprehension"
         },
         {
           "type": "table",
           "headers": [
-            "Equivalent for loop",
-            "List comprehension"
+            "Traditional For Loop (4 lines)",
+            "List Comprehension (1 line)"
           ],
           "rows": [
             [
-              "squares = []\nfor n in numbers:\n    squares.append(n * n)",
-              "squares = [n * n for n in numbers]"
+              "evens = []\nfor x in range(10):\n    if x % 2 == 0:\n        evens.append(x)",
+              "evens = [x for x in range(10) if x % 2 == 0]"
             ]
           ]
         },
         {
-          "type": "code",
-          "code": "pairs = [(row, column) for row in [1, 2] for column in ['A', 'B']]\nprint(pairs)\n",
-          "runnable": true,
-          "caption": "Example 2: nested loops in a comprehension",
-          "output": "[(1, 'A'), (1, 'B'), (2, 'A'), (2, 'B')]"
+          "type": "heading",
+          "text": "4. Dictionary and Set Comprehensions"
         },
         {
           "type": "text",
-          "html": "<p>With two <code>for</code> parts, the rightmost loop runs fully for each value from the first loop. This creates every row-and-column pair.</p>"
+          "html": "<p>Python also supports comprehensions for dictionaries and sets using curly braces <code>{...}</code>:<br>&bull; <strong>Dictionary comprehension:</strong> <code>{key_expr: val_expr for item in iterable}</code><br>&bull; <strong>Set comprehension:</strong> <code>{expr for item in iterable}</code> (automatically deduplicates).</p>"
+        },
+        {
+          "type": "code",
+          "code": "words = ['cat', 'elephant', 'dog', 'cat']\nword_lengths = {word: len(word) for word in words}\nunique_lengths = {len(word) for word in words}\n\nprint(\"Dictionary comprehension:\", word_lengths)\nprint(\"Set comprehension:\", sorted(unique_lengths))\n",
+          "runnable": true,
+          "caption": "Creating dictionaries and sets with comprehensions.",
+          "output": "Dictionary comprehension: {'cat': 3, 'elephant': 8, 'dog': 3}\nSet comprehension: [3, 8]"
         },
         {
           "type": "heading",
-          "text": "Other comprehension types"
-        },
-        {
-          "type": "code",
-          "code": "words = ['ant', 'bee', 'ant']\nlengths = {word: len(word) for word in words}\nfirst_letters = {word[0] for word in words}\nsteps = (number * 10 for number in range(3))\nprint(lengths)\nprint(sorted(first_letters))\nprint(list(steps))\n",
-          "runnable": true,
-          "caption": "Example 3: dictionary, set, and generator expressions",
-          "output": "{'ant': 3, 'bee': 3}\n['a', 'b']\n[0, 10, 20]"
-        },
-        {
-          "type": "text",
-          "html": "<p>Use braces with <code>key: value</code> for a dictionary comprehension and braces without a colon for a set comprehension. Parentheses make a generator expression, which produces values as you use them instead of storing a full list first.</p>"
+          "text": "5. Readability Guideline"
         },
         {
           "type": "note",
           "variant": "tip",
-          "html": "<p>Use a comprehension when the transformation is short and clear. For several steps or complex decisions, a regular <code>for</code> loop is usually easier to read.</p>"
+          "html": "<p><strong>Zen of Python:</strong> Comprehensions are fantastic for simple transformations and filtering. If your comprehension requires multiple nested loops or complex logic, write a standard <code>for</code> loop instead. Readability always comes first!</p>"
         }
       ],
       "keyPoints": [
-        "A list comprehension creates a list from an iterable.",
-        "Add an if condition to filter items.",
-        "Multiple for parts can create combinations.",
-        "Dictionary and set comprehensions use braces.",
-        "A generator expression produces values one at a time."
+        "Comprehensions construct collections in a single expressive line.",
+        "List comprehension syntax: [expression for item in iterable].",
+        "Add an if filter: [expression for item in iterable if condition].",
+        "Dictionary comprehensions use {key: value for item in iterable}.",
+        "Set comprehensions use {expression for item in iterable}.",
+        "Prefer standard loops when transformations become overly complex."
       ],
       "quiz": [
         {
@@ -646,42 +778,42 @@
             "{2, 4}"
           ],
           "answer": 1,
-          "explain": "The expression doubles each item and square brackets create a list."
+          "explain": "The comprehension multiplies each item by 2 and produces a new list [2, 4]."
         },
         {
-          "q": "Where does an if filter go in a list comprehension?",
+          "q": "Where does the filtering if condition go in a comprehension?",
           "options": [
-            "Before the opening bracket",
-            "After the for part",
-            "Inside print() only",
-            "It cannot be used"
-          ],
-          "answer": 1,
-          "explain": "A filter follows the for clause, such as [n for n in values if n > 0]."
-        },
-        {
-          "q": "Which brackets create a set comprehension?",
-          "options": [
-            "[]",
-            "()",
-            "{}",
-            "<>"
+            "At the very beginning",
+            "Inside square brackets before the expression",
+            "At the end after the for clause",
+            "Outside the brackets"
           ],
           "answer": 2,
-          "explain": "Curly braces with one expression create a set comprehension."
+          "explain": "The optional if clause is placed at the end: [expr for item in iterable if cond]."
+        },
+        {
+          "q": "Which brackets create a dictionary comprehension?",
+          "options": [
+            "Square brackets []",
+            "Curly braces with key: value {}",
+            "Parentheses ()",
+            "Angle brackets <>"
+          ],
+          "answer": 1,
+          "explain": "Curly braces with a key: value pair create a dictionary comprehension."
         }
       ],
       "exercise": {
-        "prompt": "<p>Use a list comprehension to make <code>doubled</code> from <code>numbers = [2, 3, 4]</code>, with every number multiplied by 2. Print <code>doubled</code>.</p><p>Expected output: <code>[4, 6, 8]</code></p>",
+        "prompt": "<p>Create a list comprehension that calculates the square of each number in <code>[1, 2, 3, 4]</code>, and print the result.</p><p>Expected output: <code>[1, 4, 9, 16]</code></p>",
         "starter": "# Write your code below\n",
-        "solution": "numbers = [2, 3, 4]\ndoubled = [number * 2 for number in numbers]\nprint(doubled)\n",
-        "expectedOutput": "[4, 6, 8]",
+        "solution": "squares = [n * n for n in [1, 2, 3, 4]]\nprint(squares)\n",
+        "expectedOutput": "[1, 4, 9, 16]",
         "hints": [
-          "A list comprehension builds a new list from each item in another list.",
-          "Multiply each number by 2 inside the expression before the for keyword.",
-          "Use: doubled = [number * 2 for number in numbers]"
+          "Use a list comprehension with [n * n for n in ...].",
+          "Iterate over [1, 2, 3, 4].",
+          "Print the resulting squares list."
         ],
-        "tests": "assert globals().get(\"numbers\") == [2, 3, 4], \"Start with numbers set to [2, 3, 4].\"\nassert globals().get(\"doubled\") == [4, 6, 8], \"Create doubled with every value in numbers multiplied by 2.\"\nassert OUTPUT.strip() == \"[4, 6, 8]\", \"Print the completed doubled list.\"\n"
+        "tests": "assert OUTPUT.strip() == \"[1, 4, 9, 16]\", \"Create and print the list of squares [1, 4, 9, 16].\"\nassert len(LINES) == 1, \"Print the list once on a single line.\"\n"
       }
     }
   ]

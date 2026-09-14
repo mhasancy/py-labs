@@ -1,0 +1,145 @@
+{
+  "lessonId": "regex-advanced",
+  "questions": [
+    {
+      "q": "How do you define a capturing group inside a regular expression?",
+      "options": [
+        "Inside brackets [ ]",
+        "Inside parentheses ( )",
+        "Inside curly braces { }",
+        "Inside angle brackets < >"
+      ],
+      "answer": 1,
+      "explain": "Parentheses ( ) create capturing groups that isolate specific parts of a match.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "regex-advanced-q1"
+    },
+    {
+      "q": "What does this print?<pre>import re\nm = re.search(r\"(\\w+)@(\\w+)\", \"dev@pylabs\")\nprint(m.group(1))</pre>",
+      "options": [
+        "dev@pylabs",
+        "dev",
+        "pylabs",
+        "@"
+      ],
+      "answer": 1,
+      "explain": "group(1) references the first capturing group ('dev').",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "regex-advanced-q2"
+    },
+    {
+      "q": "Which regex flag enables case-insensitive matching in Python?",
+      "options": [
+        "re.I or re.IGNORECASE",
+        "re.NOCASE",
+        "re.CASELESS",
+        "re.INSENSITIVE"
+      ],
+      "answer": 0,
+      "explain": "re.IGNORECASE (or shortcut re.I) ignores case distinctions.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "regex-advanced-q3"
+    },
+    {
+      "q": "What does this print?<pre>import re\ntext = \"Cat and CAT\"\nprint(len(re.findall(r\"cat\", text, re.IGNORECASE)))</pre>",
+      "options": [
+        "1",
+        "2",
+        "0",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "Case-insensitive search matches both 'Cat' and 'CAT' (2 matches).",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "regex-advanced-q4"
+    },
+    {
+      "q": "What does the non-capturing group syntax (?:...) do?",
+      "options": [
+        "Groups tokens for repetition without saving them in the capture groups",
+        "Negates the pattern",
+        "Deletes characters",
+        "Marks as optional"
+      ],
+      "answer": 0,
+      "explain": "(?:...) creates a non-capturing group, avoiding group index allocation.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "regex-advanced-q5"
+    },
+    {
+      "q": "What does this print?<pre>import re\ntext = \"Order #1234 on 2026-09-14\"\nprint(re.sub(r\"\\d{4}-\\d{2}-\\d{2}\", \"[DATE]\", text))</pre>",
+      "options": [
+        "Order #1234 on [DATE]",
+        "[DATE]",
+        "Order #1234 on 2026",
+        "None"
+      ],
+      "answer": 0,
+      "explain": "The ISO date string is replaced with '[DATE]', preserving the rest of the text.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "regex-advanced-q6"
+    },
+    {
+      "q": "Which line has a bug when trying to access all capturing groups as a tuple?",
+      "options": [
+        "m.groups()",
+        "m.group()",
+        "m.group(0)",
+        "m.all_groups()"
+      ],
+      "answer": 3,
+      "explain": "Match objects have .groups(), not .all_groups().",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "regex-advanced-q7"
+    },
+    {
+      "q": "What does this print?<pre>import re\npat = re.compile(r\"^\\w+$\")\nprint(bool(pat.match(\"user_123\")))</pre>",
+      "options": [
+        "False",
+        "True",
+        "user_123",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "'user_123' contains only word characters (letters, digits, underscore), returning True.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "regex-advanced-q8"
+    },
+    {
+      "q": "Which syntax defines a named capturing group in Python regex?",
+      "options": [
+        "(?P<name>pattern)",
+        "(?<name>pattern)",
+        "(:name:pattern)",
+        "(name=pattern)"
+      ],
+      "answer": 0,
+      "explain": "Python uses (?P<name>pattern) for named capturing groups.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "regex-advanced-q9"
+    },
+    {
+      "q": "What does this print?<pre>import re\nm = re.search(r\"(?P<year>\\d{4})\", \"2026-09-14\")\nprint(m.group(\"year\"))</pre>",
+      "options": [
+        "2026",
+        "09",
+        "14",
+        "year"
+      ],
+      "answer": 0,
+      "explain": "m.group('year') accesses the named group, returning '2026'.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "regex-advanced-q10"
+    }
+  ]
+}

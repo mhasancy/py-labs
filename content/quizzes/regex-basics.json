@@ -1,0 +1,145 @@
+{
+  "lessonId": "regex-basics",
+  "questions": [
+    {
+      "q": "Which standard library module is used for Regular Expressions in Python?",
+      "options": [
+        "regex_lib",
+        "re",
+        "pattern",
+        "grep"
+      ],
+      "answer": 1,
+      "explain": "Python provides the 're' module for all standard regular expression operations.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "regex-basics-q1"
+    },
+    {
+      "q": "What does this print?<pre>import re\nmatch = re.search(r\"\\d+\", \"Score: 95 points\")\nprint(match.group())</pre>",
+      "options": [
+        "Score",
+        "95",
+        "points",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "r'\\d+' matches one or more consecutive digits. match.group() returns '95'.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "regex-basics-q2"
+    },
+    {
+      "q": "What does the special character ^ represent in a regular expression pattern?",
+      "options": [
+        "The end of a string",
+        "The start of a string or line",
+        "Any vowel",
+        "An exponent"
+      ],
+      "answer": 1,
+      "explain": "^ asserts that the match must occur at the beginning of the string or line.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "regex-basics-q3"
+    },
+    {
+      "q": "What does this print?<pre>import re\nwords = re.findall(r\"\\w+\", \"Hello, World!\")\nprint(len(words))</pre>",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "13"
+      ],
+      "answer": 1,
+      "explain": "r'\\w+' matches alphanumeric words. 'Hello' and 'World' are the 2 matches.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "regex-basics-q4"
+    },
+    {
+      "q": "Why is raw string notation (r'pattern') recommended for regex patterns in Python?",
+      "options": [
+        "It runs 2x faster",
+        "It prevents Python from interpreting backslashes as escape sequences (e.g. \\n)",
+        "It is required by the compiler",
+        "It converts text to ASCII"
+      ],
+      "answer": 1,
+      "explain": "Raw strings treat backslashes literally so regex tokens like \\d or \\b are passed unchanged to re.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "regex-basics-q5"
+    },
+    {
+      "q": "What does this print?<pre>import re\nprint(bool(re.match(r\"cat\", \"concatenate\")))</pre>",
+      "options": [
+        "False",
+        "True",
+        "cat",
+        "None"
+      ],
+      "answer": 0,
+      "explain": "re.match only matches from the very START of the string. 'cat' is not at the start of 'concatenate'.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "regex-basics-q6"
+    },
+    {
+      "q": "Which line has a bug if you want to search anywhere in text rather than only from the start?",
+      "options": [
+        "re.search(pat, text)",
+        "re.match(pat, text)",
+        "re.findall(pat, text)",
+        "re.finditer(pat, text)"
+      ],
+      "answer": 1,
+      "explain": "re.match strictly anchors to string index 0; use re.search to search throughout the text.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "regex-basics-q7"
+    },
+    {
+      "q": "What does this print?<pre>import re\ntext = \"bat cat rat\"\nprint(len(re.findall(r\"[bcr]at\", text)))</pre>",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "0"
+      ],
+      "answer": 2,
+      "explain": "Character set [bcr] matches 'bat', 'cat', and 'rat' (3 matches).",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "regex-basics-q8"
+    },
+    {
+      "q": "Which quantifier matches 0 or more occurrences of the preceding token?",
+      "options": [
+        "+",
+        "?",
+        "*",
+        "{1,}"
+      ],
+      "answer": 2,
+      "explain": "* matches zero or more occurrences (whereas + matches one or more).",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "regex-basics-q9"
+    },
+    {
+      "q": "What does this print?<pre>import re\ntext = \"abc123def\"\nprint(re.sub(r\"\\d\", \"\", text))</pre>",
+      "options": [
+        "123",
+        "abcdef",
+        "abc",
+        "def"
+      ],
+      "answer": 1,
+      "explain": "re.sub removes all digit characters, leaving 'abcdef'.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "regex-basics-q10"
+    }
+  ]
+}

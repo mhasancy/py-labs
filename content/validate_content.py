@@ -18,8 +18,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 LESSON_IDS: list[str] = []
-for m in range(1, 7):
-    data = json.loads((ROOT / f"m{m}.json").read_text())
+module_files = sorted(
+    [p for p in ROOT.glob("m*.json") if re.match(r"^m\d+\.json$", p.name)],
+    key=lambda p: int(p.stem[1:])
+)
+for m_path in module_files:
+    data = json.loads(m_path.read_text())
     LESSON_IDS.extend(lesson["id"] for lesson in data["lessons"])
 
 CATEGORIES = ["builtin", "list", "dict", "string", "set", "tuple", "file"]

@@ -1,0 +1,145 @@
+{
+  "lessonId": "project-credit-card",
+  "questions": [
+    {
+      "q": "What famous algorithm is used globally to validate credit card and IMEI identification numbers?",
+      "options": [
+        "Dijkstra's Algorithm",
+        "Luhn Algorithm (Mod 10)",
+        "RSA Algorithm",
+        "Binary Search"
+      ],
+      "answer": 1,
+      "explain": "The Luhn algorithm (also known as the modulus 10 algorithm) validates identification numbers.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "project-credit-card-q1"
+    },
+    {
+      "q": "What does this print?<pre>digits = [int(d) for d in \"12345\"]\nprint(digits[0], digits[-1])</pre>",
+      "options": [
+        "1 5",
+        "5 1",
+        "12 45",
+        "1 4"
+      ],
+      "answer": 0,
+      "explain": "First digit is 1, last is 5.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "project-credit-card-q2"
+    },
+    {
+      "q": "In the Luhn algorithm, which digits are doubled starting from the rightmost (check) digit?",
+      "options": [
+        "All digits",
+        "Every second digit moving right-to-left",
+        "Only prime digits",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "The Luhn algorithm doubles every second digit moving from right to left.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "project-credit-card-q3"
+    },
+    {
+      "q": "What does this print?<pre>n = 7\ndoubled = n * 2\nif doubled > 9: doubled -= 9\nprint(doubled)</pre>",
+      "options": [
+        "14",
+        "5",
+        "7",
+        "9"
+      ],
+      "answer": 1,
+      "explain": "7 * 2 = 14. Since 14 > 9, 14 - 9 = 5 (or 1 + 4 = 5).",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "project-credit-card-q4"
+    },
+    {
+      "q": "What condition proves that a number is valid according to the Luhn checksum?",
+      "options": [
+        "The total sum of processed digits is divisible by 10 (sum % 10 == 0)",
+        "The total sum is odd",
+        "The total sum equals 100",
+        "The first digit is 4"
+      ],
+      "answer": 0,
+      "explain": "If the final accumulated sum modulo 10 equals 0, the number is valid.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "project-credit-card-q5"
+    },
+    {
+      "q": "What does this print?<pre>def luhn_sum(num_str):\n    s = 0\n    for i, ch in enumerate(reversed(num_str)):\n        d = int(ch)\n        if i % 2 == 1:\n            d = d * 2\n            if d > 9: d -= 9\n        s += d\n    return s % 10 == 0\nprint(luhn_sum(\"79927398713\"))</pre>",
+      "options": [
+        "False",
+        "True",
+        "0",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "'79927398713' is a textbook valid Luhn test number; checksum mod 10 is 0.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "project-credit-card-q6"
+    },
+    {
+      "q": "Which line contains a bug when sanitizing a card number string with spaces/dashes?",
+      "options": [
+        "clean = ''.join(c for c in raw if c.isdigit())",
+        "clean = raw.replace(' ', '').replace('-', '')",
+        "clean = [c for c in raw if c != ' ']",
+        "clean = re.sub(r'\\D', '', raw)"
+      ],
+      "answer": 2,
+      "explain": "clean = [c for c in raw if c != ' '] returns a list of characters, not a clean string, and misses dashes.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "project-credit-card-q7"
+    },
+    {
+      "q": "What does this print?<pre>raw = \"4532-1234-5678\"\nclean = \"\".join(c for c in raw if c.isdigit())\nprint(len(clean))</pre>",
+      "options": [
+        "14",
+        "12",
+        "16",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "4+4+4 = 12 digits.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "project-credit-card-q8"
+    },
+    {
+      "q": "Which method on string checks that all characters are numbers?",
+      "options": [
+        "s.isdigit()",
+        "s.numeric()",
+        "s.is_number()",
+        "s.digits()"
+      ],
+      "answer": 0,
+      "explain": "s.isdigit() checks that all characters in the string are digits.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "project-credit-card-q9"
+    },
+    {
+      "q": "What does this print?<pre>digits = [2, 4, 6]\nprint(sum(d if d < 5 else d - 9 for d in digits))</pre>",
+      "options": [
+        "12",
+        "3",
+        "-3",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "2 (<5) + 4 (<5) + (6-9 = -3) = 2 + 4 - 3 = 3.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "project-credit-card-q10"
+    }
+  ]
+}

@@ -1,0 +1,502 @@
+{
+  "module": {
+    "id": "files-data",
+    "title": "File Handling and Data Formats",
+    "blurb": "Read and write files, manipulate modern paths with pathlib, and parse CSV and JSON data."
+  },
+  "lessons": [
+    {
+      "id": "file-handling",
+      "title": "File Handling",
+      "summary": "You will write, read, append, and loop through text files safely.",
+      "minutes": 14,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Open a file"
+        },
+        {
+          "type": "text",
+          "html": "<p>A file lets your program keep text after it finishes. Use <code>open()</code> to access a file, then use <code>with</code> so Python closes it for you.</p><p>These examples use <code>demo.txt</code> in the current directory, which works in the browser sandbox.</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Mode",
+            "Meaning",
+            "Use"
+          ],
+          "rows": [
+            [
+              "'r'",
+              "Read an existing file",
+              "Read text"
+            ],
+            [
+              "'w'",
+              "Write and replace existing content",
+              "Create a fresh file"
+            ],
+            [
+              "'a'",
+              "Append to the end",
+              "Add another line"
+            ],
+            [
+              "'x'",
+              "Create a new file only",
+              "Avoid overwriting"
+            ],
+            [
+              "'r+'",
+              "Read and write",
+              "Update a file"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "code": "with open(\"demo.txt\", \"w\") as file:\n    file.write('First line\\nSecond line\\n')\n\nprint('Saved demo.txt')\n",
+          "runnable": true,
+          "caption": "Example: write a file with with open()",
+          "output": "Saved demo.txt"
+        },
+        {
+          "type": "text",
+          "html": "<p>The <code>'w'</code> mode creates the file if needed. If it already exists, its old contents are replaced. The <code>with</code> block closes the file when the indented code ends.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Read file contents"
+        },
+        {
+          "type": "code",
+          "code": "with open('demo.txt', 'w', encoding='utf-8') as file:\n    file.write('First line\\nSecond line\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as file:\n    contents = file.read()\n\nprint(contents, end='')\n",
+          "runnable": true,
+          "caption": "Example: read the whole file",
+          "output": "First line\nSecond line"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>read()</code> returns the entire file as one string. Here <code>end=''</code> avoids adding an extra blank line because the file text already ends with a newline.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Reading lines from files"
+        },
+        {
+          "type": "code",
+          "code": "with open('demo.txt', 'w', encoding='utf-8') as file:\n    file.write('First line\\nSecond line\\nThird line\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as file:\n    first_line = file.readline().strip()\n    remaining_lines = file.readlines()\n\nprint(first_line)\nfor line in remaining_lines:\n    print(line.strip())\n",
+          "runnable": true,
+          "caption": "Example: readline(), readlines(), and a loop",
+          "output": "First line\nSecond line\nThird line"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>readline()</code> gets one line. <code>readlines()</code> gets the remaining lines as a list. You can also loop directly over a file to handle one line at a time.</p>"
+        },
+        {
+          "type": "code",
+          "code": "with open('demo.txt', 'w', encoding='utf-8') as file:\n    file.write('First line\\nSecond line\\n')\n\nwith open('demo.txt', 'a', encoding='utf-8') as file:\n    file.write('Third line\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as file:\n    for line in file:\n        print(line.rstrip())\n",
+          "runnable": true,
+          "caption": "Example: append, then read back",
+          "output": "First line\nSecond line\nThird line"
+        },
+        {
+          "type": "note",
+          "variant": "warning",
+          "html": "<p>Use <code>'w'</code> carefully: it replaces file contents. Choose <code>'a'</code> when you want to keep what is already there and add more text.</p>"
+        }
+      ],
+      "keyPoints": [
+        "Use with open() so files close automatically.",
+        "The w mode replaces old content.",
+        "read() returns the entire file as one string.",
+        "readline() and readlines() work with lines.",
+        "Use a mode to control how you access a file."
+      ],
+      "quiz": [
+        {
+          "q": "Which mode adds text to the end of a file?",
+          "options": [
+            "'r'",
+            "'w'",
+            "'a'",
+            "'x'"
+          ],
+          "answer": 2,
+          "explain": "The a mode appends new text without replacing existing content."
+        },
+        {
+          "q": "What does file.read() return?",
+          "options": [
+            "One character",
+            "The whole file as a string",
+            "A dictionary",
+            "Only the first line"
+          ],
+          "answer": 1,
+          "explain": "read() returns all remaining file contents as one string."
+        },
+        {
+          "q": "Why use with open(...) as file?",
+          "options": [
+            "It makes files faster",
+            "It closes the file automatically",
+            "It prevents all errors",
+            "It only reads files"
+          ],
+          "answer": 1,
+          "explain": "The with block closes the file when its block finishes."
+        }
+      ],
+      "exercise": {
+        "prompt": "<p>Write <code>Hello file!</code> followed by a newline to <code>demo.txt</code>. Then read the file and print its contents without adding an extra newline.</p>",
+        "starter": "# Write your code below\n",
+        "solution": "with open('demo.txt', 'w', encoding='utf-8') as file:\n    file.write('Hello file!\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as file:\n    print(file.read(), end='')\n",
+        "expectedOutput": "Hello file!",
+        "hints": [
+          "Open demo.txt in write mode to put text into it, then open it again in read mode.",
+          "A with open(...) block closes the file automatically when the block ends.",
+          "Write 'Hello file!\\n', then print(file.read(), end='') after reopening the file."
+        ],
+        "tests": "assert OUTPUT.strip() == 'Hello file!', \"Read demo.txt back and print Hello file! without extra text.\"\nassert open('demo.txt', 'r', encoding='utf-8').read() == 'Hello file!\\n', \"Write Hello file! followed by a newline to demo.txt.\"\nassert 'Hello file!' in OUTPUT, \"Make sure the file contents are printed after reading the file.\""
+      }
+    },
+    {
+      "id": "pathlib-files",
+      "title": "Modern Paths with pathlib",
+      "summary": "Master modern object-oriented file paths: pathlib.Path, cross-platform path building with the / operator, directory inspection, and globbing.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Why pathlib Replaces os.path"
+        },
+        {
+          "type": "text",
+          "html": "<p>Historically, Python developers manipulated file system paths using strings with the <code>os.path</code> module. This was error-prone because Windows uses backslashes (<code>\\</code>) while POSIX (Linux/macOS/Cloudflare Workers) uses forward slashes (<code>/</code>).<br>Python 3.4 introduced <strong><code>pathlib</code></strong>, which treats paths as rich objects with intuitive methods and cross-platform slash division.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Building and Resolving Paths"
+        },
+        {
+          "type": "text",
+          "html": "<p>You create a path using <code>Path(\"dir\", \"file\")</code> or by chaining with the division operator <code>/</code>. Convenient attributes like <code>.parent</code>, <code>.name</code>, <code>.stem</code>, and <code>.suffix</code> extract path metadata instantly.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from pathlib import Path\n\nlog_path = Path(\"logs\") / \"2026\" / \"access.log\"\nprint(\"Full path:\", log_path.as_posix())\nprint(\"File name:\", log_path.name)\nprint(\"Extension:\", log_path.suffix)\nprint(\"Directory:\", log_path.parent.as_posix())\n",
+          "runnable": true,
+          "caption": "Constructing and decomposing paths with pathlib.Path.",
+          "output": "Full path: logs/2026/access.log\nFile name: access.log\nExtension: .log\nDirectory: logs/2026"
+        },
+        {
+          "type": "heading",
+          "text": "2. Reading and Writing Text Files Directly"
+        },
+        {
+          "type": "text",
+          "html": "<p>Path objects provide built-in one-liner methods for text files: <code>.read_text()</code> and <code>.write_text()</code>, handling file opening, UTF-8 decoding, and closing automatically.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from pathlib import Path\nimport tempfile\n\nwith tempfile.TemporaryDirectory() as tmp:\n    note = Path(tmp) / \"note.txt\"\n    note.write_text(\"Hello from pathlib!\", encoding=\"utf-8\")\n    content = note.read_text(encoding=\"utf-8\")\n    print(\"File content:\", content)\n    print(\"Exists?\", note.exists())\n",
+          "runnable": true,
+          "caption": "Reading and writing files without manual with open() boilerplate.",
+          "output": "File content: Hello from pathlib!\nExists? True"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>Pattern Matching with glob:</strong> <code>Path.cwd().glob(\"**/*.py\")</code> searches recursively across directories for all matching files, returning a memory-efficient generator of Path objects.</p>"
+        }
+      ],
+      "keyPoints": [
+        "pathlib.Path provides an object-oriented, cross-platform interface for file paths.",
+        "The forward slash / operator chains paths naturally without platform-specific separator bugs.",
+        "Convenience methods .read_text() and .write_text() simplify reading and writing single files.",
+        "Use .glob(pattern) to scan directories and find matching files effortlessly."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Using <code>pathlib.Path</code>, construct a path <code>p = Path(\"reports\") / \"finance\" / \"summary.csv\"</code>. Extract its extension using <code>p.suffix</code>, its file stem using <code>p.stem</code>, and print <code>Stem: summary, Ext: .csv</code>.</p>",
+        "starter": "from pathlib import Path\n\n# Construct path p\n# Print Stem: {stem}, Ext: {ext}\n",
+        "solution": "from pathlib import Path\n\np = Path(\"reports\") / \"finance\" / \"summary.csv\"\nprint(f\"Stem: {p.stem}, Ext: {p.suffix}\")\n",
+        "expectedOutput": "Stem: summary, Ext: .csv",
+        "hints": [
+          "p = Path('reports') / 'finance' / 'summary.csv'",
+          "p.stem gives 'summary' and p.suffix gives '.csv'",
+          "Print formatted using f-strings."
+        ],
+        "tests": "assert p.stem == 'summary', 'Stem must be summary.'\nassert p.suffix == '.csv', 'Suffix must be .csv.'\nassert OUTPUT.strip() == 'Stem: summary, Ext: .csv', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "csv-processing",
+      "title": "CSV Processing & Tabular Data",
+      "summary": "Process structured comma-separated files: using Python's standard csv module, csv.reader, csv.writer, and production-grade csv.DictReader.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Working with CSV Files in Python"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>CSV (Comma-Separated Values)</strong> is the universal format for data interchange between spreadsheets, databases, and scientific tools. Never parse CSV files with <code>line.split(\",\")</code> because real-world fields often contain commas within quotes or escaped newlines. Always use Python's standard <code>csv</code> module.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Reading Tabular Rows with csv.reader"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>csv.reader</code> iterates through rows, parsing each line into a list of string values according to CSV dialect standards.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import csv\nimport io\n\nraw_data = \"\"\"Name,Role,Salary\nAlice,Engineer,95000\nBob,Designer,82000\"\"\"\n\nf = io.StringIO(raw_data.strip())\nreader = csv.reader(f)\nheader = next(reader)\nprint(\"Header:\", header)\nfor row in reader:\n    print(f\"{row[0]} earns ${int(row[2]):,}\")\n",
+          "runnable": true,
+          "caption": "Parsing CSV lines with csv.reader.",
+          "output": "Header: ['Name', 'Role', 'Salary']\nAlice earns $95,000\nBob earns $82,000"
+        },
+        {
+          "type": "heading",
+          "text": "2. Production Parsing with csv.DictReader"
+        },
+        {
+          "type": "text",
+          "html": "<p><code>csv.DictReader</code> reads the first line as field names and yields each subsequent row as an associative dictionary. This protects your code from breaking if column order changes in the file.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import csv\nimport io\n\nraw_data = \"\"\"product,price,quantity\nWidget,12.50,4\nGadget,25.00,2\"\"\"\n\nf = io.StringIO(raw_data.strip())\nreader = csv.DictReader(f)\ntotal_inventory = 0\nfor row in reader:\n    total_inventory += float(row[\"price\"]) * int(row[\"quantity\"])\nprint(\"Total inventory value:\", f\"${total_inventory:.2f}\")\n",
+          "runnable": true,
+          "caption": "Accessing columns by name using csv.DictReader.",
+          "output": "Total inventory value: $100.00"
+        },
+        {
+          "type": "note",
+          "tone": "warn",
+          "html": "<p><strong>newline='' Invariant:</strong> When writing CSV files using <code>open(filename, 'w', newline='')</code>, always specify <code>newline=''</code> to prevent the Windows csv module from writing double carriage returns (<code>\\r\\r\\n</code>).</p>"
+        }
+      ],
+      "keyPoints": [
+        "Always use the csv module instead of str.split(',') to handle escaped commas and quotes.",
+        "csv.DictReader parses rows directly into dictionaries keyed by header names.",
+        "Remember that CSV values are always read as strings; cast numbers explicitly with int() or float().",
+        "Specify newline='' when opening files in write mode with csv.writer or csv.DictWriter."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Parse the following CSV string using <code>csv.DictReader</code> and calculate the total quantity sold across all items:<br><code>data = \"item,qty\\nApples,15\\nBananas,30\\nOranges,25\"</code>.<br>Print: <code>Total items sold: 70</code>.</p>",
+        "starter": "import csv\nimport io\n\ndata = \"item,qty\\nApples,15\\nBananas,30\\nOranges,25\"\n# Parse with csv.DictReader and sum qty\n# Print the total line\n",
+        "solution": "import csv\nimport io\n\ndata = \"item,qty\\nApples,15\\nBananas,30\\nOranges,25\"\nreader = csv.DictReader(io.StringIO(data))\ntotal = sum(int(row[\"qty\"]) for row in reader)\nprint(f\"Total items sold: {total}\")\n",
+        "expectedOutput": "Total items sold: 70",
+        "hints": [
+          "reader = csv.DictReader(io.StringIO(data))",
+          "Sum int(row['qty']) across all rows in reader.",
+          "Print formatted: Total items sold: {total}"
+        ],
+        "tests": "assert total == 70, 'Total should be 70.'\nassert OUTPUT.strip() == 'Total items sold: 70', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "json-handling",
+      "title": "JSON Handling & Serialization",
+      "summary": "Master JavaScript Object Notation in Python: json.loads, json.dumps, working with files via json.load/dump, formatting, and custom serializing.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "JSON in Web and Cloud Systems"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>JSON (JavaScript Object Notation)</strong> is the lingua franca of web APIs, microservices, cloud configurations, and database payloads. Python's built-in <code>json</code> module maps Python data types to JSON specifications seamlessly:<br>&bull; Python <code>dict</code> &harr; JSON <code>object</code><br>&bull; Python <code>list</code> &harr; JSON <code>array</code><br>&bull; Python <code>str</code>, <code>int</code>, <code>float</code>, <code>bool</code> (<code>True</code>/<code>False</code> &harr; <code>true</code>/<code>false</code>), <code>None</code> &harr; <code>null</code>.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Serializing (Dumping) and Deserializing (Loading)"
+        },
+        {
+          "type": "text",
+          "html": "<p>Remember the method naming convention:<br>&bull; <code>json.dumps()</code> and <code>json.loads()</code> work on in-memory <strong>strings</strong> (the trailing 's' stands for string).<br>&bull; <code>json.dump()</code> and <code>json.load()</code> work directly on <strong>file streams</strong>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import json\n\n# Python dict to JSON string\nconfig = {\n    \"app\": \"PyLabs\",\n    \"version\": 1.7,\n    \"debug\": False,\n    \"allowed_hosts\": [\"localhost\", \"pylabs.org\"]\n}\njson_str = json.dumps(config, indent=2)\nprint(\"Formatted JSON:\\n\" + json_str)\n\n# JSON string back to Python dict\nparsed = json.loads(json_str)\nprint(\"Host parsed:\", parsed[\"allowed_hosts\"][1])\n",
+          "runnable": true,
+          "caption": "Converting between Python dictionaries and JSON strings.",
+          "output": "Formatted JSON:\n{\n  \"app\": \"PyLabs\",\n  \"version\": 1.7,\n  \"debug\": false,\n  \"allowed_hosts\": [\n    \"localhost\",\n    \"pylabs.org\"\n  ]\n}\nHost parsed: pylabs.org"
+        },
+        {
+          "type": "heading",
+          "text": "2. Production Pitfalls: Non-Serializable Types"
+        },
+        {
+          "type": "text",
+          "html": "<p>Standard JSON has no representation for Python <code>set</code>, <code>datetime</code>, or custom objects. Passing them into <code>json.dumps()</code> raises <code>TypeError: Object of type set is not JSON serializable</code>. You must convert sets to lists or pass a custom encoder function with <code>default=</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import json\n\ndata = {\"tags\": {\"python\", \"cloud\"}}\n# Convert set to list before dumping\nclean_data = {\"tags\": sorted(list(data[\"tags\"]))}\nprint(\"Valid JSON:\", json.dumps(clean_data))\n",
+          "runnable": true,
+          "caption": "Handling non-serializable types like sets.",
+          "output": "Valid JSON: {\"tags\": [\"cloud\", \"python\"]}"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>Sorting Keys for Determinism:</strong> When hashing JSON payloads or comparing outputs in tests, pass <code>sort_keys=True</code> to <code>json.dumps()</code> to guarantee consistent key ordering.</p>"
+        }
+      ],
+      "keyPoints": [
+        "json.dumps() converts Python objects to JSON string; json.loads() parses JSON string to Python.",
+        "json.dump() and json.load() read and write directly to file streams.",
+        "Python booleans True/False map to JSON true/false; None maps to null.",
+        "Sets and datetime objects are not natively JSON-serializable and must be converted."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Given a JSON string <code>payload = '{\"service\": \"auth\", \"active\": false, \"port\": 443}'</code>, parse it with <code>json.loads()</code>, change <code>active</code> to <code>True</code>, and print: <code>Service: auth is active: True on port 443</code>.</p>",
+        "starter": "import json\n\npayload = '{\"service\": \"auth\", \"active\": false, \"port\": 443}'\n# Parse payload, update active, and print summary\n",
+        "solution": "import json\n\npayload = '{\"service\": \"auth\", \"active\": false, \"port\": 443}'\ndata = json.loads(payload)\ndata[\"active\"] = True\nprint(f\"Service: {data['service']} is active: {data['active']} on port {data['port']}\")\n",
+        "expectedOutput": "Service: auth is active: True on port 443",
+        "hints": [
+          "data = json.loads(payload) parses the string.",
+          "data['active'] = True updates the boolean value.",
+          "Print formatted with f-strings."
+        ],
+        "tests": "assert data['active'] is True, 'active should be True.'\nassert OUTPUT.strip() == 'Service: auth is active: True on port 443', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "encodings-binary",
+      "title": "Text Encodings & Binary Data",
+      "summary": "Master bytes vs text: UTF-8 encoding, decoding, handling binary file modes (rb/wb), bytearray, and preventing UnicodeDecodeError in production.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Text (str) vs. Binary (bytes)"
+        },
+        {
+          "type": "text",
+          "html": "<p>In Python 3, there is a strict separation between text and raw data:<br>&bull; <strong><code>str</code>:</strong> A sequence of abstract Unicode code points representing human language characters.<br>&bull; <strong><code>bytes</code>:</strong> An immutable sequence of raw 8-bit integers (numbers from 0 to 255) that a computer's disk, network card, or memory chip actually stores.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Encoding and Decoding with UTF-8"
+        },
+        {
+          "type": "text",
+          "html": "<p>You translate text into bytes using <code>.encode(\"utf-8\")</code>, and translate raw bytes back into readable text using <code>.decode(\"utf-8\")</code>. <strong>UTF-8</strong> is the universal standard encoding of the modern Internet.</p>"
+        },
+        {
+          "type": "code",
+          "code": "text = \"PyLabs \ud83d\ude80\"\nraw_bytes = text.encode(\"utf-8\")\nprint(\"String:\", text)\nprint(\"Bytes representation:\", raw_bytes)\nprint(\"Byte length:\", len(raw_bytes))\nprint(\"Decoded back:\", raw_bytes.decode(\"utf-8\"))\n",
+          "runnable": true,
+          "caption": "Encoding Unicode characters to UTF-8 bytes and decoding back.",
+          "output": "String: PyLabs \ud83d\ude80\nBytes representation: b'PyLabs \\xf0\\x9f\\x9a\\x80'\nByte length: 11\nDecoded back: PyLabs \ud83d\ude80"
+        },
+        {
+          "type": "heading",
+          "text": "2. Working with Binary Files"
+        },
+        {
+          "type": "text",
+          "html": "<p>When reading images (PNG, JPEG), audio, PDFs, or compiled files, always open the file in binary mode with <code>\"rb\"</code> or <code>\"wb\"</code>. Never specify an <code>encoding</code> parameter when reading binary data.</p>"
+        },
+        {
+          "type": "code",
+          "code": "data = bytes([0x48, 0x65, 0x6C, 0x6C, 0x6F])  # ASCII codes for \"Hello\"\nprint(\"Bytes:\", data)\nprint(\"Hex string:\", data.hex())\nprint(\"Decoded ASCII:\", data.decode(\"ascii\"))\n",
+          "runnable": true,
+          "caption": "Inspecting raw byte sequences.",
+          "output": "Bytes: b'Hello'\nHex string: 48656c6c6f\nDecoded ASCII: Hello"
+        },
+        {
+          "type": "note",
+          "tone": "warn",
+          "html": "<p><strong>Always Specify UTF-8:</strong> On Windows, <code>open(filename, 'r')</code> defaults to legacy CP-1252 instead of UTF-8, causing <code>UnicodeDecodeError</code> when reading international characters. Always write <code>open(filename, 'r', encoding='utf-8')</code>!</p>"
+        }
+      ],
+      "keyPoints": [
+        "str represents human-readable Unicode text; bytes represents raw 8-bit octets.",
+        ".encode('utf-8') turns strings into bytes; .decode('utf-8') turns bytes into strings.",
+        "Open non-text files (images, audio, zip) using binary mode flags 'rb' and 'wb'.",
+        "Always explicitly pass encoding='utf-8' when opening text files to ensure cross-platform compatibility."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Take the string <code>msg = \"Cloud \u2601\"</code>, encode it to UTF-8 into a variable <code>b_msg</code>, calculate its byte length using <code>len(b_msg)</code>, and decode it back into <code>decoded</code>. Print: <code>Bytes: {len(b_msg)}, Decoded: {decoded}</code>.</p>",
+        "starter": "msg = \"Cloud \u2601\"\n# Encode msg, get length, decode back, and print\n",
+        "solution": "msg = \"Cloud \u2601\"\nb_msg = msg.encode(\"utf-8\")\ndecoded = b_msg.decode(\"utf-8\")\nprint(f\"Bytes: {len(b_msg)}, Decoded: {decoded}\")\n",
+        "expectedOutput": "Bytes: 9, Decoded: Cloud \u2601",
+        "hints": [
+          "b_msg = msg.encode('utf-8')",
+          "decoded = b_msg.decode('utf-8')",
+          "len(b_msg) returns the byte count (9 bytes)."
+        ],
+        "tests": "assert len(b_msg) == 9, 'Byte length should be 9.'\nassert decoded == 'Cloud \u2601', 'Decoded must match original.'\nassert OUTPUT.strip() == 'Bytes: 9, Decoded: Cloud \u2601', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "data-pipeline",
+      "title": "Data Pipeline Architecture",
+      "summary": "Build end-to-end data processing pipelines: ingestion, schema validation, data cleaning, transformation, and structured output formatting.",
+      "minutes": 30,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "The Architecture of a Production Data Pipeline"
+        },
+        {
+          "type": "text",
+          "html": "<p>In real-world backend engineering and data science, data is rarely clean. A robust <strong>ETL (Extract, Transform, Load)</strong> pipeline follows five architectural stages:</p><ol><li><strong>Ingestion:</strong> Read raw data from files, APIs, or database dumps.</li><li><strong>Validation:</strong> Discard or quarantine corrupted or missing records.</li><li><strong>Sanitization / Cleaning:</strong> Strip whitespace, normalize casing, parse date strings.</li><li><strong>Transformation:</strong> Apply business logic, compute aggregations, and enrich data.</li><li><strong>Export / Load:</strong> Save verified structured output to disk, database, or analytics warehouse.</li></ol>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Building a Complete Clean-and-Aggregate Pipeline"
+        },
+        {
+          "type": "text",
+          "html": "<p>Here is an end-to-end pipeline processing raw e-commerce order strings with dirty data (spaces, bad casings, missing values):</p>"
+        },
+        {
+          "type": "code",
+          "code": "raw_records = [\n    {\"id\": \"ord_101\", \"item\": \"  Laptop \", \"price\": \"1200\", \"valid\": True},\n    {\"id\": \"ord_102\", \"item\": \"Mouse\", \"price\": \"invalid\", \"valid\": True},\n    {\"id\": \"ord_103\", \"item\": \"KEYBOARD\", \"price\": \"85.50\", \"valid\": True},\n    {\"id\": \"ord_104\", \"item\": \"Monitor\", \"price\": \"300\", \"valid\": False}  # Cancelled\n]\n\ndef process_orders(records):\n    clean_orders = []\n    for rec in records:\n        if not rec.get(\"valid\"):\n            continue  # Skip cancelled\n        try:\n            clean_orders.append({\n                \"id\": rec[\"id\"],\n                \"item\": rec[\"item\"].strip().title(),\n                \"price\": float(rec[\"price\"])\n            })\n        except ValueError:\n            continue  # Quarantine corrupt price\n    return clean_orders\n\norders = process_orders(raw_records)\nrevenue = sum(o[\"price\"] for o in orders)\nprint(f\"Processed {len(orders)} orders.\")\nprint(f\"Total revenue: ${revenue:.2f}\")\n",
+          "runnable": true,
+          "caption": "Complete end-to-end data cleaning and transformation pipeline.",
+          "output": "Processed 2 orders.\nTotal revenue: $1285.50"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>Fault Tolerance:</strong> In high-throughput pipelines, never let a single malformed row crash the entire job. Log or quarantine the bad record in a dead-letter queue, and let the remaining valid batch process cleanly.</p>"
+        }
+      ],
+      "keyPoints": [
+        "Data pipelines separate ingestion, validation, transformation, and output generation.",
+        "Always sanitize raw user inputs (strip spaces, normalize casings, cast numbers).",
+        "Use exception guards to quarantine corrupted rows without stopping batch execution.",
+        "Modular pipeline functions keep transformations testable and maintainable."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Build a pipeline function <code>clean_users(raw_list)</code> that accepts records like <code>[{\"name\": \" ALICE \", \"active\": True}, {\"name\": \"Bob\", \"active\": False}]</code>. Keep only active users, strip spaces and convert names to uppercase. Process <code>users = [{\"name\": \" john \", \"active\": True}, {\"name\": \"dave\", \"active\": False}, {\"name\": \" sarah \", \"active\": True}]</code> and print: <code>Active users: ['JOHN', 'SARAH']</code>.</p>",
+        "starter": "users = [\n    {\"name\": \" john \", \"active\": True},\n    {\"name\": \"dave\", \"active\": False},\n    {\"name\": \" sarah \", \"active\": True}\n]\n\n# Define clean_users and print result\n",
+        "solution": "users = [\n    {\"name\": \" john \", \"active\": True},\n    {\"name\": \"dave\", \"active\": False},\n    {\"name\": \" sarah \", \"active\": True}\n]\n\ndef clean_users(raw_list):\n    return [u[\"name\"].strip().upper() for u in raw_list if u.get(\"active\")]\n\nactive = clean_users(users)\nprint(f\"Active users: {active}\")\n",
+        "expectedOutput": "Active users: ['JOHN', 'SARAH']",
+        "hints": [
+          "Use list comprehension with if u.get('active').",
+          "u['name'].strip().upper() cleans the name.",
+          "Print with f-string: Active users: {active}"
+        ],
+        "tests": "assert active == ['JOHN', 'SARAH'], 'Active list should be [JOHN, SARAH].'\nassert OUTPUT.strip() == \"Active users: ['JOHN', 'SARAH']\", 'Output must match exactly.'"
+      }
+    }
+  ]
+}

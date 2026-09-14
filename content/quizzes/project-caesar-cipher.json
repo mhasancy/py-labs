@@ -1,0 +1,145 @@
+{
+  "lessonId": "project-caesar-cipher",
+  "questions": [
+    {
+      "q": "How does a Caesar cipher encrypt text?",
+      "options": [
+        "By shifting each letter by a fixed number of positions down the alphabet",
+        "By hashing with SHA-256",
+        "By reversing the whole sentence",
+        "By substituting words with synonyms"
+      ],
+      "answer": 0,
+      "explain": "A Caesar cipher shifts each letter forward in the alphabet by a fixed key offset (e.g. A + 3 = D).",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "project-caesar-cipher-q1"
+    },
+    {
+      "q": "What does this print?<pre>char = 'A'\nprint(chr(ord(char) + 1))</pre>",
+      "options": [
+        "A",
+        "B",
+        "66",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "ord('A') is 65. 65 + 1 = 66. chr(66) is 'B'.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "project-caesar-cipher-q2"
+    },
+    {
+      "q": "Why is the modulo operator % 26 used when shifting letters in a Caesar cipher?",
+      "options": [
+        "To encrypt punctuation",
+        "To verify checksums",
+        "To wrap around from 'Z' back to 'A'",
+        "To double the key"
+      ],
+      "answer": 2,
+      "explain": "There are 26 letters in the English alphabet; % 26 ensures shifts wrap seamlessly.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "project-caesar-cipher-q3"
+    },
+    {
+      "q": "What does this print?<pre>offset = (ord('Z') - ord('A') + 1) % 26\nprint(chr(ord('A') + offset))</pre>",
+      "options": [
+        "Z",
+        "None",
+        "B",
+        "A"
+      ],
+      "answer": 3,
+      "explain": "(25 + 1) % 26 is 0. ord('A') + 0 is 65, which is 'A'. It wrapped around.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "project-caesar-cipher-q4"
+    },
+    {
+      "q": "How do you decrypt a message that was encrypted with a Caesar cipher with key = K?",
+      "options": [
+        "Shift letters backward by K (or forward by 26 - K)",
+        "Shift letters forward by K * 2",
+        "Multiply ASCII codes by K",
+        "Reverse string"
+      ],
+      "answer": 0,
+      "explain": "Decryption reverses the shift: either subtract K or add 26 - K modulo 26.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "project-caesar-cipher-q5"
+    },
+    {
+      "q": "What does this print?<pre>def shift_char(c, k=3):\n    if c.isalpha():\n        return chr((ord(c) - 65 + k) % 26 + 65)\n    return c\nprint(\"\".join(shift_char(c) for c in \"ABC\"))</pre>",
+      "options": [
+        "ABC",
+        "DEF",
+        "BCD",
+        "CDE"
+      ],
+      "answer": 1,
+      "explain": "A, B, C shifted by 3 becomes D, E, F.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "project-caesar-cipher-q6"
+    },
+    {
+      "q": "Which line has a bug if non-alphabetic characters (spaces, commas) should remain untouched?",
+      "options": [
+        "if c.isalpha(): res.append(shift(c)) else: res.append(c)",
+        "res.append(shift(c) if c.isalpha() else c)",
+        "res.append(shift(c))",
+        "if not c.isalpha(): res.append(c)"
+      ],
+      "answer": 2,
+      "explain": "Shifting all characters unconditionally corrupts spaces, digits, and punctuation.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "project-caesar-cipher-q7"
+    },
+    {
+      "q": "What does this print?<pre>msg = \"HELLO\"\nkey = 1\nenc = \"\".join(chr((ord(c) - 65 + key) % 26 + 65) for c in msg)\nprint(enc)</pre>",
+      "options": [
+        "HELLO",
+        "Error",
+        "GDKKN",
+        "IFMMP"
+      ],
+      "answer": 3,
+      "explain": "H->I, E->F, L->M, L->M, O->P. 'IFMMP'.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "project-caesar-cipher-q8"
+    },
+    {
+      "q": "What built-in function returns the Unicode code point of a single character in Python?",
+      "options": [
+        "ord()",
+        "ascii()",
+        "code()",
+        "char()"
+      ],
+      "answer": 0,
+      "explain": "ord('A') returns 65.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "project-caesar-cipher-q9"
+    },
+    {
+      "q": "What does this print?<pre>print(ord(\"B\") - ord(\"A\"))</pre>",
+      "options": [
+        "0",
+        "1",
+        "65",
+        "66"
+      ],
+      "answer": 1,
+      "explain": "66 - 65 = 1.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "project-caesar-cipher-q10"
+    }
+  ]
+}

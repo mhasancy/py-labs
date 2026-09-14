@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s · PyLabs",
   },
   description:
-    "A complete beginner-to-confident Python course: 29 lessons, 290+ quiz questions, graded interactive exercises and a full method reference, running real CPython in your browser.",
+    "A complete beginner-to-advanced Python course: 72 lessons across 12 modules, 720 interactive quiz questions, 120 graded coding exercises and a full method reference, running real CPython in your browser.",
   applicationName: "PyLabs",
   keywords: [
     "Python",
@@ -57,13 +57,13 @@ export const metadata: Metadata = {
     siteName: "PyLabs",
     title: "PyLabs | Learn Python by Writing It",
     description:
-      "Interactive in-browser Python course with 29 lessons, 290+ quizzes, graded coding exercises, and instant execution.",
+      "Interactive in-browser Python course with 72 lessons across 12 modules, 720 quizzes, 120 graded coding exercises, and instant execution.",
   },
   twitter: {
     card: "summary_large_image",
     title: "PyLabs | Learn Python by Writing It",
     description:
-      "Interactive in-browser Python course with 29 lessons, 290+ quizzes, graded coding exercises, and instant execution.",
+      "Interactive in-browser Python course with 72 lessons across 12 modules, 720 quizzes, 120 graded coding exercises, and instant execution.",
     creator: "@MahadiHasan",
   },
   robots: {

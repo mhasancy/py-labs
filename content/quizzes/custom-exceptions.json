@@ -1,0 +1,145 @@
+{
+  "lessonId": "custom-exceptions",
+  "questions": [
+    {
+      "q": "Which base class should custom user-defined exceptions inherit from in Python?",
+      "options": [
+        "Exception",
+        "BaseException",
+        "ErrorClass",
+        "object"
+      ],
+      "answer": 0,
+      "explain": "User-defined exceptions should inherit from Exception (BaseException is reserved for system exits).",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "custom-exceptions-q1"
+    },
+    {
+      "q": "What keyword is used to trigger an exception manually in Python code?",
+      "options": [
+        "throw",
+        "raise",
+        "error",
+        "trigger"
+      ],
+      "answer": 1,
+      "explain": "The 'raise' keyword triggers an exception explicitly: raise ValueError('Invalid input').",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "custom-exceptions-q2"
+    },
+    {
+      "q": "What does this print?<pre>class AppError(Exception): pass\ntry:\n    raise AppError(\"failed\")\nexcept AppError as e:\n    print(str(e))</pre>",
+      "options": [
+        "AppError",
+        "Error",
+        "failed",
+        "None"
+      ],
+      "answer": 2,
+      "explain": "Converting the exception to a string yields its error message 'failed'.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "custom-exceptions-q3"
+    },
+    {
+      "q": "What does this print?<pre>class CustomErr(Exception): pass\nprint(issubclass(CustomErr, Exception))</pre>",
+      "options": [
+        "False",
+        "Exception",
+        "CustomErr",
+        "True"
+      ],
+      "answer": 3,
+      "explain": "CustomErr inherits from Exception, so issubclass is True.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "custom-exceptions-q4"
+    },
+    {
+      "q": "What does 'raise ... from err' accomplish in exception chaining?",
+      "options": [
+        "Links the new exception to the original cause via __cause__",
+        "Deletes the original error",
+        "Prevents logging",
+        "Restarts the function"
+      ],
+      "answer": 0,
+      "explain": "Explicit exception chaining (raise NewError from err) preserves the causal chain for debugging.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "custom-exceptions-q5"
+    },
+    {
+      "q": "What does this print?<pre>class ValidationError(ValueError): pass\ntry:\n    raise ValidationError(\"bad format\")\nexcept ValueError:\n    print(\"caught by parent\")</pre>",
+      "options": [
+        "ValidationError",
+        "caught by parent",
+        "bad format",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "Because ValidationError is a subclass of ValueError, an except ValueError catches it.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "custom-exceptions-q6"
+    },
+    {
+      "q": "Which line has a bug when creating a custom exception class?",
+      "options": [
+        "class MyError(Exception): pass",
+        "class MyError(ValueError): pass",
+        "class MyError: pass",
+        "class MyError(KeyError): pass"
+      ],
+      "answer": 2,
+      "explain": "In Python 3, exceptions MUST inherit from BaseException or Exception; a plain class cannot be raised.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "custom-exceptions-q7"
+    },
+    {
+      "q": "What does this print?<pre>class BalanceError(Exception):\n    def __init__(self, amt):\n        self.amt = amt\ntry:\n    raise BalanceError(50)\nexcept BalanceError as e:\n    print(e.amt)</pre>",
+      "options": [
+        "Error",
+        "BalanceError",
+        "None",
+        "50"
+      ],
+      "answer": 3,
+      "explain": "Custom exceptions can store custom attributes like e.amt = 50.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "custom-exceptions-q8"
+    },
+    {
+      "q": "Which syntax correctly re-raises the currently active exception inside an except block?",
+      "options": [
+        "raise",
+        "raise current",
+        "throw",
+        "raise this"
+      ],
+      "answer": 0,
+      "explain": "A bare 'raise' statement inside an except block re-raises the active exception unchanged.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "custom-exceptions-q9"
+    },
+    {
+      "q": "What does this print?<pre>class Base(Exception): pass\nclass Sub(Base): pass\ntry:\n    raise Sub()\nexcept Base:\n    print(\"Base caught\")\nexcept Sub:\n    print(\"Sub caught\")</pre>",
+      "options": [
+        "Sub caught",
+        "Base caught",
+        "None",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "Python matches except blocks top-to-bottom. Since Sub is an instance of Base, except Base matches first.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "custom-exceptions-q10"
+    }
+  ]
+}

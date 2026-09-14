@@ -1,0 +1,432 @@
+{
+  "module": {
+    "id": "next-steps",
+    "title": "Error Handling and Robust Code",
+    "blurb": "Handle runtime exceptions gracefully, craft custom error types, write defensive code, and match patterns."
+  },
+  "lessons": [
+    {
+      "id": "errors-exceptions",
+      "title": "Errors and Exceptions",
+      "summary": "You will handle errors safely and create your own exception type.",
+      "minutes": 15,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "When code goes wrong"
+        },
+        {
+          "type": "text",
+          "html": "<p>A <strong>syntax error</strong> means Python cannot understand how your code is written. An <strong>exception</strong> happens while Python is running code it did understand.</p><p>For example, a missing colon can cause a <code>SyntaxError</code>. Dividing by zero causes an exception at runtime.</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Exception",
+            "When it happens",
+            "Example"
+          ],
+          "rows": [
+            [
+              "ZeroDivisionError",
+              "You divide by zero",
+              "10 / 0"
+            ],
+            [
+              "TypeError",
+              "You use the wrong kind of value",
+              "'2' + 2"
+            ],
+            [
+              "ValueError",
+              "A value has the wrong form",
+              "int('two')"
+            ],
+            [
+              "KeyError",
+              "A dictionary key is missing",
+              "scores['Sam']"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "code": "print(10 / 0)\n",
+          "runnable": true,
+          "caption": "Example: an exception stops the program",
+          "output": "ZeroDivisionError: division by zero",
+          "error": true
+        },
+        {
+          "type": "text",
+          "html": "<p>This code is valid Python, so it starts running. Python then reaches <code>10 / 0</code> and raises <code>ZeroDivisionError</code>.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Catch an exception"
+        },
+        {
+          "type": "code",
+          "code": "def divide(a, b):\n    try:\n        result = a / b\n    except ZeroDivisionError:\n        print('Cannot divide by zero')\n    else:\n        print('Result:', result)\n    finally:\n        print('Finished')\n\ndivide(8, 2)\ndivide(8, 0)\n",
+          "runnable": true,
+          "caption": "Example: try, except, else, and finally",
+          "output": "Result: 4.0\nFinished\nCannot divide by zero\nFinished"
+        },
+        {
+          "type": "text",
+          "html": "<p>Put code that might fail in <code>try</code>. Use a specific <code>except ZeroDivisionError</code> to handle only that problem. <code>else</code> runs when nothing failed, and <code>finally</code> runs either way.</p><p>You can catch other types too, such as <code>except ValueError as error</code>. Prefer specific exception types so you do not hide unrelated bugs.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "Raise your own exception"
+        },
+        {
+          "type": "code",
+          "code": "class TooYoungError(Exception):\n    pass\n\ndef enter_event(age):\n    if age < 18:\n        raise TooYoungError('You must be 18 or older.')\n    print('Welcome!')\n\ntry:\n    enter_event(16)\nexcept TooYoungError as error:\n    print(error)\n",
+          "runnable": true,
+          "caption": "Example: a custom exception class",
+          "output": "You must be 18 or older."
+        },
+        {
+          "type": "note",
+          "variant": "tip",
+          "html": "<p>Make a custom exception by inheriting from <code>Exception</code>. Use <code>raise</code> when your program reaches a situation it should not accept.</p>"
+        }
+      ],
+      "keyPoints": [
+        "Syntax errors prevent code from starting.",
+        "Exceptions happen while code runs.",
+        "Use specific except clauses when possible.",
+        "else and finally have predictable jobs.",
+        "You can raise custom exceptions."
+      ],
+      "quiz": [
+        {
+          "q": "Which exception is raised by 5 / 0?",
+          "options": [
+            "TypeError",
+            "ZeroDivisionError",
+            "ValueError",
+            "KeyError"
+          ],
+          "answer": 1,
+          "explain": "Division by zero raises ZeroDivisionError."
+        },
+        {
+          "q": "When does a try block's else block run?",
+          "options": [
+            "Only after an exception",
+            "Before try",
+            "When no exception occurs",
+            "Never"
+          ],
+          "answer": 2,
+          "explain": "The else block runs if the try block finishes without an exception."
+        },
+        {
+          "q": "What should a custom exception class inherit from?",
+          "options": [
+            "object only",
+            "Exception",
+            "str",
+            "list"
+          ],
+          "answer": 1,
+          "explain": "Custom exceptions normally inherit from Exception."
+        }
+      ],
+      "exercise": {
+        "prompt": "<p>Create a <code>try</code>/<code>except</code> statement that tries to convert <code>'cat'</code> with <code>int()</code>. Catch <code>ValueError</code> and print <code>Not a number</code>.</p>",
+        "starter": "# Write your code below\n",
+        "solution": "try:\n    int('cat')\nexcept ValueError:\n    print('Not a number')\n",
+        "expectedOutput": "Not a number",
+        "hints": [
+          "Put the conversion that might fail inside a try block.",
+          "Converting the text cat with int raises a ValueError.",
+          "Use except ValueError: and print Not a number inside that block."
+        ],
+        "tests": "assert 'not a number' in OUTPUT.lower(), \"Catch the conversion error and print Not a number.\"\nassert OUTPUT.strip(), \"Your except block should print a helpful message.\""
+      }
+    },
+    {
+      "id": "try-except-blocks",
+      "title": "Advanced try-except-else-finally",
+      "summary": "Master production exception flow: catching multiple errors, capturing exception instances, the else success clause, and guaranteed cleanup with finally.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "The Complete Exception Control Flow"
+        },
+        {
+          "type": "text",
+          "html": "<p>Most beginner tutorials only teach <code>try</code> and <code>except</code>. But Python's full exception handling suite includes two additional clauses: <strong><code>else</code></strong> and <strong><code>finally</code></strong>.<br>The complete structure is: <code>try &rarr; except &rarr; else &rarr; finally</code>.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. The Four Clauses Explained"
+        },
+        {
+          "type": "text",
+          "html": "<p>&bull; <strong><code>try</code>:</strong> Encloses the code that might raise an exception.<br>&bull; <strong><code>except ErrorType as err</code>:</strong> Executes ONLY if a matching exception occurs.<br>&bull; <strong><code>else</code>:</strong> Executes ONLY if the try block succeeded with <em>no</em> exceptions.<br>&bull; <strong><code>finally</code>:</strong> Executes <em>unconditionally</em>, no matter what happens (even after a return or uncaught error).</p>"
+        },
+        {
+          "type": "code",
+          "code": "def safe_divide(a, b):\n    print(f\"Dividing {a} by {b}...\")\n    try:\n        result = a / b\n    except ZeroDivisionError as err:\n        print(f\"Error caught: {err}\")\n        return None\n    else:\n        print(f\"Success! Result is {result}\")\n        return result\n    finally:\n        print(\"Cleanup: Operation finished.\\n\")\n\nsafe_divide(10, 2)\nsafe_divide(5, 0)\n",
+          "runnable": true,
+          "caption": "Demonstrating try, except, else, and finally execution order.",
+          "output": "Dividing 10 by 2...\nSuccess! Result is 5.0\nCleanup: Operation finished.\n\nDividing 5 by 0...\nError caught: division by zero\nCleanup: Operation finished."
+        },
+        {
+          "type": "heading",
+          "text": "2. Catching Multiple Specific Exceptions"
+        },
+        {
+          "type": "text",
+          "html": "<p>You can catch different exception types with separate <code>except</code> branches, or group several together in a tuple: <code>except (TypeError, ValueError):</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def parse_score(val):\n    try:\n        return int(val)\n    except (ValueError, TypeError):\n        return 0\n\nprint(\"Valid:\", parse_score(\"95\"))\nprint(\"Bad string:\", parse_score(\"abc\"))\nprint(\"None value:\", parse_score(None))\n",
+          "runnable": true,
+          "caption": "Catching multiple exception types with a single handler.",
+          "output": "Valid: 95\nBad string: 0\nNone value: 0"
+        },
+        {
+          "type": "note",
+          "tone": "warn",
+          "html": "<p><strong>Never Use Bare Except:</strong> A bare <code>except:</code> catches <em>all</em> exceptions, including <code>KeyboardInterrupt</code> (Ctrl+C) and <code>SystemExit</code>, making it impossible to stop a stuck script. Always catch specific exceptions or <code>except Exception:</code>.</p>"
+        }
+      ],
+      "keyPoints": [
+        "The else block runs only if the try block completed with zero exceptions.",
+        "The finally block always runs, making it ideal for closing connections, releasing locks, and cleanup.",
+        "Group multiple related exception types into a tuple: except (ValueError, TypeError):.",
+        "Never use bare except: because it intercepts critical system signals like KeyboardInterrupt."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Write a function <code>calculate_ratio(a, b)</code> that tries <code>a / b</code>. If <code>ZeroDivisionError</code>, print <code>Error: division by zero</code>. If successful (using <code>else</code>), print <code>Ratio: {result:.1f}</code>. Test by calling <code>calculate_ratio(10, 4)</code>.</p>",
+        "starter": "# Write calculate_ratio with try-except-else\n# Call calculate_ratio(10, 4)\n",
+        "solution": "def calculate_ratio(a, b):\n    try:\n        res = a / b\n    except ZeroDivisionError:\n        print(\"Error: division by zero\")\n    else:\n        print(f\"Ratio: {res:.1f}\")\n\ncalculate_ratio(10, 4)\n",
+        "expectedOutput": "Ratio: 2.5",
+        "hints": [
+          "Put res = a / b inside try.",
+          "Put print(f'Ratio: {res:.1f}') inside else.",
+          "Call calculate_ratio(10, 4)."
+        ],
+        "tests": "assert callable(calculate_ratio), 'Must define calculate_ratio.'\nassert OUTPUT.strip() == 'Ratio: 2.5', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "custom-exceptions",
+      "title": "Custom Exceptions & Domain Errors",
+      "summary": "Design clear error architectures: subclassing Exception, building domain exception hierarchies, attaching custom error codes, and raising descriptive failures.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Why Create Custom Exceptions?"
+        },
+        {
+          "type": "text",
+          "html": "<p>Standard library exceptions like <code>ValueError</code> or <code>KeyError</code> are generic. In large applications (e.g. banking APIs, authentication systems), callers need to distinguish a business logic failure (like an expired session or insufficient funds) from a generic bug.<br>Creating <strong>custom exception classes</strong> makes your application self-documenting and enables callers to catch specific domain failures cleanly.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Defining and Raising Custom Exceptions"
+        },
+        {
+          "type": "text",
+          "html": "<p>Custom exceptions inherit from Python's built-in <code>Exception</code> class (never inherit from <code>BaseException</code> directly).</p>"
+        },
+        {
+          "type": "code",
+          "code": "class InsufficientFundsError(Exception):\n    \"\"\"Raised when an account withdrawal exceeds the balance.\"\"\"\n    def __init__(self, balance, amount):\n        self.balance = balance\n        self.amount = amount\n        super().__init__(f\"Attempted to withdraw ${amount} from balance of ${balance}\")\n\ndef withdraw(balance, amount):\n    if amount > balance:\n        raise InsufficientFundsError(balance, amount)\n    return balance - amount\n\ntry:\n    withdraw(50, 100)\nexcept InsufficientFundsError as err:\n    print(f\"Transaction rejected: {err}\")\n    print(f\"Deficit: ${err.amount - err.balance}\")\n",
+          "runnable": true,
+          "caption": "Creating and handling a domain exception with custom attributes.",
+          "output": "Transaction rejected: Attempted to withdraw $100 from balance of $50\nDeficit: $50"
+        },
+        {
+          "type": "heading",
+          "text": "2. Exception Hierarchies"
+        },
+        {
+          "type": "text",
+          "html": "<p>In production libraries, create a top-level base exception for your module. Then subclass specific errors from it so callers can catch either the broad category or specific variants.</p>"
+        },
+        {
+          "type": "code",
+          "code": "class AppError(Exception): \"\"\"Base class for all app exceptions.\"\"\"\nclass ValidationError(AppError): \"\"\"Payload validation error.\"\"\"\nclass NotFoundError(AppError): \"\"\"Resource not found.\"\"\"\n\nprint(\"Is ValidationError an AppError?\", issubclass(ValidationError, AppError))\n",
+          "runnable": true,
+          "caption": "Organizing exceptions into a clean class hierarchy.",
+          "output": "Is ValidationError an AppError? True"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>Exception Chaining with raise from:</strong> When catching a low-level error and re-raising a domain exception, write <code>raise MyDomainError(\"Failed\") from err</code> to preserve the original traceback for debugging!</p>"
+        }
+      ],
+      "keyPoints": [
+        "Custom exceptions subclass Python's built-in Exception class.",
+        "Attach domain attributes (e.g. error codes, timestamps, deficit) in __init__ for caller diagnostics.",
+        "Build exception hierarchies with a shared base exception so callers can catch all module errors.",
+        "Use raise MyError('msg') from err to chain exceptions while preserving root causes."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Define a custom exception <code>class AgeRestrictionError(Exception): pass</code>. Write a function <code>verify_age(age)</code> that raises <code>AgeRestrictionError(\"Must be at least 18\")</code> if <code>age &lt; 18</code>. Test with <code>try/except</code> calling <code>verify_age(16)</code> and print the exception message: <code>Caught: Must be at least 18</code>.</p>",
+        "starter": "# Define AgeRestrictionError and verify_age\n# Test with verify_age(16) and print Caught: {err}\n",
+        "solution": "class AgeRestrictionError(Exception):\n    pass\n\ndef verify_age(age):\n    if age < 18:\n        raise AgeRestrictionError(\"Must be at least 18\")\n    return True\n\ntry:\n    verify_age(16)\nexcept AgeRestrictionError as err:\n    print(f\"Caught: {err}\")\n",
+        "expectedOutput": "Caught: Must be at least 18",
+        "hints": [
+          "class AgeRestrictionError(Exception): pass",
+          "raise AgeRestrictionError('Must be at least 18') if age < 18",
+          "Print with f'Caught: {err}'."
+        ],
+        "tests": "assert issubclass(AgeRestrictionError, Exception), 'Must inherit from Exception.'\nassert OUTPUT.strip() == 'Caught: Must be at least 18', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "assert-defensive",
+      "title": "Defensive Programming & Assertions",
+      "summary": "Master defensive coding: internal invariant verification with assert, pre-conditions and post-conditions, and why assertions must never validate user inputs.",
+      "minutes": 20,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "What is an Assertion?"
+        },
+        {
+          "type": "text",
+          "html": "<p>An <strong>assertion</strong> is a sanity check for internal developer invariants: conditions that should <em>never</em> happen unless the program contains a bug. The syntax is: <code>assert condition, \"error message\"</code>.<br>If the condition evaluates to <code>False</code>, Python immediately halts execution and raises an <code>AssertionError</code>.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Asserting Invariants in Logic"
+        },
+        {
+          "type": "text",
+          "html": "<p>Assertions document and verify assumptions in your algorithms\u2014such as checking that a discount rate is non-negative or that a list is sorted before binary search.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def apply_discount(price, discount):\n    assert 0 <= discount <= 1.0, \"Discount must be between 0.0 and 1.0\"\n    assert price >= 0, \"Price cannot be negative\"\n    return round(price * (1 - discount), 2)\n\nprint(\"Discounted $100 at 20%:\", f\"${apply_discount(100, 0.2):.2f}\")\n",
+          "runnable": true,
+          "caption": "Verifying internal mathematical pre-conditions with assert.",
+          "output": "Discounted $100 at 20%: $80.00"
+        },
+        {
+          "type": "heading",
+          "text": "2. Crucial Invariant: Assertions vs. Input Validation"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Security Warning:</strong> Never use <code>assert</code> to validate user input, authentication tokens, or file uploads in production! Python can run with the <code>-O</code> (optimize) flag, which completely strips all <code>assert</code> statements from bytecode during execution. Always use <code>if not valid: raise ValueError()</code> for user-facing validation.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def safe_divide(x, y):\n    if y == 0:\n        raise ValueError(\"Denominator cannot be zero\")\n    quotient = x / y\n    assert quotient * y == x or abs(quotient * y - x) < 1e-9, \"Math invariant violated\"\n    return quotient\n\nprint(\"Result:\", safe_divide(20, 4))\n",
+          "runnable": true,
+          "caption": "Combining input validation (if/raise) with post-condition verification (assert).",
+          "output": "Result: 5.0"
+        },
+        {
+          "type": "note",
+          "tone": "warn",
+          "html": "<p><strong>Assertion Tuple Trap:</strong> Never put parentheses around your assertion arguments: <code>assert (x > 0, \"bad\")</code>. In Python, non-empty tuples are always truthy, so this assertion will NEVER fail, even if x is negative!</p>"
+        }
+      ],
+      "keyPoints": [
+        "assert condition, 'message' verifies internal developer assumptions during development and testing.",
+        "Failed assertions raise AssertionError with the provided descriptive message.",
+        "Never use assert for runtime data validation or security checks because python -O strips assertions.",
+        "Avoid enclosing assert statements in parentheses to prevent truthy tuple evaluation bugs."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Write a function <code>calc_box_volume(w, h, d)</code> that asserts all dimensions are positive (<code>w &gt; 0 and h &gt; 0 and d &gt; 0</code>), and returns <code>w * h * d</code>. Test with <code>calc_box_volume(2, 3, 4)</code> and print: <code>Volume: 24</code>.</p>",
+        "starter": "# Define calc_box_volume with assert\n# Call with 2, 3, 4 and print result\n",
+        "solution": "def calc_box_volume(w, h, d):\n    assert w > 0 and h > 0 and d > 0, \"Dimensions must be positive\"\n    return w * h * d\n\nvol = calc_box_volume(2, 3, 4)\nprint(f\"Volume: {vol}\")\n",
+        "expectedOutput": "Volume: 24",
+        "hints": [
+          "assert w > 0 and h > 0 and d > 0, 'Dimensions must be positive'",
+          "return w * h * d",
+          "Print with f-string: Volume: {vol}"
+        ],
+        "tests": "assert calc_box_volume(2, 3, 4) == 24, 'Volume should be 24.'\nassert OUTPUT.strip() == 'Volume: 24', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "pattern-matching",
+      "title": "Structural Pattern Matching (match-case)",
+      "summary": "Master modern Python 3.10+ match-case syntax: literal matching, sequence unpacking, mapping patterns, guard clauses with if, and wildcard fallbacks.",
+      "minutes": 30,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Pattern Matching in Modern Python"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python 3.10 introduced <strong>Structural Pattern Matching</strong> via the <code>match</code> and <code>case</code> keywords (PEP 634). Unlike traditional <code>switch</code> statements in C or Java that only check equality on primitive values, Python's pattern matching inspects the <em>structure, shape, and types</em> of complex data objects while unpacking values simultaneously.</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Matching Values and Shapes"
+        },
+        {
+          "type": "text",
+          "html": "<p>You can match literal values, sequences (lists/tuples), and use the wildcard <code>_</code> as a catch-all default.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def process_command(cmd):\n    match cmd.split():\n        case [\"quit\"]:\n            return \"Exiting application\"\n        case [\"go\", direction]:\n            return f\"Moving {direction}\"\n        case [\"teleport\", x, y]:\n            return f\"Teleporting to ({x}, {y})\"\n        case _:\n            return \"Unknown command\"\n\nprint(process_command(\"go north\"))\nprint(process_command(\"teleport 100 250\"))\nprint(process_command(\"dance\"))\n",
+          "runnable": true,
+          "caption": "Deconstructing command sequences with match-case.",
+          "output": "Moving north\nTeleporting to (100, 250)\nUnknown command"
+        },
+        {
+          "type": "heading",
+          "text": "2. Matching Dictionaries and Guard Clauses"
+        },
+        {
+          "type": "text",
+          "html": "<p>Pattern matching really shines when processing JSON events or dictionary payloads. You can match dictionary keys and add <strong>guard clauses</strong> using <code>if</code> conditions.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def handle_event(event):\n    match event:\n        case {\"type\": \"click\", \"x\": x, \"y\": y} if x < 0 or y < 0:\n            return \"Invalid offscreen click\"\n        case {\"type\": \"click\", \"x\": x, \"y\": y}:\n            return f\"Click registered at ({x}, {y})\"\n        case {\"type\": \"keypress\", \"key\": key}:\n            return f\"Key pressed: {key}\"\n        case _:\n            return \"Ignored event\"\n\nprint(handle_event({\"type\": \"click\", \"x\": 10, \"y\": 20}))\nprint(handle_event({\"type\": \"click\", \"x\": -5, \"y\": 10}))\n",
+          "runnable": true,
+          "caption": "Matching dictionary structures with guard clauses.",
+          "output": "Click registered at (10, 20)\nInvalid offscreen click"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>Partial Dict Matching:</strong> Unlike sequence patterns that match exact lengths, dictionary patterns match if the specified keys are present, gracefully ignoring any additional extra keys!</p>"
+        }
+      ],
+      "keyPoints": [
+        "Structural pattern matching (match/case) was introduced in Python 3.10.",
+        "It inspects object shapes, unpacks nested variables, and binds values simultaneously.",
+        "Guard clauses (case pattern if condition:) add fine-grained boolean conditions.",
+        "The underscore _ acts as the wildcard fallback branch."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Write a function <code>parse_action(data)</code> using <code>match/case</code> that inspects a dictionary. If <code>{\"action\": \"ping\"}</code>, return <code>\"pong\"</code>. If <code>{\"action\": \"greet\", \"name\": name}</code>, return <code>f\"Hello, {name}\"</code>. For anything else, return <code>\"unknown\"</code>. Test with <code>parse_action({\"action\": \"greet\", \"name\": \"Sam\"})</code> and print the result: <code>Hello, Sam</code>.</p>",
+        "starter": "# Write parse_action using match/case\n# Call with {'action': 'greet', 'name': 'Sam'} and print\n",
+        "solution": "def parse_action(data):\n    match data:\n        case {\"action\": \"ping\"}:\n            return \"pong\"\n        case {\"action\": \"greet\", \"name\": name}:\n            return f\"Hello, {name}\"\n        case _:\n            return \"unknown\"\n\nres = parse_action({\"action\": \"greet\", \"name\": \"Sam\"})\nprint(res)\n",
+        "expectedOutput": "Hello, Sam",
+        "hints": [
+          "match data:",
+          "case {'action': 'greet', 'name': name}: return f'Hello, {name}'",
+          "Print the returned result."
+        ],
+        "tests": "assert parse_action({'action': 'ping'}) == 'pong', 'ping should return pong.'\nassert parse_action({'action': 'greet', 'name': 'Sam'}) == 'Hello, Sam', 'Should greet Sam.'\nassert OUTPUT.strip() == 'Hello, Sam', 'Output must match exactly.'"
+      }
+    }
+  ]
+}

@@ -312,7 +312,7 @@
       ],
       "returns": "The integer number of characters or bytes written.",
       "example": "import tempfile\nwith tempfile.NamedTemporaryFile(mode='w+', delete=True) as f:\n    chars_written = f.write('PyLabs')\n    print('Characters written:', chars_written)",
-      "output": "Characters written: 7",
+      "output": "Characters written: 6",
       "notes": [
         "<strong>No automatic newline:</strong> Unlike <code>print()</code>, <code>file.write()</code> does not append a newline character automatically; you must append <code>\\n</code> explicitly."
       ],

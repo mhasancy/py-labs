@@ -1,0 +1,145 @@
+{
+  "lessonId": "generators-yield",
+  "questions": [
+    {
+      "q": "What Python keyword turns a standard function into a generator function?",
+      "options": [
+        "generate",
+        "yield",
+        "return",
+        "stream"
+      ],
+      "answer": 1,
+      "explain": "The 'yield' keyword pauses execution and emits a value, resuming when next() is called again.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "generators-yield-q1"
+    },
+    {
+      "q": "What does this print?<pre>def count3():\n    yield 1\n    yield 2\n    yield 3\nprint(list(count3()))</pre>",
+      "options": [
+        "[1, 2, 3]",
+        "1",
+        "3",
+        "None"
+      ],
+      "answer": 0,
+      "explain": "Converting count3() to a list drains all yielded values into [1, 2, 3].",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "generators-yield-q2"
+    },
+    {
+      "q": "What is the primary memory advantage of a generator over returning a large list?",
+      "options": [
+        "Generators store values on disk",
+        "Generators produce values on the fly without allocating a large array in RAM",
+        "Generators compress numbers",
+        "Generators run on a separate CPU core"
+      ],
+      "answer": 1,
+      "explain": "Generators generate items one at a time on demand, retaining an O(1) memory footprint.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "generators-yield-q3"
+    },
+    {
+      "q": "What does this print?<pre>def gen():\n    yield 10\n    yield 20\ng = gen()\nprint(next(g) + next(g))</pre>",
+      "options": [
+        "10",
+        "20",
+        "30",
+        "Error"
+      ],
+      "answer": 2,
+      "explain": "The first next() yields 10, the second yields 20. 10 + 20 = 30.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "generators-yield-q4"
+    },
+    {
+      "q": "What does the 'yield from' syntax do inside a generator?",
+      "options": [
+        "Delegates iteration to another subgenerator or iterable",
+        "Terminates the generator immediately",
+        "Catches generator exceptions",
+        "Exports generator to a file"
+      ],
+      "answer": 0,
+      "explain": "'yield from iterable' yields all values directly from the specified sub-iterable.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "generators-yield-q5"
+    },
+    {
+      "q": "What does this print?<pre>def sub():\n    yield \"a\"\n    yield \"b\"\ndef main():\n    yield from sub()\nprint(\"\".join(main()))</pre>",
+      "options": [
+        "a",
+        "b",
+        "ab",
+        "None"
+      ],
+      "answer": 2,
+      "explain": "main() yields from sub(), producing 'a' then 'b'. Joining gives 'ab'.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "generators-yield-q6"
+    },
+    {
+      "q": "Which line has a bug when creating a generator that counts up from start?",
+      "options": [
+        "def c(n): while True: yield n; n += 1",
+        "def c(n): while True: return n; n += 1",
+        "def c(n): yield n",
+        "def c(n): for i in range(n): yield i"
+      ],
+      "answer": 1,
+      "explain": "Using 'return' immediately exits the function after one iteration instead of yielding.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "generators-yield-q7"
+    },
+    {
+      "q": "What does this print?<pre>def evens():\n    for i in range(10):\n        if i % 2 == 0:\n            yield i\ng = evens()\nprint(next(g), next(g))</pre>",
+      "options": [
+        "0 1",
+        "0 2",
+        "2 4",
+        "0 0"
+      ],
+      "answer": 1,
+      "explain": "The first two even numbers in range(10) are 0 and 2.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "generators-yield-q8"
+    },
+    {
+      "q": "Which method on a generator object sends a value back into the generator where it was paused?",
+      "options": [
+        "gen.push(val)",
+        "gen.send(val)",
+        "gen.input(val)",
+        "gen.emit(val)"
+      ],
+      "answer": 1,
+      "explain": "gen.send(val) resumes the generator and sends val as the result of the yield expression.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "generators-yield-q9"
+    },
+    {
+      "q": "What does this print?<pre>def countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\nprint(sum(countdown(3)))</pre>",
+      "options": [
+        "6",
+        "3",
+        "1",
+        "0"
+      ],
+      "answer": 0,
+      "explain": "countdown(3) yields 3, 2, 1. sum(3, 2, 1) = 6.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "generators-yield-q10"
+    }
+  ]
+}

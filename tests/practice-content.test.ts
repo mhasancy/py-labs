@@ -19,7 +19,12 @@ describe("interactive practice content", () => {
       );
     }
     expect(STATS.lessonExercises).toBe(LESSONS.length);
-    expect(STATS.practiceLabs).toBe(24);
+    const totalModuleLabs = MODULES.reduce(
+      (sum, m) => sum + (m.practice?.labs.length ?? 0),
+      0,
+    );
+    expect(STATS.practiceLabs).toBe(totalModuleLabs);
+    expect(STATS.practiceLabs).toBeGreaterThanOrEqual(24);
     expect(STATS.exercises).toBe(
       STATS.lessonExercises + STATS.practiceLabs,
     );

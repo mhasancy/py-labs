@@ -1,560 +1,560 @@
 {
   "module": {
-    "id": "projects",
-    "title": "Practice Projects",
-    "blurb": "Build four small programs end to end, one step at a time."
+    "id": "functional-python",
+    "title": "Functional Python and Modules",
+    "blurb": "Harness lambdas, higher-order functions, modular architecture, decorators, and generator expressions."
   },
   "lessons": [
     {
-      "id": "project-guessing-game",
-      "title": "Project: Number Guessing Game",
-      "summary": "Build a number guessing game that gives feedback and counts each attempt.",
-      "minutes": 20,
+      "id": "lambda-builtins",
+      "title": "Lambda and Built-in Functions",
+      "summary": "Master concise anonymous lambda functions and high-powered Python built-ins: map, filter, sorted, min/max, any/all, and zip.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "heading",
-          "text": "Stage 1: Pick a secret number"
+          "text": "What is a Lambda Function?"
         },
         {
           "type": "text",
-          "html": "<p>Our game needs a secret number. The <code>random</code> module can choose one, but we call <code>random.seed(7)</code> first so this lesson always gives the same result.</p><p>A real game would use <code>input()</code>. This app cannot pause for interactive input, so we will drive the game with a list of guesses written in the code.</p>"
+          "html": "<p>In Python, a <strong>lambda function</strong> is a small, anonymous function defined without a name on a single line. It can accept any number of parameters, but contains only <strong>one single expression</strong>, whose result is automatically returned.</p>"
+        },
+        {
+          "type": "syntax",
+          "caption": "Lambda function syntax",
+          "code": "lambda parameters: expression\n"
         },
         {
           "type": "code",
-          "code": "import random\n\nrandom.seed(7)\nsecret = random.randint(1, 10)\nprint(f\"Secret picked: {secret}\")\n",
+          "code": "square = lambda x: x ** 2\nadd = lambda a, b: a + b\n\nprint(\"Square of 5:\", square(5))\nprint(\"Add 3 + 7:\", add(3, 7))\n",
           "runnable": true,
-          "caption": "Stage 1: Choose a repeatable secret",
-          "output": "Secret picked: 6"
-        },
-        {
-          "type": "text",
-          "html": "<p>The seed makes the random choice repeatable for this example. The secret is a number from 1 through 10.</p>"
+          "caption": "Defining and calling anonymous lambda functions.",
+          "output": "Square of 5: 25\nAdd 3 + 7: 10"
         },
         {
           "type": "heading",
-          "text": "Stage 2: Compare one guess"
+          "text": "1. Custom Sorting with Lambda Keys"
         },
         {
           "type": "text",
-          "html": "<p>Start with one guess and compare it with the secret. An <code>if</code> statement lets the program choose a helpful message.</p>"
+          "html": "<p>The most common and practical use of lambda functions is as custom sort keys for <code>sorted()</code>. You can sort complex collections by any attribute:</p>"
         },
         {
           "type": "code",
-          "code": "secret = 6\nguess = 4\n\nprint(f\"Guess: {guess}\")\nif guess < secret:\n    print(\"Go higher\")\nelif guess > secret:\n    print(\"Go lower\")\nelse:\n    print(\"Correct!\")\n",
+          "code": "students = [\n    {\"name\": \"Charlie\", \"grade\": 82},\n    {\"name\": \"Alice\", \"grade\": 95},\n    {\"name\": \"Bob\", \"grade\": 88}\n]\n\nby_grade = sorted(students, key=lambda s: s[\"grade\"], reverse=True)\nfor s in by_grade:\n    print(f\"{s['name']}: {s['grade']}\")\n",
           "runnable": true,
-          "caption": "Stage 2: Give higher or lower feedback",
-          "output": "Guess: 4\nGo higher"
-        },
-        {
-          "type": "text",
-          "html": "<p>Because 4 is less than 6, the program prints <code>Go higher</code>. The other branches handle a guess that is too high or exactly right.</p>"
+          "caption": "Sorting dictionaries by a specific key using a lambda function.",
+          "output": "Alice: 95\nBob: 88\nCharlie: 82"
         },
         {
           "type": "heading",
-          "text": "Stage 3: Check a list with a while loop"
+          "text": "2. Transforming and Filtering: map() and filter()"
         },
         {
           "type": "text",
-          "html": "<p>A list gives the game several prepared guesses. A <code>while</code> loop uses an index to visit one guess at a time and increases the attempt counter.</p>"
+          "html": "<p>&bull; <code>map(function, iterable)</code>: Applies a function to every item in an iterable.<br>&bull; <code>filter(function, iterable)</code>: Keeps only items where the function returns <code>True</code>.</p>"
         },
         {
           "type": "code",
-          "code": "secret = 6\nguesses = [2, 8, 6]\nattempts = 0\nindex = 0\n\nwhile index < len(guesses):\n    guess = guesses[index]\n    attempts += 1\n    print(f\"Attempt {attempts}: {guess}\")\n    if guess < secret:\n        print(\"Go higher\")\n    elif guess > secret:\n        print(\"Go lower\")\n    else:\n        print(\"Correct!\")\n        break\n    index += 1\n",
+          "code": "numbers = [1, 2, 3, 4, 5, 6]\n\ndoubled = list(map(lambda x: x * 2, numbers))\nevens = list(filter(lambda x: x % 2 == 0, numbers))\n\nprint(\"Doubled:\", doubled)\nprint(\"Filtered evens:\", evens)\n",
           "runnable": true,
-          "caption": "Stage 3: Loop through prepared guesses",
-          "output": "Attempt 1: 2\nGo higher\nAttempt 2: 8\nGo lower\nAttempt 3: 6\nCorrect!"
-        },
-        {
-          "type": "text",
-          "html": "<p>The loop stops early with <code>break</code> when it finds the secret. <code>attempts</code> records how many guesses were checked.</p>"
+          "caption": "Using map() to transform and filter() to select elements.",
+          "output": "Doubled: [2, 4, 6, 8, 10, 12]\nFiltered evens: [2, 4, 6]"
         },
         {
           "type": "heading",
-          "text": "Stage 4: Finish the game"
+          "text": "3. Essential Built-in Functions"
         },
         {
-          "type": "text",
-          "html": "<p>Now combine the seeded secret, prepared guesses, feedback, and final attempt total into one small program.</p>"
+          "type": "table",
+          "headers": [
+            "Function",
+            "Description",
+            "Example"
+          ],
+          "rows": [
+            [
+              "sum()",
+              "Calculates total of an iterable of numbers",
+              "sum([1, 2, 3]) &rarr; 6"
+            ],
+            [
+              "min() / max()",
+              "Returns smallest / largest item",
+              "max([5, 9, 2]) &rarr; 9"
+            ],
+            [
+              "abs()",
+              "Returns absolute distance from zero",
+              "abs(-15) &rarr; 15"
+            ],
+            [
+              "round()",
+              "Rounds float to n decimal places",
+              "round(3.14159, 2) &rarr; 3.14"
+            ],
+            [
+              "all()",
+              "True only if EVERY element is truthy",
+              "all([True, True, False]) &rarr; False"
+            ],
+            [
+              "any()",
+              "True if AT LEAST ONE element is truthy",
+              "any([False, True, False]) &rarr; True"
+            ],
+            [
+              "zip()",
+              "Pairs items from multiple iterables",
+              "zip(['a', 'b'], [1, 2]) &rarr; [('a', 1), ('b', 2)]"
+            ]
+          ]
         },
         {
           "type": "code",
-          "code": "import random\n\nrandom.seed(7)\nsecret = random.randint(1, 10)\nguesses = [2, 8, 6]\nattempts = 0\nindex = 0\n\nprint(\"Number Guessing Game\")\nwhile index < len(guesses):\n    guess = guesses[index]\n    attempts += 1\n    print(f\"Attempt {attempts}: {guess}\")\n    if guess < secret:\n        print(\"Go higher\")\n    elif guess > secret:\n        print(\"Go lower\")\n    else:\n        print(\"Correct!\")\n        break\n    index += 1\n\nif index == len(guesses):\n    print(\"No more guesses.\")\nprint(f\"Attempts used: {attempts}\")\n",
+          "code": "scores = [88, 92, 79, 95]\nprint(\"High score:\", max(scores))\nprint(\"Low score:\", min(scores))\nprint(\"Total points:\", sum(scores))\nprint(\"All passed (>=70)?\", all(s >= 70 for s in scores))\n",
           "runnable": true,
-          "caption": "Stage 4: Complete number guessing game",
-          "output": "Number Guessing Game\nAttempt 1: 2\nGo higher\nAttempt 2: 8\nGo lower\nAttempt 3: 6\nCorrect!\nAttempts used: 3"
-        },
-        {
-          "type": "text",
-          "html": "<p>The complete game checks every prepared guess until one is correct. It then reports the number of attempts used.</p>"
+          "caption": "Essential built-in functions in action.",
+          "output": "High score: 95\nLow score: 79\nTotal points: 354\nAll passed (>=70)? True"
         }
       ],
       "keyPoints": [
-        "random.seed() makes a random example repeatable.",
-        "A list can stand in for interactive guesses in a runnable lesson.",
-        "if, elif, and else choose higher, lower, or correct feedback.",
-        "A while loop can process guesses one at a time.",
-        "A counter tracks the number of attempts."
+        "A lambda is a concise, anonymous one-line function (lambda args: expr).",
+        "Lambdas are commonly passed as key functions to sorted().",
+        "map() applies a transformation across all elements.",
+        "filter() retains elements matching a boolean predicate.",
+        "Built-in functions like sum(), min(), max(), all(), and any() simplify common operations."
       ],
       "quiz": [
         {
-          "q": "Why does this project use a list of guesses?",
+          "q": "What does lambda number: number * 2 return when called with 4?",
           "options": [
-            "To sort numbers",
-            "To avoid interactive input()",
-            "To make numbers strings",
-            "To import random"
+            "2",
+            "4",
+            "6",
+            "8"
           ],
-          "answer": 1,
-          "explain": "The code runner cannot wait for a person to type, so the guesses are prepared in a list."
+          "answer": 3,
+          "explain": "The lambda multiplies 4 by 2 to yield 8."
         },
         {
-          "q": "What does break do inside the guessing loop?",
+          "q": "What does filter() keep from an iterable?",
           "options": [
-            "Restarts the loop",
-            "Stops the loop immediately",
-            "Adds a guess",
-            "Prints the secret"
+            "Only the first item",
+            "Items for which the function returns True",
+            "Every item doubled",
+            "Only strings"
           ],
           "answer": 1,
-          "explain": "break exits the current loop as soon as the correct guess is found."
+          "explain": "filter() retains only items for which the provided test function evaluates to True."
         },
         {
-          "q": "Which condition means the player should go higher?",
+          "q": "Which built-in checks whether every single element in a list is True?",
           "options": [
-            "guess < secret",
-            "guess > secret",
-            "guess == secret",
-            "attempts == 0"
+            "any()",
+            "all()",
+            "sum()",
+            "zip()"
           ],
-          "answer": 0,
-          "explain": "When the guess is less than the secret, the secret number is higher."
+          "answer": 1,
+          "explain": "all() returns True only when every element in the iterable is truthy."
         }
       ],
       "exercise": {
-        "prompt": "<p>Make a deterministic guessing check. Set <code>secret</code> to <code>5</code>, use <code>guesses = [3, 5]</code>, and count guesses in <code>attempts</code>. Print each guess as <code>Guess: number</code>. When the secret is found, print <strong>Correct!</strong>, then print <strong>Attempts: 2</strong>.</p>",
-        "starter": "# Create the secret and the list of guesses\n# Use a while loop to check the guesses\n",
-        "solution": "secret = 5\nguesses = [3, 5]\nattempts = 0\nindex = 0\n\nwhile index < len(guesses):\n    guess = guesses[index]\n    attempts += 1\n    print(f\"Guess: {guess}\")\n    if guess == secret:\n        print(\"Correct!\")\n        break\n    index += 1\n\nprint(f\"Attempts: {attempts}\")\n",
-        "expectedOutput": "Guess: 3\nGuess: 5\nCorrect!\nAttempts: 2",
+        "prompt": "<p>Use <code>filter</code> with a lambda to keep numbers greater than <code>3</code> from <code>[1, 4, 2, 5]</code>. Convert the result to a list and print it.</p><p>Expected output: <code>[4, 5]</code></p>",
+        "starter": "# Write your code below\n",
+        "solution": "numbers = [1, 4, 2, 5]\nresult = list(filter(lambda number: number > 3, numbers))\nprint(result)\n",
+        "expectedOutput": "[4, 5]",
         "hints": [
-          "Use an index that starts at 0 to read from the guesses list.",
-          "Increase attempts once for each guess before checking whether it is correct.",
-          "Inside the loop, use if guess == secret: and then break."
+          "filter keeps only the items for which its first argument returns True.",
+          "Use a lambda that checks whether each number is greater than 3.",
+          "Print(list(filter(lambda number: number > 3, numbers)))."
         ],
-        "tests": "assert secret == 5, \"Set secret to 5.\"\nassert guesses == [3, 5], \"Use the two requested guesses in order.\"\nassert attempts == 2, \"Count both guesses before the correct one.\"\nassert \"Correct!\" in OUTPUT and \"Attempts: 2\" in OUTPUT, \"Print the success message and final attempt count.\"\n"
+        "tests": "assert '[4,5]' in OUTPUT.replace(' ', '').replace('\\n', ''), \"Filter the list so the printed result contains only 4 and 5.\"\nassert '4' in OUTPUT and '5' in OUTPUT, \"The values greater than 3 should appear in your printed list.\""
       }
     },
     {
-      "id": "project-tip-calculator",
-      "title": "Project: Tip and Bill Splitter",
-      "summary": "Build a bill splitter with functions, rounded money, and an aligned results table.",
-      "minutes": 20,
-      "blocks": [
-        {
-          "type": "heading",
-          "text": "Stage 1: Calculate a tip"
-        },
-        {
-          "type": "text",
-          "html": "<p>A bill splitter starts with a bill and a tip rate. Store money as numbers, then use an f-string with <code>:.2f</code> to always show two decimal places.</p>"
-        },
-        {
-          "type": "code",
-          "code": "bill = 48.50\ntip_rate = 0.18\ntip = bill * tip_rate\n\nprint(f\"Tip: ${tip:.2f}\")\n",
-          "runnable": true,
-          "caption": "Stage 1: Find the tip",
-          "output": "Tip: $8.73"
-        },
-        {
-          "type": "text",
-          "html": "<p>The tip is 18% of the bill. The <code>.2f</code> part of the f-string formats the result like money.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Stage 2: Put the calculation in a function"
-        },
-        {
-          "type": "text",
-          "html": "<p>A function groups a reusable job under a name. This one calculates a rounded total after adding a tip.</p>"
-        },
-        {
-          "type": "code",
-          "code": "def total_with_tip(bill, tip_rate):\n    tip = round(bill * tip_rate, 2)\n    return round(bill + tip, 2)\n\ntotal = total_with_tip(48.50, 0.18)\nprint(f\"Total: ${total:.2f}\")\n",
-          "runnable": true,
-          "caption": "Stage 2: Create a total function",
-          "output": "Total: $57.23"
-        },
-        {
-          "type": "text",
-          "html": "<p><code>round(..., 2)</code> keeps the stored money values at two decimal places. The function returns the final total to the caller.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Stage 3: Split the total"
-        },
-        {
-          "type": "text",
-          "html": "<p>Divide the total by the number of people. A width in an f-string, such as <code>&gt;6</code>, lines up a small table.</p>"
-        },
-        {
-          "type": "code",
-          "code": "total = 57.23\npeople_counts = [1, 2, 3]\n\nprint(f\"{'People':>6}  {'Each pays':>10}\")\nfor people in people_counts:\n    share = round(total / people, 2)\n    print(f\"{people:>6}  ${share:>9.2f}\")\n",
-          "runnable": true,
-          "caption": "Stage 3: Print aligned split choices",
-          "output": "People   Each pays\n     1  $    57.23\n     2  $    28.61\n     3  $    19.08"
-        },
-        {
-          "type": "text",
-          "html": "<p>The values line up because each field has a chosen width. The share is rounded to two decimal places before it is shown.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Stage 4: Finish the bill splitter"
-        },
-        {
-          "type": "text",
-          "html": "<p>Combine the function, money formatting, rounding, and table into the complete program.</p>"
-        },
-        {
-          "type": "code",
-          "code": "def total_with_tip(bill, tip_rate):\n    tip = round(bill * tip_rate, 2)\n    return tip, round(bill + tip, 2)\n\nbill = 48.50\ntip_rate = 0.18\ntip, total = total_with_tip(bill, tip_rate)\n\nprint(\"Bill Splitter\")\nprint(f\"Bill: ${bill:.2f}\")\nprint(f\"Tip ({tip_rate:.0%}): ${tip:.2f}\")\nprint(f\"Total: ${total:.2f}\")\nprint()\nprint(f\"{'People':>6}  {'Each pays':>10}\")\nfor people in [1, 2, 3, 4]:\n    share = round(total / people, 2)\n    print(f\"{people:>6}  ${share:>9.2f}\")\n",
-          "runnable": true,
-          "caption": "Stage 4: Complete tip and bill splitter",
-          "output": "Bill Splitter\nBill: $48.50\nTip (18%): $8.73\nTotal: $57.23\n\nPeople   Each pays\n     1  $    57.23\n     2  $    28.61\n     3  $    19.08\n     4  $    14.31"
-        },
-        {
-          "type": "text",
-          "html": "<p>The program shows the bill details first, then several ways to split the same total. You can change the bill, rate, or list of people counts.</p>"
-        }
-      ],
-      "keyPoints": [
-        "Functions package a calculation you can reuse.",
-        "round(value, 2) rounds a number to two decimal places.",
-        "An f-string can format money with :.2f.",
-        "Divide the total by the number of people to find each share.",
-        "Field widths in f-strings align table columns."
-      ],
-      "quiz": [
-        {
-          "q": "What does :.2f do in an f-string?",
-          "options": [
-            "Rounds to two whole numbers",
-            "Shows a float with two decimal places",
-            "Adds two spaces",
-            "Turns a number into a list"
-          ],
-          "answer": 1,
-          "explain": ":.2f formats a number as a fixed-point value with two decimal places."
-        },
-        {
-          "q": "What should a total function return?",
-          "options": [
-            "The final calculated value",
-            "Only its own name",
-            "A printed table only",
-            "A random number"
-          ],
-          "answer": 0,
-          "explain": "A return statement sends a calculated value back to the code that called the function."
-        },
-        {
-          "q": "How do you find an equal share for three people?",
-          "options": [
-            "total * 3",
-            "total - 3",
-            "total / 3",
-            "3 / total"
-          ],
-          "answer": 2,
-          "explain": "Dividing the total by the number of people gives one equal share."
-        }
-      ],
-      "exercise": {
-        "prompt": "<p>Set <code>bill</code> to <code>36.0</code>, <code>tip_rate</code> to <code>0.15</code>, and <code>people</code> to <code>3</code>. Calculate rounded variables named <code>total</code> and <code>share</code>. Print exactly:<br><strong>Total: $41.40<br>Each person pays: $13.80</strong></p>",
-        "starter": "# Set bill, tip_rate, and people\n# Calculate total and share, then print both values\n",
-        "solution": "bill = 36.0\ntip_rate = 0.15\npeople = 3\ntip = round(bill * tip_rate, 2)\ntotal = round(bill + tip, 2)\nshare = round(total / people, 2)\n\nprint(f\"Total: ${total:.2f}\")\nprint(f\"Each person pays: ${share:.2f}\")\n",
-        "expectedOutput": "Total: $41.40\nEach person pays: $13.80",
-        "hints": [
-          "Calculate the tip by multiplying bill by tip_rate.",
-          "Use round(value, 2) for the tip, total, and share values.",
-          "Set share with round(total / people, 2) and display it with ${share:.2f}."
-        ],
-        "tests": "assert bill == 36.0 and tip_rate == 0.15 and people == 3, \"Use the bill, rate, and number of people from the task.\"\nassert total == 41.4, \"total should include the 15% tip.\"\nassert share == 13.8, \"share should be the total split among three people.\"\nassert OUTPUT.strip() == \"Total: $41.40\\nEach person pays: $13.80\", \"Format both money amounts with two decimal places.\"\n"
-      }
-    },
-    {
-      "id": "project-word-stats",
-      "title": "Project: Word Statistics Tool",
-      "summary": "Build a text tool that counts lines and words, finds a longest word, and ranks frequencies.",
-      "minutes": 22,
-      "blocks": [
-        {
-          "type": "heading",
-          "text": "Stage 1: Count lines and words"
-        },
-        {
-          "type": "text",
-          "html": "<p>A triple-quoted string can hold several lines of text. Use <code>splitlines()</code> for lines and <code>split()</code> for words.</p>"
-        },
-        {
-          "type": "code",
-          "code": "text = \"\"\"red blue red\ngreen blue red\nyellow\"\"\"\n\nlines = text.splitlines()\nwords = text.split()\nprint(f\"Lines: {len(lines)}\")\nprint(f\"Words: {len(words)}\")\n",
-          "runnable": true,
-          "caption": "Stage 1: Count text pieces",
-          "output": "Lines: 3\nWords: 7"
-        },
-        {
-          "type": "text",
-          "html": "<p>The text has three lines and six space-separated words. <code>len()</code> counts the items in each list.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Stage 2: Find the longest word"
-        },
-        {
-          "type": "text",
-          "html": "<p>The <code>max()</code> function can choose the longest word when you give it <code>key=len</code>.</p>"
-        },
-        {
-          "type": "code",
-          "code": "text = \"\"\"red blue red\ngreen blue red\nyellow\"\"\"\nwords = text.split()\nlongest_word = max(words, key=len)\n\nprint(f\"Longest word: {longest_word}\")\n",
-          "runnable": true,
-          "caption": "Stage 2: Find a longest word",
-          "output": "Longest word: yellow"
-        },
-        {
-          "type": "text",
-          "html": "<p><code>max()</code> compares the word lengths instead of the words themselves. <code>yellow</code> has the most letters.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Stage 3: Count and sort frequencies"
-        },
-        {
-          "type": "text",
-          "html": "<p>A dictionary can map each word to its count. Sort dictionary items by negative count first, then by the word, so ties always appear in alphabetical order.</p>"
-        },
-        {
-          "type": "code",
-          "code": "words = \"red blue red green blue red yellow\".split()\ncounts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1\n\ntop_words = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:3]\nprint(f\"{'Word':<7} {'Count':>5}\")\nfor word, count in top_words:\n    print(f\"{word:<7} {count:>5}\")\n",
-          "runnable": true,
-          "caption": "Stage 3: Make a deterministic top-three table",
-          "output": "Word    Count\nred         3\nblue        2\ngreen       1"
-        },
-        {
-          "type": "text",
-          "html": "<p><code>counts.get(word, 0)</code> starts a new word at zero. The sort rule puts larger counts first and uses alphabetical order when counts match.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "Stage 4: Finish the word statistics tool"
-        },
-        {
-          "type": "text",
-          "html": "<p>Now combine the counts, longest word, frequency dictionary, and ranked table in one report.</p>"
-        },
-        {
-          "type": "code",
-          "code": "text = \"\"\"red blue red\ngreen blue red\nyellow\"\"\"\n\nlines = text.splitlines()\nwords = text.split()\nlongest_word = max(words, key=len)\ncounts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1\ntop_words = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:3]\n\nprint(\"Word Statistics\")\nprint(f\"Lines: {len(lines)}\")\nprint(f\"Words: {len(words)}\")\nprint(f\"Longest word: {longest_word}\")\nprint()\nprint(\"Top 3 words\")\nprint(f\"{'Word':<7} {'Count':>5}\")\nfor word, count in top_words:\n    print(f\"{word:<7} {count:>5}\")\n",
-          "runnable": true,
-          "caption": "Stage 4: Complete word statistics tool",
-          "output": "Word Statistics\nLines: 3\nWords: 7\nLongest word: yellow\n\nTop 3 words\nWord    Count\nred         3\nblue        2\ngreen       1"
-        },
-        {
-          "type": "text",
-          "html": "<p>The final report is stable every time it runs. Its top-three table uses the requested count-descending, word-ascending sort rule.</p>"
-        }
-      ],
-      "keyPoints": [
-        "Triple-quoted strings can contain multiple lines.",
-        "splitlines() and split() turn text into lists you can count.",
-        "max(words, key=len) finds a longest word.",
-        "A dictionary maps words to their frequencies.",
-        "Sort by (-count, word) for a deterministic ranking."
-      ],
-      "quiz": [
-        {
-          "q": "What does text.splitlines() produce?",
-          "options": [
-            "A list of lines",
-            "One longest word",
-            "A dictionary",
-            "A random order"
-          ],
-          "answer": 0,
-          "explain": "splitlines() separates a string into a list containing each line."
-        },
-        {
-          "q": "What does counts.get(word, 0) provide for a new word?",
-          "options": [
-            "The word length",
-            "A starting count of zero",
-            "The last word",
-            "An error"
-          ],
-          "answer": 1,
-          "explain": "get returns the stored count or zero when the word is not in the dictionary yet."
-        },
-        {
-          "q": "Which key sorts highest counts first, then words alphabetically?",
-          "options": [
-            "(item[1], item[0])",
-            "(-item[1], item[0])",
-            "(item[0], -item[1])",
-            "len(item)"
-          ],
-          "answer": 1,
-          "explain": "The negative count reverses numeric order while the word stays in ascending alphabetical order."
-        }
-      ],
-      "exercise": {
-        "prompt": "<p>Set <code>text</code> to <code>\"cat dog cat bird\"</code>. Build a dictionary named <code>counts</code>, then a list named <code>top_words</code> sorted by count descending and word ascending. Print exactly:<br><strong>Top words:<br>cat: 2<br>bird: 1<br>dog: 1</strong></p>",
-        "starter": "# Create text and split it into words\n# Count words and create the sorted top_words list\n",
-        "solution": "text = \"cat dog cat bird\"\ncounts = {}\nfor word in text.split():\n    counts[word] = counts.get(word, 0) + 1\ntop_words = sorted(counts.items(), key=lambda item: (-item[1], item[0]))\n\nprint(\"Top words:\")\nfor word, count in top_words:\n    print(f\"{word}: {count}\")\n",
-        "expectedOutput": "Top words:\ncat: 2\nbird: 1\ndog: 1",
-        "hints": [
-          "Split text into words and start counts as an empty dictionary.",
-          "For each word, assign counts[word] = counts.get(word, 0) + 1.",
-          "Use sorted(counts.items(), key=lambda item: (-item[1], item[0]))."
-        ],
-        "tests": "assert counts == {'cat': 2, 'dog': 1, 'bird': 1}, \"Count each word in the text.\"\nassert top_words == [('cat', 2), ('bird', 1), ('dog', 1)], \"Sort by count descending, then word ascending.\"\nassert LINES[0] == 'Top words:', \"Print the table heading first.\"\nassert 'cat: 2' in OUTPUT and 'bird: 1' in OUTPUT and 'dog: 1' in OUTPUT, \"Print every word and its count.\"\n"
-      }
-    },
-    {
-      "id": "project-todo-list",
-      "title": "Project: To-Do List Manager",
-      "summary": "Build a small task manager with classes that add, complete, remove, and report tasks.",
+      "id": "map-filter-reduce",
+      "title": "Map, Filter & Reduce Pipelines",
+      "summary": "Master functional data pipelines in Python: lazy mapping, filtering with predicates, and cumulative folding with functools.reduce.",
       "minutes": 25,
       "blocks": [
         {
           "type": "heading",
-          "text": "Stage 1: Make a Task class"
+          "text": "The Functional Paradigm in Python"
         },
         {
           "type": "text",
-          "html": "<p>A class is a blueprint for objects. Each <code>Task</code> will store a title and whether it is done. Its <code>__str__</code> method chooses the text shown by <code>print()</code>.</p>"
-        },
-        {
-          "type": "code",
-          "code": "class Task:\n    def __init__(self, title):\n        self.title = title\n        self.done = False\n\n    def __str__(self):\n        status = \"done\" if self.done else \"todo\"\n        return f\"{self.title} [{status}]\"\n\ntask = Task(\"Buy milk\")\nprint(task)\n",
-          "runnable": true,
-          "caption": "Stage 1: Represent one task",
-          "output": "Buy milk [todo]"
-        },
-        {
-          "type": "text",
-          "html": "<p>The new task starts with <code>done</code> set to <code>False</code>. Python calls <code>__str__</code> when the task is printed.</p>"
+          "html": "<p>Functional programming emphasizes pure functions, immutability, and data transformation pipelines. Python supports this with higher-order functions\u2014functions that accept other functions as arguments: <code>map()</code>, <code>filter()</code>, and <code>reduce()</code>.</p>"
         },
         {
           "type": "heading",
-          "text": "Stage 2: Store tasks in a TodoList"
+          "text": "1. Transforming Data with map()"
         },
         {
           "type": "text",
-          "html": "<p>A second class can keep a list of Task objects. Its <code>add</code> method creates and stores a task.</p>"
+          "html": "<p><code>map(func, iterable)</code> applies a function to every item in an iterable. In Python 3, <code>map()</code> returns a memory-efficient <strong>lazy iterator</strong> that computes elements on demand.</p>"
         },
         {
           "type": "code",
-          "code": "class Task:\n    def __init__(self, title):\n        self.title = title\n        self.done = False\n\n    def __str__(self):\n        status = \"done\" if self.done else \"todo\"\n        return f\"{self.title} [{status}]\"\n\nclass TodoList:\n    def __init__(self):\n        self.tasks = []\n\n    def add(self, title):\n        self.tasks.append(Task(title))\n\ntodo = TodoList()\ntodo.add(\"Write code\")\ntodo.add(\"Read notes\")\nfor task in todo.tasks:\n    print(task)\n",
+          "code": "temps_c = [0, 20, 35, 100]\ntemps_f = list(map(lambda c: round((c * 9/5) + 32, 1), temps_c))\nprint(\"Fahrenheit:\", temps_f)\n",
           "runnable": true,
-          "caption": "Stage 2: Add tasks to a list",
-          "output": "Write code [todo]\nRead notes [todo]"
-        },
-        {
-          "type": "text",
-          "html": "<p><code>self.tasks</code> is a list of objects. Each call to <code>add</code> appends one new Task.</p>"
+          "caption": "Transforming values lazily with map().",
+          "output": "Fahrenheit: [32.0, 68.0, 95.0, 212.0]"
         },
         {
           "type": "heading",
-          "text": "Stage 3: Complete and remove tasks"
+          "text": "2. Selective Extraction with filter()"
         },
         {
           "type": "text",
-          "html": "<p>Methods can search the task list. Mark a matching task done, or build a new list that leaves a matching task out.</p>"
+          "html": "<p><code>filter(predicate, iterable)</code> evaluates each item against a boolean function and yields only those items where the predicate evaluates to <code>True</code>.</p>"
         },
         {
           "type": "code",
-          "code": "class Task:\n    def __init__(self, title):\n        self.title = title\n        self.done = False\n\n    def __str__(self):\n        mark = \"x\" if self.done else \" \"\n        return f\"[{mark}] {self.title}\"\n\nclass TodoList:\n    def __init__(self):\n        self.tasks = []\n\n    def add(self, title):\n        self.tasks.append(Task(title))\n\n    def complete(self, title):\n        for task in self.tasks:\n            if task.title == title:\n                task.done = True\n\n    def remove(self, title):\n        self.tasks = [task for task in self.tasks if task.title != title]\n\ntodo = TodoList()\ntodo.add(\"Write code\")\ntodo.add(\"Read notes\")\ntodo.add(\"Buy fruit\")\ntodo.complete(\"Write code\")\ntodo.remove(\"Buy fruit\")\nfor task in todo.tasks:\n    print(task)\n",
+          "code": "numbers = range(1, 11)\nevens = list(filter(lambda x: x % 2 == 0, numbers))\nprint(\"Even numbers:\", evens)\n",
           "runnable": true,
-          "caption": "Stage 3: Complete and remove tasks",
-          "output": "[x] Write code\n[ ] Read notes"
-        },
-        {
-          "type": "text",
-          "html": "<p>Completing changes one task object's <code>done</code> value. Removing rebuilds the list without the matching task.</p>"
+          "caption": "Extracting matching values with filter().",
+          "output": "Even numbers: [2, 4, 6, 8, 10]"
         },
         {
           "type": "heading",
-          "text": "Stage 4: Finish the to-do list manager"
+          "text": "3. Cumulative Folding with functools.reduce()"
         },
         {
           "type": "text",
-          "html": "<p>Add a <code>list_tasks</code> method for the numbered view and a final report that counts completed tasks.</p>"
+          "html": "<p><code>reduce(func, iterable, [initial])</code> from the <code>functools</code> module applies a rolling two-argument function cumulatively to reduce an entire sequence down to a single value.</p>"
         },
         {
           "type": "code",
-          "code": "class Task:\n    def __init__(self, title):\n        self.title = title\n        self.done = False\n\n    def __str__(self):\n        mark = \"x\" if self.done else \" \"\n        return f\"[{mark}] {self.title}\"\n\nclass TodoList:\n    def __init__(self):\n        self.tasks = []\n\n    def add(self, title):\n        self.tasks.append(Task(title))\n\n    def complete(self, title):\n        for task in self.tasks:\n            if task.title == title:\n                task.done = True\n                return\n\n    def remove(self, title):\n        self.tasks = [task for task in self.tasks if task.title != title]\n\n    def list_tasks(self):\n        print(\"To-do list:\")\n        for number, task in enumerate(self.tasks, start=1):\n            print(f\"{number}. {task}\")\n\ntodo = TodoList()\ntodo.add(\"Write code\")\ntodo.add(\"Read notes\")\ntodo.add(\"Buy fruit\")\ntodo.complete(\"Write code\")\ntodo.remove(\"Buy fruit\")\ntodo.list_tasks()\ncompleted = sum(task.done for task in todo.tasks)\nprint(f\"Completed: {completed} of {len(todo.tasks)}\")\n",
+          "code": "from functools import reduce\n\nscores = [10, 20, 30, 40]\ntotal = reduce(lambda acc, x: acc + x, scores, 0)\nprint(\"Accumulated total:\", total)\n",
           "runnable": true,
-          "caption": "Stage 4: Complete to-do list manager",
-          "output": "To-do list:\n1. [x] Write code\n2. [ ] Read notes\nCompleted: 1 of 2"
+          "caption": "Folding a sequence to a single value with reduce().",
+          "output": "Accumulated total: 100"
         },
         {
-          "type": "text",
-          "html": "<p>The final report lists the remaining Task objects and counts the ones marked done. The manager now adds, completes, removes, and lists tasks.</p>"
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>Comprehensions vs. Map/Filter:</strong> While <code>map()</code> and <code>filter()</code> are standard across functional languages, Python developers often prefer list comprehensions (e.g. <code>[x*2 for x in nums if x > 0]</code>) for readability when logic is simple.</p>"
         }
       ],
       "keyPoints": [
-        "A class is a blueprint for objects with data and methods.",
-        "__str__ controls how an object appears when printed.",
-        "A TodoList can store Task objects in a list.",
-        "Methods can add, complete, remove, and list tasks.",
-        "sum() can count True done values in a task list."
+        "map() transforms each item using a function and returns a lazy iterator.",
+        "filter() retains only elements for which the predicate returns True.",
+        "functools.reduce() folds a collection into a single cumulative summary value.",
+        "List and generator comprehensions are often preferred in Pythonic code for simple pipelines."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Given <code>transactions = [-50, 120, -25, 300, -10]</code>, use <code>filter()</code> to extract positive credits only, then use <code>map()</code> to add 5% interest (rounded to 2 decimal places), and print the resulting list: <code>[126.0, 315.0]</code>.</p>",
+        "starter": "transactions = [-50, 120, -25, 300, -10]\n# Filter positive credits, map 5% interest, and print\n",
+        "solution": "transactions = [-50, 120, -25, 300, -10]\ncredits = filter(lambda x: x > 0, transactions)\nwith_interest = list(map(lambda x: round(x * 1.05, 2), credits))\nprint(with_interest)\n",
+        "expectedOutput": "[126.0, 315.0]",
+        "hints": [
+          "filter(lambda x: x > 0, transactions) selects positive numbers.",
+          "map(lambda x: round(x * 1.05, 2), ...) adds 5% interest.",
+          "Wrap in list() and print."
+        ],
+        "tests": "assert with_interest == [126.0, 315.0], 'Must be [126.0, 315.0].'\nassert OUTPUT.strip() == '[126.0, 315.0]', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "modules-packages",
+      "title": "Modules and Packages",
+      "summary": "Master modular Python: import standard library modules, use aliases, understand third-party packages, and the __name__ == '__main__' pattern.",
+      "minutes": 15,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "What is a Module?"
+        },
+        {
+          "type": "text",
+          "html": "<p>As programs grow larger, keeping all your code in a single file becomes messy and difficult to maintain. A <strong>module</strong> is simply a Python file (e.g. <code>math_tools.py</code>) containing functions, classes, and variables that you can import and reuse across other files.<br>Python comes with a huge collection of pre-built modules known as the <strong>Python Standard Library</strong> (often referred to as Python's 'batteries included' philosophy).</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Different Ways to Import"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Import Style",
+            "Syntax",
+            "Usage Example"
+          ],
+          "rows": [
+            [
+              "Full Module Import",
+              "import math",
+              "math.sqrt(64)"
+            ],
+            [
+              "Specific Name Import",
+              "from math import sqrt, pi",
+              "sqrt(64)"
+            ],
+            [
+              "Module Aliasing",
+              "import math as m",
+              "m.sqrt(64)"
+            ],
+            [
+              "Function Aliasing",
+              "from math import ceil as round_up",
+              "round_up(4.2)"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "code": "import math\nfrom math import ceil as round_up\n\nprint(\"Square root of 81:\", math.sqrt(81))\nprint(\"Pi constant:\", round(math.pi, 4))\nprint(\"Ceiling with alias:\", round_up(4.2))\n",
+          "runnable": true,
+          "caption": "Importing modules, constants, and using aliases.",
+          "output": "Square root of 81: 9.0\nPi constant: 3.1416\nCeiling with alias: 5"
+        },
+        {
+          "type": "heading",
+          "text": "2. Exploring the random Module"
+        },
+        {
+          "type": "text",
+          "html": "<p>The <code>random</code> module generates pseudo-random numbers, simulates dice rolls, and shuffles lists. To make examples reproducible in tutorials and tests, we use <code>random.seed()</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import random\n\nrandom.seed(42)\nprint(\"Random integer between 1 and 10:\", random.randint(1, 10))\n\noptions = [\"rock\", \"paper\", \"scissors\"]\nprint(\"Random choice:\", random.choice(options))\n",
+          "runnable": true,
+          "caption": "Generating repeatable random values with seed().",
+          "output": "Random integer between 1 and 10: 2\nRandom choice: rock"
+        },
+        {
+          "type": "heading",
+          "text": "3. What is a Package?"
+        },
+        {
+          "type": "text",
+          "html": "<p>A <strong>package</strong> is a directory that organizes related Python modules together under a common namespace. A folder is recognized as a Python package when it contains an <code>__init__.py</code> file.<br>Packages allow large projects to structure code hierarchically (e.g. <code>import urllib.request</code>).</p>"
+        },
+        {
+          "type": "heading",
+          "text": "4. Third-Party Packages and pip"
+        },
+        {
+          "type": "text",
+          "html": "<p>When you need tools beyond the standard library, you can install third-party packages from the <strong>Python Package Index (PyPI)</strong> using Python's package manager, <code>pip</code>:<br><code>pip install requests</code><br><code>pip install pandas</code></p>"
+        },
+        {
+          "type": "heading",
+          "text": "5. The if __name__ == '__main__' Pattern"
+        },
+        {
+          "type": "text",
+          "html": "<p>Every Python file has a special built-in variable called <code>__name__</code>:<br>&bull; When you run a script directly (e.g. <code>python app.py</code>), Python sets <code>__name__</code> to <code>\"__main__\"</code>.<br>&bull; When another file imports your script (e.g. <code>import app</code>), Python sets <code>__name__</code> to <code>\"app\"</code>.<br><br>The standard guard <code>if __name__ == \"__main__\":</code> ensures that test runs or startup logic only execute when the file is run directly, and NOT when imported as a library by other code!</p>"
+        },
+        {
+          "type": "code",
+          "code": "def calculate_area(width, height):\n    return width * height\n\nif __name__ == \"__main__\":\n    print(\"Running module directly:\")\n    print(\"Area of 5x4 is:\", calculate_area(5, 4))\n",
+          "runnable": true,
+          "caption": "Guarding script execution with if __name__ == '__main__':.",
+          "output": "Running module directly:\nArea of 5x4 is: 20"
+        }
+      ],
+      "keyPoints": [
+        "A module is a Python file containing reusable code.",
+        "Import modules with import module or from module import item.",
+        "Use as to assign convenient aliases (import numpy as np).",
+        "The standard library provides powerful modules like math and random.",
+        "Packages are directories containing modules and an __init__.py file.",
+        "pip installs third-party packages from the Python Package Index (PyPI).",
+        "if __name__ == '__main__': prevents execution when a file is imported."
       ],
       "quiz": [
         {
-          "q": "What does __str__ help a Task object do?",
+          "q": "What does import math let you write?",
           "options": [
-            "Choose its printed text",
-            "Delete itself",
-            "Import a module",
-            "Start a loop"
+            "sqrt(9) only",
+            "math.sqrt(9)",
+            "random.sqrt(9)",
+            "pip.sqrt(9)"
           ],
-          "answer": 0,
-          "explain": "__str__ returns the text Python uses when the object is converted to a string or printed."
+          "answer": 1,
+          "explain": "After import math, module tools are accessed with the math. prefix."
         },
         {
-          "q": "Where does TodoList store its Task objects?",
+          "q": "Why is random.seed() used in educational examples and tests?",
           "options": [
-            "In self.tasks",
-            "In random.seed",
-            "In a string only",
-            "In print()"
+            "To make results predictable and repeatable",
+            "To install random",
+            "To make a package",
+            "To speed up code"
           ],
           "answer": 0,
-          "explain": "self.tasks is the list that holds the Task objects."
+          "explain": "A fixed seed ensures the pseudorandom number generator produces identical output on every run."
         },
         {
-          "q": "Which value marks a completed task in this project?",
+          "q": "When does code inside if __name__ == '__main__': execute?",
           "options": [
-            "task.done = True",
-            "task.title = True",
-            "task = None",
-            "print(True)"
+            "When the file is executed directly as the main script",
+            "Only when imported by another file",
+            "Only in third-party packages",
+            "Never"
           ],
           "answer": 0,
-          "explain": "The done attribute records whether a task has been completed."
+          "explain": "Python sets __name__ to '__main__' only when the script is run directly."
         }
       ],
       "exercise": {
-        "prompt": "<p>Create a <code>Task</code> class with <code>title</code>, <code>done</code>, and <code>__str__</code> that returns <code>[x] title</code> when done and <code>[ ] title</code> otherwise. Create a <code>TodoList</code> class with <code>add</code> and <code>complete</code> methods. Add <strong>Plan trip</strong>, complete it, and print exactly <strong>[x] Plan trip</strong>.</p>",
-        "starter": "# Define Task and TodoList\n# Add and complete the requested task\n",
-        "solution": "class Task:\n    def __init__(self, title):\n        self.title = title\n        self.done = False\n\n    def __str__(self):\n        mark = \"x\" if self.done else \" \"\n        return f\"[{mark}] {self.title}\"\n\nclass TodoList:\n    def __init__(self):\n        self.tasks = []\n\n    def add(self, title):\n        self.tasks.append(Task(title))\n\n    def complete(self, title):\n        for task in self.tasks:\n            if task.title == title:\n                task.done = True\n\ntodo = TodoList()\ntodo.add(\"Plan trip\")\ntodo.complete(\"Plan trip\")\nprint(todo.tasks[0])\n",
-        "expectedOutput": "[x] Plan trip",
+        "prompt": "<p>Import the <code>math</code> module. Use <code>math.floor</code> to round <code>6.9</code> down, then print the result.</p><p>Expected output: <code>6</code></p>",
+        "starter": "# Write your code below\n",
+        "solution": "import math\n\nprint(math.floor(6.9))\n",
+        "expectedOutput": "6",
         "hints": [
-          "Give each Task a title and set done to False at first.",
-          "Make __str__ choose x when self.done is True and a space otherwise.",
-          "In complete, loop through self.tasks and set task.done = True when titles match."
+          "Importing a module lets you access its functions with module.function_name.",
+          "math.floor returns the whole number below a decimal value.",
+          "Use import math, then print(math.floor(6.9))."
         ],
-        "tests": "assert len(todo.tasks) == 1, \"Add one task to the list.\"\nassert todo.tasks[0].title == 'Plan trip', \"The task title should be Plan trip.\"\nassert todo.tasks[0].done is True, \"Complete the task before printing it.\"\nassert OUTPUT.strip() == '[x] Plan trip', \"Use __str__ to print the completed task in the requested format.\"\n"
+        "tests": "assert 'math' in globals(), \"Import the math module so it is available by name.\"\nassert math.floor(6.9) == 6, \"Use math.floor to round 6.9 down to 6.\"\nassert '6' in OUTPUT.strip(), \"Print the result of rounding 6.9 down.\""
+      }
+    },
+    {
+      "id": "decorators",
+      "title": "Decorators & Function Wrappers",
+      "summary": "Master metaprogramming with Python decorators: first-class closures, the @ syntax, preserving metadata with functools.wraps, and logging/timing wrappers.",
+      "minutes": 30,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "What is a Decorator?"
+        },
+        {
+          "type": "text",
+          "html": "<p>A <strong>decorator</strong> is a function that takes another function as an argument, extends or alters its behavior without modifying its source code, and returns a new callable. They are the cornerstone of production Python frameworks (Flask routes, Django authentication, pytest fixtures, and FastAPI endpoints).</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Closures and Function Wrappers"
+        },
+        {
+          "type": "text",
+          "html": "<p>Because functions in Python are first-class citizens, a function can define an inner function (a closure) and return it.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def announce(func):\n    def wrapper():\n        print(\">> Execution started\")\n        func()\n        print(\">> Execution completed\")\n    return wrapper\n\n@announce\ndef task():\n    print(\"Processing sensitive data...\")\n\ntask()\n",
+          "runnable": true,
+          "caption": "Basic decorator wrapping execution.",
+          "output": ">> Execution started\nProcessing sensitive data...\n>> Execution completed"
+        },
+        {
+          "type": "heading",
+          "text": "2. Preserving Metadata with @functools.wraps"
+        },
+        {
+          "type": "text",
+          "html": "<p>When a wrapper replaces the original function, the original <code>__name__</code> and <code>__doc__</code> are lost and replaced by <code>'wrapper'</code>. Production decorators ALWAYS apply <code>@functools.wraps(func)</code> to copy the original identity.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import functools\n\ndef logger(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        print(f\"[LOG] Calling {func.__name__}\")\n        return func(*args, **kwargs)\n    return wrapper\n\n@logger\ndef greet(name):\n    \"\"\"Return greeting string.\"\"\"\n    return f\"Hello, {name}!\"\n\nprint(greet(\"Zayd\"))\nprint(\"Function name preserved:\", greet.__name__)\n",
+          "runnable": true,
+          "caption": "Using @functools.wraps to preserve function identity.",
+          "output": "[LOG] Calling greet\nHello, Zayd!\nFunction name preserved: greet"
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "html": "<p><strong>Decorator Chaining:</strong> You can apply multiple decorators by stacking them: <code>@auth</code> followed by <code>@cache</code>. They are executed from the bottom up (closest to the function first)!</p>"
+        }
+      ],
+      "keyPoints": [
+        "Decorators accept a function, wrap its execution with additional behavior, and return a callable.",
+        "The @decorator syntax is syntactic sugar for func = decorator(func).",
+        "Always decorate inner wrappers with @functools.wraps(func) to preserve name and docstring.",
+        "Decorators accept *args and **kwargs to support functions with any signature."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Write a decorator <code>uppercase_result(func)</code> that takes a function returning a string and returns its output converted to uppercase with <code>.upper()</code>. Apply it to <code>@uppercase_result def get_role(): return 'admin'</code> and print <code>get_role()</code>.</p>",
+        "starter": "import functools\n\n# Define uppercase_result decorator\n# Apply to get_role() and print get_role()\n",
+        "solution": "import functools\n\ndef uppercase_result(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        return func(*args, **kwargs).upper()\n    return wrapper\n\n@uppercase_result\ndef get_role():\n    return \"admin\"\n\nprint(get_role())\n",
+        "expectedOutput": "ADMIN",
+        "hints": [
+          "def wrapper(*args, **kwargs): return func(*args, **kwargs).upper()",
+          "Apply @functools.wraps(func) to wrapper.",
+          "print(get_role()) will print ADMIN."
+        ],
+        "tests": "assert get_role() == 'ADMIN', 'get_role() must return ADMIN.'\nassert OUTPUT.strip() == 'ADMIN', 'Output must match exactly.'"
+      }
+    },
+    {
+      "id": "generator-expressions",
+      "title": "Generator Expressions & Lazy Evaluation",
+      "summary": "Master memory-efficient stream processing: generator expressions vs list comprehensions, lazy consumption, and processing massive datasets in O(1) space.",
+      "minutes": 25,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Memory Efficiency: Lists vs. Generators"
+        },
+        {
+          "type": "text",
+          "html": "<p>A list comprehension <code>[x for x in data]</code> evaluates all elements immediately and stores the entire collection in RAM. If processing millions of records or large files, this can crash your server with an Out-of-Memory (OOM) error.</p><p>A <strong>generator expression</strong> <code>(x for x in data)</code> looks almost identical but uses parentheses. It produces elements <strong>one at a time on demand (lazy evaluation)</strong> in <code>O(1)</code> constant memory!</p>"
+        },
+        {
+          "type": "heading",
+          "text": "1. Creating and Consuming Generator Expressions"
+        },
+        {
+          "type": "text",
+          "html": "<p>Generator expressions implement Python's iterator protocol and can be consumed via <code>next()</code>, <code>for</code> loops, or aggregation built-ins like <code>sum()</code>, <code>min()</code>, and <code>max()</code>.</p>"
+        },
+        {
+          "type": "code",
+          "code": "squares_gen = (x**2 for x in range(1, 5))\nprint(\"First item:\", next(squares_gen))\nprint(\"Second item:\", next(squares_gen))\nprint(\"Remaining items:\", list(squares_gen))\n",
+          "runnable": true,
+          "caption": "Consuming a generator expression on demand.",
+          "output": "First item: 1\nSecond item: 4\nRemaining items: [9, 16]"
+        },
+        {
+          "type": "heading",
+          "text": "2. Passing Generators Directly to Built-ins"
+        },
+        {
+          "type": "text",
+          "html": "<p>When a generator expression is the sole argument to a function like <code>sum()</code> or <code>join()</code>, the outer parentheses can be omitted, creating clean, idiomatic expressions.</p>"
+        },
+        {
+          "type": "code",
+          "code": "words = [\"python\", \"is\", \"fast\"]\nsentence = \" \".join(w.capitalize() for w in words)\ntotal_chars = sum(len(w) for w in words)\nprint(\"Sentence:\", sentence)\nprint(\"Total characters:\", total_chars)\n",
+          "runnable": true,
+          "caption": "Passing generator expressions into aggregation functions without extra brackets.",
+          "output": "Sentence: Python Is Fast\nTotal characters: 12"
+        },
+        {
+          "type": "note",
+          "tone": "warn",
+          "html": "<p><strong>One-Time Consumption:</strong> Generators are single-use iterators. Once exhausted, attempting to loop over them again yields nothing! If you need to iterate over the items multiple times, convert them to a list or recreate the generator.</p>"
+        }
+      ],
+      "keyPoints": [
+        "Generator expressions use parentheses (expr for item in iter) and evaluate lazily.",
+        "They require O(1) constant memory regardless of whether processing 10 items or 10 billion items.",
+        "Generators are single-pass: once consumed, they cannot be rewound or restarted.",
+        "Functions like sum(), min(), max(), and str.join() consume generator expressions directly."
+      ],
+      "quiz": [],
+      "exercise": {
+        "prompt": "<p>Given a list of log entries <code>logs = [\"INFO: ok\", \"WARN: low disk\", \"INFO: retry\", \"WARN: timeout\"]</code>, create a generator expression <code>warnings</code> that filters lines starting with <code>\"WARN:\"</code>, strips the prefix with <code>.replace(\"WARN: \", \"\")</code>, and print the joined warnings separated by a comma: <code>low disk, timeout</code>.</p>",
+        "starter": "logs = [\"INFO: ok\", \"WARN: low disk\", \"INFO: retry\", \"WARN: timeout\"]\n# Create generator expression warnings and print joined result\n",
+        "solution": "logs = [\"INFO: ok\", \"WARN: low disk\", \"INFO: retry\", \"WARN: timeout\"]\nwarnings = (line.replace(\"WARN: \", \"\") for line in logs if line.startswith(\"WARN:\"))\nprint(\", \".join(warnings))\n",
+        "expectedOutput": "low disk, timeout",
+        "hints": [
+          "Use (line.replace('WARN: ', '') for line in logs if line.startswith('WARN:')).",
+          "Use ', '.join(...) to format the output.",
+          "Output should be 'low disk, timeout'."
+        ],
+        "tests": "assert OUTPUT.strip() == 'low disk, timeout', 'Output must match exactly.'"
       }
     }
   ]

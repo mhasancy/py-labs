@@ -1,0 +1,145 @@
+{
+  "lessonId": "dictionaries",
+  "questions": [
+    {
+      "q": "What data structure does a Python dictionary implement under the hood?",
+      "options": [
+        "A linked list",
+        "A binary search tree",
+        "A hash table",
+        "A contiguous array"
+      ],
+      "answer": 2,
+      "explain": "Dictionaries in Python are implemented as hash tables, allowing O(1) average-time lookups.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "dictionaries-q1"
+    },
+    {
+      "q": "What does this print?<pre>user = {\"name\": \"Sara\", \"age\": 22}\nprint(user[\"name\"])</pre>",
+      "options": [
+        "name",
+        "Sara",
+        "22",
+        "user"
+      ],
+      "answer": 1,
+      "explain": "Accessing user['name'] retrieves the value associated with key 'name'.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "dictionaries-q2"
+    },
+    {
+      "q": "What happens when you look up a key that does not exist using square brackets dict[key]?",
+      "options": [
+        "Returns None",
+        "Returns 0",
+        "Raises a KeyError",
+        "Creates the key with value None"
+      ],
+      "answer": 2,
+      "explain": "Bracket notation raises KeyError if the key is not in the dictionary.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "dictionaries-q3"
+    },
+    {
+      "q": "What does this print?<pre>info = {}\ninfo[\"score\"] = 100\nprint(len(info))</pre>",
+      "options": [
+        "0",
+        "1",
+        "100",
+        "2"
+      ],
+      "answer": 1,
+      "explain": "Adding a key-value pair increases the dictionary size to 1.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "dictionaries-q4"
+    },
+    {
+      "q": "What does this print?<pre>d = {\"a\": 1, \"b\": 2}\nprint(\"a\" in d)</pre>",
+      "options": [
+        "False",
+        "1",
+        "True",
+        "None"
+      ],
+      "answer": 2,
+      "explain": "The 'in' operator checks whether a key exists in the dictionary.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "dictionaries-q5"
+    },
+    {
+      "q": "Which of the following CANNOT be used as a dictionary key?",
+      "options": [
+        "\"username\"",
+        "42",
+        "(1, 2)",
+        "[1, 2]"
+      ],
+      "answer": 3,
+      "explain": "Lists are mutable and therefore unhashable. Dictionary keys must be immutable/hashable.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "dictionaries-q6"
+    },
+    {
+      "q": "Which line has a bug if you want to avoid a KeyError when reading an optional key?",
+      "options": [
+        "val = d.get(\"missing\", 0)",
+        "val = d[\"missing\"]",
+        "val = d.get(\"missing\")",
+        "val = d.setdefault(\"missing\", 0)"
+      ],
+      "answer": 1,
+      "explain": "d['missing'] raises a KeyError when 'missing' does not exist. Use .get() instead.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "dictionaries-q7"
+    },
+    {
+      "q": "What does this print?<pre>d = {\"x\": 10}\nd[\"x\"] = 20\nprint(d[\"x\"])</pre>",
+      "options": [
+        "10",
+        "20",
+        "30",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "Assigning to an existing key replaces its previous value.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "dictionaries-q8"
+    },
+    {
+      "q": "Which syntax correctly initializes a dictionary with keys 'x' and 'y'?",
+      "options": [
+        "dict(x=1, y=2)",
+        "{x: 1, y: 2}",
+        "dict(['x', 1], ['y', 2])",
+        "{\"x\" = 1, \"y\" = 2}"
+      ],
+      "answer": 0,
+      "explain": "dict(x=1, y=2) is a valid, clean constructor syntax in Python.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "dictionaries-q9"
+    },
+    {
+      "q": "What does this print?<pre>counts = {\"a\": 1, \"b\": 2}\nprint(sum(counts.values()))</pre>",
+      "options": [
+        "3",
+        "2",
+        "ab",
+        "1"
+      ],
+      "answer": 0,
+      "explain": "counts.values() yields [1, 2]. sum(1, 2) is 3.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "dictionaries-q10"
+    }
+  ]
+}

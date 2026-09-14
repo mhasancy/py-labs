@@ -1,0 +1,145 @@
+{
+  "lessonId": "data-pipeline",
+  "questions": [
+    {
+      "q": "In data engineering, what does the acronym ETL stand for?",
+      "options": [
+        "Extract, Transform, Load",
+        "Execute, Test, Log",
+        "Evaluate, Transfer, Locate",
+        "Encrypt, Terminate, Launch"
+      ],
+      "answer": 0,
+      "explain": "ETL stands for Extract (fetch raw data), Transform (clean and normalize), and Load (save structured output).",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "data-pipeline-q1"
+    },
+    {
+      "q": "What does this print?<pre>raw = [\" 10 \", \"20\", \"  30  \"]\nclean = [int(x.strip()) for x in raw]\nprint(sum(clean))</pre>",
+      "options": [
+        "102030",
+        "60",
+        "30",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "Strips and casts to integers [10, 20, 30]. Their sum is 60.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "data-pipeline-q2"
+    },
+    {
+      "q": "What is the benefit of filtering invalid or corrupted records early in a data pipeline?",
+      "options": [
+        "Slows down execution",
+        "Uses more CPU",
+        "Prevents crashes and bad calculations downstream",
+        "Duplicates rows"
+      ],
+      "answer": 2,
+      "explain": "Early validation ensures subsequent transformations only operate on clean, conforming records.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "data-pipeline-q3"
+    },
+    {
+      "q": "What does this print?<pre>records = [{\"val\": 5}, {\"val\": None}, {\"val\": 15}]\nvalid = [r[\"val\"] for r in records if r[\"val\"] is not None]\nprint(len(valid))</pre>",
+      "options": [
+        "3",
+        "0",
+        "1",
+        "2"
+      ],
+      "answer": 3,
+      "explain": "The filter drops the record with None, leaving 2 valid entries.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "data-pipeline-q4"
+    },
+    {
+      "q": "Why use generator pipelines (generator expressions) over lists for multi-step processing of huge files?",
+      "options": [
+        "They stream one item at a time through the pipeline, requiring minimal memory",
+        "They automatically parallelize across GPUs",
+        "They write directly to disk",
+        "They bypass Python security"
+      ],
+      "answer": 0,
+      "explain": "Chained generators stream records lazily, avoiding holding massive datasets in memory at once.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "data-pipeline-q5"
+    },
+    {
+      "q": "What does this print?<pre>lines = [\"user1,SUCCESS\", \"user2,FAIL\", \"user3,SUCCESS\"]\nsuccesses = sum(1 for line in lines if \"SUCCESS\" in line)\nprint(successes)</pre>",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "There are 2 lines containing 'SUCCESS'.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "data-pipeline-q6"
+    },
+    {
+      "q": "Which line has a bug when calculating average score from list scores if scores may be empty?",
+      "options": [
+        "avg = sum(scores) / len(scores) if scores else 0.0",
+        "avg = 0.0 if not scores else sum(scores) / len(scores)",
+        "avg = sum(scores) / len(scores)",
+        "avg = sum(scores) / max(len(scores), 1)"
+      ],
+      "answer": 2,
+      "explain": "Dividing by len(scores) without checking raises ZeroDivisionError when scores is empty.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "data-pipeline-q7"
+    },
+    {
+      "q": "What does this print?<pre>data = [\"apple\", \"banana\", \"apricot\"]\nby_letter = {}\nfor word in data:\n    by_letter.setdefault(word[0], []).append(word)\nprint(len(by_letter[\"a\"]))</pre>",
+      "options": [
+        "1",
+        "0",
+        "3",
+        "2"
+      ],
+      "answer": 3,
+      "explain": "Words starting with 'a' are 'apple' and 'apricot' (2 words).",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "data-pipeline-q8"
+    },
+    {
+      "q": "Which tool in standard library itertools helps chunk large streams into smaller batches?",
+      "options": [
+        "itertools.batched",
+        "itertools.chunk",
+        "itertools.split",
+        "itertools.group"
+      ],
+      "answer": 0,
+      "explain": "itertools.batched (introduced in Python 3.12) cleanly divides an iterable into fixed-size batches.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "data-pipeline-q9"
+    },
+    {
+      "q": "What does this print?<pre>rows = [(\"A\", 10), (\"B\", 20), (\"A\", 30)]\ntotals = {}\nfor cat, val in rows:\n    totals[cat] = totals.get(cat, 0) + val\nprint(totals[\"A\"])</pre>",
+      "options": [
+        "10",
+        "40",
+        "30",
+        "20"
+      ],
+      "answer": 1,
+      "explain": "Category 'A' accumulates 10 + 30 = 40.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "data-pipeline-q10"
+    }
+  ]
+}

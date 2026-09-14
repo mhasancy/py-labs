@@ -1,0 +1,145 @@
+{
+  "lessonId": "nested-data-structures",
+  "questions": [
+    {
+      "q": "How do you access the second element of a list nested inside a dictionary at key 'scores'?",
+      "options": [
+        "data['scores'][1]",
+        "data['scores', 1]",
+        "data[1]['scores']",
+        "data.scores.1"
+      ],
+      "answer": 0,
+      "explain": "data['scores'] retrieves the list, and [1] accesses the element at index 1.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "nested-data-structures-q1"
+    },
+    {
+      "q": "What does this print?<pre>matrix = [[1, 2], [3, 4]]\nprint(matrix[1][0])</pre>",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 2,
+      "explain": "matrix[1] is the second row [3, 4], and [0] is its first element 3.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "nested-data-structures-q2"
+    },
+    {
+      "q": "What does this print?<pre>users = [{\"id\": 1, \"name\": \"Ali\"}, {\"id\": 2, \"name\": \"Bo\"}]\nprint(users[0][\"name\"])</pre>",
+      "options": [
+        "Bo",
+        "Ali",
+        "1",
+        "name"
+      ],
+      "answer": 1,
+      "explain": "users[0] is {'id': 1, 'name': 'Ali'}, and ['name'] returns 'Ali'.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "nested-data-structures-q3"
+    },
+    {
+      "q": "What does this print?<pre>data = {\"user\": {\"address\": {\"city\": \"Dhaka\"}}}\nprint(data[\"user\"][\"address\"][\"city\"])</pre>",
+      "options": [
+        "user",
+        "address",
+        "Dhaka",
+        "city"
+      ],
+      "answer": 2,
+      "explain": "Chaining dictionary lookups navigates deep into the nested hierarchy.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "nested-data-structures-q4"
+    },
+    {
+      "q": "What does this print?<pre>grid = [[0] * 2 for _ in range(2)]\ngrid[0][0] = 9\nprint(grid[1][0])</pre>",
+      "options": [
+        "9",
+        "0",
+        "[9, 0]",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "List comprehensions create independent row lists. Changing grid[0][0] leaves row 1 untouched (0).",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "nested-data-structures-q5"
+    },
+    {
+      "q": "What bug occurs when initializing a 2D matrix with grid = [[0] * 3] * 3?",
+      "options": [
+        "SyntaxError occurs immediately",
+        "Modifying one row changes all 3 rows because the same row list was repeated",
+        "The list is created read-only",
+        "It only creates a 1D list"
+      ],
+      "answer": 1,
+      "explain": "Multiplying an inner list ([...] * 3) copies references to the exact same list 3 times!",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "nested-data-structures-q6"
+    },
+    {
+      "q": "Which line has a bug if a nested key 'address' might be missing from user_dict?",
+      "options": [
+        "city = user_dict.get('address', {}).get('city')",
+        "city = user_dict['address']['city']",
+        "city = user_dict.get('address', {}).get('city', 'Unknown')",
+        "city = user_dict['address'].get('city') if 'address' in user_dict else None"
+      ],
+      "answer": 1,
+      "explain": "If 'address' is missing, user_dict['address'] throws a KeyError.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "nested-data-structures-q7"
+    },
+    {
+      "q": "What does this print?<pre>catalog = {\"books\": [{\"title\": \"A\"}, {\"title\": \"B\"}]}\nprint([b[\"title\"] for b in catalog[\"books\"]])</pre>",
+      "options": [
+        "['title', 'title']",
+        "['A', 'B']",
+        "['A']",
+        "['B']"
+      ],
+      "answer": 1,
+      "explain": "The list comprehension extracts the 'title' value from each book dictionary.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "nested-data-structures-q8"
+    },
+    {
+      "q": "Which comprehension safely flattens a 2D list of numbers matrix = [[1, 2], [3, 4]]?",
+      "options": [
+        "[x for row in matrix for x in row]",
+        "[x for x in row for row in matrix]",
+        "[matrix[i][j] for i, j in matrix]",
+        "flatten(matrix)"
+      ],
+      "answer": 0,
+      "explain": "The nested comprehension iterates over each row in matrix, then each x in row.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "nested-data-structures-q9"
+    },
+    {
+      "q": "What does this print?<pre>matrix = [[1, 2], [3, 4]]\nflat = [x for row in matrix for x in row]\nprint(sum(flat))</pre>",
+      "options": [
+        "10",
+        "6",
+        "4",
+        "24"
+      ],
+      "answer": 0,
+      "explain": "flat is [1, 2, 3, 4]. 1 + 2 + 3 + 4 = 10.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "nested-data-structures-q10"
+    }
+  ]
+}

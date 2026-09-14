@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { Badge, ButtonLink, Card, PageHeader, Progress } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import { CHEATSHEETS, LESSONS, MODULES } from "@/content";
+import { CHEATSHEETS, LESSONS, MODULES, STATS } from "@/content";
 import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
@@ -36,7 +36,7 @@ export default async function CoursePage() {
       <PageHeader
         eyebrow="Course Curriculum"
         title="Course Curriculum & Outline"
-        lead="Six modules that move from your first expressions to programs you can structure, test and improve."
+        lead={`${STATS.modules} comprehensive modules that take you from your first expression to production applications, protocols, algorithms, and capstones.`}
         actions={
           <>
             <ButtonLink href="/practice">
@@ -251,7 +251,7 @@ export default async function CoursePage() {
                 <Badge tone="primary">Capstone & Graduation</Badge>
               </div>
               <p className="text-xs leading-relaxed text-muted-fg max-w-xl">
-                Complete all 29 lessons across 6 modules and pass the Comprehensive Final Exam with 80%+ to earn your verified PyLabs certificate.
+                Complete all {STATS.lessons} lessons across {STATS.modules} modules and pass the Comprehensive Final Exam with 80%+ to earn your verified PyLabs certificate.
               </p>
             </div>
           </div>

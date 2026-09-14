@@ -1,0 +1,145 @@
+{
+  "lessonId": "generator-expressions",
+  "questions": [
+    {
+      "q": "What is the primary difference between a list comprehension and a generator expression?",
+      "options": [
+        "Comprehensions use parentheses, generators use brackets",
+        "Comprehensions build the whole list in memory; generators produce items lazily on demand",
+        "Generators are always slower",
+        "There is no difference"
+      ],
+      "answer": 1,
+      "explain": "Generator expressions evaluate lazily, consuming virtually zero memory regardless of sequence size.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "generator-expressions-q1"
+    },
+    {
+      "q": "What does this print?<pre>gen = (x * 2 for x in range(3))\nprint(next(gen))</pre>",
+      "options": [
+        "0",
+        "2",
+        "4",
+        "[0, 2, 4]"
+      ],
+      "answer": 0,
+      "explain": "For range(3), the first item is 0. 0 * 2 = 0.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "generator-expressions-q2"
+    },
+    {
+      "q": "What does this print?<pre>gen = (x for x in [10, 20])\nprint(sum(gen))</pre>",
+      "options": [
+        "10",
+        "20",
+        "30",
+        "0"
+      ],
+      "answer": 2,
+      "explain": "sum() exhausts the generator: 10 + 20 = 30.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "generator-expressions-q3"
+    },
+    {
+      "q": "What happens when you call next() on an exhausted generator?",
+      "options": [
+        "Returns None",
+        "Starts over from the beginning",
+        "Raises StopIteration",
+        "Returns 0"
+      ],
+      "answer": 2,
+      "explain": "Iterators and generators raise StopIteration when there are no more items.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "generator-expressions-q4"
+    },
+    {
+      "q": "What does this print?<pre>gen = (x for x in range(5) if x % 2 != 0)\nprint(list(gen))</pre>",
+      "options": [
+        "[0, 2, 4]",
+        "[1, 3]",
+        "[1, 2, 3]",
+        "[5]"
+      ],
+      "answer": 1,
+      "explain": "Odd numbers under 5 are 1 and 3.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "generator-expressions-q5"
+    },
+    {
+      "q": "Can a generator expression be rewound or iterated over a second time?",
+      "options": [
+        "Yes, using gen.reset()",
+        "No, generators are one-pass streams that are exhausted after consumption",
+        "Yes, using the rewind() built-in",
+        "Only if created with range()"
+      ],
+      "answer": 1,
+      "explain": "Generators can only be consumed once. A second pass yields nothing.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "generator-expressions-q6"
+    },
+    {
+      "q": "Which line has a bug if you want to inspect element at index 2 of a generator g?",
+      "options": [
+        "val = list(g)[2]",
+        "val = g[2]",
+        "for i, x in enumerate(g): if i == 2: val = x; break",
+        "import itertools; val = next(itertools.islice(g, 2, 3))"
+      ],
+      "answer": 1,
+      "explain": "Generators do not support indexing (g[2] raises TypeError: 'generator' object is not subscriptable).",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "generator-expressions-q7"
+    },
+    {
+      "q": "What does this print?<pre>gen = (x * 10 for x in [1, 2])\na = next(gen)\nb = next(gen)\nprint(a + b)</pre>",
+      "options": [
+        "30",
+        "10",
+        "20",
+        "Error"
+      ],
+      "answer": 0,
+      "explain": "First next() yields 10, second yields 20. 10 + 20 = 30.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "generator-expressions-q8"
+    },
+    {
+      "q": "Which syntax passes a generator expression directly to sum() without duplicate parentheses?",
+      "options": [
+        "sum((x for x in nums))",
+        "sum(x for x in nums)",
+        "sum[x for x in nums]",
+        "sum{x for x in nums}"
+      ],
+      "answer": 1,
+      "explain": "When a generator expression is the single argument to a function, outer parentheses can be omitted.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "generator-expressions-q9"
+    },
+    {
+      "q": "What does this print?<pre>gen = (len(w) for w in [\"a\", \"bb\"])\nprint(max(gen))</pre>",
+      "options": [
+        "2",
+        "1",
+        "\"bb\"",
+        "3"
+      ],
+      "answer": 0,
+      "explain": "Lengths are 1 and 2. max(1, 2) is 2.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "generator-expressions-q10"
+    }
+  ]
+}
