@@ -29,8 +29,9 @@ export const XP_VALUES = {
   DOCS_TIMER: 15,
   DOCS_MINUTES: 10,
   // Quiz awards live in the atomic finalization statement (assessment.ts:
-  // +5 per improved best-score answer, +15 first perfect per scope/target),
-  // not in a separate calculator, so no QUIZ_* keys belong here.
+  // first completed attempt only — +2 per correct, -2 per incorrect floored
+  // at zero, +10 first perfect) and reach user_learning_stats.xp through the
+  // migration 0024 receipt trigger, so no QUIZ_* keys belong here.
   ACCOUNT_ACTION: 10,
   MEANINGFUL_NAME_REWARD: 20,
   NON_MEANINGFUL_NAME_PENALTY: -20,

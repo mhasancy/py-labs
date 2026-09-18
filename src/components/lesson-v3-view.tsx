@@ -1,7 +1,7 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Clock,
@@ -44,6 +44,11 @@ function cleanHeading(title: string): string {
   return title.replace(/^[\p{Extended_Pictographic}\u{1F7E0}-\u{1F7E4}\u{1F534}]\s*/u, "").trim();
 }
 
+// Shared keyboard-focus affordance for every hand-rolled control on this page
+// (mirrors the focus-visible treatment of the ui.tsx primitives).
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+
 export function LessonV3View({ lesson }: { lesson: Lesson }) {
   const enriched = (lessonData as any).enriched_content || {};
   const workedExamples = enriched.worked_examples || [];
@@ -59,6 +64,15 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
   const [activeDimension, setActiveDimension] = useState<number>(0);
   const [copiedSnippet, setCopiedSnippet] = useState<string | null>(null);
   const [isNavHidden, setIsNavHidden] = useState<boolean>(false);
+
+  // Pending "Copied!" confirmation timer; cleared on unmount so a settled
+  // timeout can never touch unmounted state.
+  const copyTimerRef = useRef<number | null>(null);
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   // Active Section ScrollSpy & Site Navbar Hide Tracking
   useEffect(() => {
@@ -91,30 +105,65 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
       observer.observe(header, { attributes: true, attributeFilter: ["data-nav-hidden"] });
     }
 
+    // Batch scroll work into animation frames so fast scrolling never queues
+    // a storm of layout reads and state updates.
+    let raf = 0;
     const handleScroll = () => {
-      checkNavHidden();
-      const scrollPos = window.scrollY + 120;
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sections[i]);
-        if (el && el.offsetTop <= scrollPos) {
-          setActiveSection(sections[i]);
-          break;
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => {
+        raf = 0;
+        checkNavHidden();
+        const scrollPos = window.scrollY + 120;
+        for (let i = sections.length - 1; i >= 0; i--) {
+          const el = document.getElementById(sections[i]);
+          if (el && el.offsetTop <= scrollPos) {
+            setActiveSection(sections[i]);
+            break;
+          }
         }
-      }
+      });
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
+      if (raf) window.cancelAnimationFrame(raf);
       window.removeEventListener("scroll", handleScroll);
       observer?.disconnect();
     };
   }, []);
 
+  // Only confirm "Copied!" after the clipboard write actually resolves, so the
+  // control never announces a false success.
   const handleCopy = (text: string, id: string) => {
-    void navigator.clipboard.writeText(text);
-    setCopiedSnippet(id);
-    setTimeout(() => setCopiedSnippet(null), 2000);
+    navigator.clipboard
+      .writeText(text)
+      .then(() => {
+        setCopiedSnippet(id);
+        if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = window.setTimeout(() => {
+          copyTimerRef.current = null;
+          setCopiedSnippet(null);
+        }, 2000);
+      })
+      .catch(() => {
+        // Clipboard unavailable (permission/insecure context): keep the
+        // control in its neutral state instead of faking a success.
+      });
   };
+
+  // Honor prefers-reduced-motion: jump instantly instead of animating the
+  // scroll (the global CSS reduced-motion block cannot override JS scrolling).
+  const scrollToSection = useCallback(
+    (sectionId: string) => {
+      const el = document.getElementById(sectionId);
+      if (!el) return;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const offset = isNavHidden ? 60 : 110;
+      const y = el.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top: y, behavior: reduceMotion ? "auto" : "smooth" });
+    },
+    [isNavHidden],
+  );
 
   const quickNavItems = [
     { id: "foundations", label: "Foundations" },
@@ -289,7 +338,10 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
           >
             Version 2 (Enhanced)
           </Link>
-          <span className="px-3.5 py-1.5 rounded-lg bg-primary text-primary-fg font-semibold shadow-xs flex items-center gap-1.5">
+          <span
+            aria-current="page"
+            className="px-3.5 py-1.5 rounded-lg bg-primary text-primary-fg font-semibold shadow-xs flex items-center gap-1.5"
+          >
             <Sparkles size={13} className="text-primary-fg" />
             <span>Version 3 (Next-Gen)</span>
           </span>
@@ -350,7 +402,9 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
             <div className="flex items-center gap-2 text-primary text-xs font-semibold uppercase tracking-wider">
               <Clock size={14} /> Estimated Time
             </div>
-            <div className="mt-2 text-2xl font-extrabold text-foreground">45 Minutes</div>
+            <div className="mt-2 text-2xl font-extrabold text-foreground tabular-nums">
+              {lesson.minutes} Minutes
+            </div>
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-2xl border border-border bg-card/90 p-4 shadow-xs">
@@ -364,8 +418,12 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
             <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
-            <div className="mt-2 text-2xl font-extrabold text-foreground">15 Questions</div>
-            <div className="text-xs text-muted-fg mt-0.5">+50 XP Potential</div>
+            <div className="mt-2 text-2xl font-extrabold text-foreground tabular-nums">
+              {lesson.quiz.length} Questions
+            </div>
+            <div className="text-xs text-muted-fg mt-0.5">
+              +{lesson.quiz.length * 2 + 10} XP Potential
+            </div>
           </div>
         </div>
 
@@ -387,16 +445,12 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
               <button
                 key={item.id}
                 type="button"
+                aria-current={isActive ? "true" : undefined}
                 onClick={() => {
                   setActiveSection(item.id);
-                  const el = document.getElementById(item.id);
-                  if (el) {
-                    const offset = isNavHidden ? 60 : 110;
-                    const y = el.getBoundingClientRect().top + window.scrollY - offset;
-                    window.scrollTo({ top: y, behavior: "smooth" });
-                  }
+                  scrollToSection(item.id);
                 }}
-                className={`shrink-0 px-2 lg:px-2.5 py-1 rounded-xl text-[11px] font-medium transition-all cursor-pointer ${
+                className={`shrink-0 px-2 lg:px-2.5 py-1 rounded-xl text-[11px] font-medium transition-all cursor-pointer ${focusRing} ${
                   isActive
                     ? "bg-primary text-primary-fg shadow-xs font-bold scale-[1.02]"
                     : "bg-bg-subtle text-muted-fg hover:text-foreground hover:bg-bg-subtle/80 border border-border"
@@ -543,11 +597,16 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
           </div>
 
           {/* Interactive Code Banner */}
-          <div className="rounded-2xl border border-border bg-bg-subtle/80 p-4 sm:p-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base font-mono">
+          <div
+            role="group"
+            aria-label="Parts of the print statement: select one to inspect"
+            className="rounded-2xl border border-border bg-bg-subtle/80 p-4 sm:p-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base font-mono"
+          >
             <button
               type="button"
+              aria-pressed={activeToken === "command"}
               onClick={() => setActiveToken("command")}
-              className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "command"
                   ? "bg-primary text-primary-fg ring-4 ring-primary/20 scale-105 shadow-md font-bold"
                   : "bg-card text-primary hover:bg-card/80 border border-border"
@@ -557,8 +616,9 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
             </button>
             <button
               type="button"
+              aria-pressed={activeToken === "parens"}
               onClick={() => setActiveToken("parens")}
-              className={`px-2.5 py-1.5 rounded-xl transition-all cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "parens"
                   ? "bg-amber-500 text-white ring-4 ring-amber-500/20 scale-105 shadow-md font-bold"
                   : "bg-card text-amber-500 hover:bg-card/80 border border-border"
@@ -568,8 +628,9 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
             </button>
             <button
               type="button"
+              aria-pressed={activeToken === "string"}
               onClick={() => setActiveToken("string")}
-              className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "string"
                   ? "bg-emerald-600 text-white ring-4 ring-emerald-500/20 scale-105 shadow-md font-bold"
                   : "bg-card text-emerald-600 dark:text-emerald-400 hover:bg-card/80 border border-border"
@@ -579,8 +640,9 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
             </button>
             <button
               type="button"
+              aria-pressed={activeToken === "parens"}
               onClick={() => setActiveToken("parens")}
-              className={`px-2.5 py-1.5 rounded-xl transition-all cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "parens"
                   ? "bg-amber-500 text-white ring-4 ring-amber-500/20 scale-105 shadow-md font-bold"
                   : "bg-card text-amber-500 hover:bg-card/80 border border-border"
@@ -666,8 +728,9 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <button
               type="button"
+              aria-pressed={activeToken === "command"}
               onClick={() => setActiveToken("command")}
-              className={`text-left rounded-xl p-3 border transition-all ${
+              className={`text-left rounded-xl p-3 border transition-all ${focusRing} ${
                 activeToken === "command" ? "border-primary bg-primary/10 shadow-xs" : "border-border bg-card hover:bg-bg-subtle"
               }`}
             >
@@ -680,8 +743,9 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
 
             <button
               type="button"
+              aria-pressed={activeToken === "string"}
               onClick={() => setActiveToken("string")}
-              className={`text-left rounded-xl p-3 border transition-all ${
+              className={`text-left rounded-xl p-3 border transition-all ${focusRing} ${
                 activeToken === "string" ? "border-emerald-500 bg-emerald-500/10 shadow-xs" : "border-border bg-card hover:bg-bg-subtle"
               }`}
             >
@@ -694,8 +758,9 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
 
             <button
               type="button"
+              aria-pressed={activeToken === "parens"}
               onClick={() => setActiveToken("parens")}
-              className={`text-left rounded-xl p-3 border transition-all ${
+              className={`text-left rounded-xl p-3 border transition-all ${focusRing} ${
                 activeToken === "parens" ? "border-amber-500 bg-amber-500/10 shadow-xs" : "border-border bg-card hover:bg-bg-subtle"
               }`}
             >
@@ -744,8 +809,9 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
           <div className="flex items-center gap-1.5 bg-bg-subtle p-1 rounded-xl border border-border text-xs sm:text-sm">
             <button
               type="button"
+              aria-pressed={tableMode === "cards"}
               onClick={() => setTableMode("cards")}
-              className={`px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${focusRing} ${
                 tableMode === "cards"
                   ? "bg-card text-foreground shadow-xs border border-border/80 font-bold"
                   : "text-muted-fg hover:text-foreground hover:bg-card/50"
@@ -755,8 +821,9 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
             </button>
             <button
               type="button"
+              aria-pressed={tableMode === "table"}
               onClick={() => setTableMode("table")}
-              className={`px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${focusRing} ${
                 tableMode === "table"
                   ? "bg-card text-foreground shadow-xs border border-border/80 font-bold"
                   : "text-muted-fg hover:text-foreground hover:bg-card/50"
@@ -785,8 +852,9 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
                 <button
                   key={idx}
                   type="button"
+                  aria-pressed={activeDimension === idx}
                   onClick={() => setActiveDimension(idx)}
-                  className={`shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+                  className={`shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${focusRing} ${
                     activeDimension === idx
                       ? "bg-primary text-primary-fg shadow-xs font-bold"
                       : "bg-bg-subtle text-muted-fg hover:text-foreground hover:bg-bg-subtle/80 border border-border"
@@ -861,7 +929,7 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="font-bold text-foreground text-base">
-                    How Python Compares to Low-Level Languages
+                    Dimension-by-Dimension Comparison
                   </h3>
                   <p className="text-xs sm:text-sm text-muted-fg">
                     Understanding what Python does for you compared to languages like C or Rust
@@ -994,8 +1062,9 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
             <div className="flex items-center gap-1.5 bg-bg-subtle/80 p-1 rounded-xl border border-border text-xs">
               <button
                 type="button"
+                aria-pressed={cpythonMode === "stepper"}
                 onClick={() => setCpythonMode("stepper")}
-                className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${focusRing} ${
                   cpythonMode === "stepper"
                     ? "bg-card text-foreground shadow-xs font-bold"
                     : "text-muted-fg hover:text-foreground"
@@ -1005,8 +1074,9 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
               </button>
               <button
                 type="button"
+                aria-pressed={cpythonMode === "flow"}
                 onClick={() => setCpythonMode("flow")}
-                className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${focusRing} ${
                   cpythonMode === "flow"
                     ? "bg-card text-foreground shadow-xs font-bold"
                     : "text-muted-fg hover:text-foreground"
@@ -1027,8 +1097,9 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
                     <button
                       key={st.step}
                       type="button"
+                      aria-pressed={isActive}
                       onClick={() => setActiveStage(st.step)}
-                      className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                      className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${focusRing} ${
                         isActive ? st.btnActive : st.btnInactive
                       }`}
                     >
@@ -1362,8 +1433,10 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
                       </span>
                       <button
                         type="button"
+                        aria-label="Copy code to clipboard"
+                        aria-live="polite"
                         onClick={() => handleCopy(ex.solution, `ex-${actualIdx}`)}
-                        className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-[11px] font-medium hover:bg-bg-subtle transition-colors"
+                        className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-[11px] font-medium hover:bg-bg-subtle transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                       >
                         {copiedSnippet === `ex-${actualIdx}` ? (
                           <>

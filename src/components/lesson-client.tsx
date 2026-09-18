@@ -118,7 +118,8 @@ export function LessonClient({
   }, [lessonId]);
 
   const effectiveMinutes = Math.max(1, Math.ceil((requiredMinutes ?? 5) * 0.9));
-  const requiredSeconds = effectiveMinutes * 60;
+  // Cap at 3 minutes (180s) max for development
+  const requiredSeconds = Math.min(effectiveMinutes * 60, 180);
   const {
     progressPercent,
     isCompleted: timerCompleted,
@@ -137,7 +138,11 @@ export function LessonClient({
     // Reaching the study target completes the lesson by itself: learners asked
     // why waiting out the timer did nothing until they found the button.
     onComplete: () => {
-      if (!doneRef.current) void markComplete();
+      if (!doneRef.current) {
+        setTimeout(() => {
+          if (!doneRef.current) void markComplete();
+        }, 0);
+      }
     },
   });
 

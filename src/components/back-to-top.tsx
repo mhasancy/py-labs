@@ -35,7 +35,7 @@ export function BackToTop() {
           RING_CIRCUMFERENCE * (1 - progress),
         );
       }
-      setVisible(window.scrollY > BACK_TO_TOP_AFTER_PX);
+      setVisible(window.scrollY > BACK_TO_TOP_AFTER_PX && !document.body.hasAttribute("data-feedback-open") && !document.body.hasAttribute("data-popover-open"));
     };
     // Scroll events fire far faster than paint; sample at most once per frame.
     const onScroll = () => {
@@ -45,9 +45,12 @@ export function BackToTop() {
     sync();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, { attributes: true, attributeFilter: ["data-feedback-open", "data-popover-open"] });
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      observer.disconnect();
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, []);
@@ -66,7 +69,7 @@ export function BackToTop() {
       tabIndex={visible ? 0 : -1}
       data-testid="button-back-to-top"
       style={{ zoom: "calc(1 / var(--font-scale, 1))" }}
-      className={`fixed right-[max(1rem,env(safe-area-inset-right,1rem))] bottom-[max(4.75rem,calc(env(safe-area-inset-bottom,1rem)+3.75rem))] z-50 flex size-11 items-center justify-center rounded-full border border-border bg-card shadow-lg transition-all duration-300 hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary ${visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`}
+      className={`fixed right-[max(1rem,env(safe-area-inset-right,1rem))] bottom-[max(6.2rem,calc(env(safe-area-inset-bottom,1rem)+5.2rem))] z-50 flex size-8.5 items-center justify-center rounded-full border border-border bg-card shadow-lg hover:scale-105 active:scale-95 transition-all duration-300 hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary ${visible ? "translate-y-0 opacity-60 hover:opacity-80" : "pointer-events-none translate-y-2 opacity-0"}`}
     >
       <svg
         viewBox="0 0 44 44"
@@ -97,7 +100,7 @@ export function BackToTop() {
           data-testid="back-to-top-progress"
         />
       </svg>
-      <ArrowUp size={16} className="text-muted-fg" />
+      <ArrowUp size={15} className="text-muted-fg" />
     </button>
   );
 }

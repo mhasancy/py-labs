@@ -40,7 +40,7 @@ Correct answers advance one box; a miss returns to box 0. The scheduling source 
 
 ## XP and certificates
 
-Lesson participation earns 10 XP per completed lesson. Verified quizzes earn 5 XP per correct answer in the learner's best result for that target, plus a single 15 XP perfect-result bonus. Retakes and request replays do not repeatedly earn points. Browser practice, notes, reviews and playground runs earn no assessment XP. Indexed database summaries maintain authoritative quiz/lesson totals.
+Lesson participation earns 10 XP per completed lesson. Verified quizzes award XP once, on the learner's first completed attempt for each target: +2 XP per correct answer and -2 XP per incorrect answer (net floored at zero), plus a one-time +10 XP bonus when that first attempt is a perfect score. Later attempts, including improved or perfect retakes, and request replays earn nothing. Browser practice, notes, reviews and playground runs earn no assessment XP. The committed attempt's `xp_earned` receipt is the authoritative quiz XP contribution; indexed database summaries maintain authoritative quiz/lesson totals.
 
 A course certificate requires every canonical lesson completed and at least **80%** on a verified final exam. The shared constant is `FINAL_PASS_RATIO` in `assessment-contract.ts`. Issuance atomically rechecks account status, lesson coverage and qualifying result, captures the recipient name, and stores a random UUID and SHA-256 of canonical fields. This hash detects inconsistent stored fields; it is not a digital signature or a substitute for database access control.
 

@@ -53,7 +53,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
     pauseReason,
   } = useXpTimer({
     feature: "docs",
-    requiredSeconds: 600, // 10 minutes
+    requiredSeconds: 180, // 3 minutes (capped for dev mode)
     resetOnReload: true,
     enabled: signedIn,
     onComplete: async (secs) => {
@@ -298,19 +298,23 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                   <span className="text-[11px] font-semibold text-muted-fg uppercase tracking-wider block">Scoring Breakdown</span>
                   <div className="grid grid-cols-3 gap-1.5 text-center text-xs">
                     <div className="rounded-lg border border-good/30 bg-good/5 p-2">
-                      <span className="block font-bold text-good">+5 XP</span>
-                      <span className="text-[10px] text-muted-fg">Per Improved</span>
+                      <span className="block font-bold text-good">+2 XP</span>
+                      <span className="text-[10px] text-muted-fg">Correct</span>
                     </div>
-                    <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2">
-                      <span className="block font-bold text-fg">0 XP</span>
-                      <span className="text-[10px] text-muted-fg">Wrong / Retakes</span>
+                    <div className="rounded-lg border border-bad/30 bg-bad/5 p-2">
+                      <span className="block font-bold text-bad">-2 XP</span>
+                      <span className="text-[10px] text-muted-fg">Incorrect</span>
                     </div>
                     <div className="rounded-lg border border-primary/30 bg-primary/5 p-2">
-                      <span className="block font-bold text-primary">+15 XP</span>
-                      <span className="text-[10px] text-muted-fg">First Perfect</span>
+                      <span className="block font-bold text-primary">+10 XP</span>
+                      <span className="text-[10px] text-muted-fg">Perfect Bonus</span>
                     </div>
                   </div>
                 </div>
+
+                <p className="text-[11px] text-muted-fg bg-bg-subtle/50 rounded-lg p-2.5 border border-border/50">
+                  <strong className="text-fg">First attempt only:</strong> XP is awarded once, on your first completed attempt at each quiz or exam. Retakes are for practice.
+                </p>
 
                 <p className="text-[11px] text-muted-fg bg-bg-subtle/50 rounded-lg p-2.5 border border-border/50">
                   <strong className="text-fg">Auto-Submit:</strong> Quizzes automatically lock and grade on the server when the per-question countdown (30 seconds each) expires.
@@ -989,7 +993,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
               <Clock size={15} className={isPaused ? "text-warn" : "text-primary"} />
               <span className="font-semibold text-fg">Active Study Timer</span>
               <Badge tone={isCompleted ? "good" : "neutral"} className="text-[11px]">
-                {isCompleted ? "15m target reached" : `${formattedActive} / ${formattedRequired}`}
+                {isCompleted ? "3m target reached" : `${formattedActive} / ${formattedRequired}`}
               </Badge>
               {isPaused && (
                 <Badge tone="warn" className="text-[11px]">Paused</Badge>
@@ -1006,7 +1010,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                 </span>
               ) : (
                 <span className="text-muted-fg">
-                  +15 XP for 10 min active study
+                  +15 XP for 3 min active study
                 </span>
               )}
             </div>
