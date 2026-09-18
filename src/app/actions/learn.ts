@@ -44,7 +44,7 @@ const GUEST = "Sign in to save this to your progress.";
 export async function touchLesson(
   lessonId: string,
   completed?: boolean,
-): Promise<ActionResult<ProgressSnapshot>> {
+): Promise<ActionResult<ProgressSnapshot & { xpAwarded: number }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
@@ -60,8 +60,12 @@ export async function touchLesson(
     parsed.data.lessonId,
     parsed.data.completed,
   );
+  // The transition above is the atomic exactly-once gate (conditional RETURNING
+  // on completed=0), so the award below runs only for the winning call.
+  const completionAward = becameCompleted
+    ? await recordLessonCompletionXp(me.id, parsed.data.lessonId, Math.max(1, Math.ceil(lesson.minutes * 0.9)))
+    : { awarded: false, xpAwarded: 0 };
   if (becameCompleted) {
-    await recordLessonCompletionXp(me.id, parsed.data.lessonId, Math.max(1, Math.ceil(lesson.minutes * 0.9)));
     await logActivity(me.id, "lesson-complete", parsed.data.lessonId);
     await syncAchievements(me.id);
   }
@@ -78,7 +82,8 @@ export async function touchLesson(
     revalidatePath("/leaderboard");
     revalidatePath("/achievements");
   }
-  return { ok: true, data: await progressSnapshot(me.id) };
+  const snapshot = await progressSnapshot(me.id);
+  return { ok: true, data: { ...snapshot, xpAwarded: completionAward.xpAwarded } };
 }
 
 function inferDifficulty(lessonId: string): ExerciseDifficulty {

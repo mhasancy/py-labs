@@ -27,6 +27,15 @@ describe("back-to-top button", () => {
     // Hidden state stays out of the keyboard tab order.
     expect(island).toContain("tabIndex={visible ? 0 : -1}");
   });
+  it("carries the scroll progress as a circular ring around the button", () => {
+    expect(island).toContain("<svg");
+    expect(island).toContain('data-testid="back-to-top-progress"');
+    expect(island).toContain("strokeDashoffset");
+    expect(island).toContain("strokeDasharray");
+    // Ring updates through a ref so scrolling never re-renders the button.
+    expect(island).toContain("progressRef");
+    expect(island).not.toContain("scaleX(");
+  });
   it("is mounted once in the root layout beside the feedback button", () => {
     expect(layout).toContain("<BackToTop />");
     expect(layout.indexOf("<BackToTop />")).toBeGreaterThan(

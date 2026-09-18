@@ -15,6 +15,7 @@ import { deleteSessionsForUser } from "@/db/queries/auth";
 import { logActivity } from "@/db/queries/learning";
 import { approveAdminRecoveryRequest, rejectAdminRecoveryRequest } from "@/db/queries/auth";
 import { setLeaderboardOverride } from "@/db/queries/admin";
+import { normalizeDisplayName } from "@/lib/names";
 import {
   USERNAME_PATTERN,
   USERNAME_MIN,
@@ -400,8 +401,8 @@ export async function adminUpdateUserName(
     return { ok: false, message: "That user no longer exists." };
   }
 
-  const cleanFirst = firstName.trim();
-  const cleanLast = lastName.trim();
+  const cleanFirst = normalizeDisplayName(firstName);
+  const cleanLast = normalizeDisplayName(lastName);
   const fullName = cleanLast ? `${cleanFirst} ${cleanLast}` : cleanFirst;
 
   if (!fullName || fullName.length < 2 || fullName.length > 80) {

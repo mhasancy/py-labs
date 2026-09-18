@@ -8,7 +8,6 @@ import {
   type ExerciseDifficulty,
   type ExerciseSubmissionResult,
   type OneTimeRewardKey,
-  type QuizAwardResult,
 } from "./contracts";
 
 /**
@@ -267,39 +266,17 @@ export async function recordWorkedExampleRun(
   return { awarded: false, xpAwarded: 0 };
 }
 
-/** Calculates and awards quiz XP: +2 per correct, -2 per incorrect, +10 perfect quiz bonus. */
-export function calculateQuizXp(score: number, total: number): QuizAwardResult {
-  const correct = score;
-  const incorrect = Math.max(0, total - score);
-  const isPerfect = score === total && total > 0;
-  const bonus = isPerfect ? XP_VALUES.QUIZ_PERFECT_BONUS : 0;
-  const rawXp = (correct * XP_VALUES.QUIZ_CORRECT) + (incorrect * XP_VALUES.QUIZ_INCORRECT) + bonus;
-
-  return {
-    score,
-    total,
-    xpEarned: rawXp,
-    isPerfect,
-  };
-}
-
-/** Awards lesson completion XP (1:1 with required minutes) if not already completed. */
+/**
+ * Awards lesson completion XP (1:1 with required minutes) for a just-completed
+ * transition. The caller must only invoke this after winning the atomic 0→1
+ * completion write (markLessonViewed's conditional RETURNING); reading the flag
+ * here would always observe the already-written 1 and deny every award.
+ */
 export async function recordLessonCompletionXp(
   userId: number,
   lessonId: string,
   requiredMinutes: number,
 ): Promise<{ awarded: boolean; xpAwarded: number }> {
-  // Check if lesson was already completed
-  const row = await rawGet<{ completed: number }>(
-    `SELECT completed FROM lesson_progress WHERE user_id = ? AND lesson_id = ?`,
-    userId,
-    lessonId,
-  );
-
-  if (row?.completed === 1) {
-    return { awarded: false, xpAwarded: 0 };
-  }
-
   const xpAmount = Math.max(1, requiredMinutes);
   await recordXpEvent(userId, {
     amount: xpAmount,

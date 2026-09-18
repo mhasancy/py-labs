@@ -261,10 +261,10 @@ export default async function XpTrackerPage() {
                 <div className="space-y-0.5">
                   <p className="font-medium text-fg">Worked Examples</p>
                   <p className="text-muted-fg leading-relaxed">
-                    Earned when you meaningfully edit starter code and run it to produce fresh output.
+                    Earned once per lesson when you meaningfully edit starter code and run it to produce fresh output without errors.
                   </p>
                 </div>
-                <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+2 XP</Badge>
+                <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+1 XP</Badge>
               </div>
 
               <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
@@ -303,34 +303,34 @@ export default async function XpTrackerPage() {
             <div className="space-y-2.5 text-xs">
               <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-fg">Correct Answer</p>
-                  <p className="text-muted-fg leading-relaxed">Awarded for each correct question answered on your first attempt.</p>
+                  <p className="font-medium text-fg">Improved Answer</p>
+                  <p className="text-muted-fg leading-relaxed">Awarded for each answer that beats your previous best at this quiz (first attempt counts against zero).</p>
                 </div>
-                <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+2 XP</Badge>
+                <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+5 XP</Badge>
               </div>
 
               <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
                 <div className="space-y-0.5">
                   <p className="font-medium text-fg">Incorrect Answer</p>
-                  <p className="text-muted-fg leading-relaxed">Penalty deducted for each incorrect choice.</p>
+                  <p className="text-muted-fg leading-relaxed">Wrong answers cost nothing and award nothing.</p>
                 </div>
-                <Badge tone="bad" className="shrink-0 font-semibold tabular-nums">-2 XP</Badge>
+                <Badge tone="neutral" className="shrink-0 font-semibold tabular-nums">0 XP</Badge>
               </div>
 
               <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-fg">Perfect Quiz Bonus</p>
-                  <p className="text-muted-fg leading-relaxed">Special bonus awarded for achieving a 100% score on a quiz.</p>
+                  <p className="font-medium text-fg">First Perfect Bonus</p>
+                  <p className="text-muted-fg leading-relaxed">One-time bonus for your first 100% score at each quiz. Repeat perfect scores earn nothing new.</p>
                 </div>
-                <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+10 XP</Badge>
+                <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+15 XP</Badge>
               </div>
 
               <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
                 <div className="space-y-0.5">
                   <p className="font-medium text-fg">Final Comprehensive Exam</p>
-                  <p className="text-muted-fg leading-relaxed">Passing the final exam (80%+ score) awards certification and bonus XP.</p>
+                  <p className="text-muted-fg leading-relaxed">Passing the final exam (80%+ score) awards certification. Quiz XP follows the improved-answer rules above; there is no separate exam bonus.</p>
                 </div>
-                <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+50 XP</Badge>
+                <Badge tone="neutral" className="shrink-0 font-semibold tabular-nums">Certificate</Badge>
               </div>
             </div>
           </Card>

@@ -15,6 +15,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { eraseOwnAccount } from "@/lib/account-erasure";
 import { logEvent } from "@/lib/observability";
+import { normalizeDisplayName } from "@/lib/names";
 import {
   approvedAdminResetSchema,
   loginSchema,
@@ -440,7 +441,7 @@ export async function updateMyProfile(
   formData: FormData,
 ): Promise<FormResult & { requiresConfirmation?: boolean; xpDelta?: number }> {
   const me = await requireUser();
-  const name = String(formData.get("name") ?? "").trim();
+  const name = normalizeDisplayName(String(formData.get("name") ?? ""));
   const school = String(formData.get("school") ?? "").trim();
   const forceProceed = formData.get("forceProceed") === "1";
   if (name.length < 4 || name.length > 30) {

@@ -103,7 +103,11 @@ async function storedResult(userId:number,attemptId:string,questions:QuizQuestio
   return row ? {attemptId,score:row.score,total:row.total,seconds:row.seconds,xpEarned:row.xp_earned,answers:JSON.parse(row.answers) as AssessmentResult["answers"],questions} : undefined;
 }
 
-export const practiceSubmissionSchema = z.object({lessonId:z.string().max(100),code:z.string().min(1).max(20000),reportedOutput:z.string().max(20000).default(""),hintsUsed:z.number().int().min(0).max(10).default(0)}).strict();
+export const practiceSubmissionSchema = z.object({lessonId:z.string().max(100),code:z.string().min(1).max(20000),reportedOutput:z.string().max(20000).default(""),hintsUsed:z.number().int().min(0).max(10).default(0),
+// Accepted and ignored here: every client save reports whether the reference
+// solution was ever revealed (used by the XP path, not the pass/fail check)
+// and may repeat the display difficulty. Unknown keys are still rejected.
+solutionViewed:z.boolean().optional(),difficulty:z.enum(["easy","medium","hard","very_hard"]).optional()}).strict();
 export async function recordPractice(userId:number,input:unknown):Promise<void> {
   const parsed = practiceSubmissionSchema.safeParse(input);
   if (!parsed.success) throw new AssessmentError("Invalid practice attempt.");

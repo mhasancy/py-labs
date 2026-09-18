@@ -299,9 +299,9 @@ export function Quiz({
             : "You get instant feedback per question, and the timer starts when you press the button."}
         </p>
         <p className="mt-1 text-xs text-muted-fg">
-          Scoring: <span className="font-medium text-good">+2 XP correct</span>,{" "}
-          <span className="font-medium text-bad">-2 XP incorrect</span>,{" "}
-          <span className="font-medium text-primary">+10 XP perfect bonus</span>.
+          Scoring: <span className="font-medium text-good">+5 XP per improved answer</span>,{" "}
+          <span className="font-medium text-primary">+15 XP first perfect</span>,{" "}
+          <span className="text-muted-fg">retakes earn nothing new</span>.
         </p>
         {best ? (
           <div className="mt-2 space-y-1">

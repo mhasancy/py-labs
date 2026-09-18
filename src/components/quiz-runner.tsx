@@ -118,9 +118,15 @@ export function QuizRunner({
       return;
     }
     const totalSeconds = attempt.questions.length * 30;
+    // The countdown anchors on this device's monotonic clock, not on
+    // expiresAt − Date.now(): a device clock running ahead of the server by
+    // more than the quiz budget must never display an instant-expiry countdown
+    // or auto-submit a fresh attempt. The server-side expiry stays the
+    // authoritative gate when the answers are submitted.
+    const receivedAtMs = performance.now();
     const updateCountdown = () => {
-      const diffMs = attempt.expiresAt - Date.now();
-      const remaining = Math.max(0, Math.ceil(diffMs / 1000));
+      const elapsedSeconds = Math.floor((performance.now() - receivedAtMs) / 1000);
+      const remaining = Math.max(0, totalSeconds - elapsedSeconds);
       setSecondsLeft(remaining);
 
       const elapsed = Math.max(0, totalSeconds - remaining);
@@ -180,7 +186,7 @@ export function QuizRunner({
 
   if (isLocked) {
     const defaultReason = scope === "lesson"
-      ? "This quiz is locked. You must fully complete the lesson (active study time requirement met and marked \"Lesson Complete\") before taking this quiz."
+      ? "This quiz is locked until the lesson is complete — this is not an error. Scroll to the lesson completion panel, wait out the active study timer, then press \"Mark lesson complete\" and return here."
       : scope === "module"
       ? "This module exam is locked. You must complete all lessons, lesson quizzes, and coding practice in this module before taking the exam."
       : "This final exam is locked. You must complete all modules, quizzes, coding practice, and module exams before taking the final exam.";
@@ -214,11 +220,11 @@ export function QuizRunner({
       {!attempt ? (
         <Card className="space-y-3 p-6 text-center" data-testid="quiz-start">
           <h2 className="text-xl font-semibold">{title}</h2>
-          <p>{questions.length} questions. You have {questions.length} {questions.length === 1 ? "minute" : "minutes"} to complete this attempt (1 min per question). Answers and explanations appear after final submission.</p>
+          <p>{questions.length} questions. You have 30 seconds per question. Answers and explanations appear after final submission.</p>
           <p className="text-xs text-muted-fg">
-            Scoring: <span className="font-medium text-good">+2 XP correct</span>,{" "}
-            <span className="font-medium text-bad">-2 XP incorrect</span>,{" "}
-            <span className="font-medium text-primary">+10 XP perfect bonus</span>.
+            Scoring: <span className="font-medium text-good">+5 XP per improved answer</span>,{" "}
+            <span className="font-medium text-primary">+15 XP first perfect</span>.{" "}
+            Wrong answers cost nothing; retakes earn nothing new.
           </p>
           {best ? (
             <div className="mt-2 space-y-1">

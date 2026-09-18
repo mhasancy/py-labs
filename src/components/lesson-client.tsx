@@ -62,12 +62,50 @@ export function LessonClient({
   const [note, setNote] = useState<string | null>(null);
   const [locallyCompleted, setDone] = useState(completed);
   const done = completed || locallyCompleted;
-
   const [saving, setSaving] = useState(false);
   const [locallyCompletedCount, setModuleCompleted] = useState(
     initialModuleCompleted,
   );
   const moduleCompleted = Math.max(initialModuleCompleted, locallyCompletedCount);
+  const doneRef = useRef(done);
+  useEffect(() => {
+    doneRef.current = done;
+  }, [done]);
+
+  const markComplete = useCallback(async () => {
+    if (!signedIn) {
+      setNote("Sign in to keep track of finished lessons.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await touchLesson(lessonId, true);
+      if (res?.ok) {
+        setDone(true);
+        const awarded = res.data?.xpAwarded ?? 0;
+        if (awarded > 0) {
+          emitXpToast(awarded, "Lesson completed");
+          setNote(null);
+        } else {
+          // The transition was already recorded (e.g. a retried click after a
+          // slow response): sync the UI without claiming fresh XP.
+          setNote("Already recorded as complete — no additional XP.");
+        }
+        setModuleCompleted(
+          moduleLessonIds.filter((id) => res.data.lessons[id]?.completed).length,
+        );
+      } else
+        setNote(
+          res?.message ??
+            "The lesson could not be marked complete. Try again in a moment.",
+        );
+    } catch {
+      setNote("Could not reach the server. Check your connection and try again.");
+    } finally {
+      setSaving(false);
+    }
+  }, [signedIn, lessonId, moduleLessonIds]);
+
   const exerciseSave = useRef({ sequence: 0 });
   const mounted = useRef(true);
   useEffect(() => {
@@ -92,7 +130,15 @@ export function LessonClient({
     feature: "lesson",
     requiredSeconds,
     resetOnReload: true,
-    enabled: signedIn,
+    // A completed lesson must not tick or publish the global study timer.
+    // Reopening a finished lesson previously kept "Lesson active study" on the
+    // active-timer bar and fought with the quiz's own active-timer entry.
+    enabled: signedIn && !done,
+    // Reaching the study target completes the lesson by itself: learners asked
+    // why waiting out the timer did nothing until they found the button.
+    onComplete: () => {
+      if (!doneRef.current) void markComplete();
+    },
   });
 
   // Prepare one unused isolated interpreter while reading; release it on navigation.
@@ -146,33 +192,6 @@ export function LessonClient({
     },
     [signedIn, lessonId],
   );
-
-  const markComplete = async () => {
-    if (!signedIn) {
-      setNote("Sign in to keep track of finished lessons.");
-      return;
-    }
-    setSaving(true);
-    try {
-      const res = await touchLesson(lessonId, true);
-      if (res?.ok) {
-        setDone(true);
-        emitXpToast(effectiveMinutes, "Lesson completed");
-        setModuleCompleted(
-          moduleLessonIds.filter((id) => res.data.lessons[id]?.completed).length,
-        );
-        setNote(null);
-      } else
-        setNote(
-          res?.message ??
-            "The lesson could not be marked complete. Try again in a moment.",
-        );
-    } catch {
-      setNote("Could not reach the server. Check your connection and try again.");
-    } finally {
-      setSaving(false);
-    }
-  };
 
   return (
     <>
