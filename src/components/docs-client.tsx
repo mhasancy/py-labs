@@ -21,6 +21,7 @@ import {
   Zap,
   Type,
   MessageSquare,
+  Lightbulb,
 } from "lucide-react";
 import { Badge, Button, ButtonLink, Card, Progress } from "@/components/ui";
 import { useXpTimer } from "@/hooks/use-xp-timer";
@@ -504,7 +505,10 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
 
                 <div className="grid sm:grid-cols-2 gap-2 text-xs">
                   <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/20 bg-amber-500/5 p-2.5 text-muted-fg">
-                    <span className="font-bold text-amber-500 shrink-0">💡 Hint Penalty:</span>
+                    <span className="font-bold text-amber-500 shrink-0 inline-flex items-center gap-1.5">
+                      <Lightbulb size={14} className="shrink-0" />
+                      Hint Penalty:
+                    </span>
                     <span>Each revealed hint deducts <strong>10% of base XP</strong> (minimum 1 XP). XP never drops below 0.</span>
                   </div>
                   <div className="flex items-start gap-2.5 rounded-lg border border-border/60 bg-bg-subtle/50 p-2.5 text-muted-fg">

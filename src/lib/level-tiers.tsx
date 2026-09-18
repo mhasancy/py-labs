@@ -1,5 +1,3 @@
-import React from "react";
-
 export type TierTone = "beginner" | "intermediate" | "advanced";
 
 export type TierBadgeInfo = {
@@ -72,9 +70,10 @@ export function parseTierHeading(raw: string): {
   }
 
   // 3. Advanced / Level 3 / Enterprise Production / Mastery / Under the Hood
-  if (/^[🔴\u{1F534}]|\b(Enterprise Production|Level 3|Advanced Pitfall|Mastery|Under the Hood)\b/iu.test(raw)) {
+  if (/^[🔴\u{1F534}]|\b(Enterprise Production|Level 3|Advanced Pitfall|Mastery|Peeking Under the Hood|Under the Hood)\b/iu.test(raw)) {
     let label = "Advanced";
     if (/Enterprise Production/i.test(raw)) label = "Enterprise · Advanced";
+    else if (/Peeking Under the Hood/i.test(raw)) label = "Peeking Under the Hood · Advanced";
     else if (/Level 3/i.test(raw)) label = "Level 3 · Advanced";
     else if (/Advanced Pitfall/i.test(raw)) label = "Advanced Trap";
     else if (/Mastery/i.test(raw)) label = "Mastery · Advanced";
@@ -83,7 +82,7 @@ export function parseTierHeading(raw: string): {
     const cleanTitle = raw
       .replace(/^[🟢🟡🔴\u{1F7E2}\u{1F7E1}\u{1F534}]\s*/u, "")
       .replace(
-        /^(Enterprise Production|Level 3\s*\([^)]+\)|Level 3|Advanced Pitfall|Mastery|Under the Hood):\s*/i,
+        /^(Level 3\s*\([^)]+\):\s*Peeking Under the Hood:\s*|Peeking Under the Hood:\s*|Enterprise Production:\s*|Level 3\s*\([^)]+\):\s*|Level 3:\s*|Advanced Pitfall:\s*|Mastery:\s*|Under the Hood:\s*)/i,
         "",
       )
       .trim();
