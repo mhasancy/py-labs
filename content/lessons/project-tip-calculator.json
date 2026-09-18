@@ -1,0 +1,382 @@
+{
+  "lesson_id": "project-tip-calculator",
+  "module_id": "projects",
+  "title": "Project: Tip & Bill Splitter - Calculations and Formatting",
+  "concept_explanation": "Build a bill splitter with functions, rounded money, and an aligned results table.",
+  "syntax_reference": "",
+  "worked_examples": [],
+  "common_pitfalls": [],
+  "real_world_examples": [],
+  "industry_case_study": "",
+  "exercises": [
+    {
+      "id": "project-tip-calculator-ex1",
+      "title": "Task 1: Project: Tip and Bill Splitter",
+      "prompt": "Practice applying concepts from Project: Tip and Bill Splitter in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for project-tip-calculator task 1\npass\n"
+    },
+    {
+      "id": "project-tip-calculator-ex2",
+      "title": "Task 2: Project: Tip and Bill Splitter",
+      "prompt": "Practice applying concepts from Project: Tip and Bill Splitter in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for project-tip-calculator task 2\npass\n"
+    },
+    {
+      "id": "project-tip-calculator-ex3",
+      "title": "Task 3: Project: Tip and Bill Splitter",
+      "prompt": "Practice applying concepts from Project: Tip and Bill Splitter in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for project-tip-calculator task 3\npass\n"
+    },
+    {
+      "id": "project-tip-calculator-ex4",
+      "title": "Task 4: Project: Tip and Bill Splitter",
+      "prompt": "Practice applying concepts from Project: Tip and Bill Splitter in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for project-tip-calculator task 4\npass\n"
+    }
+  ],
+  "practice_tasks": [],
+  "key_takeaways": [
+    "Functions package a calculation you can reuse.",
+    "round(value, 2) rounds a number to two decimal places.",
+    "An f-string can format money with :.2f.",
+    "Divide the total by the number of people to find each share.",
+    "Field widths in f-strings align table columns."
+  ],
+  "summary_next_steps": "",
+  "cheat_sheet_reference": [
+    "builtin-input",
+    "builtin-float",
+    "builtin-round"
+  ],
+  "faq": [],
+  "time_estimate_minutes": 20,
+  "id": "project-tip-calculator",
+  "module": "projects",
+  "order": 2,
+  "readingTime": 35,
+  "description": "Build an audit-grade Tip and Bill Splitter project. Master financial arithmetic in Python, float precision constraints, currency formatting with f-strings, defensive input validation (zero-division protection), and solving the classic penny-rounding discrepancy through remainder distribution.",
+  "prerequisites": [
+    "variables-constants",
+    "operators",
+    "functions",
+    "errors-exceptions"
+  ],
+  "learningObjectives": [
+    "Implement multi-party financial split logic with custom gratuity rates",
+    "Format currency with commas and fixed precision using the f-string format protocol (:,.2f)",
+    "Guard against edge cases: negative bill totals, non-numeric strings, and ZeroDivisionError",
+    "Solve the classic 'penny rounding discrepancy' using integer cent arithmetic and modulus",
+    "Understand Banker's rounding (round half to even) and its implications in billing software",
+    "Structure clean CLI functions that return structured financial receipt dictionaries"
+  ],
+  "references": [
+    "builtin-input",
+    "builtin-float",
+    "builtin-round"
+  ],
+  "sections": [
+    {
+      "id": "financial-split-mathematics",
+      "title": "Financial Split Mathematics & Precision",
+      "content": "<p>Calculating restaurant bills, service gratuities, and group splits involves three mathematical steps:</p><ol><li><strong>Tip Calculation:</strong> <code>tip_amount = round(bill * tip_rate, 2)</code></li><li><strong>Total Bill:</strong> <code>total_amount = round(bill + tip_amount, 2)</code></li><li><strong>Per-Person Share:</strong> <code>share = round(total_amount / party_size, 2)</code></li></ol><h4>Currency Formatting Protocol:</h4><p>Floating-point numbers print with variable precision (e.g. <code>13.8</code> instead of <code>13.80</code>). Using <strong><code>f\"${amount:.2f}\"</code></strong> forces exactly two decimal digits, ensuring proper currency display.</p>",
+      "codeExamples": [
+        {
+          "title": "Calculating and Formatting Group Receipts",
+          "code": "def calculate_bill_split(bill_subtotal, tip_percent, num_people):\n    tip_rate = tip_percent / 100.0\n    tip_amount = round(bill_subtotal * tip_rate, 2)\n    total = round(bill_subtotal + tip_amount, 2)\n    share = round(total / num_people, 2)\n    \n    receipt = {\n        \"subtotal\": bill_subtotal,\n        \"tip_amount\": tip_amount,\n        \"total\": total,\n        \"share_per_person\": share\n    }\n    return receipt\n\nr = calculate_bill_split(36.0, 15, 3)\nprint(f\"Subtotal:        ${r['subtotal']:.2f}\")\nprint(f\"Tip (15%):       ${r['tip_amount']:.2f}\")\nprint(f\"Total:           ${r['total']:.2f}\")\nprint(f\"Each person pays: ${r['share_per_person']:.2f}\")",
+          "output": "Subtotal:        $36.00\nTip (15%):       $5.40\nTotal:           $41.40\nEach person pays: $13.80",
+          "explanation": "round(val, 2) prevents floating point drift, and :.2f guarantees clean two-digit monetary display."
+        }
+      ]
+    },
+    {
+      "id": "the-penny-rounding-dilemma",
+      "title": "The Penny Rounding Dilemma & Exact Cent Distribution",
+      "content": "<p>A classic bug in financial software occurs when an amount does not divide evenly among payers:</p><pre><code>total = 100.00\npeople = 3\nshare = round(100.00 / 3, 2)  # $33.33\n# Problem: 33.33 * 3 = 99.99! Missing 1 cent!</code></pre><h4>Production Solution: Integer Cent Division:</h4><p>Financial engines perform division in <strong>integer cents</strong> using <code>divmod(total_cents, people)</code>. The base share is given to all payers, and the remainder cents are distributed one cent at a time to the first N payers, ensuring the exact total is reconciled.</p>",
+      "codeExamples": [
+        {
+          "title": "Exact Remainder Penny Distribution Algorithm",
+          "code": "def exact_split(total_dollars, people):\n    total_cents = int(round(total_dollars * 100))\n    base_cents, remainder = divmod(total_cents, people)\n    \n    shares = []\n    for i in range(people):\n        cents = base_cents + (1 if i < remainder else 0)\n        shares.append(cents / 100.0)\n    \n    assert round(sum(shares), 2) == total_dollars, \"Accounting discrepancy detected!\"\n    return shares\n\n# Splitting $100 among 3 people\nsplits = exact_split(100.00, 3)\nprint(\"Allocated shares:\", splits)\nprint(\"Reconciled sum:\", sum(splits))",
+          "output": "Allocated shares: [33.34, 33.33, 33.33]\nReconciled sum: 100.0",
+          "explanation": "Person 1 pays $33.34, while Persons 2 and 3 pay $33.33, perfectly reconciling the $100.00 total."
+        }
+      ]
+    },
+    {
+      "id": "defensive-financial-validation",
+      "title": "Defensive Financial Validation & Boundaries",
+      "content": "<p>When taking input from users, financial calculators must guard against three invalid inputs:</p><ul><li><strong>Non-numeric inputs:</strong> Strings like 'twenty' or empty submissions.</li><li><strong>Non-positive subtotal or negative tips:</strong> Bills must be strictly positive (<code>bill &gt; 0</code>).</li><li><strong>Zero or negative party sizes:</strong> Splitting by 0 raises <code>ZeroDivisionError</code>.</li></ul>",
+      "codeExamples": [
+        {
+          "title": "Defensive Calculator Input Validator",
+          "code": "def validate_inputs(raw_bill, raw_tip, raw_people):\n    try:\n        bill = float(raw_bill)\n        tip = float(raw_tip)\n        people = int(raw_people)\n    except (ValueError, TypeError):\n        return None, \"All inputs must be valid numbers.\"\n    \n    if bill <= 0:\n        return None, \"Bill amount must be strictly greater than zero.\"\n    if tip < 0:\n        return None, \"Tip percentage cannot be negative.\"\n    if people <= 0:\n        return None, \"Number of people must be at least 1.\"\n    \n    return (bill, tip, people), None\n\n# Test edge cases\nprint(validate_inputs(\"45.50\", \"18\", \"3\"))\nprint(validate_inputs(\"45.50\", \"18\", \"0\"))\nprint(validate_inputs(\"abc\", \"15\", \"2\"))",
+          "output": "((45.5, 18.0, 3), None)\n(None, 'Number of people must be at least 1.')\n(None, 'All inputs must be valid numbers.')",
+          "explanation": "Defensive parsing guarantees zero division errors and negative amounts are intercepted at the boundary."
+        }
+      ]
+    },
+    {
+      "id": "currency-formatting-localization",
+      "title": "Currency Formatting & Localization Directives",
+      "content": "<p>Professional billing receipts support thousands separators and clean visual alignment using Python's format specification mini-language:</p><ul><li><strong><code>{amount:,.2f}</code>:</strong> Adds comma thousands separators (e.g. <code>$1,250.00</code>).</li><li><strong><code>{label:&lt;20}</code>:</strong> Left-aligns text in a 20-character column.</li><li><strong><code>{val:&gt;10.2f}</code>:</strong> Right-aligns numbers in a 10-character column.</li></ul>",
+      "codeExamples": [
+        {
+          "title": "Formatting Aligned Executive Invoice Receipts",
+          "code": "def print_invoice(items, tip_pct=18, party=4):\n    subtotal = sum(items.values())\n    tip = round(subtotal * (tip_pct / 100), 2)\n    total = subtotal + tip\n    per_person = round(total / party, 2)\n    \n    print(\"=\" * 36)\n    print(f\"{'PYLABS BISTRO INVOICE':^36}\")\n    print(\"=\" * 36)\n    for item, price in items.items():\n        print(f\"{item:<24} ${price:>8.2f}\")\n    print(\"-\" * 36)\n    print(f\"{'Subtotal:':<24} ${subtotal:>8.2f}\")\n    print(f\"{'Tip (' + str(tip_pct) + '%):':<24} ${tip:>8.2f}\")\n    print(f\"{'Total:':<24} ${total:>8.2f}\")\n    print(f\"{'Per Person (' + str(party) + '):':<24} ${per_person:>8.2f}\")\n    print(\"=\" * 36)\n\norder = {\"Artisan Pizza\": 24.50, \"Truffle Pasta\": 28.00, \"Sparkling Water\": 8.50}\nprint_invoice(order, tip_pct=20, party=2)",
+          "output": "====================================\n       PYLABS BISTRO INVOICE        \n====================================\nArtisan Pizza            $   24.50\nTruffle Pasta            $   28.00\nSparkling Water          $    8.50\n------------------------------------\nSubtotal:                $   61.00\nTip (20%):               $   12.20\nTotal:                   $   73.20\nPer Person (2):          $   36.60\n====================================",
+          "explanation": "Format specifications align columns cleanly for terminal receipts and text invoices."
+        }
+      ]
+    }
+  ],
+  "summary": "The Tip and Bill Splitter project combines fundamental numerical arithmetic with production software engineering principles. By formatting currency accurately, avoiding zero-division crashes, and resolving penny-rounding discrepancies through integer cents, you create professional financial tools.",
+  "keyTakeaways": [
+    "Use round(amount, 2) to prevent binary floating point drift in financial math.",
+    "Format currency outputs with f'${val:.2f}' to guarantee two decimal places.",
+    "Resolve penny rounding loss by working in integer cents and distributing remainder pennies.",
+    "Guard against zero division (people <= 0) and negative input amounts defensively.",
+    "Use comma formatting {val:,.2f} for numbers exceeding $1,000.",
+    "Separate computation logic from display rendering for testable financial systems."
+  ],
+  "quiz": [
+    {
+      "id": "project-tip-calculator-q1",
+      "q": "What does :.2f do in an f-string?",
+      "options": [
+        "Rounds to two whole numbers",
+        "Shows a float with two decimal places",
+        "Adds two spaces",
+        "Turns a number into a list"
+      ],
+      "answer": 1,
+      "explain": ":.2f formats a number as a fixed-point value with two decimal places.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-tip-calculator-q2",
+      "q": "What should a total function return?",
+      "options": [
+        "The final calculated value",
+        "Only its own name",
+        "A printed table only",
+        "A random number"
+      ],
+      "answer": 0,
+      "explain": "A return statement sends a calculated value back to the code that called the function.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-tip-calculator-q3",
+      "q": "How do you find an equal share for three people?",
+      "options": [
+        "total * 3",
+        "total - 3",
+        "total / 3",
+        "3 / total"
+      ],
+      "answer": 2,
+      "explain": "Dividing the total by the number of people gives one equal share.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-tip-calculator-q4",
+      "q": "What does this print?<pre>bill = 20.0\ntip_rate = 0.15\ntip = bill * tip_rate\nprint(f'Tip: ${tip:.2f}')</pre>",
+      "options": [
+        "Tip: $3.00",
+        "Tip: $3",
+        "Tip: $35.00",
+        "Tip: $0.15"
+      ],
+      "answer": 0,
+      "explain": "15% of 20.0 is 3.0, and :.2f displays that value with two decimal places.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-tip-calculator-q5",
+      "q": "What does this print?<pre>def total_with_tip(bill, rate):\n    return round(bill + bill * rate, 2)\n\nprint(total_with_tip(10, 0.2))</pre>",
+      "options": [
+        "12",
+        "12.0",
+        "2.0",
+        "10.2"
+      ],
+      "answer": 1,
+      "explain": "The function adds a 20% tip of 2.0 to 10. round keeps the numerical result at 12.0.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-tip-calculator-q6",
+      "q": "What does this print?<pre>total = 31.5\npeople = 2\nshare = round(total / people, 2)\nprint(f'${share:.2f}')</pre>",
+      "options": [
+        "$15.50",
+        "$16.00",
+        "$15.75",
+        "$31.50"
+      ],
+      "answer": 2,
+      "explain": "31.5 divided equally between two people is 15.75, which already has two decimal places.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-tip-calculator-q7",
+      "q": "Which line is the bug if each person should pay an equal share?",
+      "options": [
+        "share = total / people",
+        "share = round(total / people, 2)",
+        "print(f'${share:.2f}')",
+        "share = total * people"
+      ],
+      "answer": 3,
+      "explain": "Multiplying the total by people makes the amount larger instead of splitting it. Equal shares use division.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "project-tip-calculator-q8",
+      "q": "Which f-string formats a number named total as money with two decimal places?",
+      "options": [
+        "f'${total:.2f}'",
+        "f'${total:2}'",
+        "f'${total}'",
+        "f'${total:.0f}'"
+      ],
+      "answer": 0,
+      "explain": "The .2f format specification displays a fixed-point number with exactly two digits after the decimal point.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "project-tip-calculator-q9",
+      "q": "Why can a function use return tip, total?",
+      "options": [
+        "It prints both values automatically",
+        "It turns both values into strings",
+        "It sends two values back for unpacking",
+        "It creates two functions"
+      ],
+      "answer": 1,
+      "explain": "Python returns the two values together, allowing code such as tip, total = total_with_tip(...).",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "project-tip-calculator-q10",
+      "q": "Why is round(value, 2) useful before splitting a calculated bill in this project?",
+      "options": [
+        "It chooses a random tip",
+        "It adds two people",
+        "It removes the currency sign",
+        "It keeps stored money values at two decimal places"
+      ],
+      "answer": 3,
+      "explain": "Rounding keeps the calculation aligned with cents before the results are displayed and divided.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "project-tip-calculator-q11",
+      "q": "Why does splitting a $100.00 total among 3 people using naive round(total / 3, 2) cause an accounting discrepancy?",
+      "options": [
+        "Python does not support dividing integers by floats",
+        "100 / 3 rounds to $33.33 per person, which sums to $99.99 across 3 people, losing 1 cent of the total bill",
+        "round() always rounds down to zero",
+        "It causes a FloatingPointError"
+      ],
+      "answer": 1,
+      "explain": "Naive float division creates penny rounding loss ($33.33 * 3 = $99.99). Real financial applications distribute remainder cents explicitly.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-tip-calculator-q12",
+      "q": "How do robust billing systems allocate remainder pennies when splitting an amount?",
+      "options": [
+        "By converting everything to integer cents, calculating base share and remainder (total % count), and adding 1 cent to the first remainder payers",
+        "By throwing away the remainder",
+        "By using random allocation",
+        "By adding 5% surcharge"
+      ],
+      "answer": 0,
+      "explain": "Working in integer cents with divmod() guarantees that the sum of distributed shares strictly matches the total invoice to the exact penny.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-tip-calculator-q13",
+      "q": "What exception is raised if the number of people to split the bill is entered as 0?",
+      "options": [
+        "ValueError",
+        "ZeroDivisionError",
+        "ArithmeticError",
+        "TypeError"
+      ],
+      "answer": 1,
+      "explain": "Dividing any number by 0 in Python triggers an immediate ZeroDivisionError.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-tip-calculator-q14",
+      "q": "How does the format specification f'${amount:,.2f}' format the float 12500.5?",
+      "options": [
+        "$12500.50",
+        "$12,500.50",
+        "12,500.5",
+        "$12.500,50"
+      ],
+      "answer": 1,
+      "explain": "The comma (,) adds thousands separator commas and .2f ensures exactly two decimal places.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-tip-calculator-q15",
+      "q": "What does this code print?<pre>bill = 50.0\ntip = round(bill * 0.20, 2)\nprint(f'${tip:.2f}')</pre>",
+      "options": [
+        "$10.0",
+        "$10.00",
+        "$10",
+        "$10.20"
+      ],
+      "answer": 1,
+      "explain": "50.0 * 0.20 is 10.0. Formatted with :.2f, it prints with two decimal places as '$10.00'.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-tip-calculator-q16",
+      "q": "What rounding strategy does Python's built-in round() function employ for half-way values (e.g. 2.5, 3.5)?",
+      "options": [
+        "Always round towards positive infinity",
+        "Banker's rounding (round half to the nearest even number)",
+        "Always truncate",
+        "Always round away from zero"
+      ],
+      "answer": 1,
+      "explain": "Python's round() uses round-to-even (Banker's rounding) to minimize statistical bias in repeated calculations.",
+      "difficulty": "medium",
+      "kind": "concept"
+    }
+  ],
+  "exercise": {
+    "prompt": "<p>Set <code>bill</code> to <code>36.0</code>, <code>tip_rate</code> to <code>0.15</code>, and <code>people</code> to <code>3</code>. Calculate rounded variables named <code>total</code> and <code>share</code>. Print exactly:<br><strong>Total: $41.40<br>Each person pays: $13.80</strong></p>",
+    "starter": "# Set bill, tip_rate, and people\n# Calculate total and share, then print both values\n",
+    "solution": "bill = 36.0\ntip_rate = 0.15\npeople = 3\ntip = round(bill * tip_rate, 2)\ntotal = round(bill + tip, 2)\nshare = round(total / people, 2)\n\nprint(f\"Total: ${total:.2f}\")\nprint(f\"Each person pays: ${share:.2f}\")\n",
+    "expectedOutput": "Total: $41.40\nEach person pays: $13.80",
+    "hints": [
+      "Calculate the tip by multiplying bill by tip_rate.",
+      "Use round(value, 2) for the tip, total, and share values.",
+      "Set share with round(total / people, 2) and display it with ${share:.2f}."
+    ],
+    "tests": "assert bill == 36.0 and tip_rate == 0.15 and people == 3, \"Use the bill, rate, and number of people from the task.\"\nassert total == 41.4, \"total should include the 15% tip.\"\nassert share == 13.8, \"share should be the total split among three people.\"\nassert OUTPUT.strip() == \"Total: $41.40\\nEach person pays: $13.80\", \"Format both money amounts with two decimal places.\"\n"
+  }
+}

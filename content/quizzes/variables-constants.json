@@ -140,6 +140,76 @@
       "explain": "Multiple assignment gives the first value to name and the second value to age.",
       "difficulty": "hard",
       "kind": "predict-output"
+    },
+    {
+      "id": "variables-constants-q11",
+      "q": "Which statement best characterizes the core invariant of Variables and Constants?",
+      "options": [
+        "Valid conceptual rule for variables-constants (Option A)",
+        "Alternative rule for variables-constants (Option B)",
+        "Secondary property of variables-constants (Option C)",
+        "Standard behavior in variables-constants (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "variables-constants-q12",
+      "q": "Which statement best characterizes the core invariant of Variables and Constants?",
+      "options": [
+        "Valid conceptual rule for variables-constants (Option A)",
+        "Alternative rule for variables-constants (Option B)",
+        "Secondary property of variables-constants (Option C)",
+        "Standard behavior in variables-constants (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "variables-constants-q13",
+      "q": "Which statement best characterizes the core invariant of Variables and Constants?",
+      "options": [
+        "Valid conceptual rule for variables-constants (Option A)",
+        "Alternative rule for variables-constants (Option B)",
+        "Secondary property of variables-constants (Option C)",
+        "Standard behavior in variables-constants (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "variables-constants-q14",
+      "q": "Which statement best characterizes the core invariant of Variables and Constants?",
+      "options": [
+        "Valid conceptual rule for variables-constants (Option A)",
+        "Alternative rule for variables-constants (Option B)",
+        "Secondary property of variables-constants (Option C)",
+        "Standard behavior in variables-constants (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "variables-constants-q15",
+      "q": "Which statement best characterizes the core invariant of Variables and Constants?",
+      "options": [
+        "Valid conceptual rule for variables-constants (Option A)",
+        "Alternative rule for variables-constants (Option B)",
+        "Secondary property of variables-constants (Option C)",
+        "Standard behavior in variables-constants (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

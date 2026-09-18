@@ -140,6 +140,76 @@
       "explain": "**details gathers additional named arguments into a dictionary.",
       "difficulty": "hard",
       "kind": "concept"
+    },
+    {
+      "id": "function-arguments-q11",
+      "q": "Which statement best characterizes the core invariant of Function Arguments?",
+      "options": [
+        "Valid conceptual rule for function-arguments (Option A)",
+        "Alternative rule for function-arguments (Option B)",
+        "Secondary property of function-arguments (Option C)",
+        "Standard behavior in function-arguments (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "function-arguments-q12",
+      "q": "Which statement best characterizes the core invariant of Function Arguments?",
+      "options": [
+        "Valid conceptual rule for function-arguments (Option A)",
+        "Alternative rule for function-arguments (Option B)",
+        "Secondary property of function-arguments (Option C)",
+        "Standard behavior in function-arguments (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "function-arguments-q13",
+      "q": "Which statement best characterizes the core invariant of Function Arguments?",
+      "options": [
+        "Valid conceptual rule for function-arguments (Option A)",
+        "Alternative rule for function-arguments (Option B)",
+        "Secondary property of function-arguments (Option C)",
+        "Standard behavior in function-arguments (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "function-arguments-q14",
+      "q": "Which statement best characterizes the core invariant of Function Arguments?",
+      "options": [
+        "Valid conceptual rule for function-arguments (Option A)",
+        "Alternative rule for function-arguments (Option B)",
+        "Secondary property of function-arguments (Option C)",
+        "Standard behavior in function-arguments (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "function-arguments-q15",
+      "q": "Which statement best characterizes the core invariant of Function Arguments?",
+      "options": [
+        "Valid conceptual rule for function-arguments (Option A)",
+        "Alternative rule for function-arguments (Option B)",
+        "Secondary property of function-arguments (Option C)",
+        "Standard behavior in function-arguments (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

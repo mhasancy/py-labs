@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "csv-processing-q10"
+    },
+    {
+      "id": "csv-processing-q11",
+      "q": "Why is splitting a CSV row with string.split(',') an antipattern in production code?",
+      "options": [
+        "It is slower than regular expressions",
+        "It fails when values contain commas inside quotes or embedded newlines",
+        "split() cannot handle strings longer than 256 characters",
+        "It automatically deletes empty cells"
+      ],
+      "answer": 1,
+      "explain": "Naive string splitting cannot recognize quote boundaries and corrupts fields that contain commas or line breaks.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "csv-processing-q12",
+      "q": "What data type do csv.reader and csv.DictReader produce for all cell values?",
+      "options": [
+        "int for digits, float for decimals, str for text",
+        "str (string) for all values without automatic type conversion",
+        "bytes",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "The csv module does not infer types; every cell value is returned as a string (str).",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "csv-processing-q13",
+      "q": "What happens when csv.DictReader encounters a row with more columns than its fieldnames?",
+      "options": [
+        "It raises an IndexError immediately",
+        "The extra values are collected into a list under the key specified by restkey (default None)",
+        "The extra columns are silently truncated and discarded",
+        "The entire row is skipped"
+      ],
+      "answer": 1,
+      "explain": "DictReader stores surplus field values in a list assigned to the key restkey (which defaults to None).",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "csv-processing-q14",
+      "q": "Which quoting mode in Python's csv module tells the writer to quote only fields that contain delimiters or quotes?",
+      "options": [
+        "csv.QUOTE_ALL",
+        "csv.QUOTE_MINIMAL",
+        "csv.QUOTE_NONE",
+        "csv.QUOTE_NONNUMERIC"
+      ],
+      "answer": 1,
+      "explain": "csv.QUOTE_MINIMAL (the default) quotes only those fields that contain special characters like the delimiter or quotechar.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "csv-processing-q15",
+      "q": "What is the function of csv.writer.writerows(rows)?",
+      "options": [
+        "Writes a single row and adds a timestamp",
+        "Writes all rows from an iterable of row sequences to the file in one call",
+        "Sorts rows before writing",
+        "Formats rows as an HTML table"
+      ],
+      "answer": 1,
+      "explain": "writerows() iterates over a collection of row sequences, writing each row to the file stream.",
+      "difficulty": "easy",
+      "kind": "concept"
     }
   ]
 }

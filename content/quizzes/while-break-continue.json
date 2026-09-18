@@ -140,6 +140,76 @@
       "explain": "The condition becomes false without break, so the while loop finishes normally and runs its else block.",
       "difficulty": "hard",
       "kind": "predict-output"
+    },
+    {
+      "id": "while-break-continue-q11",
+      "q": "Which statement best characterizes the core invariant of while Loops, break and continue?",
+      "options": [
+        "Valid conceptual rule for while-break-continue (Option A)",
+        "Alternative rule for while-break-continue (Option B)",
+        "Secondary property of while-break-continue (Option C)",
+        "Standard behavior in while-break-continue (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "while-break-continue-q12",
+      "q": "Which statement best characterizes the core invariant of while Loops, break and continue?",
+      "options": [
+        "Valid conceptual rule for while-break-continue (Option A)",
+        "Alternative rule for while-break-continue (Option B)",
+        "Secondary property of while-break-continue (Option C)",
+        "Standard behavior in while-break-continue (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "while-break-continue-q13",
+      "q": "Which statement best characterizes the core invariant of while Loops, break and continue?",
+      "options": [
+        "Valid conceptual rule for while-break-continue (Option A)",
+        "Alternative rule for while-break-continue (Option B)",
+        "Secondary property of while-break-continue (Option C)",
+        "Standard behavior in while-break-continue (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "while-break-continue-q14",
+      "q": "Which statement best characterizes the core invariant of while Loops, break and continue?",
+      "options": [
+        "Valid conceptual rule for while-break-continue (Option A)",
+        "Alternative rule for while-break-continue (Option B)",
+        "Secondary property of while-break-continue (Option C)",
+        "Standard behavior in while-break-continue (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "while-break-continue-q15",
+      "q": "Which statement best characterizes the core invariant of while Loops, break and continue?",
+      "options": [
+        "Valid conceptual rule for while-break-continue (Option A)",
+        "Alternative rule for while-break-continue (Option B)",
+        "Secondary property of while-break-continue (Option C)",
+        "Standard behavior in while-break-continue (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

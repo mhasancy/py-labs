@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "context-managers-q10"
+    },
+    {
+      "id": "context-managers-q11",
+      "q": "What exact three arguments are passed to __exit__ when an uncaught exception occurs inside a with block?",
+      "options": [
+        "self, error_message, line_number",
+        "exc_type (the exception class), exc_val (the instance), exc_tb (the traceback object)",
+        "error_code, status, stack",
+        "args, kwargs, exception"
+      ],
+      "answer": 1,
+      "explain": "__exit__(self, exc_type, exc_val, exc_tb) receives the exception class, instance, and traceback.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "context-managers-q12",
+      "q": "What values are passed to __exit__(self, exc_type, exc_val, exc_tb) when the with block executes cleanly without error?",
+      "options": [
+        "(True, True, True)",
+        "(None, None, None)",
+        "(0, 0, None)",
+        "__exit__ is not called when there are no errors"
+      ],
+      "answer": 1,
+      "explain": "When no exception occurs, Python invokes __exit__(self, None, None, None) to guarantee cleanup before exiting the block.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "context-managers-q13",
+      "q": "What happens if an exception is raised inside the __enter__ method itself?",
+      "options": [
+        "__exit__ executes to clean up partial state",
+        "__exit__ is NOT called, and the exception propagates outward immediately",
+        "Python suppresses the exception and returns None",
+        "It causes a deadlock"
+      ],
+      "answer": 1,
+      "explain": "If __enter__() fails, the context was never established, so Python does not invoke __exit__(). Resources acquired prior to __enter__ must be protected separately.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "context-managers-q14",
+      "q": "Which tool from the contextlib module is designed for managing a dynamic, variable number of context managers at runtime?",
+      "options": [
+        "contextlib.nested",
+        "contextlib.ExitStack",
+        "contextlib.suppress",
+        "contextlib.closing"
+      ],
+      "answer": 1,
+      "explain": "contextlib.ExitStack allows programmatic, dynamic entry and guaranteed LIFO unwinding of arbitrary numbers of context managers.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "context-managers-q15",
+      "q": "What does this code print?<pre>class Silence:\n    def __enter__(self): return self\n    def __exit__(self, t, v, tb): return True\nwith Silence():\n    raise ValueError('Oops')\nprint('Resumed')</pre>",
+      "options": [
+        "ValueError: Oops",
+        "Resumed",
+        "Oops Resumed",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "Because __exit__ returned True, the ValueError was suppressed, allowing execution to resume normally after the with block.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "project-credit-card-q10"
+    },
+    {
+      "id": "project-credit-card-q11",
+      "q": "Why does the Luhn algorithm double digits starting from the RIGHT (check digit) instead of the left?",
+      "options": [
+        "Credit card numbers vary in length (e.g. Amex is 15 digits, Visa is 16 digits); counting from the right guarantees the check digit is always at parity index 0",
+        "CPython processes reversed strings faster in memory",
+        "Left-to-right doubling is patented by IBM",
+        "The modulo 10 operator only works on right-aligned numbers"
+      ],
+      "answer": 0,
+      "explain": "Card numbers can have 13, 15, 16, or 19 digits. Anchoring the algorithm at the rightmost check digit ensures uniform parity alignment regardless of total length.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-credit-card-q12",
+      "q": "What types of common transcription errors does the Luhn algorithm detect with 100% certainty?",
+      "options": [
+        "Any single-digit substitution error (e.g. typing 7 instead of 1)",
+        "All adjacent transposition errors including 09 <-> 90",
+        "Intentional fraudulent card generation",
+        "Expired card dates"
+      ],
+      "answer": 0,
+      "explain": "The Luhn algorithm catches 100% of single-digit substitution errors and almost all adjacent transpositions (except 09 <-> 90 where sum change is zero).",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-credit-card-q13",
+      "q": "What does this print?<pre>digits = [4, 5, 3, 2]\nrev = list(reversed(digits))\nprint(rev[0], rev[1])</pre>",
+      "options": [
+        "4 5",
+        "2 3",
+        "3 2",
+        "5 4"
+      ],
+      "answer": 1,
+      "explain": "Reversing [4, 5, 3, 2] yields [2, 3, 5, 4]. Index 0 is 2 and index 1 is 3.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-credit-card-q14",
+      "q": "How does Major Industry Identifier (MII) prefix detection identify a Visa card?",
+      "options": [
+        "Card number starts with digit '4'",
+        "Card number starts with '51' through '55'",
+        "Card number starts with '34' or '37'",
+        "Card number starts with '6011'"
+      ],
+      "answer": 0,
+      "explain": "Under ISO/IEC 7812, banking cards starting with '4' belong to Visa, while '51'-'55' belong to Mastercard, and '34'/'37' belong to American Express.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-credit-card-q15",
+      "q": "What is the bug in this Luhn validation loop?<pre>checksum = 0\nfor i, d in enumerate(digits):\n    if i % 2 == 1:\n        d = d * 2 - 9 if d * 2 > 9 else d * 2\n    checksum += d\nreturn checksum % 10 == 0</pre>",
+      "options": [
+        "The loop iterates digits from left to right instead of reversed, failing on odd-length card numbers like Amex (15 digits)",
+        "checksum % 10 is illegal syntax",
+        "d * 2 - 9 produces a negative number",
+        "enumerate cannot take a list"
+      ],
+      "answer": 0,
+      "explain": "Failing to iterate reversed(digits) or digits[::-1] aligns parity from the left, breaking checksums for 13 or 15 digit numbers.",
+      "difficulty": "hard",
+      "kind": "concept"
     }
   ]
 }

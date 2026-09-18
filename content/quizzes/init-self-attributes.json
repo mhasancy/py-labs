@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "init-self-attributes-q10"
+    },
+    {
+      "id": "init-self-attributes-q11",
+      "q": "What is the technical role of __new__ versus __init__ when creating a new object instance in Python?",
+      "options": [
+        "__new__ is only used for classes with multiple inheritance",
+        "__new__ allocates and returns the uninitialized object instance; __init__ receives that instance as self to populate initial attributes",
+        "__init__ allocates memory and __new__ frees it",
+        "__new__ is deprecated in Python 3"
+      ],
+      "answer": 1,
+      "explain": "Object construction is a two-step process: the static/class method __new__(cls) allocates the instance, and then __init__(self) initializes its state.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "init-self-attributes-q12",
+      "q": "What happens if an __init__ method contains the statement 'return 100'?",
+      "options": [
+        "The constructor returns 100 instead of the new instance",
+        "Python raises a TypeError: __init__() should return None",
+        "The value 100 is assigned to self",
+        "The class instantiation succeeds silently"
+      ],
+      "answer": 1,
+      "explain": "Python strictly enforces that __init__() must return None; returning any non-None value raises a TypeError at runtime.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "init-self-attributes-q13",
+      "q": "What does id(self) provide in CPython?",
+      "options": [
+        "The number of methods on the object",
+        "An integer representing the memory address of the specific object instance in CPython",
+        "A random UUID generated per instance",
+        "The hash value of the object's class"
+      ],
+      "answer": 1,
+      "explain": "In CPython, id(obj) returns the memory address of the object in memory as an integer, uniquely identifying the instance during its lifetime.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "init-self-attributes-q14",
+      "q": "How does Python desugar an instance method call like 'player.attack(enemy)' behind the scenes?",
+      "options": [
+        "attack(player, enemy)",
+        "Player.attack(player, enemy)",
+        "player['attack'](enemy)",
+        "eval('player.attack(enemy)')"
+      ],
+      "answer": 1,
+      "explain": "Method invocation on an instance passes the instance as the first explicit argument: Player.attack(player, enemy).",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "init-self-attributes-q15",
+      "q": "How can a method inspect the class of its self instance dynamically without hardcoding the class name?",
+      "options": [
+        "type(self) or self.__class__",
+        "self.type()",
+        "class(self)",
+        "self.get_class()"
+      ],
+      "answer": 0,
+      "explain": "Both type(self) and self.__class__ return the dynamic class object of the instance.",
+      "difficulty": "easy",
+      "kind": "concept"
     }
   ]
 }

@@ -140,6 +140,76 @@
       "explain": "finally runs whether the try block succeeds or fails, including when an exception is not handled there.",
       "difficulty": "hard",
       "kind": "concept"
+    },
+    {
+      "id": "errors-exceptions-q11",
+      "q": "Which base class sits at the very root of Python's exception hierarchy?",
+      "options": [
+        "Exception",
+        "BaseException",
+        "RootError",
+        "SystemError"
+      ],
+      "answer": 1,
+      "explain": "BaseException is the root of the entire exception hierarchy. KeyboardInterrupt, SystemExit, and Exception inherit from it.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "errors-exceptions-q12",
+      "q": "Why does 'except LookupError:' catch both IndexError and KeyError?",
+      "options": [
+        "Because they have the same string name",
+        "Because issubclass(IndexError, LookupError) and issubclass(KeyError, LookupError) are both True",
+        "Because Python converts all IndexErrors into KeyErrors",
+        "It only catches KeyError, not IndexError"
+      ],
+      "answer": 1,
+      "explain": "Exception catching evaluates inheritance using issubclass(); since both inherit from LookupError, both are caught.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "errors-exceptions-q13",
+      "q": "What dangerous side effect occurs if a finally block executes a return statement while an exception is active?",
+      "options": [
+        "It causes a SegmentationFault",
+        "It silently suppresses and swallows the active exception",
+        "It raises a FinallyReturnError",
+        "It converts the exception into a warning"
+      ],
+      "answer": 1,
+      "explain": "Executing return inside finally discards any active exception that was raised in the try or except blocks.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "errors-exceptions-q14",
+      "q": "Which built-in function tests whether an exception object 'e' belongs to a specific class or tuple of classes?",
+      "options": [
+        "isinstance(e, ExceptionClass)",
+        "type(e) == ExceptionClass only",
+        "e.has_type(ExceptionClass)",
+        "check_error(e, ExceptionClass)"
+      ],
+      "answer": 0,
+      "explain": "isinstance(e, ExceptionClass) returns True if e is an instance of ExceptionClass or any subclass thereof.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "errors-exceptions-q15",
+      "q": "Why should custom application exceptions inherit from Exception rather than BaseException?",
+      "options": [
+        "BaseException cannot be raised",
+        "Inheriting from BaseException bypasses standard 'except Exception:' handlers and can block SystemExit signals",
+        "Exception executes faster in Python",
+        "Custom classes are not allowed to inherit from BaseException"
+      ],
+      "answer": 1,
+      "explain": "BaseException is reserved for system-terminating events like KeyboardInterrupt; application code should inherit from Exception.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

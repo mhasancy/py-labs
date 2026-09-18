@@ -1,0 +1,757 @@
+{
+  "module_id": "oop",
+  "title": "Object-Oriented Programming",
+  "lessons": [
+    {
+      "lesson_id": "oop-classes",
+      "module_id": "oop",
+      "title": "Classes & Objects: Blueprint and Instance Creation",
+      "enriched_content": {
+        "concept_explanation": "You will create classes, objects, attributes, methods, and useful string output.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "oop-classes-ex1",
+            "title": "Task 1: Classes and Objects",
+            "prompt": "Practice applying concepts from Classes and Objects in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for oop-classes task 1\npass\n"
+          },
+          {
+            "id": "oop-classes-ex2",
+            "title": "Task 2: Classes and Objects",
+            "prompt": "Practice applying concepts from Classes and Objects in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for oop-classes task 2\npass\n"
+          },
+          {
+            "id": "oop-classes-ex3",
+            "title": "Task 3: Classes and Objects",
+            "prompt": "Practice applying concepts from Classes and Objects in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for oop-classes task 3\npass\n"
+          },
+          {
+            "id": "oop-classes-ex4",
+            "title": "Task 4: Classes and Objects",
+            "prompt": "Practice applying concepts from Classes and Objects in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for oop-classes task 4\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "A class is a blueprint for objects.",
+          "__init__ sets up a new object.",
+          "self refers to the current object.",
+          "Instance attributes belong to one object.",
+          "__str__ makes printed objects readable."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-type",
+          "builtin-property",
+          "builtin-getattr",
+          "builtin-setattr"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 15,
+        "additional_quiz_questions": [
+          {
+            "id": "oop-classes-q11",
+            "q": "What is the relationship between user-defined classes and the built-in type object?",
+            "options": [
+              "Classes and type are completely unrelated",
+              "Every user-defined class is an instance of the built-in metaclass type (type(MyClass) is type)",
+              "Classes only inherit from object, never from type",
+              "type is only a function for inspecting primitives"
+            ],
+            "answer": 1,
+            "explain": "In Python's object model, classes are first-class objects created as instances of the built-in metaclass type.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "oop-classes-q12",
+            "q": "In standard attribute lookup (obj.x), where does Python check first?",
+            "options": [
+              "The class's __dict__",
+              "The instance's __dict__",
+              "The global module scope",
+              "The built-in namespace"
+            ],
+            "answer": 1,
+            "explain": "For non-data descriptors, Python first checks the instance dictionary (obj.__dict__) before traversing the class hierarchy.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "oop-classes-q13",
+            "q": "What is the primary advantage of using getattr(obj, attr, default) over direct dot access obj.attr?",
+            "options": [
+              "getattr runs faster than dot access",
+              "getattr allows safe attribute lookup with an optional fallback value instead of crashing with an AttributeError",
+              "getattr bypasses class properties",
+              "getattr works only with private attributes"
+            ],
+            "answer": 1,
+            "explain": "getattr(obj, name, default) returns the default value if the requested attribute does not exist on the target object, avoiding unhandled AttributeError exceptions.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "oop-classes-q14",
+            "q": "Why is placing a mutable object like 'tags = []' at the class definition level considered an antipattern?",
+            "options": [
+              "It raises a TypeError when instantiating the class",
+              "Class attributes are shared across all instances; mutating tags from one instance will alter the list for every instance",
+              "Lists cannot be declared inside class definitions",
+              "It prevents garbage collection of the module"
+            ],
+            "answer": 1,
+            "explain": "Class attributes belong to the class object itself. If a class attribute is mutable (like a list or dict), mutations through any instance alter the shared state across all instances.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "oop-classes-q15",
+            "q": "What does this code print?<pre>class Model:\n    table = 'base'\nm1 = Model()\nm2 = Model()\nm1.table = 'users'\nprint(m1.table, m2.table, Model.table)</pre>",
+            "options": [
+              "users users users",
+              "users base base",
+              "users users base",
+              "base base base"
+            ],
+            "answer": 1,
+            "explain": "Assigning m1.table = 'users' creates an instance attribute 'table' in m1.__dict__. It does not alter the shared class attribute Model.table, so m2 still resolves to 'base'.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "init-self-attributes",
+      "module_id": "oop",
+      "title": "__init__ & self: Constructor Methods and Instance Attributes",
+      "enriched_content": {
+        "concept_explanation": "Master object initialization: the __init__ constructor, the self binding convention, instance attributes vs class attributes, and mutable state traps.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "init-self-attributes-ex1",
+            "title": "Task 1: Constructors (__init__) & Self Mechanics",
+            "prompt": "Practice applying concepts from Constructors (__init__) & Self Mechanics in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for init-self-attributes task 1\npass\n"
+          },
+          {
+            "id": "init-self-attributes-ex2",
+            "title": "Task 2: Constructors (__init__) & Self Mechanics",
+            "prompt": "Practice applying concepts from Constructors (__init__) & Self Mechanics in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for init-self-attributes task 2\npass\n"
+          },
+          {
+            "id": "init-self-attributes-ex3",
+            "title": "Task 3: Constructors (__init__) & Self Mechanics",
+            "prompt": "Practice applying concepts from Constructors (__init__) & Self Mechanics in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for init-self-attributes task 3\npass\n"
+          },
+          {
+            "id": "init-self-attributes-ex4",
+            "title": "Task 4: Constructors (__init__) & Self Mechanics",
+            "prompt": "Practice applying concepts from Constructors (__init__) & Self Mechanics in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for init-self-attributes task 4\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "__init__ is the initializer called immediately after a new instance is created in memory.",
+          "self represents the current instance, enabling distinct state per object.",
+          "Instance attributes belong to specific instances; class attributes are shared across all instances.",
+          "Never store mutable collections (lists, dicts) as class attributes unless intentionally shared."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-id",
+          "builtin-type"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 25,
+        "additional_quiz_questions": [
+          {
+            "id": "init-self-attributes-q11",
+            "q": "What is the technical role of __new__ versus __init__ when creating a new object instance in Python?",
+            "options": [
+              "__new__ is only used for classes with multiple inheritance",
+              "__new__ allocates and returns the uninitialized object instance; __init__ receives that instance as self to populate initial attributes",
+              "__init__ allocates memory and __new__ frees it",
+              "__new__ is deprecated in Python 3"
+            ],
+            "answer": 1,
+            "explain": "Object construction is a two-step process: the static/class method __new__(cls) allocates the instance, and then __init__(self) initializes its state.",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "init-self-attributes-q12",
+            "q": "What happens if an __init__ method contains the statement 'return 100'?",
+            "options": [
+              "The constructor returns 100 instead of the new instance",
+              "Python raises a TypeError: __init__() should return None",
+              "The value 100 is assigned to self",
+              "The class instantiation succeeds silently"
+            ],
+            "answer": 1,
+            "explain": "Python strictly enforces that __init__() must return None; returning any non-None value raises a TypeError at runtime.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "init-self-attributes-q13",
+            "q": "What does id(self) provide in CPython?",
+            "options": [
+              "The number of methods on the object",
+              "An integer representing the memory address of the specific object instance in CPython",
+              "A random UUID generated per instance",
+              "The hash value of the object's class"
+            ],
+            "answer": 1,
+            "explain": "In CPython, id(obj) returns the memory address of the object in memory as an integer, uniquely identifying the instance during its lifetime.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "init-self-attributes-q14",
+            "q": "How does Python desugar an instance method call like 'player.attack(enemy)' behind the scenes?",
+            "options": [
+              "attack(player, enemy)",
+              "Player.attack(player, enemy)",
+              "player['attack'](enemy)",
+              "eval('player.attack(enemy)')"
+            ],
+            "answer": 1,
+            "explain": "Method invocation on an instance passes the instance as the first explicit argument: Player.attack(player, enemy).",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "init-self-attributes-q15",
+            "q": "How can a method inspect the class of its self instance dynamically without hardcoding the class name?",
+            "options": [
+              "type(self) or self.__class__",
+              "self.type()",
+              "class(self)",
+              "self.get_class()"
+            ],
+            "answer": 0,
+            "explain": "Both type(self) and self.__class__ return the dynamic class object of the instance.",
+            "difficulty": "easy",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "methods-class-static",
+      "module_id": "oop",
+      "title": "Class/Static Methods: @classmethod, @staticmethod, and When to Use",
+      "enriched_content": {
+        "concept_explanation": "Master Python's three method types: instance methods bound to self, class methods (@classmethod) with cls for alternative constructors, and utility @staticmethods.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "methods-class-static-ex1",
+            "title": "Task 1: Instance, Class & Static Methods",
+            "prompt": "Practice applying concepts from Instance, Class & Static Methods in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for methods-class-static task 1\npass\n"
+          },
+          {
+            "id": "methods-class-static-ex2",
+            "title": "Task 2: Instance, Class & Static Methods",
+            "prompt": "Practice applying concepts from Instance, Class & Static Methods in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for methods-class-static task 2\npass\n"
+          },
+          {
+            "id": "methods-class-static-ex3",
+            "title": "Task 3: Instance, Class & Static Methods",
+            "prompt": "Practice applying concepts from Instance, Class & Static Methods in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for methods-class-static task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Instance methods operate on self (the instance) to inspect and modify instance state.",
+          "@classmethod receives cls (the class) and commonly acts as an alternative constructor/factory.",
+          "@staticmethod receives no implicit first argument and acts as a namespaced utility function.",
+          "Always instantiate with cls() inside class methods to support proper subclass polymorphism."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-classmethod",
+          "builtin-staticmethod"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 25,
+        "additional_quiz_questions": [
+          {
+            "id": "methods-class-static-q11",
+            "q": "Why is using 'cls(...)' inside a @classmethod factory preferred over hardcoding the class name like 'MyClass(...)'?",
+            "options": [
+              "cls runs faster than MyClass",
+              "Using cls(...) ensures that subclasses calling the factory instantiate instances of the subclass rather than the parent class",
+              "MyClass is not accessible inside @classmethod",
+              "Python syntax forbids referencing class names inside their own methods"
+            ],
+            "answer": 1,
+            "explain": "Using cls(...) preserves polymorphic inheritance. If SubClass inherits the factory method, SubClass.factory() passes SubClass as cls, returning a SubClass instance.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "methods-class-static-q12",
+            "q": "What argument is automatically passed as the first parameter to a method decorated with @staticmethod?",
+            "options": [
+              "self (the instance)",
+              "cls (the class)",
+              "None: static methods receive no implicit first argument",
+              "The module object"
+            ],
+            "answer": 2,
+            "explain": "Unlike instance methods (which receive self) or class methods (which receive cls), static methods receive no implicit first argument; they behave like ordinary functions residing in the class namespace.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "methods-class-static-q13",
+            "q": "What happens if you invoke a @classmethod through an instance rather than through the class directly (e.g., instance.my_class_method())?",
+            "options": [
+              "It raises an AttributeError",
+              "It raises a TypeError because instance cannot call class methods",
+              "Python automatically passes type(instance) as the cls parameter, executing normally",
+              "The instance is passed as self instead of cls"
+            ],
+            "answer": 2,
+            "explain": "When called through an instance, the descriptor protocol extracts type(instance) and binds it as the first parameter (cls).",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "methods-class-static-q14",
+            "q": "What error occurs if an instance method is called directly on the class without passing an instance (e.g., MyClass.do_work())?",
+            "options": [
+              "AttributeError: 'MyClass' has no attribute 'do_work'",
+              "TypeError: MyClass.do_work() missing 1 required positional argument: 'self'",
+              "SyntaxError: invalid call syntax",
+              "It executes with self set to None"
+            ],
+            "answer": 1,
+            "explain": "Instance methods require an instance as their first argument. Calling MyClass.do_work() without passing an instance leaves self unbound, raising a TypeError.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "methods-class-static-q15",
+            "q": "What does this code print?<pre>class Base:\n    @classmethod\n    def create(cls):\n        return cls.__name__\nclass Derived(Base):\n    pass\nprint(Derived.create())</pre>",
+            "options": [
+              "Base",
+              "Derived",
+              "cls",
+              "TypeError"
+            ],
+            "answer": 1,
+            "explain": "Derived.create() invokes the inherited classmethod with cls bound to Derived, so cls.__name__ outputs 'Derived'.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "inheritance",
+      "module_id": "oop",
+      "title": "Inheritance & Polymorphism: is-a Relationships and Method Overriding",
+      "enriched_content": {
+        "concept_explanation": "You will reuse parent class code and call matching methods on different objects.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "inheritance-ex1",
+            "title": "Task 1: Inheritance and Polymorphism",
+            "prompt": "Practice applying concepts from Inheritance and Polymorphism in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for inheritance task 1\npass\n"
+          },
+          {
+            "id": "inheritance-ex2",
+            "title": "Task 2: Inheritance and Polymorphism",
+            "prompt": "Practice applying concepts from Inheritance and Polymorphism in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for inheritance task 2\npass\n"
+          },
+          {
+            "id": "inheritance-ex3",
+            "title": "Task 3: Inheritance and Polymorphism",
+            "prompt": "Practice applying concepts from Inheritance and Polymorphism in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for inheritance task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "A child class can reuse a parent class.",
+          "Overriding replaces an inherited method.",
+          "super() calls a parent implementation.",
+          "isinstance() recognizes parent-child relationships.",
+          "Polymorphism lets one call work with many objects."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-super",
+          "builtin-isinstance",
+          "builtin-issubclass"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 15,
+        "additional_quiz_questions": [
+          {
+            "id": "inheritance-q11",
+            "q": "How does super() determine which method to call in Python?",
+            "options": [
+              "It strictly calls the parent class listed first in the class definition",
+              "It traverses the Method Resolution Order (MRO) of the runtime instance's class, resolving the next class in sequence",
+              "It searches the global namespace for functions with the same name",
+              "It calls all base classes concurrently"
+            ],
+            "answer": 1,
+            "explain": "super() is a dynamic proxy that delegates method calls to the next class in the runtime instance's MRO (Method Resolution Order).",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "inheritance-q12",
+            "q": "Which algorithm does CPython employ to calculate the Method Resolution Order (MRO) for classes?",
+            "options": [
+              "Depth-First Search (DFS)",
+              "Breadth-First Search (BFS)",
+              "C3 Linearization algorithm",
+              "Dijkstra's shortest path"
+            ],
+            "answer": 2,
+            "explain": "Python uses the C3 Linearization algorithm to guarantee monotonicity and preserve local precedence order across complex multiple inheritance hierarchies.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "inheritance-q13",
+            "q": "What is the return value of issubclass(MyClass, MyClass)?",
+            "options": [
+              "False",
+              "True",
+              "TypeError",
+              "None"
+            ],
+            "answer": 1,
+            "explain": "In Python, every class is formally considered a subclass of itself, so issubclass(A, A) evaluates to True.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "inheritance-q14",
+            "q": "How does duck typing differ from formal subtype polymorphism in Python?",
+            "options": [
+              "Duck typing requires inheriting from collections.abc",
+              "Duck typing relies on whether an object implements the required methods or protocols rather than requiring an explicit inheritance hierarchy",
+              "Duck typing is only allowed in untyped functions",
+              "Subtype polymorphism does not allow method overriding"
+            ],
+            "answer": 1,
+            "explain": "Duck typing ('if it walks like a duck and quacks like a duck...') evaluates suitability based on runtime methods and behavior rather than explicit class lineage.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "inheritance-q15",
+            "q": "What does this code print?<pre>class X:\n    val = 1\nclass Y(X):\n    val = 2\nclass Z(Y):\n    pass\nz = Z()\nprint(z.val, issubclass(Z, X))</pre>",
+            "options": [
+              "1 True",
+              "2 True",
+              "2 False",
+              "1 False"
+            ],
+            "answer": 1,
+            "explain": "Z inherits val from Y (which overrides X's val=1 with val=2). Because Z inherits from Y which inherits from X, issubclass(Z, X) is True.",
+            "difficulty": "easy",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "encapsulation-property",
+      "module_id": "oop",
+      "title": "@property Encapsulation: Getters, Setters, and Data Hiding",
+      "enriched_content": {
+        "concept_explanation": "Protect class invariants with encapsulation: private naming conventions (_protected, __mangled), getters, setters, and Pythonic @property attributes.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "encapsulation-property-ex1",
+            "title": "Task 1: Encapsulation, Getters & @property",
+            "prompt": "Practice applying concepts from Encapsulation, Getters & @property in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for encapsulation-property task 1\npass\n"
+          },
+          {
+            "id": "encapsulation-property-ex2",
+            "title": "Task 2: Encapsulation, Getters & @property",
+            "prompt": "Practice applying concepts from Encapsulation, Getters & @property in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for encapsulation-property task 2\npass\n"
+          },
+          {
+            "id": "encapsulation-property-ex3",
+            "title": "Task 3: Encapsulation, Getters & @property",
+            "prompt": "Practice applying concepts from Encapsulation, Getters & @property in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for encapsulation-property task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Leading underscore _attr signals internal implementation details to other developers.",
+          "Double underscore __attr triggers name mangling to prevent accidental subclass override collisions.",
+          "@property defines a getter method accessed cleanly like a normal attribute.",
+          "@attr.setter intercepts assignment to enforce data validation and business rules."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-property"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 25,
+        "additional_quiz_questions": [
+          {
+            "id": "encapsulation-property-q11",
+            "q": "Why is Python's double-underscore name mangling (__attr) not considered a true private security mechanism?",
+            "options": [
+              "It gets erased during garbage collection",
+              "The attribute is merely renamed to _ClassName__attr in the instance namespace and can still be accessed or modified directly",
+              "Subclasses automatically un-mangle the name",
+              "Double underscores are ignored by the compiler in Python 3"
+            ],
+            "answer": 1,
+            "explain": "Name mangling exists solely to prevent accidental namespace collisions in inheritance hierarchies, not to enforce security. The attribute is stored as _ClassName__attr and remains accessible.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "encapsulation-property-q12",
+            "q": "Why is it best practice to assign 'self.attribute = value' inside __init__ when a @property setter exists?",
+            "options": [
+              "It runs faster than setting the private attribute directly",
+              "It channels constructor arguments directly through the property setter validation logic, preventing invalid initial state without duplicate code",
+              "Python syntax requires calling the setter in __init__",
+              "It creates a class attribute instead of an instance attribute"
+            ],
+            "answer": 1,
+            "explain": "Assigning to the property inside __init__ ensures all initialization data undergoes the exact same boundary and type validation enforced during later mutations.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "encapsulation-property-q13",
+            "q": "What happens if code executes 'del obj.data' on an instance where the property 'data' has no defined @data.deleter?",
+            "options": [
+              "Python deletes the underlying private variable automatically",
+              "Python raises an AttributeError: property 'data' of 'ClassName' object has no deleter",
+              "The property evaluates to None thereafter",
+              "It issues a RuntimeWarning and continues"
+            ],
+            "answer": 1,
+            "explain": "Attempting to delete a property that lacks an explicit deleter method raises an AttributeError.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "encapsulation-property-q14",
+            "q": "What built-in function forms the underlying foundation of the @property decorator?",
+            "options": [
+              "property(fget=None, fset=None, fdel=None, doc=None)",
+              "attribute(getter, setter)",
+              "descriptor(get, set)",
+              "bind(fget, fset)"
+            ],
+            "answer": 0,
+            "explain": "The @property syntax is syntactic sugar for the built-in property(fget, fset, fdel, doc) descriptor constructor.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "encapsulation-property-q15",
+            "q": "What does this code print?<pre>class Box:\n    def __init__(self, size):\n        self.size = size\n    @property\n    def size(self):\n        return self._size\n    @size.setter\n    def size(self, val):\n        self._size = max(0, val)\nb = Box(-10)\nprint(b.size)</pre>",
+            "options": [
+              "-10",
+              "0",
+              "None",
+              "ValueError"
+            ],
+            "answer": 1,
+            "explain": "In __init__, self.size = -10 triggers the size setter, which computes max(0, -10) = 0 and assigns it to self._size.",
+            "difficulty": "easy",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "dunder-methods",
+      "module_id": "oop",
+      "title": "Dunder Methods: __str__, __repr__, __len__, and Operator Overloading",
+      "enriched_content": {
+        "concept_explanation": "Master Python's special double-underscore methods: string representations with __str__ and __repr__, arithmetic overloading, sequence indexing with __len__ and __getitem__.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "dunder-methods-ex1",
+            "title": "Task 1: Dunder Methods & Magic Protocols",
+            "prompt": "Practice applying concepts from Dunder Methods & Magic Protocols in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for dunder-methods task 1\npass\n"
+          },
+          {
+            "id": "dunder-methods-ex2",
+            "title": "Task 2: Dunder Methods & Magic Protocols",
+            "prompt": "Practice applying concepts from Dunder Methods & Magic Protocols in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for dunder-methods task 2\npass\n"
+          },
+          {
+            "id": "dunder-methods-ex3",
+            "title": "Task 3: Dunder Methods & Magic Protocols",
+            "prompt": "Practice applying concepts from Dunder Methods & Magic Protocols in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for dunder-methods task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Dunder methods enable custom objects to emulate built-in Python behaviors and operators.",
+          "__str__ provides human-friendly output for print(); __repr__ provides unambiguous debugging info.",
+          "__len__ connects an object to len(); __getitem__ enables indexing and slicing brackets obj[0].",
+          "__eq__ defines custom equality logic for the == operator."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-repr",
+          "builtin-str",
+          "builtin-len"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 30,
+        "additional_quiz_questions": [
+          {
+            "id": "dunder-methods-q11",
+            "q": "What is the primary conceptual distinction between __str__ and __repr__?",
+            "options": [
+              "__str__ is for Python internal serialization; __repr__ is for writing to disk",
+              "__str__ provides a readable, user-facing representation; __repr__ provides an unambiguous developer representation, ideally evaluable as valid Python code",
+              "__repr__ is deprecated in Python 3",
+              "__str__ can only return ASCII; __repr__ supports Unicode"
+            ],
+            "answer": 1,
+            "explain": "The goal of __repr__ is to be unambiguous and aid developers during debugging and logging; the goal of __str__ is to produce clean, readable output for end users.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "dunder-methods-q12",
+            "q": "What happens when str(obj) is called on an instance whose class defines __repr__ but does not define __str__?",
+            "options": [
+              "Python raises an AttributeError",
+              "Python falls back to invoking __repr__",
+              "Python prints the default memory address",
+              "It returns an empty string"
+            ],
+            "answer": 1,
+            "explain": "Python's data model specifies that if __str__ is not implemented on a class, str() automatically falls back to __repr__.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "dunder-methods-q13",
+            "q": "What strict constraint does Python enforce on the return value of __len__?",
+            "options": [
+              "It can return any floating-point number",
+              "It must return a non-negative integer (>= 0)",
+              "It must return a string representing the size",
+              "It can return negative numbers to indicate reverse indexing"
+            ],
+            "answer": 1,
+            "explain": "Python strictly requires __len__() to return a non-negative integer. Returning a negative integer raises a ValueError, and returning a non-integer raises a TypeError.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "dunder-methods-q14",
+            "q": "Why should operator dunder methods (like __add__ or __eq__) return NotImplemented rather than raising a TypeError when encountering an unsupported operand type?",
+            "options": [
+              "NotImplemented suppresses error logging",
+              "Returning NotImplemented signals Python to fall back and try the reverse/reflected operator on the right-hand operand (e.g. other.__radd__(self))",
+              "Raising TypeError crashes the interpreter process",
+              "NotImplemented automatically converts the operand to an integer"
+            ],
+            "answer": 1,
+            "explain": "Returning the singleton NotImplemented informs the interpreter that this operand does not know how to handle the other operand, allowing Python to try other.__radd__(self) or other.__eq__(self).",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "dunder-methods-q15",
+            "q": "If a custom class does not implement __bool__, how does Python determine the truth value of its instances in an if-statement?",
+            "options": [
+              "It always evaluates to False",
+              "Python checks __len__(): if length is 0 it evaluates to False, if > 0 it evaluates to True; if __len__ is also missing, it defaults to True",
+              "It raises a TypeError",
+              "It checks whether the object's id is even or odd"
+            ],
+            "answer": 1,
+            "explain": "If __bool__() is not defined, Python falls back to calling __len__() to determine truthiness. If neither is defined, the object is considered True.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    }
+  ]
+}

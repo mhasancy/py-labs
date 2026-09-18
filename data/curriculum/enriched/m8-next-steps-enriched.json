@@ -1,0 +1,628 @@
+{
+  "module_id": "next-steps",
+  "title": "Error Handling and Robust Code",
+  "lessons": [
+    {
+      "lesson_id": "errors-exceptions",
+      "module_id": "next-steps",
+      "title": "Errors & Exceptions: Syntax Errors vs Runtime Exceptions",
+      "enriched_content": {
+        "concept_explanation": "You will handle errors safely and create your own exception type.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "errors-exceptions-ex1",
+            "title": "Task 1: Errors and Exceptions",
+            "prompt": "Practice applying concepts from Errors and Exceptions in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for errors-exceptions task 1\npass\n"
+          },
+          {
+            "id": "errors-exceptions-ex2",
+            "title": "Task 2: Errors and Exceptions",
+            "prompt": "Practice applying concepts from Errors and Exceptions in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for errors-exceptions task 2\npass\n"
+          },
+          {
+            "id": "errors-exceptions-ex3",
+            "title": "Task 3: Errors and Exceptions",
+            "prompt": "Practice applying concepts from Errors and Exceptions in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for errors-exceptions task 3\npass\n"
+          },
+          {
+            "id": "errors-exceptions-ex4",
+            "title": "Task 4: Errors and Exceptions",
+            "prompt": "Practice applying concepts from Errors and Exceptions in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for errors-exceptions task 4\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Syntax errors prevent code from starting.",
+          "Exceptions happen while code runs.",
+          "Use specific except clauses when possible.",
+          "else and finally have predictable jobs.",
+          "You can raise custom exceptions."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-isinstance",
+          "builtin-issubclass"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 15,
+        "additional_quiz_questions": [
+          {
+            "id": "errors-exceptions-q11",
+            "q": "Which base class sits at the very root of Python's exception hierarchy?",
+            "options": [
+              "Exception",
+              "BaseException",
+              "RootError",
+              "SystemError"
+            ],
+            "answer": 1,
+            "explain": "BaseException is the root of the entire exception hierarchy. KeyboardInterrupt, SystemExit, and Exception inherit from it.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "errors-exceptions-q12",
+            "q": "Why does 'except LookupError:' catch both IndexError and KeyError?",
+            "options": [
+              "Because they have the same string name",
+              "Because issubclass(IndexError, LookupError) and issubclass(KeyError, LookupError) are both True",
+              "Because Python converts all IndexErrors into KeyErrors",
+              "It only catches KeyError, not IndexError"
+            ],
+            "answer": 1,
+            "explain": "Exception catching evaluates inheritance using issubclass(); since both inherit from LookupError, both are caught.",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "errors-exceptions-q13",
+            "q": "What dangerous side effect occurs if a finally block executes a return statement while an exception is active?",
+            "options": [
+              "It causes a SegmentationFault",
+              "It silently suppresses and swallows the active exception",
+              "It raises a FinallyReturnError",
+              "It converts the exception into a warning"
+            ],
+            "answer": 1,
+            "explain": "Executing return inside finally discards any active exception that was raised in the try or except blocks.",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "errors-exceptions-q14",
+            "q": "Which built-in function tests whether an exception object 'e' belongs to a specific class or tuple of classes?",
+            "options": [
+              "isinstance(e, ExceptionClass)",
+              "type(e) == ExceptionClass only",
+              "e.has_type(ExceptionClass)",
+              "check_error(e, ExceptionClass)"
+            ],
+            "answer": 0,
+            "explain": "isinstance(e, ExceptionClass) returns True if e is an instance of ExceptionClass or any subclass thereof.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "errors-exceptions-q15",
+            "q": "Why should custom application exceptions inherit from Exception rather than BaseException?",
+            "options": [
+              "BaseException cannot be raised",
+              "Inheriting from BaseException bypasses standard 'except Exception:' handlers and can block SystemExit signals",
+              "Exception executes faster in Python",
+              "Custom classes are not allowed to inherit from BaseException"
+            ],
+            "answer": 1,
+            "explain": "BaseException is reserved for system-terminating events like KeyboardInterrupt; application code should inherit from Exception.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "try-except-blocks",
+      "module_id": "next-steps",
+      "title": "Advanced try/except/else/finally: Exception Handling Patterns",
+      "enriched_content": {
+        "concept_explanation": "Master production exception flow: catching multiple errors, capturing exception instances, the else success clause, and guaranteed cleanup with finally.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "try-except-blocks-ex1",
+            "title": "Task 1: Advanced try-except-else-finally",
+            "prompt": "Practice applying concepts from Advanced try-except-else-finally in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for try-except-blocks task 1\npass\n"
+          },
+          {
+            "id": "try-except-blocks-ex2",
+            "title": "Task 2: Advanced try-except-else-finally",
+            "prompt": "Practice applying concepts from Advanced try-except-else-finally in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for try-except-blocks task 2\npass\n"
+          },
+          {
+            "id": "try-except-blocks-ex3",
+            "title": "Task 3: Advanced try-except-else-finally",
+            "prompt": "Practice applying concepts from Advanced try-except-else-finally in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for try-except-blocks task 3\npass\n"
+          },
+          {
+            "id": "try-except-blocks-ex4",
+            "title": "Task 4: Advanced try-except-else-finally",
+            "prompt": "Practice applying concepts from Advanced try-except-else-finally in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for try-except-blocks task 4\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "The else block runs only if the try block completed with zero exceptions.",
+          "The finally block always runs, making it ideal for closing connections, releasing locks, and cleanup.",
+          "Group multiple related exception types into a tuple: except (ValueError, TypeError):.",
+          "Never use bare except: because it intercepts critical system signals like KeyboardInterrupt."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-bool"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 25,
+        "additional_quiz_questions": [
+          {
+            "id": "try-except-blocks-q11",
+            "q": "How do you re-raise the currently active exception inside an except block without losing its traceback?",
+            "options": [
+              "raise self",
+              "raise",
+              "return error",
+              "pass"
+            ],
+            "answer": 1,
+            "explain": "A bare 'raise' statement with no arguments re-raises the active exception while preserving its original traceback.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "try-except-blocks-q12",
+            "q": "Why should the code inside a try block be kept as small and narrow as possible?",
+            "options": [
+              "Python limits try blocks to 10 lines",
+              "To avoid accidentally catching unrelated exceptions raised by code not intended to be protected",
+              "To improve bytecode compilation speed",
+              "try blocks use more RAM"
+            ],
+            "answer": 1,
+            "explain": "Narrow scoping ensures you only catch anticipated exceptions from the specific operation, rather than masking accidental bugs.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "try-except-blocks-q13",
+            "q": "What does bool(ValueError('Message')) evaluate to?",
+            "options": [
+              "False",
+              "True",
+              "TypeError",
+              "None"
+            ],
+            "answer": 1,
+            "explain": "Exception objects with non-empty arguments evaluate to True in truth value testing.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "try-except-blocks-q14",
+            "q": "If an except block is executed, does the else block execute afterward?",
+            "options": [
+              "Yes, always",
+              "No, the else block runs ONLY if the try block completed with zero exceptions",
+              "Only if finally is omitted",
+              "Only if re-raised"
+            ],
+            "answer": 1,
+            "explain": "The else clause is strictly mutually exclusive with except clauses: it only runs when no exception was raised in try.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "try-except-blocks-q15",
+            "q": "What happens if 'except Exception:' is placed ABOVE 'except ValueError:' in a try statement?",
+            "options": [
+              "Python raises a SyntaxError at compile time",
+              "The except Exception block shadows except ValueError, intercepting all ValueErrors first",
+              "ValueError takes precedence automatically",
+              "Both blocks execute in sequence"
+            ],
+            "answer": 1,
+            "explain": "Handlers are evaluated top-to-bottom. Since ValueError is a subclass of Exception, the broader parent catches it, shadowing the child.",
+            "difficulty": "hard",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "custom-exceptions",
+      "module_id": "next-steps",
+      "title": "Custom Exceptions: Creating Your Own Exception Classes",
+      "enriched_content": {
+        "concept_explanation": "Design clear error architectures: subclassing Exception, building domain exception hierarchies, attaching custom error codes, and raising descriptive failures.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "custom-exceptions-ex1",
+            "title": "Task 1: Custom Exceptions & Domain Errors",
+            "prompt": "Practice applying concepts from Custom Exceptions & Domain Errors in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for custom-exceptions task 1\npass\n"
+          },
+          {
+            "id": "custom-exceptions-ex2",
+            "title": "Task 2: Custom Exceptions & Domain Errors",
+            "prompt": "Practice applying concepts from Custom Exceptions & Domain Errors in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for custom-exceptions task 2\npass\n"
+          },
+          {
+            "id": "custom-exceptions-ex3",
+            "title": "Task 3: Custom Exceptions & Domain Errors",
+            "prompt": "Practice applying concepts from Custom Exceptions & Domain Errors in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for custom-exceptions task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Custom exceptions subclass Python's built-in Exception class.",
+          "Attach domain attributes (e.g. error codes, timestamps, deficit) in __init__ for caller diagnostics.",
+          "Build exception hierarchies with a shared base exception so callers can catch all module errors.",
+          "Use raise MyError('msg') from err to chain exceptions while preserving root causes."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-issubclass",
+          "builtin-isinstance"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 25,
+        "additional_quiz_questions": [
+          {
+            "id": "custom-exceptions-q11",
+            "q": "Why should domain exceptions inherit from Exception rather than BaseException?",
+            "options": [
+              "BaseException is deprecated in Python 3",
+              "BaseException is the root for system-exiting signals like KeyboardInterrupt and SystemExit, which user exceptions should not inadvertently intercept",
+              "Exception classes inheriting from BaseException cannot accept constructor arguments",
+              "Python does not permit subclassing BaseException directly"
+            ],
+            "answer": 1,
+            "explain": "BaseException is reserved for control-flow interrupts like KeyboardInterrupt and SystemExit. Inheriting from Exception ensures standard 'except Exception:' clauses can catch your domain errors without swallowing process termination signals.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "custom-exceptions-q12",
+            "q": "What attribute is populated on the new exception when using 'raise NewError() from original_err'?",
+            "options": [
+              "__parent__",
+              "__cause__",
+              "__root__",
+              "__trace__"
+            ],
+            "answer": 1,
+            "explain": "The 'from original_err' clause explicitly sets the __cause__ attribute on the new exception, establishing an explicit causal chain.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "custom-exceptions-q13",
+            "q": "What is the effect of 'raise NewError() from None'?",
+            "options": [
+              "It raises None instead of NewError",
+              "It suppresses the display of the preceding exception context in the traceback and sets __suppress_context__ to True",
+              "It deletes the traceback history completely",
+              "It causes a TypeError at runtime"
+            ],
+            "answer": 1,
+            "explain": "'from None' explicitly disables exception chaining output, setting __cause__ to None and __suppress_context__ to True so internal implementation details remain hidden from callers.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "custom-exceptions-q14",
+            "q": "What does issubclass(SpecificError, DomainBaseError) return if SpecificError inherits from DomainBaseError?",
+            "options": [
+              "False",
+              "True",
+              "None",
+              "TypeError"
+            ],
+            "answer": 1,
+            "explain": "issubclass(child, parent) returns True when child directly or indirectly inherits from parent.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "custom-exceptions-q15",
+            "q": "What does this code print?<pre>class AppError(Exception): pass\nclass AuthError(AppError): pass\nerr = AuthError('unauthorized')\nprint(isinstance(err, (ValueError, AppError)))</pre>",
+            "options": [
+              "False",
+              "True",
+              "None",
+              "TypeError"
+            ],
+            "answer": 1,
+            "explain": "isinstance() checks whether an instance belongs to any of the types in the provided tuple. Because AuthError is a subclass of AppError, it evaluates to True.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "assert-defensive",
+      "module_id": "next-steps",
+      "title": "Defensive Assertions: Debugging and Input Validation",
+      "enriched_content": {
+        "concept_explanation": "Master defensive coding: internal invariant verification with assert, pre-conditions and post-conditions, and why assertions must never validate user inputs.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "assert-defensive-ex1",
+            "title": "Task 1: Defensive Programming & Assertions",
+            "prompt": "Practice applying concepts from Defensive Programming & Assertions in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for assert-defensive task 1\npass\n"
+          },
+          {
+            "id": "assert-defensive-ex2",
+            "title": "Task 2: Defensive Programming & Assertions",
+            "prompt": "Practice applying concepts from Defensive Programming & Assertions in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for assert-defensive task 2\npass\n"
+          },
+          {
+            "id": "assert-defensive-ex3",
+            "title": "Task 3: Defensive Programming & Assertions",
+            "prompt": "Practice applying concepts from Defensive Programming & Assertions in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for assert-defensive task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "assert condition, 'message' verifies internal developer assumptions during development and testing.",
+          "Failed assertions raise AssertionError with the provided descriptive message.",
+          "Never use assert for runtime data validation or security checks because python -O strips assertions.",
+          "Avoid enclosing assert statements in parentheses to prevent truthy tuple evaluation bugs."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-bool"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 20,
+        "additional_quiz_questions": [
+          {
+            "id": "assert-defensive-q11",
+            "q": "Why is writing state-mutating expressions like 'assert stack.pop() == 42' dangerous?",
+            "options": [
+              "stack.pop() returns None in assert statements",
+              "If Python runs with optimizations (-O or -OO), the assert bytecode is completely removed, meaning stack.pop() is never executed, causing silent state corruption",
+              "pop() cannot be evaluated inside a conditional expression",
+              "It causes a TypeError at compile time"
+            ],
+            "answer": 1,
+            "explain": "Assertions must be free of side effects. Under -O flags, CPython strips assert statements entirely, meaning any mutation contained within the assertion is skipped, breaking program logic.",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "assert-defensive-q12",
+            "q": "What is the internal translation of 'assert test, message' in CPython?",
+            "options": [
+              "try: test except AssertionError: print(message)",
+              "if __debug__: if not test: raise AssertionError(message)",
+              "while not test: raise SystemError(message)",
+              "if bool(test) is False: raise ValueError(message)"
+            ],
+            "answer": 1,
+            "explain": "The CPython compiler lowers 'assert test, message' directly into 'if __debug__: if not test: raise AssertionError(message)'. When __debug__ is False (-O flag), the block is eliminated.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "assert-defensive-q13",
+            "q": "Why does 'assert (x > 0, \"Must be positive\")' emit a SyntaxWarning in modern Python?",
+            "options": [
+              "Tuples are immutable and cannot be compared",
+              "A non-empty tuple (condition, message) is always truthy, so the assertion never fails even when condition is False",
+              "The message must be passed as a keyword argument",
+              "Parentheses are reserved for arithmetic operations in assert statements"
+            ],
+            "answer": 1,
+            "explain": "Passing a parenthesized pair creates a 2-tuple. Because any non-empty tuple evaluates to True in Python truth-value testing (bool((False, 'msg')) is True), the assertion will always pass silently.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "assert-defensive-q14",
+            "q": "What is the conceptual difference between defensive assertions and data validation?",
+            "options": [
+              "Data validation checks for programmer logic errors; assertions validate user inputs",
+              "Assertions document internal invariants and detect programmer bugs; data validation validates untrusted external inputs and raises standard exceptions",
+              "Assertions are for production only; validation is for testing only",
+              "There is no difference; both are interchangeable"
+            ],
+            "answer": 1,
+            "explain": "Data validation handles anticipated, untrusted runtime conditions (e.g., bad HTTP requests, invalid user inputs) and raises standard exceptions (e.g. ValueError). Assertions verify internal invariants that should mathematically never be violated unless there is a bug in the code.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "assert-defensive-q15",
+            "q": "What does this code print?<pre>def calculate_discount(price, pct):\n    assert 0 <= pct <= 1, \"Invalid discount\"\n    return price * (1 - pct)\n\ntry:\n    calculate_discount(100, 1.5)\nexcept AssertionError as e:\n    print(f\"Caught: {e}\")</pre>",
+            "options": [
+              "Caught: Invalid discount",
+              "Caught: AssertionError",
+              "-50",
+              "None"
+            ],
+            "answer": 0,
+            "explain": "Because 1.5 violates the invariant '0 <= pct <= 1', an AssertionError is raised with the provided message.",
+            "difficulty": "easy",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "pattern-matching",
+      "module_id": "next-steps",
+      "title": "Structural Pattern Matching: match/case for Python 3.10+",
+      "enriched_content": {
+        "concept_explanation": "Master modern Python 3.10+ match-case syntax: literal matching, sequence unpacking, mapping patterns, guard clauses with if, and wildcard fallbacks.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "pattern-matching-ex1",
+            "title": "Task 1: Structural Pattern Matching (match-case)",
+            "prompt": "Practice applying concepts from Structural Pattern Matching (match-case) in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for pattern-matching task 1\npass\n"
+          },
+          {
+            "id": "pattern-matching-ex2",
+            "title": "Task 2: Structural Pattern Matching (match-case)",
+            "prompt": "Practice applying concepts from Structural Pattern Matching (match-case) in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for pattern-matching task 2\npass\n"
+          },
+          {
+            "id": "pattern-matching-ex3",
+            "title": "Task 3: Structural Pattern Matching (match-case)",
+            "prompt": "Practice applying concepts from Structural Pattern Matching (match-case) in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for pattern-matching task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Structural pattern matching (match/case) was introduced in Python 3.10.",
+          "It inspects object shapes, unpacks nested variables, and binds values simultaneously.",
+          "Guard clauses (case pattern if condition:) add fine-grained boolean conditions.",
+          "The underscore _ acts as the wildcard fallback branch."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-type"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 30,
+        "additional_quiz_questions": [
+          {
+            "id": "pattern-matching-q11",
+            "q": "How do mapping patterns (dictionaries) treat extraneous, unmentioned keys during pattern matching?",
+            "options": [
+              "The match fails immediately unless every single key is listed",
+              "Mapping patterns perform partial matching: the pattern matches as long as the specified keys exist, ignoring extraneous keys",
+              "Python raises a KeyError at runtime",
+              "Extra keys must always be bound to **rest or a SyntaxError occurs"
+            ],
+            "answer": 1,
+            "explain": "Unlike sequence patterns which require exact length matches (unless *rest is used), mapping patterns match if the specified keys exist; additional keys in the dictionary are ignored.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "pattern-matching-q12",
+            "q": "Which special class attribute enables positional matching for custom classes in case patterns (e.g., case Point(x, y):)?",
+            "options": [
+              "__args__",
+              "__match_args__",
+              "__match__",
+              "__slots__"
+            ],
+            "answer": 1,
+            "explain": "The __match_args__ tuple attribute on a class defines the sequence of attribute names mapped to positional arguments in class patterns.",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "pattern-matching-q13",
+            "q": "What is the variable scoping behavior of variables bound inside a matching case block?",
+            "options": [
+              "They are strictly block-scoped and disappear after the case finishes",
+              "They persist in the local/function scope, exactly like variables bound in a for loop or try block",
+              "They become global variables",
+              "They can only be accessed through the match object"
+            ],
+            "answer": 1,
+            "explain": "In Python, case clauses do not create a separate local namespace; bound variables remain accessible in the enclosing function scope.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "pattern-matching-q14",
+            "q": "How can you match against built-in types like int or float while binding the value to a variable in match-case?",
+            "options": [
+              "case type(int):",
+              "case int(val) | float(val):",
+              "case istype(val, int):",
+              "case {type: int, value: val}:"
+            ],
+            "answer": 1,
+            "explain": "Built-in classes like int and float support class patterns where 'case int(val):' checks whether the target is an int instance and binds it to val.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "pattern-matching-q15",
+            "q": "What does this code print?<pre>def test_seq(s):\n    match s:\n        case [first, *rest]:\n            return f\"{first}-{len(rest)}\"\n        case []:\n            return \"empty\"\nprint(test_seq([10, 20, 30]))</pre>",
+            "options": [
+              "10-2",
+              "10-3",
+              "empty",
+              "10-[20, 30]"
+            ],
+            "answer": 0,
+            "explain": "[first, *rest] unpacks the first element (10) and captures the remaining slice ([20, 30]), whose length is 2. The returned string is '10-2'.",
+            "difficulty": "easy",
+            "kind": "concept"
+          }
+        ]
+      }
+    }
+  ]
+}

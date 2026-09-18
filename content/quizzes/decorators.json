@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "decorators-q10"
+    },
+    {
+      "id": "decorators-q11",
+      "q": "When stacking @dec1 above @dec2 on def foo(): ..., in what order are the wrappers applied at definition time?",
+      "options": [
+        "dec1 wraps foo first, then dec2 wraps dec1",
+        "dec2 wraps foo first, then dec1 wraps the result (bottom-up)",
+        "They execute in parallel",
+        "Random order depending on memory layout"
+      ],
+      "answer": 1,
+      "explain": "Decorators are applied from the inside out (bottom-up): foo = dec1(dec2(foo)). At call time, dec1's wrapper executes first.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "decorators-q12",
+      "q": "How many levels of nested functions are needed to build a decorator that accepts custom configuration arguments (decorator factory)?",
+      "options": [
+        "One level",
+        "Two levels",
+        "Three levels: factory(args) -> decorator(func) -> wrapper(*args, **kwargs)",
+        "Four levels"
+      ],
+      "answer": 2,
+      "explain": "A decorator factory requires 3 nested levels: the outer function takes config args, the middle takes func, and the inner wrapper handles function arguments.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "decorators-q13",
+      "q": "What attribute is attached by @functools.wraps to allow programmatic access to the original unwrapped function?",
+      "options": [
+        "__original__",
+        "__wrapped__",
+        "__source__",
+        "__raw__"
+      ],
+      "answer": 1,
+      "explain": "functools.wraps assigns the original callable to the wrapper's __wrapped__ attribute.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "decorators-q14",
+      "q": "How can a Python class be used as a function decorator?",
+      "options": [
+        "By inheriting from functools.Decorator",
+        "By accepting the function in __init__ and implementing the __call__ dunder method",
+        "By defining a static method named wrap",
+        "Classes cannot be used as decorators"
+      ],
+      "answer": 1,
+      "explain": "A class stores the decorated function in __init__(self, func) and implements __call__(self, *args, **kwargs) to make its instance callable.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "decorators-q15",
+      "q": "What does the built-in function callable(obj) return?",
+      "options": [
+        "True if the object can be invoked with parentheses (), otherwise False",
+        "The number of arguments the object accepts",
+        "The return type of the function",
+        "A string description of the callable object"
+      ],
+      "answer": 0,
+      "explain": "callable(obj) returns True if the object is callable (functions, methods, classes, or instances defining __call__), otherwise False.",
+      "difficulty": "easy",
+      "kind": "concept"
     }
   ]
 }

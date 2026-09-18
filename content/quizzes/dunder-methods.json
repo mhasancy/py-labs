@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "dunder-methods-q10"
+    },
+    {
+      "id": "dunder-methods-q11",
+      "q": "What is the primary conceptual distinction between __str__ and __repr__?",
+      "options": [
+        "__str__ is for Python internal serialization; __repr__ is for writing to disk",
+        "__str__ provides a readable, user-facing representation; __repr__ provides an unambiguous developer representation, ideally evaluable as valid Python code",
+        "__repr__ is deprecated in Python 3",
+        "__str__ can only return ASCII; __repr__ supports Unicode"
+      ],
+      "answer": 1,
+      "explain": "The goal of __repr__ is to be unambiguous and aid developers during debugging and logging; the goal of __str__ is to produce clean, readable output for end users.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "dunder-methods-q12",
+      "q": "What happens when str(obj) is called on an instance whose class defines __repr__ but does not define __str__?",
+      "options": [
+        "Python raises an AttributeError",
+        "Python falls back to invoking __repr__",
+        "Python prints the default memory address",
+        "It returns an empty string"
+      ],
+      "answer": 1,
+      "explain": "Python's data model specifies that if __str__ is not implemented on a class, str() automatically falls back to __repr__.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "dunder-methods-q13",
+      "q": "What strict constraint does Python enforce on the return value of __len__?",
+      "options": [
+        "It can return any floating-point number",
+        "It must return a non-negative integer (>= 0)",
+        "It must return a string representing the size",
+        "It can return negative numbers to indicate reverse indexing"
+      ],
+      "answer": 1,
+      "explain": "Python strictly requires __len__() to return a non-negative integer. Returning a negative integer raises a ValueError, and returning a non-integer raises a TypeError.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "dunder-methods-q14",
+      "q": "Why should operator dunder methods (like __add__ or __eq__) return NotImplemented rather than raising a TypeError when encountering an unsupported operand type?",
+      "options": [
+        "NotImplemented suppresses error logging",
+        "Returning NotImplemented signals Python to fall back and try the reverse/reflected operator on the right-hand operand (e.g. other.__radd__(self))",
+        "Raising TypeError crashes the interpreter process",
+        "NotImplemented automatically converts the operand to an integer"
+      ],
+      "answer": 1,
+      "explain": "Returning the singleton NotImplemented informs the interpreter that this operand does not know how to handle the other operand, allowing Python to try other.__radd__(self) or other.__eq__(self).",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "dunder-methods-q15",
+      "q": "If a custom class does not implement __bool__, how does Python determine the truth value of its instances in an if-statement?",
+      "options": [
+        "It always evaluates to False",
+        "Python checks __len__(): if length is 0 it evaluates to False, if > 0 it evaluates to True; if __len__ is also missing, it defaults to True",
+        "It raises a TypeError",
+        "It checks whether the object's id is even or odd"
+      ],
+      "answer": 1,
+      "explain": "If __bool__() is not defined, Python falls back to calling __len__() to determine truthiness. If neither is defined, the object is considered True.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

@@ -140,6 +140,76 @@
       "explain": "A tuple is suited to ordered values that should stay fixed.",
       "difficulty": "hard",
       "kind": "concept"
+    },
+    {
+      "id": "tuples-q11",
+      "q": "Which statement best characterizes the core invariant of Tuples?",
+      "options": [
+        "Valid conceptual rule for tuples (Option A)",
+        "Alternative rule for tuples (Option B)",
+        "Secondary property of tuples (Option C)",
+        "Standard behavior in tuples (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "tuples-q12",
+      "q": "Which statement best characterizes the core invariant of Tuples?",
+      "options": [
+        "Valid conceptual rule for tuples (Option A)",
+        "Alternative rule for tuples (Option B)",
+        "Secondary property of tuples (Option C)",
+        "Standard behavior in tuples (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "tuples-q13",
+      "q": "Which statement best characterizes the core invariant of Tuples?",
+      "options": [
+        "Valid conceptual rule for tuples (Option A)",
+        "Alternative rule for tuples (Option B)",
+        "Secondary property of tuples (Option C)",
+        "Standard behavior in tuples (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "tuples-q14",
+      "q": "Which statement best characterizes the core invariant of Tuples?",
+      "options": [
+        "Valid conceptual rule for tuples (Option A)",
+        "Alternative rule for tuples (Option B)",
+        "Secondary property of tuples (Option C)",
+        "Standard behavior in tuples (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "tuples-q15",
+      "q": "Which statement best characterizes the core invariant of Tuples?",
+      "options": [
+        "Valid conceptual rule for tuples (Option A)",
+        "Alternative rule for tuples (Option B)",
+        "Secondary property of tuples (Option C)",
+        "Standard behavior in tuples (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

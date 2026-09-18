@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "type-annotations-q10"
+    },
+    {
+      "id": "type-annotations-q11",
+      "q": "Does CPython validate or enforce type annotations during program execution?",
+      "options": [
+        "Yes, passing an incorrect type immediately raises a TypeError",
+        "No, CPython treats type annotations as non-enforcing metadata stored in __annotations__; static type checkers like mypy or pyright must be used for verification",
+        "Only in production mode (-O)",
+        "Only if the typing module is imported"
+      ],
+      "answer": 1,
+      "explain": "Python remains a dynamically typed language. CPython compiles annotations into metadata without executing runtime type enforcement.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "type-annotations-q12",
+      "q": "What does @typing.runtime_checkable accomplish when decorating a typing.Protocol class?",
+      "options": [
+        "It compiles the Protocol to C code",
+        "It allows isinstance() and issubclass() to inspect whether an object structurally satisfies the methods defined in the Protocol at runtime",
+        "It prevents subclasses from overriding methods",
+        "It disables duck typing"
+      ],
+      "answer": 1,
+      "explain": "@runtime_checkable enables runtime structural checking: isinstance(obj, MyProtocol) verifies that obj defines all required methods.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "type-annotations-q13",
+      "q": "What is the modern Python 3.10+ syntax for typing.Optional[str]?",
+      "options": [
+        "str or None",
+        "str | None",
+        "Optional(str)",
+        "?str"
+      ],
+      "answer": 1,
+      "explain": "PEP 604 introduced the union operator | in Python 3.10, allowing str | None as a clean alternative to Optional[str].",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "type-annotations-q14",
+      "q": "How did PEP 585 in Python 3.9 modernize collection generics?",
+      "options": [
+        "It deprecated all collections",
+        "It allowed using standard built-in types (list[int], dict[str, int]) as generics without importing List or Dict from typing",
+        "It forced all lists to be statically sized",
+        "It removed tuples from the language"
+      ],
+      "answer": 1,
+      "explain": "PEP 585 enabled built-in collection types (list, dict, set, tuple) to support direct generic subscripting.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "type-annotations-q15",
+      "q": "What does this code print?<pre>def compute(a: int) -> int:\n    return a * 2\nprint(compute.__annotations__['a'] is int)</pre>",
+      "options": [
+        "False",
+        "True",
+        "TypeError",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "The __annotations__ dictionary maps parameter names and 'return' to their annotated type objects, so compute.__annotations__['a'] is int evaluates to True.",
+      "difficulty": "easy",
+      "kind": "concept"
     }
   ]
 }

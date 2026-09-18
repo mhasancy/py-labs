@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "math-statistics-q10"
+    },
+    {
+      "id": "math-statistics-q11",
+      "q": "Why does 0.1 + 0.2 == 0.3 evaluate to False in standard Python?",
+      "options": [
+        "Python limits arithmetic to integers",
+        "Binary floating-point arithmetic (IEEE 754 standard) cannot represent decimal fractions like 0.1 and 0.2 exactly in base-2, introducing tiny precision rounding errors",
+        "0.1 is converted to a string automatically",
+        "Python math operations round down by default"
+      ],
+      "answer": 1,
+      "explain": "In IEEE 754 binary floating point, 0.1 and 0.2 are repeating binary fractions that cannot be stored with infinite precision, leading to small fractional discrepancies.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "math-statistics-q12",
+      "q": "Which function should be used to safely compare two floating-point numbers for equality within an acceptable tolerance?",
+      "options": [
+        "math.isclose(a, b)",
+        "math.equals(a, b)",
+        "round(a) == round(b)",
+        "a is b"
+      ],
+      "answer": 0,
+      "explain": "math.isclose(a, b, rel_tol=1e-9) compares whether two floats are equal within a relative or absolute tolerance margin.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "math-statistics-q13",
+      "q": "Which class should be used for financial and monetary calculations requiring exact decimal precision?",
+      "options": [
+        "float",
+        "decimal.Decimal",
+        "math.Currency",
+        "int"
+      ],
+      "answer": 1,
+      "explain": "decimal.Decimal implements exact base-10 arithmetic with user-configurable precision, avoiding binary float rounding issues in currency accounting.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "math-statistics-q14",
+      "q": "How do math.trunc(-3.7) and math.floor(-3.7) differ?",
+      "options": [
+        "trunc(-3.7) evaluates to -3 (rounds towards zero); floor(-3.7) evaluates to -4 (rounds towards negative infinity)",
+        "Both evaluate to -3",
+        "Both evaluate to -4",
+        "trunc raises a ValueError on negative numbers"
+      ],
+      "answer": 0,
+      "explain": "math.trunc() truncates fractional digits rounding towards zero (-3); math.floor() always rounds down to the nearest lower integer (-4).",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "math-statistics-q15",
+      "q": "What does statistics.multimode([10, 20, 20, 30, 30]) return?",
+      "options": [
+        "20",
+        "[20, 30]",
+        "30",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "statistics.multimode() returns a list of all most frequently occurring values, which in this multimodal dataset is [20, 30].",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

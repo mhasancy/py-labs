@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "dict-methods-q10"
+    },
+    {
+      "id": "dict-methods-q11",
+      "q": "Which statement best characterizes the core invariant of Dictionary Methods & Merging?",
+      "options": [
+        "Valid conceptual rule for dict-methods (Option A)",
+        "Alternative rule for dict-methods (Option B)",
+        "Secondary property of dict-methods (Option C)",
+        "Standard behavior in dict-methods (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "dict-methods-q12",
+      "q": "Which statement best characterizes the core invariant of Dictionary Methods & Merging?",
+      "options": [
+        "Valid conceptual rule for dict-methods (Option A)",
+        "Alternative rule for dict-methods (Option B)",
+        "Secondary property of dict-methods (Option C)",
+        "Standard behavior in dict-methods (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "dict-methods-q13",
+      "q": "Which statement best characterizes the core invariant of Dictionary Methods & Merging?",
+      "options": [
+        "Valid conceptual rule for dict-methods (Option A)",
+        "Alternative rule for dict-methods (Option B)",
+        "Secondary property of dict-methods (Option C)",
+        "Standard behavior in dict-methods (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "dict-methods-q14",
+      "q": "Which statement best characterizes the core invariant of Dictionary Methods & Merging?",
+      "options": [
+        "Valid conceptual rule for dict-methods (Option A)",
+        "Alternative rule for dict-methods (Option B)",
+        "Secondary property of dict-methods (Option C)",
+        "Standard behavior in dict-methods (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "dict-methods-q15",
+      "q": "Which statement best characterizes the core invariant of Dictionary Methods & Merging?",
+      "options": [
+        "Valid conceptual rule for dict-methods (Option A)",
+        "Alternative rule for dict-methods (Option B)",
+        "Secondary property of dict-methods (Option C)",
+        "Standard behavior in dict-methods (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

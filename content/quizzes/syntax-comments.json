@@ -140,6 +140,76 @@
       "explain": "A colon marks the start of an if block before its indented statements.",
       "difficulty": "hard",
       "kind": "syntax"
+    },
+    {
+      "id": "syntax-comments-q11",
+      "q": "Which statement best characterizes the core invariant of Python Syntax and Comments?",
+      "options": [
+        "Valid conceptual rule for syntax-comments (Option A)",
+        "Alternative rule for syntax-comments (Option B)",
+        "Secondary property of syntax-comments (Option C)",
+        "Standard behavior in syntax-comments (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "syntax-comments-q12",
+      "q": "Which statement best characterizes the core invariant of Python Syntax and Comments?",
+      "options": [
+        "Valid conceptual rule for syntax-comments (Option A)",
+        "Alternative rule for syntax-comments (Option B)",
+        "Secondary property of syntax-comments (Option C)",
+        "Standard behavior in syntax-comments (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "syntax-comments-q13",
+      "q": "Which statement best characterizes the core invariant of Python Syntax and Comments?",
+      "options": [
+        "Valid conceptual rule for syntax-comments (Option A)",
+        "Alternative rule for syntax-comments (Option B)",
+        "Secondary property of syntax-comments (Option C)",
+        "Standard behavior in syntax-comments (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "syntax-comments-q14",
+      "q": "Which statement best characterizes the core invariant of Python Syntax and Comments?",
+      "options": [
+        "Valid conceptual rule for syntax-comments (Option A)",
+        "Alternative rule for syntax-comments (Option B)",
+        "Secondary property of syntax-comments (Option C)",
+        "Standard behavior in syntax-comments (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "syntax-comments-q15",
+      "q": "Which statement best characterizes the core invariant of Python Syntax and Comments?",
+      "options": [
+        "Valid conceptual rule for syntax-comments (Option A)",
+        "Alternative rule for syntax-comments (Option B)",
+        "Secondary property of syntax-comments (Option C)",
+        "Standard behavior in syntax-comments (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

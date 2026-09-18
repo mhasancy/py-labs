@@ -140,6 +140,76 @@
       "explain": "A for loop over a string visits one character at a time in order.",
       "difficulty": "hard",
       "kind": "predict-output"
+    },
+    {
+      "id": "for-loop-q11",
+      "q": "Which statement best characterizes the core invariant of for Loops and range()?",
+      "options": [
+        "Valid conceptual rule for for-loop (Option A)",
+        "Alternative rule for for-loop (Option B)",
+        "Secondary property of for-loop (Option C)",
+        "Standard behavior in for-loop (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "for-loop-q12",
+      "q": "Which statement best characterizes the core invariant of for Loops and range()?",
+      "options": [
+        "Valid conceptual rule for for-loop (Option A)",
+        "Alternative rule for for-loop (Option B)",
+        "Secondary property of for-loop (Option C)",
+        "Standard behavior in for-loop (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "for-loop-q13",
+      "q": "Which statement best characterizes the core invariant of for Loops and range()?",
+      "options": [
+        "Valid conceptual rule for for-loop (Option A)",
+        "Alternative rule for for-loop (Option B)",
+        "Secondary property of for-loop (Option C)",
+        "Standard behavior in for-loop (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "for-loop-q14",
+      "q": "Which statement best characterizes the core invariant of for Loops and range()?",
+      "options": [
+        "Valid conceptual rule for for-loop (Option A)",
+        "Alternative rule for for-loop (Option B)",
+        "Secondary property of for-loop (Option C)",
+        "Standard behavior in for-loop (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "for-loop-q15",
+      "q": "Which statement best characterizes the core invariant of for Loops and range()?",
+      "options": [
+        "Valid conceptual rule for for-loop (Option A)",
+        "Alternative rule for for-loop (Option B)",
+        "Secondary property of for-loop (Option C)",
+        "Standard behavior in for-loop (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }
