@@ -1,5 +1,6 @@
 import type { Block } from "@/content";
 import { CodeCard } from "@/components/code";
+import { parseTierHeading, stripEmojiDots } from "@/lib/level-tiers";
 
 export function Blocks({
   blocks,
@@ -12,16 +13,23 @@ export function Blocks({
     <>
       {blocks.map((block, index) => {
         switch (block.type) {
-          case "heading":
+          case "heading": {
+            const parsed = parseTierHeading(block.text);
             return (
               <h2
                 key={index}
                 id={block.text.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
-                className="mt-9 mb-3 scroll-mt-20 text-xl font-semibold tracking-tight sm:text-2xl"
+                className="mt-9 mb-3 scroll-mt-20 text-xl font-semibold tracking-tight sm:text-2xl flex flex-wrap items-center gap-2.5"
               >
-                {block.text}
+                {parsed.tier ? (
+                  <span className={parsed.tier.className}>
+                    {parsed.tier.label}
+                  </span>
+                ) : null}
+                <span>{parsed.cleanTitle}</span>
               </h2>
             );
+          }
 
           case "text":
             return (
@@ -43,12 +51,13 @@ export function Blocks({
               />
             );
 
-          case "syntax":
+          case "syntax": {
+            const cleanCaption = block.caption ? stripEmojiDots(block.caption) : undefined;
             return (
               <div key={index} className="my-5">
-                {block.caption && (
+                {cleanCaption && (
                   <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-fg">
-                    {block.caption}
+                    {cleanCaption}
                   </p>
                 )}
                 <pre className="overflow-x-auto rounded-md border border-dashed border-primary/40 bg-primary/5 p-3 font-mono text-[13px] leading-relaxed">
@@ -56,6 +65,7 @@ export function Blocks({
                 </pre>
               </div>
             );
+          }
 
           case "table":
             return (
@@ -99,11 +109,12 @@ export function Blocks({
 
           case "code": {
             const exampleId = lessonId ? `${lessonId}#${block.caption ?? index}` : undefined;
+            const cleanCaption = block.caption ? stripEmojiDots(block.caption) : undefined;
             return (
               <CodeCard
                 key={index}
                 code={block.code}
-                caption={block.caption}
+                caption={cleanCaption}
                 runnable={block.runnable !== false}
                 expectedOutput={block.output}
                 suggestedChange={block.suggestedChange}

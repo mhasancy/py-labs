@@ -31,9 +31,9 @@ import {
 } from "@/lib/python";
 import { Button, ButtonLink, Badge } from "@/components/ui";
 import { ConfirmModal } from "@/components/confirm-modal";
-import type { Exercise } from "@/content";
 import { submitWorkedExample } from "@/app/actions/learn";
 import { emitXpToast } from "@/components/xp-toast";
+import { parseTierHeading } from "@/lib/level-tiers";
 
 /* --------------------------------------------------------------- editor */
 
@@ -392,11 +392,20 @@ export function CodeCard({
     }
   };
 
+  const parsedCaption = caption ? parseTierHeading(caption) : null;
+
   return (
     <div data-python-editor className="my-6 overflow-hidden rounded-lg border border-border bg-card">
       <div className="flex flex-wrap items-center gap-2 border-b border-border bg-bg-subtle/40 px-3 py-2">
         <span className="min-w-0 flex-1 basis-full text-xs font-semibold uppercase tracking-wide text-muted-fg sm:basis-auto flex flex-wrap items-center gap-2">
-          <span className="truncate max-w-full">{caption ?? "Python"}</span>
+          {parsedCaption?.tier ? (
+            <span className={parsedCaption.tier.className}>
+              {parsedCaption.tier.label}
+            </span>
+          ) : null}
+          <span className="truncate max-w-full">
+            {parsedCaption ? parsedCaption.cleanTitle : caption ?? "Python"}
+          </span>
           {isWorkedExample ? (
             workedExampleXp ? (
               <Badge tone="good" className="text-xs flex items-center gap-1">

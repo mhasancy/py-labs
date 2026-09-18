@@ -27,6 +27,7 @@ import { Badge } from "@/components/ui";
 import { CodeCard } from "@/components/code";
 import type { Lesson } from "@/content";
 import lessonData from "../../content/lessons/what-is-python.json";
+import { parseTierHeading } from "@/lib/level-tiers";
 
 function cleanHeading(title: string): string {
   if (!title) return "";
@@ -74,9 +75,15 @@ export function LessonV2View({ lesson }: { lesson: Lesson }) {
           Hero Header & 4-Metric Quick Stats Grid
       ------------------------------------------------------------- */}
       <header className="space-y-6 border-b border-border pb-10">
-        <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-xs font-semibold text-primary">
-          <Sparkles size={13} />
-          MODULE 01 · LESSON 01
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-xs font-semibold text-primary">
+            <Sparkles size={13} />
+            MODULE 01 · LESSON 01
+          </div>
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            LEVEL 1: BEGINNER · START HERE
+          </div>
         </div>
 
         <div className="space-y-2">
@@ -872,12 +879,14 @@ export function LessonV2View({ lesson }: { lesson: Lesson }) {
         {/* Displayed ONE AT A TIME */}
         <div className="space-y-12">
           {workedExamples.map((ex: any, idx: number) => {
-            const levelBadges = [
-              { label: "LEVEL 01 / BEGINNER", tone: "good" as const },
-              { label: "LEVEL 02 / INTERMEDIATE", tone: "warn" as const },
-              { label: "LEVEL 03 / ADVANCED", tone: "primary" as const },
+            const parsed = parseTierHeading(ex.title);
+            const defaultBadges = [
+              { label: "Level 1 · Beginner", className: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25" },
+              { label: "Level 2 · Intermediate", className: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/25" },
+              { label: "Level 3 · Advanced", className: "bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/30" },
             ];
-            const badge = levelBadges[idx] || { label: `LEVEL 0${idx + 1}`, tone: "neutral" as const };
+            const tierBadge = parsed.tier || defaultBadges[idx] || { label: `Level 0${idx + 1}`, className: "bg-primary/10 text-primary border border-primary/20" };
+            const cleanTitle = parsed.cleanTitle || cleanHeading(ex.title);
 
             return (
               <div
@@ -886,12 +895,14 @@ export function LessonV2View({ lesson }: { lesson: Lesson }) {
               >
                 {/* Header */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-                  <div className="space-y-1">
-                    <Badge tone={badge.tone} className="text-[10px] font-mono tracking-wider">
-                      {badge.label}
-                    </Badge>
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${tierBadge.className}`}>
+                        {tierBadge.label}
+                      </span>
+                    </div>
                     <h3 className="text-lg sm:text-xl font-bold text-foreground">
-                      {cleanHeading(ex.title)}
+                      {cleanTitle}
                     </h3>
                   </div>
                   <Badge tone="neutral" className="text-xs">{ex.difficulty}</Badge>
@@ -914,7 +925,7 @@ export function LessonV2View({ lesson }: { lesson: Lesson }) {
                   </span>
                   <CodeCard
                     code={ex.solution}
-                    caption={ex.title}
+                    caption={cleanTitle}
                     runnable={true}
                     expectedOutput={ex.output}
                   />
@@ -957,70 +968,78 @@ export function LessonV2View({ lesson }: { lesson: Lesson }) {
         </div>
 
         <div className="space-y-6">
-          {pitfalls.map((pit: any, idx: number) => (
-            <div
-              key={idx}
-              className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs"
-            >
-              {/* Pitfall Title */}
-              <div className="flex items-center justify-between border-b border-border pb-3">
-                <div className="flex items-center gap-2.5">
-                  <AlertTriangle className="text-warn shrink-0" size={18} />
-                  <h3 className="font-bold text-foreground text-base sm:text-lg">
-                    {cleanHeading(pit.name)}
-                  </h3>
+          {pitfalls.map((pit: any, idx: number) => {
+            const parsed = parseTierHeading(pit.name);
+            return (
+              <div
+                key={idx}
+                className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs"
+              >
+                {/* Pitfall Title */}
+                <div className="flex items-center justify-between border-b border-border pb-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <AlertTriangle className="text-warn shrink-0" size={18} />
+                    {parsed.tier ? (
+                      <span className={parsed.tier.className}>
+                        {parsed.tier.label}
+                      </span>
+                    ) : null}
+                    <h3 className="font-bold text-foreground text-base sm:text-lg">
+                      {parsed.cleanTitle || cleanHeading(pit.name)}
+                    </h3>
+                  </div>
+                  <Badge tone="warn" className="text-[10px] font-mono">TRAP #{idx + 1}</Badge>
                 </div>
-                <Badge tone="warn" className="text-[10px] font-mono">TRAP #{idx + 1}</Badge>
-              </div>
 
-              {/* Split Comparison: Buggy Code vs Clean Fix (Zero scrollbars, uniform 2 lines) */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                {/* Left: Buggy Code & Error */}
-                <div className="rounded-2xl border border-bad/30 bg-bad/5 p-4 sm:p-5 space-y-3">
-                  <div className="flex items-center justify-between text-bad text-xs font-bold uppercase tracking-wider">
-                    <span>❌ The Mistake</span>
-                    <span className="text-[11px] font-mono">Buggy Code</span>
+                {/* Split Comparison: Buggy Code vs Clean Fix (Zero scrollbars, uniform 2 lines) */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {/* Left: Buggy Code & Error */}
+                  <div className="rounded-2xl border border-bad/30 bg-bad/5 p-4 sm:p-5 space-y-3">
+                    <div className="flex items-center justify-between text-bad text-xs font-bold uppercase tracking-wider">
+                      <span>❌ The Mistake</span>
+                      <span className="text-[11px] font-mono">Buggy Code</span>
+                    </div>
+                    <div className="h-14 flex items-center rounded-xl border border-bad/20 bg-bg px-3 py-2 font-mono text-xs text-bad overflow-hidden">
+                      <code className="whitespace-pre-wrap break-words line-clamp-2 leading-tight">{pit.buggy_code}</code>
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-muted-fg">What Happens:</span>
+                      <div className="h-14 flex items-center rounded-lg border border-border bg-bg-subtle/80 px-2.5 py-1.5 font-mono text-xs text-foreground/80 overflow-hidden">
+                        <span className="break-words line-clamp-2 leading-tight">{pit.error_behavior}</span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="h-14 flex items-center rounded-xl border border-bad/20 bg-bg px-3 py-2 font-mono text-xs text-bad overflow-hidden">
-                    <code className="whitespace-pre-wrap break-words line-clamp-2 leading-tight">{pit.buggy_code}</code>
-                  </div>
-                  <div className="space-y-1">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-fg">What Happens:</span>
-                    <div className="h-14 flex items-center rounded-lg border border-border bg-bg-subtle/80 px-2.5 py-1.5 font-mono text-xs text-foreground/80 overflow-hidden">
-                      <span className="break-words line-clamp-2 leading-tight">{pit.error_behavior}</span>
+
+                  {/* Right: The Solution */}
+                  <div className="rounded-2xl border border-good/30 bg-good/5 p-4 sm:p-5 space-y-3">
+                    <div className="flex items-center justify-between text-good text-xs font-bold uppercase tracking-wider">
+                      <span>✅ The Clean Fix</span>
+                      <span className="text-[11px] font-mono">Corrected Code</span>
+                    </div>
+                    <div className="h-14 flex items-center rounded-xl border border-good/20 bg-bg px-3 py-2 font-mono text-xs text-good overflow-hidden">
+                      <code className="whitespace-pre-wrap break-words line-clamp-2 leading-tight">{pit.how_to_fix}</code>
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-muted-fg">Recommended Practice:</span>
+                      <div className="h-14 flex items-center rounded-lg border border-border bg-bg-subtle/80 px-2.5 py-1.5 text-xs text-foreground/80 overflow-hidden">
+                        <span className="break-words line-clamp-2 leading-tight">Follow Python 3 standards and handle exceptions gracefully.</span>
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Right: The Solution */}
-                <div className="rounded-2xl border border-good/30 bg-good/5 p-4 sm:p-5 space-y-3">
-                  <div className="flex items-center justify-between text-good text-xs font-bold uppercase tracking-wider">
-                    <span>✅ The Clean Fix</span>
-                    <span className="text-[11px] font-mono">Corrected Code</span>
-                  </div>
-                  <div className="h-14 flex items-center rounded-xl border border-good/20 bg-bg px-3 py-2 font-mono text-xs text-good overflow-hidden">
-                    <code className="whitespace-pre-wrap break-words line-clamp-2 leading-tight">{pit.how_to_fix}</code>
-                  </div>
-                  <div className="space-y-1">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-fg">Recommended Practice:</span>
-                    <div className="h-14 flex items-center rounded-lg border border-border bg-bg-subtle/80 px-2.5 py-1.5 text-xs text-foreground/80 overflow-hidden">
-                      <span className="break-words line-clamp-2 leading-tight">Follow Python 3 standards and handle exceptions gracefully.</span>
-                    </div>
-                  </div>
+                {/* Why it happens */}
+                <div className="rounded-2xl border border-border bg-bg-subtle/40 p-4 sm:p-5 space-y-1.5">
+                  <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                    <Zap size={13} /> Why It Happens
+                  </span>
+                  <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+                    {pit.why_it_happens}
+                  </p>
                 </div>
               </div>
-
-              {/* Why it happens */}
-              <div className="rounded-2xl border border-border bg-bg-subtle/40 p-4 sm:p-5 space-y-1.5">
-                <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
-                  <Zap size={13} /> Why It Happens
-                </span>
-                <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
-                  {pit.why_it_happens}
-                </p>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -1045,63 +1064,74 @@ export function LessonV2View({ lesson }: { lesson: Lesson }) {
 
         {/* Stacked Cards: Organization Context | Why Python Works Here, followed by Production Code Wrapper */}
         <div className="space-y-8">
-          {realWorld.map((rw: any, idx: number) => (
-            <div
-              key={idx}
-              className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs"
-            >
-              {/* Header: Industry & Title */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-                <div className="space-y-1">
-                  <Badge tone="primary" className="text-[10px] font-mono tracking-wider uppercase">
-                    {rw.industry}
+          {realWorld.map((rw: any, idx: number) => {
+            const parsed = parseTierHeading(rw.title);
+            const cleanTitle = parsed.cleanTitle || cleanHeading(rw.title);
+            return (
+              <div
+                key={idx}
+                className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs"
+              >
+                {/* Header: Industry & Title */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge tone="primary" className="text-[10px] font-mono tracking-wider uppercase">
+                        {rw.industry}
+                      </Badge>
+                      {parsed.tier ? (
+                        <span className={parsed.tier.className}>
+                          {parsed.tier.label}
+                        </span>
+                      ) : null}
+                    </div>
+                    <h3 className="text-lg sm:text-xl font-bold text-foreground">
+                      {cleanTitle}
+                    </h3>
+                  </div>
+                  <Badge tone="neutral" className="text-xs font-mono">
+                    SYSTEM #{idx + 1}
                   </Badge>
-                  <h3 className="text-lg sm:text-xl font-bold text-foreground">
-                    {cleanHeading(rw.title)}
-                  </h3>
                 </div>
-                <Badge tone="neutral" className="text-xs font-mono">
-                  SYSTEM #{idx + 1}
-                </Badge>
-              </div>
 
-              {/* Row 1: Side-by-Side: Organization Context | Why Python Works Here */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Organization Context */}
-                <div className="rounded-2xl border border-border bg-bg-subtle/50 p-4 sm:p-5 space-y-2">
+                {/* Row 1: Side-by-Side: Organization Context | Why Python Works Here */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Organization Context */}
+                  <div className="rounded-2xl border border-border bg-bg-subtle/50 p-4 sm:p-5 space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
+                      <Globe size={14} className="text-primary" /> Organization Context
+                    </span>
+                    <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+                      {rw.company_context}
+                    </p>
+                  </div>
+
+                  {/* Why Python Works Here */}
+                  <div className="rounded-2xl border border-primary/25 bg-primary/5 p-4 sm:p-5 space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                      <Zap size={14} /> Why Python Works Here
+                    </span>
+                    <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+                      {rw.explanation}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Row 2: Full-Width Production Code Wrapper */}
+                <div className="space-y-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                    <Globe size={14} className="text-primary" /> Organization Context
+                    <Code2 size={14} className="text-good" /> Production Code Wrapper
                   </span>
-                  <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
-                    {rw.company_context}
-                  </p>
-                </div>
-
-                {/* Why Python Works Here */}
-                <div className="rounded-2xl border border-primary/25 bg-primary/5 p-4 sm:p-5 space-y-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
-                    <Zap size={14} /> Why Python Works Here
-                  </span>
-                  <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
-                    {rw.explanation}
-                  </p>
+                  <CodeCard
+                    code={rw.code}
+                    caption={cleanTitle}
+                    runnable={true}
+                    expectedOutput={rw.output}
+                  />
                 </div>
               </div>
-
-              {/* Row 2: Full-Width Production Code Wrapper */}
-              <div className="space-y-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                  <Code2 size={14} className="text-good" /> Production Code Wrapper
-                </span>
-                <CodeCard
-                  code={rw.code}
-                  caption={rw.title}
-                  runnable={true}
-                  expectedOutput={rw.output}
-                />
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
