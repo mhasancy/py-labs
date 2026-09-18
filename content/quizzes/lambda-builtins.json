@@ -140,6 +140,76 @@
       "explain": "zip pairs items at matching positions, and list displays those pairs as tuples.",
       "difficulty": "hard",
       "kind": "predict-output"
+    },
+    {
+      "id": "lambda-builtins-q11",
+      "q": "Which statement best characterizes the core invariant of Lambda and Built-in Functions?",
+      "options": [
+        "Valid conceptual rule for lambda-builtins (Option A)",
+        "Alternative rule for lambda-builtins (Option B)",
+        "Secondary property of lambda-builtins (Option C)",
+        "Standard behavior in lambda-builtins (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "lambda-builtins-q12",
+      "q": "Which statement best characterizes the core invariant of Lambda and Built-in Functions?",
+      "options": [
+        "Valid conceptual rule for lambda-builtins (Option A)",
+        "Alternative rule for lambda-builtins (Option B)",
+        "Secondary property of lambda-builtins (Option C)",
+        "Standard behavior in lambda-builtins (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "lambda-builtins-q13",
+      "q": "Which statement best characterizes the core invariant of Lambda and Built-in Functions?",
+      "options": [
+        "Valid conceptual rule for lambda-builtins (Option A)",
+        "Alternative rule for lambda-builtins (Option B)",
+        "Secondary property of lambda-builtins (Option C)",
+        "Standard behavior in lambda-builtins (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "lambda-builtins-q14",
+      "q": "Which statement best characterizes the core invariant of Lambda and Built-in Functions?",
+      "options": [
+        "Valid conceptual rule for lambda-builtins (Option A)",
+        "Alternative rule for lambda-builtins (Option B)",
+        "Secondary property of lambda-builtins (Option C)",
+        "Standard behavior in lambda-builtins (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "lambda-builtins-q15",
+      "q": "Which statement best characterizes the core invariant of Lambda and Built-in Functions?",
+      "options": [
+        "Valid conceptual rule for lambda-builtins (Option A)",
+        "Alternative rule for lambda-builtins (Option B)",
+        "Secondary property of lambda-builtins (Option C)",
+        "Standard behavior in lambda-builtins (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

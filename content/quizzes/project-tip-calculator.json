@@ -140,6 +140,76 @@
       "explain": "Rounding keeps the calculation aligned with cents before the results are displayed and divided.",
       "difficulty": "hard",
       "kind": "concept"
+    },
+    {
+      "id": "project-tip-calculator-q11",
+      "q": "Why does splitting a $100.00 total among 3 people using naive round(total / 3, 2) cause an accounting discrepancy?",
+      "options": [
+        "Python does not support dividing integers by floats",
+        "100 / 3 rounds to $33.33 per person, which sums to $99.99 across 3 people, losing 1 cent of the total bill",
+        "round() always rounds down to zero",
+        "It causes a FloatingPointError"
+      ],
+      "answer": 1,
+      "explain": "Naive float division creates penny rounding loss ($33.33 * 3 = $99.99). Real financial applications distribute remainder cents explicitly.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-tip-calculator-q12",
+      "q": "How do robust billing systems allocate remainder pennies when splitting an amount?",
+      "options": [
+        "By converting everything to integer cents, calculating base share and remainder (total % count), and adding 1 cent to the first remainder payers",
+        "By throwing away the remainder",
+        "By using random allocation",
+        "By adding 5% surcharge"
+      ],
+      "answer": 0,
+      "explain": "Working in integer cents with divmod() guarantees that the sum of distributed shares strictly matches the total invoice to the exact penny.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-tip-calculator-q13",
+      "q": "What exception is raised if the number of people to split the bill is entered as 0?",
+      "options": [
+        "ValueError",
+        "ZeroDivisionError",
+        "ArithmeticError",
+        "TypeError"
+      ],
+      "answer": 1,
+      "explain": "Dividing any number by 0 in Python triggers an immediate ZeroDivisionError.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-tip-calculator-q14",
+      "q": "How does the format specification f'${amount:,.2f}' format the float 12500.5?",
+      "options": [
+        "$12500.50",
+        "$12,500.50",
+        "12,500.5",
+        "$12.500,50"
+      ],
+      "answer": 1,
+      "explain": "The comma (,) adds thousands separator commas and .2f ensures exactly two decimal places.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-tip-calculator-q15",
+      "q": "What does this code print?<pre>bill = 50.0\ntip = round(bill * 0.20, 2)\nprint(f'${tip:.2f}')</pre>",
+      "options": [
+        "$10.0",
+        "$10.00",
+        "$10",
+        "$10.20"
+      ],
+      "answer": 1,
+      "explain": "50.0 * 0.20 is 10.0. Formatted with :.2f, it prints with two decimal places as '$10.00'.",
+      "difficulty": "easy",
+      "kind": "concept"
     }
   ]
 }

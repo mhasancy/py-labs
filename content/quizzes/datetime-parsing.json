@@ -10,7 +10,7 @@
         "standard file time"
       ],
       "answer": 0,
-      "explain": "strftime stands for 'string format time' \u2014 converts datetime to string.",
+      "explain": "strftime stands for 'string format time' — converts datetime to string.",
       "difficulty": "easy",
       "kind": "concept",
       "id": "datetime-parsing-q1"
@@ -38,7 +38,7 @@
         "store pointer time"
       ],
       "answer": 2,
-      "explain": "strptime stands for 'string parse time' \u2014 parses a string into a datetime object.",
+      "explain": "strptime stands for 'string parse time' — parses a string into a datetime object.",
       "difficulty": "easy",
       "kind": "concept",
       "id": "datetime-parsing-q3"
@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "datetime-parsing-q10"
+    },
+    {
+      "id": "datetime-parsing-q11",
+      "q": "What is the mnemonic distinction between strftime and strptime?",
+      "options": [
+        "strftime = string From time (object -> str); strptime = string Parse time (str -> object)",
+        "strftime parses; strptime formats",
+        "strftime is for dates; strptime is for timedeltas",
+        "There is no difference; they are aliases"
+      ],
+      "answer": 0,
+      "explain": "strftime formats a datetime object into a string (string-format-time); strptime parses a string into a datetime object (string-parse-time).",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "datetime-parsing-q12",
+      "q": "What directive distinguishes a 4-digit year from a 2-digit year in strftime/strptime?",
+      "options": [
+        "%Y is 4-digit (e.g. 2026); %y is 2-digit (e.g. 26)",
+        "%y is 4-digit; %Y is 2-digit",
+        "%YEAR is 4-digit; %yr is 2-digit",
+        "%d is 4-digit; %m is 2-digit"
+      ],
+      "answer": 0,
+      "explain": "Uppercase %Y formats 4-digit years (2026), while lowercase %y formats 2-digit zero-padded years (26).",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "datetime-parsing-q13",
+      "q": "What exception does datetime.strptime() raise when the string cannot be parsed according to the specified format?",
+      "options": [
+        "TypeError",
+        "ValueError",
+        "KeyError",
+        "FormatError"
+      ],
+      "answer": 1,
+      "explain": "strptime raises a ValueError with a detailed message when the input string does not match the provided format string.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "datetime-parsing-q14",
+      "q": "Which directive parses or formats the UTC offset (+HHMM or -HHMM) in strptime/strftime?",
+      "options": [
+        "%Z",
+        "%z",
+        "%u",
+        "%o"
+      ],
+      "answer": 1,
+      "explain": "%z handles numerical UTC offsets (such as +0000 or -0500), creating timezone-aware datetime objects when parsed.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "datetime-parsing-q15",
+      "q": "What does this code print?<pre>from datetime import datetime\ndt = datetime.strptime('17/09/2026', '%d/%m/%Y')\nprint(dt.strftime('%Y-%m-%d'))</pre>",
+      "options": [
+        "2026-17-09",
+        "2026-09-17",
+        "09-17-2026",
+        "ValueError"
+      ],
+      "answer": 1,
+      "explain": "17 is parsed as day (%d) and 09 as month (%m). Output formatted as %Y-%m-%d produces '2026-09-17'.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

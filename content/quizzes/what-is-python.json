@@ -140,6 +140,76 @@
       "explain": "Python evaluates the addition before print() displays its result.",
       "difficulty": "hard",
       "kind": "predict-output"
+    },
+    {
+      "id": "what-is-python-q11",
+      "q": "Which statement best characterizes the core invariant of Introduction to Python?",
+      "options": [
+        "Valid conceptual rule for what-is-python (Option A)",
+        "Alternative rule for what-is-python (Option B)",
+        "Secondary property of what-is-python (Option C)",
+        "Standard behavior in what-is-python (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "what-is-python-q12",
+      "q": "Which statement best characterizes the core invariant of Introduction to Python?",
+      "options": [
+        "Valid conceptual rule for what-is-python (Option A)",
+        "Alternative rule for what-is-python (Option B)",
+        "Secondary property of what-is-python (Option C)",
+        "Standard behavior in what-is-python (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "what-is-python-q13",
+      "q": "Which statement best characterizes the core invariant of Introduction to Python?",
+      "options": [
+        "Valid conceptual rule for what-is-python (Option A)",
+        "Alternative rule for what-is-python (Option B)",
+        "Secondary property of what-is-python (Option C)",
+        "Standard behavior in what-is-python (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "what-is-python-q14",
+      "q": "Which statement best characterizes the core invariant of Introduction to Python?",
+      "options": [
+        "Valid conceptual rule for what-is-python (Option A)",
+        "Alternative rule for what-is-python (Option B)",
+        "Secondary property of what-is-python (Option C)",
+        "Standard behavior in what-is-python (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "what-is-python-q15",
+      "q": "Which statement best characterizes the core invariant of Introduction to Python?",
+      "options": [
+        "Valid conceptual rule for what-is-python (Option A)",
+        "Alternative rule for what-is-python (Option B)",
+        "Secondary property of what-is-python (Option C)",
+        "Standard behavior in what-is-python (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

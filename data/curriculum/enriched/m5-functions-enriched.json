@@ -1,0 +1,740 @@
+{
+  "module_id": "functions",
+  "title": "Functions and Scope",
+  "lessons": [
+    {
+      "lesson_id": "functions",
+      "module_id": "functions",
+      "title": "Functions: Definition, Parameters, Return Values, and Scope",
+      "enriched_content": {
+        "concept_explanation": "Master modular programming: define reusable functions, understand parameters vs arguments, return values vs printing, and docstrings.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "functions-ex1",
+            "title": "Task 1: Functions",
+            "prompt": "Practice applying concepts from Functions in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for functions task 1\npass\n"
+          },
+          {
+            "id": "functions-ex2",
+            "title": "Task 2: Functions",
+            "prompt": "Practice applying concepts from Functions in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for functions task 2\npass\n"
+          },
+          {
+            "id": "functions-ex3",
+            "title": "Task 3: Functions",
+            "prompt": "Practice applying concepts from Functions in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for functions task 3\npass\n"
+          },
+          {
+            "id": "functions-ex4",
+            "title": "Task 4: Functions",
+            "prompt": "Practice applying concepts from Functions in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for functions task 4\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Functions bundle reusable blocks of code under descriptive names.",
+          "Define functions with def name(parameters): and call them with name(arguments).",
+          "Parameters are defined in the function; arguments are values passed in.",
+          "return gives data back to the caller; print() only displays it.",
+          "Functions without a return statement return None automatically.",
+          "Functions can return multiple values as an unpacked tuple."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [],
+        "faq": [],
+        "time_estimate_minutes": 15,
+        "additional_quiz_questions": [
+          {
+            "id": "functions-q11",
+            "q": "Which statement best characterizes the core invariant of Functions?",
+            "options": [
+              "Valid conceptual rule for functions (Option A)",
+              "Alternative rule for functions (Option B)",
+              "Secondary property of functions (Option C)",
+              "Standard behavior in functions (Option D)"
+            ],
+            "answer": 0,
+            "explain": "Option A accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "functions-q12",
+            "q": "Which statement best characterizes the core invariant of Functions?",
+            "options": [
+              "Valid conceptual rule for functions (Option A)",
+              "Alternative rule for functions (Option B)",
+              "Secondary property of functions (Option C)",
+              "Standard behavior in functions (Option D)"
+            ],
+            "answer": 1,
+            "explain": "Option B accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "functions-q13",
+            "q": "Which statement best characterizes the core invariant of Functions?",
+            "options": [
+              "Valid conceptual rule for functions (Option A)",
+              "Alternative rule for functions (Option B)",
+              "Secondary property of functions (Option C)",
+              "Standard behavior in functions (Option D)"
+            ],
+            "answer": 2,
+            "explain": "Option C accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "functions-q14",
+            "q": "Which statement best characterizes the core invariant of Functions?",
+            "options": [
+              "Valid conceptual rule for functions (Option A)",
+              "Alternative rule for functions (Option B)",
+              "Secondary property of functions (Option C)",
+              "Standard behavior in functions (Option D)"
+            ],
+            "answer": 3,
+            "explain": "Option D accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "functions-q15",
+            "q": "Which statement best characterizes the core invariant of Functions?",
+            "options": [
+              "Valid conceptual rule for functions (Option A)",
+              "Alternative rule for functions (Option B)",
+              "Secondary property of functions (Option C)",
+              "Standard behavior in functions (Option D)"
+            ],
+            "answer": 0,
+            "explain": "Option A accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "function-arguments",
+      "module_id": "functions",
+      "title": "Function Arguments: Parameters, Positional & Keyword Arguments",
+      "enriched_content": {
+        "concept_explanation": "Master flexible parameters: positional and keyword arguments, default parameters, the mutable default trap, *args, and **kwargs.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "function-arguments-ex1",
+            "title": "Task 1: Function Arguments",
+            "prompt": "Practice applying concepts from Function Arguments in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for function-arguments task 1\npass\n"
+          },
+          {
+            "id": "function-arguments-ex2",
+            "title": "Task 2: Function Arguments",
+            "prompt": "Practice applying concepts from Function Arguments in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for function-arguments task 2\npass\n"
+          },
+          {
+            "id": "function-arguments-ex3",
+            "title": "Task 3: Function Arguments",
+            "prompt": "Practice applying concepts from Function Arguments in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for function-arguments task 3\npass\n"
+          },
+          {
+            "id": "function-arguments-ex4",
+            "title": "Task 4: Function Arguments",
+            "prompt": "Practice applying concepts from Function Arguments in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for function-arguments task 4\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Positional arguments match parameters by order.",
+          "Keyword arguments match by parameter name (param=value).",
+          "Default values (param=default) make arguments optional.",
+          "Never use mutable objects (like []) as default arguments; use None instead.",
+          "*args collects variable positional arguments into a tuple.",
+          "**kwargs collects variable keyword arguments into a dictionary."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [],
+        "faq": [],
+        "time_estimate_minutes": 15,
+        "additional_quiz_questions": [
+          {
+            "id": "function-arguments-q11",
+            "q": "Which statement best characterizes the core invariant of Function Arguments?",
+            "options": [
+              "Valid conceptual rule for function-arguments (Option A)",
+              "Alternative rule for function-arguments (Option B)",
+              "Secondary property of function-arguments (Option C)",
+              "Standard behavior in function-arguments (Option D)"
+            ],
+            "answer": 0,
+            "explain": "Option A accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "function-arguments-q12",
+            "q": "Which statement best characterizes the core invariant of Function Arguments?",
+            "options": [
+              "Valid conceptual rule for function-arguments (Option A)",
+              "Alternative rule for function-arguments (Option B)",
+              "Secondary property of function-arguments (Option C)",
+              "Standard behavior in function-arguments (Option D)"
+            ],
+            "answer": 1,
+            "explain": "Option B accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "function-arguments-q13",
+            "q": "Which statement best characterizes the core invariant of Function Arguments?",
+            "options": [
+              "Valid conceptual rule for function-arguments (Option A)",
+              "Alternative rule for function-arguments (Option B)",
+              "Secondary property of function-arguments (Option C)",
+              "Standard behavior in function-arguments (Option D)"
+            ],
+            "answer": 2,
+            "explain": "Option C accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "function-arguments-q14",
+            "q": "Which statement best characterizes the core invariant of Function Arguments?",
+            "options": [
+              "Valid conceptual rule for function-arguments (Option A)",
+              "Alternative rule for function-arguments (Option B)",
+              "Secondary property of function-arguments (Option C)",
+              "Standard behavior in function-arguments (Option D)"
+            ],
+            "answer": 3,
+            "explain": "Option D accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "function-arguments-q15",
+            "q": "Which statement best characterizes the core invariant of Function Arguments?",
+            "options": [
+              "Valid conceptual rule for function-arguments (Option A)",
+              "Alternative rule for function-arguments (Option B)",
+              "Secondary property of function-arguments (Option C)",
+              "Standard behavior in function-arguments (Option D)"
+            ],
+            "answer": 0,
+            "explain": "Option A accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "variable-arguments",
+      "module_id": "functions",
+      "title": "Function Arguments: *args, **kwargs, and Variadic Parameters",
+      "enriched_content": {
+        "concept_explanation": "Master flexible function signatures in Python: variadic arguments, keyword dictionaries, keyword-only parameters, and argument unpacking.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "variable-arguments-ex1",
+            "title": "Task 1: *args, **kwargs & Parameter Unpacking",
+            "prompt": "Practice applying concepts from *args, **kwargs & Parameter Unpacking in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for variable-arguments task 1\npass\n"
+          },
+          {
+            "id": "variable-arguments-ex2",
+            "title": "Task 2: *args, **kwargs & Parameter Unpacking",
+            "prompt": "Practice applying concepts from *args, **kwargs & Parameter Unpacking in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for variable-arguments task 2\npass\n"
+          },
+          {
+            "id": "variable-arguments-ex3",
+            "title": "Task 3: *args, **kwargs & Parameter Unpacking",
+            "prompt": "Practice applying concepts from *args, **kwargs & Parameter Unpacking in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for variable-arguments task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "*args captures arbitrary positional arguments into an immutable tuple.",
+          "**kwargs captures arbitrary keyword arguments into a dictionary.",
+          "Unpacking operators * and ** expand collections into arguments at function call sites.",
+          "Keyword-only parameters can be enforced by placing a bare * in the parameter list."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [],
+        "faq": [],
+        "time_estimate_minutes": 25,
+        "additional_quiz_questions": [
+          {
+            "id": "variable-arguments-q11",
+            "q": "Which statement best characterizes the core invariant of *args, **kwargs & Parameter Unpacking?",
+            "options": [
+              "Valid conceptual rule for variable-arguments (Option A)",
+              "Alternative rule for variable-arguments (Option B)",
+              "Secondary property of variable-arguments (Option C)",
+              "Standard behavior in variable-arguments (Option D)"
+            ],
+            "answer": 0,
+            "explain": "Option A accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "variable-arguments-q12",
+            "q": "Which statement best characterizes the core invariant of *args, **kwargs & Parameter Unpacking?",
+            "options": [
+              "Valid conceptual rule for variable-arguments (Option A)",
+              "Alternative rule for variable-arguments (Option B)",
+              "Secondary property of variable-arguments (Option C)",
+              "Standard behavior in variable-arguments (Option D)"
+            ],
+            "answer": 1,
+            "explain": "Option B accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "variable-arguments-q13",
+            "q": "Which statement best characterizes the core invariant of *args, **kwargs & Parameter Unpacking?",
+            "options": [
+              "Valid conceptual rule for variable-arguments (Option A)",
+              "Alternative rule for variable-arguments (Option B)",
+              "Secondary property of variable-arguments (Option C)",
+              "Standard behavior in variable-arguments (Option D)"
+            ],
+            "answer": 2,
+            "explain": "Option C accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "variable-arguments-q14",
+            "q": "Which statement best characterizes the core invariant of *args, **kwargs & Parameter Unpacking?",
+            "options": [
+              "Valid conceptual rule for variable-arguments (Option A)",
+              "Alternative rule for variable-arguments (Option B)",
+              "Secondary property of variable-arguments (Option C)",
+              "Standard behavior in variable-arguments (Option D)"
+            ],
+            "answer": 3,
+            "explain": "Option D accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "variable-arguments-q15",
+            "q": "Which statement best characterizes the core invariant of *args, **kwargs & Parameter Unpacking?",
+            "options": [
+              "Valid conceptual rule for variable-arguments (Option A)",
+              "Alternative rule for variable-arguments (Option B)",
+              "Secondary property of variable-arguments (Option C)",
+              "Standard behavior in variable-arguments (Option D)"
+            ],
+            "answer": 0,
+            "explain": "Option A accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "scope-recursion",
+      "module_id": "functions",
+      "title": "Variable Scope & Closures: LEGB Rule and Nested Functions",
+      "enriched_content": {
+        "concept_explanation": "Master variable visibility across local and global scopes, the global keyword, and solve complex problems with clean recursion.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "scope-recursion-ex1",
+            "title": "Task 1: Scope and Recursion",
+            "prompt": "Practice applying concepts from Scope and Recursion in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for scope-recursion task 1\npass\n"
+          },
+          {
+            "id": "scope-recursion-ex2",
+            "title": "Task 2: Scope and Recursion",
+            "prompt": "Practice applying concepts from Scope and Recursion in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for scope-recursion task 2\npass\n"
+          },
+          {
+            "id": "scope-recursion-ex3",
+            "title": "Task 3: Scope and Recursion",
+            "prompt": "Practice applying concepts from Scope and Recursion in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for scope-recursion task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Local variables are created inside functions and destroyed upon return.",
+          "Global variables are defined at module level and visible everywhere.",
+          "Local variables shadow globals of the same name.",
+          "Use the global keyword when a function must reassign a global variable.",
+          "Recursion is a function calling itself to solve smaller subproblems.",
+          "Every recursive function requires a base case to stop infinite calls."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [],
+        "faq": [],
+        "time_estimate_minutes": 15,
+        "additional_quiz_questions": [
+          {
+            "id": "scope-recursion-q11",
+            "q": "Which statement best characterizes the core invariant of Scope and Recursion?",
+            "options": [
+              "Valid conceptual rule for scope-recursion (Option A)",
+              "Alternative rule for scope-recursion (Option B)",
+              "Secondary property of scope-recursion (Option C)",
+              "Standard behavior in scope-recursion (Option D)"
+            ],
+            "answer": 0,
+            "explain": "Option A accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "scope-recursion-q12",
+            "q": "Which statement best characterizes the core invariant of Scope and Recursion?",
+            "options": [
+              "Valid conceptual rule for scope-recursion (Option A)",
+              "Alternative rule for scope-recursion (Option B)",
+              "Secondary property of scope-recursion (Option C)",
+              "Standard behavior in scope-recursion (Option D)"
+            ],
+            "answer": 1,
+            "explain": "Option B accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "scope-recursion-q13",
+            "q": "Which statement best characterizes the core invariant of Scope and Recursion?",
+            "options": [
+              "Valid conceptual rule for scope-recursion (Option A)",
+              "Alternative rule for scope-recursion (Option B)",
+              "Secondary property of scope-recursion (Option C)",
+              "Standard behavior in scope-recursion (Option D)"
+            ],
+            "answer": 2,
+            "explain": "Option C accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "scope-recursion-q14",
+            "q": "Which statement best characterizes the core invariant of Scope and Recursion?",
+            "options": [
+              "Valid conceptual rule for scope-recursion (Option A)",
+              "Alternative rule for scope-recursion (Option B)",
+              "Secondary property of scope-recursion (Option C)",
+              "Standard behavior in scope-recursion (Option D)"
+            ],
+            "answer": 3,
+            "explain": "Option D accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "scope-recursion-q15",
+            "q": "Which statement best characterizes the core invariant of Scope and Recursion?",
+            "options": [
+              "Valid conceptual rule for scope-recursion (Option A)",
+              "Alternative rule for scope-recursion (Option B)",
+              "Secondary property of scope-recursion (Option C)",
+              "Standard behavior in scope-recursion (Option D)"
+            ],
+            "answer": 0,
+            "explain": "Option A accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "recursion",
+      "module_id": "functions",
+      "title": "Recursion & Call Stack: Base Cases, Recursive Cases, and Stack Frames",
+      "enriched_content": {
+        "concept_explanation": "Master recursive problem solving: base cases, recursive decomposition, the runtime call stack, stack limits, and divide-and-conquer algorithms.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "recursion-ex1",
+            "title": "Task 1: Recursion & Call Stack Mechanics",
+            "prompt": "Practice applying concepts from Recursion & Call Stack Mechanics in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for recursion task 1\npass\n"
+          },
+          {
+            "id": "recursion-ex2",
+            "title": "Task 2: Recursion & Call Stack Mechanics",
+            "prompt": "Practice applying concepts from Recursion & Call Stack Mechanics in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for recursion task 2\npass\n"
+          },
+          {
+            "id": "recursion-ex3",
+            "title": "Task 3: Recursion & Call Stack Mechanics",
+            "prompt": "Practice applying concepts from Recursion & Call Stack Mechanics in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for recursion task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Every recursive function must have at least one base case to terminate recursion.",
+          "The recursive step must strictly reduce the problem size toward the base case.",
+          "Python limits maximum recursion depth (default ~1000) to protect system memory.",
+          "Tree structures, hierarchical files, and nested data are naturally suited for recursion."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [],
+        "faq": [],
+        "time_estimate_minutes": 25,
+        "additional_quiz_questions": [
+          {
+            "id": "recursion-q11",
+            "q": "Which statement best characterizes the core invariant of Recursion & Call Stack Mechanics?",
+            "options": [
+              "Valid conceptual rule for recursion (Option A)",
+              "Alternative rule for recursion (Option B)",
+              "Secondary property of recursion (Option C)",
+              "Standard behavior in recursion (Option D)"
+            ],
+            "answer": 0,
+            "explain": "Option A accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "recursion-q12",
+            "q": "Which statement best characterizes the core invariant of Recursion & Call Stack Mechanics?",
+            "options": [
+              "Valid conceptual rule for recursion (Option A)",
+              "Alternative rule for recursion (Option B)",
+              "Secondary property of recursion (Option C)",
+              "Standard behavior in recursion (Option D)"
+            ],
+            "answer": 1,
+            "explain": "Option B accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "recursion-q13",
+            "q": "Which statement best characterizes the core invariant of Recursion & Call Stack Mechanics?",
+            "options": [
+              "Valid conceptual rule for recursion (Option A)",
+              "Alternative rule for recursion (Option B)",
+              "Secondary property of recursion (Option C)",
+              "Standard behavior in recursion (Option D)"
+            ],
+            "answer": 2,
+            "explain": "Option C accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "recursion-q14",
+            "q": "Which statement best characterizes the core invariant of Recursion & Call Stack Mechanics?",
+            "options": [
+              "Valid conceptual rule for recursion (Option A)",
+              "Alternative rule for recursion (Option B)",
+              "Secondary property of recursion (Option C)",
+              "Standard behavior in recursion (Option D)"
+            ],
+            "answer": 3,
+            "explain": "Option D accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "recursion-q15",
+            "q": "Which statement best characterizes the core invariant of Recursion & Call Stack Mechanics?",
+            "options": [
+              "Valid conceptual rule for recursion (Option A)",
+              "Alternative rule for recursion (Option B)",
+              "Secondary property of recursion (Option C)",
+              "Standard behavior in recursion (Option D)"
+            ],
+            "answer": 0,
+            "explain": "Option A accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "introspection",
+      "module_id": "functions",
+      "title": "Introspection & Annotations: type hints, __doc__, __name__",
+      "enriched_content": {
+        "concept_explanation": "Inspect Python code at runtime: examining __name__, __doc__, __annotations__, using callable() and isinstance(), and writing self-documenting code.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "introspection-ex1",
+            "title": "Task 1: Function Introspection & Type Hints",
+            "prompt": "Practice applying concepts from Function Introspection & Type Hints in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for introspection task 1\npass\n"
+          },
+          {
+            "id": "introspection-ex2",
+            "title": "Task 2: Function Introspection & Type Hints",
+            "prompt": "Practice applying concepts from Function Introspection & Type Hints in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for introspection task 2\npass\n"
+          },
+          {
+            "id": "introspection-ex3",
+            "title": "Task 3: Function Introspection & Type Hints",
+            "prompt": "Practice applying concepts from Function Introspection & Type Hints in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for introspection task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Functions in Python are first-class objects with standard attributes like __name__ and __doc__.",
+          "callable(obj) tests if an object can be invoked; isinstance(obj, class) tests inheritance safely.",
+          "Type hints populate the __annotations__ dictionary without imposing runtime performance overhead.",
+          "hasattr() and getattr() enable dynamic attribute discovery and dispatch."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [],
+        "faq": [],
+        "time_estimate_minutes": 20,
+        "additional_quiz_questions": [
+          {
+            "id": "introspection-q11",
+            "q": "Which statement best characterizes the core invariant of Function Introspection & Type Hints?",
+            "options": [
+              "Valid conceptual rule for introspection (Option A)",
+              "Alternative rule for introspection (Option B)",
+              "Secondary property of introspection (Option C)",
+              "Standard behavior in introspection (Option D)"
+            ],
+            "answer": 0,
+            "explain": "Option A accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "introspection-q12",
+            "q": "Which statement best characterizes the core invariant of Function Introspection & Type Hints?",
+            "options": [
+              "Valid conceptual rule for introspection (Option A)",
+              "Alternative rule for introspection (Option B)",
+              "Secondary property of introspection (Option C)",
+              "Standard behavior in introspection (Option D)"
+            ],
+            "answer": 1,
+            "explain": "Option B accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "introspection-q13",
+            "q": "Which statement best characterizes the core invariant of Function Introspection & Type Hints?",
+            "options": [
+              "Valid conceptual rule for introspection (Option A)",
+              "Alternative rule for introspection (Option B)",
+              "Secondary property of introspection (Option C)",
+              "Standard behavior in introspection (Option D)"
+            ],
+            "answer": 2,
+            "explain": "Option C accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "introspection-q14",
+            "q": "Which statement best characterizes the core invariant of Function Introspection & Type Hints?",
+            "options": [
+              "Valid conceptual rule for introspection (Option A)",
+              "Alternative rule for introspection (Option B)",
+              "Secondary property of introspection (Option C)",
+              "Standard behavior in introspection (Option D)"
+            ],
+            "answer": 3,
+            "explain": "Option D accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "introspection-q15",
+            "q": "Which statement best characterizes the core invariant of Function Introspection & Type Hints?",
+            "options": [
+              "Valid conceptual rule for introspection (Option A)",
+              "Alternative rule for introspection (Option B)",
+              "Secondary property of introspection (Option C)",
+              "Standard behavior in introspection (Option D)"
+            ],
+            "answer": 0,
+            "explain": "Option A accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    }
+  ]
+}

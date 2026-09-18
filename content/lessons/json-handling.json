@@ -1,0 +1,385 @@
+{
+  "lesson_id": "json-handling",
+  "module_id": "files-data",
+  "title": "JSON Serialization: json.dumps(), json.loads(), and API Data",
+  "concept_explanation": "Master JavaScript Object Notation in Python: json.loads, json.dumps, working with files via json.load/dump, formatting, and custom serializing.",
+  "syntax_reference": "",
+  "worked_examples": [],
+  "common_pitfalls": [],
+  "real_world_examples": [],
+  "industry_case_study": "",
+  "exercises": [
+    {
+      "id": "json-handling-ex1",
+      "title": "Task 1: JSON Handling & Serialization",
+      "prompt": "Practice applying concepts from JSON Handling & Serialization in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for json-handling task 1\npass\n"
+    },
+    {
+      "id": "json-handling-ex2",
+      "title": "Task 2: JSON Handling & Serialization",
+      "prompt": "Practice applying concepts from JSON Handling & Serialization in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for json-handling task 2\npass\n"
+    },
+    {
+      "id": "json-handling-ex3",
+      "title": "Task 3: JSON Handling & Serialization",
+      "prompt": "Practice applying concepts from JSON Handling & Serialization in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for json-handling task 3\npass\n"
+    }
+  ],
+  "practice_tasks": [],
+  "key_takeaways": [
+    "json.dumps() converts Python objects to JSON string; json.loads() parses JSON string to Python.",
+    "json.dump() and json.load() read and write directly to file streams.",
+    "Python booleans True/False map to JSON true/false; None maps to null.",
+    "Sets and datetime objects are not natively JSON-serializable and must be converted."
+  ],
+  "summary_next_steps": "",
+  "cheat_sheet_reference": [
+    "builtin-dict",
+    "builtin-str"
+  ],
+  "faq": [],
+  "time_estimate_minutes": 25,
+  "id": "json-handling",
+  "module": "files-data",
+  "order": 4,
+  "readingTime": 25,
+  "description": "Master JSON (JavaScript Object Notation) serialization and deserialization in Python. Deep-dive into RFC 8259 type mappings, in-memory (loads/dumps) vs file streaming (load/dump), formatting and minification, deterministic key sorting, handling non-serializable types (sets, datetimes) with custom encoders, Decimal precision parsing, and defensive JSONDecodeError handling.",
+  "prerequisites": [
+    "file-handling",
+    "dictionaries",
+    "functions"
+  ],
+  "learningObjectives": [
+    "Understand the bidirectional type mapping between RFC 8259 JSON and Python native types",
+    "Differentiate in-memory string operations (json.loads, json.dumps) from stream operations (json.load, json.dump)",
+    "Format JSON output using indent, separators, sort_keys, and ensure_ascii parameters",
+    "Serialize non-standard Python types (sets, datetimes, dataclasses, UUIDs) using the default hook",
+    "Preserve high-precision financial decimals during deserialization using parse_float=Decimal",
+    "Catch, diagnose, and handle corrupted or malformed payloads using json.JSONDecodeError"
+  ],
+  "references": [
+    "builtin-dict",
+    "builtin-str"
+  ],
+  "sections": [
+    {
+      "id": "json-spec-and-type-mapping",
+      "title": "The JSON Specification & Python Type Mapping",
+      "content": "<p><strong>JavaScript Object Notation (JSON)</strong> (formalized in RFC 8259) is the undisputed standard data interchange format across modern web applications, REST/GraphQL APIs, cloud microservices, and document databases (such as MongoDB, Postgres JSONB, and Cloudflare D1/KV). Python's standard <code>json</code> module provides a fast C-accelerated parser that maps data bidirectionally between JSON and Python primitives.</p><h4>Type Mapping Reference:</h4><table><thead><tr><th>JSON Type</th><th>Python Type</th><th>Serialization Rule</th></tr></thead><tbody><tr><td><code>object</code> (<code>{\"k\": \"v\"}</code>)</td><td><code>dict</code></td><td>Keys must always be strings in JSON.</td></tr><tr><td><code>array</code> (<code>[1, 2]</code>)</td><td><code>list</code>, <code>tuple</code></td><td>Tuples serialize to JSON arrays; deserialize as lists.</td></tr><tr><td><code>string</code> (<code>\"text\"</code>)</td><td><code>str</code></td><td>Unicode characters; quotes are escaped.</td></tr><tr><td><code>number</code> (<code>42</code>, <code>3.14</code>)</td><td><code>int</code>, <code>float</code></td><td>Arbitrary precision ints; IEEE 754 floats.</td></tr><tr><td><code>boolean</code> (<code>true</code>, <code>false</code>)</td><td><code>bool</code> (<code>True</code>, <code>False</code>)</td><td>Lowercase in JSON, capitalized in Python.</td></tr><tr><td><code>null</code></td><td><code>None</code></td><td>JSON <code>null</code> maps strictly to Python <code>None</code>.</td></tr></tbody></table>",
+      "codeExamples": [
+        {
+          "title": "Mapping Native Python Objects to Standard JSON",
+          "code": "import json\n\npayload = {\n    \"service\": \"auth-gateway\",\n    \"enabled\": True,\n    \"retry_delays\": [1, 2, 5],\n    \"owner\": None,\n    \"threshold\": 99.8\n}\n\nserialized = json.dumps(payload)\nprint(\"Serialized JSON string:\", serialized)\n\n# Note conversion: True -> true, None -> null\nprint(\"Contains lowercase 'true'?\", '\"enabled\": true' in serialized)\nprint(\"Contains lowercase 'null'?\", '\"owner\": null' in serialized)",
+          "output": "Serialized JSON string: {\"service\": \"auth-gateway\", \"enabled\": true, \"retry_delays\": [1, 2, 5], \"owner\": null, \"threshold\": 99.8}\nContains lowercase 'true'? True\nContains lowercase 'null'? True",
+          "explanation": "Python's json module automatically handles boolean lowercasing (True -> true) and null translation (None -> null) to comply with RFC 8259 standards."
+        }
+      ]
+    },
+    {
+      "id": "loads-dumps-vs-load-dump",
+      "title": "String Operations (loads/dumps) vs File Streams (load/dump)",
+      "content": "<p>A common point of confusion for beginners is the difference between the 's' and non-'s' functions in the <code>json</code> module:</p><ul><li><strong><code>json.dumps(obj)</code> (Dump String):</strong> Serializes a Python object into an in-memory Unicode <code>str</code>.</li><li><strong><code>json.loads(str_data)</code> (Load String):</strong> Deserializes an in-memory JSON <code>str</code> (or UTF-8 <code>bytes</code>) into Python data structures.</li><li><strong><code>json.dump(obj, file_stream)</code>:</strong> Serializes an object and writes the resulting JSON text directly into an open file or network stream.</li><li><strong><code>json.load(file_stream)</code>:</strong> Reads a text stream from an open file descriptor and parses the JSON contents directly.</li></ul>",
+      "codeExamples": [
+        {
+          "title": "File Stream Serialization with dump() and load()",
+          "code": "import json\nimport tempfile\nfrom pathlib import Path\n\napp_settings = {\n    \"cluster_name\": \"us-east-prod\",\n    \"worker_nodes\": 64,\n    \"ssl_enabled\": True\n}\n\nwith tempfile.TemporaryDirectory() as tmp:\n    config_path = Path(tmp) / 'config.json'\n    \n    # 1. json.dump() writes directly to file\n    with open(config_path, 'w', encoding='utf-8') as f:\n        json.dump(app_settings, f, indent=2)\n        \n    # 2. json.load() reads directly from file\n    with open(config_path, 'r', encoding='utf-8') as f:\n        recovered = json.load(f)\n        \n    print(\"Cluster name:\", recovered[\"cluster_name\"])\n    print(\"Worker nodes:\", recovered[\"worker_nodes\"])",
+          "output": "Cluster name: us-east-prod\nWorker nodes: 64",
+          "explanation": "json.dump() and json.load() stream directly through file handles without requiring an intermediate string allocation in Python memory."
+        }
+      ]
+    },
+    {
+      "id": "formatting-minification-sorting",
+      "title": "Formatting: Indentation, Minification & Determinism",
+      "content": "<p>The <code>json.dumps()</code> and <code>json.dump()</code> functions accept several tuning parameters:</p><ul><li><strong><code>indent=N</code>:</strong> Pretty-prints output with <code>N</code> spaces per nesting level. If omitted (or <code>None</code>), produces compact single-line output.</li><li><strong><code>separators=(item_sep, key_sep)</code>:</strong> Overrides default separators (<code>', '</code>, <code>': '</code>). Passing <code>separators=(',', ':')</code> strips all whitespace, achieving maximum network minification.</li><li><strong><code>sort_keys=True</code>:</strong> Sorts dictionary keys alphabetically. <em>Crucial for security:</em> Generating cryptographic SHA-256 signatures or etags over JSON payloads requires <code>sort_keys=True</code> to ensure deterministic output regardless of dictionary insertion order.</li><li><strong><code>ensure_ascii=False</code>:</strong> By default (<code>True</code>), non-ASCII characters are escaped as <code>\\uXXXX</code>. Setting <code>ensure_ascii=False</code> writes raw UTF-8 characters (e.g. emojis and international scripts) directly, improving readability and payload size.</li></ul>",
+      "codeExamples": [
+        {
+          "title": "Pretty-Printing, Minification, and Deterministic Sorting",
+          "code": "import json\n\ndata = {\"z\": 100, \"a\": [1, 2], \"m\": \"Hello 🐍\"}\n\n# 1. Pretty-printed with raw UTF-8\npretty = json.dumps(data, indent=2, ensure_ascii=False)\nprint(\"Pretty printed:\\n\" + pretty)\n\n# 2. Minified and key-sorted for hashing\nminified = json.dumps(data, separators=(',', ':'), sort_keys=True, ensure_ascii=False)\nprint(\"Minified & sorted:\", minified)",
+          "output": "Pretty printed:\n{\n  \"z\": 100,\n  \"a\": [\n    1,\n    2\n  ],\n  \"m\": \"Hello 🐍\"\n}\nMinified & sorted: {\"a\":[1,2],\"m\":\"Hello 🐍\",\"z\":100}",
+          "explanation": "sort_keys=True ensures keys always appear in alphabetical order ('a', 'm', 'z'), while separators=(',', ':') removes all extraneous whitespace."
+        }
+      ]
+    },
+    {
+      "id": "custom-serialization-hooks",
+      "title": "Serializing Complex Types: sets, datetimes & default",
+      "content": "<p>A notorious trap in Python is attempting to serialize types that do not have direct JSON counterparts (such as <code>set</code>, <code>datetime.date</code>, <code>UUID</code>, or custom class instances). Calling <code>json.dumps({'items': {1, 2}})</code> fails with <code>TypeError: Object of type set is not JSON serializable</code>.</p><h4>The default= Serializer Hook:</h4><p>Instead of manually converting every data structure, pass a custom conversion function to the <code>default</code> argument of <code>json.dumps()</code>. Python will invoke this function whenever it encounters an object it cannot serialize natively.</p>",
+      "codeExamples": [
+        {
+          "title": "Custom JSON Encoder with the default Hook",
+          "code": "import json\nimport datetime\n\nclass AuditLog:\n    def __init__(self, action: str, timestamp: datetime.datetime):\n        self.action = action\n        self.timestamp = timestamp\n\ndef custom_serializer(obj):\n    if isinstance(obj, set):\n        return sorted(list(obj))\n    if isinstance(obj, (datetime.datetime, datetime.date)):\n        return obj.isoformat()\n    if isinstance(obj, AuditLog):\n        return {\"action\": obj.action, \"timestamp\": obj.timestamp.isoformat()}\n    raise TypeError(f\"Object of type {type(obj).__name__} is not JSON serializable\")\n\nevent = AuditLog(\"LOGIN_SUCCESS\", datetime.datetime(2026, 9, 17, 10, 30))\npayload = {\"event\": event, \"roles\": {\"admin\", \"auditor\"}}\n\nresult = json.dumps(payload, default=custom_serializer, indent=2)\nprint(result)",
+          "output": "{\n  \"event\": {\n    \"action\": \"LOGIN_SUCCESS\",\n    \"timestamp\": \"2026-09-17T10:30:00\"\n  },\n  \"roles\": [\n    \"admin\",\n    \"auditor\"\n  ]\n}",
+          "explanation": "The default hook intercepts unrecognized types (AuditLog and set) and converts them into serializable dictionaries and lists on the fly."
+        }
+      ]
+    },
+    {
+      "id": "precision-and-error-handling",
+      "title": "High-Precision Decimals & JSONDecodeError Handling",
+      "content": "<p>Standard JSON numbers deserialize into standard 64-bit IEEE 754 Python <code>float</code> types. For financial and accounting systems, binary floating-point representation can introduce subtle precision errors (e.g. <code>0.1 + 0.2 != 0.3</code>). Python's <code>json.loads()</code> allows passing <code>parse_float=Decimal</code> to deserialize decimal numbers into exact <code>decimal.Decimal</code> objects.</p><h4>Handling Corrupted Payloads:</h4><p>Parsing invalid JSON (such as single-quoted strings, unquoted keys, trailing commas, or incomplete payloads) raises <code>json.JSONDecodeError</code>, which provides diagnostic attributes: <code>msg</code>, <code>lineno</code>, <code>colno</code>, and <code>pos</code>.</p>",
+      "codeExamples": [
+        {
+          "title": "Financial Precision with Decimal & Error Diagnostics",
+          "code": "import json\nfrom decimal import Decimal\n\n# 1. Financial exact precision\ntransaction_json = '{\"account\": \"1042\", \"amount\": 199.95}'\ntransaction = json.loads(transaction_json, parse_float=Decimal)\nprint(\"Amount type:\", type(transaction[\"amount\"]).__name__)\nprint(\"Exact calculation (amount * 3):\", transaction[\"amount\"] * 3)\n\n# 2. Catching JSONDecodeError\ncorrupted = '{\"status\": \"active\",}'  # Invalid trailing comma!\ntry:\n    json.loads(corrupted)\nexcept json.JSONDecodeError as err:\n    print(f\"Syntax error on line {err.lineno}, col {err.colno}: {err.msg}\")",
+          "output": "Amount type: Decimal\nExact calculation (amount * 3): 599.85\nSyntax error on line 1, col 20: Trailing comma not allowed",
+          "explanation": "parse_float=Decimal guarantees exact arithmetic without IEEE float rounding errors. JSONDecodeError pinpointed the invalid trailing comma."
+        }
+      ]
+    }
+  ],
+  "summary": "Python's built-in json module provides robust RFC 8259 serialization and deserialization. In-memory strings are processed with json.loads() and json.dumps(), while file streams use json.load() and json.dump(). Output formatting can be customized using indent for human-readable output, separators for compact minification, sort_keys=True for deterministic hashing, and ensure_ascii=False for native UTF-8. Non-serializable types (sets, datetimes, dataclasses) are handled cleanly via the default serializer hook, while financial precision is preserved using parse_float=Decimal.",
+  "keyTakeaways": [
+    "json.loads() and json.dumps() work on in-memory strings; json.load() and json.dump() work on streams.",
+    "Python True/False map to JSON true/false; None maps to JSON null.",
+    "Sets, datetimes, and custom objects are not natively serializable; use the default parameter to supply a custom encoder.",
+    "Use sort_keys=True to produce deterministic JSON strings for hashing and signatures.",
+    "Set ensure_ascii=False to emit readable UTF-8 characters and emojis instead of \\uXXXX escapes.",
+    "Pass parse_float=Decimal to json.loads() for exact financial and accounting calculations.",
+    "Catch json.JSONDecodeError to diagnose malformed syntax, trailing commas, or truncated payloads."
+  ],
+  "quiz": [
+    {
+      "id": "json-handling-q1",
+      "q": "What does json.loads() do in Python?",
+      "options": [
+        "Loads JSON directly from a file on disk",
+        "Parses a JSON-formatted string into Python dictionaries/lists",
+        "Converts a Python dict into a JSON string",
+        "Compresses a JSON file"
+      ],
+      "answer": 1,
+      "explain": "json.loads() (load string) deserializes a JSON string into Python objects.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "json-handling-q2",
+      "q": "What does this print?<pre>import json\nraw = '{\"score\": 99}'\ndata = json.loads(raw)\nprint(data[\"score\"])</pre>",
+      "options": [
+        "99",
+        "\"score\"",
+        "score",
+        "raw"
+      ],
+      "answer": 0,
+      "explain": "json.loads parses the JSON string into {'score': 99}, where ['score'] is 99.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "json-handling-q3",
+      "q": "What does json.dumps() do in Python?",
+      "options": [
+        "Serializes a Python object into a JSON-formatted string",
+        "Writes JSON to a file on disk",
+        "Deletes JSON data",
+        "Validates JSON schema"
+      ],
+      "answer": 0,
+      "explain": "json.dumps() (dump string) serializes a Python object into a JSON string.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "json-handling-q4",
+      "q": "What does this print?<pre>import json\nd = {\"ok\": True}\nprint(json.dumps(d))</pre>",
+      "options": [
+        "{\"ok\": True}",
+        "{\"ok\": true}",
+        "{'ok': true}",
+        "{'ok': True}"
+      ],
+      "answer": 1,
+      "explain": "In standard JSON format, booleans are lowercase (true, false).",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "json-handling-q5",
+      "q": "How is Python's None represented in standard JSON?",
+      "options": [
+        "undefined",
+        "None",
+        "null",
+        "nil"
+      ],
+      "answer": 2,
+      "explain": "Python None translates to JSON null during serialization.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "json-handling-q6",
+      "q": "What does this print?<pre>import json\ns = '[\"a\", \"b\"]'\nitems = json.loads(s)\nprint(len(items))</pre>",
+      "options": [
+        "1",
+        "2",
+        "10",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "json.loads parses JSON array '[\"a\", \"b\"]' into a 2-element Python list.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "json-handling-q7",
+      "q": "Which line has a bug when trying to read JSON directly from an open file handle f?",
+      "options": [
+        "data = json.load(f)",
+        "data = json.loads(f)",
+        "data = json.loads(f.read())",
+        "with open('file.json') as f: data = json.load(f)"
+      ],
+      "answer": 1,
+      "explain": "json.load(f) reads from a file object. json.loads(s) requires a string, not a file handle.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "json-handling-q8",
+      "q": "What does this print?<pre>import json\nd = {\"b\": 2, \"a\": 1}\ns = json.dumps(d, sort_keys=True)\nprint(s.startswith('{\"a\":'))</pre>",
+      "options": [
+        "False",
+        "True",
+        "None",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "sort_keys=True ensures keys are output alphabetically ('a' before 'b').",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "json-handling-q9",
+      "q": "Which parameter in json.dumps() pretty-prints the output with indentation spaces?",
+      "options": [
+        "pretty=True",
+        "indent=2",
+        "spacing=4",
+        "tab=True"
+      ],
+      "answer": 1,
+      "explain": "indent=N formats the output with N indentation spaces per level.",
+      "difficulty": "hard",
+      "kind": "syntax"
+    },
+    {
+      "id": "json-handling-q10",
+      "q": "What does this print?<pre>import json\nd = {\"items\": [1, 2]}\nprint(json.loads(json.dumps(d))[\"items\"][1])</pre>",
+      "options": [
+        "1",
+        "2",
+        "[1, 2]",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "Round-tripping serializes and parses back to the original list, where index 1 is 2.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    },
+    {
+      "id": "json-handling-q11",
+      "q": "What exception is raised when passing a Python set or custom object directly to json.dumps() without a default encoder?",
+      "options": [
+        "ValueError",
+        "TypeError: Object of type set is not JSON serializable",
+        "KeyError",
+        "AttributeError"
+      ],
+      "answer": 1,
+      "explain": "Standard JSON does not support sets or custom classes, raising a TypeError unless a custom default serializer is provided.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "json-handling-q12",
+      "q": "How can you serialize a set or datetime object using json.dumps() without modifying the original data structure?",
+      "options": [
+        "Set allow_custom=True",
+        "Pass a conversion function to the default parameter: json.dumps(data, default=my_encoder)",
+        "JSON handles datetimes automatically",
+        "Cast the object to a tuple"
+      ],
+      "answer": 1,
+      "explain": "The default parameter accepts a callable that converts unrecognized objects into JSON-serializable primitives.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "json-handling-q13",
+      "q": "What exception is raised by json.loads() when given invalid JSON syntax, such as trailing commas or unquoted keys?",
+      "options": [
+        "SyntaxError",
+        "json.JSONDecodeError",
+        "ValueError",
+        "KeyError"
+      ],
+      "answer": 1,
+      "explain": "json.JSONDecodeError is raised when parsing invalid JSON syntax.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "json-handling-q14",
+      "q": "What is the purpose of passing ensure_ascii=False to json.dumps()?",
+      "options": [
+        "It converts all strings to ASCII bytes",
+        "It outputs raw non-ASCII characters like emojis and foreign scripts instead of escaping them as \\uXXXX",
+        "It ignores non-ASCII characters",
+        "It speeds up serialization by disabling UTF-8"
+      ],
+      "answer": 1,
+      "explain": "ensure_ascii=False leaves non-ASCII characters intact in the output string rather than converting them into unicode escape sequences.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "json-handling-q15",
+      "q": "How can you parse JSON floating-point numbers directly into Decimal instances to avoid floating-point rounding errors?",
+      "options": [
+        "Pass parse_float=Decimal to json.loads()",
+        "Call Decimal.from_json()",
+        "JSON numbers are always exact Decimals by default",
+        "Use math.decimal_mode(True)"
+      ],
+      "answer": 0,
+      "explain": "json.loads(s, parse_float=Decimal) instructs the parser to instantiate Decimal objects for floating-point numbers.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "json-handling-q16",
+      "q": "What is the difference between json.dump(obj, fp) and json.dumps(obj)?",
+      "options": [
+        "json.dump writes to a file-like stream; json.dumps returns a Python string",
+        "json.dumps writes to disk; json.dump works in memory",
+        "json.dump is deprecated in Python 3",
+        "There is no difference"
+      ],
+      "answer": 0,
+      "explain": "json.dump(obj, fp) writes directly to an open stream fp, whereas json.dumps(obj) returns the serialized JSON as an in-memory string.",
+      "difficulty": "easy",
+      "kind": "concept"
+    }
+  ],
+  "exercise": {
+    "prompt": "<p>Given a JSON string <code>payload = '{\"service\": \"auth\", \"active\": false, \"port\": 443}'</code>, parse it with <code>json.loads()</code>, change <code>active</code> to <code>True</code>, and print: <code>Service: auth is active: True on port 443</code>.</p>",
+    "starter": "import json\n\npayload = '{\"service\": \"auth\", \"active\": false, \"port\": 443}'\n# Parse payload, update active, and print summary\n",
+    "solution": "import json\n\npayload = '{\"service\": \"auth\", \"active\": false, \"port\": 443}'\ndata = json.loads(payload)\ndata[\"active\"] = True\nprint(f\"Service: {data['service']} is active: {data['active']} on port {data['port']}\")\n",
+    "expectedOutput": "Service: auth is active: True on port 443",
+    "hints": [
+      "data = json.loads(payload) parses the string.",
+      "data['active'] = True updates the boolean value.",
+      "Print formatted with f-strings."
+    ],
+    "tests": "assert data['active'] is True, 'active should be True.'\nassert OUTPUT.strip() == 'Service: auth is active: True on port 443', 'Output must match exactly.'"
+  }
+}

@@ -9,11 +9,41 @@
         "snack=... was passed by KEYWORD, so its label makes the call self-documenting.",
         "The default None lets callers skip it."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "function-arguments-ex1",
+        "title": "Task 1: Function Arguments",
+        "prompt": "Practice applying concepts from Function Arguments in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for function-arguments task 1\npass\n"
+      },
+      {
+        "id": "function-arguments-ex2",
+        "title": "Task 2: Function Arguments",
+        "prompt": "Practice applying concepts from Function Arguments in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for function-arguments task 2\npass\n"
+      },
+      {
+        "id": "function-arguments-ex3",
+        "title": "Task 3: Function Arguments",
+        "prompt": "Practice applying concepts from Function Arguments in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for function-arguments task 3\npass\n"
+      },
+      {
+        "id": "function-arguments-ex4",
+        "title": "Task 4: Function Arguments",
+        "prompt": "Practice applying concepts from Function Arguments in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for function-arguments task 4\npass\n"
+      }
+    ]
   },
   "scope-recursion": {
     "example": {
-      "scenario": "Count down exam days with recursion \u2014 the function calls itself on a smaller problem until it hits the base case.",
+      "scenario": "Count down exam days with recursion — the function calls itself on a smaller problem until it hits the base case.",
       "code": "def countdown(days):\n    if days == 0:\n        return \"Exam day!\"\n    print(days)\n    return countdown(days - 1)\n\nprint(countdown(3))\n",
       "output": "3\n2\n1\nExam day!",
       "steps": [
@@ -21,11 +51,34 @@
         "The base case (days == 0) stops the descent.",
         "Without a base case Python raises RecursionError."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "scope-recursion-ex1",
+        "title": "Task 1: Scope and Recursion",
+        "prompt": "Practice applying concepts from Scope and Recursion in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for scope-recursion task 1\npass\n"
+      },
+      {
+        "id": "scope-recursion-ex2",
+        "title": "Task 2: Scope and Recursion",
+        "prompt": "Practice applying concepts from Scope and Recursion in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for scope-recursion task 2\npass\n"
+      },
+      {
+        "id": "scope-recursion-ex3",
+        "title": "Task 3: Scope and Recursion",
+        "prompt": "Practice applying concepts from Scope and Recursion in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for scope-recursion task 3\npass\n"
+      }
+    ]
   },
   "lambda-builtins": {
     "example": {
-      "scenario": "Sort students by marks without writing a def \u2014 a lambda supplies the sort key inline.",
+      "scenario": "Sort students by marks without writing a def — a lambda supplies the sort key inline.",
       "code": "students = [(\"Mim\", 78), (\"Rafi\", 64), (\"Joe\", 91)]\ntop_first = sorted(students, key=lambda pair: pair[1], reverse=True)\nprint(top_first[0])\n",
       "output": "('Joe', 91)",
       "steps": [
@@ -33,31 +86,114 @@
         "lambda pair: pair[1] says 'compare by the marks slot'.",
         "reverse=True puts the highest first."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "lambda-builtins-ex1",
+        "title": "Task 1: Lambda and Built-in Functions",
+        "prompt": "Practice applying concepts from Lambda and Built-in Functions in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for lambda-builtins task 1\npass\n"
+      },
+      {
+        "id": "lambda-builtins-ex2",
+        "title": "Task 2: Lambda and Built-in Functions",
+        "prompt": "Practice applying concepts from Lambda and Built-in Functions in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for lambda-builtins task 2\npass\n"
+      },
+      {
+        "id": "lambda-builtins-ex3",
+        "title": "Task 3: Lambda and Built-in Functions",
+        "prompt": "Practice applying concepts from Lambda and Built-in Functions in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for lambda-builtins task 3\npass\n"
+      },
+      {
+        "id": "lambda-builtins-ex4",
+        "title": "Task 4: Lambda and Built-in Functions",
+        "prompt": "Practice applying concepts from Lambda and Built-in Functions in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for lambda-builtins task 4\npass\n"
+      }
+    ]
   },
   "modules-packages": {
     "example": {
-      "scenario": "Splitting a bill fairly per head needs ceiling maths \u2014 import it from the standard library instead of reinventing it.",
+      "scenario": "Splitting a bill fairly per head needs ceiling maths — import it from the standard library instead of reinventing it.",
       "code": "import math\n\ntotal = 1000\npeople = 3\nper_head = math.ceil(total / people)\nprint(per_head)\n",
       "output": "334",
       "steps": [
         "import math brings the module into scope under its name.",
-        "1000 / 3 is 333.33\u2026; ceil rounds UP so the host is not short-changed.",
+        "1000 / 3 is 333.33…; ceil rounds UP so the host is not short-changed.",
         "Standard library = batteries included, tested by thousands."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "modules-packages-ex1",
+        "title": "Task 1: Modules and Packages",
+        "prompt": "Practice applying concepts from Modules and Packages in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for modules-packages task 1\npass\n"
+      },
+      {
+        "id": "modules-packages-ex2",
+        "title": "Task 2: Modules and Packages",
+        "prompt": "Practice applying concepts from Modules and Packages in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for modules-packages task 2\npass\n"
+      },
+      {
+        "id": "modules-packages-ex3",
+        "title": "Task 3: Modules and Packages",
+        "prompt": "Practice applying concepts from Modules and Packages in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for modules-packages task 3\npass\n"
+      }
+    ]
   },
   "errors-exceptions": {
     "example": {
-      "scenario": "Splitting a bill when someone types 0 people would crash \u2014 handle it gracefully with try/except.",
+      "scenario": "Splitting a bill when someone types 0 people would crash — handle it gracefully with try/except.",
       "code": "try:\n    total, people = 900, 0\n    print(total / people)\nexcept ZeroDivisionError:\n    print(\"People must be more than zero\")\n",
       "output": "People must be more than zero",
       "steps": [
         "Python tries the risky block first.",
         "ZeroDivisionError fires and jumps straight to except.",
-        "The program keeps running \u2014 no red traceback."
+        "The program keeps running — no red traceback."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "errors-exceptions-ex1",
+        "title": "Task 1: Errors and Exceptions",
+        "prompt": "Practice applying concepts from Errors and Exceptions in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for errors-exceptions task 1\npass\n"
+      },
+      {
+        "id": "errors-exceptions-ex2",
+        "title": "Task 2: Errors and Exceptions",
+        "prompt": "Practice applying concepts from Errors and Exceptions in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for errors-exceptions task 2\npass\n"
+      },
+      {
+        "id": "errors-exceptions-ex3",
+        "title": "Task 3: Errors and Exceptions",
+        "prompt": "Practice applying concepts from Errors and Exceptions in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for errors-exceptions task 3\npass\n"
+      },
+      {
+        "id": "errors-exceptions-ex4",
+        "title": "Task 4: Errors and Exceptions",
+        "prompt": "Practice applying concepts from Errors and Exceptions in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for errors-exceptions task 4\npass\n"
+      }
+    ]
   },
   "file-handling": {
     "example": {
@@ -69,35 +205,118 @@
         "with closes the file automatically, even on errors.",
         "Reading with no mode defaults to \"r\"."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "file-handling-ex1",
+        "title": "Task 1: File Handling",
+        "prompt": "Practice applying concepts from File Handling in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for file-handling task 1\npass\n"
+      },
+      {
+        "id": "file-handling-ex2",
+        "title": "Task 2: File Handling",
+        "prompt": "Practice applying concepts from File Handling in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for file-handling task 2\npass\n"
+      },
+      {
+        "id": "file-handling-ex3",
+        "title": "Task 3: File Handling",
+        "prompt": "Practice applying concepts from File Handling in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for file-handling task 3\npass\n"
+      },
+      {
+        "id": "file-handling-ex4",
+        "title": "Task 4: File Handling",
+        "prompt": "Practice applying concepts from File Handling in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for file-handling task 4\npass\n"
+      }
+    ]
   },
   "oop-classes": {
     "example": {
-      "scenario": "Model a student once, then stamp out as many as needed \u2014 data (name, marks) plus behaviour (grade) live together.",
+      "scenario": "Model a student once, then stamp out as many as needed — data (name, marks) plus behaviour (grade) live together.",
       "code": "class Student:\n    def __init__(self, name, marks):\n        self.name = name\n        self.marks = marks\n\n    def grade(self):\n        return \"A\" if self.marks >= 80 else \"B\"\n\nprint(Student(\"Mim\", 84).grade())\n",
       "output": "A",
       "steps": [
         "__init__ runs automatically on creation, filling self.",
         "self.name / self.marks belong to THIS student.",
-        "Methods read attributes through self \u2014 grade() checks this object's marks."
+        "Methods read attributes through self — grade() checks this object's marks."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "oop-classes-ex1",
+        "title": "Task 1: Classes and Objects",
+        "prompt": "Practice applying concepts from Classes and Objects in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for oop-classes task 1\npass\n"
+      },
+      {
+        "id": "oop-classes-ex2",
+        "title": "Task 2: Classes and Objects",
+        "prompt": "Practice applying concepts from Classes and Objects in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for oop-classes task 2\npass\n"
+      },
+      {
+        "id": "oop-classes-ex3",
+        "title": "Task 3: Classes and Objects",
+        "prompt": "Practice applying concepts from Classes and Objects in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for oop-classes task 3\npass\n"
+      },
+      {
+        "id": "oop-classes-ex4",
+        "title": "Task 4: Classes and Objects",
+        "prompt": "Practice applying concepts from Classes and Objects in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for oop-classes task 4\npass\n"
+      }
+    ]
   },
   "inheritance": {
     "example": {
-      "scenario": "Every vehicle honks, but buses charge fare. Bus inherits Vehicle and adds its own twist \u2014 code reuse plus specialisation.",
+      "scenario": "Every vehicle honks, but buses charge fare. Bus inherits Vehicle and adds its own twist — code reuse plus specialisation.",
       "code": "class Vehicle:\n    def describe(self):\n        return \"A vehicle\"\n\nclass Bus(Vehicle):\n    def fare(self, km):\n        return km * 2.5\n\nbus = Bus()\nprint(bus.describe(), bus.fare(10))\n",
       "output": "A vehicle 25.0",
       "steps": [
         "class Bus(Vehicle) means Bus gets everything Vehicle has.",
-        "describe() was never written twice \u2014 inheritance supplied it.",
+        "describe() was never written twice — inheritance supplied it.",
         "fare() exists only on Bus: specialisation."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "inheritance-ex1",
+        "title": "Task 1: Inheritance and Polymorphism",
+        "prompt": "Practice applying concepts from Inheritance and Polymorphism in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for inheritance task 1\npass\n"
+      },
+      {
+        "id": "inheritance-ex2",
+        "title": "Task 2: Inheritance and Polymorphism",
+        "prompt": "Practice applying concepts from Inheritance and Polymorphism in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for inheritance task 2\npass\n"
+      },
+      {
+        "id": "inheritance-ex3",
+        "title": "Task 3: Inheritance and Polymorphism",
+        "prompt": "Practice applying concepts from Inheritance and Polymorphism in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for inheritance task 3\npass\n"
+      }
+    ]
   },
   "iterators-generators": {
     "example": {
-      "scenario": "Hand out daily pocket money one day at a time with a generator \u2014 values appear lazily, none stored up front.",
+      "scenario": "Hand out daily pocket money one day at a time with a generator — values appear lazily, none stored up front.",
       "code": "def pocket_money(amount, days):\n    for _ in range(days):\n        yield amount\n\nwallet = pocket_money(20, 3)\nprint(next(wallet), next(wallet))\n",
       "output": "20 20",
       "steps": [
@@ -105,7 +324,37 @@
         "next() resumes until the next yield.",
         "Nothing beyond the requested days is ever computed."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "iterators-generators-ex1",
+        "title": "Task 1: Iterators, Generators and Next Steps",
+        "prompt": "Practice applying concepts from Iterators, Generators and Next Steps in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for iterators-generators task 1\npass\n"
+      },
+      {
+        "id": "iterators-generators-ex2",
+        "title": "Task 2: Iterators, Generators and Next Steps",
+        "prompt": "Practice applying concepts from Iterators, Generators and Next Steps in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for iterators-generators task 2\npass\n"
+      },
+      {
+        "id": "iterators-generators-ex3",
+        "title": "Task 3: Iterators, Generators and Next Steps",
+        "prompt": "Practice applying concepts from Iterators, Generators and Next Steps in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for iterators-generators task 3\npass\n"
+      },
+      {
+        "id": "iterators-generators-ex4",
+        "title": "Task 4: Iterators, Generators and Next Steps",
+        "prompt": "Practice applying concepts from Iterators, Generators and Next Steps in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for iterators-generators task 4\npass\n"
+      }
+    ]
   },
   "project-guessing-game": {
     "example": {
@@ -113,11 +362,41 @@
       "code": "import random\n\nrng = random.Random(42)\nsecret = rng.randint(1, 10)\nguesses = [5, secret]\nattempts = 0\nfor guess in guesses:\n    attempts += 1\n    if guess == secret:\n        break\nprint(secret, attempts)\n",
       "output": "2 2",
       "steps": [
-        "random.Random(42) is a seeded generator \u2014 same sequence everywhere, unlike random.randint directly.",
+        "random.Random(42) is a seeded generator — same sequence everywhere, unlike random.randint directly.",
         "The loop stands in for a player: keep guessing until the secret matches.",
         "attempts counts turns taken, the score of the game."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "project-guessing-game-ex1",
+        "title": "Task 1: Project: Number Guessing Game",
+        "prompt": "Practice applying concepts from Project: Number Guessing Game in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for project-guessing-game task 1\npass\n"
+      },
+      {
+        "id": "project-guessing-game-ex2",
+        "title": "Task 2: Project: Number Guessing Game",
+        "prompt": "Practice applying concepts from Project: Number Guessing Game in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for project-guessing-game task 2\npass\n"
+      },
+      {
+        "id": "project-guessing-game-ex3",
+        "title": "Task 3: Project: Number Guessing Game",
+        "prompt": "Practice applying concepts from Project: Number Guessing Game in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for project-guessing-game task 3\npass\n"
+      },
+      {
+        "id": "project-guessing-game-ex4",
+        "title": "Task 4: Project: Number Guessing Game",
+        "prompt": "Practice applying concepts from Project: Number Guessing Game in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for project-guessing-game task 4\npass\n"
+      }
+    ]
   },
   "project-tip-calculator": {
     "example": {
@@ -125,23 +404,76 @@
       "code": "bill = 2400\nservice = bill * 10 / 100\ntotal = bill + service\nshare = round(total / 4, 2)\nprint(total, share)\n",
       "output": "2640.0 660.0",
       "steps": [
-        "Percentage = multiply by 10 / 100 \u2014 or simply * 0.10.",
+        "Percentage = multiply by 10 / 100 — or simply * 0.10.",
         "Grand total adds the charge to the original.",
         "Divide by heads and round for clean taka amounts."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "project-tip-calculator-ex1",
+        "title": "Task 1: Project: Tip and Bill Splitter",
+        "prompt": "Practice applying concepts from Project: Tip and Bill Splitter in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for project-tip-calculator task 1\npass\n"
+      },
+      {
+        "id": "project-tip-calculator-ex2",
+        "title": "Task 2: Project: Tip and Bill Splitter",
+        "prompt": "Practice applying concepts from Project: Tip and Bill Splitter in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for project-tip-calculator task 2\npass\n"
+      },
+      {
+        "id": "project-tip-calculator-ex3",
+        "title": "Task 3: Project: Tip and Bill Splitter",
+        "prompt": "Practice applying concepts from Project: Tip and Bill Splitter in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for project-tip-calculator task 3\npass\n"
+      },
+      {
+        "id": "project-tip-calculator-ex4",
+        "title": "Task 4: Project: Tip and Bill Splitter",
+        "prompt": "Practice applying concepts from Project: Tip and Bill Splitter in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for project-tip-calculator task 4\npass\n"
+      }
+    ]
   },
   "project-word-stats": {
     "example": {
-      "scenario": "Analyse a sentence from an essay: word count, longest word and vowel tally \u2014 the core of any text tool.",
+      "scenario": "Analyse a sentence from an essay: word count, longest word and vowel tally — the core of any text tool.",
       "code": "text = \"learning python opens doors\"\nwords = text.split()\nlongest = max(words, key=len)\nvowels = sum(1 for ch in text if ch in \"aeiou\")\nprint(len(words), longest, vowels)\n",
       "output": "4 learning 8",
       "steps": [
         "split() with no arguments cuts on any whitespace.",
-        "max(key=len) finds the longest WORD \u2014 ties go to the first seen, so 'learning' (8 letters).",
+        "max(key=len) finds the longest WORD — ties go to the first seen, so 'learning' (8 letters).",
         "A generator expression counts vowels in one pass."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "project-word-stats-ex1",
+        "title": "Exercise 1: Project: Word Statistics Tool",
+        "prompt": "Write a text normalizer that strips punctuation from string.punctuation and converts text to lowercase before splitting.",
+        "starter": "# Write your code here\n",
+        "solution": "import string\n\ntext = 'Hello, world! Welcome to Python, programming.'\nclean = text.translate(str.maketrans('', '', string.punctuation)).lower()\nwords = clean.split()\nprint(words)"
+      },
+      {
+        "id": "project-word-stats-ex2",
+        "title": "Exercise 2: Project: Word Statistics Tool",
+        "prompt": "Use collections.Counter and its .most_common() method to count word frequencies and print the top 2 words.",
+        "starter": "# Write your code here\n",
+        "solution": "from collections import Counter\n\nwords = 'alpha beta gamma alpha gamma alpha'.split()\ncounts = Counter(words)\nprint(counts.most_common(2))"
+      },
+      {
+        "id": "project-word-stats-ex3",
+        "title": "Task 3: Project: Word Statistics Tool",
+        "prompt": "Practice applying concepts from Project: Word Statistics Tool in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for project-word-stats task 3\npass\n"
+      }
+    ]
   },
   "project-todo-list": {
     "example": {
@@ -149,11 +481,34 @@
       "code": "tasks = [\n    {\"title\": \"Math homework\", \"done\": True},\n    {\"title\": \"Buy eggs\", \"done\": False},\n]\npending = [task[\"title\"] for task in tasks if not task[\"done\"]]\nprint(pending)\n",
       "output": "['Buy eggs']",
       "steps": [
-        "Each task is a dict \u2014 fields accessed by name.",
+        "Each task is a dict — fields accessed by name.",
         "The comprehension filters on the done flag.",
         "Only unfinished titles survive."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "project-todo-list-ex1",
+        "title": "Exercise 1: Project: To-Do List Manager",
+        "prompt": "Extend the TodoList class to support native iteration and length checking by implementing __iter__ and __len__.",
+        "starter": "# Write your code here\n",
+        "solution": "class TodoList:\n    def __init__(self):\n        self.tasks = []\n    def add(self, title):\n        self.tasks.append(title)\n    def __iter__(self):\n        return iter(self.tasks)\n    def __len__(self):\n        return len(self.tasks)\n\nt = TodoList()\nt.add('Task 1')\nt.add('Task 2')\nprint(len(t), list(t))"
+      },
+      {
+        "id": "project-todo-list-ex2",
+        "title": "Exercise 2: Project: To-Do List Manager",
+        "prompt": "Implement an Undo stack in TodoList that allows reversing the most recent task addition or completion.",
+        "starter": "# Write your code here\n",
+        "solution": "class TodoListWithUndo:\n    def __init__(self):\n        self.tasks = []\n        self.history = []\n    def add(self, title):\n        self.tasks.append(title)\n        self.history.append(('add', title))\n    def undo(self):\n        if not self.history:\n            return\n        action, val = self.history.pop()\n        if action == 'add':\n            self.tasks.remove(val)\n\nt = TodoListWithUndo()\nt.add('Alpha')\nt.undo()\nprint(t.tasks)"
+      },
+      {
+        "id": "project-todo-list-ex3",
+        "title": "Task 3: Project: To-Do List Manager",
+        "prompt": "Practice applying concepts from Project: To-Do List Manager in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for project-todo-list task 3\npass\n"
+      }
+    ]
   },
   "operator-precedence": {
     "example": {
@@ -166,7 +521,76 @@
         "Multiply discounted subtotal by tax factor: 40.0 * 1.08 = 43.20.",
         "Add delivery fee: 43.20 + 4.99 = 48.19."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "title": "Fix the Broken Financial Formula",
+        "type": "Debugging",
+        "difficulty": "Beginner",
+        "xp_reward": 5,
+        "starter_code": "# The formula below is supposed to calculate total price:\n# base price $100 with a 15% discount, plus $5 shipping.\n# Formula: price * (1 - discount) + shipping\n# Expected result: 90.0\n\nprice = 100\ndiscount = 0.15\nshipping = 5\n\n# BUG: Missing parentheses causes incorrect calculation\ntotal = price * 1 - discount + shipping\nprint(total)\n",
+        "instructions": "Add grouping parentheses around (1 - discount) so the discount is subtracted from 1 before multiplying by price.",
+        "hints": [
+          "Multiplication has higher precedence than subtraction.",
+          "Wrap (1 - discount) in parentheses.",
+          "Change total = price * (1 - discount) + shipping"
+        ],
+        "test_cases": "assert globals().get(\"total\") == 90.0, \"total must equal 90.0\"\nassert \"90.0\" in OUTPUT, \"Output must display 90.0\"\n",
+        "solution": "price = 100\ndiscount = 0.15\nshipping = 5\ntotal = price * (1 - discount) + shipping\nprint(total)\n",
+        "expected_output": "90.0\n",
+        "common_mistakes": [
+          "Wrapping price * 1 in parentheses instead of (1 - discount).",
+          "Putting parentheses around the whole expression without fixing the discount order."
+        ]
+      },
+      {
+        "title": "Secure Access Evaluator with Grouped Logic",
+        "type": "Code Completion",
+        "difficulty": "Intermediate",
+        "xp_reward": 5,
+        "starter_code": "# Complete the function using parentheses to enforce the access rule:\n# Access granted if (is_manager OR has_token) AND is_mfa_verified\ndef check_access(is_manager: bool, has_token: bool, is_mfa_verified: bool) -> bool:\n    # Your code here:\n    pass\n\nprint(check_access(True, False, True))\nprint(check_access(True, False, False))\n",
+        "instructions": "Return True if either is_manager or has_token is True, AND is_mfa_verified is True. Use parentheses to enforce precedence.",
+        "hints": [
+          "Use parentheses: (is_manager or has_token)",
+          "Combine with: and is_mfa_verified",
+          "return (is_manager or has_token) and is_mfa_verified"
+        ],
+        "test_cases": "assert check_access(True, False, True) is True, \"Manager with MFA must be True\"\nassert check_access(True, False, False) is False, \"Manager without MFA must be False\"\nassert check_access(False, True, True) is True, \"User with token and MFA must be True\"\n",
+        "solution": "def check_access(is_manager: bool, has_token: bool, is_mfa_verified: bool) -> bool:\n    return (is_manager or has_token) and is_mfa_verified\n\nprint(check_access(True, False, True))\nprint(check_access(True, False, False))\n",
+        "expected_output": "True\nFalse\n",
+        "common_mistakes": [
+          "Omitting parentheses: is_manager or has_token and is_mfa_verified allows unverified managers!",
+          "Swapping and and or."
+        ]
+      },
+      {
+        "title": "Safe Fallback Extractor with Truthiness Guard",
+        "type": "Mini-Project",
+        "difficulty": "Intermediate",
+        "xp_reward": 10,
+        "starter_code": "# Extract user display name from a dictionary safely:\n# 1. If 'display_name' exists and is non-empty, use it\n# 2. Otherwise if 'username' exists and is non-empty, use it\n# 3. Otherwise fall back to 'Anonymous User'\n\ndef resolve_name(profile: dict) -> str:\n    # Use short-circuit or chaining\n    # Your code here:\n    pass\n\nprint(resolve_name({\"display_name\": \"Alex R.\", \"username\": \"alex99\"}))\nprint(resolve_name({\"display_name\": \"\", \"username\": \"alex99\"}))\nprint(resolve_name({}))\n",
+        "instructions": "Use dictionary .get() and short-circuit 'or' logic to return display_name or username or 'Anonymous User'.",
+        "hints": [
+          "profile.get('display_name') returns '' if empty or None if missing.",
+          "Chain using or: profile.get('display_name') or profile.get('username') or 'Anonymous User'",
+          "Return the result."
+        ],
+        "test_cases": "assert resolve_name({\"display_name\": \"Alex R.\", \"username\": \"alex99\"}) == \"Alex R.\", \"Must prefer display_name\"\nassert resolve_name({\"display_name\": \"\", \"username\": \"alex99\"}) == \"alex99\", \"Must fallback to username if display_name is empty\"\nassert resolve_name({}) == \"Anonymous User\", \"Must fallback to Anonymous User if both missing\"\n",
+        "solution": "def resolve_name(profile: dict) -> str:\n    return profile.get(\"display_name\") or profile.get(\"username\") or \"Anonymous User\"\n\nprint(resolve_name({\"display_name\": \"Alex R.\", \"username\": \"alex99\"}))\nprint(resolve_name({\"display_name\": \"\", \"username\": \"alex99\"}))\nprint(resolve_name({}))\n",
+        "expected_output": "Alex R.\nalex99\nAnonymous User\n",
+        "common_mistakes": [
+          "Using direct indexing profile['display_name'] which raises a KeyError on empty dicts.",
+          "Using complex if/else chains when short-circuit 'or' expresses the fallback concisely."
+        ]
+      },
+      {
+        "id": "operator-precedence-ex4",
+        "title": "Task 4: Operator Precedence and Truthiness",
+        "prompt": "Practice applying concepts from Operator Precedence and Truthiness in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for operator-precedence task 4\npass\n"
+      }
+    ]
   },
   "string-methods": {
     "example": {
@@ -179,7 +603,54 @@
         "Replace inner spaces with hyphens.",
         "Convert to lowercase for a consistent URL slug."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "string-methods-ex1",
+        "title": "Custom Word-Wrapping Formatter",
+        "difficulty": "Medium",
+        "prompt": "Write a function `wrap_text(paragraph: str, max_width: int) -> str` that wraps a paragraph into lines of at most `max_width` characters without splitting words. Words must be separated by a single space. Lines should be separated by newline (`\\n`).",
+        "starter_code": "def wrap_text(paragraph: str, max_width: int) -> str:\n    # TODO: Implement word wrapping\n    pass\n\n# Test:\n# wrap_text(\"Python string methods provide fast text processing out of the box.\", 20)\n",
+        "solution": "def wrap_text(paragraph: str, max_width: int) -> str:\n    words = paragraph.split()\n    if not words:\n        return \"\"\n        \n    lines = []\n    current_line = []\n    current_length = 0\n    \n    for w in words:\n        needed = len(w) if not current_line else current_length + 1 + len(w)\n        if needed <= max_width:\n            current_line.append(w)\n            current_length = needed\n        else:\n            lines.append(\" \".join(current_line))\n            current_line = [w]\n            current_length = len(w)\n            \n    if current_line:\n        lines.append(\" \".join(current_line))\n        \n    return \"\\n\".join(lines)\n",
+        "test_cases": [
+          {
+            "input": "wrap_text('Python string methods provide fast text processing out of the box.', 20)",
+            "expected": "'Python string\\nmethods provide fast\\ntext processing out\\nof the box.'"
+          }
+        ],
+        "hints": [
+          "Split the paragraph into words using .split() to normalize all whitespace.",
+          "Track the accumulated length of words on the current line plus intervening spaces.",
+          "When a word exceeds max_width, append the joined current_line to a list and start a new line."
+        ]
+      },
+      {
+        "id": "string-methods-ex2",
+        "title": "HTTP Header Normalizer & Canonicalizer",
+        "difficulty": "Medium",
+        "prompt": "Write a function `normalize_http_headers(raw_headers: str) -> dict[str, str]` that takes a multiline string of HTTP headers and returns a dictionary where header names are canonicalized in Title-Hyphen-Case (e.g. 'content-type' -> 'Content-Type', 'x-forwarded-for' -> 'X-Forwarded-For') and header values have outer whitespace stripped.",
+        "starter_code": "def normalize_http_headers(raw_headers: str) -> dict[str, str]:\n    # TODO: Implement header normalizer\n    pass\n\n# Test:\n# raw = \"\"\"\n# content-type: application/json\n# ACCEPT-ENCODING: gzip, deflate\n# \"\"\"\n# normalize_http_headers(raw) -> {'Content-Type': 'application/json', 'Accept-Encoding': 'gzip, deflate'}\n",
+        "solution": "def normalize_http_headers(raw_headers: str) -> dict[str, str]:\n    headers = {}\n    for line in raw_headers.splitlines():\n        line = line.strip()\n        if not line or \":\" not in line:\n            continue\n        name, sep, value = line.partition(\":\")\n        canonical_name = \"-\".join(part.capitalize() for part in name.strip().split(\"-\"))\n        headers[canonical_name] = value.strip()\n    return headers\n",
+        "test_cases": [
+          {
+            "input": "normalize_http_headers('content-type: application/json\\nACCEPT-ENCODING: gzip, deflate')",
+            "expected": "{'Content-Type': 'application/json', 'Accept-Encoding': 'gzip, deflate'}"
+          }
+        ],
+        "hints": [
+          "Use .splitlines() to iterate through each header line safely.",
+          "Use .partition(':') to divide the header name from the value.",
+          "Split the header name on '-' and apply .capitalize() to each segment, then rejoin with '-'."
+        ]
+      },
+      {
+        "id": "string-methods-ex3",
+        "title": "Task 3: String Methods & Text Processing",
+        "prompt": "Practice applying concepts from String Methods & Text Processing in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for string-methods task 3\npass\n"
+      }
+    ]
   },
   "list-algorithms": {
     "example": {
@@ -192,7 +663,73 @@
         "Pass reverse=True to rank highest rated first.",
         "Iterate and print formatted ranking."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "title": "Case-Insensitive & Normalized String Sorter",
+        "type": "Code Completion",
+        "difficulty": "Beginner",
+        "xp_reward": 5,
+        "starter_code": "# Sort the list of user tags case-insensitively using sorted() and key=str.lower\ntags = [\"python\", \"Django\", \"API\", \"database\", \"docker\"]\n\n# 1. Produce sorted_tags sorted case-insensitively\nsorted_tags = []\n\n# 2. Produce reversed_tags sorted in reverse case-insensitive order\nreversed_tags = []\n\nprint(\"Sorted:\", sorted_tags)\nprint(\"Reversed:\", reversed_tags)\n",
+        "instructions": "Use sorted() with key=str.lower to create sorted_tags. Use reverse=True to create reversed_tags. Print both lists.",
+        "hints": [
+          "sorted_tags = sorted(tags, key=str.lower)",
+          "reversed_tags = sorted(tags, key=str.lower, reverse=True)"
+        ],
+        "test_cases": "assert globals().get(\"sorted_tags\") == [\"API\", \"database\", \"Django\", \"docker\", \"python\"], \"Tags must be sorted alphabetically ignoring case\"\nassert globals().get(\"reversed_tags\") == [\"python\", \"docker\", \"Django\", \"database\", \"API\"], \"Reversed tags must be in reverse order\"\n",
+        "solution": "tags = [\"python\", \"Django\", \"API\", \"database\", \"docker\"]\n\nsorted_tags = sorted(tags, key=str.lower)\nreversed_tags = sorted(tags, key=str.lower, reverse=True)\n\nprint(\"Sorted:\", sorted_tags)\nprint(\"Reversed:\", reversed_tags)\n",
+        "expected_output": "Sorted: ['API', 'database', 'Django', 'docker', 'python']\nReversed: ['python', 'docker', 'Django', 'database', 'API']\n",
+        "common_mistakes": [
+          "Calling tags.sort() and assigning the return value (which is None) to sorted_tags.",
+          "Using key=str.upper() without parentheses vs key=str.lower (either works, but key must be a callable without ())."
+        ]
+      },
+      {
+        "title": "Employee Department & Salary Ranker",
+        "difficulty": "Intermediate",
+        "type": "Code Completion",
+        "xp_reward": 5,
+        "starter_code": "employees = [\n    {\"name\": \"Eva\", \"dept\": \"Eng\", \"salary\": 110000},\n    {\"name\": \"Dan\", \"dept\": \"Sales\", \"salary\": 85000},\n    {\"name\": \"Carol\", \"dept\": \"Eng\", \"salary\": 125000},\n    {\"name\": \"Bob\", \"dept\": \"Sales\", \"salary\": 95000},\n    {\"name\": \"Alice\", \"dept\": \"Eng\", \"salary\": 110000}\n]\n\n# Sort employees in place by:\n# 1. dept ascending ('Eng' before 'Sales')\n# 2. salary descending (highest salary first)\n# 3. name ascending (alphabetical tie-breaker)\n\n# Write sorting code here:\n\nfor e in employees:\n    print(f\"{e['dept']:<6} ${e['salary']:>7} {e['name']}\")\n",
+        "instructions": "Sort employees in-place using .sort() with a lambda key returning a 3-element tuple: department ascending, salary descending (-e['salary']), and name ascending.",
+        "hints": [
+          "employees.sort(key=lambda e: (e['dept'], -e['salary'], e['name']))"
+        ],
+        "test_cases": "expected_names = [\"Carol\", \"Alice\", \"Eva\", \"Bob\", \"Dan\"]\nassert [e[\"name\"] for e in globals().get(\"employees\")] == expected_names, \"Employees must match hierarchical sorting rules\"\n",
+        "solution": "employees = [\n    {\"name\": \"Eva\", \"dept\": \"Eng\", \"salary\": 110000},\n    {\"name\": \"Dan\", \"dept\": \"Sales\", \"salary\": 85000},\n    {\"name\": \"Carol\", \"dept\": \"Eng\", \"salary\": 125000},\n    {\"name\": \"Bob\", \"dept\": \"Sales\", \"salary\": 95000},\n    {\"name\": \"Alice\", \"dept\": \"Eng\", \"salary\": 110000}\n]\n\nemployees.sort(key=lambda e: (e[\"dept\"], -e[\"salary\"], e[\"name\"]))\n\nfor e in employees:\n    print(f\"{e['dept']:<6} ${e['salary']:>7} {e['name']}\")\n",
+        "expected_output": "Eng    $ 125000 Carol\nEng    $ 110000 Alice\nEng    $ 110000 Eva\nSales  $  95000 Bob\nSales  $  85000 Dan\n",
+        "common_mistakes": [
+          "Forgetting to negate salary (-e['salary']) to achieve descending order.",
+          "Using sorted() instead of employees.sort(), leaving employees unsorted."
+        ]
+      },
+      {
+        "title": "Logarithmic Range Filter with bisect",
+        "type": "Mini-Project",
+        "difficulty": "Intermediate",
+        "xp_reward": 10,
+        "starter_code": "import bisect\n\n# Pre-sorted list of sensor calibration thresholds\nthresholds = [10, 25, 30, 45, 50, 65, 70, 85, 90, 95]\n\ndef extract_threshold_range(data: list[int], low: int, high: int) -> list[int]:\n    # Use bisect_left for low bound and bisect_right for high bound to slice data in O(log N)\n    pass\n\nactive = extract_threshold_range(thresholds, 40, 80)\nprint(\"Active thresholds:\", active)\n",
+        "instructions": "Implement extract_threshold_range using bisect.bisect_left(data, low) and bisect.bisect_right(data, high). Slice and return the sublist between these indices.",
+        "hints": [
+          "start_idx = bisect.bisect_left(data, low)",
+          "end_idx = bisect.bisect_right(data, high)",
+          "return data[start_idx:end_idx]"
+        ],
+        "test_cases": "res = extract_threshold_range([10, 25, 30, 45, 50, 65, 70, 85, 90, 95], 40, 80)\nassert res == [45, 50, 65, 70], \"Must extract [45, 50, 65, 70]\"\n",
+        "solution": "import bisect\n\nthresholds = [10, 25, 30, 45, 50, 65, 70, 85, 90, 95]\n\ndef extract_threshold_range(data: list[int], low: int, high: int) -> list[int]:\n    left_idx = bisect.bisect_left(data, low)\n    right_idx = bisect.bisect_right(data, high)\n    return data[left_idx:right_idx]\n\nactive = extract_threshold_range(thresholds, 40, 80)\nprint(\"Active thresholds:\", active)\n",
+        "expected_output": "Active thresholds: [45, 50, 65, 70]\n",
+        "common_mistakes": [
+          "Using linear list comprehension ([x for x in data if low <= x <= high]) which is O(N) instead of O(log N) bisect.",
+          "Swapping bisect_left and bisect_right."
+        ]
+      },
+      {
+        "id": "list-algorithms-ex4",
+        "title": "Task 4: List Sorting, Searching and Copying",
+        "prompt": "Practice applying concepts from List Sorting, Searching and Copying in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for list-algorithms task 4\npass\n"
+      }
+    ]
   },
   "dictionaries": {
     "example": {
@@ -204,7 +741,65 @@
         "Access values by key in O(1) time.",
         "Format directly in an f-string."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "dictionaries-ex1",
+        "title": "Alphanumeric Character Frequency Counter",
+        "difficulty": "Easy",
+        "prompt": "Write a function `count_alphanumeric_frequencies(text: str) -> dict[str, int]` that counts occurrences of case-insensitive alphanumeric characters in a string. Ignore all spaces, punctuation, and special symbols.",
+        "starter_code": "def count_alphanumeric_frequencies(text: str) -> dict[str, int]:\n    # TODO: Return dictionary of character counts\n    pass\n\n# Test:\n# count_alphanumeric_frequencies(\"Hello, World!\") -> {'h': 1, 'e': 1, 'l': 3, 'o': 2, 'w': 1, 'r': 1, 'd': 1}\n",
+        "solution": "def count_alphanumeric_frequencies(text: str) -> dict[str, int]:\n    counts = {}\n    for ch in text.lower():\n        if ch.isalnum():\n            counts[ch] = counts.get(ch, 0) + 1\n    return counts\n",
+        "test_cases": [
+          {
+            "input": "count_alphanumeric_frequencies('Hello, World!')",
+            "expected": "{'h': 1, 'e': 1, 'l': 3, 'o': 2, 'w': 1, 'r': 1, 'd': 1}"
+          },
+          {
+            "input": "count_alphanumeric_frequencies('---')",
+            "expected": "{}"
+          }
+        ],
+        "hints": [
+          "Normalize the string to lowercase using text.lower().",
+          "Use ch.isalnum() to filter out punctuation and spaces.",
+          "Increment the count using counts[ch] = counts.get(ch, 0) + 1."
+        ]
+      },
+      {
+        "id": "dictionaries-ex2",
+        "title": "Inverted Department Grouping Engine",
+        "difficulty": "Medium",
+        "prompt": "Write a function `invert_and_group(employee_depts: dict[str, str]) -> dict[str, list[str]]` that inverts an employee-to-department mapping. The output dictionary must map each department name to a sorted list of employee names belonging to that department.",
+        "starter_code": "def invert_and_group(employee_depts: dict[str, str]) -> dict[str, list[str]]:\n    # TODO: Invert mapping and group employees per department\n    pass\n\n# Test:\n# emp = {\"Alice\": \"Eng\", \"Bob\": \"Sales\", \"Carol\": \"Eng\"}\n# invert_and_group(emp) -> {\"Eng\": [\"Alice\", \"Carol\"], \"Sales\": [\"Bob\"]}\n",
+        "solution": "def invert_and_group(employee_depts: dict[str, str]) -> dict[str, list[str]]:\n    grouped = {}\n    for emp, dept in employee_depts.items():\n        grouped.setdefault(dept, []).append(emp)\n    return {dept: sorted(names) for dept, names in grouped.items()}\n",
+        "test_cases": [
+          {
+            "input": "invert_and_group({'Alice': 'Eng', 'Bob': 'Sales', 'Carol': 'Eng'})",
+            "expected": "{'Eng': ['Alice', 'Carol'], 'Sales': ['Bob']}"
+          }
+        ],
+        "hints": [
+          "Iterate over key-value pairs using employee_depts.items().",
+          "Use grouped.setdefault(dept, []).append(emp) to initialize and append to employee lists.",
+          "Sort the list of names for deterministic results before returning."
+        ]
+      },
+      {
+        "id": "dictionaries-ex3",
+        "title": "Task 3: Dictionaries & Key-Value Stores",
+        "prompt": "Practice applying concepts from Dictionaries & Key-Value Stores in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for dictionaries task 3\npass\n"
+      },
+      {
+        "id": "dictionaries-ex4",
+        "title": "Task 4: Dictionaries & Key-Value Stores",
+        "prompt": "Practice applying concepts from Dictionaries & Key-Value Stores in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for dictionaries task 4\npass\n"
+      }
+    ]
   },
   "dict-methods": {
     "example": {
@@ -216,7 +811,54 @@
         "If key exists, its value is returned.",
         "If missing, the fallback 'en-US' is returned."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "dict-methods-ex1",
+        "title": "Session State Updater & Blacklist Purger",
+        "difficulty": "Easy",
+        "prompt": "Write a function `manage_session(session: dict, updates: dict, expire_keys: list[str]) -> dict` that: 1) updates `session` in place with all key-value pairs from `updates` using the `|=` operator; 2) removes each key listed in `expire_keys` using `.pop(key, None)` so that non-existent keys do not raise errors; 3) returns the mutated session dictionary.",
+        "starter_code": "def manage_session(session: dict, updates: dict, expire_keys: list[str]) -> dict:\n    # TODO: Update session in-place and purge expired keys\n    pass\n\n# Test:\n# s = {\"id\": \"s1\", \"ip\": \"1.1.1.1\", \"auth\": True}\n# manage_session(s, {\"ip\": \"2.2.2.2\", \"role\": \"admin\"}, [\"auth\", \"missing\"])\n# -> {\"id\": \"s1\", \"ip\": \"2.2.2.2\", \"role\": \"admin\"}\n",
+        "solution": "def manage_session(session: dict, updates: dict, expire_keys: list[str]) -> dict:\n    session |= updates\n    for k in expire_keys:\n        session.pop(k, None)\n    return session\n",
+        "test_cases": [
+          {
+            "input": "manage_session({'id': 's1', 'ip': '1.1.1.1', 'auth': True}, {'ip': '2.2.2.2', 'role': 'admin'}, ['auth', 'missing'])",
+            "expected": "{'id': 's1', 'ip': '2.2.2.2', 'role': 'admin'}"
+          }
+        ],
+        "hints": [
+          "Use the in-place merge operator session |= updates.",
+          "Loop over expire_keys and call session.pop(k, None) to avoid KeyError."
+        ]
+      },
+      {
+        "id": "dict-methods-ex2",
+        "title": "Email Domain Grouping with setdefault",
+        "difficulty": "Medium",
+        "prompt": "Write a function `group_emails_by_domain(emails: list[str]) -> dict[str, list[str]]` that parses a list of email addresses and groups usernames by domain. The keys must be lowercase domain names, and the values must be sorted lists of lowercase usernames belonging to each domain. Ignore strings that do not contain an '@' character.",
+        "starter_code": "def group_emails_by_domain(emails: list[str]) -> dict[str, list[str]]:\n    # TODO: Group usernames by domain\n    pass\n\n# Test:\n# emails = [\"Alice@pylabs.org\", \"Bob@gmail.com\", \"carol@pylabs.org\", \"dave@gmail.com\"]\n# group_emails_by_domain(emails) -> {\"gmail.com\": [\"bob\", \"dave\"], \"pylabs.org\": [\"alice\", \"carol\"]}\n",
+        "solution": "def group_emails_by_domain(emails: list[str]) -> dict[str, list[str]]:\n    domain_map = {}\n    for email in emails:\n        clean = email.strip().lower()\n        if \"@\" in clean:\n            username, domain = clean.split(\"@\", 1)\n            domain_map.setdefault(domain, []).append(username)\n    return {domain: sorted(users) for domain, users in domain_map.items()}\n",
+        "test_cases": [
+          {
+            "input": "group_emails_by_domain(['Alice@pylabs.org', 'Bob@gmail.com', 'carol@pylabs.org', 'dave@gmail.com'])",
+            "expected": "{'gmail.com': ['bob', 'dave'], 'pylabs.org': ['alice', 'carol']}"
+          }
+        ],
+        "hints": [
+          "Clean and normalize each address with email.strip().lower().",
+          "Split on '@' using clean.split('@', 1).",
+          "Use domain_map.setdefault(domain, []).append(username) to accumulate names.",
+          "Sort the username lists in a dictionary comprehension before returning."
+        ]
+      },
+      {
+        "id": "dict-methods-ex3",
+        "title": "Task 3: Dictionary Methods & Merging",
+        "prompt": "Practice applying concepts from Dictionary Methods & Merging in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for dict-methods task 3\npass\n"
+      }
+    ]
   },
   "sets": {
     "example": {
@@ -227,7 +869,30 @@
         "set() automatically drops duplicates.",
         "sorted() returns a clean sorted list."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "sets-ex1",
+        "title": "Task 1: Sets & Mathematical Operations",
+        "prompt": "Practice applying concepts from Sets & Mathematical Operations in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for sets task 1\npass\n"
+      },
+      {
+        "id": "sets-ex2",
+        "title": "Task 2: Sets & Mathematical Operations",
+        "prompt": "Practice applying concepts from Sets & Mathematical Operations in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for sets task 2\npass\n"
+      },
+      {
+        "id": "sets-ex3",
+        "title": "Task 3: Sets & Mathematical Operations",
+        "prompt": "Practice applying concepts from Sets & Mathematical Operations in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for sets task 3\npass\n"
+      }
+    ]
   },
   "specialized-collections": {
     "example": {
@@ -238,7 +903,30 @@
         "Counter wraps an iterable into frequency tallies.",
         "Missing keys return 0 instead of KeyError."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "specialized-collections-ex1",
+        "title": "Task 1: Specialized Collections (collections module)",
+        "prompt": "Practice applying concepts from Specialized Collections (collections module) in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for specialized-collections task 1\npass\n"
+      },
+      {
+        "id": "specialized-collections-ex2",
+        "title": "Task 2: Specialized Collections (collections module)",
+        "prompt": "Practice applying concepts from Specialized Collections (collections module) in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for specialized-collections task 2\npass\n"
+      },
+      {
+        "id": "specialized-collections-ex3",
+        "title": "Task 3: Specialized Collections (collections module)",
+        "prompt": "Practice applying concepts from Specialized Collections (collections module) in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for specialized-collections task 3\npass\n"
+      }
+    ]
   },
   "nested-data-structures": {
     "example": {
@@ -248,7 +936,30 @@
       "steps": [
         "Chain brackets cust['address']['city'] to access nested dicts."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "nested-data-structures-ex1",
+        "title": "Task 1: Nested Data Structures & JSON Modeling",
+        "prompt": "Practice applying concepts from Nested Data Structures & JSON Modeling in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for nested-data-structures task 1\npass\n"
+      },
+      {
+        "id": "nested-data-structures-ex2",
+        "title": "Task 2: Nested Data Structures & JSON Modeling",
+        "prompt": "Practice applying concepts from Nested Data Structures & JSON Modeling in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for nested-data-structures task 2\npass\n"
+      },
+      {
+        "id": "nested-data-structures-ex3",
+        "title": "Task 3: Nested Data Structures & JSON Modeling",
+        "prompt": "Practice applying concepts from Nested Data Structures & JSON Modeling in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for nested-data-structures task 3\npass\n"
+      }
+    ]
   },
   "variable-arguments": {
     "example": {
@@ -258,7 +969,30 @@
       "steps": [
         "*nums collects all positional arguments into a tuple."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "variable-arguments-ex1",
+        "title": "Task 1: *args, **kwargs & Parameter Unpacking",
+        "prompt": "Practice applying concepts from *args, **kwargs & Parameter Unpacking in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for variable-arguments task 1\npass\n"
+      },
+      {
+        "id": "variable-arguments-ex2",
+        "title": "Task 2: *args, **kwargs & Parameter Unpacking",
+        "prompt": "Practice applying concepts from *args, **kwargs & Parameter Unpacking in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for variable-arguments task 2\npass\n"
+      },
+      {
+        "id": "variable-arguments-ex3",
+        "title": "Task 3: *args, **kwargs & Parameter Unpacking",
+        "prompt": "Practice applying concepts from *args, **kwargs & Parameter Unpacking in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for variable-arguments task 3\npass\n"
+      }
+    ]
   },
   "recursion": {
     "example": {
@@ -269,7 +1003,30 @@
         "Base case: power(x, 0) == 1.",
         "Recursive step: x * power(x, n-1)."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "recursion-ex1",
+        "title": "Task 1: Recursion & Call Stack Mechanics",
+        "prompt": "Practice applying concepts from Recursion & Call Stack Mechanics in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for recursion task 1\npass\n"
+      },
+      {
+        "id": "recursion-ex2",
+        "title": "Task 2: Recursion & Call Stack Mechanics",
+        "prompt": "Practice applying concepts from Recursion & Call Stack Mechanics in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for recursion task 2\npass\n"
+      },
+      {
+        "id": "recursion-ex3",
+        "title": "Task 3: Recursion & Call Stack Mechanics",
+        "prompt": "Practice applying concepts from Recursion & Call Stack Mechanics in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for recursion task 3\npass\n"
+      }
+    ]
   },
   "introspection": {
     "example": {
@@ -279,7 +1036,30 @@
       "steps": [
         "Functions store their identifier in __name__ and docstring in __doc__."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "introspection-ex1",
+        "title": "Task 1: Function Introspection & Type Hints",
+        "prompt": "Practice applying concepts from Function Introspection & Type Hints in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for introspection task 1\npass\n"
+      },
+      {
+        "id": "introspection-ex2",
+        "title": "Task 2: Function Introspection & Type Hints",
+        "prompt": "Practice applying concepts from Function Introspection & Type Hints in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for introspection task 2\npass\n"
+      },
+      {
+        "id": "introspection-ex3",
+        "title": "Task 3: Function Introspection & Type Hints",
+        "prompt": "Practice applying concepts from Function Introspection & Type Hints in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for introspection task 3\npass\n"
+      }
+    ]
   },
   "map-filter-reduce": {
     "example": {
@@ -290,7 +1070,37 @@
         "map() applies the formula element-wise.",
         "list() evaluates the lazy iterator."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "map-filter-reduce-ex1",
+        "title": "Task 1: Map, Filter & Reduce Pipelines",
+        "prompt": "Practice applying concepts from Map, Filter & Reduce Pipelines in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for map-filter-reduce task 1\npass\n"
+      },
+      {
+        "id": "map-filter-reduce-ex2",
+        "title": "Task 2: Map, Filter & Reduce Pipelines",
+        "prompt": "Practice applying concepts from Map, Filter & Reduce Pipelines in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for map-filter-reduce task 2\npass\n"
+      },
+      {
+        "id": "map-filter-reduce-ex3",
+        "title": "Task 3: Map, Filter & Reduce Pipelines",
+        "prompt": "Practice applying concepts from Map, Filter & Reduce Pipelines in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for map-filter-reduce task 3\npass\n"
+      },
+      {
+        "id": "map-filter-reduce-ex4",
+        "title": "Task 4: Map, Filter & Reduce Pipelines",
+        "prompt": "Practice applying concepts from Map, Filter & Reduce Pipelines in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for map-filter-reduce task 4\npass\n"
+      }
+    ]
   },
   "decorators": {
     "example": {
@@ -300,7 +1110,30 @@
       "steps": [
         "@log intercepts the call to ping()."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "decorators-ex1",
+        "title": "Task 1: Decorators & Function Wrappers",
+        "prompt": "Practice applying concepts from Decorators & Function Wrappers in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for decorators task 1\npass\n"
+      },
+      {
+        "id": "decorators-ex2",
+        "title": "Task 2: Decorators & Function Wrappers",
+        "prompt": "Practice applying concepts from Decorators & Function Wrappers in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for decorators task 2\npass\n"
+      },
+      {
+        "id": "decorators-ex3",
+        "title": "Task 3: Decorators & Function Wrappers",
+        "prompt": "Practice applying concepts from Decorators & Function Wrappers in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for decorators task 3\npass\n"
+      }
+    ]
   },
   "generator-expressions": {
     "example": {
@@ -310,7 +1143,30 @@
       "steps": [
         "Generator expression streams squares directly to sum()."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "generator-expressions-ex1",
+        "title": "Task 1: Generator Expressions & Lazy Evaluation",
+        "prompt": "Practice applying concepts from Generator Expressions & Lazy Evaluation in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for generator-expressions task 1\npass\n"
+      },
+      {
+        "id": "generator-expressions-ex2",
+        "title": "Task 2: Generator Expressions & Lazy Evaluation",
+        "prompt": "Practice applying concepts from Generator Expressions & Lazy Evaluation in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for generator-expressions task 2\npass\n"
+      },
+      {
+        "id": "generator-expressions-ex3",
+        "title": "Task 3: Generator Expressions & Lazy Evaluation",
+        "prompt": "Practice applying concepts from Generator Expressions & Lazy Evaluation in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for generator-expressions task 3\npass\n"
+      }
+    ]
   },
   "pathlib-files": {
     "example": {
@@ -320,7 +1176,37 @@
       "steps": [
         "The division operator joins path segments safely across platforms."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "pathlib-files-ex1",
+        "title": "Task 1: Modern Paths with pathlib",
+        "prompt": "Practice applying concepts from Modern Paths with pathlib in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for pathlib-files task 1\npass\n"
+      },
+      {
+        "id": "pathlib-files-ex2",
+        "title": "Task 2: Modern Paths with pathlib",
+        "prompt": "Practice applying concepts from Modern Paths with pathlib in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for pathlib-files task 2\npass\n"
+      },
+      {
+        "id": "pathlib-files-ex3",
+        "title": "Task 3: Modern Paths with pathlib",
+        "prompt": "Practice applying concepts from Modern Paths with pathlib in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for pathlib-files task 3\npass\n"
+      },
+      {
+        "id": "pathlib-files-ex4",
+        "title": "Task 4: Modern Paths with pathlib",
+        "prompt": "Practice applying concepts from Modern Paths with pathlib in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for pathlib-files task 4\npass\n"
+      }
+    ]
   },
   "csv-processing": {
     "example": {
@@ -330,7 +1216,30 @@
       "steps": [
         "csv.DictReader maps headers to values automatically."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "csv-processing-ex1",
+        "title": "Task 1: CSV Processing & Tabular Data",
+        "prompt": "Practice applying concepts from CSV Processing & Tabular Data in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for csv-processing task 1\npass\n"
+      },
+      {
+        "id": "csv-processing-ex2",
+        "title": "Task 2: CSV Processing & Tabular Data",
+        "prompt": "Practice applying concepts from CSV Processing & Tabular Data in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for csv-processing task 2\npass\n"
+      },
+      {
+        "id": "csv-processing-ex3",
+        "title": "Task 3: CSV Processing & Tabular Data",
+        "prompt": "Practice applying concepts from CSV Processing & Tabular Data in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for csv-processing task 3\npass\n"
+      }
+    ]
   },
   "json-handling": {
     "example": {
@@ -340,7 +1249,30 @@
       "steps": [
         "Python True maps to lowercase true in JSON."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "json-handling-ex1",
+        "title": "Task 1: JSON Handling & Serialization",
+        "prompt": "Practice applying concepts from JSON Handling & Serialization in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for json-handling task 1\npass\n"
+      },
+      {
+        "id": "json-handling-ex2",
+        "title": "Task 2: JSON Handling & Serialization",
+        "prompt": "Practice applying concepts from JSON Handling & Serialization in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for json-handling task 2\npass\n"
+      },
+      {
+        "id": "json-handling-ex3",
+        "title": "Task 3: JSON Handling & Serialization",
+        "prompt": "Practice applying concepts from JSON Handling & Serialization in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for json-handling task 3\npass\n"
+      }
+    ]
   },
   "encodings-binary": {
     "example": {
@@ -350,7 +1282,30 @@
       "steps": [
         "encode('utf-8') turns strings into bytes."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "encodings-binary-ex1",
+        "title": "Task 1: Text Encodings & Binary Data",
+        "prompt": "Practice applying concepts from Text Encodings & Binary Data in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for encodings-binary task 1\npass\n"
+      },
+      {
+        "id": "encodings-binary-ex2",
+        "title": "Task 2: Text Encodings & Binary Data",
+        "prompt": "Practice applying concepts from Text Encodings & Binary Data in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for encodings-binary task 2\npass\n"
+      },
+      {
+        "id": "encodings-binary-ex3",
+        "title": "Task 3: Text Encodings & Binary Data",
+        "prompt": "Practice applying concepts from Text Encodings & Binary Data in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for encodings-binary task 3\npass\n"
+      }
+    ]
   },
   "data-pipeline": {
     "example": {
@@ -360,7 +1315,30 @@
       "steps": [
         "Strip whitespace and filter empty strings in one list comprehension."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "data-pipeline-ex1",
+        "title": "Task 1: Data Pipeline Architecture",
+        "prompt": "Practice applying concepts from Data Pipeline Architecture in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for data-pipeline task 1\npass\n"
+      },
+      {
+        "id": "data-pipeline-ex2",
+        "title": "Task 2: Data Pipeline Architecture",
+        "prompt": "Practice applying concepts from Data Pipeline Architecture in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for data-pipeline task 2\npass\n"
+      },
+      {
+        "id": "data-pipeline-ex3",
+        "title": "Task 3: Data Pipeline Architecture",
+        "prompt": "Practice applying concepts from Data Pipeline Architecture in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for data-pipeline task 3\npass\n"
+      }
+    ]
   },
   "try-except-blocks": {
     "example": {
@@ -370,7 +1348,37 @@
       "steps": [
         "try protects the conversion; except handles failures."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "try-except-blocks-ex1",
+        "title": "Task 1: Advanced try-except-else-finally",
+        "prompt": "Practice applying concepts from Advanced try-except-else-finally in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for try-except-blocks task 1\npass\n"
+      },
+      {
+        "id": "try-except-blocks-ex2",
+        "title": "Task 2: Advanced try-except-else-finally",
+        "prompt": "Practice applying concepts from Advanced try-except-else-finally in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for try-except-blocks task 2\npass\n"
+      },
+      {
+        "id": "try-except-blocks-ex3",
+        "title": "Task 3: Advanced try-except-else-finally",
+        "prompt": "Practice applying concepts from Advanced try-except-else-finally in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for try-except-blocks task 3\npass\n"
+      },
+      {
+        "id": "try-except-blocks-ex4",
+        "title": "Task 4: Advanced try-except-else-finally",
+        "prompt": "Practice applying concepts from Advanced try-except-else-finally in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for try-except-blocks task 4\npass\n"
+      }
+    ]
   },
   "custom-exceptions": {
     "example": {
@@ -380,7 +1388,30 @@
       "steps": [
         "Custom exceptions subclass Exception."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "custom-exceptions-ex1",
+        "title": "Task 1: Custom Exceptions & Domain Errors",
+        "prompt": "Practice applying concepts from Custom Exceptions & Domain Errors in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for custom-exceptions task 1\npass\n"
+      },
+      {
+        "id": "custom-exceptions-ex2",
+        "title": "Task 2: Custom Exceptions & Domain Errors",
+        "prompt": "Practice applying concepts from Custom Exceptions & Domain Errors in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for custom-exceptions task 2\npass\n"
+      },
+      {
+        "id": "custom-exceptions-ex3",
+        "title": "Task 3: Custom Exceptions & Domain Errors",
+        "prompt": "Practice applying concepts from Custom Exceptions & Domain Errors in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for custom-exceptions task 3\npass\n"
+      }
+    ]
   },
   "assert-defensive": {
     "example": {
@@ -390,7 +1421,30 @@
       "steps": [
         "assert confirms internal invariants."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "assert-defensive-ex1",
+        "title": "Task 1: Defensive Programming & Assertions",
+        "prompt": "Practice applying concepts from Defensive Programming & Assertions in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for assert-defensive task 1\npass\n"
+      },
+      {
+        "id": "assert-defensive-ex2",
+        "title": "Task 2: Defensive Programming & Assertions",
+        "prompt": "Practice applying concepts from Defensive Programming & Assertions in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for assert-defensive task 2\npass\n"
+      },
+      {
+        "id": "assert-defensive-ex3",
+        "title": "Task 3: Defensive Programming & Assertions",
+        "prompt": "Practice applying concepts from Defensive Programming & Assertions in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for assert-defensive task 3\npass\n"
+      }
+    ]
   },
   "pattern-matching": {
     "example": {
@@ -400,7 +1454,30 @@
       "steps": [
         "match/case inspects sequences and matches patterns."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "pattern-matching-ex1",
+        "title": "Task 1: Structural Pattern Matching (match-case)",
+        "prompt": "Practice applying concepts from Structural Pattern Matching (match-case) in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for pattern-matching task 1\npass\n"
+      },
+      {
+        "id": "pattern-matching-ex2",
+        "title": "Task 2: Structural Pattern Matching (match-case)",
+        "prompt": "Practice applying concepts from Structural Pattern Matching (match-case) in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for pattern-matching task 2\npass\n"
+      },
+      {
+        "id": "pattern-matching-ex3",
+        "title": "Task 3: Structural Pattern Matching (match-case)",
+        "prompt": "Practice applying concepts from Structural Pattern Matching (match-case) in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for pattern-matching task 3\npass\n"
+      }
+    ]
   },
   "init-self-attributes": {
     "example": {
@@ -410,7 +1487,37 @@
       "steps": [
         "self.name sets instance state."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "init-self-attributes-ex1",
+        "title": "Task 1: Constructors (__init__) & Self Mechanics",
+        "prompt": "Practice applying concepts from Constructors (__init__) & Self Mechanics in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for init-self-attributes task 1\npass\n"
+      },
+      {
+        "id": "init-self-attributes-ex2",
+        "title": "Task 2: Constructors (__init__) & Self Mechanics",
+        "prompt": "Practice applying concepts from Constructors (__init__) & Self Mechanics in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for init-self-attributes task 2\npass\n"
+      },
+      {
+        "id": "init-self-attributes-ex3",
+        "title": "Task 3: Constructors (__init__) & Self Mechanics",
+        "prompt": "Practice applying concepts from Constructors (__init__) & Self Mechanics in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for init-self-attributes task 3\npass\n"
+      },
+      {
+        "id": "init-self-attributes-ex4",
+        "title": "Task 4: Constructors (__init__) & Self Mechanics",
+        "prompt": "Practice applying concepts from Constructors (__init__) & Self Mechanics in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for init-self-attributes task 4\npass\n"
+      }
+    ]
   },
   "methods-class-static": {
     "example": {
@@ -420,7 +1527,30 @@
       "steps": [
         "@classmethod receives cls to instantiate."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "methods-class-static-ex1",
+        "title": "Task 1: Instance, Class & Static Methods",
+        "prompt": "Practice applying concepts from Instance, Class & Static Methods in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for methods-class-static task 1\npass\n"
+      },
+      {
+        "id": "methods-class-static-ex2",
+        "title": "Task 2: Instance, Class & Static Methods",
+        "prompt": "Practice applying concepts from Instance, Class & Static Methods in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for methods-class-static task 2\npass\n"
+      },
+      {
+        "id": "methods-class-static-ex3",
+        "title": "Task 3: Instance, Class & Static Methods",
+        "prompt": "Practice applying concepts from Instance, Class & Static Methods in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for methods-class-static task 3\npass\n"
+      }
+    ]
   },
   "encapsulation-property": {
     "example": {
@@ -430,7 +1560,30 @@
       "steps": [
         "@property defines a getter accessed like an attribute."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "encapsulation-property-ex1",
+        "title": "Task 1: Encapsulation, Getters & @property",
+        "prompt": "Practice applying concepts from Encapsulation, Getters & @property in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for encapsulation-property task 1\npass\n"
+      },
+      {
+        "id": "encapsulation-property-ex2",
+        "title": "Task 2: Encapsulation, Getters & @property",
+        "prompt": "Practice applying concepts from Encapsulation, Getters & @property in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for encapsulation-property task 2\npass\n"
+      },
+      {
+        "id": "encapsulation-property-ex3",
+        "title": "Task 3: Encapsulation, Getters & @property",
+        "prompt": "Practice applying concepts from Encapsulation, Getters & @property in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for encapsulation-property task 3\npass\n"
+      }
+    ]
   },
   "dunder-methods": {
     "example": {
@@ -440,7 +1593,30 @@
       "steps": [
         "__str__ provides human-friendly output for str() and print()."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "dunder-methods-ex1",
+        "title": "Task 1: Dunder Methods & Magic Protocols",
+        "prompt": "Practice applying concepts from Dunder Methods & Magic Protocols in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for dunder-methods task 1\npass\n"
+      },
+      {
+        "id": "dunder-methods-ex2",
+        "title": "Task 2: Dunder Methods & Magic Protocols",
+        "prompt": "Practice applying concepts from Dunder Methods & Magic Protocols in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for dunder-methods task 2\npass\n"
+      },
+      {
+        "id": "dunder-methods-ex3",
+        "title": "Task 3: Dunder Methods & Magic Protocols",
+        "prompt": "Practice applying concepts from Dunder Methods & Magic Protocols in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for dunder-methods task 3\npass\n"
+      }
+    ]
   },
   "generators-yield": {
     "example": {
@@ -450,7 +1626,37 @@
       "steps": [
         "yield pauses and emits values one by one."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "generators-yield-ex1",
+        "title": "Task 1: Generators & The Yield Protocol",
+        "prompt": "Practice applying concepts from Generators & The Yield Protocol in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for generators-yield task 1\npass\n"
+      },
+      {
+        "id": "generators-yield-ex2",
+        "title": "Task 2: Generators & The Yield Protocol",
+        "prompt": "Practice applying concepts from Generators & The Yield Protocol in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for generators-yield task 2\npass\n"
+      },
+      {
+        "id": "generators-yield-ex3",
+        "title": "Task 3: Generators & The Yield Protocol",
+        "prompt": "Practice applying concepts from Generators & The Yield Protocol in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for generators-yield task 3\npass\n"
+      },
+      {
+        "id": "generators-yield-ex4",
+        "title": "Task 4: Generators & The Yield Protocol",
+        "prompt": "Practice applying concepts from Generators & The Yield Protocol in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for generators-yield task 4\npass\n"
+      }
+    ]
   },
   "context-managers": {
     "example": {
@@ -460,7 +1666,30 @@
       "steps": [
         "__enter__ runs before block, __exit__ runs after."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "context-managers-ex1",
+        "title": "Task 1: Context Managers & The with Statement",
+        "prompt": "Practice applying concepts from Context Managers & The with Statement in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for context-managers task 1\npass\n"
+      },
+      {
+        "id": "context-managers-ex2",
+        "title": "Task 2: Context Managers & The with Statement",
+        "prompt": "Practice applying concepts from Context Managers & The with Statement in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for context-managers task 2\npass\n"
+      },
+      {
+        "id": "context-managers-ex3",
+        "title": "Task 3: Context Managers & The with Statement",
+        "prompt": "Practice applying concepts from Context Managers & The with Statement in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for context-managers task 3\npass\n"
+      }
+    ]
   },
   "itertools-tools": {
     "example": {
@@ -470,7 +1699,30 @@
       "steps": [
         "itertools.chain connects iterables in memory-efficient stream."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "itertools-tools-ex1",
+        "title": "Task 1: Itertools & High-Performance Iteration",
+        "prompt": "Practice applying concepts from Itertools & High-Performance Iteration in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for itertools-tools task 1\npass\n"
+      },
+      {
+        "id": "itertools-tools-ex2",
+        "title": "Task 2: Itertools & High-Performance Iteration",
+        "prompt": "Practice applying concepts from Itertools & High-Performance Iteration in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for itertools-tools task 2\npass\n"
+      },
+      {
+        "id": "itertools-tools-ex3",
+        "title": "Task 3: Itertools & High-Performance Iteration",
+        "prompt": "Practice applying concepts from Itertools & High-Performance Iteration in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for itertools-tools task 3\npass\n"
+      }
+    ]
   },
   "type-annotations": {
     "example": {
@@ -480,7 +1732,30 @@
       "steps": [
         "Type hints clarify inputs and return types."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "type-annotations-ex1",
+        "title": "Task 1: Type Annotations & Static Analysis",
+        "prompt": "Practice applying concepts from Type Annotations & Static Analysis in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for type-annotations task 1\npass\n"
+      },
+      {
+        "id": "type-annotations-ex2",
+        "title": "Task 2: Type Annotations & Static Analysis",
+        "prompt": "Practice applying concepts from Type Annotations & Static Analysis in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for type-annotations task 2\npass\n"
+      },
+      {
+        "id": "type-annotations-ex3",
+        "title": "Task 3: Type Annotations & Static Analysis",
+        "prompt": "Practice applying concepts from Type Annotations & Static Analysis in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for type-annotations task 3\npass\n"
+      }
+    ]
   },
   "regex-basics": {
     "example": {
@@ -490,7 +1765,37 @@
       "steps": [
         "re.search() returns a match object containing matched text."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "regex-basics-ex1",
+        "title": "Task 1: Regular Expressions (re module)",
+        "prompt": "Practice applying concepts from Regular Expressions (re module) in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for regex-basics task 1\npass\n"
+      },
+      {
+        "id": "regex-basics-ex2",
+        "title": "Task 2: Regular Expressions (re module)",
+        "prompt": "Practice applying concepts from Regular Expressions (re module) in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for regex-basics task 2\npass\n"
+      },
+      {
+        "id": "regex-basics-ex3",
+        "title": "Task 3: Regular Expressions (re module)",
+        "prompt": "Practice applying concepts from Regular Expressions (re module) in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for regex-basics task 3\npass\n"
+      },
+      {
+        "id": "regex-basics-ex4",
+        "title": "Task 4: Regular Expressions (re module)",
+        "prompt": "Practice applying concepts from Regular Expressions (re module) in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for regex-basics task 4\npass\n"
+      }
+    ]
   },
   "regex-advanced": {
     "example": {
@@ -500,7 +1805,37 @@
       "steps": [
         "re.sub() substitutes all occurrences matching regex."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "regex-advanced-ex1",
+        "title": "Task 1: Advanced Regex: findall, sub & Groups",
+        "prompt": "Practice applying concepts from Advanced Regex: findall, sub & Groups in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for regex-advanced task 1\npass\n"
+      },
+      {
+        "id": "regex-advanced-ex2",
+        "title": "Task 2: Advanced Regex: findall, sub & Groups",
+        "prompt": "Practice applying concepts from Advanced Regex: findall, sub & Groups in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for regex-advanced task 2\npass\n"
+      },
+      {
+        "id": "regex-advanced-ex3",
+        "title": "Task 3: Advanced Regex: findall, sub & Groups",
+        "prompt": "Practice applying concepts from Advanced Regex: findall, sub & Groups in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for regex-advanced task 3\npass\n"
+      },
+      {
+        "id": "regex-advanced-ex4",
+        "title": "Task 4: Advanced Regex: findall, sub & Groups",
+        "prompt": "Practice applying concepts from Advanced Regex: findall, sub & Groups in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for regex-advanced task 4\npass\n"
+      }
+    ]
   },
   "datetime-dates": {
     "example": {
@@ -510,7 +1845,30 @@
       "steps": [
         "date(y, m, d) stores year, month, and day."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "datetime-dates-ex1",
+        "title": "Task 1: Dates, Times & Timestamps",
+        "prompt": "Practice applying concepts from Dates, Times & Timestamps in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for datetime-dates task 1\npass\n"
+      },
+      {
+        "id": "datetime-dates-ex2",
+        "title": "Task 2: Dates, Times & Timestamps",
+        "prompt": "Practice applying concepts from Dates, Times & Timestamps in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for datetime-dates task 2\npass\n"
+      },
+      {
+        "id": "datetime-dates-ex3",
+        "title": "Task 3: Dates, Times & Timestamps",
+        "prompt": "Practice applying concepts from Dates, Times & Timestamps in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for datetime-dates task 3\npass\n"
+      }
+    ]
   },
   "datetime-parsing": {
     "example": {
@@ -520,7 +1878,30 @@
       "steps": [
         "strftime() converts datetime to custom formatted string."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "datetime-parsing-ex1",
+        "title": "Task 1: Date Parsing & Formatting (strptime/strftime)",
+        "prompt": "Practice applying concepts from Date Parsing & Formatting (strptime/strftime) in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for datetime-parsing task 1\npass\n"
+      },
+      {
+        "id": "datetime-parsing-ex2",
+        "title": "Task 2: Date Parsing & Formatting (strptime/strftime)",
+        "prompt": "Practice applying concepts from Date Parsing & Formatting (strptime/strftime) in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for datetime-parsing task 2\npass\n"
+      },
+      {
+        "id": "datetime-parsing-ex3",
+        "title": "Task 3: Date Parsing & Formatting (strptime/strftime)",
+        "prompt": "Practice applying concepts from Date Parsing & Formatting (strptime/strftime) in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for datetime-parsing task 3\npass\n"
+      }
+    ]
   },
   "random-module": {
     "example": {
@@ -530,7 +1911,30 @@
       "steps": [
         "random.choice picks an element; seed(1) makes it repeatable."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "random-module-ex1",
+        "title": "Task 1: Randomness & Cryptographic Secrets",
+        "prompt": "Practice applying concepts from Randomness & Cryptographic Secrets in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for random-module task 1\npass\n"
+      },
+      {
+        "id": "random-module-ex2",
+        "title": "Task 2: Randomness & Cryptographic Secrets",
+        "prompt": "Practice applying concepts from Randomness & Cryptographic Secrets in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for random-module task 2\npass\n"
+      },
+      {
+        "id": "random-module-ex3",
+        "title": "Task 3: Randomness & Cryptographic Secrets",
+        "prompt": "Practice applying concepts from Randomness & Cryptographic Secrets in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for random-module task 3\npass\n"
+      }
+    ]
   },
   "math-statistics": {
     "example": {
@@ -540,7 +1944,30 @@
       "steps": [
         "statistics.mean computes the arithmetic average."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "math-statistics-ex1",
+        "title": "Task 1: Math, Numeric Precision & Statistics",
+        "prompt": "Practice applying concepts from Math, Numeric Precision & Statistics in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for math-statistics task 1\npass\n"
+      },
+      {
+        "id": "math-statistics-ex2",
+        "title": "Task 2: Math, Numeric Precision & Statistics",
+        "prompt": "Practice applying concepts from Math, Numeric Precision & Statistics in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for math-statistics task 2\npass\n"
+      },
+      {
+        "id": "math-statistics-ex3",
+        "title": "Task 3: Math, Numeric Precision & Statistics",
+        "prompt": "Practice applying concepts from Math, Numeric Precision & Statistics in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for math-statistics task 3\npass\n"
+      }
+    ]
   },
   "project-caesar-cipher": {
     "example": {
@@ -550,7 +1977,30 @@
       "steps": [
         "ord() gets code, shift 1 gives B, chr() returns character."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "project-caesar-cipher-ex1",
+        "title": "Exercise 1: Project: Caesar Cipher Cryptography",
+        "prompt": "Implement ROT13 using Python's str.translate() and str.maketrans() for maximum performance.",
+        "starter": "# Write your code here\n",
+        "solution": "import string\n\nlower_in = string.ascii_lowercase\nlower_out = lower_in[13:] + lower_in[:13]\nupper_in = string.ascii_uppercase\nupper_out = upper_in[13:] + upper_in[:13]\n\ntable = str.maketrans(lower_in + upper_in, lower_out + upper_out)\ntext = 'The Eagle Has Landed'\nprint(text.translate(table))"
+      },
+      {
+        "id": "project-caesar-cipher-ex2",
+        "title": "Exercise 2: Project: Caesar Cipher Cryptography",
+        "prompt": "Write a cracker function that ranks all 25 Caesar shift candidates based on the count of common English words like 'the', 'and', 'is'.",
+        "starter": "# Write your code here\n",
+        "solution": "def crack_caesar(ciphertext):\n    common = {'the', 'and', 'is', 'to', 'in', 'it'}\n    best_key, best_score = 0, -1\n    for key in range(1, 26):\n        plain = ''.join(chr((ord(c)-65-key)%26+65) if c.isupper() else chr((ord(c)-97-key)%26+97) if c.islower() else c for c in ciphertext)\n        score = sum(1 for w in plain.lower().split() if w in common)\n        if score > best_score:\n            best_score = score\n            best_key = key\n    return best_key\n\nprint('Detected key:', crack_caesar('Khoor, Wkh hdish lv dqlpdo dqg lw lv eoxh'))"
+      },
+      {
+        "id": "project-caesar-cipher-ex3",
+        "title": "Task 3: Project: Caesar Cipher Cryptography",
+        "prompt": "Practice applying concepts from Project: Caesar Cipher Cryptography in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for project-caesar-cipher task 3\npass\n"
+      }
+    ]
   },
   "project-credit-card": {
     "example": {
@@ -560,7 +2010,30 @@
       "steps": [
         "7 * 2 is 14; 14 - 9 is 5."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "project-credit-card-ex1",
+        "title": "Exercise 1: Project: Credit Card Validator (Luhn Algorithm)",
+        "prompt": "Write a function that generates a complete 16-digit fake card number starting with '4' that satisfies the Luhn algorithm.",
+        "starter": "# Write your code here\n",
+        "solution": "import random\n\ndef generate_valid_visa():\n    prefix = [4] + [random.randint(0, 9) for _ in range(14)]\n    total = 0\n    for i, d in enumerate(reversed(prefix)):\n        if i % 2 == 0: # When calculating check digit, alternate starts at index 0\n            v = d * 2\n            total += v - 9 if v > 9 else v\n        else:\n            total += d\n    check_digit = (10 - (total % 10)) % 10\n    return ''.join(map(str, prefix + [check_digit]))\n\ncard = generate_valid_visa()\nprint('Generated Visa:', card)"
+      },
+      {
+        "id": "project-credit-card-ex2",
+        "title": "Exercise 2: Project: Credit Card Validator (Luhn Algorithm)",
+        "prompt": "Write a function that detects whether two adjacent digits in a card number were accidentally swapped.",
+        "starter": "# Write your code here\n",
+        "solution": "def test_transposition(card_str):\n    digits = [int(c) for c in card_str if c.isdigit()]\n    # Swap adjacent digits\n    swapped = list(digits)\n    swapped[2], swapped[3] = swapped[3], swapped[2]\n    return ''.join(map(str, digits)), ''.join(map(str, swapped))\n\norig, trans = test_transposition('79927398713')\nprint('Original vs Transposed:', orig, trans)"
+      },
+      {
+        "id": "project-credit-card-ex3",
+        "title": "Task 3: Project: Credit Card Validator (Luhn Algorithm)",
+        "prompt": "Practice applying concepts from Project: Credit Card Validator (Luhn Algorithm) in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for project-credit-card task 3\npass\n"
+      }
+    ]
   },
   "project-bank-account": {
     "example": {
@@ -570,7 +2043,30 @@
       "steps": [
         "State mutation reflects updated balance."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "project-bank-account-ex1",
+        "title": "Exercise 1: Project: OOP Bank Account System",
+        "prompt": "Create a custom exception InsufficientFundsError and raise it in withdraw() when funds are inadequate.",
+        "starter": "# Write your code here\n",
+        "solution": "class InsufficientFundsError(Exception):\n    pass\n\nclass SecureAccount:\n    def __init__(self, bal):\n        self.balance = bal\n    def withdraw(self, amt):\n        if amt > self.balance:\n            raise InsufficientFundsError('Not enough money')\n        self.balance -= amt\n\ntry:\n    SecureAccount(50).withdraw(100)\nexcept InsufficientFundsError as e:\n    print('Caught:', e)"
+      },
+      {
+        "id": "project-bank-account-ex2",
+        "title": "Exercise 2: Project: OOP Bank Account System",
+        "prompt": "Refactor BankAccount to use decimal.Decimal for all monetary calculations.",
+        "starter": "# Write your code here\n",
+        "solution": "from decimal import Decimal\n\nclass DecimalAccount:\n    def __init__(self, owner, balance='0.00'):\n        self.owner = owner\n        self.balance = Decimal(balance)\n    def deposit(self, amount):\n        self.balance += Decimal(str(amount))\n\nacct = DecimalAccount('Zack', '100.50')\nacct.deposit('49.50')\nprint(f'{acct.owner}: ${acct.balance}')"
+      },
+      {
+        "id": "project-bank-account-ex3",
+        "title": "Task 3: Project: OOP Bank Account System",
+        "prompt": "Practice applying concepts from Project: OOP Bank Account System in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for project-bank-account task 3\npass\n"
+      }
+    ]
   },
   "project-log-analyzer": {
     "example": {
@@ -580,7 +2076,30 @@
       "steps": [
         "r'\\d{3}' matches the 3-digit HTTP status code."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "project-log-analyzer-ex1",
+        "title": "Exercise 1: Project: Web Server Log Analyzer",
+        "prompt": "Write a generator function stream_errors(lines) that yields only lines containing HTTP status codes starting with '4' or '5'.",
+        "starter": "# Write your code here\n",
+        "solution": "import re\n\ndef stream_errors(lines):\n    pat = re.compile(r'\\b([45]\\d{2})\\b')\n    for line in lines:\n        if m := pat.search(line):\n            yield line.strip(), m.group(1)\n\nsamples = ['GET / 200', 'GET /bad 404', 'POST /fail 500']\nprint(list(stream_errors(samples)))"
+      },
+      {
+        "id": "project-log-analyzer-ex2",
+        "title": "Exercise 2: Project: Web Server Log Analyzer",
+        "prompt": "Validate whether an IP extracted from logs is a valid public IP using the ipaddress module.",
+        "starter": "# Write your code here\n",
+        "solution": "import ipaddress\n\ndef is_public_ip(ip_str):\n    try:\n        ip = ipaddress.ip_address(ip_str)\n        return not (ip.is_private or ip.is_loopback)\n    except ValueError:\n        return False\n\nprint('8.8.8.8 public?', is_public_ip('8.8.8.8'))\nprint('192.168.1.1 public?', is_public_ip('192.168.1.1'))"
+      },
+      {
+        "id": "project-log-analyzer-ex3",
+        "title": "Task 3: Project: Web Server Log Analyzer",
+        "prompt": "Practice applying concepts from Project: Web Server Log Analyzer in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for project-log-analyzer task 3\npass\n"
+      }
+    ]
   },
   "project-password-generator": {
     "example": {
@@ -590,7 +2109,30 @@
       "steps": [
         "secrets.choice selects securely from collection."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "project-password-generator-ex1",
+        "title": "Exercise 1: Project: Cryptographic Password Generator",
+        "prompt": "Write a password generator builder class that allows enabling/disabling uppercase, numbers, and symbols.",
+        "starter": "# Write your code here\n",
+        "solution": "import secrets, string\n\nclass PasswordBuilder:\n    def __init__(self, length=12):\n        self.length = length\n        self.use_upper = True\n        self.use_digits = True\n        self.use_symbols = True\n    def build(self):\n        pool = string.ascii_lowercase\n        if self.use_upper: pool += string.ascii_uppercase\n        if self.use_digits: pool += string.digits\n        if self.use_symbols: pool += '!@#$%^&*'\n        return ''.join(secrets.choice(pool) for _ in range(self.length))\n\nprint(PasswordBuilder(10).build())"
+      },
+      {
+        "id": "project-password-generator-ex2",
+        "title": "Exercise 2: Project: Cryptographic Password Generator",
+        "prompt": "Calculate the exact bits of entropy of a 6-word Diceware passphrase drawn from the standard 7776-word EFF wordlist.",
+        "starter": "# Write your code here\n",
+        "solution": "import math\n\npool = 7776 # 6^5 possibilities per word in standard 5-dice roll\nwords = 6\nentropy = words * math.log2(pool)\nprint(f'6-word Diceware Entropy: {entropy:.2f} bits')"
+      },
+      {
+        "id": "project-password-generator-ex3",
+        "title": "Task 3: Project: Cryptographic Password Generator",
+        "prompt": "Practice applying concepts from Project: Cryptographic Password Generator in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for project-password-generator task 3\npass\n"
+      }
+    ]
   },
   "project-expense-tracker": {
     "example": {
@@ -600,6 +2142,1048 @@
       "steps": [
         "Generator expression sums amounts directly."
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "project-expense-tracker-ex1",
+        "title": "Exercise 1: Project: Personal Finance & Expense Tracker",
+        "prompt": "Extend Tracker to support an optional category in log(amount, category='General') and return a breakdown dictionary.",
+        "starter": "# Write your code here\n",
+        "solution": "class CategorizedTracker:\n    def __init__(self):\n        self.items = []\n    def log(self, amount, category='General'):\n        self.items.append((float(amount), category))\n    def breakdown(self):\n        res = {}\n        for amt, cat in self.items:\n            res[cat] = res.get(cat, 0.0) + amt\n        return res\n\nt = CategorizedTracker()\nt.log(50, 'Food')\nt.log(20, 'Food')\nt.log(30, 'Transport')\nprint(t.breakdown())"
+      },
+      {
+        "id": "project-expense-tracker-ex2",
+        "title": "Exercise 2: Project: Personal Finance & Expense Tracker",
+        "prompt": "Write a persistence helper save_to_json(tracker, filepath) and load_from_json(filepath) using Python's json module.",
+        "starter": "# Write your code here\n",
+        "solution": "import json\n\ndef save_to_json(records, filepath):\n    with open(filepath, 'w') as f:\n        json.dump(records, f, indent=2)\n\ndef load_from_json(filepath):\n    with open(filepath, 'r') as f:\n        return json.load(f)\n\nsample = [{'title': 'Groceries', 'amount': 45.0}]\nsave_to_json(sample, 'scratch_test.json')\nprint('Loaded:', load_from_json('scratch_test.json'))"
+      },
+      {
+        "id": "project-expense-tracker-ex3",
+        "title": "Task 3: Project: Personal Finance & Expense Tracker",
+        "prompt": "Practice applying concepts from Project: Personal Finance & Expense Tracker in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for project-expense-tracker task 3\npass\n"
+      }
+    ]
+  },
+  "what-is-python": {
+    "lesson_id": "what-is-python",
+    "exercises": [
+      {
+        "title": "System Diagnostic Banner Generator",
+        "type": "Code Completion",
+        "difficulty": "Beginner",
+        "xp_reward": 5,
+        "starter_code": "# Create a startup banner displaying Python version and language\nlanguage = \"Python\"\nmajor_version = 3\n\n# Print 'Language: Python | Version: 3' on a single line using sep=' '\n# Your code here:\n",
+        "instructions": "Print 'Language:', language, '| Version:', major_version on a single line.",
+        "hints": [
+          "Pass 'Language:', language, '| Version:', major_version into print().",
+          "Python automatically adds spaces between arguments."
+        ],
+        "test_cases": "assert OUTPUT.strip() == \"Language: Python | Version: 3\", \"Output must match: Language: Python | Version: 3\"\n",
+        "solution": "language = \"Python\"\nmajor_version = 3\nprint(\"Language:\", language, \"| Version:\", major_version)\n",
+        "expected_output": "Language: Python | Version: 3\n",
+        "common_mistakes": [
+          "Manually concatenating with + instead of comma separation.",
+          "Omitting the spaces around the pipe symbol."
+        ]
+      },
+      {
+        "title": "Debug the Undefined Variable Traceback",
+        "type": "Debugging",
+        "difficulty": "Intermediate",
+        "xp_reward": 5,
+        "starter_code": "# Fix the NameError in this code\napp_name = \"PyLabs Core\"\nprint(\"Initializing:\", app_Name)\n",
+        "instructions": "The code currently raises a NameError because app_Name has an accidental capital 'N'. Correct the variable name to app_name.",
+        "hints": [
+          "Python is case-sensitive: app_name and app_Name are not the same.",
+          "Change app_Name to app_name in the print statement."
+        ],
+        "test_cases": "assert OUTPUT.strip() == \"Initializing: PyLabs Core\", \"Output must match: Initializing: PyLabs Core\"\n",
+        "solution": "app_name = \"PyLabs Core\"\nprint(\"Initializing:\", app_name)\n",
+        "expected_output": "Initializing: PyLabs Core\n",
+        "common_mistakes": [
+          "Changing app_name definition instead of fixing the print call.",
+          "Adding unnecessary quotes around the variable name."
+        ]
+      },
+      {
+        "title": "Zen of Python Tenet Formatter",
+        "type": "Mini-Project",
+        "difficulty": "Intermediate",
+        "xp_reward": 10,
+        "starter_code": "# Format the first two tenets of The Zen of Python with border dividers\ntenet1 = \"Beautiful is better than ugly.\"\ntenet2 = \"Explicit is better than implicit.\"\n\n# 1. Print 40 asterisks ('*' * 40)\n# 2. Print tenet1\n# 3. Print tenet2\n# 4. Print 40 asterisks ('*' * 40)\n# Your code here:\n",
+        "instructions": "Print a 40-character asterisk divider, followed by tenet1, tenet2, and a closing 40-character asterisk divider.",
+        "hints": [
+          "Use '*' * 40 to generate the divider line.",
+          "Print each item in sequential order."
+        ],
+        "test_cases": "assert \"****************************************\" in OUTPUT, \"Must contain 40-character asterisk dividers.\"\nassert \"Beautiful is better than ugly.\" in OUTPUT, \"Must contain tenet 1.\"\nassert \"Explicit is better than implicit.\" in OUTPUT, \"Must contain tenet 2.\"\n",
+        "solution": "tenet1 = \"Beautiful is better than ugly.\"\ntenet2 = \"Explicit is better than implicit.\"\nprint(\"*\" * 40)\nprint(tenet1)\nprint(tenet2)\nprint(\"*\" * 40)\n",
+        "expected_output": "****************************************\nBeautiful is better than ugly.\nExplicit is better than implicit.\n****************************************\n",
+        "common_mistakes": [
+          "Typing out 40 asterisks manually instead of using '*' * 40.",
+          "Combining both tenets on one line."
+        ]
+      },
+      {
+        "id": "what-is-python-ex4",
+        "title": "Task 4: Introduction to Python",
+        "prompt": "Practice applying concepts from Introduction to Python in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for what-is-python task 4\npass\n"
+      }
+    ]
+  },
+  "first-program": {
+    "lesson_id": "first-program",
+    "exercises": [
+      {
+        "title": "Format a Flight Boarding Pass",
+        "type": "Code Completion",
+        "difficulty": "Beginner",
+        "xp_reward": 5,
+        "starter_code": "# Complete the code to print the boarding pass details\npassenger = \"Evelyn Reed\"\nflight = \"PY-402\"\ngate = \"B17\"\nseat = \"04A\"\n\n# Print all 4 variables on a single line separated by ' | '\n# Your code here:\n",
+        "instructions": "Use a single print() call to output the variables passenger, flight, gate, and seat separated by ' | ' (a space, vertical bar, and space).",
+        "hints": [
+          "Pass passenger, flight, gate, and seat into print() as comma-separated arguments.",
+          "Use the keyword argument sep=' | ' inside print().",
+          "Try: print(passenger, flight, gate, seat, sep=\" | \")"
+        ],
+        "test_cases": "passenger = \"Evelyn Reed\"\nflight = \"PY-402\"\ngate = \"B17\"\nseat = \"04A\"\nassert OUTPUT.strip() == \"Evelyn Reed | PY-402 | B17 | 04A\", \"Output must match: Evelyn Reed | PY-402 | B17 | 04A\"\nassert len(LINES) == 1, \"Output must be on a single line.\"\n",
+        "solution": "passenger = \"Evelyn Reed\"\nflight = \"PY-402\"\ngate = \"B17\"\nseat = \"04A\"\nprint(passenger, flight, gate, seat, sep=\" | \")\n",
+        "expected_output": "Evelyn Reed | PY-402 | B17 | 04A\n",
+        "common_mistakes": [
+          "Manually concatenating strings with + instead of using sep=' | '.",
+          "Forgetting the spaces around the pipe symbol inside sep.",
+          "Printing each item in separate print() calls without end=' | '."
+        ]
+      },
+      {
+        "title": "Debug the Cloud Incident Alert",
+        "type": "Debugging",
+        "difficulty": "Intermediate",
+        "xp_reward": 5,
+        "starter_code": "# Fix the bug in this incident alert generator\nservice = \"auth-service\"\nstatus_code = 503\nlatency_ms = 412\n\n# BUG: The following line causes a TypeError:\nprint(\"[ALERT] Service: \" + service + \" | HTTP Status: \" + status_code + \" | Latency: \" + latency_ms + \" ms\")\n",
+        "instructions": "The engineer tried to concatenate string and integer variables with '+', which causes a TypeError. Refactor the print statement to correctly display the alert using comma separation.",
+        "hints": [
+          "In Python, '+' cannot concatenate a string with an integer like status_code or latency_ms.",
+          "Pass the values as separate arguments separated by commas inside print().",
+          "Example: print(\"[ALERT] Service:\", service, \"| HTTP Status:\", status_code, \"| Latency:\", latency_ms, \"ms\")"
+        ],
+        "test_cases": "assert OUTPUT.strip() == \"[ALERT] Service: auth-service | HTTP Status: 503 | Latency: 412 ms\", \"Output must match the formatted alert.\"\n",
+        "solution": "service = \"auth-service\"\nstatus_code = 503\nlatency_ms = 412\nprint(\"[ALERT] Service:\", service, \"| HTTP Status:\", status_code, \"| Latency:\", latency_ms, \"ms\")\n",
+        "expected_output": "[ALERT] Service: auth-service | HTTP Status: 503 | Latency: 412 ms\n",
+        "common_mistakes": [
+          "Forgetting to remove the '+' symbols when switching to comma separation.",
+          "Changing the spacing or casing of '[ALERT] Service:'.",
+          "Leaving trailing or extra spaces between arguments."
+        ]
+      },
+      {
+        "title": "Chained Pipeline Step Monitor",
+        "type": "Mini-Project",
+        "difficulty": "Intermediate",
+        "xp_reward": 10,
+        "starter_code": "# Output a chained pipeline progress sequence using end and sep\n# Required output:\n# INIT -> Step-1 -> Step-2 -> Step-3 -> Step-4 -> Step-5 -> COMPLETE\n\nsteps = 5\nprint(\"INIT\", end=\" -> \")\nfor step in range(1, steps + 1):\n    # Print 'Step' and step joined by '-' followed by ' -> '\n    # Your code here:\n    pass\n\n# Print COMPLETE at the end\n",
+        "instructions": "Complete the loop to print each step formatted as 'Step-N' followed by ' -> ', and conclude the line with 'COMPLETE'.",
+        "hints": [
+          "Inside the loop, use sep='-' to join 'Step' and the step number.",
+          "Set end=' -> ' inside the loop print() call to stay on the same line.",
+          "Outside the loop, print 'COMPLETE'."
+        ],
+        "test_cases": "assert OUTPUT.strip() == \"INIT -> Step-1 -> Step-2 -> Step-3 -> Step-4 -> Step-5 -> COMPLETE\", \"Output must match the chained steps.\"\n",
+        "solution": "steps = 5\nprint(\"INIT\", end=\" -> \")\nfor step in range(1, steps + 1):\n    print(\"Step\", step, sep=\"-\", end=\" -> \")\nprint(\"COMPLETE\")\n",
+        "expected_output": "INIT -> Step-1 -> Step-2 -> Step-3 -> Step-4 -> Step-5 -> COMPLETE\n",
+        "common_mistakes": [
+          "Forgetting end=' -> ' inside the loop, which causes each step to print on a new line.",
+          "Using sep=' ' instead of sep='-' between 'Step' and the number.",
+          "Adding an extra ' -> ' after 'COMPLETE'."
+        ]
+      },
+      {
+        "id": "first-program-ex4",
+        "title": "Task 4: Your First Python Program",
+        "prompt": "Practice applying concepts from Your First Python Program in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for first-program task 4\npass\n"
+      }
+    ]
+  },
+  "syntax-comments": {
+    "lesson_id": "syntax-comments",
+    "exercises": [
+      {
+        "title": "Fix the Broken Indentation Block",
+        "type": "Debugging",
+        "difficulty": "Beginner",
+        "xp_reward": 5,
+        "starter_code": "# Fix the IndentationError in the code below\nis_active = True\nif is_active:\nprint(\"User account is active\")\nprint(\"Session token validated\")\nprint(\"Ready for requests\")\n",
+        "instructions": "The code currently raises an IndentationError because the statements under 'if is_active:' are not indented. Indent the first two print statements by 4 spaces, leaving the final print statement unindented.",
+        "hints": [
+          "Statements inside an if block must be indented by 4 spaces.",
+          "Add 4 spaces before print(\"User account is active\") and print(\"Session token validated\").",
+          "Leave print(\"Ready for requests\") at column 0."
+        ],
+        "test_cases": "assert \"User account is active\\nSession token validated\\nReady for requests\" in OUTPUT, \"All three messages must print in order.\"\nassert len(LINES) == 3, \"Output must contain exactly 3 lines.\"\n",
+        "solution": "is_active = True\nif is_active:\n    print(\"User account is active\")\n    print(\"Session token validated\")\nprint(\"Ready for requests\")\n",
+        "expected_output": "User account is active\nSession token validated\nReady for requests\n",
+        "common_mistakes": [
+          "Using 2 spaces or tabs instead of 4 standard spaces.",
+          "Indenting the final print statement when it should remain outside the if block.",
+          "Accidentally deleting the colon at the end of if is_active:."
+        ]
+      },
+      {
+        "title": "Create a Documented Function with Docstring",
+        "type": "Code Completion",
+        "difficulty": "Intermediate",
+        "xp_reward": 5,
+        "starter_code": "# Write a function named 'calculate_vat' that takes 'amount' and 'rate'\n# 1. Include the exact docstring: \"\"\"Calculate value added tax for a purchase.\"\"\"\n# 2. Return amount multiplied by rate\n\n# Your code here:\n",
+        "instructions": "Define the function calculate_vat(amount, rate). Provide the required docstring as its first statement, and return amount * rate.",
+        "hints": [
+          "Place \"\"\"Calculate value added tax for a purchase.\"\"\" on the line immediately following def calculate_vat(amount, rate):.",
+          "Indent both the docstring and the return statement by 4 spaces.",
+          "Return amount * rate."
+        ],
+        "test_cases": "assert calculate_vat(100, 0.20) == 20.0, \"calculate_vat(100, 0.20) must return 20.0\"\nassert calculate_vat.__doc__.strip() == \"Calculate value added tax for a purchase.\", \"Docstring must match exactly.\"\n",
+        "solution": "def calculate_vat(amount, rate):\n    \"\"\"Calculate value added tax for a purchase.\"\"\"\n    return amount * rate\n",
+        "expected_output": "",
+        "common_mistakes": [
+          "Placing a comment (#) before the docstring, which prevents Python from recognizing the docstring.",
+          "Misspelling the docstring text or omitting the triple quotes.",
+          "Forgetting to indent the docstring by 4 spaces inside the function."
+        ]
+      },
+      {
+        "title": "Format a Multi-line Financial Calculation",
+        "type": "Mini-Project",
+        "difficulty": "Intermediate",
+        "xp_reward": 10,
+        "starter_code": "# Cleanly format this long calculation using parentheses across multiple lines\n# Each component must have an inline comment:\n# base_fare = 250\n# fuel_surcharge = 45\n# airport_tax = 35\n# baggage_fee = 30\n\n# Calculate total_fare across 4 indented lines inside parentheses\n# Your code here:\n",
+        "instructions": "Assign total_fare using parenthetical line continuation. Each line inside the parentheses should contribute one fee with an inline comment, and finally print('Total Ticket Price:', total_fare).",
+        "hints": [
+          "Start with total_fare = (",
+          "Put each value on its own line: 250 + # base fare, etc.",
+          "Close the parentheses on its own line and print the total."
+        ],
+        "test_cases": "assert \"Total Ticket Price: 360\" in OUTPUT, \"Total ticket price must equal 360.\"\n",
+        "solution": "total_fare = (\n    250 +  # Base ticket fare\n    45 +   # Fuel surcharge\n    35 +   # Airport international tax\n    30     # Checked baggage fee\n)\nprint(\"Total Ticket Price:\", total_fare)\n",
+        "expected_output": "Total Ticket Price: 360\n",
+        "common_mistakes": [
+          "Using backslashes instead of parentheses for line continuation.",
+          "Leaving a plus sign (+) after the last item inside the parentheses.",
+          "Putting comments before the plus signs in a way that breaks syntax."
+        ]
+      }
+    ]
+  },
+  "variables-constants": {
+    "lesson_id": "variables-constants",
+    "exercises": [
+      {
+        "title": "Simultaneous Inventory Swap",
+        "type": "Code Completion",
+        "difficulty": "Beginner",
+        "xp_reward": 5,
+        "starter_code": "# Swap warehouse stocks using Python's simultaneous assignment\nwarehouse_a = 450\nwarehouse_b = 820\n\n# Perform the swap on a single line below:\n# Your code here:\n\nprint(\"Warehouse A:\", warehouse_a, \"| Warehouse B:\", warehouse_b)\n",
+        "instructions": "Use Python's multiple assignment syntax (warehouse_a, warehouse_b = ...) to swap the two warehouse inventory values in a single line.",
+        "hints": [
+          "Place both variable names separated by a comma on the left side of =.",
+          "Place the opposite variable names on the right side of =.",
+          "Try: warehouse_a, warehouse_b = warehouse_b, warehouse_a"
+        ],
+        "test_cases": "assert globals().get(\"warehouse_a\") == 820, \"warehouse_a must equal 820\"\nassert globals().get(\"warehouse_b\") == 450, \"warehouse_b must equal 450\"\nassert OUTPUT.strip() == \"Warehouse A: 820 | Warehouse B: 450\", \"Printed output must match swap result.\"\n",
+        "solution": "warehouse_a = 450\nwarehouse_b = 820\nwarehouse_a, warehouse_b = warehouse_b, warehouse_a\nprint(\"Warehouse A:\", warehouse_a, \"| Warehouse B:\", warehouse_b)\n",
+        "expected_output": "Warehouse A: 820 | Warehouse B: 450\n",
+        "common_mistakes": [
+          "Attempting to swap across two lines without a temporary variable, overwriting the first value.",
+          "Forgetting commas between variable names on either side of the assignment."
+        ]
+      },
+      {
+        "title": "Debug the Illegal Variable Names",
+        "type": "Debugging",
+        "difficulty": "Intermediate",
+        "xp_reward": 5,
+        "starter_code": "# Fix the SyntaxErrors caused by illegal variable names\n1st_place = \"Gold Medal\"\nuser-email = \"alex@example.com\"\nclass = \"CS101\"\n\nprint(1st_place, user-email, class)\n",
+        "instructions": "Rename the variables to legal PEP 8 snake_case identifiers (first_place, user_email, course_class) and update the print statement.",
+        "hints": [
+          "Identifiers cannot start with numbers; change 1st_place to first_place.",
+          "Identifiers cannot contain hyphens (-); change user-email to user_email.",
+          "class is a reserved keyword; rename it to course_class."
+        ],
+        "test_cases": "assert \"Gold Medal alex@example.com CS101\" in OUTPUT, \"All three values must be printed successfully.\"\n",
+        "solution": "first_place = \"Gold Medal\"\nuser_email = \"alex@example.com\"\ncourse_class = \"CS101\"\n\nprint(first_place, user_email, course_class)\n",
+        "expected_output": "Gold Medal alex@example.com CS101\n",
+        "common_mistakes": [
+          "Using spaces in variable names instead of underscores.",
+          "Retaining hyphens which Python parses as subtraction operators."
+        ]
+      },
+      {
+        "title": "Augmented Arithmetic Metric Accumulator",
+        "type": "Mini-Project",
+        "difficulty": "Intermediate",
+        "xp_reward": 10,
+        "starter_code": "# Start with initial metric = 50\n# 1. Increase metric by 25 using +=\n# 2. Double metric using *=\n# 3. Decrease metric by 30 using -=\n# 4. Print final metric\n\nmetric = 50\n# Your code here:\n",
+        "instructions": "Update the variable metric using augmented assignment operators exclusively (+=, *=, -=) and print the final value.",
+        "hints": [
+          "Use metric += 25 (becomes 75).",
+          "Use metric *= 2 (becomes 150).",
+          "Use metric -= 30 (becomes 120).",
+          "Print metric."
+        ],
+        "test_cases": "assert globals().get(\"metric\") == 120, \"Final metric must equal 120\"\nassert \"120\" in OUTPUT, \"Output must display 120.\"\n",
+        "solution": "metric = 50\nmetric += 25\nmetric *= 2\nmetric -= 30\nprint(\"Final Metric:\", metric)\n",
+        "expected_output": "Final Metric: 120\n",
+        "common_mistakes": [
+          "Using regular assignment like metric = metric + 25 instead of augmented assignment +=.",
+          "Performing operations in the wrong chronological order."
+        ]
+      }
+    ]
+  },
+  "data-types-conversion": {
+    "lesson_id": "data-types-conversion",
+    "exercises": [
+      {
+        "title": "Convert and Format Order Line Item",
+        "type": "Code Completion",
+        "difficulty": "Beginner",
+        "xp_reward": 5,
+        "starter_code": "# Convert string values to numbers and calculate total cost\nraw_price = \"29.99\"\nraw_qty = \"4\"\n\n# 1. Cast raw_price to float\n# 2. Cast raw_qty to int\n# 3. Calculate total = price * qty\n# Your code here:\n\nprint(\"Total Cost:\", total)\n",
+        "instructions": "Cast raw_price to a float and raw_qty to an int, multiply them together to compute total, and print the result.",
+        "hints": [
+          "Use float(raw_price) to get a decimal number.",
+          "Use int(raw_qty) to get an integer.",
+          "Multiply the two converted values together."
+        ],
+        "test_cases": "assert globals().get(\"total\") == 119.96, \"total must equal 119.96\"\nassert \"Total Cost: 119.96\" in OUTPUT, \"Output must display Total Cost: 119.96\"\n",
+        "solution": "raw_price = \"29.99\"\nraw_qty = \"4\"\nprice = float(raw_price)\nqty = int(raw_qty)\ntotal = price * qty\nprint(\"Total Cost:\", total)\n",
+        "expected_output": "Total Cost: 119.96\n",
+        "common_mistakes": [
+          "Trying to multiply the strings directly, causing a TypeError.",
+          "Casting price to an int, which loses the .99 cents."
+        ]
+      },
+      {
+        "title": "Safe Integer Parser Function",
+        "type": "Code Completion",
+        "difficulty": "Intermediate",
+        "xp_reward": 5,
+        "starter_code": "# Complete the safe_int_cast function\ndef safe_int_cast(val: str, default: int = 0) -> int:\n    \"\"\"Return int(val), or return default if ValueError occurs.\"\"\"\n    # Your code here:\n    pass\n\nprint(safe_int_cast(\"150\"))\nprint(safe_int_cast(\"invalid\"))\n",
+        "instructions": "Wrap int(val) in a try...except block. If a ValueError is raised, return the default parameter value.",
+        "hints": [
+          "Start with try: return int(val)",
+          "Catch the exception with except ValueError:",
+          "Inside except, return default"
+        ],
+        "test_cases": "assert safe_int_cast(\"42\") == 42, \"safe_int_cast('42') must return 42\"\nassert safe_int_cast(\"bad\", default=-1) == -1, \"safe_int_cast('bad', default=-1) must return -1\"\nassert \"150\\n0\" in OUTPUT, \"Printed output must display 150 followed by 0.\"\n",
+        "solution": "def safe_int_cast(val: str, default: int = 0) -> int:\n    \"\"\"Return int(val), or return default if ValueError occurs.\"\"\"\n    try:\n        return int(val)\n    except ValueError:\n        return default\n\nprint(safe_int_cast(\"150\"))\nprint(safe_int_cast(\"invalid\"))\n",
+        "expected_output": "150\n0\n",
+        "common_mistakes": [
+          "Catching Exception instead of the specific ValueError.",
+          "Forgetting to return the default argument."
+        ]
+      },
+      {
+        "title": "Truthiness Evaluation Table Generator",
+        "type": "Mini-Project",
+        "difficulty": "Intermediate",
+        "xp_reward": 10,
+        "starter_code": "# Print truthiness evaluation for a list of test values\ntest_values = [0, 1, \"\", \"hello\", [], 0.0]\n\n# Loop over test_values and print: repr(val), \"->\", bool(val)\n# Your code here:\n",
+        "instructions": "Loop through test_values and for each item, print repr(val), an arrow '->', and bool(val) separated by spaces.",
+        "hints": [
+          "Use a for loop: for val in test_values:",
+          "Use repr(val) to show quotes around strings.",
+          "Print repr(val), '->', bool(val)"
+        ],
+        "test_cases": "assert \"0 -> False\" in OUTPUT, \"0 must evaluate to False\"\nassert \"1 -> True\" in OUTPUT, \"1 must evaluate to True\"\nassert \"'' -> False\" in OUTPUT, \"Empty string must evaluate to False\"\n",
+        "solution": "test_values = [0, 1, \"\", \"hello\", [], 0.0]\nfor val in test_values:\n    print(repr(val), \"->\", bool(val))\n",
+        "expected_output": "0 -> False\n1 -> True\n'' -> False\n'hello' -> True\n[] -> False\n0.0 -> False\n",
+        "common_mistakes": [
+          "Using str(val) instead of repr(val), making empty string '' look invisible.",
+          "Assuming 0.0 evaluates to True."
+        ]
+      }
+    ]
+  },
+  "operators": {
+    "lesson_id": "operators",
+    "exercises": [
+      {
+        "title": "ATM Cash Dispenser Denominations",
+        "type": "Code Completion",
+        "difficulty": "Beginner",
+        "xp_reward": 5,
+        "starter_code": "# Calculate the number of $20 bills and remainder from an amount\namount = 95\n\n# 1. Use // to find how many $20 bills fit into amount\n# 2. Use % to find the remaining dollars\n# Your code here:\n\nprint(\"Bills:\", bills_20, \"| Remainder:\", remainder)\n",
+        "instructions": "Assign bills_20 using floor division (//) by 20, and remainder using modulus (%) by 20. Print the results.",
+        "hints": [
+          "Use bills_20 = amount // 20",
+          "Use remainder = amount % 20",
+          "Print both variables."
+        ],
+        "test_cases": "assert globals().get(\"bills_20\") == 4, \"bills_20 must equal 4\"\nassert globals().get(\"remainder\") == 15, \"remainder must equal 15\"\nassert OUTPUT.strip() == \"Bills: 4 | Remainder: 15\", \"Output must match.\"\n",
+        "solution": "amount = 95\nbills_20 = amount // 20\nremainder = amount % 20\nprint(\"Bills:\", bills_20, \"| Remainder:\", remainder)\n",
+        "expected_output": "Bills: 4 | Remainder: 15\n",
+        "common_mistakes": [
+          "Using true division / instead of floor division //.",
+          "Swapping the roles of // and %."
+        ]
+      },
+      {
+        "title": "Chained Comparison Eligibility Checker",
+        "type": "Code Completion",
+        "difficulty": "Intermediate",
+        "xp_reward": 5,
+        "starter_code": "# Complete the function using a chained comparison\ndef is_valid_temperature(temp_celsius: float) -> bool:\n    \"\"\"Return True if temperature is between -10.0 and 40.0 inclusive.\"\"\"\n    # Your code here:\n    pass\n\nprint(is_valid_temperature(22.5))\nprint(is_valid_temperature(45.0))\n",
+        "instructions": "Return True if temp_celsius is greater than or equal to -10.0 and less than or equal to 40.0 using Python's chained comparison syntax.",
+        "hints": [
+          "Write return -10.0 <= temp_celsius <= 40.0",
+          "Do not use separate 'and' operators; use the single chained expression."
+        ],
+        "test_cases": "assert is_valid_temperature(22.5) is True, \"22.5 must return True\"\nassert is_valid_temperature(45.0) is False, \"45.0 must return False\"\nassert is_valid_temperature(-10.0) is True, \"-10.0 must return True\"\n",
+        "solution": "def is_valid_temperature(temp_celsius: float) -> bool:\n    \"\"\"Return True if temperature is between -10.0 and 40.0 inclusive.\"\"\"\n    return -10.0 <= temp_celsius <= 40.0\n\nprint(is_valid_temperature(22.5))\nprint(is_valid_temperature(45.0))\n",
+        "expected_output": "True\nFalse\n",
+        "common_mistakes": [
+          "Using < instead of <= at the boundary limits.",
+          "Writing verbose logic like if temp >= -10.0 and temp <= 40.0: return True else: return False."
+        ]
+      },
+      {
+        "title": "Default Configuration Extractor with Short-Circuiting",
+        "type": "Mini-Project",
+        "difficulty": "Intermediate",
+        "xp_reward": 10,
+        "starter_code": "# Use short-circuit 'or' logic to resolve configuration values\nenv_host = \"\"\ndefault_host = \"127.0.0.1\"\n\nenv_port = 0\ndefault_port = 8080\n\n# 1. Resolve host using env_host or default_host\n# 2. Resolve port safely (note: if env_port is 0, use default_port)\n# Your code here:\n\nprint(\"Target:\", resolved_host, resolved_port)\n",
+        "instructions": "Assign resolved_host using 'env_host or default_host'. Assign resolved_port using 'env_port or default_port'. Print 'Target:', resolved_host, resolved_port.",
+        "hints": [
+          "resolved_host = env_host or default_host",
+          "resolved_port = env_port or default_port",
+          "Print both resolved variables."
+        ],
+        "test_cases": "assert globals().get(\"resolved_host\") == \"127.0.0.1\", \"resolved_host must fallback to 127.0.0.1\"\nassert globals().get(\"resolved_port\") == 8080, \"resolved_port must fallback to 8080\"\nassert \"Target: 127.0.0.1 8080\" in OUTPUT, \"Output must display Target: 127.0.0.1 8080\"\n",
+        "solution": "env_host = \"\"\ndefault_host = \"127.0.0.1\"\nenv_port = 0\ndefault_port = 8080\n\nresolved_host = env_host or default_host\nresolved_port = env_port or default_port\n\nprint(\"Target:\", resolved_host, resolved_port)\n",
+        "expected_output": "Target: 127.0.0.1 8080\n",
+        "common_mistakes": [
+          "Using ternary expressions where simple 'or' short-circuiting is sufficient.",
+          "Hardcoding the strings instead of evaluating the variables."
+        ]
+      },
+      {
+        "id": "operators-ex4",
+        "title": "Task 4: Python Operators",
+        "prompt": "Practice applying concepts from Python Operators in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for operators task 4\npass\n"
+      }
+    ]
+  },
+  "input-output": {
+    "lesson_id": "input-output",
+    "exercises": [
+      {
+        "title": "Itemized Restaurant Bill Calculator",
+        "type": "Code Completion",
+        "difficulty": "Beginner",
+        "xp_reward": 5,
+        "starter_code": "# Calculate and format an itemized dining bill\nsubtotal = 84.50\ntip_rate = 0.18    # 18% tip\ntax_rate = 0.08    # 8% sales tax\n\n# 1. Compute tip_amount, tax_amount, and grand_total\n# 2. Print Subtotal, Tip, Tax, and Grand Total formatted to 2 decimal places\n",
+        "instructions": "Calculate tip_amount (subtotal * tip_rate), tax_amount (subtotal * tax_rate), and grand_total. Print each value on a new line formatted to 2 decimal places.",
+        "hints": [
+          "Use the :.2f format specifier inside an f-string: f'${amount:.2f}'",
+          "Compute tip_amount = subtotal * tip_rate",
+          "Print f'Subtotal:    ${subtotal:.2f}', f'Tip (18%):   ${tip_amount:.2f}', etc."
+        ],
+        "test_cases": "assert \"Subtotal:    $84.50\" in OUTPUT, \"Subtotal must be formatted to $84.50\"\nassert \"Tip (18%):   $15.21\" in OUTPUT, \"Tip must be $15.21\"\nassert \"Tax (8%):    $6.76\" in OUTPUT, \"Tax must be $6.76\"\nassert \"Grand Total: $106.47\" in OUTPUT, \"Grand total must be $106.47\"\n",
+        "solution": "subtotal = 84.50\ntip_rate = 0.18\ntax_rate = 0.08\n\ntip_amount = subtotal * tip_rate\ntax_amount = subtotal * tax_rate\ngrand_total = subtotal + tip_amount + tax_amount\n\nprint(f\"Subtotal:    ${subtotal:.2f}\")\nprint(f\"Tip (18%):   ${tip_amount:.2f}\")\nprint(f\"Tax (8%):    ${tax_amount:.2f}\")\nprint(f\"Grand Total: ${grand_total:.2f}\")\n",
+        "expected_output": "Subtotal:    $84.50\nTip (18%):   $15.21\nTax (8%):    $6.76\nGrand Total: $106.47\n",
+        "common_mistakes": [
+          "Forgetting the .2f precision specifier, which results in floating point inaccuracies like 6.760000000000001.",
+          "Missing the dollar sign before the opening brace."
+        ]
+      },
+      {
+        "title": "Bank Account Number Zero-Padding & Balance Reporter",
+        "type": "Code Completion",
+        "difficulty": "Intermediate",
+        "xp_reward": 5,
+        "starter_code": "# Format bank account ID with leading zeros and balance with commas\naccount_id = 45892\nbalance = 125430.75\n\n# Desired output:\n# Account: ACC-00045892\n# Balance: $125,430.75\n",
+        "instructions": "Format account_id with leading zeros to 8 digits with prefix 'ACC-' (:08d). Format balance with thousands commas and 2 decimal places (:,.2f).",
+        "hints": [
+          "Use :08d to pad the integer with zeroes to a total width of 8.",
+          "Use : , . 2 f (without spaces) to add commas and two decimal places.",
+          "Print f'Account: ACC-{account_id:08d}' and f'Balance: ${balance:,.2f}'"
+        ],
+        "test_cases": "assert \"Account: ACC-00045892\" in OUTPUT, \"Account ID must be zero-padded to 8 digits with ACC- prefix\"\nassert \"Balance: $125,430.75\" in OUTPUT, \"Balance must include thousands comma and two decimal places\"\n",
+        "solution": "account_id = 45892\nbalance = 125430.75\n\nformatted_acct = f\"ACC-{account_id:08d}\"\nformatted_bal = f\"${balance:,.2f}\"\n\nprint(f\"Account: {formatted_acct}\")\nprint(f\"Balance: {formatted_bal}\")\n",
+        "expected_output": "Account: ACC-00045892\nBalance: $125,430.75\n",
+        "common_mistakes": [
+          "Using string concatenation instead of f-string zero padding.",
+          "Placing the comma after the precision (e.g. .2,f instead of ,.2f)."
+        ]
+      },
+      {
+        "title": "CLI System Monitor Dashboard Line",
+        "type": "Mini-Project",
+        "difficulty": "Intermediate",
+        "xp_reward": 10,
+        "starter_code": "# Build a single-line aligned telemetry report\nhost = \"prod-db\"\ncpu = 0.428       # 42.8%\nram_gb = 14.5\n\n# Expected Output:\n# HOST: prod-db    | CPU:  42.8% | RAM:  14.5 GB\n",
+        "instructions": "Print a single line using f-strings where host is left-aligned in a 10-char field, CPU is formatted as a percentage with 1 decimal place right-aligned in a 6-char field, and RAM is right-aligned in a 5-char field with 1 decimal place.",
+        "hints": [
+          "Use :<10 for the host.",
+          "Use :>6.1% for the CPU load.",
+          "Use :>5.1f for RAM in GB."
+        ],
+        "test_cases": "assert OUTPUT.strip() == \"HOST: prod-db    | CPU:  42.8% | RAM:  14.5 GB\", \"Output must match exact column alignment\"\n",
+        "solution": "host = \"prod-db\"\ncpu = 0.428\nram_gb = 14.5\n\nprint(f\"HOST: {host:<10} | CPU: {cpu:>6.1%} | RAM: {ram_gb:>5.1f} GB\")\n",
+        "expected_output": "HOST: prod-db    | CPU:  42.8% | RAM:  14.5 GB\n",
+        "common_mistakes": [
+          "Misaligning column widths or missing spaces around pipes.",
+          "Formatting CPU with .1f instead of .1%."
+        ]
+      }
+    ]
+  },
+  "if-else": {
+    "lesson_id": "if-else",
+    "exercises": [
+      {
+        "title": "Number Parity and Sign Classifier",
+        "type": "Code Completion",
+        "difficulty": "Beginner",
+        "xp_reward": 5,
+        "starter_code": "# Classify integer 'number' into sign and parity\n# Expected output for number = 7: 'Positive Odd'\n# Expected output for number = -4: 'Negative Even'\n# Expected output for number = 0: 'Zero'\n\nnumber = 7\n# Write conditional logic below:\n",
+        "instructions": "If number is 0, print 'Zero'. Otherwise, determine whether it is 'Positive' or 'Negative', and whether it is 'Even' or 'Odd' (using % 2). Print the combined string.",
+        "hints": [
+          "Check for 0 first: if number == 0: print('Zero')",
+          "Use a ternary or if-else: 'Positive' if number > 0 else 'Negative'",
+          "Check even/odd with number % 2 == 0"
+        ],
+        "test_cases": "assert OUTPUT.strip() == \"Positive Odd\", \"Output must be 'Positive Odd' for number = 7\"\n",
+        "solution": "number = 7\n\nif number == 0:\n    print(\"Zero\")\nelse:\n    sign = \"Positive\" if number > 0 else \"Negative\"\n    parity = \"Even\" if number % 2 == 0 else \"Odd\"\n    print(f\"{sign} {parity}\")\n",
+        "expected_output": "Positive Odd\n",
+        "common_mistakes": [
+          "Forgetting to handle 0 as a special case.",
+          "Using number % 2 == 1 which works for positive odds but can cause confusion with negative numbers in other languages."
+        ]
+      },
+      {
+        "title": "Mortgage Loan Pre-Approval and APR Tier Engine",
+        "type": "Code Completion",
+        "difficulty": "Intermediate",
+        "xp_reward": 5,
+        "starter_code": "# Loan pre-approval evaluator\n# Reject if credit_score < 600 OR debt_ratio > 0.45 OR annual_income < 30000.0\n# Tier 1 (4.5% APR): credit_score >= 750 AND debt_ratio <= 0.30\n# Tier 2 (6.5% APR): credit_score >= 680 AND debt_ratio <= 0.40\n# Tier 3 (8.9% APR): All other eligible applicants\n\ndef evaluate_loan(credit_score: int, annual_income: float, debt_ratio: float) -> str:\n    # Your code here:\n    pass\n\nprint(evaluate_loan(780, 85000.0, 0.25))\nprint(evaluate_loan(580, 90000.0, 0.20))\n",
+        "instructions": "Implement evaluate_loan using guard clauses and if-elif branching. Return 'Rejected', 'Approved: Tier 1 (4.5% APR)', 'Approved: Tier 2 (6.5% APR)', or 'Approved: Tier 3 (8.9% APR)'.",
+        "hints": [
+          "Check rejection criteria first with an early exit guard clause.",
+          "Use elif to test Tier 1 and Tier 2 in descending credit score order.",
+          "Return Tier 3 as the fallback for remaining eligible applicants."
+        ],
+        "test_cases": "assert evaluate_loan(780, 85000.0, 0.25) == \"Approved: Tier 1 (4.5% APR)\", \"Must qualify for Tier 1\"\nassert evaluate_loan(580, 90000.0, 0.20) == \"Rejected\", \"Low credit score must be Rejected\"\nassert evaluate_loan(700, 60000.0, 0.35) == \"Approved: Tier 2 (6.5% APR)\", \"Must qualify for Tier 2\"\n",
+        "solution": "def evaluate_loan(credit_score: int, annual_income: float, debt_ratio: float) -> str:\n    if credit_score < 600 or debt_ratio > 0.45 or annual_income < 30000.0:\n        return \"Rejected\"\n    elif credit_score >= 750 and debt_ratio <= 0.30:\n        return \"Approved: Tier 1 (4.5% APR)\"\n    elif credit_score >= 680 and debt_ratio <= 0.40:\n        return \"Approved: Tier 2 (6.5% APR)\"\n    else:\n        return \"Approved: Tier 3 (8.9% APR)\"\n\nprint(evaluate_loan(780, 85000.0, 0.25))\nprint(evaluate_loan(580, 90000.0, 0.20))\n",
+        "expected_output": "Approved: Tier 1 (4.5% APR)\nRejected\n",
+        "common_mistakes": [
+          "Swapping Tier 1 and Tier 2 evaluation order.",
+          "Missing the debt_ratio threshold checks."
+        ]
+      },
+      {
+        "title": "HTTP Status Code Router with Pattern Matching",
+        "type": "Mini-Project",
+        "difficulty": "Intermediate",
+        "xp_reward": 10,
+        "starter_code": "# Map HTTP integer status codes to structured descriptions using match...case\n# 200 -> 'Success: 200 OK'\n# 301 or 302 -> 'Redirect: Resource Moved'\n# 400 -> 'Client Error: Bad Request'\n# 401 or 403 -> 'Security: Access Denied'\n# 404 -> 'Client Error: Not Found'\n# 500 -> 'Server Error: Internal Failure'\n# All others -> 'Status: <code>'\n\ndef route_status(status_code: int) -> str:\n    # Implement using match status_code:\n    pass\n\nprint(route_status(200))\nprint(route_status(403))\nprint(route_status(418))\n",
+        "instructions": "Complete route_status using Python's match...case construct. Use '|' to combine 301/302 and 401/403, and '_' for the wildcard fallback.",
+        "hints": [
+          "Use match status_code:",
+          "Use case 401 | 403: for combined status codes.",
+          "Use case _: for the fallback case."
+        ],
+        "test_cases": "assert route_status(200) == \"Success: 200 OK\", \"200 must be OK\"\nassert route_status(403) == \"Security: Access Denied\", \"403 must be Security: Access Denied\"\nassert route_status(418) == \"Status: 418\", \"418 must be Status: 418\"\n",
+        "solution": "def route_status(status_code: int) -> str:\n    match status_code:\n        case 200:\n            return \"Success: 200 OK\"\n        case 301 | 302:\n            return \"Redirect: Resource Moved\"\n        case 400:\n            return \"Client Error: Bad Request\"\n        case 401 | 403:\n            return \"Security: Access Denied\"\n        case 404:\n            return \"Client Error: Not Found\"\n        case 500:\n            return \"Server Error: Internal Failure\"\n        case _:\n            return f\"Status: {status_code}\"\n\nprint(route_status(200))\nprint(route_status(403))\nprint(route_status(418))\n",
+        "expected_output": "Success: 200 OK\nSecurity: Access Denied\nStatus: 418\n",
+        "common_mistakes": [
+          "Using 'case default:' instead of 'case _:' for the wildcard.",
+          "Forgetting the colon after each case statement."
+        ]
+      }
+    ]
+  },
+  "for-loop": {
+    "lesson_id": "for-loop",
+    "exercises": [
+      {
+        "title": "Multiples of 3 or 5 Accumulator",
+        "type": "Code Completion",
+        "difficulty": "Beginner",
+        "xp_reward": 5,
+        "starter_code": "# Compute the sum of all natural numbers below 30 that are multiples of 3 or 5\n# (Project Euler Problem 1 variation)\n\ntotal_sum = 0\n# Write your for loop using range(1, 30):\n\nprint(f\"Sum of multiples: {total_sum}\")\n",
+        "instructions": "Use a for loop with range(1, 30). For each number, check if it is divisible by 3 or 5 (using % 3 == 0 or % 5 == 0). If true, add it to total_sum.",
+        "hints": [
+          "Use for n in range(1, 30):",
+          "Check divisibility with if n % 3 == 0 or n % 5 == 0:",
+          "Add to accumulator: total_sum += n"
+        ],
+        "test_cases": "assert globals().get(\"total_sum\") == 195, \"total_sum must equal 195\"\nassert \"Sum of multiples: 195\" in OUTPUT, \"Output must display 195\"\n",
+        "solution": "total_sum = 0\nfor n in range(1, 30):\n    if n % 3 == 0 or n % 5 == 0:\n        total_sum += n\n\nprint(f\"Sum of multiples: {total_sum}\")\n",
+        "expected_output": "Sum of multiples: 195\n",
+        "common_mistakes": [
+          "Using range(1, 31) which incorrectly includes 30.",
+          "Using 'and' instead of 'or' (which would only select multiples of 15)."
+        ]
+      },
+      {
+        "title": "Parallel Student Gradebook with enumerate and zip",
+        "type": "Code Completion",
+        "difficulty": "Intermediate",
+        "xp_reward": 5,
+        "starter_code": "# Print ranked gradebook lines in the format:\n# '#1: Maya - 92 pts'\n# '#2: Leo - 85 pts'\n# '#3: Zoe - 96 pts'\n\nnames = [\"Maya\", \"Leo\", \"Zoe\"]\nscores = [92, 85, 96]\n\n# Loop over names and scores with enumerate and zip\n",
+        "instructions": "Use a for loop combining enumerate(zip(names, scores), start=1). Print each line formatted as f'#{rank}: {name} - {score} pts'.",
+        "hints": [
+          "Use for rank, (name, score) in enumerate(zip(names, scores), start=1):",
+          "Print the formatted string inside the loop body."
+        ],
+        "test_cases": "assert \"#1: Maya - 92 pts\" in OUTPUT, \"Row 1 must match format\"\nassert \"#2: Leo - 85 pts\" in OUTPUT, \"Row 2 must match format\"\nassert \"#3: Zoe - 96 pts\" in OUTPUT, \"Row 3 must match format\"\n",
+        "solution": "names = [\"Maya\", \"Leo\", \"Zoe\"]\nscores = [92, 85, 96]\n\nfor rank, (name, score) in enumerate(zip(names, scores), start=1):\n    print(f\"#{rank}: {name} - {score} pts\")\n",
+        "expected_output": "#1: Maya - 92 pts\n#2: Leo - 85 pts\n#3: Zoe - 96 pts\n",
+        "common_mistakes": [
+          "Forgetting start=1 in enumerate(), which results in 0-based ranks.",
+          "Mismatched parentheses when unpacking enumerate and zip."
+        ]
+      },
+      {
+        "title": "2D Point Distance Matrix Builder",
+        "type": "Mini-Project",
+        "difficulty": "Intermediate",
+        "xp_reward": 10,
+        "starter_code": "# Construct a distance matrix for 1D points: [1, 4, 9]\n# For each pair (p1, p2), calculate abs(p1 - p2)\n# Expected matrix:\n# [[0, 3, 8], [3, 0, 5], [8, 5, 0]]\n\npoints = [1, 4, 9]\ndistance_matrix = []\n\n# Write nested for loops to populate distance_matrix\n\nprint(distance_matrix)\n",
+        "instructions": "Use nested for loops. The outer loop visits p1 in points; initialize row = []. The inner loop visits p2 in points and appends abs(p1 - p2) to row. Append row to distance_matrix.",
+        "hints": [
+          "for p1 in points:\n    row = []\n    for p2 in points:\n        row.append(abs(p1 - p2))\n    distance_matrix.append(row)"
+        ],
+        "test_cases": "assert globals().get(\"distance_matrix\") == [[0, 3, 8], [3, 0, 5], [8, 5, 0]], \"Distance matrix must match absolute coordinate differences\"\n",
+        "solution": "points = [1, 4, 9]\ndistance_matrix = []\n\nfor p1 in points:\n    row = []\n    for p2 in points:\n        row.append(abs(p1 - p2))\n    distance_matrix.append(row)\n\nprint(distance_matrix)\n",
+        "expected_output": "[[0, 3, 8], [3, 0, 5], [8, 5, 0]]\n",
+        "common_mistakes": [
+          "Defining row = [] outside the loop, causing rows to accumulate all values into one giant list.",
+          "Forgetting abs() for distance magnitude."
+        ]
+      }
+    ]
+  },
+  "while-break-continue": {
+    "lesson_id": "while-break-continue",
+    "exercises": [
+      {
+        "title": "Collatz Conjecture Hailstone Sequence Counter",
+        "type": "Code Completion",
+        "difficulty": "Beginner",
+        "xp_reward": 5,
+        "starter_code": "# The Collatz Conjecture (Hailstone Sequence):\n# If n is even: n = n // 2\n# If n is odd:  n = 3 * n + 1\n# Repeat until n == 1.\n# Calculate how many steps it takes for n = 6 to reach 1.\n# Sequence for 6: 6 -> 3 -> 10 -> 5 -> 16 -> 8 -> 4 -> 2 -> 1 (8 steps)\n\nn = 6\nsteps = 0\n\n# Write while loop here:\n\nprint(f\"Total steps: {steps}\")\n",
+        "instructions": "Use a while loop that runs while n != 1. If n is even, update n = n // 2; if odd, update n = 3 * n + 1. Increment steps by 1 on each iteration.",
+        "hints": [
+          "Use while n != 1:",
+          "Test evenness with if n % 2 == 0:",
+          "Inside the loop: steps += 1"
+        ],
+        "test_cases": "assert globals().get(\"steps\") == 8, \"Collatz steps for n=6 must be 8\"\nassert \"Total steps: 8\" in OUTPUT, \"Output must display 8 steps\"\n",
+        "solution": "n = 6\nsteps = 0\n\nwhile n != 1:\n    if n % 2 == 0:\n        n = n // 2\n    else:\n        n = 3 * n + 1\n    steps += 1\n\nprint(f\"Total steps: {steps}\")\n",
+        "expected_output": "Total steps: 8\n",
+        "common_mistakes": [
+          "Using regular division / instead of integer floor division //, turning n into a float.",
+          "Forgetting steps += 1 inside the loop."
+        ]
+      },
+      {
+        "title": "Prime Number Search with Loop else and break",
+        "type": "Code Completion",
+        "difficulty": "Intermediate",
+        "xp_reward": 5,
+        "starter_code": "# Determine whether number is prime using a while loop and loop else\n# A prime number is divisible only by 1 and itself.\n# Check divisors d starting at 2 while d * d <= number.\n\ndef check_prime(number: int) -> bool:\n    if number < 2:\n        return False\n    d = 2\n    # Implement while loop with else here:\n    pass\n\nprint(\"29 is prime:\", check_prime(29))\nprint(\"15 is prime:\", check_prime(15))\n",
+        "instructions": "Implement check_prime. Use while d * d <= number:. If number % d == 0, return False (or break). Use the loop else block to return True.",
+        "hints": [
+          "while d * d <= number:",
+          "if number % d == 0: return False",
+          "d += 1",
+          "else: return True"
+        ],
+        "test_cases": "assert check_prime(29) is True, \"29 is prime\"\nassert check_prime(15) is False, \"15 is not prime\"\nassert check_prime(2) is True, \"2 is prime\"\n",
+        "solution": "def check_prime(number: int) -> bool:\n    if number < 2:\n        return False\n    d = 2\n    while d * d <= number:\n        if number % d == 0:\n            return False\n        d += 1\n    else:\n        return True\n\nprint(\"29 is prime:\", check_prime(29))\nprint(\"15 is prime:\", check_prime(15))\n",
+        "expected_output": "29 is prime: True\n15 is prime: False\n",
+        "common_mistakes": [
+          "Forgetting to increment d += 1 inside the loop.",
+          "Starting divisor search at d = 1, which causes all numbers to register as divisible."
+        ]
+      },
+      {
+        "title": "Binary Search Algorithm Implementation",
+        "type": "Mini-Project",
+        "difficulty": "Intermediate",
+        "xp_reward": 10,
+        "starter_code": "# Implement O(log N) binary search on sorted list 'arr'\n# Return the index of 'target', or -1 if not found\n\ndef binary_search(arr: list[int], target: int) -> int:\n    low = 0\n    high = len(arr) - 1\n    \n    # Implement while low <= high:\n    pass\n\nnums = [10, 20, 30, 40, 50, 60]\nprint(binary_search(nums, 40))\nprint(binary_search(nums, 99))\n",
+        "instructions": "Complete binary_search using while low <= high:. Calculate mid = (low + high) // 2. If arr[mid] == target, return mid. Adjust low or high accordingly. Return -1 if loop exits without match.",
+        "hints": [
+          "while low <= high:",
+          "mid = (low + high) // 2",
+          "if arr[mid] == target: return mid",
+          "elif arr[mid] < target: low = mid + 1",
+          "else: high = mid - 1"
+        ],
+        "test_cases": "assert binary_search([10, 20, 30, 40, 50, 60], 40) == 3, \"Index of 40 must be 3\"\nassert binary_search([10, 20, 30, 40, 50, 60], 10) == 0, \"Index of 10 must be 0\"\nassert binary_search([10, 20, 30, 40, 50, 60], 99) == -1, \"Missing element returns -1\"\n",
+        "solution": "def binary_search(arr: list[int], target: int) -> int:\n    low = 0\n    high = len(arr) - 1\n    \n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n            \n    return -1\n\nnums = [10, 20, 30, 40, 50, 60]\nprint(binary_search(nums, 40))\nprint(binary_search(nums, 99))\n",
+        "expected_output": "3\n-1\n",
+        "common_mistakes": [
+          "Using low < high instead of low <= high, which fails to find single-element matches.",
+          "Using float division / instead of integer floor division // for mid."
+        ]
+      }
+    ]
+  },
+  "lists": {
+    "lesson_id": "lists",
+    "exercises": [
+      {
+        "title": "Dynamic Task Queue Processor",
+        "type": "Code Completion",
+        "difficulty": "Beginner",
+        "xp_reward": 5,
+        "starter_code": "# Initial task queue\nqueue = [\"task_auth\", \"task_db\"]\nprocessed = []\n\n# 1. Append 'task_email' and 'task_logs' to queue\n\n# 2. Process (pop from front, index 0) the first 2 tasks and append them to processed\n\nprint(\"Processed:\", processed)\nprint(\"Queue:\", queue)\n",
+        "instructions": "Append 'task_email' and 'task_logs' to queue. Then pop the first two items from index 0 of queue and append each to processed. Print both lists.",
+        "hints": [
+          "Use queue.append('task_email') and queue.append('task_logs').",
+          "Use queue.pop(0) to remove the front item, and processed.append(...) to save it.",
+          "Repeat pop(0) twice."
+        ],
+        "test_cases": "assert globals().get(\"processed\") == [\"task_auth\", \"task_db\"], \"Processed must contain the first 2 tasks\"\nassert globals().get(\"queue\") == [\"task_email\", \"task_logs\"], \"Queue must contain the remaining 2 tasks\"\nassert \"Processed: ['task_auth', 'task_db']\" in OUTPUT, \"Check printed output\"\n",
+        "solution": "queue = [\"task_auth\", \"task_db\"]\nprocessed = []\n\nqueue.append(\"task_email\")\nqueue.append(\"task_logs\")\n\nprocessed.append(queue.pop(0))\nprocessed.append(queue.pop(0))\n\nprint(\"Processed:\", processed)\nprint(\"Queue:\", queue)\n",
+        "expected_output": "Processed: ['task_auth', 'task_db']\nQueue: ['task_email', 'task_logs']\n",
+        "common_mistakes": [
+          "Using queue.pop() without index 0, which removes from the end instead of the front.",
+          "Using queue.append(['task_email', 'task_logs']), which nests a list instead of adding individual items."
+        ]
+      },
+      {
+        "title": "Stock Price Ticker Slicer & Statistics",
+        "type": "Code Completion",
+        "difficulty": "Intermediate",
+        "xp_reward": 5,
+        "starter_code": "# 7 days of price observations (index 0 is Sunday, index 6 is Saturday)\nweekly_prices = [142.5, 145.0, 144.2, 146.8, 148.0, 147.5, 149.0]\n\n# 1. Extract weekday prices (Monday to Friday, indices 1 to 5 inclusive) using a slice into weekday_prices\n\n# 2. Compute low_price (min), high_price (max), and avg_price (sum / length rounded to 2 decimals)\n\n# 3. Create rev_prices as a reversed copy of weekday_prices using slice step -1\n\nprint(\"Weekday prices:\", weekday_prices)\nprint(f\"Low: {low_price} | High: {high_price} | Avg: {avg_price:.2f}\")\nprint(\"Reversed:\", rev_prices)\n",
+        "instructions": "Slice weekly_prices from index 1 to 6 to capture weekday trading days into weekday_prices. Find min, max, and avg (sum/len rounded to 2 decimals). Create rev_prices using slicing [::-1].",
+        "hints": [
+          "weekday_prices = weekly_prices[1:6]",
+          "low_price = min(weekday_prices); high_price = max(weekday_prices)",
+          "avg_price = round(sum(weekday_prices) / len(weekday_prices), 2)",
+          "rev_prices = weekday_prices[::-1]"
+        ],
+        "test_cases": "assert globals().get(\"weekday_prices\") == [145.0, 144.2, 146.8, 148.0, 147.5], \"Slice must capture indices 1 through 5\"\nassert globals().get(\"low_price\") == 144.2, \"Low price must be 144.2\"\nassert globals().get(\"high_price\") == 148.0, \"High price must be 148.0\"\nassert globals().get(\"avg_price\") == 146.30, \"Average price must be 146.30\"\nassert globals().get(\"rev_prices\") == [147.5, 148.0, 146.8, 144.2, 145.0], \"Reversed slice must match\"\n",
+        "solution": "weekly_prices = [142.5, 145.0, 144.2, 146.8, 148.0, 147.5, 149.0]\n\nweekday_prices = weekly_prices[1:6]\nlow_price = min(weekday_prices)\nhigh_price = max(weekday_prices)\navg_price = round(sum(weekday_prices) / len(weekday_prices), 2)\nrev_prices = weekday_prices[::-1]\n\nprint(\"Weekday prices:\", weekday_prices)\nprint(f\"Low: {low_price} | High: {high_price} | Avg: {avg_price:.2f}\")\nprint(\"Reversed:\", rev_prices)\n",
+        "expected_output": "Weekday prices: [145.0, 144.2, 146.8, 148.0, 147.5]\nLow: 144.2 | High: 148.0 | Avg: 146.30\nReversed: [147.5, 148.0, 146.8, 144.2, 145.0]\n",
+        "common_mistakes": [
+          "Slicing [1:5] which stops before Friday (index 5) instead of [1:6].",
+          "Calling weekday_prices.reverse() which modifies in-place and returns None instead of slicing [::-1]."
+        ]
+      },
+      {
+        "title": "Matrix Column Extraction & Row Sums",
+        "type": "Mini-Project",
+        "difficulty": "Intermediate",
+        "xp_reward": 10,
+        "starter_code": "matrix = [\n    [10, 20, 30],\n    [40, 50, 60],\n    [70, 80, 90]\n]\n\n# 1. Extract column 1 (the middle element of each row) into col1\ncol1 = []\n\n# 2. Append a new row [100, 110, 120] to matrix\n\n# 3. Compute row_sums as a list containing the sum of each row in matrix\nrow_sums = []\n\nprint(\"Column 1:\", col1)\nprint(\"Row sums:\", row_sums)\n",
+        "instructions": "Iterate over matrix to collect index 1 from each row into col1. Append [100, 110, 120] to matrix. Compute the sum of each row into row_sums. Print both results.",
+        "hints": [
+          "for row in matrix: col1.append(row[1])",
+          "matrix.append([100, 110, 120])",
+          "for row in matrix: row_sums.append(sum(row))"
+        ],
+        "test_cases": "assert globals().get(\"col1\") == [20, 50, 80], \"col1 must be [20, 50, 80]\"\nassert len(globals().get(\"matrix\")) == 4, \"matrix must have 4 rows\"\nassert globals().get(\"row_sums\") == [60, 150, 240, 330], \"row_sums must be [60, 150, 240, 330]\"\n",
+        "solution": "matrix = [\n    [10, 20, 30],\n    [40, 50, 60],\n    [70, 80, 90]\n]\n\ncol1 = [row[1] for row in matrix]\nmatrix.append([100, 110, 120])\nrow_sums = [sum(row) for row in matrix]\n\nprint(\"Column 1:\", col1)\nprint(\"Row sums:\", row_sums)\n",
+        "expected_output": "Column 1: [20, 50, 80]\nRow sums: [60, 150, 240, 330]\n",
+        "common_mistakes": [
+          "Extracting row[0] instead of row[1] for column 1.",
+          "Computing row sums before appending the fourth row."
+        ]
+      },
+      {
+        "id": "lists-ex4",
+        "title": "Task 4: Python Lists",
+        "prompt": "Practice applying concepts from Python Lists in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for lists task 4\npass\n"
+      }
+    ]
+  },
+  "tuples": {
+    "lesson_id": "tuples",
+    "exercises": [
+      {
+        "title": "GPS Waypoint Unpacker & Formatter",
+        "type": "Code Completion",
+        "difficulty": "Beginner",
+        "xp_reward": 5,
+        "starter_code": "waypoint = (37.7749, -122.4194, \"San Francisco\")\n\n# 1. Unpack waypoint into lat, lon, and city\n\n# 2. Format into a string: '{city} is located at ({lat}, {lon})'\nformatted = \"\"\n\nprint(formatted)\n",
+        "instructions": "Unpack waypoint into lat, lon, and city. Construct formatted as f'{city} is located at ({lat}, {lon})' and print it.",
+        "hints": [
+          "lat, lon, city = waypoint",
+          "formatted = f\"{city} is located at ({lat}, {lon})\""
+        ],
+        "test_cases": "assert globals().get(\"lat\") == 37.7749, \"Latitude must match\"\nassert globals().get(\"lon\") == -122.4194, \"Longitude must match\"\nassert globals().get(\"city\") == \"San Francisco\", \"City must match\"\nassert globals().get(\"formatted\") == \"San Francisco is located at (37.7749, -122.4194)\", \"Formatted string must match\"\n",
+        "solution": "waypoint = (37.7749, -122.4194, \"San Francisco\")\n\nlat, lon, city = waypoint\nformatted = f\"{city} is located at ({lat}, {lon})\"\n\nprint(formatted)\n",
+        "expected_output": "San Francisco is located at (37.7749, -122.4194)\n",
+        "common_mistakes": [
+          "Attempting to access fields via index instead of unpacking into variables.",
+          "Modifying the waypoint elements in place."
+        ]
+      },
+      {
+        "title": "Composite Tuple Dictionary Key Cache",
+        "type": "Code Completion",
+        "difficulty": "Intermediate",
+        "xp_reward": 5,
+        "starter_code": "grid_cache = {}\npoints = [(0, 0), (1, 2), (3, 4)]\n\n# For each (x, y) point in points, store the sum (x + y) in grid_cache using (x, y) as the key\n\nprint(\"Grid cache:\", grid_cache)\nprint(\"Point (1, 2) value:\", grid_cache.get((1, 2)))\n",
+        "instructions": "Populate grid_cache where each (x, y) tuple is a key and the value is x + y.",
+        "hints": [
+          "for x, y in points: grid_cache[(x, y)] = x + y"
+        ],
+        "test_cases": "assert globals().get(\"grid_cache\").get((1, 2)) == 3, \"Value for (1, 2) must be 3\"\nassert globals().get(\"grid_cache\").get((3, 4)) == 7, \"Value for (3, 4) must be 7\"\n",
+        "solution": "grid_cache = {}\npoints = [(0, 0), (1, 2), (3, 4)]\n\nfor x, y in points:\n    grid_cache[(x, y)] = x + y\n\nprint(\"Grid cache:\", grid_cache)\nprint(\"Point (1, 2) value:\", grid_cache.get((1, 2)))\n",
+        "expected_output": "Grid cache: {(0, 0): 0, (1, 2): 3, (3, 4): 7}\nPoint (1, 2) value: 3\n",
+        "common_mistakes": [
+          "Using a list [x, y] as the dictionary key, which triggers TypeError: unhashable type: 'list'.",
+          "Forgetting parentheses when accessing grid_cache.get((1, 2))."
+        ]
+      },
+      {
+        "title": "Starred Unpacking & Outlier Median Trimmer",
+        "type": "Mini-Project",
+        "difficulty": "Intermediate",
+        "xp_reward": 10,
+        "starter_code": "# A sorted tuple of latency measurements in milliseconds\nlatencies = (12, 24, 30, 42, 58, 95)\n\n# 1. Use starred unpacking to extract lowest, mid (as a list), and highest\n\n# 2. Compute mid_avg as sum(mid) / len(mid) rounded to 2 decimal places\n\nprint(f\"Lowest: {lowest}ms | Highest: {highest}ms\")\nprint(f\"Trimmed Core Latencies: {mid}\")\nprint(f\"Core Average: {mid_avg:.2f}ms\")\n",
+        "instructions": "Unpack latencies into lowest, *mid, highest. Calculate mid_avg = round(sum(mid) / len(mid), 2).",
+        "hints": [
+          "lowest, *mid, highest = latencies",
+          "mid_avg = round(sum(mid) / len(mid), 2)"
+        ],
+        "test_cases": "assert globals().get(\"lowest\") == 12, \"Lowest must be 12\"\nassert globals().get(\"highest\") == 95, \"Highest must be 95\"\nassert globals().get(\"mid\") == [24, 30, 42, 58], \"Mid must be [24, 30, 42, 58]\"\nassert globals().get(\"mid_avg\") == 38.50, \"Core average must be 38.50\"\n",
+        "solution": "latencies = (12, 24, 30, 42, 58, 95)\n\nlowest, *mid, highest = latencies\nmid_avg = round(sum(mid) / len(mid), 2)\n\nprint(f\"Lowest: {lowest}ms | Highest: {highest}ms\")\nprint(f\"Trimmed Core Latencies: {mid}\")\nprint(f\"Core Average: {mid_avg:.2f}ms\")\n",
+        "expected_output": "Lowest: 12ms | Highest: 95ms\nTrimmed Core Latencies: [24, 30, 42, 58]\nCore Average: 38.50ms\n",
+        "common_mistakes": [
+          "Placing the asterisk on the wrong variable (e.g. *lowest).",
+          "Assuming mid is a tuple instead of a list (starred unpacking always produces a list)."
+        ]
+      }
+    ]
+  },
+  "strings": {
+    "lesson_id": "strings",
+    "exercises": [
+      {
+        "title": "Email Domain Extractor & Sanitizer",
+        "type": "Code Completion",
+        "difficulty": "Beginner",
+        "xp_reward": 5,
+        "starter_code": "raw_email = \"  Developer@PyLabs.ORG  \\n\"\n\n# 1. Clean raw_email by stripping outer whitespace and converting to lowercase\nclean_email = \"\"\n\n# 2. Extract username and domain by splitting at '@'\nusername = \"\"\ndomain = \"\"\n\nprint(f\"Email: {clean_email} | Domain: {domain}\")\n",
+        "instructions": "Clean raw_email using .strip() and .lower(). Split at '@' into username and domain. Print the results.",
+        "hints": [
+          "clean_email = raw_email.strip().lower()",
+          "username, domain = clean_email.split('@')"
+        ],
+        "test_cases": "assert globals().get(\"clean_email\") == \"developer@pylabs.org\", \"Clean email must be lowercase and stripped\"\nassert globals().get(\"username\") == \"developer\", \"Username must match\"\nassert globals().get(\"domain\") == \"pylabs.org\", \"Domain must match\"\n",
+        "solution": "raw_email = \"  Developer@PyLabs.ORG  \\n\"\n\nclean_email = raw_email.strip().lower()\nusername, domain = clean_email.split(\"@\")\n\nprint(f\"Email: {clean_email} | Domain: {domain}\")\n",
+        "expected_output": "Email: developer@pylabs.org | Domain: pylabs.org\n",
+        "common_mistakes": [
+          "Calling .strip() and .lower() without saving the result to a variable.",
+          "Using .split() without specifying the '@' delimiter."
+        ]
+      },
+      {
+        "title": "Credit Card Masker with String Slicing",
+        "type": "Code Completion",
+        "difficulty": "Intermediate",
+        "xp_reward": 5,
+        "starter_code": "card = \"4532789012345678\"\n\n# Mask all but the first digit and last 4 digits with '*'\n# Format into 4-character blocks separated by space: '4*** **** **** 5678'\nmasked_card = \"\"\n\nprint(\"Masked Card:\", masked_card)\n",
+        "instructions": "Extract card[0], replace middle 11 digits with 11 '*', and append card[-4:]. Format the resulting 16 characters into 4 groups separated by space.",
+        "hints": [
+          "raw_masked = card[0] + ('*' * 11) + card[-4:]",
+          "masked_card = f\"{raw_masked[:4]} {raw_masked[4:8]} {raw_masked[8:12]} {raw_masked[12:]}\""
+        ],
+        "test_cases": "assert globals().get(\"masked_card\") == \"4*** **** **** 5678\", \"Masked card format must match '4*** **** **** 5678'\"\n",
+        "solution": "card = \"4532789012345678\"\n\nraw_masked = card[0] + (\"*\" * 11) + card[-4:]\nmasked_card = f\"{raw_masked[:4]} {raw_masked[4:8]} {raw_masked[8:12]} {raw_masked[12:]}\"\n\nprint(\"Masked Card:\", masked_card)\n",
+        "expected_output": "Masked Card: 4*** **** **** 5678\n",
+        "common_mistakes": [
+          "Counting the wrong number of asterisks (should be 11, leaving 1 start and 4 end digits).",
+          "Attempting to modify the card string in place."
+        ]
+      },
+      {
+        "title": "CSV Log Record Formatter with split and join",
+        "type": "Mini-Project",
+        "difficulty": "Intermediate",
+        "xp_reward": 10,
+        "starter_code": "log = \"INFO,auth_service,user_login,200\"\n\n# 1. Split log by comma into level, service, action, status\n# 2. Uppercase the service name\n# 3. Join all four parts using ' | ' into formatted_log\nformatted_log = \"\"\n\nprint(\"Formatted Log:\", formatted_log)\n",
+        "instructions": "Split log at commas into 4 components. Uppercase service. Join the 4 items with ' | ' into formatted_log.",
+        "hints": [
+          "level, service, action, status = log.split(',')",
+          "service = service.upper()",
+          "formatted_log = ' | '.join([level, service, action, status])"
+        ],
+        "test_cases": "assert globals().get(\"formatted_log\") == \"INFO | AUTH_SERVICE | user_login | 200\", \"Output must match 'INFO | AUTH_SERVICE | user_login | 200'\"\n",
+        "solution": "log = \"INFO,auth_service,user_login,200\"\n\nlevel, service, action, status = log.split(\",\")\nservice = service.upper()\nformatted_log = \" | \".join([level, service, action, status])\n\nprint(\"Formatted Log:\", formatted_log)\n",
+        "expected_output": "Formatted Log: INFO | AUTH_SERVICE | user_login | 200\n",
+        "common_mistakes": [
+          "Calling .join() on the list of parts instead of the separator string (' | '.join(parts)).",
+          "Forgetting to uppercase the service variable."
+        ]
+      }
+    ]
+  },
+  "comprehensions": {
+    "lesson_id": "comprehensions",
+    "exercises": [
+      {
+        "id": "comprehensions-ex1",
+        "title": "Positive Even Square Filter",
+        "difficulty": "Easy",
+        "prompt": "Write a function `process_numbers(numbers: list[int]) -> list[int]` that uses a single list comprehension to filter out non-positive and odd numbers, returning the squares of only the strictly positive, even integers.",
+        "starter_code": "def process_numbers(numbers: list[int]) -> list[int]:\n    # TODO: Return list of squares for positive even numbers\n    pass\n\n# Test:\n# process_numbers([-4, -2, 0, 1, 2, 3, 4, 5, 6]) -> [4, 16, 36]\n",
+        "solution": "def process_numbers(numbers: list[int]) -> list[int]:\n    return [n * n for n in numbers if n > 0 and n % 2 == 0]\n",
+        "test_cases": [
+          {
+            "input": "process_numbers([-4, -2, 0, 1, 2, 3, 4, 5, 6])",
+            "expected": "[4, 16, 36]"
+          },
+          {
+            "input": "process_numbers([-1, -3, 0])",
+            "expected": "[]"
+          }
+        ],
+        "hints": [
+          "Use square brackets '[...]' for a list comprehension.",
+          "The output expression is n * n.",
+          "Combine both filtering rules in the trailing if clause: 'if n > 0 and n % 2 == 0'."
+        ]
+      },
+      {
+        "id": "comprehensions-ex2",
+        "title": "Word Length Grouping Dictionary",
+        "difficulty": "Medium",
+        "prompt": "Write a function `group_words_by_length(words: list[str]) -> dict[int, list[str]]` that groups words by their character length using dictionary and set comprehensions. The keys must be sorted ascending integers representing word lengths, and the values must be lists of words matching that length.",
+        "starter_code": "def group_words_by_length(words: list[str]) -> dict[int, list[str]]:\n    # TODO: Group words by length\n    pass\n\n# Test:\n# words = [\"cat\", \"apple\", \"dog\", \"banana\", \"pear\", \"kiwi\", \"fig\"]\n# group_words_by_length(words) -> {3: ['cat', 'dog', 'fig'], 4: ['pear', 'kiwi'], 5: ['apple'], 6: ['banana']}\n",
+        "solution": "def group_words_by_length(words: list[str]) -> dict[int, list[str]]:\n    unique_lengths = sorted({len(w) for w in words})\n    return {\n        length: [w for w in words if len(w) == length]\n        for length in unique_lengths\n    }\n",
+        "test_cases": [
+          {
+            "input": "group_words_by_length(['cat', 'apple', 'dog', 'banana', 'pear', 'kiwi', 'fig'])",
+            "expected": "{3: ['cat', 'dog', 'fig'], 4: ['pear', 'kiwi'], 5: ['apple'], 6: ['banana']}"
+          }
+        ],
+        "hints": [
+          "Extract unique word lengths using a set comprehension: '{len(w) for w in words}'.",
+          "Sort the set of lengths with sorted().",
+          "In the dict comprehension, map each length to an inner list comprehension: '[w for w in words if len(w) == length]'."
+        ]
+      },
+      {
+        "id": "comprehensions-ex3",
+        "title": "Task 3: Comprehensions",
+        "prompt": "Practice applying concepts from Comprehensions in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for comprehensions task 3\npass\n"
+      }
+    ]
+  },
+  "sets-dicts": {
+    "lesson_id": "sets-dicts",
+    "exercises": [
+      {
+        "id": "sets-dicts-ex1",
+        "title": "Mutual Friends Finder",
+        "difficulty": "Easy",
+        "prompt": "Write a function `find_mutual_friends(user_a: list[str], user_b: list[str]) -> list[str]` that takes two lists of friend usernames and returns a sorted list containing only the mutual friends shared by both users.",
+        "starter_code": "def find_mutual_friends(user_a: list[str], user_b: list[str]) -> list[str]:\n    # TODO: Return sorted list of mutual friends\n    pass\n\n# Test:\n# find_mutual_friends([\"alice\", \"bob\", \"carol\"], [\"bob\", \"dave\", \"carol\"]) -> [\"bob\", \"carol\"]\n",
+        "solution": "def find_mutual_friends(user_a: list[str], user_b: list[str]) -> list[str]:\n    return sorted(set(user_a) & set(user_b))\n",
+        "test_cases": [
+          {
+            "input": "find_mutual_friends(['alice', 'bob', 'carol'], ['bob', 'dave', 'carol'])",
+            "expected": "['bob', 'carol']"
+          },
+          {
+            "input": "find_mutual_friends(['alice'], ['bob'])",
+            "expected": "[]"
+          }
+        ],
+        "hints": [
+          "Convert both lists into sets using set().",
+          "Use the intersection operator & to find common items.",
+          "Wrap the result in sorted() to return a sorted list."
+        ]
+      },
+      {
+        "id": "sets-dicts-ex2",
+        "title": "Multi-Store Inventory Merger",
+        "difficulty": "Medium",
+        "prompt": "Write a function `merge_inventories(store_a: dict[str, int], store_b: dict[str, int]) -> dict[str, int]` that combines item stock counts from two store branches. If an item exists in both stores, its quantities must be summed. If an item exists in only one store, its quantity is preserved.",
+        "starter_code": "def merge_inventories(store_a: dict[str, int], store_b: dict[str, int]) -> dict[str, int]:\n    # TODO: Merge two inventories summing shared items\n    pass\n\n# Test:\n# merge_inventories({\"apples\": 5, \"oranges\": 10}, {\"apples\": 3, \"bananas\": 8})\n# -> {\"apples\": 8, \"oranges\": 10, \"bananas\": 8}\n",
+        "solution": "def merge_inventories(store_a: dict[str, int], store_b: dict[str, int]) -> dict[str, int]:\n    all_keys = set(store_a.keys()) | set(store_b.keys())\n    return {item: store_a.get(item, 0) + store_b.get(item, 0) for item in all_keys}\n",
+        "test_cases": [
+          {
+            "input": "merge_inventories({'apples': 5, 'oranges': 10}, {'apples': 3, 'bananas': 8})",
+            "expected": "{'apples': 8, 'oranges': 10, 'bananas': 8}"
+          }
+        ],
+        "hints": [
+          "Use set union on keys: set(store_a.keys()) | set(store_b.keys()).",
+          "Use .get(item, 0) to retrieve stock counts with a fallback of 0 for missing items.",
+          "Assemble the merged result with a dictionary comprehension."
+        ]
+      },
+      {
+        "id": "sets-dicts-ex3",
+        "title": "Task 3: Sets and Dictionaries",
+        "prompt": "Practice applying concepts from Sets and Dictionaries in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for sets-dicts task 3\npass\n"
+      },
+      {
+        "id": "sets-dicts-ex4",
+        "title": "Task 4: Sets and Dictionaries",
+        "prompt": "Practice applying concepts from Sets and Dictionaries in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for sets-dicts task 4\npass\n"
+      }
+    ]
+  },
+  "functions": {
+    "lesson_id": "functions",
+    "exercises": [
+      {
+        "id": "functions-ex1",
+        "title": "Task 1: Functions",
+        "prompt": "Practice applying concepts from Functions in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for functions task 1\npass\n"
+      },
+      {
+        "id": "functions-ex2",
+        "title": "Task 2: Functions",
+        "prompt": "Practice applying concepts from Functions in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for functions task 2\npass\n"
+      },
+      {
+        "id": "functions-ex3",
+        "title": "Task 3: Functions",
+        "prompt": "Practice applying concepts from Functions in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for functions task 3\npass\n"
+      },
+      {
+        "id": "functions-ex4",
+        "title": "Task 4: Functions",
+        "prompt": "Practice applying concepts from Functions in a standalone script.",
+        "starter": "# Implement your solution below\n",
+        "solution": "# Solution for functions task 4\npass\n"
+      }
+    ]
   }
 }

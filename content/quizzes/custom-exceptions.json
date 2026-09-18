@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "custom-exceptions-q10"
+    },
+    {
+      "id": "custom-exceptions-q11",
+      "q": "Why should domain exceptions inherit from Exception rather than BaseException?",
+      "options": [
+        "BaseException is deprecated in Python 3",
+        "BaseException is the root for system-exiting signals like KeyboardInterrupt and SystemExit, which user exceptions should not inadvertently intercept",
+        "Exception classes inheriting from BaseException cannot accept constructor arguments",
+        "Python does not permit subclassing BaseException directly"
+      ],
+      "answer": 1,
+      "explain": "BaseException is reserved for control-flow interrupts like KeyboardInterrupt and SystemExit. Inheriting from Exception ensures standard 'except Exception:' clauses can catch your domain errors without swallowing process termination signals.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "custom-exceptions-q12",
+      "q": "What attribute is populated on the new exception when using 'raise NewError() from original_err'?",
+      "options": [
+        "__parent__",
+        "__cause__",
+        "__root__",
+        "__trace__"
+      ],
+      "answer": 1,
+      "explain": "The 'from original_err' clause explicitly sets the __cause__ attribute on the new exception, establishing an explicit causal chain.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "custom-exceptions-q13",
+      "q": "What is the effect of 'raise NewError() from None'?",
+      "options": [
+        "It raises None instead of NewError",
+        "It suppresses the display of the preceding exception context in the traceback and sets __suppress_context__ to True",
+        "It deletes the traceback history completely",
+        "It causes a TypeError at runtime"
+      ],
+      "answer": 1,
+      "explain": "'from None' explicitly disables exception chaining output, setting __cause__ to None and __suppress_context__ to True so internal implementation details remain hidden from callers.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "custom-exceptions-q14",
+      "q": "What does issubclass(SpecificError, DomainBaseError) return if SpecificError inherits from DomainBaseError?",
+      "options": [
+        "False",
+        "True",
+        "None",
+        "TypeError"
+      ],
+      "answer": 1,
+      "explain": "issubclass(child, parent) returns True when child directly or indirectly inherits from parent.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "custom-exceptions-q15",
+      "q": "What does this code print?<pre>class AppError(Exception): pass\nclass AuthError(AppError): pass\nerr = AuthError('unauthorized')\nprint(isinstance(err, (ValueError, AppError)))</pre>",
+      "options": [
+        "False",
+        "True",
+        "None",
+        "TypeError"
+      ],
+      "answer": 1,
+      "explain": "isinstance() checks whether an instance belongs to any of the types in the provided tuple. Because AuthError is a subclass of AppError, it evaluates to True.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

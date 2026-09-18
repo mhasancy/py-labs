@@ -7,67 +7,93 @@
   "lessons": [
     {
       "id": "iterators-generators",
-      "title": "Iterators, Generators and Next Steps",
+      "title": "Iterator Protocol: __iter__(), __next__(), and Iterables",
       "summary": "You will get values one at a time with iterators and generators, then plan your next practice.",
       "minutes": 15,
       "blocks": [
         {
           "type": "heading",
-          "text": "Get one value at a time"
+          "text": "The Iterator Protocol: Iterables vs Iterators"
         },
         {
           "type": "text",
-          "html": "<p>An <strong>iterator</strong> remembers its position in a collection. Call <code>iter()</code> to get an iterator and <code>next()</code> to request its next value.</p>"
+          "html": "<p>In Python, loops and comprehensions do not operate on raw indices. Instead, they rely on a universal architectural abstraction called the <strong>Iteration Protocol</strong>.</p><h4>The Protocol Matrix:</h4><table><thead><tr><th>Concept</th><th>Required Methods</th><th>Responsibility</th><th>Examples</th></tr></thead><tbody><tr><td><strong>Iterable</strong></td><td><code>__iter__()</code></td><td>Returns a fresh iterator object when requested.</td><td><code>list</code>, <code>dict</code>, <code>str</code>, <code>set</code>, <code>range</code></td></tr><tr><td><strong>Iterator</strong></td><td><code>__next__()</code> and <code>__iter__()</code></td><td>Maintains state, yields the next item via <code>__next__()</code>, raises <code>StopIteration</code> when exhausted, and returns <code>self</code> from <code>__iter__()</code>.</td><td>Generator objects, <code>enumerate</code>, file handles, <code>zip</code></td></tr></tbody></table><p>Every iterator is an iterable, but not every iterable is an iterator! A list is an iterable: calling <code>iter(my_list)</code> returns a new list-iterator holding a pointer to the current index.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Custom Stateful Iterator Implementation:</strong> The iterator maintains internal state across calls. Once consumed, subsequent calls trigger StopIteration.</p>"
         },
         {
           "type": "code",
-          "code": "colors = ['red', 'green', 'blue']\ncolor_iterator = iter(colors)\n\nprint(next(color_iterator))\nprint(next(color_iterator))\nprint(next(color_iterator))\n",
+          "code": "class StepRange:\n    def __init__(self, start, stop, step=1):\n        self.current = start\n        self.stop = stop\n        self.step = step\n\n    def __iter__(self):\n        # Return self: an iterator must return itself from __iter__\n        return self\n\n    def __next__(self):\n        if self.current >= self.stop:\n            raise StopIteration\n        val = self.current\n        self.current += self.step\n        return val\n\n# Manual consumption with next()\nstepper = StepRange(0, 10, 3)\nprint(\"First:\", next(stepper))\nprint(\"Second:\", next(stepper))\n\n# Consuming the remainder in a for-loop\nremaining = [n for n in stepper]\nprint(\"Remaining elements:\", remaining)",
           "runnable": true,
-          "caption": "Example: iter() and next()",
-          "output": "red\ngreen\nblue"
-        },
-        {
-          "type": "text",
-          "html": "<p>Each call to <code>next()</code> moves forward. A fourth call here would raise <code>StopIteration</code> because there are no values left.</p>"
+          "caption": "Custom Stateful Iterator Implementation",
+          "output": "First: 0\nSecond: 3\nRemaining elements: [6, 9]"
         },
         {
           "type": "heading",
-          "text": "Make a generator"
-        },
-        {
-          "type": "code",
-          "code": "def countdown(start):\n    while start > 0:\n        yield start\n        start -= 1\n\nfor number in countdown(3):\n    print(number)\nprint('Go!')\n",
-          "runnable": true,
-          "caption": "Example: yield creates a generator",
-          "output": "3\n2\n1\nGo!"
+          "text": "Built-in iter() & The Sentinel Protocol"
         },
         {
           "type": "text",
-          "html": "<p>A function containing <code>yield</code> is a <strong>generator</strong>. It pauses after each yielded value and continues when the next value is requested.</p>"
-        },
-        {
-          "type": "code",
-          "code": "squares = (number * number for number in range(1, 5))\n\nfor square in squares:\n    print(square)\n",
-          "runnable": true,
-          "caption": "Example: a generator expression",
-          "output": "1\n4\n9\n16"
+          "html": "<p>The built-in function <strong><code>iter()</code></strong> operates in two distinct modes depending on how many arguments are passed:</p><h4>1. Single-Argument Form: <code>iter(iterable)</code></h4><p>Extracts an iterator from any collection or object that implements <code>__iter__()</code> or <code>__getitem__()</code>.</p><h4>2. Two-Argument Sentinel Form: <code>iter(callable, sentinel)</code></h4><p>Accepts a zero-argument callable and a sentinel boundary value. It creates a callable-iterator that invokes the function on every <code>next()</code> call until the returned value equals <code>sentinel</code>, at which point it raises <code>StopIteration</code>. This pattern eliminates awkward <code>while True: ... if value == sentinel: break</code> loops.</p>"
         },
         {
           "type": "text",
-          "html": "<p>Parentheses make this a generator expression, not a list. Generators produce values when needed, so they can save memory when you work with many values.</p>"
+          "html": "<p><strong>Sentinel Iteration over IO Streams and Callables:</strong> The sentinel form cleanly consumed stream lines until encountering 'EOF\\n', ignoring trailing data.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import io\n\n# Simulating incoming socket data stream with an end marker\nraw_data = \"CHUNK_1\\nCHUNK_2\\nCHUNK_3\\nEOF\\nIGNORED_DATA\"\nstream = io.StringIO(raw_data)\n\n# iter(stream.readline, 'EOF\\n') stops automatically at the sentinel!\nchunk_iterator = iter(stream.readline, \"EOF\\n\")\n\nchunks = [line.strip() for line in chunk_iterator]\nprint(\"Processed chunks:\", chunks)",
+          "runnable": true,
+          "caption": "Sentinel Iteration over IO Streams and Callables",
+          "output": "Processed chunks: ['CHUNK_1', 'CHUNK_2', 'CHUNK_3']"
         },
         {
           "type": "heading",
-          "text": "Where to go next"
+          "text": "Safe Iterator Consumption with next() Defaults"
         },
         {
           "type": "text",
-          "html": "<p>Build small practice projects, such as a quiz, to-do list, or text adventure. Projects help you combine the skills you have learned.</p><p>Explore Python's <strong>standard library</strong> for built-in tools such as <code>math</code>, <code>json</code>, and <code>pathlib</code>. When a project needs extra packages, learn to use a <strong>virtual environment</strong> so its packages stay separate from other projects.</p>"
+          "html": "<p>Calling <code>next(iterator)</code> on an exhausted iterator raises a <code>StopIteration</code> exception. In application code, catching <code>StopIteration</code> manually is noisy.</p><h4>The Safe Default Pattern:</h4><p>Python's <strong><code>next(iterator, default)</code></strong> accepts a second argument. If the iterator has more items, the next item is returned. If the iterator is exhausted, the default value is returned cleanly without raising an exception.</p>"
         },
         {
-          "type": "note",
-          "variant": "tip",
-          "html": "<p>Keep experimenting. Read error messages, change one small thing at a time, and write programs that solve a problem you care about.</p>"
+          "type": "text",
+          "html": "<p><strong>Finding First Matching Element with next() Default:</strong> next(generator, default) allows retrieving the first matching element in O(1) memory without raising StopIteration when no match exists.</p>"
+        },
+        {
+          "type": "code",
+          "code": "users = [\n    {\"id\": 1, \"name\": \"Alice\", \"role\": \"developer\"},\n    {\"id\": 2, \"name\": \"Bob\", \"role\": \"designer\"},\n    {\"id\": 3, \"name\": \"Charlie\", \"role\": \"developer\"}\n]\n\n# Generator expression yielding matching users\ndev_stream = (u for u in users if u[\"role\"] == \"admin\")\n\n# Safe lookup with fallback default\nadmin = next(dev_stream, None)\nprint(\"Found admin:\", admin)\n\n# Finding first designer\ndesigner = next((u for u in users if u[\"role\"] == \"designer\"), None)\nprint(\"Found designer:\", designer[\"name\"])",
+          "runnable": true,
+          "caption": "Finding First Matching Element with next() Default",
+          "output": "Found admin: None\nFound designer: Bob"
+        },
+        {
+          "type": "heading",
+          "text": "Index-Aware Traversal with enumerate()"
+        },
+        {
+          "type": "text",
+          "html": "<p>A common antipattern is writing <code>for i in range(len(items)):</code> when both the index and the element are needed. This requires manual indexing, makes code verbose, and fails on non-subscriptable iterators.</p><h4>The <code>enumerate()</code> Built-in:</h4><p>The built-in function <strong><code>enumerate(iterable, start=0)</code></strong> accepts any iterable and yields a lazy stream of <code>(index, item)</code> tuples. The optional <code>start</code> parameter customizes the initial index (e.g. <code>start=1</code> for 1-based display numbering).</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Custom Start Offsets with enumerate():</strong> enumerate cleanly generates indices on the fly without holding index variables outside loop scope.</p>"
+        },
+        {
+          "type": "code",
+          "code": "tasks = [\"Deploy migrations\", \"Run security scan\", \"Warm CDN cache\"]\n\n# 1-based display numbering\nprint(\"Deployment Steps:\")\nfor step_num, task in enumerate(tasks, start=1):\n    print(f\"  Step {step_num}: {task}\")\n\n# Building an indexed lookup table\ntask_index = {task: idx for idx, task in enumerate(tasks, start=100)}\nprint(\"Task ID Map:\", task_index)",
+          "runnable": true,
+          "caption": "Custom Start Offsets with enumerate()",
+          "output": "Deployment Steps:\n  Step 1: Deploy migrations\n  Step 2: Run security scan\n  Step 3: Warm CDN cache\nTask ID Map: {'Deploy migrations': 100, 'Run security scan': 101, 'Warm CDN cache': 102}"
+        },
+        {
+          "type": "heading",
+          "text": "Key Takeaways"
+        },
+        {
+          "type": "text",
+          "html": "<ul><li>iter() creates an iterator from a collection.</li><li>next() gets the next iterator value.</li><li>yield turns a function into a generator.</li><li>Generator expressions use parentheses.</li><li>Generators can save memory by producing values on demand.</li></ul>"
         }
       ],
       "keyPoints": [
@@ -127,52 +153,93 @@
     },
     {
       "id": "generators-yield",
-      "title": "Generators & The Yield Protocol",
+      "title": "Generator Functions: yield, yield from, and Lazy Evaluation",
       "summary": "Master generator functions: state suspension with yield, building infinite sequences, memory-efficient data streaming, and generator methods.",
       "minutes": 25,
       "blocks": [
         {
           "type": "heading",
-          "text": "How Does yield Work?"
+          "text": "Yield Mechanics & Execution Frame Suspension"
         },
         {
           "type": "text",
-          "html": "<p>A regular function computes its results and terminates, handing back a single value via <code>return</code> and destroying its local stack frame.<br>A <strong>generator function</strong> contains the <code>yield</code> keyword. When called, it does not execute immediately; instead, it returns a <strong>generator iterator</strong>. Each time <code>next()</code> is called on it, execution runs until it encounters <code>yield</code>, pauses, and sends that value out while preserving its exact execution state and local variables in memory.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "1. Writing a Generator Function"
+          "html": "<p>When the Python bytecode compiler encounters the <strong><code>yield</code></strong> keyword inside a function definition, it marks that function as a <strong>generator factory</strong>. Invoking the function does not run any statements; instead, it returns a <strong>generator object</strong>.</p><h4>Frame Suspension Lifecycle:</h4><ul><li>When <code>next(gen)</code> is called, the interpreter executes bytecode until it hits <code>yield &lt;expr&gt;</code>.</li><li>The evaluated <code>&lt;expr&gt;</code> is returned to the caller.</li><li>The generator's execution state is <strong>frozen</strong>: the local variables, instruction pointer, and stack frame remain preserved in heap memory.</li><li>On the next <code>next(gen)</code> call, execution resumes immediately after the <code>yield</code> expression with all local state intact.</li></ul>"
         },
         {
           "type": "text",
-          "html": "<p>Generators turn iterative logic into clean, readable code without needing to manually manage classes with <code>__iter__</code> and <code>__next__</code>.</p>"
+          "html": "<p><strong>Tracing Generator State Suspension:</strong> State (a, b, count) is preserved between calls without reinitializing variables on each step.</p>"
         },
         {
           "type": "code",
-          "code": "def countdown(start):\n    print(f\"Starting countdown from {start}...\")\n    current = start\n    while current > 0:\n        yield current\n        current -= 1\n    print(\"Blastoff!\")\n\nfor count in countdown(3):\n    print(f\"T-minus {count}\")\n",
+          "code": "def fibonacci_stream(limit):\n    a, b = 0, 1\n    count = 0\n    while count < limit:\n        yield a\n        a, b = b, a + b\n        count += 1\n\n# Creating the suspended generator object\nfib = fibonacci_stream(5)\nprint(\"Generator object created:\", fib)\n\n# Step-by-step resumption\nprint(\"1st:\", next(fib))\nprint(\"2nd:\", next(fib))\nprint(\"Remaining:\", list(fib))",
           "runnable": true,
-          "caption": "Suspension and resumption of execution with yield.",
-          "output": "Starting countdown from 3...\nT-minus 3\nT-minus 2\nT-minus 1\nBlastoff!"
+          "caption": "Tracing Generator State Suspension",
+          "output": "Generator object created: <generator object fibonacci_stream at ...>\n1st: 0\n2nd: 1\nRemaining: [1, 2, 3]"
         },
         {
           "type": "heading",
-          "text": "2. Infinite Generators"
+          "text": "Bi-Directional Communication with .send()"
         },
         {
           "type": "text",
-          "html": "<p>Because generators evaluate lazily on-demand, they can effortlessly model infinite mathematical sequences without infinite loops crashing memory.</p>"
+          "html": "<p>Generators in Python are not just data producers; they can also act as <strong>consumers</strong>. By writing <code>received = yield value</code>, a generator pauses and yields <code>value</code>, then waits for the caller to provide new data via <strong><code>generator.send(data)</code></strong>.</p><h4>Priming the Generator:</h4><p>Before you can pass a value to <code>.send()</code>, the generator must be <strong>primed</strong> by advancing it to the first <code>yield</code> statement using <code>next(gen)</code> or <code>gen.send(None)</code>. Attempting to send a non-None value to an unprimed generator raises a <code>TypeError</code>.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Building a Running Average Accumulator with .send():</strong> send() passes data into the suspended yield expression while simultaneously advancing to the next yield and returning its value.</p>"
         },
         {
           "type": "code",
-          "code": "def fibonacci():\n    a, b = 0, 1\n    while True:\n        yield a\n        a, b = b, a + b\n\nfib = fibonacci()\nfirst_six = [next(fib) for _ in range(6)]\nprint(\"First 6 Fibonacci numbers:\", first_six)\n",
+          "code": "def accumulator():\n    total = 0.0\n    count = 0\n    current_avg = None\n    while True:\n        # Yield current average, receive incoming value\n        val = yield current_avg\n        if val is None:\n            break\n        total += val\n        count += 1\n        current_avg = round(total / count, 2)\n\ncalc = accumulator()\n# 1. Prime the generator\nnext(calc)\n\n# 2. Feed data points and inspect returned yields\nprint(\"Feed 10.0 -> Avg:\", calc.send(10.0))\nprint(\"Feed 20.0 -> Avg:\", calc.send(20.0))\nprint(\"Feed 15.0 -> Avg:\", calc.send(15.0))\n\n# 3. Terminate consumer\ncalc.close()",
           "runnable": true,
-          "caption": "Generating Fibonacci numbers lazily from an infinite sequence.",
-          "output": "First 6 Fibonacci numbers: [0, 1, 1, 2, 3, 5]"
+          "caption": "Building a Running Average Accumulator with .send()",
+          "output": "Feed 10.0 -> Avg: 10.0\nFeed 20.0 -> Avg: 15.0\nFeed 15.0 -> Avg: 15.0"
         },
         {
-          "type": "note",
-          "tone": "tip",
-          "html": "<p><strong>yield from for Delegation:</strong> When a generator needs to yield all values from another sub-generator or iterable, use <code>yield from sub_gen</code> instead of writing a manual <code>for item in sub_gen: yield item</code> loop!</p>"
+          "type": "heading",
+          "text": "Subgenerator Delegation with yield from"
+        },
+        {
+          "type": "text",
+          "html": "<p>When building modular data pipelines, a generator frequently needs to delegate production to another generator or iterable. Rather than writing manual forwarding loops (<code>for item in sub: yield item</code>), Python provides <strong><code>yield from</code></strong>.</p><h4>Why <code>yield from</code> is Superior:</h4><ul><li><strong>Direct Transparent Channel:</strong> Establishes a direct bidirectional channel between the caller and the subgenerator for <code>.send()</code>, <code>.throw()</code>, and <code>.close()</code>.</li><li><strong>Return Value Capture:</strong> If the subgenerator contains a <code>return val</code> statement, <code>res = yield from subgen()</code> captures that return value directly into <code>res</code>!</li></ul>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Composing Hierarchical Streams with yield from:</strong> yield from seamlessly delegates stream iteration and captures return values into composite summary metrics.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def stream_category(cat_name, items):\n    for item in items:\n        yield f\"[{cat_name}] {item}\"\n    # Return summary metadata\n    return len(items)\n\ndef composite_inventory_stream():\n    # yield from delegates and captures return value!\n    count1 = yield from stream_category(\"Hardware\", [\"Router\", \"Switch\"])\n    count2 = yield from stream_category(\"Peripherals\", [\"Mouse\", \"Keyboard\", \"Monitor\"])\n    return count1 + count2\n\ndef run_pipeline():\n    stream = composite_inventory_stream()\n    while True:\n        try:\n            item = next(stream)\n            print(\"Streamed:\", item)\n        except StopIteration as e:\n            print(\"Total items streamed across categories:\", e.value)\n            break\n\nrun_pipeline()",
+          "runnable": true,
+          "caption": "Composing Hierarchical Streams with yield from",
+          "output": "Streamed: [Hardware] Router\nStreamed: [Hardware] Switch\nStreamed: [Peripherals] Mouse\nStreamed: [Peripherals] Keyboard\nStreamed: [Peripherals] Monitor\nTotal items streamed across categories: 5"
+        },
+        {
+          "type": "heading",
+          "text": "Lifecycle Control: .close(), GeneratorExit, & .throw()"
+        },
+        {
+          "type": "text",
+          "html": "<p>Generators often acquire resources such as open database connections, network sockets, or file handles. Managing their lifecycle cleanly requires understanding how they terminate.</p><h4>Graceful Shutdown via <code>.close()</code>:</h4><p>Calling <code>gen.close()</code> raises a <strong><code>GeneratorExit</code></strong> exception inside the generator at its current suspension point. The generator can execute <code>finally</code> blocks to release external resources safely.</p><h4>Injecting Exceptions with <code>.throw()</code>:</h4><p><code>gen.throw(ExcType, value)</code> raises an exception at the point of suspension, allowing the generator to handle recoverable pipeline errors internally.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Resource Cleanup and Exception Handling in Generators:</strong> Calling stream.close() triggers GeneratorExit, ensuring resources are disposed even when consumers don't exhaust the stream.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def managed_stream(resource_name):\n    print(f\"[OPEN] Resource {resource_name} acquired\")\n    try:\n        for i in range(1, 100):\n            yield f\"{resource_name}-item-{i}\"\n    except GeneratorExit:\n        print(f\"[CLEANUP] Generator closed early: Releasing {resource_name}\")\n        raise  # Must re-raise GeneratorExit!\n    finally:\n        print(f\"[CLOSED] Resource {resource_name} safely disposed\")\n\nstream = managed_stream(\"SOCKET_443\")\nprint(\"Read 1:\", next(stream))\nprint(\"Read 2:\", next(stream))\n\n# Terminate stream prematurely\nstream.close()",
+          "runnable": true,
+          "caption": "Resource Cleanup and Exception Handling in Generators",
+          "output": "[OPEN] Resource SOCKET_443 acquired\nRead 1: SOCKET_443-item-1\nRead 2: SOCKET_443-item-2\n[CLEANUP] Generator closed early: Releasing SOCKET_443\n[CLOSED] Resource SOCKET_443 safely disposed"
+        },
+        {
+          "type": "heading",
+          "text": "Key Takeaways"
+        },
+        {
+          "type": "text",
+          "html": "<ul><li>yield pauses function execution, saves local variables, and returns a value to the caller.</li><li>Subsequent calls to next() resume execution immediately after the yield statement.</li><li>Generators can represent infinite sequences in O(1) memory space.</li><li>yield from sub_iterable delegates iteration cleanly to nested generators.</li></ul>"
         }
       ],
       "keyPoints": [
@@ -197,52 +264,93 @@
     },
     {
       "id": "context-managers",
-      "title": "Context Managers & The with Statement",
+      "title": "Custom Context Managers: __enter__(), __exit__(), and Resource Management",
       "summary": "Master deterministic resource management: the __enter__ and __exit__ protocol, exception handling in context managers, and contextlib.contextmanager.",
       "minutes": 25,
       "blocks": [
         {
           "type": "heading",
-          "text": "Why Context Managers Matter"
+          "text": "The Context Management Protocol: __enter__ & __exit__"
         },
         {
           "type": "text",
-          "html": "<p>When managing scarce operating system resources\u2014such as open file handles, network sockets, database connections, or mutex locks\u2014you must guarantee that resources are cleanly released, even if your code crashes halfway through with an uncaught exception.<br>Python's <strong><code>with</code></strong> statement enforces this deterministic cleanup pattern (known in C++ as RAII).</p>"
-        },
-        {
-          "type": "heading",
-          "text": "1. The __enter__ and __exit__ Protocol"
+          "html": "<p>In production software, resource leaks (unclosed file handles, orphaned database transactions, retained thread locks) cause catastrophic server instability. Python's <strong>Context Management Protocol</strong> eliminates manual cleanup by binding resource lifecycles directly to block scope via the <strong><code>with</code></strong> statement.</p><h4>Protocol Lifecycle:</h4><ol><li><strong>Setup:</strong> Python evaluates the context expression and invokes <strong><code>__enter__()</code></strong>. The return value is bound to the target in the <code>as &lt;target&gt;</code> clause.</li><li><strong>Execution:</strong> The enclosed block executes.</li><li><strong>Teardown:</strong> When execution exits the block (whether normally or via return, break, or exception), Python guarantees that <strong><code>__exit__(exc_type, exc_val, exc_tb)</code></strong> is invoked.</li></ol>"
         },
         {
           "type": "text",
-          "html": "<p>Any class can become a context manager by implementing two dunder methods:<br>&bull; <code>__enter__(self)</code>: Sets up the resource and returns the target bound to <code>as var</code>.<br>&bull; <code>__exit__(self, exc_type, exc_val, exc_tb)</code>: Runs on block exit. If an exception occurred inside the block, its details are passed in. Returning <code>True</code> suppresses the exception; returning <code>False</code> or <code>None</code> lets it propagate.</p>"
+          "html": "<p><strong>Implementing a Transactional File Swap Context Manager:</strong> __exit__ ensures the temporary file is closed and either committed or cleanly removed if an error occurs.</p>"
         },
         {
           "type": "code",
-          "code": "class DatabaseTransaction:\n    def __enter__(self):\n        print(\"[DB] BEGIN transaction\")\n        return self\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        if exc_type is not None:\n            print(f\"[DB] ROLLBACK due to error: {exc_val}\")\n            return False  # Propagate error\n        print(\"[DB] COMMIT transaction\")\n        return True\n\nwith DatabaseTransaction():\n    print(\"[APP] Updating user balance...\")\n",
+          "code": "class AtomicFileSwap:\n    def __init__(self, filename):\n        self.filename = filename\n        self.temp_filename = f\"{filename}.tmp\"\n        self.committed = False\n\n    def __enter__(self):\n        print(f\"[SETUP] Preparing atomic write for {self.filename}\")\n        self.file = open(self.temp_filename, \"w\", encoding=\"utf-8\")\n        return self.file\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        self.file.close()\n        if exc_type is None:\n            # Success: atomically replace file\n            import os\n            os.replace(self.temp_filename, self.filename)\n            self.committed = True\n            print(f\"[SUCCESS] {self.filename} updated atomically\")\n            return False\n        else:\n            # Failure: discard temporary file\n            import os\n            if os.path.exists(self.temp_filename):\n                os.remove(self.temp_filename)\n            print(f\"[ROLLBACK] Discarded temporary file due to {exc_type.__name__}\")\n            return False  # Propagate exception\n\n# Simulating clean execution\nwith AtomicFileSwap(\"app_config.json\") as f:\n    f.write('{\"status\": \"active\"}')",
           "runnable": true,
-          "caption": "Managing transactions with a custom context manager class.",
-          "output": "[DB] BEGIN transaction\n[APP] Updating user balance...\n[DB] COMMIT transaction"
+          "caption": "Implementing a Transactional File Swap Context Manager",
+          "output": "[SETUP] Preparing atomic write for app_config.json\n[SUCCESS] app_config.json updated atomically"
         },
         {
           "type": "heading",
-          "text": "2. Using @contextlib.contextmanager"
+          "text": "Exception Handling & Suppression Semantics in __exit__"
         },
         {
           "type": "text",
-          "html": "<p>For simple use cases, writing a full class with <code>__enter__</code> and <code>__exit__</code> is unnecessary. The <code>contextlib.contextmanager</code> decorator turns any generator with a single <code>yield</code> into a complete context manager!</p>"
+          "html": "<p>The return value of <code>__exit__</code> controls exception propagation:</p><ul><li><strong>Return <code>True</code>:</strong> Informs the Python interpreter that the exception was safely handled. Python <strong>suppresses</strong> (swallows) the exception, and execution resumes immediately after the <code>with</code> block.</li><li><strong>Return <code>False</code> or <code>None</code>:</strong> The exception continues propagating outward to enclosing exception handlers.</li></ul><h4>Inspection Parameters:</h4><p>When an exception occurs, <code>exc_type</code> is the exception class (e.g. <code>KeyError</code>), <code>exc_val</code> is the exception instance, and <code>exc_tb</code> is the traceback object. When no error occurs, all three arguments are <code>None</code>.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Selective Exception Suppression:</strong> Returning True from __exit__ silences FileNotFoundError without interrupting the main application thread.</p>"
         },
         {
           "type": "code",
-          "code": "from contextlib import contextmanager\n\n@contextmanager\ndef tag_logger(tag):\n    print(f\"<{tag}>\")\n    try:\n        yield\n    finally:\n        print(f\"</{tag}>\")\n\nwith tag_logger(\"section\"):\n    print(\"Inside tagged content\")\n",
+          "code": "class IgnoreExceptions:\n    def __init__(self, *ignorable):\n        self.ignorable = ignorable\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        if exc_type is not None and issubclass(exc_type, self.ignorable):\n            print(f\"[SUPPRESSED] Safely caught and suppressed {exc_type.__name__}: {exc_val}\")\n            return True  # Suppress!\n        return False     # Propagate unexpected errors!\n\n# 1. Ignored error: suppresses FileNotFoundError\nwith IgnoreExceptions(FileNotFoundError, KeyError):\n    print(\"Attempting risky operation...\")\n    raise FileNotFoundError(\"Missing cache file\")\n\nprint(\"Code successfully resumed after suppressed error!\")",
           "runnable": true,
-          "caption": "Creating context managers cleanly using contextlib.",
-          "output": "<section>\nInside tagged content\n</section>"
+          "caption": "Selective Exception Suppression",
+          "output": "Attempting risky operation...\n[SUPPRESSED] Safely caught and suppressed FileNotFoundError: Missing cache file\nCode successfully resumed after suppressed error!"
         },
         {
-          "type": "note",
-          "tone": "tip",
-          "html": "<p><strong>Guaranteed Cleanup:</strong> Always wrap the code around <code>yield</code> in a <code>try ... finally</code> block inside <code>@contextmanager</code> so cleanup runs even if an exception occurs inside the with block!</p>"
+          "type": "heading",
+          "text": "Generator Context Managers with @contextmanager"
+        },
+        {
+          "type": "text",
+          "html": "<p>Creating an entire class with <code>__enter__</code> and <code>__exit__</code> can feel verbose for simple setup and teardown tasks. The standard library provides <strong><code>contextlib.contextmanager</code></strong> to turn generator functions into full context managers.</p><h4>Structure of a Generator Context Manager:</h4><pre><code>@contextmanager\ndef managed_resource():\n    # 1. Setup code (equivalent to __enter__)\n    resource = acquire()\n    try:\n        yield resource  # Caller's with block executes here\n    finally:\n        # 2. Teardown code (equivalent to __exit__)\n        release(resource)</code></pre><p>Wrapping <code>yield</code> in a <code>try/finally</code> block guarantees that teardown occurs even if the caller's block raises an unhandled exception.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Benchmarking Execution Time with @contextmanager:</strong> Code before yield runs on entry; code in finally executes automatically on exit.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import time\nfrom contextlib import contextmanager\n\n@contextmanager\ndef performance_timer(label):\n    start_time = time.perf_counter()\n    print(f\"[START] Timer '{label}' running...\")\n    try:\n        yield\n    finally:\n        elapsed_ms = (time.perf_counter() - start_time) * 1000\n        print(f\"[STOP] Timer '{label}' finished in {elapsed_ms:.2f} ms\")\n\nwith performance_timer(\"Array Allocation\"):\n    data = [x ** 2 for x in range(100_000)]\n\nprint(\"Allocated elements:\", len(data))",
+          "runnable": true,
+          "caption": "Benchmarking Execution Time with @contextmanager",
+          "output": "[START] Timer 'Array Allocation' running...\n[STOP] Timer 'Array Allocation' finished in ... ms\nAllocated elements: 100000"
+        },
+        {
+          "type": "heading",
+          "text": "Dynamic Resource Management with ExitStack"
+        },
+        {
+          "type": "text",
+          "html": "<p>When opening multiple files or acquiring a variable number of locks, nesting multiple <code>with</code> statements becomes unmanageable: <code>with open(f1), open(f2), open(f3):</code> fails if the list of files is dynamic.</p><h4>The <code>contextlib.ExitStack</code> Solution:</h4><p>An <strong><code>ExitStack</code></strong> is a context manager designed to programmatically collaborate with other context managers and cleanup callbacks. Context managers are entered sequentially via <code>stack.enter_context(cm)</code> and unwound in <strong>LIFO (Last-In, First-Out)</strong> order. If any manager fails during acquisition, the stack immediately unwinds previously acquired resources, preventing partial acquisition leaks.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Managing Dynamic Resource Pools with ExitStack:</strong> ExitStack acquires resources dynamically and unwinds them in reverse order (LIFO), guaranteeing cleanup.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from contextlib import ExitStack, contextmanager\n\n@contextmanager\ndef mock_lock(resource_id):\n    print(f\"Acquiring lock: {resource_id}\")\n    try:\n        yield resource_id\n    finally:\n        print(f\"Releasing lock: {resource_id}\")\n\ndef synchronize_nodes(node_ids):\n    with ExitStack() as stack:\n        # Dynamically acquire an arbitrary list of locks\n        locks = [stack.enter_context(mock_lock(n)) for n in node_ids]\n        # Register an arbitrary cleanup callback\n        stack.callback(print, \"All nodes synchronized successfully\")\n        print(\"Active locks held:\", locks)\n\nsynchronize_nodes([\"NODE_A\", \"NODE_B\", \"NODE_C\"])",
+          "runnable": true,
+          "caption": "Managing Dynamic Resource Pools with ExitStack",
+          "output": "Acquiring lock: NODE_A\nAcquiring lock: NODE_B\nAcquiring lock: NODE_C\nActive locks held: ['NODE_A', 'NODE_B', 'NODE_C']\nAll nodes synchronized successfully\nReleasing lock: NODE_C\nReleasing lock: NODE_B\nReleasing lock: NODE_A"
+        },
+        {
+          "type": "heading",
+          "text": "Key Takeaways"
+        },
+        {
+          "type": "text",
+          "html": "<ul><li>The with statement guarantees deterministic resource cleanup via context managers.</li><li>__enter__ sets up state; __exit__ cleans up, receiving any exception information.</li><li>Returning True from __exit__ suppresses the exception from propagating.</li><li>contextlib.contextmanager turns a generator containing try/finally around yield into a context manager.</li></ul>"
         }
       ],
       "keyPoints": [
@@ -267,52 +375,93 @@
     },
     {
       "id": "itertools-tools",
-      "title": "Itertools & High-Performance Iteration",
+      "title": "itertools Power Tools: chain(), cycle(), islice(), groupby()",
       "summary": "Process data streams efficiently with the standard itertools module: chain, islice, cycle, product, combinations, and cumulative accumulators.",
       "minutes": 25,
       "blocks": [
         {
           "type": "heading",
-          "text": "The Python itertools Powerhouse"
+          "text": "Itertools Architecture & Infinite Streams"
         },
         {
           "type": "text",
-          "html": "<p>The standard library <strong><code>itertools</code></strong> module provides high-performance, memory-efficient building blocks implemented in optimized C. They allow you to combine, slice, cycle, and permute data streams without materializing intermediate lists in memory.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "1. Stream Combining and Slicing"
+          "html": "<p>The <strong><code>itertools</code></strong> module provides a suite of fast, memory-efficient tools implemented in compiled C. Because these functions avoid Python bytecode evaluation loop overhead, they can process millions of data points significantly faster than pure Python loops.</p><h4>Infinite Iterators:</h4><ul><li><strong><code>count(start=0, step=1)</code>:</strong> Generates an unbounded arithmetic progression of numbers.</li><li><strong><code>cycle(iterable)</code>:</strong> Saves a copy of elements and endlessly loops through them in round-robin fashion.</li><li><strong><code>repeat(object[, times])</code>:</strong> Yields the same object repeatedly (infinitely or up to <code>times</code>).</li></ul>"
         },
         {
           "type": "text",
-          "html": "<p>&bull; <strong><code>itertools.chain(*iterables)</code>:</strong> Concatenates multiple sequences into a single seamless stream.<br>&bull; <strong><code>itertools.islice(iterable, start, stop, [step])</code>:</strong> Slices any iterator or generator without loading the entire collection into memory.</p>"
+          "html": "<p><strong>Generating Sequence IDs and Round-Robin Work Allocation:</strong> cycle endlessly rotates through the servers list without tracking manual index counters.</p>"
         },
         {
           "type": "code",
-          "code": "import itertools\n\nlist1 = [1, 2, 3]\nlist2 = [4, 5, 6]\ncombined = itertools.chain(list1, list2)\n\n# Take first 4 items from the stream\nfirst_four = list(itertools.islice(combined, 4))\nprint(\"First four items:\", first_four)\n",
+          "code": "import itertools\n\n# 1. Monotonic ID generator\nid_gen = itertools.count(start=1001, step=1)\nprint(\"ID 1:\", next(id_gen))\nprint(\"ID 2:\", next(id_gen))\n\n# 2. Round-robin server load balancing with cycle\nservers = [\"srv-east\", \"srv-west\", \"srv-central\"]\nbalancer = itertools.cycle(servers)\n\nrequests = [\"req_1\", \"req_2\", \"req_3\", \"req_4\"]\nfor req in requests:\n    assigned = next(balancer)\n    print(f\"Routing {req} -> {assigned}\")",
           "runnable": true,
-          "caption": "Chaining and slicing iterators on the fly.",
-          "output": "First four items: [1, 2, 3, 4]"
+          "caption": "Generating Sequence IDs and Round-Robin Work Allocation",
+          "output": "ID 1: 1001\nID 2: 1002\nRouting req_1 -> srv-east\nRouting req_2 -> srv-west\nRouting req_3 -> srv-central\nRouting req_4 -> srv-east"
         },
         {
           "type": "heading",
-          "text": "2. Combinatoric Generators"
+          "text": "Lazy Slicing with islice & Stream Chaining"
         },
         {
           "type": "text",
-          "html": "<p>Python makes combinatorics effortless:<br>&bull; <strong><code>itertools.product(A, B)</code>:</strong> Cartesian cross-product.<br>&bull; <strong><code>itertools.combinations(iterable, r)</code>:</strong> Unordered combinations of length r.<br>&bull; <strong><code>itertools.permutations(iterable, r)</code>:</strong> Ordered permutations of length r.</p>"
+          "html": "<p>Standard Python slice syntax (<code>data[start:stop:step]</code>) requires objects to support random access and creates an immediate copy of the slice in memory. For generators or multi-gigabyte files, this is impossible or prohibitively expensive.</p><h4>Lazy Slicing with <code>islice</code>:</h4><p><code>itertools.islice(iterable, [start,] stop[, step])</code> consumes elements lazily, yielding only the requested window with <strong>O(1) memory overhead</strong>.</p><h4>Stream Flattening with <code>chain.from_iterable</code>:</h4><p><code>itertools.chain(*iterables)</code> links multiple streams end-to-end. When processing an unknown or dynamic number of batches, <strong><code>chain.from_iterable(batch_stream)</code></strong> flattens nested streams without loading all batches into memory at once.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Paginating Infinite Streams and Flattening Batches:</strong> islice seamlessly paginates forward-only streams, and chain.from_iterable flattens batches lazily.</p>"
         },
         {
           "type": "code",
-          "code": "import itertools\n\ncolors = [\"red\", \"blue\"]\nsizes = [\"S\", \"M\"]\ncartesian = list(itertools.product(colors, sizes))\nprint(\"SKU combinations:\", cartesian)\n\npairs = list(itertools.combinations([\"A\", \"B\", \"C\"], 2))\nprint(\"Unique pairs:\", pairs)\n",
+          "code": "import itertools\n\n# 1. Paginating an infinite sequence with islice\neven_numbers = itertools.count(0, 2)\npage_1 = list(itertools.islice(even_numbers, 0, 5))    # First 5 items\npage_2 = list(itertools.islice(even_numbers, 0, 5))    # Next 5 items\n\nprint(\"Page 1:\", page_1)\nprint(\"Page 2:\", page_2)\n\n# 2. Lazy stream flattening\nraw_batches = (range(i, i + 3) for i in (10, 20, 30))\nflattened = list(itertools.chain.from_iterable(raw_batches))\nprint(\"Flattened Stream:\", flattened)",
           "runnable": true,
-          "caption": "Generating combinatorial pairs and products.",
-          "output": "SKU combinations: [('red', 'S'), ('red', 'M'), ('blue', 'S'), ('blue', 'M')]\nUnique pairs: [('A', 'B'), ('A', 'C'), ('B', 'C')]"
+          "caption": "Paginating Infinite Streams and Flattening Batches",
+          "output": "Page 1: [0, 2, 4, 6, 8]\nPage 2: [10, 12, 14, 16, 18]\nFlattened Stream: [10, 11, 12, 20, 21, 22, 30, 31, 32]"
         },
         {
-          "type": "note",
-          "tone": "info",
-          "html": "<p><strong>accumulate():</strong> <code>itertools.accumulate([1, 2, 3, 4])</code> computes running cumulative totals (yielding 1, 3, 6, 10), perfect for running financial balance calculations.</p>"
+          "type": "heading",
+          "text": "Stream Filtering & Grouping with groupby"
+        },
+        {
+          "type": "text",
+          "html": "<p>Itertools provides specialized filtering tools:</p><ul><li><strong><code>takewhile(predicate, iterable)</code>:</strong> Yields items until the predicate evaluates to False, then halts immediately.</li><li><strong><code>dropwhile(predicate, iterable)</code>:</strong> Discards items until the predicate evaluates to False, then yields all remaining items.</li></ul><h4>The <code>groupby</code> Sorting Prerequisite:</h4><p><code>itertools.groupby(iterable, keyfunc)</code> groups <strong>consecutive</strong> elements that share the same key. Unlike a SQL database, it does <strong>not</strong> scan the entire dataset. To group all matching elements together, <strong>the input must be sorted by the key function first</strong>.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Aggregating Telemetry Logs with groupby:</strong> Sorting logs by 'level' ensured groupby aggregated all matching events into cohesive groups.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import itertools\n\nlogs = [\n    {\"level\": \"INFO\", \"msg\": \"Server started\"},\n    {\"level\": \"ERROR\", \"msg\": \"DB timeout\"},\n    {\"level\": \"INFO\", \"msg\": \"User login\"},\n    {\"level\": \"ERROR\", \"msg\": \"Disk full\"}\n]\n\n# Step 1: Sort by grouping key\nlogs_sorted = sorted(logs, key=lambda entry: entry[\"level\"])\n\n# Step 2: Group consecutive keys\nprint(\"Grouped Log Summary:\")\nfor level, group in itertools.groupby(logs_sorted, key=lambda entry: entry[\"level\"]):\n    messages = [e[\"msg\"] for e in group]\n    print(f\"  [{level}] ({len(messages)} events): {messages}\")",
+          "runnable": true,
+          "caption": "Aggregating Telemetry Logs with groupby",
+          "output": "Grouped Log Summary:\n  [ERROR] (2 events): ['DB timeout', 'Disk full']\n  [INFO] (2 events): ['Server started', 'User login']"
+        },
+        {
+          "type": "heading",
+          "text": "Combinatoric Generators: product, permutations, combinations"
+        },
+        {
+          "type": "text",
+          "html": "<p>Writing nested loops to compute permutations, combinations, or Cartesian coordinate products is tedious and prone to algorithmic mistakes. Itertools provides native combinatoric iterators:</p><table><thead><tr><th>Function</th><th>Order Matters?</th><th>Duplicates Allowed?</th><th>Formula</th></tr></thead><tbody><tr><td><code>product(p, q...)</code></td><td>Yes</td><td>Cartesian product</td><td>Cartesian product equivalent to nested loops</td></tr><tr><td><code>permutations(p, r)</code></td><td><strong>Yes</strong></td><td>No</td><td>n! / (n-r)!</td></tr><tr><td><code>combinations(p, r)</code></td><td><strong>No</strong></td><td>No</td><td>n! / (r! * (n-r)!)</td></tr><tr><td><code>combinations_with_replacement(p, r)</code></td><td><strong>No</strong></td><td><strong>Yes</strong></td><td>(n + r - 1)! / (r! * (n-1)!)</td></tr></tbody></table>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Evaluating Combinatoric Possibilities:</strong> itertools combinatorics replace complex recursive algorithms with fast C-level iterators.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import itertools\n\n# 1. Cartesian product (Grid generation)\nranks = [\"A\", \"K\"]\nsuits = [\"♠\", \"♥\"]\ndeck = list(itertools.product(ranks, suits))\nprint(\"Cartesian Product:\", deck)\n\n# 2. Permutations: Order matters\nperms = list(itertools.permutations([1, 2, 3], 2))\nprint(\"Permutations (n=3, r=2):\", perms)\n\n# 3. Combinations: Order does not matter\ncombs = list(itertools.combinations([1, 2, 3], 2))\nprint(\"Combinations (n=3, r=2):\", combs)",
+          "runnable": true,
+          "caption": "Evaluating Combinatoric Possibilities",
+          "output": "Cartesian Product: [('A', '♠'), ('A', '♥'), ('K', '♠'), ('K', '♥')]\nPermutations (n=3, r=2): [(1, 2), (1, 3), (2, 1), (2, 3), (3, 1), (3, 2)]\nCombinations (n=3, r=2): [(1, 2), (1, 3), (2, 3)]"
+        },
+        {
+          "type": "heading",
+          "text": "Key Takeaways"
+        },
+        {
+          "type": "text",
+          "html": "<ul><li>itertools functions are written in C and process iterators in O(1) memory.</li><li>itertools.chain() links multiple iterables without creating combined intermediate lists.</li><li>itertools.islice() slices lazy iterators and generators where normal [a:b] syntax fails.</li><li>product, combinations, and permutations solve complex combinatorial math in one line.</li></ul>"
         }
       ],
       "keyPoints": [
@@ -337,52 +486,93 @@
     },
     {
       "id": "type-annotations",
-      "title": "Type Annotations & Static Analysis",
+      "title": "Type Hints & Generics: Static Typing with mypy and typing module",
       "summary": "Write self-documenting code with Python typing: primitive hints, Optional, Union / pipe syntax, collections typing, Callable signatures, and mypy verification.",
       "minutes": 25,
       "blocks": [
         {
           "type": "heading",
-          "text": "Why Type Annotations?"
+          "text": "Gradual Typing & Python's Type Hinting Evolution"
         },
         {
           "type": "text",
-          "html": "<p>Python is dynamically typed: variables can hold any value at runtime. However, in large team codebases and production microservices, lack of type information leads to insidious bugs (e.g. passing a string where an integer ID was expected).<br>Type hints (PEP 484) add <strong>static type safety</strong>, empowering IDE autocomplete, catching bugs via static analyzers like <code>mypy</code>, and self-documenting architectures.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "1. Modern Type Syntax (Python 3.10+)"
+          "html": "<p>Python is a dynamically typed language that supports <strong>gradual typing</strong> (PEP 484). Type annotations do not alter how the CPython interpreter executes bytecode; rather, they serve as machine-readable documentation and contracts verified by static analysis tools (like <strong>mypy</strong>, <strong>pyright</strong>, or IDEs).</p><h4>Modern Type Syntax Evolution:</h4><table><thead><tr><th>Feature</th><th>Legacy (Python 3.5-3.8)</th><th>Modern (Python 3.9+)</th><th>Modern (Python 3.10+)</th></tr></thead><tbody><tr><td>Generic Collections</td><td><code>from typing import List; List[int]</code></td><td><code>list[int]</code> (PEP 585)</td><td><code>list[int]</code></td></tr><tr><td>Union Types</td><td><code>Union[int, str]</code></td><td><code>Union[int, str]</code></td><td><code>int | str</code> (PEP 604)</td></tr><tr><td>Optional Values</td><td><code>Optional[str]</code></td><td><code>Optional[str]</code></td><td><code>str | None</code></td></tr></tbody></table>"
         },
         {
           "type": "text",
-          "html": "<p>Modern Python uses built-in collections directly for type hints (<code>list[str]</code>, <code>dict[str, int]</code>) and the pipe operator <code>|</code> for unions instead of importing <code>Union</code> or <code>Optional</code>.</p>"
+          "html": "<p><strong>Annotating Functions with Modern Python 3.10+ Syntax:</strong> Annotations are cleanly recorded as first-class metadata on the function object without importing typing.List or typing.Union.</p>"
         },
         {
           "type": "code",
-          "code": "def find_user(user_id: int, tags: list[str]) -> dict[str, str] | None:\n    if user_id > 0:\n        return {\"id\": str(user_id), \"tag\": tags[0] if tags else \"none\"}\n    return None\n\nuser = find_user(42, [\"admin\", \"verified\"])\nprint(\"User found:\", user)\n",
+          "code": "def process_transaction(\n    account_id: str,\n    amount: float,\n    tags: list[str] | None = None\n) -> dict[str, str | float]:\n    active_tags = tags or []\n    return {\n        \"account_id\": account_id,\n        \"balance_change\": amount,\n        \"tag_count\": len(active_tags)\n    }\n\nres = process_transaction(\"ACC-402\", 150.75, [\"payroll\", \"cleared\"])\nprint(\"Transaction record:\", res)\nprint(\"Type annotations:\", process_transaction.__annotations__)",
           "runnable": true,
-          "caption": "Annotating parameters, collections, and union return types.",
-          "output": "User found: {'id': '42', 'tag': 'admin'}"
+          "caption": "Annotating Functions with Modern Python 3.10+ Syntax",
+          "output": "Transaction record: {'account_id': 'ACC-402', 'balance_change': 150.75, 'tag_count': 2}\nType annotations: {'account_id': <class 'str'>, 'amount': <class 'float'>, 'tags': list[str] | None, 'return': dict[str, str | float]}"
         },
         {
           "type": "heading",
-          "text": "2. Callable and Any from typing"
+          "text": "Runtime Reflection with __annotations__ & type()"
         },
         {
           "type": "text",
-          "html": "<p>For higher-order functions accepting callbacks, use <code>Callable[[ArgTypes...], ReturnType]</code> from the <code>typing</code> module.</p>"
+          "html": "<p>Because Python attaches annotations to objects at runtime, libraries like Pydantic, FastAPI, and dataclasses inspect this metadata to generate automated serializers, input validators, and API schemas.</p><h4>Accessing Annotations:</h4><p>Every annotated function or class contains a special dictionary called <strong><code>__annotations__</code></strong>. In complex scenarios involving forward references or inheritance, the standard library function <code>inspect.get_annotations(obj)</code> evaluates type strings safely.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Inspecting Annotations for Runtime Schema Generation:</strong> Runtime reflection allows using type annotations for dynamic validation without duplicate schema declarations.</p>"
         },
         {
           "type": "code",
-          "code": "from typing import Callable\n\ndef apply_transform(val: int, operation: Callable[[int], int]) -> int:\n    return operation(val)\n\nresult = apply_transform(5, lambda x: x * 2)\nprint(\"Transformed:\", result)\n",
+          "code": "class UserProfile:\n    username: str\n    age: int\n    is_verified: bool = False\n\n# Inspect class attributes and expected types\nprint(\"UserProfile annotations:\")\nfor field_name, expected_type in UserProfile.__annotations__.items():\n    print(f\"  - {field_name}: {expected_type.__name__}\")\n\ndef validate_payload(data: dict, schema_cls: type) -> bool:\n    for field, expected in schema_cls.__annotations__.items():\n        if field in data and not isinstance(data[field], expected):\n            print(f\"Validation error: {field} must be {expected.__name__}\")\n            return False\n    return True\n\nprint(\"Valid payload:\", validate_payload({\"username\": \"ada\", \"age\": 36}, UserProfile))\nprint(\"Invalid payload:\", validate_payload({\"username\": \"ada\", \"age\": \"thirty-six\"}, UserProfile))",
           "runnable": true,
-          "caption": "Typing callback functions with Callable.",
-          "output": "Transformed: 10"
+          "caption": "Inspecting Annotations for Runtime Schema Generation",
+          "output": "UserProfile annotations:\n  - username: str\n  - age: int\n  - is_verified: bool\nValid payload: True\nValidation error: age must be int\nInvalid payload: False"
         },
         {
-          "type": "note",
-          "tone": "info",
-          "html": "<p><strong>Runtime Performance:</strong> Type annotations are strictly metadata; Python does not perform runtime type checking or incur execution speed penalties. Tools like Pydantic or FastAPI inspect annotations at startup to generate automated validation schemas.</p>"
+          "type": "heading",
+          "text": "Structural Subtyping with typing.Protocol"
+        },
+        {
+          "type": "text",
+          "html": "<p>Nominal typing requires classes to explicitly inherit from base classes (<code>class Dog(Animal):</code>). Python's native philosophy is duck typing: behavior matters more than lineage.</p><h4>Protocols (PEP 544):</h4><p>A <strong><code>Protocol</code></strong> defines an interface based on methods and attributes. Any class that implements those methods satisfies the Protocol <strong>without inheriting from it</strong>. Decorating the Protocol with <strong><code>@runtime_checkable</code></strong> allows <code>isinstance(obj, MyProtocol)</code> checks at runtime!</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Static and Runtime Duck Typing via Protocols:</strong> Button and Image satisfy Renderable through pure structure without sharing an inheritance ancestor.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from typing import Protocol, runtime_checkable\n\n@runtime_checkable\nclass Renderable(Protocol):\n    def render(self) -> str:\n        \"\"\"Render the object as a string.\"\"\"\n        ...\n\n# Unrelated classes that satisfy the protocol structurally\nclass Button:\n    def render(self) -> str:\n        return \"<button>Click Me</button>\"\n\nclass Image:\n    def render(self) -> str:\n        return \"<img src='hero.png' />\"\n\nclass RawText:\n    pass\n\ndef display_component(component: Renderable) -> str:\n    assert isinstance(component, Renderable), f\"{type(component).__name__} is not renderable!\"\n    return component.render()\n\nprint(display_component(Button()))\nprint(display_component(Image()))\nprint(\"Is Button instance of Renderable?\", isinstance(Button(), Renderable))\nprint(\"Is RawText instance of Renderable?\", isinstance(RawText(), Renderable))",
+          "runnable": true,
+          "caption": "Static and Runtime Duck Typing via Protocols",
+          "output": "<button>Click Me</button>\n<img src='hero.png' />\nIs Button instance of Renderable? True\nIs RawText instance of Renderable? False"
+        },
+        {
+          "type": "heading",
+          "text": "Constrained Types: Literal, Final, & TypedDict"
+        },
+        {
+          "type": "text",
+          "html": "<p>The <code>typing</code> module provides specialized constraints to prevent invalid configurations:</p><ul><li><strong><code>Literal[...]</code>:</strong> Enforces that a value must match exact literal constants (e.g. <code>Literal['GET', 'POST']</code>).</li><li><strong><code>Final</code>:</strong> Declares that a variable, method, or attribute cannot be reassigned or overridden.</li><li><strong><code>TypedDict</code>:</strong> Defines exact type contracts for dictionary keys and values.</li></ul>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Enforcing Precise Contracts with Literal and TypedDict:</strong> Literal restricts method choices to valid HTTP verbs, and TypedDict guarantees expected dictionary structure.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from typing import Literal, TypedDict\n\nHTTPMethod = Literal[\"GET\", \"POST\", \"PUT\", \"DELETE\"]\n\nclass RequestConfig(TypedDict):\n    url: str\n    method: HTTPMethod\n    timeout: int\n\ndef execute_request(config: RequestConfig) -> str:\n    return f\"Executing {config['method']} to {config['url']} (timeout={config['timeout']}s)\"\n\ncfg: RequestConfig = {\n    \"url\": \"https://api.pylabs.dev/v1/health\",\n    \"method\": \"GET\",\n    \"timeout\": 5\n}\n\nprint(execute_request(cfg))",
+          "runnable": true,
+          "caption": "Enforcing Precise Contracts with Literal and TypedDict",
+          "output": "Executing GET to https://api.pylabs.dev/v1/health (timeout=5s)"
+        },
+        {
+          "type": "heading",
+          "text": "Key Takeaways"
+        },
+        {
+          "type": "text",
+          "html": "<ul><li>Type hints document expected parameter and return types for developers and static checkers.</li><li>Modern Python uses built-ins: list[int], dict[str, float], and union pipe X | Y.</li><li>Callable[[ParamTypes], ReturnType] annotates callback functions.</li><li>Type annotations do not slow down runtime execution; they are checked by tools like mypy.</li></ul>"
         }
       ],
       "keyPoints": [

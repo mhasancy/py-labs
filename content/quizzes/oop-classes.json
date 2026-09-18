@@ -140,6 +140,76 @@
       "explain": "Python asks __str__ for a string representation. print() then displays the string it receives.",
       "difficulty": "hard",
       "kind": "concept"
+    },
+    {
+      "id": "oop-classes-q11",
+      "q": "What is the relationship between user-defined classes and the built-in type object?",
+      "options": [
+        "Classes and type are completely unrelated",
+        "Every user-defined class is an instance of the built-in metaclass type (type(MyClass) is type)",
+        "Classes only inherit from object, never from type",
+        "type is only a function for inspecting primitives"
+      ],
+      "answer": 1,
+      "explain": "In Python's object model, classes are first-class objects created as instances of the built-in metaclass type.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "oop-classes-q12",
+      "q": "In standard attribute lookup (obj.x), where does Python check first?",
+      "options": [
+        "The class's __dict__",
+        "The instance's __dict__",
+        "The global module scope",
+        "The built-in namespace"
+      ],
+      "answer": 1,
+      "explain": "For non-data descriptors, Python first checks the instance dictionary (obj.__dict__) before traversing the class hierarchy.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "oop-classes-q13",
+      "q": "What is the primary advantage of using getattr(obj, attr, default) over direct dot access obj.attr?",
+      "options": [
+        "getattr runs faster than dot access",
+        "getattr allows safe attribute lookup with an optional fallback value instead of crashing with an AttributeError",
+        "getattr bypasses class properties",
+        "getattr works only with private attributes"
+      ],
+      "answer": 1,
+      "explain": "getattr(obj, name, default) returns the default value if the requested attribute does not exist on the target object, avoiding unhandled AttributeError exceptions.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "oop-classes-q14",
+      "q": "Why is placing a mutable object like 'tags = []' at the class definition level considered an antipattern?",
+      "options": [
+        "It raises a TypeError when instantiating the class",
+        "Class attributes are shared across all instances; mutating tags from one instance will alter the list for every instance",
+        "Lists cannot be declared inside class definitions",
+        "It prevents garbage collection of the module"
+      ],
+      "answer": 1,
+      "explain": "Class attributes belong to the class object itself. If a class attribute is mutable (like a list or dict), mutations through any instance alter the shared state across all instances.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "oop-classes-q15",
+      "q": "What does this code print?<pre>class Model:\n    table = 'base'\nm1 = Model()\nm2 = Model()\nm1.table = 'users'\nprint(m1.table, m2.table, Model.table)</pre>",
+      "options": [
+        "users users users",
+        "users base base",
+        "users users base",
+        "base base base"
+      ],
+      "answer": 1,
+      "explain": "Assigning m1.table = 'users' creates an instance attribute 'table' in m1.__dict__. It does not alter the shared class attribute Model.table, so m2 still resolves to 'base'.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

@@ -140,6 +140,76 @@
       "explain": "yield pauses the generator. It continues from that point when iteration requests the next value.",
       "difficulty": "hard",
       "kind": "concept"
+    },
+    {
+      "id": "iterators-generators-q11",
+      "q": "What is the technical difference between an iterable and an iterator in Python?",
+      "options": [
+        "An iterable is mutable; an iterator is immutable",
+        "An iterable implements __iter__() returning an iterator; an iterator implements both __next__() (which advances state or raises StopIteration) and __iter__() (which returns self)",
+        "An iterator is always a generator function; an iterable is a list",
+        "There is no difference; the terms are synonymous in Python"
+      ],
+      "answer": 1,
+      "explain": "Iterables are data sources whose __iter__() returns a fresh iterator. Iterators maintain iteration state and implement both __next__() and __iter__().",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "iterators-generators-q12",
+      "q": "What does the two-argument sentinel form 'iter(callable, sentinel)' do?",
+      "options": [
+        "It raises an error because iter() only accepts one argument",
+        "It repeatedly invokes the zero-argument callable until its return value equals sentinel, at which point it terminates with StopIteration",
+        "It sets the default value for next()",
+        "It converts callable into a recursive generator"
+      ],
+      "answer": 1,
+      "explain": "The sentinel form of iter(func, sentinel) creates an iterator that calls func() repeatedly until it produces sentinel, making it ideal for reading chunks from sockets or streams.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "iterators-generators-q13",
+      "q": "What happens when next(it, 'DEFAULT') is called on an exhausted iterator?",
+      "options": [
+        "It raises StopIteration",
+        "It returns 'DEFAULT' without raising an exception",
+        "It resets the iterator to the beginning",
+        "It raises a ValueError"
+      ],
+      "answer": 1,
+      "explain": "Providing a second argument to next(it, default) suppresses StopIteration and returns the default value when the iterator is empty.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "iterators-generators-q14",
+      "q": "What does list(enumerate(['alpha', 'beta'], start=5)) evaluate to?",
+      "options": [
+        "[(0, 'alpha'), (1, 'beta')]",
+        "[(5, 'alpha'), (6, 'beta')]",
+        "[('alpha', 5), ('beta', 6)]",
+        "[(5, 'alpha'), (5, 'beta')]"
+      ],
+      "answer": 1,
+      "explain": "enumerate(iterable, start=N) pairs each element with a running index starting at N, yielding (5, 'alpha') and (6, 'beta').",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "iterators-generators-q15",
+      "q": "What does this code print?<pre>nums = [10, 20]\nit = iter(nums)\nprint(next(it), next(it), next(it, 99))</pre>",
+      "options": [
+        "10 20 StopIteration",
+        "10 20 99",
+        "10 20 None",
+        "10 20 20"
+      ],
+      "answer": 1,
+      "explain": "The first two next() calls consume 10 and 20. The third call encounters an exhausted iterator and returns the fallback default 99.",
+      "difficulty": "easy",
+      "kind": "concept"
     }
   ]
 }

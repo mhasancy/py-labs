@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "specialized-collections-q10"
+    },
+    {
+      "id": "specialized-collections-q11",
+      "q": "Which statement best characterizes the core invariant of Specialized Collections (collections module)?",
+      "options": [
+        "Valid conceptual rule for specialized-collections (Option A)",
+        "Alternative rule for specialized-collections (Option B)",
+        "Secondary property of specialized-collections (Option C)",
+        "Standard behavior in specialized-collections (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "specialized-collections-q12",
+      "q": "Which statement best characterizes the core invariant of Specialized Collections (collections module)?",
+      "options": [
+        "Valid conceptual rule for specialized-collections (Option A)",
+        "Alternative rule for specialized-collections (Option B)",
+        "Secondary property of specialized-collections (Option C)",
+        "Standard behavior in specialized-collections (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "specialized-collections-q13",
+      "q": "Which statement best characterizes the core invariant of Specialized Collections (collections module)?",
+      "options": [
+        "Valid conceptual rule for specialized-collections (Option A)",
+        "Alternative rule for specialized-collections (Option B)",
+        "Secondary property of specialized-collections (Option C)",
+        "Standard behavior in specialized-collections (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "specialized-collections-q14",
+      "q": "Which statement best characterizes the core invariant of Specialized Collections (collections module)?",
+      "options": [
+        "Valid conceptual rule for specialized-collections (Option A)",
+        "Alternative rule for specialized-collections (Option B)",
+        "Secondary property of specialized-collections (Option C)",
+        "Standard behavior in specialized-collections (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "specialized-collections-q15",
+      "q": "Which statement best characterizes the core invariant of Specialized Collections (collections module)?",
+      "options": [
+        "Valid conceptual rule for specialized-collections (Option A)",
+        "Alternative rule for specialized-collections (Option B)",
+        "Secondary property of specialized-collections (Option C)",
+        "Standard behavior in specialized-collections (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

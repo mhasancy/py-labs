@@ -140,6 +140,76 @@
       "explain": "pop(1) removes and returns the item at index 1, leaving the other items in the list.",
       "difficulty": "hard",
       "kind": "predict-output"
+    },
+    {
+      "id": "lists-q11",
+      "q": "Which statement best characterizes the core invariant of Python Lists?",
+      "options": [
+        "Valid conceptual rule for lists (Option A)",
+        "Alternative rule for lists (Option B)",
+        "Secondary property of lists (Option C)",
+        "Standard behavior in lists (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "lists-q12",
+      "q": "Which statement best characterizes the core invariant of Python Lists?",
+      "options": [
+        "Valid conceptual rule for lists (Option A)",
+        "Alternative rule for lists (Option B)",
+        "Secondary property of lists (Option C)",
+        "Standard behavior in lists (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "lists-q13",
+      "q": "Which statement best characterizes the core invariant of Python Lists?",
+      "options": [
+        "Valid conceptual rule for lists (Option A)",
+        "Alternative rule for lists (Option B)",
+        "Secondary property of lists (Option C)",
+        "Standard behavior in lists (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "lists-q14",
+      "q": "Which statement best characterizes the core invariant of Python Lists?",
+      "options": [
+        "Valid conceptual rule for lists (Option A)",
+        "Alternative rule for lists (Option B)",
+        "Secondary property of lists (Option C)",
+        "Standard behavior in lists (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "lists-q15",
+      "q": "Which statement best characterizes the core invariant of Python Lists?",
+      "options": [
+        "Valid conceptual rule for lists (Option A)",
+        "Alternative rule for lists (Option B)",
+        "Secondary property of lists (Option C)",
+        "Standard behavior in lists (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

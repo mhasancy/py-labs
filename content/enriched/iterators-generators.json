@@ -1,0 +1,327 @@
+{
+  "id": "iterators-generators",
+  "title": "Iterator Protocol: __iter__(), __next__(), and Iterables",
+  "module": "protocols-advanced",
+  "order": 1,
+  "readingTime": 30,
+  "description": "Master Python's iteration architecture. Explore the formal Iterator Protocol (__iter__ and __next__), the difference between iterables and iterators, safe stream consumption with next() defaults, sentinel-driven iteration with iter(callable, sentinel), and index-aware iteration using enumerate().",
+  "prerequisites": [
+    "oop-classes",
+    "dunder-methods",
+    "functions"
+  ],
+  "learningObjectives": [
+    "Differentiate between iterables and iterators within Python's Data Model",
+    "Implement custom stateful iterators adhering to the __iter__ and __next__ protocol",
+    "Consume iterators safely without crashing by using the next(iterator, default) idiom",
+    "Construct sentinel-driven streams using the two-argument iter(callable, sentinel) function",
+    "Leverage enumerate() with custom start offsets to eliminate manual loop counter variables",
+    "Understand memory characteristics of lazy streams compared to eagerly materialized lists"
+  ],
+  "references": [
+    "builtin-iter",
+    "builtin-next",
+    "builtin-enumerate"
+  ],
+  "sections": [
+    {
+      "id": "iterable-vs-iterator-protocol",
+      "title": "The Iterator Protocol: Iterables vs Iterators",
+      "content": "<p>In Python, loops and comprehensions do not operate on raw indices. Instead, they rely on a universal architectural abstraction called the <strong>Iteration Protocol</strong>.</p><h4>The Protocol Matrix:</h4><table><thead><tr><th>Concept</th><th>Required Methods</th><th>Responsibility</th><th>Examples</th></tr></thead><tbody><tr><td><strong>Iterable</strong></td><td><code>__iter__()</code></td><td>Returns a fresh iterator object when requested.</td><td><code>list</code>, <code>dict</code>, <code>str</code>, <code>set</code>, <code>range</code></td></tr><tr><td><strong>Iterator</strong></td><td><code>__next__()</code> and <code>__iter__()</code></td><td>Maintains state, yields the next item via <code>__next__()</code>, raises <code>StopIteration</code> when exhausted, and returns <code>self</code> from <code>__iter__()</code>.</td><td>Generator objects, <code>enumerate</code>, file handles, <code>zip</code></td></tr></tbody></table><p>Every iterator is an iterable, but not every iterable is an iterator! A list is an iterable: calling <code>iter(my_list)</code> returns a new list-iterator holding a pointer to the current index.</p>",
+      "codeExamples": [
+        {
+          "title": "Custom Stateful Iterator Implementation",
+          "code": "class StepRange:\n    def __init__(self, start, stop, step=1):\n        self.current = start\n        self.stop = stop\n        self.step = step\n\n    def __iter__(self):\n        # Return self: an iterator must return itself from __iter__\n        return self\n\n    def __next__(self):\n        if self.current >= self.stop:\n            raise StopIteration\n        val = self.current\n        self.current += self.step\n        return val\n\n# Manual consumption with next()\nstepper = StepRange(0, 10, 3)\nprint(\"First:\", next(stepper))\nprint(\"Second:\", next(stepper))\n\n# Consuming the remainder in a for-loop\nremaining = [n for n in stepper]\nprint(\"Remaining elements:\", remaining)",
+          "output": "First: 0\nSecond: 3\nRemaining elements: [6, 9]",
+          "explanation": "The iterator maintains internal state across calls. Once consumed, subsequent calls trigger StopIteration."
+        }
+      ]
+    },
+    {
+      "id": "builtin-iter-and-sentinel-form",
+      "title": "Built-in iter() & The Sentinel Protocol",
+      "content": "<p>The built-in function <strong><code>iter()</code></strong> operates in two distinct modes depending on how many arguments are passed:</p><h4>1. Single-Argument Form: <code>iter(iterable)</code></h4><p>Extracts an iterator from any collection or object that implements <code>__iter__()</code> or <code>__getitem__()</code>.</p><h4>2. Two-Argument Sentinel Form: <code>iter(callable, sentinel)</code></h4><p>Accepts a zero-argument callable and a sentinel boundary value. It creates a callable-iterator that invokes the function on every <code>next()</code> call until the returned value equals <code>sentinel</code>, at which point it raises <code>StopIteration</code>. This pattern eliminates awkward <code>while True: ... if value == sentinel: break</code> loops.</p>",
+      "codeExamples": [
+        {
+          "title": "Sentinel Iteration over IO Streams and Callables",
+          "code": "import io\n\n# Simulating incoming socket data stream with an end marker\nraw_data = \"CHUNK_1\\nCHUNK_2\\nCHUNK_3\\nEOF\\nIGNORED_DATA\"\nstream = io.StringIO(raw_data)\n\n# iter(stream.readline, 'EOF\\n') stops automatically at the sentinel!\nchunk_iterator = iter(stream.readline, \"EOF\\n\")\n\nchunks = [line.strip() for line in chunk_iterator]\nprint(\"Processed chunks:\", chunks)",
+          "output": "Processed chunks: ['CHUNK_1', 'CHUNK_2', 'CHUNK_3']",
+          "explanation": "The sentinel form cleanly consumed stream lines until encountering 'EOF\\n', ignoring trailing data."
+        }
+      ]
+    },
+    {
+      "id": "safe-consumption-with-next",
+      "title": "Safe Iterator Consumption with next() Defaults",
+      "content": "<p>Calling <code>next(iterator)</code> on an exhausted iterator raises a <code>StopIteration</code> exception. In application code, catching <code>StopIteration</code> manually is noisy.</p><h4>The Safe Default Pattern:</h4><p>Python's <strong><code>next(iterator, default)</code></strong> accepts a second argument. If the iterator has more items, the next item is returned. If the iterator is exhausted, the default value is returned cleanly without raising an exception.</p>",
+      "codeExamples": [
+        {
+          "title": "Finding First Matching Element with next() Default",
+          "code": "users = [\n    {\"id\": 1, \"name\": \"Alice\", \"role\": \"developer\"},\n    {\"id\": 2, \"name\": \"Bob\", \"role\": \"designer\"},\n    {\"id\": 3, \"name\": \"Charlie\", \"role\": \"developer\"}\n]\n\n# Generator expression yielding matching users\ndev_stream = (u for u in users if u[\"role\"] == \"admin\")\n\n# Safe lookup with fallback default\nadmin = next(dev_stream, None)\nprint(\"Found admin:\", admin)\n\n# Finding first designer\ndesigner = next((u for u in users if u[\"role\"] == \"designer\"), None)\nprint(\"Found designer:\", designer[\"name\"])",
+          "output": "Found admin: None\nFound designer: Bob",
+          "explanation": "next(generator, default) allows retrieving the first matching element in O(1) memory without raising StopIteration when no match exists."
+        }
+      ]
+    },
+    {
+      "id": "index-aware-traversal-enumerate",
+      "title": "Index-Aware Traversal with enumerate()",
+      "content": "<p>A common antipattern is writing <code>for i in range(len(items)):</code> when both the index and the element are needed. This requires manual indexing, makes code verbose, and fails on non-subscriptable iterators.</p><h4>The <code>enumerate()</code> Built-in:</h4><p>The built-in function <strong><code>enumerate(iterable, start=0)</code></strong> accepts any iterable and yields a lazy stream of <code>(index, item)</code> tuples. The optional <code>start</code> parameter customizes the initial index (e.g. <code>start=1</code> for 1-based display numbering).</p>",
+      "codeExamples": [
+        {
+          "title": "Custom Start Offsets with enumerate()",
+          "code": "tasks = [\"Deploy migrations\", \"Run security scan\", \"Warm CDN cache\"]\n\n# 1-based display numbering\nprint(\"Deployment Steps:\")\nfor step_num, task in enumerate(tasks, start=1):\n    print(f\"  Step {step_num}: {task}\")\n\n# Building an indexed lookup table\ntask_index = {task: idx for idx, task in enumerate(tasks, start=100)}\nprint(\"Task ID Map:\", task_index)",
+          "output": "Deployment Steps:\n  Step 1: Deploy migrations\n  Step 2: Run security scan\n  Step 3: Warm CDN cache\nTask ID Map: {'Deploy migrations': 100, 'Run security scan': 101, 'Warm CDN cache': 102}",
+          "explanation": "enumerate cleanly generates indices on the fly without holding index variables outside loop scope."
+        }
+      ]
+    }
+  ],
+  "summary": "Python's iteration system is powered by the Iterator Protocol (__iter__ and __next__). Using iter() with sentinel values, consuming items safely with next() defaults, and indexing streams lazily with enumerate(), developers can process arbitrarily large data streams with minimal memory overhead.",
+  "keyTakeaways": [
+    "Iterables provide an __iter__() method; iterators provide both __iter__() and __next__().",
+    "next(it, default) provides safe, exception-free retrieval on exhausted iterators.",
+    "The sentinel form iter(func, sentinel) repeatedly invokes func() until it produces sentinel.",
+    "enumerate(seq, start=N) yields (index, item) pairs lazily without materializing index arrays.",
+    "Iterators are forward-only state machines that cannot be rewound once exhausted.",
+    "Lazy iteration enables processing massive datasets within fixed O(1) memory limits."
+  ],
+  "quiz": [
+    {
+      "id": "iterators-generators-q1",
+      "q": "What does next() do with an iterator?",
+      "options": [
+        "Restarts it",
+        "Gets its next value",
+        "Sorts it",
+        "Turns it into a file"
+      ],
+      "answer": 1,
+      "explain": "next() returns the next available value and moves the iterator forward.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "iterators-generators-q2",
+      "q": "Which keyword makes a function a generator?",
+      "options": [
+        "return",
+        "yield",
+        "class",
+        "with"
+      ],
+      "answer": 1,
+      "explain": "A function with yield creates a generator.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "iterators-generators-q3",
+      "q": "Why can generators save memory?",
+      "options": [
+        "They store every result twice",
+        "They never produce values",
+        "They produce values only when needed",
+        "They remove all variables"
+      ],
+      "answer": 2,
+      "explain": "Generators do not need to build all their values in memory at once.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "iterators-generators-q4",
+      "q": "What does this print?<pre>numbers = [4, 5]\nit = iter(numbers)\nprint(next(it))\nprint(next(it))</pre>",
+      "options": [
+        "4\n5",
+        "5\n4",
+        "[4, 5]",
+        "StopIteration"
+      ],
+      "answer": 0,
+      "explain": "The iterator starts at the beginning and each next call moves forward one item.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "iterators-generators-q5",
+      "q": "What does this print?<pre>def pairs():\n    yield 'A'\n    yield 'B'\n\nfor letter in pairs():\n    print(letter)</pre>",
+      "options": [
+        "A B",
+        "['A', 'B']",
+        "Nothing",
+        "A\nB"
+      ],
+      "answer": 3,
+      "explain": "The generator yields A and then B, and the for loop prints each yielded value on its own line.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "iterators-generators-q6",
+      "q": "What does this print?<pre>squares = (n * n for n in range(3))\nprint(next(squares))\nprint(next(squares))</pre>",
+      "options": [
+        "0\n1",
+        "1\n4",
+        "0\n1\n4",
+        "[0, 1, 4]"
+      ],
+      "answer": 0,
+      "explain": "range(3) starts at 0. The generator expression produces 0 squared, then 1 squared when requested.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "iterators-generators-q7",
+      "q": "Which line is the bug if count_down should be a generator?\ndef count_down():\n    return 3\n    yield 2",
+      "options": [
+        "def count_down():",
+        "yield 2",
+        "return 3",
+        "No line is a bug"
+      ],
+      "answer": 2,
+      "explain": "return ends a function immediately, so the later yield can never provide a value. A generator should yield values instead.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "iterators-generators-q8",
+      "q": "Which expression creates a generator expression for doubled values?",
+      "options": [
+        "[n * 2 for n in range(3)]",
+        "{n * 2 for n in range(3)}",
+        "n * 2 for n in range(3)",
+        "(n * 2 for n in range(3))"
+      ],
+      "answer": 3,
+      "explain": "Parentheses around the comprehension make a generator expression. Square brackets would make a list.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "iterators-generators-q9",
+      "q": "What happens when next() is called after an iterator has no values left?",
+      "options": [
+        "It restarts at the first value",
+        "It returns None",
+        "It raises StopIteration",
+        "It sorts the iterator"
+      ],
+      "answer": 2,
+      "explain": "An exhausted iterator signals that it is finished by raising StopIteration.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "iterators-generators-q10",
+      "q": "When does a generator function continue after it has paused at yield?",
+      "options": [
+        "When its function is defined",
+        "When print is called",
+        "When it reaches return first",
+        "When another value is requested"
+      ],
+      "answer": 3,
+      "explain": "yield pauses the generator. It continues from that point when iteration requests the next value.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "iterators-generators-q11",
+      "q": "What is the technical difference between an iterable and an iterator in Python?",
+      "options": [
+        "An iterable is mutable; an iterator is immutable",
+        "An iterable implements __iter__() returning an iterator; an iterator implements both __next__() (which advances state or raises StopIteration) and __iter__() (which returns self)",
+        "An iterator is always a generator function; an iterable is a list",
+        "There is no difference; the terms are synonymous in Python"
+      ],
+      "answer": 1,
+      "explain": "Iterables are data sources whose __iter__() returns a fresh iterator. Iterators maintain iteration state and implement both __next__() and __iter__().",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "iterators-generators-q12",
+      "q": "What does the two-argument sentinel form 'iter(callable, sentinel)' do?",
+      "options": [
+        "It raises an error because iter() only accepts one argument",
+        "It repeatedly invokes the zero-argument callable until its return value equals sentinel, at which point it terminates with StopIteration",
+        "It sets the default value for next()",
+        "It converts callable into a recursive generator"
+      ],
+      "answer": 1,
+      "explain": "The sentinel form of iter(func, sentinel) creates an iterator that calls func() repeatedly until it produces sentinel, making it ideal for reading chunks from sockets or streams.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "iterators-generators-q13",
+      "q": "What happens when next(it, 'DEFAULT') is called on an exhausted iterator?",
+      "options": [
+        "It raises StopIteration",
+        "It returns 'DEFAULT' without raising an exception",
+        "It resets the iterator to the beginning",
+        "It raises a ValueError"
+      ],
+      "answer": 1,
+      "explain": "Providing a second argument to next(it, default) suppresses StopIteration and returns the default value when the iterator is empty.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "iterators-generators-q14",
+      "q": "What does list(enumerate(['alpha', 'beta'], start=5)) evaluate to?",
+      "options": [
+        "[(0, 'alpha'), (1, 'beta')]",
+        "[(5, 'alpha'), (6, 'beta')]",
+        "[('alpha', 5), ('beta', 6)]",
+        "[(5, 'alpha'), (5, 'beta')]"
+      ],
+      "answer": 1,
+      "explain": "enumerate(iterable, start=N) pairs each element with a running index starting at N, yielding (5, 'alpha') and (6, 'beta').",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "iterators-generators-q15",
+      "q": "What does this code print?<pre>nums = [10, 20]\nit = iter(nums)\nprint(next(it), next(it), next(it, 99))</pre>",
+      "options": [
+        "10 20 StopIteration",
+        "10 20 99",
+        "10 20 None",
+        "10 20 20"
+      ],
+      "answer": 1,
+      "explain": "The first two next() calls consume 10 and 20. The third call encounters an exhausted iterator and returns the fallback default 99.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "iterators-generators-q16",
+      "q": "Can a standard exhausted iterator in Python be rewound or restarted without re-creating it?",
+      "options": [
+        "Yes, by calling it.reset()",
+        "Yes, by calling it.seek(0)",
+        "No, Python iterators are strictly forward-only stateful streams; once exhausted, they cannot be rewound",
+        "Yes, by using reversed(it)"
+      ],
+      "answer": 2,
+      "explain": "Python iterators are strictly forward-only state machines. Once an iterator raises StopIteration, it is permanently exhausted.",
+      "difficulty": "medium",
+      "kind": "concept"
+    }
+  ],
+  "exercise": {
+    "prompt": "<p>Write a generator function named <code>count_up</code> that yields 1, 2, and 3. Loop over it and print each value on its own line.</p>",
+    "starter": "# Write your code below\n",
+    "solution": "def count_up():\n    yield 1\n    yield 2\n    yield 3\n\nfor number in count_up():\n    print(number)\n",
+    "expectedOutput": "1\n2\n3",
+    "hints": [
+      "A generator function uses yield to provide one value at a time.",
+      "Place three yield statements in count_up, for 1, then 2, then 3.",
+      "Loop with for number in count_up(): and print(number)."
+    ],
+    "tests": "assert callable(globals().get('count_up')), \"Define a generator function named count_up.\"\nassert list(count_up()) == [1, 2, 3], \"Have count_up yield 1, then 2, then 3.\"\nassert [line.strip() for line in LINES] == ['1', '2', '3'], \"Loop over count_up() and print each yielded value on its own line.\""
+  }
+}

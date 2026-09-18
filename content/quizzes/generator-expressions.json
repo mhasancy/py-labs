@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "generator-expressions-q10"
+    },
+    {
+      "id": "generator-expressions-q11",
+      "q": "How can you safely retrieve the next value from a generator 'g' without raising StopIteration if it is exhausted?",
+      "options": [
+        "g.peek()",
+        "next(g, default_value)",
+        "g.get_next()",
+        "iter(g).fallback(default_value)"
+      ],
+      "answer": 1,
+      "explain": "The next() built-in accepts an optional second argument: next(iterator, default), returning default instead of raising StopIteration.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "generator-expressions-q12",
+      "q": "What is the result of evaluating iter(g) is g for a generator expression g?",
+      "options": [
+        "True, because generator objects implement __iter__() by returning themselves",
+        "False, because iter() creates a new wrapper iterator object",
+        "TypeError, because generators cannot be passed to iter()",
+        "None"
+      ],
+      "answer": 0,
+      "explain": "Generators in Python are their own iterators; calling iter(g) returns g directly.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "generator-expressions-q13",
+      "q": "What is the memory complexity of a generator expression over an iterable with N elements?",
+      "options": [
+        "O(N)",
+        "O(log N)",
+        "O(1)",
+        "O(N^2)"
+      ],
+      "answer": 2,
+      "explain": "Generators evaluate elements lazily on demand and consume O(1) constant memory regardless of N.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "generator-expressions-q14",
+      "q": "Which pair of dunder methods does a generator object implement to satisfy the Python iterator protocol?",
+      "options": [
+        "__iter__() and __next__()",
+        "__getitem__() and __len__()",
+        "__call__() and __yield__()",
+        "__enter__() and __exit__()"
+      ],
+      "answer": 0,
+      "explain": "Python's iterator protocol requires __iter__() to return the iterator itself and __next__() to yield successive elements or raise StopIteration.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "generator-expressions-q15",
+      "q": "What does this code print?<pre>g = (x for x in [1, 2, 3])\nprint(sum(g), sum(g))</pre>",
+      "options": [
+        "6 6",
+        "6 0",
+        "6 None",
+        "Error: generator already consumed"
+      ],
+      "answer": 1,
+      "explain": "The first sum(g) fully exhausts the generator, returning 6. The second sum(g) over the exhausted generator returns 0.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

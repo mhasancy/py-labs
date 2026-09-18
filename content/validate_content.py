@@ -23,7 +23,7 @@ module_files = sorted(
     key=lambda p: int(p.stem[1:])
 )
 for m_path in module_files:
-    data = json.loads(m_path.read_text())
+    data = json.loads(m_path.read_text(encoding="utf-8"))
     LESSON_IDS.extend(lesson["id"] for lesson in data["lessons"])
 
 CATEGORIES = ["builtin", "list", "dict", "string", "set", "tuple", "file"]
@@ -37,11 +37,12 @@ warnings: list[str] = []
 def run_python(source: str) -> tuple[str, str]:
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "snippet.py"
-        path.write_text(source)
+        path.write_text(source, encoding="utf-8")
         proc = subprocess.run(
             [sys.executable, str(path)],
             capture_output=True,
             text=True,
+            encoding="utf-8",
             timeout=30,
             cwd=tmp,
         )
@@ -56,12 +57,12 @@ def check_quizzes() -> int:
         if not path.exists():
             errors.append(f"missing quiz bank: quizzes/{lesson_id}.json")
             continue
-        bank = json.loads(path.read_text())
+        bank = json.loads(path.read_text(encoding="utf-8"))
         if bank.get("lessonId") != lesson_id:
             errors.append(f"{path.name}: lessonId mismatch")
         questions = bank.get("questions", [])
-        if len(questions) != 10:
-            errors.append(f"{path.name}: expected 10 questions, found {len(questions)}")
+        if len(questions) not in (10, 15):
+            errors.append(f"{path.name}: expected 10 or 15 questions, found {len(questions)}")
         answer_positions = Counter()
         kinds = Counter()
         diffs = Counter()
@@ -135,7 +136,7 @@ def check_reference() -> int:
         if not path.exists():
             errors.append(f"missing reference file: reference/{category}.json")
             continue
-        doc = json.loads(path.read_text())
+        doc = json.loads(path.read_text(encoding="utf-8"))
         docs[category] = doc
         for entry in doc.get("entries", []):
             eid = entry.get("id")

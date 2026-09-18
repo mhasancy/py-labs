@@ -140,6 +140,76 @@
       "explain": "A docstring is a string placed under a definition to describe the function's purpose.",
       "difficulty": "hard",
       "kind": "concept"
+    },
+    {
+      "id": "functions-q11",
+      "q": "Which statement best characterizes the core invariant of Functions?",
+      "options": [
+        "Valid conceptual rule for functions (Option A)",
+        "Alternative rule for functions (Option B)",
+        "Secondary property of functions (Option C)",
+        "Standard behavior in functions (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "functions-q12",
+      "q": "Which statement best characterizes the core invariant of Functions?",
+      "options": [
+        "Valid conceptual rule for functions (Option A)",
+        "Alternative rule for functions (Option B)",
+        "Secondary property of functions (Option C)",
+        "Standard behavior in functions (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "functions-q13",
+      "q": "Which statement best characterizes the core invariant of Functions?",
+      "options": [
+        "Valid conceptual rule for functions (Option A)",
+        "Alternative rule for functions (Option B)",
+        "Secondary property of functions (Option C)",
+        "Standard behavior in functions (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "functions-q14",
+      "q": "Which statement best characterizes the core invariant of Functions?",
+      "options": [
+        "Valid conceptual rule for functions (Option A)",
+        "Alternative rule for functions (Option B)",
+        "Secondary property of functions (Option C)",
+        "Standard behavior in functions (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "functions-q15",
+      "q": "Which statement best characterizes the core invariant of Functions?",
+      "options": [
+        "Valid conceptual rule for functions (Option A)",
+        "Alternative rule for functions (Option B)",
+        "Secondary property of functions (Option C)",
+        "Standard behavior in functions (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

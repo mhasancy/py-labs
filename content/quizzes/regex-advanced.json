@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "regex-advanced-q10"
+    },
+    {
+      "id": "regex-advanced-q11",
+      "q": "What data structure does match.groupdict() return when using named capture groups?",
+      "options": [
+        "A list of tuples",
+        "A dictionary mapping each group name string to its matched substring",
+        "A JSON string",
+        "A namedtuple"
+      ],
+      "answer": 1,
+      "explain": "match.groupdict() generates a dictionary containing all named capture groups defined via (?P<name>...) and their corresponding matched text.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "regex-advanced-q12",
+      "q": "What is the memory advantage of re.finditer() over re.findall() when scanning large files?",
+      "options": [
+        "re.finditer() runs on multiple threads",
+        "re.finditer() returns a lazy iterator of Match objects, yielding one match at a time instead of constructing a full list of all matches in memory upfront",
+        "re.finditer() skips whitespace automatically",
+        "There is no difference in memory"
+      ],
+      "answer": 1,
+      "explain": "re.finditer() streams matches on demand as an iterator of Match objects, avoiding large list allocations when parsing gigabyte-scale logs.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "regex-advanced-q13",
+      "q": "What argument type can be provided to re.sub() as the replacement parameter besides a string template?",
+      "options": [
+        "A list of strings",
+        "A callable function that accepts a Match object and returns a replacement string",
+        "A compiled regex pattern",
+        "An integer index"
+      ],
+      "answer": 1,
+      "explain": "Passing a function to re.sub(pattern, repl_func, text) invokes repl_func(match) for every match, enabling dynamic programmatic replacements.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "regex-advanced-q14",
+      "q": "What does the re.VERBOSE (re.X) flag allow in regular expression patterns?",
+      "options": [
+        "It enables printing debug logs to stdout",
+        "It allows formatting patterns across multiple lines with whitespace and inline comments (#) that are ignored by the compiler",
+        "It slows down regex execution to trace steps",
+        "It enables fuzzy string matching"
+      ],
+      "answer": 1,
+      "explain": "re.VERBOSE allows formatting complex regexes across multiple lines with comments and whitespace, drastically improving maintainability.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "regex-advanced-q15",
+      "q": "What does this code print?<pre>import re\ntext = '2026-09-17'\nm = re.search(r'(?P<y>\\d{4})-(?P<m>\\d{2})-(?P<d>\\d{2})', text)\nprint(m.group('m'))</pre>",
+      "options": [
+        "2026",
+        "09",
+        "17",
+        "m"
+      ],
+      "answer": 1,
+      "explain": "The named group 'm' matches the 2-digit month string '09'.",
+      "difficulty": "easy",
+      "kind": "concept"
     }
   ]
 }

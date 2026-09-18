@@ -1,0 +1,404 @@
+{
+  "lesson_id": "pathlib-files",
+  "module_id": "files-data",
+  "title": "Modern pathlib.Path: Object-Oriented Filesystem Paths",
+  "concept_explanation": "Master modern object-oriented file paths: pathlib.Path, cross-platform path building with the / operator, directory inspection, and globbing.",
+  "syntax_reference": "",
+  "worked_examples": [],
+  "common_pitfalls": [],
+  "real_world_examples": [],
+  "industry_case_study": "",
+  "exercises": [
+    {
+      "id": "pathlib-files-ex1",
+      "title": "Task 1: Modern Paths with pathlib",
+      "prompt": "Practice applying concepts from Modern Paths with pathlib in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for pathlib-files task 1\npass\n"
+    },
+    {
+      "id": "pathlib-files-ex2",
+      "title": "Task 2: Modern Paths with pathlib",
+      "prompt": "Practice applying concepts from Modern Paths with pathlib in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for pathlib-files task 2\npass\n"
+    },
+    {
+      "id": "pathlib-files-ex3",
+      "title": "Task 3: Modern Paths with pathlib",
+      "prompt": "Practice applying concepts from Modern Paths with pathlib in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for pathlib-files task 3\npass\n"
+    },
+    {
+      "id": "pathlib-files-ex4",
+      "title": "Task 4: Modern Paths with pathlib",
+      "prompt": "Practice applying concepts from Modern Paths with pathlib in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for pathlib-files task 4\npass\n"
+    }
+  ],
+  "practice_tasks": [],
+  "key_takeaways": [
+    "pathlib.Path provides an object-oriented, cross-platform interface for file paths.",
+    "The forward slash / operator chains paths naturally without platform-specific separator bugs.",
+    "Convenience methods .read_text() and .write_text() simplify reading and writing single files.",
+    "Use .glob(pattern) to scan directories and find matching files effortlessly."
+  ],
+  "summary_next_steps": "",
+  "cheat_sheet_reference": [
+    "file-read",
+    "file-write"
+  ],
+  "faq": [],
+  "time_estimate_minutes": 25,
+  "id": "pathlib-files",
+  "module": "files-data",
+  "order": 2,
+  "readingTime": 25,
+  "description": "Master modern, cross-platform, object-oriented filesystem path manipulation using Python's standard pathlib module. Deep-dive into Path construction with the / operator, metadata decomposition (name, stem, suffix, parts), direct read_text() and write_text() I/O, recursive directory globbing (rglob), directory tree creation with mkdir, and safe filesystem operations.",
+  "prerequisites": [
+    "file-handling",
+    "functions"
+  ],
+  "learningObjectives": [
+    "Understand the architectural advantages of pathlib.Path over legacy string-based os.path manipulation",
+    "Construct and combine cross-platform filesystem paths using the / division operator",
+    "Deconstruct file paths into components using .parent, .name, .stem, .suffix, and .suffixes",
+    "Perform rapid, zero-boilerplate text and binary I/O using .read_text(), .write_text(), and .open()",
+    "Create robust directory hierarchies using .mkdir(parents=True, exist_ok=True)",
+    "Search and filter directory trees with pattern-based matching using .glob() and .rglob()"
+  ],
+  "references": [
+    "file-read",
+    "file-write"
+  ],
+  "sections": [
+    {
+      "id": "pathlib-vs-ospath",
+      "title": "Why pathlib Replaces os.path",
+      "content": "<p>Historically in Python, paths were treated as ordinary strings, and manipulating them required importing multiple functions from the <code>os.path</code> module (such as <code>os.path.join()</code>, <code>os.path.split()</code>, <code>os.path.basename()</code>, and <code>os.path.splitext()</code>). This approach was clunky, verbose, and prone to cross-platform bugs because Windows uses backslashes (<code>\\</code>) while POSIX systems (Linux, macOS, Cloudflare Workers, and container runtimes) use forward slashes (<code>/</code>).</p><p>Introduced in Python 3.4 (PEP 428), the <strong><code>pathlib</code></strong> module elevates paths into first-class, object-oriented entities. Instead of passing strings to disparate utility functions, you instantiate a <code>Path</code> object that encapsulates path operations, filesystem queries, and direct I/O methods within a unified, intuitive API.</p>",
+      "codeExamples": [
+        {
+          "title": "Legacy os.path vs Modern pathlib.Path",
+          "code": "import os\nfrom pathlib import Path\n\n# Legacy string approach\nold_path = os.path.join('data', 'reports', '2026', 'sales.csv')\nold_ext = os.path.splitext(old_path)[1]\n\n# Modern object-oriented pathlib approach\nnew_path = Path('data') / 'reports' / '2026' / 'sales.csv'\nnew_ext = new_path.suffix\n\nprint(\"Modern path:\", new_path.as_posix())\nprint(\"Extracted extension:\", new_ext)\nprint(\"Matches legacy?\", new_ext == old_ext)",
+          "output": "Modern path: data/reports/2026/sales.csv\nExtracted extension: .csv\nMatches legacy? True",
+          "explanation": "The division operator (/) cleanly overloads path concatenation, producing clean, cross-platform Path objects without awkward string concatenation."
+        }
+      ]
+    },
+    {
+      "id": "path-construction-decomposition",
+      "title": "Constructing and Decomposing Paths",
+      "content": "<p>A <code>Path</code> object provides instant access to all facets of a filesystem route through dedicated property attributes:</p><ul><li><strong><code>.name</code>:</strong> The final path component including file extension (e.g. <code>'sales.csv'</code>).</li><li><strong><code>.stem</code>:</strong> The final path component without the final suffix (e.g. <code>'sales'</code>).</li><li><strong><code>.suffix</code>:</strong> The final extension with leading period (e.g. <code>'.csv'</code>).</li><li><strong><code>.suffixes</code>:</strong> A list of all extensions for multi-stage archives (e.g. <code>Path('archive.tar.gz').suffixes</code> returns <code>['.tar', '.gz']</code>).</li><li><strong><code>.parent</code>:</strong> A Path object representing the logical parent directory.</li><li><strong><code>.parents</code>:</strong> An immutable sequence of all ancestor directories, indexed from immediate parent (<code>parents[0]</code>) up to root.</li><li><strong><code>.parts</code>:</strong> A tuple containing each individual directory and filename segment.</li></ul>",
+      "codeExamples": [
+        {
+          "title": "Decomposing Path Metadata",
+          "code": "from pathlib import Path\n\narchive_path = Path('var') / 'backups' / 'database_2026.tar.gz'\n\nprint(\"Full name:\", archive_path.name)\nprint(\"Stem (minus last suffix):\", archive_path.stem)\nprint(\"Final suffix:\", archive_path.suffix)\nprint(\"All compound suffixes:\", archive_path.suffixes)\nprint(\"Immediate parent:\", archive_path.parent.as_posix())\nprint(\"Grandparent:\", archive_path.parents[1].as_posix())\nprint(\"Path segments tuple:\", archive_path.parts)",
+          "output": "Full name: database_2026.tar.gz\nStem (minus last suffix): database_2026.tar\nFinal suffix: .gz\nAll compound suffixes: ['.tar', '.gz']\nImmediate parent: var/backups\nGrandparent: var\nPath segments tuple: ('var', 'backups', 'database_2026.tar.gz')",
+          "explanation": "Path attributes provide semantic access to file metadata without fragile string slicing or regex manipulation."
+        }
+      ]
+    },
+    {
+      "id": "direct-file-io-methods",
+      "title": "Direct File I/O: read_text() & write_text()",
+      "content": "<p>For common read/write tasks, opening a full <code>with open(...)</code> context manager can feel repetitive. <code>pathlib.Path</code> provides concise built-in helper methods that handle opening, encoding, reading/writing, and closing automatically in a single atomic line:</p><ul><li><strong><code>path.write_text(data, encoding='utf-8')</code>:</strong> Writes a Unicode string to the file, creating or overwriting it.</li><li><strong><code>path.read_text(encoding='utf-8')</code>:</strong> Reads the complete file into a Unicode string.</li><li><strong><code>path.write_bytes(data)</code>:</strong> Writes raw <code>bytes</code> to disk in binary mode.</li><li><strong><code>path.read_bytes()</code>:</strong> Reads the entire file as a raw <code>bytes</code> object.</li><li><strong><code>path.open(mode='r', encoding='utf-8')</code>:</strong> Returns a standard stream context manager identical to <code>open(path, ...)</code>.</li></ul>",
+      "codeExamples": [
+        {
+          "title": "Rapid File I/O with Path Objects",
+          "code": "from pathlib import Path\nimport tempfile\n\nwith tempfile.TemporaryDirectory() as tmp:\n    config_file = Path(tmp) / 'settings.json'\n    \n    # One-liner write with explicit UTF-8\n    config_file.write_text('{\"debug\": true, \"env\": \"prod\"}', encoding='utf-8')\n    \n    # One-liner read\n    raw_json = config_file.read_text(encoding='utf-8')\n    print(\"Read text:\", raw_json)\n    print(\"File size:\", config_file.stat().st_size, \"bytes\")",
+          "output": "Read text: {\"debug\": true, \"env\": \"prod\"}\nFile size: 31 bytes",
+          "explanation": "read_text() and write_text() open, encode/decode, and close file descriptors deterministically in a single method invocation."
+        }
+      ]
+    },
+    {
+      "id": "directory-tree-operations",
+      "title": "Directory Management: mkdir, unlink, and exists",
+      "content": "<p>Interacting with directories and managing file existence is simplified with Path boolean methods:</p><ul><li><strong><code>path.exists()</code>:</strong> Returns <code>True</code> if the path points to an existing file, directory, or symlink.</li><li><strong><code>path.is_file()</code> / <code>path.is_dir()</code>:</strong> Distinguish between files and folders.</li><li><strong><code>path.mkdir(parents=True, exist_ok=True)</code>:</strong> Creates a directory. Setting <code>parents=True</code> creates missing parent folders (like <code>mkdir -p</code>). Setting <code>exist_ok=True</code> prevents raising <code>FileExistsError</code> if the directory already exists.</li><li><strong><code>path.unlink(missing_ok=True)</code>:</strong> Deletes a file. <code>missing_ok=True</code> suppresses <code>FileNotFoundError</code> if the file is already absent.</li><li><strong><code>path.rmdir()</code>:</strong> Removes an empty directory.</li></ul>",
+      "codeExamples": [
+        {
+          "title": "Creating Nested Directories Safely",
+          "code": "from pathlib import Path\nimport tempfile\n\nwith tempfile.TemporaryDirectory() as tmp:\n    app_cache = Path(tmp) / 'var' / 'cache' / 'sessions'\n    \n    # Safely create all intermediate directories\n    app_cache.mkdir(parents=True, exist_ok=True)\n    print(\"Cache directory created?\", app_cache.is_dir())\n    \n    # Creating it again does not raise an error thanks to exist_ok=True\n    app_cache.mkdir(parents=True, exist_ok=True)\n    print(\"Repeated mkdir succeeded without error.\")",
+          "output": "Cache directory created? True\nRepeated mkdir succeeded without error.",
+          "explanation": "Using parents=True and exist_ok=True makes directory creation idempotent and safe against race conditions."
+        }
+      ]
+    },
+    {
+      "id": "searching-globbing",
+      "title": "Directory Traversal: iterdir(), glob(), and rglob()",
+      "content": "<p>Inspecting directory contents and filtering files by pattern is a core task in build systems, data loaders, and web frameworks:</p><ul><li><strong><code>path.iterdir()</code>:</strong> Yields Path objects for all entries in the directory (non-recursive).</li><li><strong><code>path.glob(pattern)</code>:</strong> Matches files and directories against wildcard patterns (e.g. <code>'*.py'</code>, <code>'data_??.csv'</code>).</li><li><strong><code>path.rglob(pattern)</code>:</strong> <em>Recursive glob</em>: Traverses the directory and all of its subdirectories recursively, matching against the pattern. Equivalent to <code>path.glob('**/' + pattern)</code>.</li></ul>",
+      "codeExamples": [
+        {
+          "title": "Recursive Searching with rglob()",
+          "code": "from pathlib import Path\nimport tempfile\n\nwith tempfile.TemporaryDirectory() as tmp:\n    root = Path(tmp)\n    (root / 'src').mkdir()\n    (root / 'src' / 'app.py').write_text(\"# App\", encoding='utf-8')\n    (root / 'src' / 'utils.py').write_text(\"# Utils\", encoding='utf-8')\n    (root / 'tests').mkdir()\n    (root / 'tests' / 'test_app.py').write_text(\"# Test\", encoding='utf-8')\n    \n    # Recursively find all Python source files\n    python_files = sorted(p.name for p in root.rglob('*.py'))\n    print(\"Found Python files:\", python_files)",
+          "output": "Found Python files: ['app.py', 'test_app.py', 'utils.py']",
+          "explanation": "root.rglob('*.py') walks the directory tree recursively, returning lazy Path objects matching the search pattern."
+        }
+      ]
+    },
+    {
+      "id": "canonical-paths-pitfalls",
+      "title": "Canonical Resolution & Common Pitfalls",
+      "content": "<p>Working with relative paths can introduce security risks (like directory traversal attacks) and runtime bugs when working directories change:</p><ul><li><strong><code>path.resolve()</code>:</strong> Computes the absolute, canonical path, resolving any symbolic links and eliminating relative navigation segments (<code>'..'</code> and <code>'.'</code>).</li><li><strong>Common Pitfall: Suffix vs Suffixes:</strong> Accessing <code>.suffix</code> on <code>archive.tar.gz</code> yields only <code>'.gz'</code>. Use <code>.suffixes</code> to detect multiple extensions.</li><li><strong>Common Pitfall: String Slicing:</strong> Never use <code>str(path).split('/')</code>; always use <code>path.parts</code> or path properties to ensure Windows backslash compatibility.</li></ul>",
+      "codeExamples": [
+        {
+          "title": "Resolving Relative Paths to Canonical Absolutes",
+          "code": "from pathlib import Path\n\nrelative = Path('.') / 'src' / '..' / 'src' / 'main.py'\nprint(\"Raw path:\", relative.as_posix())\n\ncanonical = relative.resolve()\nprint(\"Is canonical path absolute?\", canonical.is_absolute())\nprint(\"Ends with main.py?\", canonical.name == 'main.py')",
+          "output": "Raw path: src/../src/main.py\nIs canonical path absolute? True\nEnds with main.py? True",
+          "explanation": "resolve() eliminates redundant dot segments and canonicalizes the path into an absolute reference."
+        }
+      ]
+    }
+  ],
+  "summary": "Python's pathlib module replaces legacy string-based path manipulation with an object-oriented, cross-platform architecture. Path objects chain intuitively with the / division operator and provide rich semantic properties (.name, .stem, .suffix, .suffixes, .parent, .parts). For lightweight file I/O, .read_text() and .write_text() eliminate context manager boilerplate. Directory trees can be created idempotently with .mkdir(parents=True, exist_ok=True) and traversed recursively with .rglob(). Path.resolve() canonicalizes routes and strips relative traversal artifacts.",
+  "keyTakeaways": [
+    "pathlib.Path provides an object-oriented, cross-platform interface for all filesystem paths.",
+    "Use the / division operator to chain and build paths cleanly across operating systems.",
+    "Deconstruct paths with .parent, .name, .stem, .suffix, and .parts.",
+    "Use .read_text(encoding='utf-8') and .write_text(...) for concise, zero-boilerplate file I/O.",
+    "Always use .mkdir(parents=True, exist_ok=True) for safe, idempotent directory creation.",
+    "Search directory trees recursively using .rglob(pattern) (equivalent to .glob('**/' + pattern)).",
+    "Use .resolve() to eliminate relative segments (..) and obtain absolute canonical paths."
+  ],
+  "quiz": [
+    {
+      "id": "pathlib-files-q1",
+      "q": "Which module provides the modern object-oriented filesystem path interface in Python?",
+      "options": [
+        "pathlib",
+        "os.path",
+        "sys.path",
+        "filepath"
+      ],
+      "answer": 0,
+      "explain": "The pathlib module (introduced in Python 3.4) offers the modern, object-oriented Path class.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "pathlib-files-q2",
+      "q": "What does this print?<pre>from pathlib import Path\np = Path(\"folder\") / \"data.txt\"\nprint(p.name)</pre>",
+      "options": [
+        "folder",
+        "data.txt",
+        "txt",
+        "folder/data.txt"
+      ],
+      "answer": 1,
+      "explain": "p.name returns the final path component with suffix: 'data.txt'.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "pathlib-files-q3",
+      "q": "Which method checks if a Path object points to an existing file or directory?",
+      "options": [
+        "p.is_here()",
+        "p.check()",
+        "p.exists()",
+        "p.is_valid()"
+      ],
+      "answer": 2,
+      "explain": "p.exists() returns True if the path points to an existing file or directory.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "pathlib-files-q4",
+      "q": "What does this print?<pre>from pathlib import Path\np = Path(\"script.py\")\nprint(p.suffix)</pre>",
+      "options": [
+        "script",
+        "script.py",
+        "py",
+        ".py"
+      ],
+      "answer": 3,
+      "explain": "p.suffix returns the file extension including the leading dot: '.py'.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "pathlib-files-q5",
+      "q": "What does the division operator / do when used with a Path object?",
+      "options": [
+        "Joins path components into a new Path object",
+        "Divides file size",
+        "Splits the file in half",
+        "Calculates file ratio"
+      ],
+      "answer": 0,
+      "explain": "Overloaded / operator cleanly concatenates path components (e.g. Path('dir') / 'file.txt').",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "pathlib-files-q6",
+      "q": "What does this print?<pre>from pathlib import Path\np = Path(\"docs/report.pdf\")\nprint(p.parent.name)</pre>",
+      "options": [
+        "report.pdf",
+        "docs",
+        "pdf",
+        "root"
+      ],
+      "answer": 1,
+      "explain": "p.parent is Path('docs'), and its .name is 'docs'.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "pathlib-files-q7",
+      "q": "Which line has a bug when reading text directly using a Path object p?",
+      "options": [
+        "text = p.read_text()",
+        "text = p.read_text(encoding='utf-8')",
+        "text = p.read_all_text()",
+        "with p.open() as f: text = f.read()"
+      ],
+      "answer": 2,
+      "explain": "The method is .read_text(), not .read_all_text().",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "pathlib-files-q8",
+      "q": "What does this print?<pre>from pathlib import Path\np = Path(\"archive.tar.gz\")\nprint(p.stem)</pre>",
+      "options": [
+        "archive",
+        "tar.gz",
+        "gz",
+        "archive.tar"
+      ],
+      "answer": 3,
+      "explain": "p.stem returns the final path component minus its last suffix: 'archive.tar'.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "pathlib-files-q9",
+      "q": "Which method on a Path object matches all files with a given wildcard pattern?",
+      "options": [
+        "p.glob()",
+        "p.find()",
+        "p.search()",
+        "p.filter()"
+      ],
+      "answer": 0,
+      "explain": "p.glob(pattern) yields all matching files (e.g. p.glob('*.py')).",
+      "difficulty": "hard",
+      "kind": "syntax"
+    },
+    {
+      "id": "pathlib-files-q10",
+      "q": "What does this print?<pre>from pathlib import Path\np = Path(\"src/lib/main.py\")\nprint(len(p.parts))</pre>",
+      "options": [
+        "2",
+        "3",
+        "1",
+        "15"
+      ],
+      "answer": 1,
+      "explain": "p.parts is ('src', 'lib', 'main.py'), with length 3.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    },
+    {
+      "id": "pathlib-files-q11",
+      "q": "Which attribute on a Path object returns all extensions for a file with compound suffixes like 'backup.tar.gz'?",
+      "options": [
+        "p.exts",
+        "p.all_suffixes",
+        "p.suffixes",
+        "p.extensions"
+      ],
+      "answer": 2,
+      "explain": "p.suffixes returns a list of all file extensions with leading periods, such as ['.tar', '.gz'].",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "pathlib-files-q12",
+      "q": "How can you create a nested directory tree with Path without raising an error if it already exists?",
+      "options": [
+        "p.mkdir(recursive=True)",
+        "p.mkdir(parents=True, exist_ok=True)",
+        "p.create_all()",
+        "p.ensure_dir()"
+      ],
+      "answer": 1,
+      "explain": "parents=True creates all missing parent directories, and exist_ok=True prevents FileExistsError if the directory already exists.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "pathlib-files-q13",
+      "q": "What is the function of Path.rglob('*.json')?",
+      "options": [
+        "It renames all JSON files in the directory",
+        "It searches the directory and all nested subdirectories recursively for files matching '*.json'",
+        "It reads all JSON files into memory",
+        "It validates the JSON syntax of files"
+      ],
+      "answer": 1,
+      "explain": "rglob() performs a recursive glob search across all descendants matching the pattern, equivalent to p.glob('**/*.json').",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "pathlib-files-q14",
+      "q": "Which method deletes a file and avoids raising FileNotFoundError if the file does not exist?",
+      "options": [
+        "p.remove(silent=True)",
+        "p.unlink(missing_ok=True)",
+        "p.delete(force=True)",
+        "p.erase()"
+      ],
+      "answer": 1,
+      "explain": "p.unlink(missing_ok=True) removes the target file without raising FileNotFoundError if it is absent.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "pathlib-files-q15",
+      "q": "What does Path.resolve() perform on a relative path?",
+      "options": [
+        "Converts all slashes to backslashes",
+        "Resolves symlinks, eliminates relative '..' segments, and returns an absolute canonical Path",
+        "Creates the file on disk if missing",
+        "Returns a boolean indicating if the path is valid"
+      ],
+      "answer": 1,
+      "explain": "resolve() resolves any symlinks and relative traversal segments (like '..'), returning the canonical absolute Path.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "pathlib-files-q16",
+      "q": "What does this code print?<pre>from pathlib import Path\np = Path('/a/b/c')\nprint(p.parent.parent.name)</pre>",
+      "options": [
+        "c",
+        "b",
+        "a",
+        "/"
+      ],
+      "answer": 2,
+      "explain": "p.parent is Path('/a/b'), and its parent is Path('/a'), whose .name is 'a'.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    }
+  ],
+  "exercise": {
+    "prompt": "<p>Using <code>pathlib.Path</code>, construct a path <code>p = Path(\"reports\") / \"finance\" / \"summary.csv\"</code>. Extract its extension using <code>p.suffix</code>, its file stem using <code>p.stem</code>, and print <code>Stem: summary, Ext: .csv</code>.</p>",
+    "starter": "from pathlib import Path\n\n# Construct path p\n# Print Stem: {stem}, Ext: {ext}\n",
+    "solution": "from pathlib import Path\n\np = Path(\"reports\") / \"finance\" / \"summary.csv\"\nprint(f\"Stem: {p.stem}, Ext: {p.suffix}\")\n",
+    "expectedOutput": "Stem: summary, Ext: .csv",
+    "hints": [
+      "p = Path('reports') / 'finance' / 'summary.csv'",
+      "p.stem gives 'summary' and p.suffix gives '.csv'",
+      "Print formatted using f-strings."
+    ],
+    "tests": "assert p.stem == 'summary', 'Stem must be summary.'\nassert p.suffix == '.csv', 'Suffix must be .csv.'\nassert OUTPUT.strip() == 'Stem: summary, Ext: .csv', 'Output must match exactly.'"
+  }
+}

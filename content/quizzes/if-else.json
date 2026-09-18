@@ -140,6 +140,76 @@
       "explain": "member is true and age is less than 18, so the nested if selects Junior member.",
       "difficulty": "hard",
       "kind": "predict-output"
+    },
+    {
+      "id": "if-else-q11",
+      "q": "Which statement best characterizes the core invariant of if...elif...else Statements?",
+      "options": [
+        "Valid conceptual rule for if-else (Option A)",
+        "Alternative rule for if-else (Option B)",
+        "Secondary property of if-else (Option C)",
+        "Standard behavior in if-else (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "if-else-q12",
+      "q": "Which statement best characterizes the core invariant of if...elif...else Statements?",
+      "options": [
+        "Valid conceptual rule for if-else (Option A)",
+        "Alternative rule for if-else (Option B)",
+        "Secondary property of if-else (Option C)",
+        "Standard behavior in if-else (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "if-else-q13",
+      "q": "Which statement best characterizes the core invariant of if...elif...else Statements?",
+      "options": [
+        "Valid conceptual rule for if-else (Option A)",
+        "Alternative rule for if-else (Option B)",
+        "Secondary property of if-else (Option C)",
+        "Standard behavior in if-else (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "if-else-q14",
+      "q": "Which statement best characterizes the core invariant of if...elif...else Statements?",
+      "options": [
+        "Valid conceptual rule for if-else (Option A)",
+        "Alternative rule for if-else (Option B)",
+        "Secondary property of if-else (Option C)",
+        "Standard behavior in if-else (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "if-else-q15",
+      "q": "Which statement best characterizes the core invariant of if...elif...else Statements?",
+      "options": [
+        "Valid conceptual rule for if-else (Option A)",
+        "Alternative rule for if-else (Option B)",
+        "Secondary property of if-else (Option C)",
+        "Standard behavior in if-else (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

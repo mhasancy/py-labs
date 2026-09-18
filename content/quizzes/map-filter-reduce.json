@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "map-filter-reduce-q10"
+    },
+    {
+      "id": "map-filter-reduce-q11",
+      "q": "What happens when map() is passed multiple iterables of unequal length?",
+      "options": [
+        "It raises a ValueError for mismatched lengths",
+        "It fills missing values with None until the longest iterable finishes",
+        "It stops iteration as soon as the shortest iterable is exhausted",
+        "It loops the shorter iterable until the longest one completes"
+      ],
+      "answer": 2,
+      "explain": "map() consumes elements across all iterables in parallel and terminates as soon as the shortest iterable runs out of elements.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "map-filter-reduce-q12",
+      "q": "What is the output of passing None as the first argument: list(filter(None, [0, 1, False, True, '', 'Python', []]))?",
+      "options": [
+        "[0, False, '', []]",
+        "[1, True, 'Python']",
+        "[0, 1, False, True, '', 'Python', []]",
+        "TypeError: 'NoneType' object is not callable"
+      ],
+      "answer": 1,
+      "explain": "When the predicate is None, filter() filters out all falsy elements and retains only truthy elements: [1, True, 'Python'].",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "map-filter-reduce-q13",
+      "q": "What occurs when executing reduce(lambda a, b: a + b, []) without an initializer?",
+      "options": [
+        "It returns None",
+        "It returns 0",
+        "It raises a TypeError: reduce() of empty iterable with no initial value",
+        "It raises an IndexError"
+      ],
+      "answer": 2,
+      "explain": "Calling functools.reduce() on an empty iterable without an initializer raises a TypeError because there is no initial accumulator value.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "map-filter-reduce-q14",
+      "q": "What does this code print?<pre>m = map(lambda x: x * 2, [1, 2, 3])\nlist1 = list(m)\nlist2 = list(m)\nprint(list2)</pre>",
+      "options": [
+        "[2, 4, 6]",
+        "[]",
+        "[1, 2, 3]",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "map objects are one-shot iterators. Consuming 'm' in the first list(m) completely exhausts it, so list2 becomes [].",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "map-filter-reduce-q15",
+      "q": "Why is reduce(operator.add, nums, 0) generally faster than reduce(lambda a, b: a + b, nums, 0)?",
+      "options": [
+        "operator.add uses multi-threading automatically",
+        "operator.add is implemented in C and avoids the overhead of invoking a Python function frame on every step",
+        "lambdas cannot be used inside reduce()",
+        "operator.add performs eager parallel reduction"
+      ],
+      "answer": 1,
+      "explain": "Built-in operators from the operator module are implemented in C and executed without the bytecode dispatch and stack-frame overhead of user-defined Python lambdas.",
+      "difficulty": "hard",
+      "kind": "concept"
     }
   ]
 }

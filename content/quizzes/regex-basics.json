@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "regex-basics-q10"
+    },
+    {
+      "id": "regex-basics-q11",
+      "q": "What is the critical distinction between re.search() and re.match()?",
+      "options": [
+        "re.search() is case-insensitive; re.match() is case-sensitive",
+        "re.match() only checks for a match at the very beginning of the string, while re.search() scans the entire string for the first match",
+        "re.search() returns all matches; re.match() returns only the first",
+        "There is no difference; re.match() is a deprecated alias"
+      ],
+      "answer": 1,
+      "explain": "re.match() matches strictly anchored at index 0 of the string, whereas re.search() searches across all character indices for the first match.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "regex-basics-q12",
+      "q": "What does re.fullmatch(r'\\d{3}', '123abc') return?",
+      "options": [
+        "<re.Match object>",
+        "None",
+        "'123'",
+        "3"
+      ],
+      "answer": 1,
+      "explain": "re.fullmatch() succeeds only if the entire string matches the pattern. Because '123abc' contains trailing letters, it returns None.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "regex-basics-q13",
+      "q": "What does adding a question mark after a quantifier (e.g. .*? or .+?) accomplish?",
+      "options": [
+        "It makes the quantifier optional",
+        "It turns the quantifier into non-greedy (lazy) matching, causing it to consume as few characters as possible to satisfy the match",
+        "It enables case-insensitive matching",
+        "It causes a SyntaxError"
+      ],
+      "answer": 1,
+      "explain": "Standard quantifiers (* and +) are greedy, consuming the maximum matching text. Appending ? makes them lazy/minimal.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "regex-basics-q14",
+      "q": "Why is re.compile(pattern) recommended when matching patterns repeatedly inside loops?",
+      "options": [
+        "It turns the regex into machine code on disk",
+        "It pre-compiles the pattern into an internal bytecode Pattern object, avoiding repetitive compilation overhead on each iteration",
+        "It prevents memory leaks in Python 3.12",
+        "It allows matching Unicode strings"
+      ],
+      "answer": 1,
+      "explain": "Compiling with re.compile() caches the regex automaton upfront, improving performance during high-throughput loop operations.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "regex-basics-q15",
+      "q": "What does this code print?<pre>import re\ntext = 'order-42'\nm = re.search(r'\\d+', text)\nprint(m.group(), m.start())</pre>",
+      "options": [
+        "42 0",
+        "42 6",
+        "order 0",
+        "42 5"
+      ],
+      "answer": 1,
+      "explain": "The digits '42' begin at index 6 in 'order-42', so m.group() is '42' and m.start() is 6.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

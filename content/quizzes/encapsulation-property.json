@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "encapsulation-property-q10"
+    },
+    {
+      "id": "encapsulation-property-q11",
+      "q": "Why is Python's double-underscore name mangling (__attr) not considered a true private security mechanism?",
+      "options": [
+        "It gets erased during garbage collection",
+        "The attribute is merely renamed to _ClassName__attr in the instance namespace and can still be accessed or modified directly",
+        "Subclasses automatically un-mangle the name",
+        "Double underscores are ignored by the compiler in Python 3"
+      ],
+      "answer": 1,
+      "explain": "Name mangling exists solely to prevent accidental namespace collisions in inheritance hierarchies, not to enforce security. The attribute is stored as _ClassName__attr and remains accessible.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "encapsulation-property-q12",
+      "q": "Why is it best practice to assign 'self.attribute = value' inside __init__ when a @property setter exists?",
+      "options": [
+        "It runs faster than setting the private attribute directly",
+        "It channels constructor arguments directly through the property setter validation logic, preventing invalid initial state without duplicate code",
+        "Python syntax requires calling the setter in __init__",
+        "It creates a class attribute instead of an instance attribute"
+      ],
+      "answer": 1,
+      "explain": "Assigning to the property inside __init__ ensures all initialization data undergoes the exact same boundary and type validation enforced during later mutations.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "encapsulation-property-q13",
+      "q": "What happens if code executes 'del obj.data' on an instance where the property 'data' has no defined @data.deleter?",
+      "options": [
+        "Python deletes the underlying private variable automatically",
+        "Python raises an AttributeError: property 'data' of 'ClassName' object has no deleter",
+        "The property evaluates to None thereafter",
+        "It issues a RuntimeWarning and continues"
+      ],
+      "answer": 1,
+      "explain": "Attempting to delete a property that lacks an explicit deleter method raises an AttributeError.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "encapsulation-property-q14",
+      "q": "What built-in function forms the underlying foundation of the @property decorator?",
+      "options": [
+        "property(fget=None, fset=None, fdel=None, doc=None)",
+        "attribute(getter, setter)",
+        "descriptor(get, set)",
+        "bind(fget, fset)"
+      ],
+      "answer": 0,
+      "explain": "The @property syntax is syntactic sugar for the built-in property(fget, fset, fdel, doc) descriptor constructor.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "encapsulation-property-q15",
+      "q": "What does this code print?<pre>class Box:\n    def __init__(self, size):\n        self.size = size\n    @property\n    def size(self):\n        return self._size\n    @size.setter\n    def size(self, val):\n        self._size = max(0, val)\nb = Box(-10)\nprint(b.size)</pre>",
+      "options": [
+        "-10",
+        "0",
+        "None",
+        "ValueError"
+      ],
+      "answer": 1,
+      "explain": "In __init__, self.size = -10 triggers the size setter, which computes max(0, -10) = 0 and assigns it to self._size.",
+      "difficulty": "easy",
+      "kind": "concept"
     }
   ]
 }

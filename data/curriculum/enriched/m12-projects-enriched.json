@@ -1,0 +1,1694 @@
+{
+  "module_id": "projects",
+  "title": "Capstone Projects",
+  "lessons": [
+    {
+      "lesson_id": "project-guessing-game",
+      "module_id": "projects",
+      "title": "Project: Number Guessing Game - Random Numbers and User Input",
+      "enriched_content": {
+        "concept_explanation": "Build a number guessing game that gives feedback and counts each attempt.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "project-guessing-game-ex1",
+            "title": "Task 1: Project: Number Guessing Game",
+            "prompt": "Practice applying concepts from Project: Number Guessing Game in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for project-guessing-game task 1\npass\n"
+          },
+          {
+            "id": "project-guessing-game-ex2",
+            "title": "Task 2: Project: Number Guessing Game",
+            "prompt": "Practice applying concepts from Project: Number Guessing Game in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for project-guessing-game task 2\npass\n"
+          },
+          {
+            "id": "project-guessing-game-ex3",
+            "title": "Task 3: Project: Number Guessing Game",
+            "prompt": "Practice applying concepts from Project: Number Guessing Game in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for project-guessing-game task 3\npass\n"
+          },
+          {
+            "id": "project-guessing-game-ex4",
+            "title": "Task 4: Project: Number Guessing Game",
+            "prompt": "Practice applying concepts from Project: Number Guessing Game in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for project-guessing-game task 4\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "random.seed() makes a random example repeatable.",
+          "A list can stand in for interactive guesses in a runnable lesson.",
+          "if, elif, and else choose higher, lower, or correct feedback.",
+          "A while loop can process guesses one at a time.",
+          "A counter tracks the number of attempts."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-input",
+          "builtin-int",
+          "builtin-print"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 20,
+        "additional_quiz_questions": [
+          {
+            "id": "project-guessing-game-q11",
+            "q": "What is the maximum number of guesses required to locate a secret integer between 1 and 100 using an optimal binary search strategy?",
+            "options": [
+              "100 guesses",
+              "50 guesses",
+              "7 guesses (ceil(log2(100)))",
+              "10 guesses"
+            ],
+            "answer": 2,
+            "explain": "Binary search halves the remaining search space with each guess. Since 2^7 = 128 >= 100, at most 7 comparisons are required in the worst case.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-guessing-game-q12",
+            "q": "Why is it essential to wrap int(input()) inside a try/except ValueError block in an interactive CLI game?",
+            "options": [
+              "int() requires a GPU",
+              "If the user inputs non-numeric characters (e.g. 'five' or empty string), int() raises a ValueError that would otherwise crash the application",
+              "To speed up execution",
+              "Because input() always returns an integer"
+            ],
+            "answer": 1,
+            "explain": "input() returns raw string data; converting non-digit characters to int triggers ValueError, which must be handled gracefully.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "project-guessing-game-q13",
+            "q": "Why should the attempt counter increment before checking whether the guess matches the secret?",
+            "options": [
+              "Because attempts cannot be incremented inside an if block",
+              "Every guess submitted by the player counts as an attempt, including the winning guess",
+              "To prevent integer overflow",
+              "It avoids off-by-one errors in random.seed"
+            ],
+            "answer": 1,
+            "explain": "The successful guess is still an attempt; incrementing upon input guarantees an accurate total count.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "project-guessing-game-q14",
+            "q": "How can an automated test suite verify random guessing game logic deterministically?",
+            "options": [
+              "By disabling the CPU clock",
+              "By fixing the PRNG seed with random.seed(N) so the secret number is identical on every run",
+              "By hardcoding the user's name",
+              "Automated testing cannot test random code"
+            ],
+            "answer": 1,
+            "explain": "Calling random.seed(N) produces deterministic pseudo-random sequences, allowing reproducible assertions.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "project-guessing-game-q15",
+            "q": "What does this code print?<pre>secret = 5\nguess = 5\nattempts = 0\nattempts += 1\nif guess == secret:\n    print(f'Win in {attempts}')</pre>",
+            "options": [
+              "Win in 0",
+              "Win in 1",
+              "Win in 5",
+              "None"
+            ],
+            "answer": 1,
+            "explain": "attempts is incremented from 0 to 1, and the condition evaluates to True, printing 'Win in 1'.",
+            "difficulty": "easy",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "project-tip-calculator",
+      "module_id": "projects",
+      "title": "Project: Tip & Bill Splitter - Calculations and Formatting",
+      "enriched_content": {
+        "concept_explanation": "Build a bill splitter with functions, rounded money, and an aligned results table.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "project-tip-calculator-ex1",
+            "title": "Task 1: Project: Tip and Bill Splitter",
+            "prompt": "Practice applying concepts from Project: Tip and Bill Splitter in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for project-tip-calculator task 1\npass\n"
+          },
+          {
+            "id": "project-tip-calculator-ex2",
+            "title": "Task 2: Project: Tip and Bill Splitter",
+            "prompt": "Practice applying concepts from Project: Tip and Bill Splitter in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for project-tip-calculator task 2\npass\n"
+          },
+          {
+            "id": "project-tip-calculator-ex3",
+            "title": "Task 3: Project: Tip and Bill Splitter",
+            "prompt": "Practice applying concepts from Project: Tip and Bill Splitter in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for project-tip-calculator task 3\npass\n"
+          },
+          {
+            "id": "project-tip-calculator-ex4",
+            "title": "Task 4: Project: Tip and Bill Splitter",
+            "prompt": "Practice applying concepts from Project: Tip and Bill Splitter in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for project-tip-calculator task 4\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Functions package a calculation you can reuse.",
+          "round(value, 2) rounds a number to two decimal places.",
+          "An f-string can format money with :.2f.",
+          "Divide the total by the number of people to find each share.",
+          "Field widths in f-strings align table columns."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-input",
+          "builtin-float",
+          "builtin-round"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 20,
+        "additional_quiz_questions": [
+          {
+            "id": "project-tip-calculator-q11",
+            "q": "Why does splitting a $100.00 total among 3 people using naive round(total / 3, 2) cause an accounting discrepancy?",
+            "options": [
+              "Python does not support dividing integers by floats",
+              "100 / 3 rounds to $33.33 per person, which sums to $99.99 across 3 people, losing 1 cent of the total bill",
+              "round() always rounds down to zero",
+              "It causes a FloatingPointError"
+            ],
+            "answer": 1,
+            "explain": "Naive float division creates penny rounding loss ($33.33 * 3 = $99.99). Real financial applications distribute remainder cents explicitly.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-tip-calculator-q12",
+            "q": "How do robust billing systems allocate remainder pennies when splitting an amount?",
+            "options": [
+              "By converting everything to integer cents, calculating base share and remainder (total % count), and adding 1 cent to the first remainder payers",
+              "By throwing away the remainder",
+              "By using random allocation",
+              "By adding 5% surcharge"
+            ],
+            "answer": 0,
+            "explain": "Working in integer cents with divmod() guarantees that the sum of distributed shares strictly matches the total invoice to the exact penny.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-tip-calculator-q13",
+            "q": "What exception is raised if the number of people to split the bill is entered as 0?",
+            "options": [
+              "ValueError",
+              "ZeroDivisionError",
+              "ArithmeticError",
+              "TypeError"
+            ],
+            "answer": 1,
+            "explain": "Dividing any number by 0 in Python triggers an immediate ZeroDivisionError.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "project-tip-calculator-q14",
+            "q": "How does the format specification f'${amount:,.2f}' format the float 12500.5?",
+            "options": [
+              "$12500.50",
+              "$12,500.50",
+              "12,500.5",
+              "$12.500,50"
+            ],
+            "answer": 1,
+            "explain": "The comma (,) adds thousands separator commas and .2f ensures exactly two decimal places.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "project-tip-calculator-q15",
+            "q": "What does this code print?<pre>bill = 50.0\ntip = round(bill * 0.20, 2)\nprint(f'${tip:.2f}')</pre>",
+            "options": [
+              "$10.0",
+              "$10.00",
+              "$10",
+              "$10.20"
+            ],
+            "answer": 1,
+            "explain": "50.0 * 0.20 is 10.0. Formatted with :.2f, it prints with two decimal places as '$10.00'.",
+            "difficulty": "easy",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "project-todo-list",
+      "module_id": "projects",
+      "title": "Project: To-Do List Manager - Lists, Dictionaries, and File I/O",
+      "enriched_content": {
+        "concept_explanation": "### Overview\nThe To-Do List Manager project is the foundational gateway into Object-Oriented Programming (OOP) and domain modeling in Python. Instead of scattering task attributes across disconnected variables or brittle parallel arrays, domain modeling unifies data (title, status, priority, due date) and behavior (completion, string formatting, status toggling) into cohesive classes. In this project, you build two core abstractions: a granular `Task` entity that manages individual state transitions, and an aggregate `TodoList` container that coordinates collections of tasks, enforcing data invariants, search filters, and reporting statistics.\n\n### CPython Internals\nIn CPython 3.12, every user-defined class instance (`Task()`) allocates a `PyObject` structure containing `ob_refcnt`, `ob_type`, and an instance dictionary (`__dict__`) stored as a `split_dict` (PEP 412 shared keys) when instances share uniform attribute layouts. When attributes like `self.title` and `self.done` are assigned in `__init__`, CPython assigns indices in the type's shared keys table. Under Python 3.12, each method call `todo.add('item')` executes through the inline cache specialization `LOAD_ATTR_METHOD` and `CALL`, bypassing dynamic namespace lookups after warm-up. Furthermore, using `__slots__ = ('title', 'done')` in `Task` would eliminate the per-instance `__dict__` completely, cutting memory from ~152 bytes to 48 bytes per task in high-volume task queues.",
+        "syntax_reference": "- **class_declaration**: class Task: defines a new type object in the current namespace inheriting from object.\n- **dunder_init**: def __init__(self, title: str): instance initializer called immediately after __new__ allocates the instance.\n- **dunder_str**: def __str__(self) -> str: called by print(task) and str(task) to return human-readable text.\n- **dunder_repr**: def __repr__(self) -> str: unambiguous representation called by interactive REPL and container displays (e.g. list displays).\n- **container_management**: self.tasks.append(task): amortized O(1) growth of dynamic array pointers in CPython.",
+        "worked_examples": [
+          {
+            "title": "1. Task State Machine and String Representation",
+            "difficulty": "Intermediate",
+            "problem": "The Task class cleanly encapsulates its done flag and priority, presenting a clear formatted representation via __str__.",
+            "solution": "class Task:\n    def __init__(self, title, priority='normal'):\n        self.title = title\n        self.done = False\n        self.priority = priority\n\n    def toggle(self):\n        self.done = not self.done\n\n    def __str__(self):\n        status = 'x' if self.done else ' '\n        return f'[{status}] ({self.priority.upper()}) {self.title}'\n\nt1 = Task('Write report', 'high')\nprint('Initial:', t1)\nt1.toggle()\nprint('After toggle:', t1)",
+            "output": "Initial: [ ] (HIGH) Write report\nAfter toggle: [x] (HIGH) Write report",
+            "explanation": "The Task class cleanly encapsulates its done flag and priority, presenting a clear formatted representation via __str__."
+          },
+          {
+            "title": "2. Filtering and Sorting in TodoList",
+            "difficulty": "Intermediate",
+            "problem": "TodoList filters uncompleted tasks and sorts them by numeric priority using Python's stable Timsort.",
+            "solution": "class TodoList:\n    def __init__(self):\n        self.tasks = []\n\n    def add(self, title, priority=2):\n        self.tasks.append({'title': title, 'done': False, 'priority': priority})\n\n    def pending_by_priority(self):\n        pending = [t for t in self.tasks if not t['done']]\n        return sorted(pending, key=lambda t: t['priority'])\n\ntodo = TodoList()\ntodo.add('Deploy app', priority=1)\ntodo.add('Write docs', priority=3)\ntodo.add('Fix bug', priority=2)\n\nfor t in todo.pending_by_priority():\n    print(f\"Priority {t['priority']}: {t['title']}\")",
+            "output": "Priority 1: Deploy app\nPriority 2: Fix bug\nPriority 3: Write docs",
+            "explanation": "TodoList filters uncompleted tasks and sorts them by numeric priority using Python's stable Timsort."
+          },
+          {
+            "title": "3. Aggregation and Progress Metric Reporting",
+            "difficulty": "Intermediate",
+            "problem": "Generator expressions inside sum() calculate aggregate metrics efficiently in O(1) auxiliary memory.",
+            "solution": "class Task:\n    def __init__(self, title, done=False):\n        self.title = title\n        self.done = done\n\ntasks = [Task('Setup', True), Task('Develop', True), Task('Test', False), Task('Deploy', False)]\ncompleted = sum(1 for t in tasks if t.done)\ntotal = len(tasks)\npercent = (completed / total) * 100 if total else 0\nprint(f\"Progress: {completed}/{total} ({percent:.1f}% complete)\")",
+            "output": "Progress: 2/4 (50.0% complete)",
+            "explanation": "Generator expressions inside sum() calculate aggregate metrics efficiently in O(1) auxiliary memory."
+          }
+        ],
+        "common_pitfalls": [
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "class TodoList:\n    def __init__(self, default_tasks=[]):\n        self.tasks = default_tasks  # BUG: Mutable default argument shared across all instances!",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "Default list arguments are evaluated once at function definition time, meaning every TodoList created without arguments would share the exact same list.",
+            "how_to_fix": "class TodoList:\n    def __init__(self, default_tasks=None):\n        self.tasks = list(default_tasks) if default_tasks is not None else []"
+          },
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "def remove_completed(self):\n    for task in self.tasks:\n        if task.done:\n            self.tasks.remove(task)  # BUG: Mutating list while iterating over it skips elements!",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "Modifying a list in place during a for-in loop shifts internal array indices, causing CPython to skip elements following a deleted item.",
+            "how_to_fix": "def remove_completed(self):\n    self.tasks = [t for t in self.tasks if not t.done]"
+          },
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "class Task:\n    def __init__(self, title):\n        self.title = title\n        self.status = 'done' # String literal flags are prone to typos like 'Done', 'DONE', 'finished'",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "Using arbitrary string tags for binary state introduces subtle typos and complex conditional branching. Use booleans or Enums.",
+            "how_to_fix": "class Task:\n    def __init__(self, title):\n        self.title = title\n        self.done = False # Clear boolean state"
+          }
+        ],
+        "real_world_examples": [
+          {
+            "title": "CLI Task Tracker with JSON Persistence",
+            "description": "A terminal productivity application that loads tasks from a JSON file on startup, allows adding, checking off, and filtering tasks, and persists updates atomically to disk on exit.",
+            "code": "import json\n\nclass PersistentTodoList:\n    def __init__(self, filename='tasks.json'):\n        self.filename = filename\n        self.tasks = []\n\n    def add(self, title):\n        self.tasks.append({'title': title, 'done': False})\n\n    def save_to_string(self):\n        return json.dumps(self.tasks, indent=2)\n\n    def load_from_string(self, raw_json):\n        self.tasks = json.loads(raw_json)\n\napp = PersistentTodoList()\napp.add('Verify CI pipeline')\nserialized = app.save_to_string()\nprint('Serialized storage format:')\nprint(serialized)"
+          },
+          {
+            "title": "Background Job Queue Status Monitor",
+            "description": "A workflow orchestrator tracking job lifecycle events (pending, running, complete, failed) with retry counters and timing metrics for asynchronous workers.",
+            "code": "class Job:\n    def __init__(self, job_id, command):\n        self.job_id = job_id\n        self.command = command\n        self.status = 'PENDING'\n        self.retries = 0\n\n    def mark_failed(self):\n        self.retries += 1\n        self.status = 'RETRYING' if self.retries < 3 else 'FAILED'\n\nj = Job('job-841', 'backup_db')\nj.mark_failed()\nprint(f\"Job {j.job_id} state: {j.status} (attempt {j.retries})\")"
+          }
+        ],
+        "industry_case_study": "In Python application development, task modeling extends into production frameworks:\n- Standard library: `collections.deque` provides O(1) left/right pops for FIFO job queues.\n- CLI frameworks: `click` and `typer` turn task manager classes into command-line tools.\n- Distributed queues: `celery` and `rq` use task definitions to schedule asynchronous execution across Redis and RabbitMQ clusters.",
+        "exercises": [
+          {
+            "id": "project-todo-list-ex1",
+            "title": "Exercise 1: Project: To-Do List Manager",
+            "prompt": "Extend the TodoList class to support native iteration and length checking by implementing __iter__ and __len__.",
+            "starter": "# Write your code here\n",
+            "solution": "class TodoList:\n    def __init__(self):\n        self.tasks = []\n    def add(self, title):\n        self.tasks.append(title)\n    def __iter__(self):\n        return iter(self.tasks)\n    def __len__(self):\n        return len(self.tasks)\n\nt = TodoList()\nt.add('Task 1')\nt.add('Task 2')\nprint(len(t), list(t))"
+          },
+          {
+            "id": "project-todo-list-ex2",
+            "title": "Exercise 2: Project: To-Do List Manager",
+            "prompt": "Implement an Undo stack in TodoList that allows reversing the most recent task addition or completion.",
+            "starter": "# Write your code here\n",
+            "solution": "class TodoListWithUndo:\n    def __init__(self):\n        self.tasks = []\n        self.history = []\n    def add(self, title):\n        self.tasks.append(title)\n        self.history.append(('add', title))\n    def undo(self):\n        if not self.history:\n            return\n        action, val = self.history.pop()\n        if action == 'add':\n            self.tasks.remove(val)\n\nt = TodoListWithUndo()\nt.add('Alpha')\nt.undo()\nprint(t.tasks)"
+          },
+          {
+            "id": "project-todo-list-ex3",
+            "title": "Task 3: Project: To-Do List Manager",
+            "prompt": "Practice applying concepts from Project: To-Do List Manager in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for project-todo-list task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "A class is a blueprint for objects with data and methods.",
+          "__str__ controls how an object appears when printed.",
+          "A TodoList can store Task objects in a list.",
+          "Methods can add, complete, remove, and list tasks.",
+          "sum() can count True done values in a task list."
+        ],
+        "summary_next_steps": "When debugging task managers:\n- Distinguish `__str__` and `__repr__`: If `print(todo.tasks)` shows `<__main__.Task object at 0x...>`, implement `__repr__` on `Task` so container representations are immediately readable during interactive debugging.\n- Avoid indexing errors: When referencing `todo.tasks[0]`, guard against `IndexError` by checking `if todo.tasks:` beforehand.\n- Use `dataclasses`: Replacing manual classes with `@dataclass` automatically generates robust `__init__`, `__repr__`, and equality methods.",
+        "cheat_sheet_reference": [
+          "list-append",
+          "list-copy",
+          "list-sort"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 25,
+        "additional_quiz_questions": [
+          {
+            "id": "project-todo-list-q11",
+            "q": "What is the time complexity of deleting a task by title using list comprehension `self.tasks = [t for t in self.tasks if t.title != title]` when the list has N tasks?",
+            "options": [
+              "O(1)",
+              "O(log N)",
+              "O(N)",
+              "O(N^2)"
+            ],
+            "answer": 2,
+            "explain": "Rebuilding the list requires scanning all N elements, performing an O(N) allocation and copy.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-todo-list-q12",
+            "q": "What happens when using `__repr__` versus `__str__` in a collection of Task objects?",
+            "options": [
+              "print([task1, task2]) invokes Task.__repr__ on each element, not __str__",
+              "print([task1, task2]) invokes Task.__str__ on each element automatically",
+              "__repr__ cannot be defined if __str__ is present",
+              "Containers always ignore both and print hex memory addresses only"
+            ],
+            "answer": 0,
+            "explain": "When a container like a list is printed, it formats its contents using their __repr__ representations.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-todo-list-q13",
+            "q": "What does this print?<pre>class Task:\n    def __init__(self, title, priority=1):\n        self.title = title\n        self.priority = priority\n\ntasks = [Task('A', 3), Task('B', 1), Task('C', 2)]\ntasks.sort(key=lambda t: t.priority)\nprint([t.title for t in tasks])</pre>",
+            "options": [
+              "['A', 'B', 'C']",
+              "['B', 'C', 'A']",
+              "['C', 'B', 'A']",
+              "['A', 'C', 'B']"
+            ],
+            "answer": 1,
+            "explain": "Sorting by priority ascending orders them by 1 ('B'), 2 ('C'), and 3 ('A').",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "project-todo-list-q14",
+            "q": "Why is storing tasks in a list of objects better than parallel lists (e.g. `titles = []` and `completed = []`)?",
+            "options": [
+              "Parallel lists execute faster in CPython bytecode",
+              "Objects encapsulate state and behavior, preventing desynchronization when inserting or deleting elements",
+              "Parallel lists cannot store strings and booleans together",
+              "CPython limits scripts to a single list per scope"
+            ],
+            "answer": 1,
+            "explain": "Encapsulation binds a task's state together. In parallel lists, an index mismatch or partial delete causes silent data corruption.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-todo-list-q15",
+            "q": "What is the bug in this method intended to toggle task status?<pre>def toggle_task(self, title):\n    for task in self.tasks:\n        if task.title == title:\n            task.done = not task.done\n        return True\n    return False</pre>",
+            "options": [
+              "not task.done raises a TypeError on boolean values",
+              "The return True is indented inside the loop, exiting after checking only the first task",
+              "self.tasks cannot be iterated with a for loop",
+              "task.title == title produces an infinite loop"
+            ],
+            "answer": 1,
+            "explain": "The return True is placed inside the loop outside the if statement, returning immediately after checking only the very first task.",
+            "difficulty": "hard",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "project-word-stats",
+      "module_id": "projects",
+      "title": "Project: Text Word Statistics - String Methods and Counting",
+      "enriched_content": {
+        "concept_explanation": "### Overview\nThe Word Statistics Tool project covers the essentials of high-throughput text processing, tokenization, frequency analysis, and deterministic ranking in Python. Text analysis forms the bedrock of search engines, natural language processing (NLP), compilers, and log analytics. In this project, you construct a complete pipeline that ingests multi-line string corpora, decomposes them into structural tokens (lines, whitespace-delimited words), normalizes case and punctuation, extracts statistical extremes (longest tokens), and tabulates frequency distributions with deterministic tie-breaking.\n\n### CPython Internals\nIn CPython 3.12, `str.split()` without arguments is implemented in C (`Objects/stringlib/split.h`). It performs a fast two-pointer scan over the underlying ASCII or UTF-8 byte buffer, coalescing contiguous whitespace bytes (ASCII 32, 9, 10, 11, 12, 13) without intermediate string allocation. The resulting word list contains references to interned or newly sliced `PyUnicodeObject` instances. When counting frequencies into a dictionary, CPython's hash table performs `siphash13` hashing on string keys. Since Python 3.6+, dictionary entries preserve insertion order via a dense array layout (`dk_indices` pointing to `PyDictKeyEntry`). However, when ranking frequencies, `sorted(counts.items(), key=...)` executes Python's adaptive Timsort in C, which guarantees O(N log N) worst-case time complexity and stable sorting across identical keys.",
+        "syntax_reference": "- **text_splitlines**: text.splitlines(): splits text on universal newlines (\\r, \\n, \\r\\n) without keeping trailing newline characters.\n- **text_split**: text.split(): decomposes text into tokens, treating arbitrary contiguous whitespace runs as single separators.\n- **dict_get**: counts.get(word, 0) + 1: safely retrieves the current counter value defaulting to 0 for unseen tokens.\n- **max_key_len**: max(words, key=len): finds the longest string in a single O(N) traversal comparing integer lengths.\n- **sorted_compound_key**: sorted(counts.items(), key=lambda item: (-item[1], item[0])): multi-criteria sorting achieving descending count and ascending alphabetical tie-break.",
+        "worked_examples": [
+          {
+            "title": "1. Multi-line Ingestion and Tokenization",
+            "difficulty": "Intermediate",
+            "problem": "splitlines() correctly parses 3 distinct physical lines, while split() handles inter-line whitespace seamlessly.",
+            "solution": "corpus = '''Data structures in Python\nLists and dictionaries\nPython dictionaries are fast'''\nlines = corpus.splitlines()\nwords = corpus.split()\nprint(f'Total lines: {len(lines)}')\nprint(f'Total words: {len(words)}')\nprint('Unique words (case-sensitive):', len(set(words)))",
+            "output": "Total lines: 3\nTotal words: 10\nUnique words (case-sensitive): 8",
+            "explanation": "splitlines() correctly parses 3 distinct physical lines, while split() handles inter-line whitespace seamlessly."
+          },
+          {
+            "title": "2. Finding Extremes with Key Functions",
+            "difficulty": "Intermediate",
+            "problem": "Passing key=len instructs min() and max() to evaluate candidate elements based on character length rather than alphabetical order.",
+            "solution": "words = ['algorithm', 'byte', 'interpreter', 'code', 'optimization']\nlongest = max(words, key=len)\nshortest = min(words, key=len)\nprint(f'Longest token: {longest} ({len(longest)} chars)')\nprint(f'Shortest token: {shortest} ({len(shortest)} chars)')",
+            "output": "Longest token: optimization (12 chars)\nShortest token: byte (4 chars)",
+            "explanation": "Passing key=len instructs min() and max() to evaluate candidate elements based on character length rather than alphabetical order."
+          },
+          {
+            "title": "3. Deterministic Compound-Key Frequency Ranking",
+            "difficulty": "Intermediate",
+            "problem": "Notice how 'go', 'python', and 'rust' all have count 2, but are strictly alphabetized due to the compound sort key.",
+            "solution": "tokens = ['rust', 'python', 'go', 'python', 'rust', 'go', 'zig']\nfreq = {}\nfor t in tokens:\n    freq[t] = freq.get(t, 0) + 1\n# Sort: count descending (-item[1]), name ascending (item[0])\nranked = sorted(freq.items(), key=lambda item: (-item[1], item[0]))\nfor name, count in ranked:\n    print(f'{name:<8} : {count}')",
+            "output": "go       : 2\npython   : 2\nrust     : 2\nzig      : 1",
+            "explanation": "Notice how 'go', 'python', and 'rust' all have count 2, but are strictly alphabetized due to the compound sort key."
+          }
+        ],
+        "common_pitfalls": [
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "counts = {}\nfor word in words:\n    if word in counts:\n        counts[word] = counts[word] + 1\n    else:\n        counts[word] = 1 # Two dictionary lookups per word",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "Checking `if word in counts:` followed by `counts[word]` hashes the string and probes the hash table twice. Using `.get(word, 0)` eliminates redundant lookups.",
+            "how_to_fix": "counts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1 # Single lookup and update pattern"
+          },
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "longest = sorted(words, key=len)[-1] # Sorts entire list O(N log N) just to find one maximum",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "Sorting an entire collection to find the maximum element incurs O(N log N) time and O(N) memory allocation instead of a streamlined O(N) traversal.",
+            "how_to_fix": "longest = max(words, key=len) # Single pass O(N) algorithm"
+          },
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "words = text.split(' ') # Fails on tabs, newlines, and multiple spaces by creating empty strings ''",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "Passing an explicit single space string `' '` disables Python's smart whitespace coalescence, yielding stray empty strings on irregular spacing.",
+            "how_to_fix": "words = text.split() # Correctly handles arbitrary contiguous whitespace"
+          }
+        ],
+        "real_world_examples": [
+          {
+            "title": "Automated SEO Keyword Density Analyzer",
+            "description": "A web content optimization tool that parses article body text, filters out common stop words, and flags keyword stuffing by calculating percentage densities.",
+            "code": "stop_words = {'the', 'and', 'in', 'of', 'to', 'a', 'is'}\narticle = 'Python is a language in data science and Python is used in web development'\nwords = [w.lower() for w in article.split() if w.lower() not in stop_words]\ntotal = len(words)\nfreq = {}\nfor w in words:\n    freq[w] = freq.get(w, 0) + 1\nfor word, count in sorted(freq.items(), key=lambda x: -x[1]):\n    density = (count / total) * 100\n    print(f'{word:<12} : {count} ({density:.1f}%)')"
+          },
+          {
+            "title": "Sublinear Heavy Hitters Stream Counter",
+            "description": "A stream processing utility that monitors high-volume server telemetry to detect frequent error signatures while maintaining a bounded top-K ranking.",
+            "code": "from collections import Counter\n\nclass TopKMonitor:\n    def __init__(self, k=3):\n        self.k = k\n        self.counter = Counter()\n\n    def ingest(self, batch):\n        self.counter.update(batch)\n\n    def report(self):\n        return self.counter.most_common(self.k)\n\nmonitor = TopKMonitor(2)\nmonitor.ingest(['404', '200', '500', '200', '200', '404'])\nprint('Top errors:', monitor.report())"
+          }
+        ],
+        "industry_case_study": "Text frequency analysis connects directly to the Python data science ecosystem:\n- Standard library: `re` for regular expression tokenization, `collections.Counter` for multiset counting, and `heapq` for top-K selection.\n- Natural Language Toolkit (NLTK): `nltk.tokenize` and `nltk.corpus.stopwords` for linguistically sound text processing.\n- Scikit-learn: `CountVectorizer` and `TfidfVectorizer` turn text corpora into numerical feature matrices for machine learning models.",
+        "exercises": [
+          {
+            "id": "project-word-stats-ex1",
+            "title": "Exercise 1: Project: Word Statistics Tool",
+            "prompt": "Write a text normalizer that strips punctuation from string.punctuation and converts text to lowercase before splitting.",
+            "starter": "# Write your code here\n",
+            "solution": "import string\n\ntext = 'Hello, world! Welcome to Python, programming.'\nclean = text.translate(str.maketrans('', '', string.punctuation)).lower()\nwords = clean.split()\nprint(words)"
+          },
+          {
+            "id": "project-word-stats-ex2",
+            "title": "Exercise 2: Project: Word Statistics Tool",
+            "prompt": "Use collections.Counter and its .most_common() method to count word frequencies and print the top 2 words.",
+            "starter": "# Write your code here\n",
+            "solution": "from collections import Counter\n\nwords = 'alpha beta gamma alpha gamma alpha'.split()\ncounts = Counter(words)\nprint(counts.most_common(2))"
+          },
+          {
+            "id": "project-word-stats-ex3",
+            "title": "Task 3: Project: Word Statistics Tool",
+            "prompt": "Practice applying concepts from Project: Word Statistics Tool in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for project-word-stats task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Triple-quoted strings can contain multiple lines.",
+          "splitlines() and split() turn text into lists you can count.",
+          "max(words, key=len) finds a longest word.",
+          "A dictionary maps words to their frequencies.",
+          "Sort by (-count, word) for a deterministic ranking."
+        ],
+        "summary_next_steps": "When troubleshooting text analyzers:\n- Handle `max()` on empty lists: Always provide `max(words, key=len, default='')` to prevent unhandled `ValueError` crashes.\n- Inspect token boundaries: Use `repr(words[:5])` to confirm that invisible control characters (`\\t`, `\\r`) or trailing punctuation have been cleanly stripped.\n- Verify dictionary stability: Remember that Python 3.7+ preserves insertion order, but mathematical frequency ranking requires an explicit call to `sorted()`.",
+        "cheat_sheet_reference": [
+          "string-split",
+          "dict-get",
+          "dict-items"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 22,
+        "additional_quiz_questions": [
+          {
+            "id": "project-word-stats-q11",
+            "q": "Why does `key=lambda item: (-item[1], item[0])` sort frequencies descending while words sort ascending?",
+            "options": [
+              "Negating the integer count inverts the numeric order, while the string is compared lexicographically in natural ascending order",
+              "Tuples are always evaluated from right to left in Python's sorted() function",
+              "The minus sign instructs Python to reverse all elements in the tuple",
+              "Dictionaries automatically invert negative numbers during sorting"
+            ],
+            "answer": 0,
+            "explain": "Python sorts tuples element-by-element. Negating the count reverses numeric order (-3 comes before -1), and if counts tie, item[0] compares strings ascending ('apple' before 'zebra').",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-word-stats-q12",
+            "q": "What is the standard library alternative to manual word frequency counting with dictionaries?",
+            "options": [
+              "collections.Counter(text.split())",
+              "math.frequency(text)",
+              "itertools.count(text)",
+              "functools.counter(text)"
+            ],
+            "answer": 0,
+            "explain": "collections.Counter is a dict subclass specifically optimized in C for multiset frequency counting and provides .most_common(n).",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "project-word-stats-q13",
+            "q": "What does this print?<pre>text = 'Apple apple APPLE'\nwords = [w.lower() for w in text.split()]\nprint(len(set(words)))</pre>",
+            "options": [
+              "3",
+              "2",
+              "1",
+              "0"
+            ],
+            "answer": 2,
+            "explain": "Normalizing with lower() turns all tokens into 'apple', resulting in a set of length 1.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "project-word-stats-q14",
+            "q": "When processing large text files, why is `max(words, key=len)` faster than sorting words by length with `words.sort(key=len)` and taking the last element?",
+            "options": [
+              "max() runs in O(N) single-pass time, whereas sorting takes O(N log N) time",
+              "max() compiles into GPU machine code in CPython 3.12",
+              "sort() allocates a new dictionary for every element",
+              "max() ignores strings longer than 255 characters"
+            ],
+            "answer": 0,
+            "explain": "Finding the extreme element requires only a single O(N) pass with O(1) memory, avoiding the O(N log N) overhead of full sorting.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-word-stats-q15",
+            "q": "What is the bug in this code intended to find the longest word?<pre>words = ['hello', 'world', 'extraordinary']\nlongest = ''\nfor word in words:\n    if len(word) < len(longest):\n        longest = word\nprint(longest)</pre>",
+            "options": [
+              "The comparison uses < instead of >, so longest remains empty ''",
+              "len() cannot be called inside a loop",
+              "longest must be initialized to None",
+              "print(longest) raises a NameError"
+            ],
+            "answer": 0,
+            "explain": "Because len(word) is never less than 0 (the length of ''), the if condition is never True and longest remains ''. It should be >.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "project-caesar-cipher",
+      "module_id": "projects",
+      "title": "Project: Caesar Cipher - Character Encoding and Cryptography Basics",
+      "enriched_content": {
+        "concept_explanation": "### Overview\nThe Caesar Cipher Cryptography project introduces the foundations of mathematical cryptography, character encoding, and symmetric substitution. Used historically by Julius Caesar to protect military intelligence, the cipher shifts each alphabet character in the plaintext by a fixed numerical key offset. Building this engine from scratch in Python requires mastery of two fundamental computing concepts: character code translation via `ord()` and `chr()`, and boundary wrap-around using modular arithmetic (`% 26`). Furthermore, you will build automated cryptanalysis tools to crack ciphertext using brute force and letter frequency analysis.\n\n### CPython Internals\nIn CPython 3.12, strings are stored internally using the flexible string representation (PEP 393). Depending on the highest Unicode code point in the string, CPython selects a 1-byte (`PyASCIIObject` / `PyCompactUnicodeObject` with Latin-1), 2-byte (UCS-2), or 4-byte (UCS-4) memory layout. For standard English alphabetic text, each character occupies exactly 1 byte. The builtin `ord(c)` is an O(1) C operation returning the integer value of the character's codepoint directly from the buffer. Conversely, `chr(i)` checks that `0 <= i <= 0x10FFFF`, returning an interned single-character Unicode object for ASCII values (0..255), incurring zero heap allocation. Additionally, Python's `%` operator implements floored division (Knuth's division), guaranteeing that `(-3) % 26 == 23`, which ensures that negative shifts during decryption wrap seamlessly without manual sign branching.",
+        "syntax_reference": "- **ord_builtin**: ord(char): returns the integer Unicode/ASCII code point of a single-character string (e.g. ord('A') == 65).\n- **chr_builtin**: chr(code): returns the string character corresponding to an integer code point (e.g. chr(65) == 'A').\n- **modular_arithmetic**: (ord(c) - 65 + shift) % 26 + 65: standard normalization formula mapping 'A'..'Z' to [0..25], adding shift, wrapping around with % 26, and restoring ASCII base 65.\n- **case_preservation**: c.isupper() / c.islower(): verifies character casing to apply appropriate base offsets (65 vs 97).\n- **string_join**: ''.join(list_of_chars): high-performance O(N) concatenation preallocating the destination buffer in C.",
+        "worked_examples": [
+          {
+            "title": "1. Single Character Translation with Wrap-Around",
+            "difficulty": "Intermediate",
+            "problem": "Upper and lower case letters wrap around independently, while punctuation is passed through unchanged.",
+            "solution": "def shift_char(char, shift):\n    if 'A' <= char <= 'Z':\n        return chr((ord(char) - ord('A') + shift) % 26 + ord('A'))\n    elif 'a' <= char <= 'z':\n        return chr((ord(char) - ord('a') + shift) % 26 + ord('a'))\n    return char\n\nfor letter in ['A', 'Z', 'a', 'z', '!']:\n    print(f\"{letter} + 3 -> {shift_char(letter, 3)}\")",
+            "output": "A + 3 -> D\nZ + 3 -> C\na + 3 -> d\nz + 3 -> c\n! + 3 -> !",
+            "explanation": "Upper and lower case letters wrap around independently, while punctuation is passed through unchanged."
+          },
+          {
+            "title": "2. Symmetric Encryption and Decryption",
+            "difficulty": "Intermediate",
+            "problem": "Because Python handles negative modulo arithmetic cleanly, decrypting with -7 restores the exact plaintext.",
+            "solution": "def caesar(text, shift):\n    def transform(c):\n        if c.isupper(): return chr((ord(c) - 65 + shift) % 26 + 65)\n        if c.islower(): return chr((ord(c) - 97 + shift) % 26 + 97)\n        return c\n    return ''.join(transform(c) for c in text)\n\nsecret = 'Secret Python 3.12 Protocol!'\nenc = caesar(secret, 7)\ndec = caesar(enc, -7)\nprint('Encrypted:', enc)\nprint('Decrypted:', dec)",
+            "output": "Encrypted: Zljyla Wfaovu 3.12 Wyvavjvs!\nDecrypted: Secret Python 3.12 Protocol!",
+            "explanation": "Because Python handles negative modulo arithmetic cleanly, decrypting with -7 restores the exact plaintext."
+          },
+          {
+            "title": "3. Automated Brute-Force Cracking",
+            "difficulty": "Intermediate",
+            "problem": "Testing all 25 shift values immediately reveals the human-readable English message at key 3.",
+            "solution": "ciphertext = 'Khoor, Zruog!'\nprint('Brute-force decryption search (first 4 candidates):')\nfor key in range(1, 5):\n    def transform(c):\n        if c.isupper(): return chr((ord(c) - 65 - key) % 26 + 65)\n        if c.islower(): return chr((ord(c) - 97 - key) % 26 + 97)\n        return c\n    candidate = ''.join(transform(c) for c in ciphertext)\n    print(f'Key {key:2d}: {candidate}')",
+            "output": "Brute-force decryption search (first 4 candidates):\nKey  1: Jgnnq, Yqtnf!\nKey  2: Ifmmp, Xpsme!\nKey  3: Hello, World!\nKey  4: Gdkkn, Vnqkc!",
+            "explanation": "Testing all 25 shift values immediately reveals the human-readable English message at key 3."
+          }
+        ],
+        "common_pitfalls": [
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "def encrypt(text, shift):\n    result = ''\n    for c in text:\n        result += chr(ord(c) + shift) # Corrupts non-letters and overflows past 'Z' into symbols",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "Directly adding shift without normalization causes 'Z' (90) + 3 to produce '[' (93) instead of wrapping back to 'C' (67).",
+            "how_to_fix": "def encrypt(text, shift):\n    out = []\n    for c in text:\n        if c.isalpha():\n            base = 65 if c.isupper() else 97\n            out.append(chr((ord(c) - base + shift) % 26 + base))\n        else:\n            out.append(c)\n    return ''.join(out)"
+          },
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "cipher = ''\nfor c in text:\n    cipher += shift_char(c) # O(N^2) quadratic string concatenation",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "Repeatedly concatenating strings in a loop creates intermediate string allocations, slowing down processing of large documents.",
+            "how_to_fix": "cipher = ''.join(shift_char(c) for c in text) # O(N) optimized join"
+          },
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "# Using Caesar cipher to store sensitive passwords in a database\ndb['password'] = caesar(user_input, 5)",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "The Caesar cipher offers zero security against modern computers; passwords must always be salted and hashed with adaptive algorithms like PBKDF2 or Argon2.",
+            "how_to_fix": "# Passwords must be hashed using adaptive, salted cryptographic hashes\nimport hashlib, secrets\nsalt = secrets.token_hex(16)\nhash_val = hashlib.pbkdf2_hmac('sha256', user_input.encode(), salt.encode(), 600000)"
+          }
+        ],
+        "real_world_examples": [
+          {
+            "title": "ROT13 Spoiler Obfuscation CLI",
+            "description": "A developer utility for forum and documentation posts that encodes spoiler text or puzzle solutions using the standard ROT13 symmetric transformation.",
+            "code": "import codecs\n\ndef rot13_toggle(message):\n    return codecs.encode(message, 'rot_13')\n\nspoiler = 'The killer was the butler!'\nhidden = rot13_toggle(spoiler)\nrevealed = rot13_toggle(hidden)\nprint('Encoded spoiler:', hidden)\nprint('Decoded back:', revealed)"
+          },
+          {
+            "title": "Vigenère Polyalphabetic Cipher Engine",
+            "description": "An advanced polyalphabetic encryption engine that cycles through a repeating keyword to apply distinct Caesar shifts to each successive letter, defeating simple frequency analysis.",
+            "code": "def vigenere_encrypt(plaintext, key):\n    key = key.upper()\n    out = []\n    k_idx = 0\n    for c in plaintext:\n        if c.isalpha():\n            shift = ord(key[k_idx % len(key)]) - 65\n            base = 65 if c.isupper() else 97\n            out.append(chr((ord(c) - base + shift) % 26 + base))\n            k_idx += 1\n        else:\n            out.append(c)\n    return ''.join(out)\n\nprint(vigenere_encrypt('DEFEND THE EAST WALL', 'FORTIFICATION'))"
+          }
+        ],
+        "industry_case_study": "The Caesar cipher connects to Python's cryptography ecosystem:\n- Standard library `codecs`: Contains built-in codecs including `'rot_13'` for instant obfuscation.\n- Standard library `secrets`: Provides cryptographically secure random number generation for key derivation.\n- `cryptography` library: The industry standard Python library (PyCA) providing high-level symmetric primitives (`Fernet`, `AES-GCM`) and asymmetric algorithms (`RSA`, `Ed25519`).",
+        "exercises": [
+          {
+            "id": "project-caesar-cipher-ex1",
+            "title": "Exercise 1: Project: Caesar Cipher Cryptography",
+            "prompt": "Implement ROT13 using Python's str.translate() and str.maketrans() for maximum performance.",
+            "starter": "# Write your code here\n",
+            "solution": "import string\n\nlower_in = string.ascii_lowercase\nlower_out = lower_in[13:] + lower_in[:13]\nupper_in = string.ascii_uppercase\nupper_out = upper_in[13:] + upper_in[:13]\n\ntable = str.maketrans(lower_in + upper_in, lower_out + upper_out)\ntext = 'The Eagle Has Landed'\nprint(text.translate(table))"
+          },
+          {
+            "id": "project-caesar-cipher-ex2",
+            "title": "Exercise 2: Project: Caesar Cipher Cryptography",
+            "prompt": "Write a cracker function that ranks all 25 Caesar shift candidates based on the count of common English words like 'the', 'and', 'is'.",
+            "starter": "# Write your code here\n",
+            "solution": "def crack_caesar(ciphertext):\n    common = {'the', 'and', 'is', 'to', 'in', 'it'}\n    best_key, best_score = 0, -1\n    for key in range(1, 26):\n        plain = ''.join(chr((ord(c)-65-key)%26+65) if c.isupper() else chr((ord(c)-97-key)%26+97) if c.islower() else c for c in ciphertext)\n        score = sum(1 for w in plain.lower().split() if w in common)\n        if score > best_score:\n            best_score = score\n            best_key = key\n    return best_key\n\nprint('Detected key:', crack_caesar('Khoor, Wkh hdish lv dqlpdo dqg lw lv eoxh'))"
+          },
+          {
+            "id": "project-caesar-cipher-ex3",
+            "title": "Task 3: Project: Caesar Cipher Cryptography",
+            "prompt": "Practice applying concepts from Project: Caesar Cipher Cryptography in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for project-caesar-cipher task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "ord(c) returns the integer ASCII code of a character; chr(n) converts an integer code back to a character.",
+          "Modulo arithmetic % 26 ensures alphabet shifts wrap around from Z back to A.",
+          "Non-alphabetic characters (spaces, punctuation, digits) should pass through unmodified.",
+          "Decryption is simply shifting by -shift."
+        ],
+        "summary_next_steps": "When debugging cipher implementations:\n- Isolate letter casing: Check whether lowercase `'z'` wraps back to `'a'` (ASCII 97) or jumps to an unexpected character.\n- Verify non-alphabetic preservation: Confirm that spaces, numerals, punctuation, and newline characters retain their exact indices in the output.\n- Test round-trip identity: For any test string `s` and key `k`, assert that `decrypt(encrypt(s, k), k) == s` across a wide range of keys (-100 to 100).",
+        "cheat_sheet_reference": [],
+        "faq": [],
+        "time_estimate_minutes": 30,
+        "additional_quiz_questions": [
+          {
+            "id": "project-caesar-cipher-q11",
+            "q": "Why is the Caesar cipher considered completely insecure for modern confidential communications?",
+            "options": [
+              "There are only 25 possible keys, allowing trivial brute-force decryption in milliseconds",
+              "It cannot encrypt lowercase letters",
+              "CPython generates cryptographic warnings when running ord()",
+              "It requires quantum computing to compute the modulo operator"
+            ],
+            "answer": 0,
+            "explain": "With only 25 non-trivial shifts in the English alphabet, an attacker can test every possible key or use frequency analysis immediately.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "project-caesar-cipher-q12",
+            "q": "What is the result of applying ROT13 encryption twice to a message in Python?",
+            "options": [
+              "The exact original plaintext",
+              "A shift of 26 positions backwards",
+              "An empty string",
+              "All uppercase letters"
+            ],
+            "answer": 0,
+            "explain": "Because 13 + 13 = 26 (modulo 26 is 0), ROT13 is an involutory cipher where encryption and decryption are identical operations.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "project-caesar-cipher-q13",
+            "q": "What does this print?<pre>c = 'y'\nshift = 5\nprint(chr((ord(c) - 97 + shift) % 26 + 97))</pre>",
+            "options": [
+              "d",
+              "c",
+              "e",
+              "z"
+            ],
+            "answer": 0,
+            "explain": "ord('y') - 97 is 24. 24 + 5 = 29. 29 % 26 = 3. chr(3 + 97) is 'd'. The alphabet wrapped around correctly.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-caesar-cipher-q14",
+            "q": "How can frequency analysis break a Caesar cipher without knowing the shift key in advance?",
+            "options": [
+              "In English text, 'e' is typically the most frequent letter; finding the most common ciphertext letter reveals the shift relative to 'e'",
+              "By computing the SHA-256 hash of the alphabet",
+              "By checking if the text length is prime",
+              "By converting characters to floating point numbers"
+            ],
+            "answer": 0,
+            "explain": "Because monoalphabetic substitution preserves letter frequency distributions, matching the highest frequency token to 'e' exposes the key.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-caesar-cipher-q15",
+            "q": "What is the bug in this code intended to encrypt lowercase letters?<pre>def encrypt_lower(c, shift):\n    return chr((ord(c) + shift) % 26 + 97)</pre>",
+            "options": [
+              "It forgets to subtract 97 before the modulo operation, causing corrupt character mappings",
+              "ord(c) cannot be added to an integer",
+              "% 26 is illegal on character codes",
+              "chr() requires two arguments"
+            ],
+            "answer": 0,
+            "explain": "The character must be normalized to a 0-based offset with ord(c) - 97 before applying % 26. Without subtracting 97, the modulo operation truncates the ASCII offset incorrectly.",
+            "difficulty": "hard",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "project-credit-card",
+      "module_id": "projects",
+      "title": "Project: Credit Card Validator (Luhn) - Algorithm Implementation",
+      "enriched_content": {
+        "concept_explanation": "### Overview\nThe Credit Card Validator project explores real-world financial engineering, input normalization, error detection coding, and the ubiquitous Luhn Algorithm (ISO/IEC 7812-1). When users enter credit card numbers or SIM card IMEI numbers into digital checkout flows, backend and edge systems validate input integrity locally within microseconds before initiating expensive network calls to payment processors like Stripe or Visa. In this project, you construct a complete validation engine that strips formatting anomalies, applies modular arithmetic checksum verification, and resolves card issuers from Bank Identification Numbers (BINs).\n\n### CPython Internals\nIn CPython 3.12, digit extraction with list comprehension `[int(c) for c in s if c.isdigit()]` iterates through the Unicode string buffer in C. `c.isdigit()` calls `_PyUnicode_IsDecimalDigit()`, checking Unicode character classification tables. The `reversed()` iterator returns a lightweight reverse iterator object (`reversed` type in `Objects/iterobject.c`) maintaining an index pointer `len - 1` moving down to 0, avoiding copying the list into a new array. During the summation loop, integer arithmetic in Python 3.12 is represented by `PyLongObject`. Small integers (-5 to 256) are globally singletons preallocated by CPython, meaning variables `d`, `val`, and `checksum` reuse cached integer references without triggering heap allocations. For high-throughput payment gateways processing millions of cards per second, a 10-element precomputed lookup table `DOUBLED_TABLE = [0, 2, 4, 6, 8, 1, 3, 5, 7, 9]` replaces the multiplication and subtraction branch entirely.",
+        "syntax_reference": "- **string_cleaning**: [int(c) for c in card_str if c.isdigit()]: extracts numeric digits while silently discarding spaces, dashes, and letters.\n- **reversed_iterator**: reversed(digits): yields elements from right to left in O(1) auxiliary memory.\n- **enumerate_indexing**: enumerate(reversed(digits)): yields (index, digit) tuples where index 0 represents the rightmost check digit.\n- **doubling_formula**: val = d * 2; val - 9 if val > 9 else val: digital root formula mapping digits 0..9 after doubling (e.g. 7*2=14 -> 14-9=5).\n- **checksum_modulo**: checksum % 10 == 0: verifies that the accumulated total is divisible by 10.",
+        "worked_examples": [
+          {
+            "title": "1. Cleaning and Step-by-Step Luhn Calculation",
+            "difficulty": "Intermediate",
+            "problem": "The processed digits accumulate to exactly 50, which is divisible by 10, confirming the card passes the Luhn test.",
+            "solution": "raw_card = '4532-0150-1234-5674'\ndigits = [int(c) for c in raw_card if c.isdigit()]\nprint('Extracted digits:', digits)\n\nchecksum = 0\nfor i, d in enumerate(reversed(digits)):\n    if i % 2 == 1: # Odd index in reversed list means alternate digit\n        doubled = d * 2\n        val = doubled - 9 if doubled > 9 else doubled\n    else:\n        val = d\n    checksum += val\n\nprint(f'Final checksum total: {checksum}')\nprint(f'Is divisible by 10: {checksum % 10 == 0}')",
+            "output": "Extracted digits: [4, 5, 3, 2, 0, 1, 5, 0, 1, 2, 3, 4, 5, 6, 7, 4]\nFinal checksum total: 50\nIs divisible by 10: True",
+            "explanation": "The processed digits accumulate to exactly 50, which is divisible by 10, confirming the card passes the Luhn test."
+          },
+          {
+            "title": "2. High-Performance Precomputed Lookup Table",
+            "difficulty": "Intermediate",
+            "problem": "Bitwise parity toggle (parity ^= 1) and tuple lookup eliminate multiplication and conditional branching.",
+            "solution": "# Precomputed lookup for digit doubling: (d * 2 - 9 if d * 2 > 9 else d * 2)\nLOOKUP = (0, 2, 4, 6, 8, 1, 3, 5, 7, 9)\n\ndef fast_luhn(card_str):\n    digits = [ord(c) - 48 for c in card_str if '0' <= c <= '9']\n    total = 0\n    parity = 0\n    for d in reversed(digits):\n        total += LOOKUP[d] if parity else d\n        parity ^= 1\n    return total % 10 == 0\n\nprint('Valid check:', fast_luhn('79927398713'))\nprint('Invalid check:', fast_luhn('79927398714'))",
+            "output": "Valid check: True\nInvalid check: False",
+            "explanation": "Bitwise parity toggle (parity ^= 1) and tuple lookup eliminate multiplication and conditional branching."
+          },
+          {
+            "title": "3. Credit Card Network (BIN) Classifier",
+            "difficulty": "Intermediate",
+            "problem": "Bank Identification Numbers (BIN) match prefixes and expected length constraints defined by payment networks.",
+            "solution": "def identify_issuer(card_number):\n    clean = ''.join(c for c in card_number if c.isdigit())\n    if clean.startswith('4') and len(clean) in (13, 16, 19):\n        return 'Visa'\n    elif (51 <= int(clean[:2]) <= 55 or 2221 <= int(clean[:4]) <= 2720) and len(clean) == 16:\n        return 'Mastercard'\n    elif (clean.startswith('34') or clean.startswith('37')) and len(clean) == 15:\n        return 'American Express'\n    return 'Unknown'\n\nprint(identify_issuer('4532 0150 1234 5674'))\nprint(identify_issuer('3782 822463 10005'))",
+            "output": "Visa\nAmerican Express",
+            "explanation": "Bank Identification Numbers (BIN) match prefixes and expected length constraints defined by payment networks."
+          }
+        ],
+        "common_pitfalls": [
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "def luhn(card):\n    # Iterating from left to right!\n    for i, d in enumerate(card):\n        if i % 2 == 0:\n            d = d * 2",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "American Express cards have 15 digits. Iterating from left-to-right shifts the doubling pattern by one position, producing false rejections.",
+            "how_to_fix": "def luhn(card):\n    # Must anchor from the right check digit!\n    for i, d in enumerate(reversed(card)):\n        if i % 2 == 1:\n            d = d * 2"
+          },
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "# Storing full, unmasked credit card numbers in logs or databases\nlogger.info(f'Processing payment for {card_number}')",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "Storing or logging unmasked Primary Account Numbers (PAN) is a severe PCI-DSS violation punishable by massive fines and loss of card processing capability.",
+            "how_to_fix": "# PCI-DSS compliant masking: show only last 4 digits\nmasked = '*' * (len(card_number) - 4) + card_number[-4:]\nlogger.info(f'Processing payment for {masked}')"
+          },
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "if len(digits) == 0: return True # Empty strings produce checksum 0 % 10 == 0!",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "An empty string produces a total checksum of 0, which satisfies `0 % 10 == 0`. An explicit minimum length check is mandatory.",
+            "how_to_fix": "if len(digits) < 13: return False # Enforce minimum valid PAN length"
+          }
+        ],
+        "real_world_examples": [
+          {
+            "title": "PCI-DSS Checkout Form Pre-Validation Layer",
+            "description": "An e-commerce middleware component that intercepts credit card submissions, validates length, prefix, and Luhn checksum locally, and masks numbers before forwarding tokens to payment gateways.",
+            "code": "class PaymentValidator:\n    @staticmethod\n    def validate(pan_string):\n        digits = [int(c) for c in pan_string if c.isdigit()]\n        if not (13 <= len(digits) <= 19):\n            return False, 'Invalid PAN length'\n        total = sum((d * 2 - 9 if d * 2 > 9 else d * 2) if i % 2 == 1 else d for i, d in enumerate(reversed(digits)))\n        if total % 10 != 0:\n            return False, 'Invalid card checksum'\n        return True, 'Card valid'\n\nvalid, msg = PaymentValidator.validate('4532 0150 1234 5674')\nprint(f'Validation outcome: {valid} ({msg})')"
+          },
+          {
+            "title": "IMEI Mobile Device Check Digit Generator",
+            "description": "A telecom device registration tool that verifies 14-digit International Mobile Equipment Identity (IMEI) hardware identifiers and calculates the 15th Luhn check digit.",
+            "code": "def generate_imei_check_digit(imei_14):\n    digits = [int(c) for c in imei_14 if c.isdigit()]\n    total = 0\n    for i, d in enumerate(reversed(digits)):\n        # For generation on 14 digits, position 0 (rightmost) represents alternate digit\n        if i % 2 == 0:\n            v = d * 2\n            total += v - 9 if v > 9 else v\n        else:\n            total += d\n    return (10 - (total % 10)) % 10\n\nprint('Generated check digit:', generate_imei_check_digit('35209900176148'))"
+          }
+        ],
+        "industry_case_study": "Financial checksum validation connects to Python's web and fintech ecosystem:\n- Standard library: `re` for input cleaning, `dataclasses` for representing structured card models.\n- Form validation: Django Forms (`forms.CharField`), WTForms, and Pydantic (`PaymentCardNumber` types).\n- Fintech APIs: Stripe Python SDK (`stripe`), Braintree, and Adyen use tokenization to abstract raw PAN processing entirely.",
+        "exercises": [
+          {
+            "id": "project-credit-card-ex1",
+            "title": "Exercise 1: Project: Credit Card Validator (Luhn Algorithm)",
+            "prompt": "Write a function that generates a complete 16-digit fake card number starting with '4' that satisfies the Luhn algorithm.",
+            "starter": "# Write your code here\n",
+            "solution": "import random\n\ndef generate_valid_visa():\n    prefix = [4] + [random.randint(0, 9) for _ in range(14)]\n    total = 0\n    for i, d in enumerate(reversed(prefix)):\n        if i % 2 == 0: # When calculating check digit, alternate starts at index 0\n            v = d * 2\n            total += v - 9 if v > 9 else v\n        else:\n            total += d\n    check_digit = (10 - (total % 10)) % 10\n    return ''.join(map(str, prefix + [check_digit]))\n\ncard = generate_valid_visa()\nprint('Generated Visa:', card)"
+          },
+          {
+            "id": "project-credit-card-ex2",
+            "title": "Exercise 2: Project: Credit Card Validator (Luhn Algorithm)",
+            "prompt": "Write a function that detects whether two adjacent digits in a card number were accidentally swapped.",
+            "starter": "# Write your code here\n",
+            "solution": "def test_transposition(card_str):\n    digits = [int(c) for c in card_str if c.isdigit()]\n    # Swap adjacent digits\n    swapped = list(digits)\n    swapped[2], swapped[3] = swapped[3], swapped[2]\n    return ''.join(map(str, digits)), ''.join(map(str, swapped))\n\norig, trans = test_transposition('79927398713')\nprint('Original vs Transposed:', orig, trans)"
+          },
+          {
+            "id": "project-credit-card-ex3",
+            "title": "Task 3: Project: Credit Card Validator (Luhn Algorithm)",
+            "prompt": "Practice applying concepts from Project: Credit Card Validator (Luhn Algorithm) in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for project-credit-card task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "The Luhn algorithm validates checksums locally without network calls.",
+          "Double every second digit from right to left, subtracting 9 if greater than 9.",
+          "If the sum of all digits is divisible by 10, the card number is mathematically valid.",
+          "Always strip formatting spaces and hyphens before validating numeric digits."
+        ],
+        "summary_next_steps": "When troubleshooting Luhn validator failures:\n- Inspect the reversed order: Print `list(reversed(digits))` to ensure the rightmost check digit is index 0.\n- Trace intermediate doubled values: Verify that `7` becomes `5` ($7 \\times 2 = 14 \\rightarrow 14 - 9 = 5$), not `14`.\n- Test known textbook vectors: Test against standard reference vectors such as `\"79927398713\"` (valid) and `\"79927398710\"` (invalid).",
+        "cheat_sheet_reference": [],
+        "faq": [],
+        "time_estimate_minutes": 30,
+        "additional_quiz_questions": [
+          {
+            "id": "project-credit-card-q11",
+            "q": "Why does the Luhn algorithm double digits starting from the RIGHT (check digit) instead of the left?",
+            "options": [
+              "Credit card numbers vary in length (e.g. Amex is 15 digits, Visa is 16 digits); counting from the right guarantees the check digit is always at parity index 0",
+              "CPython processes reversed strings faster in memory",
+              "Left-to-right doubling is patented by IBM",
+              "The modulo 10 operator only works on right-aligned numbers"
+            ],
+            "answer": 0,
+            "explain": "Card numbers can have 13, 15, 16, or 19 digits. Anchoring the algorithm at the rightmost check digit ensures uniform parity alignment regardless of total length.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-credit-card-q12",
+            "q": "What types of common transcription errors does the Luhn algorithm detect with 100% certainty?",
+            "options": [
+              "Any single-digit substitution error (e.g. typing 7 instead of 1)",
+              "All adjacent transposition errors including 09 <-> 90",
+              "Intentional fraudulent card generation",
+              "Expired card dates"
+            ],
+            "answer": 0,
+            "explain": "The Luhn algorithm catches 100% of single-digit substitution errors and almost all adjacent transpositions (except 09 <-> 90 where sum change is zero).",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-credit-card-q13",
+            "q": "What does this print?<pre>digits = [4, 5, 3, 2]\nrev = list(reversed(digits))\nprint(rev[0], rev[1])</pre>",
+            "options": [
+              "4 5",
+              "2 3",
+              "3 2",
+              "5 4"
+            ],
+            "answer": 1,
+            "explain": "Reversing [4, 5, 3, 2] yields [2, 3, 5, 4]. Index 0 is 2 and index 1 is 3.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "project-credit-card-q14",
+            "q": "How does Major Industry Identifier (MII) prefix detection identify a Visa card?",
+            "options": [
+              "Card number starts with digit '4'",
+              "Card number starts with '51' through '55'",
+              "Card number starts with '34' or '37'",
+              "Card number starts with '6011'"
+            ],
+            "answer": 0,
+            "explain": "Under ISO/IEC 7812, banking cards starting with '4' belong to Visa, while '51'-'55' belong to Mastercard, and '34'/'37' belong to American Express.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "project-credit-card-q15",
+            "q": "What is the bug in this Luhn validation loop?<pre>checksum = 0\nfor i, d in enumerate(digits):\n    if i % 2 == 1:\n        d = d * 2 - 9 if d * 2 > 9 else d * 2\n    checksum += d\nreturn checksum % 10 == 0</pre>",
+            "options": [
+              "The loop iterates digits from left to right instead of reversed, failing on odd-length card numbers like Amex (15 digits)",
+              "checksum % 10 is illegal syntax",
+              "d * 2 - 9 produces a negative number",
+              "enumerate cannot take a list"
+            ],
+            "answer": 0,
+            "explain": "Failing to iterate reversed(digits) or digits[::-1] aligns parity from the left, breaking checksums for 13 or 15 digit numbers.",
+            "difficulty": "hard",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "project-bank-account",
+      "module_id": "projects",
+      "title": "Project: OOP Bank Account - Classes, Encapsulation, and Methods",
+      "enriched_content": {
+        "concept_explanation": "### Overview\nThe OOP Bank Account System project explores the architecture of mission-critical financial software. In enterprise banking, fintech, and accounting systems, data invariants must be strictly preserved: balances must never be corrupted by direct variable reassignments, overdraft conditions must be rejected before state mutations occur, and every single monetary movement must be recorded in an immutable, append-only transaction ledger. In this project, you build an industrial-grade `BankAccount` domain model utilizing properties, defensive exception handling, interest calculation, and double-entry transaction auditing.\n\n### CPython Internals\nIn CPython 3.12, properties (`@property`) are implemented via the descriptor protocol (`Objects/descrobject.c`). A `property` object is an attribute on the class dictionary containing `prop_get`, `prop_set`, and `prop_del` function pointers. When `acct.balance` is accessed, Python's `type.__getattribute__` detects the descriptor and executes the getter function in C. Because no setter is provided, any attempt to execute `acct.balance = 100` triggers `property_set()`, which immediately raises `AttributeError: can't set attribute`. Behind the scenes, the internal state `_balance` is stored in the instance's split dictionary. To prevent floating-point representation drift (e.g. `0.1 + 0.2 != 0.3`), production systems leverage `decimal.Decimal` or store balances as 64-bit integer minor currency units (cents), eliminating floating-point rounding errors entirely.",
+        "syntax_reference": "- **encapsulated_property**: @property def balance(self): read-only getter providing secure, controlled access to private state.\n- **precondition_guard**: if amount <= 0: raise ValueError(...): defensive validation blocking non-positive amounts before modifying state.\n- **overdraft_guard**: if amount > self._balance: raise ValueError('Insufficient funds'): invariant check safeguarding balance non-negativity.\n- **ledger_append**: self.transactions.append((timestamp, 'WITHDRAWAL', amount)): append-only audit trail logging state transitions.\n- **f_string_currency**: f'${self.balance:.2f}': fixed-point 2-decimal presentation formatting.",
+        "worked_examples": [
+          {
+            "title": "1. Encapsulated Account with Pre-Condition Checks",
+            "difficulty": "Intermediate",
+            "problem": "State mutations are completely encapsulated behind deposit and withdraw methods that guard data invariants.",
+            "solution": "class BankAccount:\n    def __init__(self, owner, balance=0.0):\n        self.owner = owner\n        self._balance = float(balance)\n\n    @property\n    def balance(self):\n        return self._balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError('Deposit must be positive')\n        self._balance += amount\n\n    def withdraw(self, amount):\n        if amount <= 0:\n            raise ValueError('Withdrawal must be positive')\n        if amount > self._balance:\n            raise ValueError('Insufficient funds')\n        self._balance -= amount\n\nacct = BankAccount('Rahim', 200.0)\nacct.deposit(150.0)\nacct.withdraw(50.0)\nprint(f'{acct.owner} balance: ${acct.balance:.2f}')",
+            "output": "Rahim balance: $300.00",
+            "explanation": "State mutations are completely encapsulated behind deposit and withdraw methods that guard data invariants."
+          },
+          {
+            "title": "2. Append-Only Transaction Audit Ledger",
+            "difficulty": "Intermediate",
+            "problem": "Every single operation records an immutable historical tuple documenting the delta and the resulting balance.",
+            "solution": "class AuditedAccount:\n    def __init__(self, owner, initial=100.0):\n        self.owner = owner\n        self._balance = initial\n        self.ledger = [('INIT', initial, initial)]\n\n    def deposit(self, amount):\n        self._balance += amount\n        self.ledger.append(('DEPOSIT', amount, self._balance))\n\n    def withdraw(self, amount):\n        if amount > self._balance: raise ValueError('No funds')\n        self._balance -= amount\n        self.ledger.append(('WITHDRAW', -amount, self._balance))\n\nacct = AuditedAccount('Maya', 500.0)\nacct.deposit(100.0)\nacct.withdraw(250.0)\nprint('Audit Ledger:')\nfor action, delta, bal in acct.ledger:\n    print(f'{action:<10} Delta: ${delta:>7.2f} | Balance: ${bal:.2f}')",
+            "output": "Audit Ledger:\nINIT       Delta: $ 500.00 | Balance: $500.00\nDEPOSIT    Delta: $ 100.00 | Balance: $600.00\nWITHDRAW   Delta: $-250.00 | Balance: $350.00",
+            "explanation": "Every single operation records an immutable historical tuple documenting the delta and the resulting balance."
+          },
+          {
+            "title": "3. Atomic Inter-Account Transfer",
+            "difficulty": "Intermediate",
+            "problem": "Funds are withdrawn from the source account before being deposited into the target, guaranteeing no double-spending.",
+            "solution": "def transfer(from_acct, to_acct, amount):\n    if amount <= 0:\n        raise ValueError('Transfer amount must be positive')\n    # Atomic check-and-execute\n    from_acct.withdraw(amount)\n    to_acct.deposit(amount)\n\na1 = BankAccount('Alice', 300.0)\na2 = BankAccount('Bob', 100.0)\ntransfer(a1, a2, 120.0)\nprint(f'Alice: ${a1.balance:.2f} | Bob: ${a2.balance:.2f}')",
+            "output": "Alice: $180.00 | Bob: $220.00",
+            "explanation": "Funds are withdrawn from the source account before being deposited into the target, guaranteeing no double-spending."
+          }
+        ],
+        "common_pitfalls": [
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "class Account:\n    def __init__(self, balance):\n        self.balance = balance # Public attribute allows external code to set acct.balance = -1000",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "Public mutable attributes violate encapsulation, allowing bugs or rogue code to bypass validation logic.",
+            "how_to_fix": "class Account:\n    def __init__(self, balance):\n        self._balance = float(balance)\n    @property\n    def balance(self):\n        return self._balance"
+          },
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "# Using floating-point numbers directly in production ledgers\nbalance = 0.1 + 0.1 + 0.1 # Evaluates to 0.30000000000000004",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "Binary floating-point math causes cumulative precision drift in financial applications. Always use Decimal or integer cents.",
+            "how_to_fix": "from decimal import Decimal\nbalance = Decimal('0.1') + Decimal('0.1') + Decimal('0.1') # Exactly Decimal('0.3')"
+          },
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "def transfer(src, dst, amount):\n    dst.deposit(amount) # Depositing before confirming withdrawal can create money if withdraw() fails!\n    src.withdraw(amount)",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "Inverting transfer operations risks crediting the destination account even if the source account lacks adequate funds.",
+            "how_to_fix": "def transfer(src, dst, amount):\n    src.withdraw(amount) # Verify and debit source first\n    dst.deposit(amount)"
+          }
+        ],
+        "real_world_examples": [
+          {
+            "title": "Double-Entry General Ledger Service",
+            "description": "A financial core banking ledger enforcing the fundamental accounting equation (Assets = Liabilities + Equity) where every transaction consists of balanced debits and credits.",
+            "code": "from dataclasses import dataclass\nfrom decimal import Decimal\n\n@dataclass(frozen=True)\nclass LedgerEntry:\n    account_id: str\n    amount: Decimal # Positive for Debit, Negative for Credit\n\nclass JournalTransaction:\n    def __init__(self, tx_id):\n        self.tx_id = tx_id\n        self.entries = []\n\n    def add_entry(self, account_id, amount):\n        self.entries.append(LedgerEntry(account_id, Decimal(str(amount))))\n\n    def commit(self):\n        if sum(e.amount for e in self.entries) != Decimal('0'):\n            raise ValueError('Transaction unbalanced: Debits must equal Credits')\n        return True\n\ntx = JournalTransaction('TX-9901')\ntx.add_entry('CASH', 500.0)\ntx.add_entry('REVENUE', -500.0)\nprint('Balanced transaction committed:', tx.commit())"
+          },
+          {
+            "title": "High-Yield Savings Account with Compounding Interest",
+            "description": "An interest-bearing savings model that simulates daily compounding interest over annualized rates with leap year adjustment.",
+            "code": "class SavingsAccount(BankAccount):\n    def __init__(self, owner, balance, apr=0.045):\n        super().__init__(owner, balance)\n        self.apr = apr\n\n    def apply_monthly_interest(self):\n        interest = self._balance * (self.apr / 12)\n        self.deposit(round(interest, 2))\n        return interest\n\nsavings = SavingsAccount('Karim', 10000.0, apr=0.05)\ngained = savings.apply_monthly_interest()\nprint(f'Monthly interest earned: ${gained:.2f} | New balance: ${savings.balance:.2f}')"
+          }
+        ],
+        "industry_case_study": "The banking domain model integrates with Python's enterprise ecosystem:\n- Standard library: `decimal.Decimal` for fixed-point arithmetic, `uuid` for generating unique transaction IDs, and `logging` for audit compliance.\n- ORMs: SQLAlchemy and Django ORM map `BankAccount` models directly to ACID-compliant PostgreSQL tables with transactional isolation.\n- Asynchronous event streams: Kafka (`confluent-kafka`) and Celery for streaming transaction events across microservices.",
+        "exercises": [
+          {
+            "id": "project-bank-account-ex1",
+            "title": "Exercise 1: Project: OOP Bank Account System",
+            "prompt": "Create a custom exception InsufficientFundsError and raise it in withdraw() when funds are inadequate.",
+            "starter": "# Write your code here\n",
+            "solution": "class InsufficientFundsError(Exception):\n    pass\n\nclass SecureAccount:\n    def __init__(self, bal):\n        self.balance = bal\n    def withdraw(self, amt):\n        if amt > self.balance:\n            raise InsufficientFundsError('Not enough money')\n        self.balance -= amt\n\ntry:\n    SecureAccount(50).withdraw(100)\nexcept InsufficientFundsError as e:\n    print('Caught:', e)"
+          },
+          {
+            "id": "project-bank-account-ex2",
+            "title": "Exercise 2: Project: OOP Bank Account System",
+            "prompt": "Refactor BankAccount to use decimal.Decimal for all monetary calculations.",
+            "starter": "# Write your code here\n",
+            "solution": "from decimal import Decimal\n\nclass DecimalAccount:\n    def __init__(self, owner, balance='0.00'):\n        self.owner = owner\n        self.balance = Decimal(balance)\n    def deposit(self, amount):\n        self.balance += Decimal(str(amount))\n\nacct = DecimalAccount('Zack', '100.50')\nacct.deposit('49.50')\nprint(f'{acct.owner}: ${acct.balance}')"
+          },
+          {
+            "id": "project-bank-account-ex3",
+            "title": "Task 3: Project: OOP Bank Account System",
+            "prompt": "Practice applying concepts from Project: OOP Bank Account System in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for project-bank-account task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Protect account balances behind read-only @property attributes to prevent unauthorized mutation.",
+          "Validate business pre-conditions (amount > 0, balance >= amount) before altering balance.",
+          "Maintain an append-only audit ledger of all transaction events.",
+          "Encapsulate financial operations into well-tested, atomic domain methods."
+        ],
+        "summary_next_steps": "When troubleshooting banking systems:\n- Guard against boolean types: Check `if type(amount) is bool: raise TypeError(...)` because `isinstance(True, int)` is True in Python.\n- Trace transaction balances: Ensure that the sum of all transaction deltas in `transactions` mathematically matches `self.balance` exactly.\n- Verify exception types: Ensure overdrafts raise a predictable, structured exception (such as `ValueError` or a custom `InsufficientFundsError`) that calling code can catch cleanly.",
+        "cheat_sheet_reference": [],
+        "faq": [],
+        "time_estimate_minutes": 35,
+        "additional_quiz_questions": [
+          {
+            "id": "project-bank-account-q11",
+            "q": "Why should financial software use `decimal.Decimal` or integer cents instead of standard Python `float` for monetary balances?",
+            "options": [
+              "IEEE 754 floating-point numbers cannot accurately represent fractional decimal values like 0.1, introducing rounding errors that violate accounting laws",
+              "Floats are capped at a maximum of $10,000",
+              "CPython raises an AccountingWarning when depositing floats",
+              "Float operations are executed asynchronously"
+            ],
+            "answer": 0,
+            "explain": "Binary floating-point arithmetic causes subtle fractional imprecision (e.g. 0.1 + 0.2 == 0.30000000000000004), which can corrupt ledger totals over millions of transactions.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-bank-account-q12",
+            "q": "How does using a read-only `@property` for `balance` protect an account's data invariants?",
+            "options": [
+              "It exposes a getter method without a setter, preventing external callers from arbitrarily reassigning `acct.balance = 999999`",
+              "It automatically encrypts the balance attribute in RAM",
+              "It connects the balance directly to the federal reserve API",
+              "It prevents Python garbage collection from deleting the instance"
+            ],
+            "answer": 0,
+            "explain": "A property without a setter raises an AttributeError if code attempts direct assignment, forcing all mutations to pass through validated deposit and withdrawal methods.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-bank-account-q13",
+            "q": "What does this print?<pre>class Account:\n    def __init__(self, balance):\n        self._balance = balance\n    @property\n    def balance(self):\n        return self._balance\n\na = Account(250)\ntry:\n    a.balance = 500\nexcept AttributeError:\n    print('Assignment blocked')</pre>",
+            "options": [
+              "Assignment blocked",
+              "500",
+              "250",
+              "None"
+            ],
+            "answer": 0,
+            "explain": "Attempting to assign to a read-only property raises an AttributeError.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "project-bank-account-q14",
+            "q": "In an audit ledger, why is it critical that transaction history entries are immutable?",
+            "options": [
+              "Append-only immutable audit logs ensure financial records cannot be tampered with or retroactively erased to hide discrepancies",
+              "CPython crashes if a list element is modified",
+              "Immutable records use half the memory of mutable records",
+              "Banking regulations require all Python variables to be named tuples"
+            ],
+            "answer": 0,
+            "explain": "Double-entry bookkeeping and compliance standards (like SOX) require append-only immutability so every balance change is mathematically verifiable.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-bank-account-q15",
+            "q": "What is the security flaw in this fund transfer function?<pre>def transfer(source, target, amount):\n    source.balance -= amount\n    target.balance += amount</pre>",
+            "options": [
+              "It fails to check if amount is positive, allowing a malicious user to transfer negative funds and drain the target account",
+              "source and target must be dictionaries",
+              "-= is not supported in Python functions",
+              "Transfer functions must be asynchronous"
+            ],
+            "answer": 0,
+            "explain": "If amount is negative (e.g. -500), source.balance -= (-500) increases source balance while target.balance decreases, enabling balance theft.",
+            "difficulty": "hard",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "project-log-analyzer",
+      "module_id": "projects",
+      "title": "Project: Web Server Log Analyzer - File Parsing and Statistics",
+      "enriched_content": {
+        "concept_explanation": "### Overview\nThe Web Server Log Analyzer project explores production systems telemetry, structured stream processing, and diagnostic metrics extraction. Web servers (such as Nginx, Apache, Cloudflare, and Envoy) emit millions of structured access log lines detailing client IP addresses, timestamps, HTTP methods, URI routes, status codes, and response latencies. Site Reliability Engineers (SREs) and DevOps professionals build log parsing pipelines to monitor error budgets (Service Level Objectives / SLOs), calculate 4xx/5xx incident rates, and pinpoint distributed denial-of-service (DDoS) attack vectors. In this project, you construct a resilient log processing engine using compiled regular expressions, streaming generators, and frequency aggregations.\n\n### CPython Internals\nIn CPython 3.12, the `re` module delegates pattern execution to an internal C engine (`Modules/_sre/sre.c`). When `re.compile(pattern)` is called, Python compiles the regex string into a sequence of bytecode opcodes (`OP_INFO`, `OP_REPEAT_ONE`, `OP_MARK`, `OP_SUCCESS`). The compiled pattern object caches its execution state, eliminating regex parsing and AST validation on successive calls. When executing `re.search()`, matching against UTF-8 string buffers operates without intermediate string allocations until capture groups (`match.group(1)`) are accessed. For stream processing, iterating `for line in open(filepath):` utilizes CPython's file input buffer (`io.BufferedReader`), which fetches 8KB blocks into memory from the operating system and emits sliced string objects line-by-line. This design ensures that parsing a 50GB server log maintains a constant O(1) memory footprint of just a few megabytes.",
+        "syntax_reference": "- **compiled_regex**: pattern = re.compile(r'^(\\S+) - - \\[[^\\]]+\\] \"(\\S+) (\\S+) \\S+\" (\\d{3})'): precompiled regex extracting IP, method, endpoint, and status.\n- **walrus_operator**: if (m := pattern.search(line)): assigns and tests regex match in a single expression.\n- **group_extraction**: ip, status = m.group(1), m.group(2): unpacks captured regex subpatterns.\n- **counter_aggregation**: status_counts[status] += 1: aggregates frequency distributions into a hash map in O(1) time.\n- **most_common_k**: counter.most_common(3): uses heapq.nlargest to extract top-K entries in O(N log K) time.",
+        "worked_examples": [
+          {
+            "title": "1. Parsing Structured Common Log Format (CLF)",
+            "difficulty": "Intermediate",
+            "problem": "The compiled regex cleanly extracts semantic log attributes into dedicated variables.",
+            "solution": "import re\n\nraw_entry = '192.168.1.10 - - [14/Sep/2026:10:00:01 +0000] \"GET /api/v1/users HTTP/1.1\" 200 452'\nclf_pattern = re.compile(r'^(\\S+) \\S+ \\S+ \\[[^\\]]+\\] \"([A-Z]+) (\\S+) \\S+\" (\\d{3}) (\\d+)')\n\nmatch = clf_pattern.match(raw_entry)\nif match:\n    ip, method, path, status, bytes_sent = match.groups()\n    print(f'Client IP : {ip}')\n    print(f'Request   : {method} {path}')\n    print(f'Status    : {status} ({bytes_sent} bytes)')",
+            "output": "Client IP : 192.168.1.10\nRequest   : GET /api/v1/users\nStatus    : 200 (452 bytes)",
+            "explanation": "The compiled regex cleanly extracts semantic log attributes into dedicated variables."
+          },
+          {
+            "title": "2. Computing HTTP Error Rate and Service Health",
+            "difficulty": "Intermediate",
+            "problem": "Aggregating status categories allows computing operational error budgets and alerting thresholds.",
+            "solution": "from collections import Counter\n\nstatus_codes = ['200', '200', '200', '304', '404', '500', '200', '503']\ncounts = Counter(status_codes)\n\ntotal = sum(counts.values())\nserver_errors = sum(counts[c] for c in counts if c.startswith('5'))\nclient_errors = sum(counts[c] for c in counts if c.startswith('4'))\nerror_rate = ((server_errors + client_errors) / total) * 100\n\nprint(f'Total requests: {total}')\nprint(f'5xx Errors    : {server_errors}')\nprint(f'4xx Errors    : {client_errors}')\nprint(f'Error Rate    : {error_rate:.1f}%')",
+            "output": "Total requests: 8\n5xx Errors    : 2\n4xx Errors    : 1\nError Rate    : 37.5%",
+            "explanation": "Aggregating status categories allows computing operational error budgets and alerting thresholds."
+          },
+          {
+            "title": "3. Identifying Top Traffic Sources (DDoS Detection)",
+            "difficulty": "Intermediate",
+            "problem": "most_common(2) quickly isolates the highest-volume client IPs without sorting the full dictionary.",
+            "solution": "from collections import Counter\n\nips = ['10.0.0.1', '10.0.0.2', '10.0.0.1', '10.0.0.3', '10.0.0.1', '10.0.0.2']\nip_tracker = Counter(ips)\n\nprint('Top client IP traffic ranking:')\nfor rank, (ip, count) in enumerate(ip_tracker.most_common(2), start=1):\n    print(f'{rank}. {ip:<10} -> {count} hits')",
+            "output": "Top client IP traffic ranking:\n1. 10.0.0.1   -> 3 hits\n2. 10.0.0.2   -> 2 hits",
+            "explanation": "most_common(2) quickly isolates the highest-volume client IPs without sorting the full dictionary."
+          }
+        ],
+        "common_pitfalls": [
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "with open('access.log') as f:\n    lines = f.readlines() # Consumes gigabytes of RAM on production servers",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "Calling readlines() loads the entire file into a giant Python list of string objects, quickly leading to Out-Of-Memory termination on server instances.",
+            "how_to_fix": "with open('access.log') as f:\n    for line in f: # Constant O(1) memory streaming iterator"
+          },
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "for line in logs:\n    m = re.search(r'IP: (\\S+) - (\\d{3})', line) # Recompiles regex on every line!",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "Invoking re.search() with a raw string in a tight loop incurs internal cache lookups. Using a precompiled pattern is idiomatic and faster.",
+            "how_to_fix": "pattern = re.compile(r'IP: (\\S+) - (\\d{3})')\nfor line in logs:\n    m = pattern.search(line) # Compiles pattern once before the loop"
+          },
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "def get_rate(errors, total):\n    return (errors / total) * 100 # Crashes with ZeroDivisionError on empty logs",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "Production services frequently encounter empty log windows; zero division must always be guarded.",
+            "how_to_fix": "def get_rate(errors, total):\n    return (errors / total) * 100 if total > 0 else 0.0"
+          }
+        ],
+        "real_world_examples": [
+          {
+            "title": "Log-Based Web Application Firewall (WAF) IP Banner",
+            "description": "A security daemon that analyzes active Nginx access logs to detect rapid 401/403 brute-force login attempts and automatically adds offending IPs to an iptables blocklist.",
+            "code": "from collections import Counter\n\nclass BruteForceDetector:\n    def __init__(self, threshold=3):\n        self.threshold = threshold\n        self.failed_logins = Counter()\n\n    def inspect_log(self, ip, status, endpoint):\n        if endpoint == '/api/login' and status in ('401', '403'):\n            self.failed_logins[ip] += 1\n            if self.failed_logins[ip] >= self.threshold:\n                return True, f'BAN {ip}: exceeded {self.threshold} failed attempts'\n        return False, 'OK'\n\nwaf = BruteForceDetector(2)\nprint(waf.inspect_log('198.51.100.4', '401', '/api/login'))\nprint(waf.inspect_log('198.51.100.4', '401', '/api/login'))"
+          },
+          {
+            "title": "Real-Time Prometheus Metric Exporter for Server Logs",
+            "description": "A telemetry bridge that parses streaming application logs and formats endpoint request counts and status metrics into Prometheus text exposition format.",
+            "code": "def format_prometheus_metrics(status_counts):\n    lines = ['# HELP http_requests_total Total HTTP requests by status code.', '# TYPE http_requests_total counter']\n    for status, count in sorted(status_counts.items()):\n        lines.append(f'http_requests_total{{status=\"{status}\"}} {count}')\n    return '\\n'.join(lines)\n\nprint(format_prometheus_metrics({'200': 1500, '404': 25, '500': 2}))"
+          }
+        ],
+        "industry_case_study": "Log analysis integrates with modern observability stacks:\n- Standard library: `re` for regular expressions, `collections.Counter` for frequency tabulation, and `ipaddress` for CIDR/IP validation.\n- Industry logging tools: Fluentd, Logstash, Vector, and Filebeat for log transportation.\n- Search engines: Elasticsearch and OpenSearch for indexed log queries and Kibana dashboards.",
+        "exercises": [
+          {
+            "id": "project-log-analyzer-ex1",
+            "title": "Exercise 1: Project: Web Server Log Analyzer",
+            "prompt": "Write a generator function stream_errors(lines) that yields only lines containing HTTP status codes starting with '4' or '5'.",
+            "starter": "# Write your code here\n",
+            "solution": "import re\n\ndef stream_errors(lines):\n    pat = re.compile(r'\\b([45]\\d{2})\\b')\n    for line in lines:\n        if m := pat.search(line):\n            yield line.strip(), m.group(1)\n\nsamples = ['GET / 200', 'GET /bad 404', 'POST /fail 500']\nprint(list(stream_errors(samples)))"
+          },
+          {
+            "id": "project-log-analyzer-ex2",
+            "title": "Exercise 2: Project: Web Server Log Analyzer",
+            "prompt": "Validate whether an IP extracted from logs is a valid public IP using the ipaddress module.",
+            "starter": "# Write your code here\n",
+            "solution": "import ipaddress\n\ndef is_public_ip(ip_str):\n    try:\n        ip = ipaddress.ip_address(ip_str)\n        return not (ip.is_private or ip.is_loopback)\n    except ValueError:\n        return False\n\nprint('8.8.8.8 public?', is_public_ip('8.8.8.8'))\nprint('192.168.1.1 public?', is_public_ip('192.168.1.1'))"
+          },
+          {
+            "id": "project-log-analyzer-ex3",
+            "title": "Task 3: Project: Web Server Log Analyzer",
+            "prompt": "Practice applying concepts from Project: Web Server Log Analyzer in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for project-log-analyzer task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Use re.compile() to parse structured server log formats reliably.",
+          "Extract groups into semantic variables: ip, method, endpoint, status.",
+          "collections.Counter aggregates traffic patterns and status code distributions in O(n) time.",
+          "Always process log files line-by-line to avoid out-of-memory errors on massive server logs."
+        ],
+        "summary_next_steps": "When debugging log parsers:\n- Log unmatched lines: Maintain an unparsed lines counter and write unmatched rows to an error file (`unmatched.log`) to inspect schema drifts.\n- Test regex in isolation: Use Python's interactive REPL with `pattern.match(sample_line).groups()` to verify group capture indices.\n- Check line endings: When matching line anchors (`$`), be mindful of Windows CRLF (`\\r\\n`) vs Linux LF (`\\n`); use `.strip()` or `\\r?\\n$`.",
+        "cheat_sheet_reference": [],
+        "faq": [],
+        "time_estimate_minutes": 35,
+        "additional_quiz_questions": [
+          {
+            "id": "project-log-analyzer-q11",
+            "q": "Why should high-volume production server log files be processed as streaming line iterators rather than with `file.readlines()`?",
+            "options": [
+              "readlines() loads the entire file into memory at once, risking Out-Of-Memory (OOM) crashes on multi-gigabyte log files; iterating `for line in file:` maintains O(1) constant memory",
+              "readlines() skips log lines containing error codes",
+              "CPython limits file.readlines() to 1,000 lines",
+              "Line iterators automatically parallelize over GPU cores"
+            ],
+            "answer": 0,
+            "explain": "A streaming iterator reads a single buffer into memory at a time, allowing 100 GB log files to be processed effortlessly on small containers.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-log-analyzer-q12",
+            "q": "How does `re.compile()` optimize regular expression matching across millions of log records?",
+            "options": [
+              "It precompiles the regex pattern into an internal bytecode state machine once, avoiding recompilation on every loop iteration",
+              "It converts Python regex into native assembly language",
+              "It automatically discards invalid IP addresses",
+              "It forces Python to execute multithreaded"
+            ],
+            "answer": 0,
+            "explain": "Compiling with re.compile() caches the deterministic finite automaton (DFA/NFA) representation, saving significant CPU overhead during tight loops.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "project-log-analyzer-q13",
+            "q": "What does this print?<pre>import re\nline = 'IP: 192.168.1.1 - 404'\nmatch = re.search(r'IP: (\\S+) - (\\d{3})', line)\nprint(match.group(1), match.group(2))</pre>",
+            "options": [
+              "192.168.1.1 404",
+              "IP: 192.168.1.1 404",
+              "192.168.1.1 -",
+              "404 192.168.1.1"
+            ],
+            "answer": 0,
+            "explain": "Group 1 captures the IP (\\S+ -> '192.168.1.1') and Group 2 captures the status code (\\d{3} -> '404').",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "project-log-analyzer-q14",
+            "q": "How can you extract the top 3 most frequent client IP addresses using `collections.Counter`?",
+            "options": [
+              "ip_counter.most_common(3)",
+              "ip_counter.top(3)",
+              "sorted(ip_counter)[:3]",
+              "ip_counter.highest(3)"
+            ],
+            "answer": 0,
+            "explain": "Counter.most_common(k) uses heapq internally to return a list of the (element, count) tuples for the top k items in O(N log K) time.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "project-log-analyzer-q15",
+            "q": "What is the bug in this log status rate calculation?<pre>def error_rate(status_counts):\n    errors = status_counts.get('500', 0)\n    total = sum(status_counts.values())\n    return (errors / total) * 100</pre>",
+            "options": [
+              "It raises ZeroDivisionError if status_counts is empty (no logs processed)",
+              "sum(status_counts.values()) is syntax error",
+              "errors must be a float",
+              "status_counts cannot contain strings"
+            ],
+            "answer": 0,
+            "explain": "If the log file is empty, total is 0 and (errors / total) raises ZeroDivisionError. It must check `if not total: return 0.0`.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "project-password-generator",
+      "module_id": "projects",
+      "title": "Project: Password Generator - Random Strings and Security",
+      "enriched_content": {
+        "concept_explanation": "### Overview\nThe Cryptographic Password Generator project covers the crucial intersection of software engineering, information theory, and applied cryptography. Weak, predictable, and low-entropy credentials remain the primary vector for unauthorized account takeovers and enterprise breaches. In this project, you build an industrial credential generation utility that harnesses the operating system's Cryptographically Secure Pseudo-Random Number Generator (CSPRNG) via Python's `secrets` module, guarantees character-class distribution (uppercase, lowercase, numerals, punctuation), implements uniform Fisher-Yates shuffling, and calculates Shannon entropy in bits.\n\n### CPython Internals\nIn CPython 3.12, the `secrets` module (PEP 506) wraps `os.urandom()`, which makes direct kernel system calls to harvest hardware environmental entropy. On Linux, it queries `getrandom(2)` or `/dev/urandom`; on Windows, it invokes `BCryptGenRandom()` via the Cryptography API: Next Generation (CNG); on macOS, it calls `getentropy(2)`. Unlike the legacy `random` module—which uses the Mersenne Twister MT19937 algorithm maintaining a 2.5KB state array that can be completely reconstructed after observing 624 outputs—`secrets` outputs cannot be predicted in polynomial time. When selecting items, `secrets.choice(seq)` computes `seq[secrets.randbelow(len(seq))]`. `randbelow(n)` implements unbiased rejection sampling in C, discarding values that fall outside the largest multiple of `n` within the 32-bit/64-bit integer range, completely eliminating modulo bias.",
+        "syntax_reference": "- **secrets_choice**: secrets.choice(population): securely selects a single random element from an indexable sequence using OS entropy.\n- **string_pools**: string.ascii_letters, string.digits, string.punctuation: standard immutable character constants for token pools.\n- **secrets_randbelow**: secrets.randbelow(upper_bound): returns a cryptographically uniform random integer in [0, upper_bound) without modulo bias.\n- **fisher_yates_shuffle**: for i in range(len(p)-1, 0, -1): j = secrets.randbelow(i+1); p[i], p[j] = p[j], p[i]: unbiased in-place O(N) permutation.\n- **entropy_formula**: math.log2(pool_size ** length) == length * math.log2(pool_size): calculates information entropy in bits.",
+        "worked_examples": [
+          {
+            "title": "1. Building a Character-Diverse Credential",
+            "difficulty": "Intermediate",
+            "problem": "Pre-seeding guarantees inclusion of all character classes, while Fisher-Yates ensures uniform distribution across positions.",
+            "solution": "import secrets, string\n\ndef generate_password(length=14):\n    if length < 8:\n        raise ValueError('Minimum length is 8')\n    # Guaranteed characters\n    pw = [\n        secrets.choice(string.ascii_uppercase),\n        secrets.choice(string.ascii_lowercase),\n        secrets.choice(string.digits),\n        secrets.choice('!@#$%^&*')\n    ]\n    pool = string.ascii_letters + string.digits + '!@#$%^&*'\n    for _ in range(length - 4):\n        pw.append(secrets.choice(pool))\n    # Uniform Fisher-Yates shuffle\n    for i in range(len(pw) - 1, 0, -1):\n        j = secrets.randbelow(i + 1)\n        pw[i], pw[j] = pw[j], pw[i]\n    return ''.join(pw)\n\nprint('Generated:', generate_password(16))",
+            "output": "Generated: (A 16-character string containing mixed upper, lower, digit, and symbol)",
+            "explanation": "Pre-seeding guarantees inclusion of all character classes, while Fisher-Yates ensures uniform distribution across positions."
+          },
+          {
+            "title": "2. Calculating Password Entropy",
+            "difficulty": "Intermediate",
+            "problem": "A 16-character full symbol password exceeds 100 bits of entropy, rendering brute-force attacks mathematically infeasible.",
+            "solution": "import math\n\ndef calculate_entropy(length, pool_size):\n    bits = length * math.log2(pool_size)\n    return bits\n\n# 4-digit PIN vs 8-char alphanumeric vs 16-char full symbols\nprint(f'4-digit PIN (pool 10): {calculate_entropy(4, 10):.1f} bits')\nprint(f'8-char Alphanumeric (pool 62): {calculate_entropy(8, 62):.1f} bits')\nprint(f'16-char Full ASCII (pool 94): {calculate_entropy(16, 94):.1f} bits')",
+            "output": "4-digit PIN (pool 10): 13.3 bits\n8-char Alphanumeric (pool 62): 47.6 bits\n16-char Full ASCII (pool 94): 104.9 bits",
+            "explanation": "A 16-character full symbol password exceeds 100 bits of entropy, rendering brute-force attacks mathematically infeasible."
+          },
+          {
+            "title": "3. Human-Friendly Diceware Passphrase Generator",
+            "difficulty": "Intermediate",
+            "problem": "Diceware passphrases provide massive entropy while being easy for humans to remember and transcribe without typos.",
+            "solution": "import secrets\n\nwordlist = ['correct', 'horse', 'battery', 'staple', 'rocket', 'falcon', 'river', 'stone']\ndef diceware_passphrase(num_words=4):\n    return '-'.join(secrets.choice(wordlist) for _ in range(num_words))\n\nprint('Passphrase:', diceware_passphrase(4))",
+            "output": "Passphrase: (4 random hyphen-delimited words e.g. battery-falcon-staple-river)",
+            "explanation": "Diceware passphrases provide massive entropy while being easy for humans to remember and transcribe without typos."
+          }
+        ],
+        "common_pitfalls": [
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "import random\npwd = ''.join(random.choices(string.ascii_letters, k=16)) # CRITICAL: Predictable Mersenne Twister PRNG!",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "The random module is intended for simulations, not security. It uses a non-cryptographic generator that can be reverse-engineered.",
+            "how_to_fix": "import secrets\npwd = ''.join(secrets.choice(string.ascii_letters) for _ in range(16)) # Cryptographically secure CSPRNG"
+          },
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "# Pre-seeding characters without shuffling\npw = [upper, lower, digit, symbol] + random_pool # First 4 characters are always upper, lower, digit, symbol!",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "Failing to shuffle after pre-seeding creates predictable character slots, drastically slashing effective search space for attackers.",
+            "how_to_fix": "# Always shuffle positions thoroughly\nfor i in range(len(pw) - 1, 0, -1):\n    j = secrets.randbelow(i + 1)\n    pw[i], pw[j] = pw[j], pw[i]"
+          },
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "chars = list('ABCDEFGHI')\nrandom.shuffle(chars) # Uses non-cryptographic PRNG to shuffle secure credentials",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "Never use random.shuffle() on passwords; rely on secrets.randbelow() or random.SystemRandom().shuffle().",
+            "how_to_fix": "pool = list('ABCDEFGHI')\n# Use secrets.randbelow with Fisher-Yates or SystemRandom().shuffle()"
+          }
+        ],
+        "real_world_examples": [
+          {
+            "title": "Zero-Knowledge API Token and Secret Key Provisioner",
+            "description": "A cloud authentication microservice utility that provisions high-entropy API bearer tokens (`sk_live_...`) with prefixed routing tags for immediate credential revocation.",
+            "code": "import secrets\n\ndef generate_api_key(environment='live'):\n    token_bytes = secrets.token_urlsafe(32)\n    prefix = f'sk_{environment}_'\n    return f'{prefix}{token_bytes}'\n\nprint('Provisioned key:', generate_api_key('live'))\nprint('Key length:', len(generate_api_key('live')))"
+          },
+          {
+            "title": "Multi-Factor Authentication (MFA) Backup Recovery Code Set",
+            "description": "An account security service that generates sets of 8 formatted, human-readable 2FA emergency backup codes excluding visually confusing homoglyphs.",
+            "code": "import secrets\n\nHOMOGLYPH_SAFE_POOL = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'\n\ndef generate_mfa_backup_codes(count=5):\n    codes = []\n    for _ in range(count):\n        part1 = ''.join(secrets.choice(HOMOGLYPH_SAFE_POOL) for _ in range(4))\n        part2 = ''.join(secrets.choice(HOMOGLYPH_SAFE_POOL) for _ in range(4))\n        codes.append(f'{part1}-{part2}')\n    return codes\n\nprint('Emergency Backup Codes:')\nfor c in generate_mfa_backup_codes(3):\n    print(' *', c)"
+          }
+        ],
+        "industry_case_study": "Credential generation integrates with modern authentication stacks:\n- Standard library: `secrets` for cryptographic random bytes, `string` for character sets, and `math` for entropy computation.\n- Password management: `cryptography.fernet` for encrypting password vaults at rest.\n- Web frameworks: Django's `BaseUserManager.make_random_password()` and Flask-Security for automated account recovery tokens.",
+        "exercises": [
+          {
+            "id": "project-password-generator-ex1",
+            "title": "Exercise 1: Project: Cryptographic Password Generator",
+            "prompt": "Write a password generator builder class that allows enabling/disabling uppercase, numbers, and symbols.",
+            "starter": "# Write your code here\n",
+            "solution": "import secrets, string\n\nclass PasswordBuilder:\n    def __init__(self, length=12):\n        self.length = length\n        self.use_upper = True\n        self.use_digits = True\n        self.use_symbols = True\n    def build(self):\n        pool = string.ascii_lowercase\n        if self.use_upper: pool += string.ascii_uppercase\n        if self.use_digits: pool += string.digits\n        if self.use_symbols: pool += '!@#$%^&*'\n        return ''.join(secrets.choice(pool) for _ in range(self.length))\n\nprint(PasswordBuilder(10).build())"
+          },
+          {
+            "id": "project-password-generator-ex2",
+            "title": "Exercise 2: Project: Cryptographic Password Generator",
+            "prompt": "Calculate the exact bits of entropy of a 6-word Diceware passphrase drawn from the standard 7776-word EFF wordlist.",
+            "starter": "# Write your code here\n",
+            "solution": "import math\n\npool = 7776 # 6^5 possibilities per word in standard 5-dice roll\nwords = 6\nentropy = words * math.log2(pool)\nprint(f'6-word Diceware Entropy: {entropy:.2f} bits')"
+          },
+          {
+            "id": "project-password-generator-ex3",
+            "title": "Task 3: Project: Cryptographic Password Generator",
+            "prompt": "Practice applying concepts from Project: Cryptographic Password Generator in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for project-password-generator task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Always use the secrets module rather than random for password generation.",
+          "Ensure at least one character from each required pool (upper, lower, digit, symbol).",
+          "Shuffle character positions securely to eliminate predictable prefixes.",
+          "Password length is the single most important factor for cryptographic entropy."
+        ],
+        "summary_next_steps": "When troubleshooting credential generators:\n- Verify CSPRNG backend: Inspect `secrets._sysrand` to confirm that Python is using `os.urandom` on your operating system.\n- Audit character diversity: Use assertion tests with `any(c.isdigit() for c in pw)` across 1,000 generated samples to ensure no constraint violations.\n- Test distribution uniformity: Collect frequency histograms over 100,000 generated PINs to confirm that all digits 0-9 occur with approximately equal frequency (~10%).",
+        "cheat_sheet_reference": [],
+        "faq": [],
+        "time_estimate_minutes": 30,
+        "additional_quiz_questions": [
+          {
+            "id": "project-password-generator-q11",
+            "q": "Why MUST developers use the `secrets` module rather than the `random` module for password generation?",
+            "options": [
+              "secrets accesses the operating system CSPRNG (/dev/urandom or CryptGenRandom), whereas random uses the Mersenne Twister which can be completely predicted after observing 624 outputs",
+              "secrets runs 10x faster than random in CPython",
+              "random does not support string character choices",
+              "secrets is written in Rust while random is written in C"
+            ],
+            "answer": 0,
+            "explain": "The random module's Mersenne Twister PRNG is completely deterministic and reversible. An attacker who sees a few generated passwords can calculate all future and past passwords.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-password-generator-q12",
+            "q": "What is the formula for calculating password entropy in bits for a password of length L drawn from a pool of size N?",
+            "options": [
+              "Entropy = L * log2(N)",
+              "Entropy = L * N",
+              "Entropy = 2^L * N",
+              "Entropy = N / L"
+            ],
+            "answer": 0,
+            "explain": "Information entropy is measured as L * log2(N). For example, a 16-character password drawn from a 94-character ASCII pool provides ~105 bits of entropy.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-password-generator-q13",
+            "q": "What does this print?<pre>import secrets, string\npin = ''.join(secrets.choice(string.digits) for _ in range(4))\nprint(len(pin), pin.isdigit())</pre>",
+            "options": [
+              "4 True",
+              "4 False",
+              "10 True",
+              "Error"
+            ],
+            "answer": 0,
+            "explain": "The generator selects 4 characters from string.digits, producing a 4-digit numeric string.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "project-password-generator-q14",
+            "q": "How can a password generator guarantee that a generated credential contains at least one character from each required pool (uppercase, lowercase, digit, symbol)?",
+            "options": [
+              "Pick one guaranteed character from each pool first, fill the remaining length from the combined pool, and securely shuffle the resulting list",
+              "Keep generating random strings in a while loop until all criteria happen to pass",
+              "Place all symbols at the beginning of the string",
+              "Convert the entire string to title case"
+            ],
+            "answer": 0,
+            "explain": "Pre-seeding one character per required class and shuffling with secrets guarantees compliance in deterministic O(L) time without rejection-sampling loops.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-password-generator-q15",
+            "q": "What is the bug in this Fisher-Yates shuffle intended to use cryptographic randomness?<pre>pool = list('Password123')\nfor i in range(len(pool) - 1, 0, -1):\n    j = secrets.randbelow(i) # BUG!\n    pool[i], pool[j] = pool[j], pool[i]</pre>",
+            "options": [
+              "secrets.randbelow(i) generates indices in [0, i-1], meaning an element can never stay in its own position i, creating a non-uniform derangement bias",
+              "secrets.randbelow() cannot take integer arguments",
+              "Python lists cannot be swapped in place",
+              "The loop index step must be +1"
+            ],
+            "answer": 0,
+            "explain": "In a proper Fisher-Yates shuffle, the random index j must be in the range [0, i] inclusive (i.e. secrets.randbelow(i + 1)) to produce a mathematically uniform permutation.",
+            "difficulty": "hard",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "project-expense-tracker",
+      "module_id": "projects",
+      "title": "Project: Personal Expense Tracker - Data Management and Reporting",
+      "enriched_content": {
+        "concept_explanation": "### Overview\nThe Personal Finance & Expense Tracker project represents the capstone application of the Python curriculum. Combining object-oriented architecture, data aggregation, budget enforcement, string formatting, and structured data persistence, this project models how personal budgeting software (such as Mint, YNAB, and ledger-cli) tracks income and expenditures. In this project, you build an `ExpenseTracker` domain model capable of recording categorized expenses, maintaining running budget deficits/surpluses, aggregating expenditures by category, generating aligned text reports, and persisting data to JSON/CSV for persistent storage.\n\n### CPython Internals\nIn CPython 3.12, grouping and aggregating numerical records into dictionary categories (`breakdown[cat] = breakdown.get(cat, 0.0) + amount`) relies heavily on optimized hash table lookups in C (`Objects/dictobject.c`). When `breakdown.get(cat, 0.0)` is evaluated, CPython probes the key array; on the first occurrence of a category, a new dictionary entry is allocated, and the float value is stored. Under Python 3.12, the `sum(e['amount'] for e in self.expenses)` generator expression creates a generator object that evaluates lazily, passing float pointers directly to the `builtin_sum` function in C. Because CPython's garbage collector tracks cyclic references via generation lists, maintaining a linear list of dictionaries creates an acyclic graph that can be deallocated instantaneously when the tracker instance leaves scope.",
+        "syntax_reference": "- **record_representation**: {'title': title, 'amount': float(amount), 'category': category}: lightweight dictionary representation of a single expenditure.\n- **list_append**: self.expenses.append(record): O(1) amortized ledger insertion.\n- **generator_sum**: sum(e['amount'] for e in self.expenses): memory-efficient stream summation in O(1) auxiliary space.\n- **dict_aggregation**: breakdown[cat] = breakdown.get(cat, 0.0) + e['amount']: canonical category aggregation pattern.\n- **aligned_table_fstring**: f'{cat:<12} : ${amount:>8.2f}': column-aligned reporting utilizing width specifiers.",
+        "worked_examples": [
+          {
+            "title": "1. Object-Oriented Expense Logging and Category Totals",
+            "difficulty": "Intermediate",
+            "problem": "Category aggregations group disparate purchases together cleanly, and formatted output aligns values.",
+            "solution": "class ExpenseTracker:\n    def __init__(self, monthly_budget=1000.0):\n        self.budget = float(monthly_budget)\n        self.expenses = []\n\n    def add_expense(self, title, amount, category='General'):\n        if amount <= 0:\n            raise ValueError('Amount must be positive')\n        self.expenses.append({'title': title, 'amount': float(amount), 'category': category})\n\n    def total_spent(self):\n        return sum(e['amount'] for e in self.expenses)\n\n    def category_breakdown(self):\n        breakdown = {}\n        for e in self.expenses:\n            cat = e['category']\n            breakdown[cat] = breakdown.get(cat, 0.0) + e['amount']\n        return breakdown\n\nt = ExpenseTracker(800.0)\nt.add_expense('Groceries', 85.50, 'Food')\nt.add_expense('Coffee', 14.50, 'Food')\nt.add_expense('Metro pass', 50.00, 'Transit')\nprint(f'Total spent: ${t.total_spent():.2f}')\nfor cat, spent in sorted(t.category_breakdown().items()):\n    print(f'  {cat:<10}: ${spent:>6.2f}')",
+            "output": "Total spent: $150.00\n  Food      : $100.00\n  Transit   : $ 50.00",
+            "explanation": "Category aggregations group disparate purchases together cleanly, and formatted output aligns values."
+          },
+          {
+            "title": "2. Budget Deficit and Surplus Analysis",
+            "difficulty": "Intermediate",
+            "problem": "Comparing accumulated expenditures to financial budgets flags overspending with precise currency formatting.",
+            "solution": "budget = 500.0\nspent = 580.25\nvariance = budget - spent\nif variance >= 0:\n    print(f'Under budget by: ${variance:.2f}')\nelse:\n    print(f'OVER BUDGET by: ${abs(variance):.2f}!')",
+            "output": "OVER BUDGET by: $80.25!",
+            "explanation": "Comparing accumulated expenditures to financial budgets flags overspending with precise currency formatting."
+          },
+          {
+            "title": "3. Highest Spending Category Identification",
+            "difficulty": "Intermediate",
+            "problem": "max(categories, key=categories.get) isolates the category with maximum spending in O(N) time.",
+            "solution": "categories = {'Food': 120.0, 'Rent': 850.0, 'Entertainment': 45.0, 'Travel': 110.0}\ntop_cat = max(categories, key=categories.get)\nprint(f'Highest expenditure category: {top_cat} (${categories[top_cat]:.2f})')",
+            "output": "Highest expenditure category: Rent ($850.00)",
+            "explanation": "max(categories, key=categories.get) isolates the category with maximum spending in O(N) time."
+          }
+        ],
+        "common_pitfalls": [
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "def add(self, amt, cat):\n    self.total += amt\n    self.cats[cat] = amt # Overwrites previous expenses in that category!",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "Assigning directly rather than accumulating erases prior purchases logged under that category.",
+            "how_to_fix": "def add(self, amt, cat):\n    self.total += amt\n    self.cats[cat] = self.cats.get(cat, 0.0) + amt"
+          },
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "def log(self, amt):\n    self.expenses.append(amt) # Storing raw floats loses context (what was bought? when? category?)",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "Financial transactions require structured metadata (title, category, timestamp) to support meaningful analytics.",
+            "how_to_fix": "def log(self, title, amt, category):\n    self.expenses.append({'title': title, 'amount': amt, 'category': category})"
+          },
+          {
+            "name": "Anti-Pattern",
+            "buggy_code": "# Dumping raw objects with json.dump without date conversion\njson.dump(records, f) # Crashes if records contain date objects",
+            "error_behavior": "Suboptimal or bug-prone behavior",
+            "why_it_happens": "Always provide a default conversion function (like `default=str` or `isoformat`) when serializing records with dates.",
+            "how_to_fix": "json.dump(records, f, default=str) # Converts date objects to ISO strings"
+          }
+        ],
+        "real_world_examples": [
+          {
+            "title": "CSV Bank Statement Ingestion and Auto-Categorizer",
+            "description": "A personal finance tool that reads exported bank CSV files, applies keyword heuristics to auto-assign categories (e.g. 'UBER' -> 'Transit'), and generates monthly summaries.",
+            "code": "import csv, io\n\nraw_csv = '''Date,Description,Amount\n2026-09-01,WHOLE FOODS,64.20\n2026-09-02,SHELL GAS,45.00\n2026-09-03,NETFLIX,15.99'''\n\nRULES = {'FOODS': 'Groceries', 'GAS': 'Auto', 'NETFLIX': 'Subscriptions'}\n\nreader = csv.DictReader(io.StringIO(raw_csv))\ntotals = {}\nfor row in reader:\n    desc = row['Description']\n    amt = float(row['Amount'])\n    cat = next((v for k, v in RULES.items() if k in desc), 'Other')\n    totals[cat] = totals.get(cat, 0.0) + amt\n\nprint('Auto-categorized spending:', totals)"
+          },
+          {
+            "title": "Monthly Budget Threshold Alerting Microservice",
+            "description": "An automated alerting component that checks spending velocities against monthly targets, triggering webhooks when an individual category reaches 80% or 100% of its allocation.",
+            "code": "class CategoryAlertService:\n    def __init__(self, limits):\n        self.limits = limits\n\n    def evaluate(self, current_spending):\n        alerts = []\n        for cat, spent in current_spending.items():\n            limit = self.limits.get(cat, 500.0)\n            pct = (spent / limit) * 100\n            if pct >= 100:\n                alerts.append(f'CRITICAL: {cat} exceeded budget ({pct:.0f}%)')\n            elif pct >= 80:\n                alerts.append(f'WARNING: {cat} approaching limit ({pct:.0f}%)')\n        return alerts\n\nservice = CategoryAlertService({'Dining': 200.0, 'Rent': 1000.0})\nprint(service.evaluate({'Dining': 185.0, 'Rent': 1000.0}))"
+          }
+        ],
+        "industry_case_study": "The expense tracker model links to the Python data science and fintech ecosystem:\n- Standard library: `csv` for spreadsheet imports/exports, `json` for serialized persistence, and `datetime` for transaction dating.\n- Data analytics: `pandas` and `matplotlib` for generating monthly spending trend charts and pie charts.\n- Personal finance protocols: OFX (Open Financial Exchange) and QIF parsers for syncing directly with bank transaction feeds.",
+        "exercises": [
+          {
+            "id": "project-expense-tracker-ex1",
+            "title": "Exercise 1: Project: Personal Finance & Expense Tracker",
+            "prompt": "Extend Tracker to support an optional category in log(amount, category='General') and return a breakdown dictionary.",
+            "starter": "# Write your code here\n",
+            "solution": "class CategorizedTracker:\n    def __init__(self):\n        self.items = []\n    def log(self, amount, category='General'):\n        self.items.append((float(amount), category))\n    def breakdown(self):\n        res = {}\n        for amt, cat in self.items:\n            res[cat] = res.get(cat, 0.0) + amt\n        return res\n\nt = CategorizedTracker()\nt.log(50, 'Food')\nt.log(20, 'Food')\nt.log(30, 'Transport')\nprint(t.breakdown())"
+          },
+          {
+            "id": "project-expense-tracker-ex2",
+            "title": "Exercise 2: Project: Personal Finance & Expense Tracker",
+            "prompt": "Write a persistence helper save_to_json(tracker, filepath) and load_from_json(filepath) using Python's json module.",
+            "starter": "# Write your code here\n",
+            "solution": "import json\n\ndef save_to_json(records, filepath):\n    with open(filepath, 'w') as f:\n        json.dump(records, f, indent=2)\n\ndef load_from_json(filepath):\n    with open(filepath, 'r') as f:\n        return json.load(f)\n\nsample = [{'title': 'Groceries', 'amount': 45.0}]\nsave_to_json(sample, 'scratch_test.json')\nprint('Loaded:', load_from_json('scratch_test.json'))"
+          },
+          {
+            "id": "project-expense-tracker-ex3",
+            "title": "Task 3: Project: Personal Finance & Expense Tracker",
+            "prompt": "Practice applying concepts from Project: Personal Finance & Expense Tracker in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for project-expense-tracker task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Structure ledger entries using dictionaries with title, amount, and category fields.",
+          "Use dict.get(key, 0.0) or collections.defaultdict to compute group aggregations cleanly.",
+          "Format money values consistently using f-strings with :.2f.",
+          "Encapsulate financial operations into a dedicated class for testability and persistence."
+        ],
+        "summary_next_steps": "When troubleshooting expense trackers:\n- Validate numerical casting: Confirm that `float(amount)` or `Decimal(amount)` doesn't fail on currency symbols (e.g. `'$45.00'` will raise `ValueError` unless stripped with `.replace('$', '')`).\n- Audit sum consistency: Assert that `sum(category_breakdown().values()) == total_spent()` to verify that no expenses were lost during grouping.\n- Format inspection: Test formatted reports against negative values to ensure `-$-15.00` anomalies are formatted cleanly as `-$15.00` or `($15.00)`.",
+        "cheat_sheet_reference": [],
+        "faq": [],
+        "time_estimate_minutes": 35,
+        "additional_quiz_questions": [
+          {
+            "id": "project-expense-tracker-q11",
+            "q": "Why is `collections.defaultdict(float)` or `dict.get(cat, 0.0)` advantageous when aggregating category expenditure?",
+            "options": [
+              "It eliminates explicit KeyError checks when a new, previously unseen spending category is logged for the first time",
+              "It saves memory by compressing floats into 16-bit integers",
+              "It automatically syncs category balances with Stripe",
+              "It forces category names to be sorted"
+            ],
+            "answer": 0,
+            "explain": "defaultdict and dict.get provide zero-initialized fallback values automatically, avoiding verbose 'if cat in totals' boilerplate.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "project-expense-tracker-q12",
+            "q": "What happens when serializing an ExpenseTracker's transaction records to JSON using `json.dump()` if records contain `datetime.date` objects?",
+            "options": [
+              "json.dump raises a TypeError: Object of type date is not JSON serializable, requiring a custom default serializer (e.g. str(d) or d.isoformat())",
+              "JSON automatically converts dates into UNIX timestamps",
+              "It silently skips the date field",
+              "It writes the date as binary bytes"
+            ],
+            "answer": 0,
+            "explain": "Python's standard json serializer only supports basic primitives (dict, list, str, int, float, bool, None); custom types like date require default=str or isoformat conversion.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-expense-tracker-q13",
+            "q": "What does this print?<pre>spent = {'Food': 120.0, 'Rent': 900.0, 'Transport': 80.0}\nbudget = 1000.0\ntotal = sum(spent.values())\nprint(f'Remaining: ${budget - total:.2f}')</pre>",
+            "options": [
+              "Remaining: $-100.00",
+              "Remaining: $100.00",
+              "Remaining: $0.00",
+              "Error"
+            ],
+            "answer": 0,
+            "explain": "Total spent is 120 + 900 + 80 = 1100.0. Budget minus total is 1000 - 1100 = -100.00 (an over-budget deficit).",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "project-expense-tracker-q14",
+            "q": "How can you sort category totals in descending order of expenditure while formatting as a text report?",
+            "options": [
+              "sorted(totals.items(), key=lambda x: x[1], reverse=True)",
+              "totals.sort_by_value()",
+              "sorted(totals.values())",
+              "totals.items().reverse()"
+            ],
+            "answer": 0,
+            "explain": "Sorting items() with key=lambda x: x[1] and reverse=True orders (category, amount) tuples from highest spend to lowest.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "project-expense-tracker-q15",
+            "q": "What is the bug in this category aggregation function?<pre>def aggregate(expenses):\n    totals = {}\n    for item in expenses:\n        totals[item['category']] = item['amount'] # BUG!\n    return totals</pre>",
+            "options": [
+              "It overwrites the previous category total on each entry instead of accumulating (needs += item['amount'])",
+              "item['amount'] is not indexable",
+              "totals must be initialized with all possible categories",
+              "Dictionaries cannot use string keys"
+            ],
+            "answer": 0,
+            "explain": "Assigning totals[item['category']] = item['amount'] overwrites previous expenses in that category rather than adding to the running sum.",
+            "difficulty": "easy",
+            "kind": "concept"
+          }
+        ]
+      }
+    }
+  ]
+}

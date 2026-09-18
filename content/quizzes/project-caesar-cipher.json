@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "project-caesar-cipher-q10"
+    },
+    {
+      "id": "project-caesar-cipher-q11",
+      "q": "Why is the Caesar cipher considered completely insecure for modern confidential communications?",
+      "options": [
+        "There are only 25 possible keys, allowing trivial brute-force decryption in milliseconds",
+        "It cannot encrypt lowercase letters",
+        "CPython generates cryptographic warnings when running ord()",
+        "It requires quantum computing to compute the modulo operator"
+      ],
+      "answer": 0,
+      "explain": "With only 25 non-trivial shifts in the English alphabet, an attacker can test every possible key or use frequency analysis immediately.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-caesar-cipher-q12",
+      "q": "What is the result of applying ROT13 encryption twice to a message in Python?",
+      "options": [
+        "The exact original plaintext",
+        "A shift of 26 positions backwards",
+        "An empty string",
+        "All uppercase letters"
+      ],
+      "answer": 0,
+      "explain": "Because 13 + 13 = 26 (modulo 26 is 0), ROT13 is an involutory cipher where encryption and decryption are identical operations.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-caesar-cipher-q13",
+      "q": "What does this print?<pre>c = 'y'\nshift = 5\nprint(chr((ord(c) - 97 + shift) % 26 + 97))</pre>",
+      "options": [
+        "d",
+        "c",
+        "e",
+        "z"
+      ],
+      "answer": 0,
+      "explain": "ord('y') - 97 is 24. 24 + 5 = 29. 29 % 26 = 3. chr(3 + 97) is 'd'. The alphabet wrapped around correctly.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-caesar-cipher-q14",
+      "q": "How can frequency analysis break a Caesar cipher without knowing the shift key in advance?",
+      "options": [
+        "In English text, 'e' is typically the most frequent letter; finding the most common ciphertext letter reveals the shift relative to 'e'",
+        "By computing the SHA-256 hash of the alphabet",
+        "By checking if the text length is prime",
+        "By converting characters to floating point numbers"
+      ],
+      "answer": 0,
+      "explain": "Because monoalphabetic substitution preserves letter frequency distributions, matching the highest frequency token to 'e' exposes the key.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-caesar-cipher-q15",
+      "q": "What is the bug in this code intended to encrypt lowercase letters?<pre>def encrypt_lower(c, shift):\n    return chr((ord(c) + shift) % 26 + 97)</pre>",
+      "options": [
+        "It forgets to subtract 97 before the modulo operation, causing corrupt character mappings",
+        "ord(c) cannot be added to an integer",
+        "% 26 is illegal on character codes",
+        "chr() requires two arguments"
+      ],
+      "answer": 0,
+      "explain": "The character must be normalized to a 0-based offset with ord(c) - 97 before applying % 26. Without subtracting 97, the modulo operation truncates the ASCII offset incorrectly.",
+      "difficulty": "hard",
+      "kind": "concept"
     }
   ]
 }

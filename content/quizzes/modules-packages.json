@@ -140,6 +140,76 @@
       "explain": "A package organizes related Python modules together, usually in a directory.",
       "difficulty": "hard",
       "kind": "concept"
+    },
+    {
+      "id": "modules-packages-q11",
+      "q": "What does dir(math) return when called on the imported math module?",
+      "options": [
+        "A dictionary containing all math variable memory addresses",
+        "An alphabetized list of strings representing all attributes and functions in math",
+        "The file path where the math module is saved on disk",
+        "The docstring documentation text of math"
+      ],
+      "answer": 1,
+      "explain": "dir(module) returns a sorted list of string names for all symbols and attributes defined on the module object.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "modules-packages-q12",
+      "q": "What is the primary role of sys.modules in Python's import system?",
+      "options": [
+        "It stores the names of modules installed via pip",
+        "It is a runtime cache dictionary of all loaded module objects to prevent re-importing",
+        "It automatically deletes unused modules from memory",
+        "It verifies the cryptographic signatures of standard library files"
+      ],
+      "answer": 1,
+      "explain": "sys.modules is Python's in-memory cache dictionary mapping module names to loaded module objects, ensuring modules execute only once.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "modules-packages-q13",
+      "q": "What does vars(module) return when passed a module object?",
+      "options": [
+        "The module's __dict__ attribute containing its namespace mapping",
+        "A tuple of local function argument names",
+        "A list of installed package versions",
+        "An empty list"
+      ],
+      "answer": 0,
+      "explain": "Calling vars(module) returns module.__dict__, which is the dictionary holding all attributes and bindings of that module.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "modules-packages-q14",
+      "q": "What is the purpose of defining __all__ in a module?",
+      "options": [
+        "To enable all optimization flags during bytecode compilation",
+        "To declare which symbol names are exported when 'from module import *' is used",
+        "To prevent other modules from importing functions",
+        "To specify all required dependencies for pip install"
+      ],
+      "answer": 1,
+      "explain": "__all__ is a sequence of strings defining the explicit public export list when a consumer performs a wildcard import.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "modules-packages-q15",
+      "q": "What happens if Module A and Module B import each other directly at the top level (circular import)?",
+      "options": [
+        "Python automatically executes both modules in parallel threads",
+        "An ImportError or AttributeError may be raised due to accessing an uninitialized module attribute",
+        "Python crashes with a segmentation fault",
+        "Python silently creates dummy None values for all functions"
+      ],
+      "answer": 1,
+      "explain": "Circular imports cause Python to return a partially initialized module where top-level symbols may not yet have been defined, raising an ImportError or AttributeError.",
+      "difficulty": "hard",
+      "kind": "concept"
     }
   ]
 }
