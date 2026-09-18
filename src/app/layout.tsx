@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { headers } from "next/headers";
 
 export const dynamic = "force-dynamic";
@@ -148,7 +149,9 @@ export default async function RootLayout({
       data-scroll-behavior="smooth"
     >
       <head>
-        <script
+        <Script
+          id="pylabs-font-preferences"
+          strategy="beforeInteractive"
           nonce={nonce}
           dangerouslySetInnerHTML={{
             __html: `(function(){try{
