@@ -1,5 +1,22 @@
 # v1.9.0 verification evidence
 
+## Addendum — Phase A+B UI/SEO follow-up: back-to-top, canonicals, noindex, llms.txt, debounced search, link check, Lighthouse (executed 2026-09-18)
+
+Executed 2026-09-18 in this workspace on Node 24 / pnpm 12.4.1 with the locked dependencies. No migration, dependency, secret, runner-protocol or data-contract change.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm test` | **723 tests in 87 files passed**, including new `seo` (5), `debounce` (4), `back-to-top` (3) and `link-integrity` (1) tests. |
+| `pnpm exec tsc --noEmit` + `tsc -p tsconfig.worker.json` | **Passed** (app and Worker projects). |
+| ESLint on all touched source/test files | **Passed** with 0 errors and 0 warnings. |
+| `pnpm build` | **Passed** (379 static pages, all routes listed, no missing-route errors). |
+| Link integrity | **Passed**: every static in-app `href`/`action`/`redirect` resolves to a real route or `public/` asset; zero broken links. |
+| Unused-dependency audit | **Closed, nothing removed**: `marked` is used by `script/convert-enriched-to-blocks.ts`, `class-variance-authority` and `radix-ui` by `src/components/ui/*`. |
+| Lighthouse, production build, homepage (mobile) | **Perf 88, A11y 100, Best-practices 96, SEO 100.** FCP 1.1s, LCP 3.7s, TBT 80ms, CLS 0.02, SI 3.3s. Reports: `docs/evidence/lighthouse-home-prod.report.{json,html}`. |
+| Lighthouse, dev server, homepage (mobile, baseline only) | Perf 55, A11y 100, BP 100, SEO 100 (`lighthouse-home.report.*`). Dev-mode numbers are not production evidence. |
+
+Lighthouse notes: the single best-practices ding is a DevTools inspector-issues entry; `bf-cache` reports 3 failure reasons (under investigation, likely auth/sessioned responses). The `chrome-launcher` temp-cleanup step crashes with EPERM on this Windows host *after* both reports are written; scores above are read from the completed JSON. Browser/assistive-technology visual checks remain operator gates.
+
 ## Addendum — v1.9.0 server optimization, centering & device accessibility (executed 2026-09-14)
 
 Executed 2026-09-14 in this workspace on Node 24 / pnpm 12.4.1 with the locked dependencies. v1.9.0 hardens server D1 row reads and request memoization, adds scroll-safe `.page-center` layout engine, gates study timers strictly to authenticated learners, introduces high-fidelity loading skeletons, and enforces mobile gesture bar clearances.
