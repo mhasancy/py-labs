@@ -22,7 +22,10 @@ export function contentSecurityPolicy(nonce: string, options: {
   const parents = (options.embedOrigins ?? "").split(",").map(value => exactOrigin(value.trim(), options.development)).filter((value): value is string => Boolean(value));
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${options.development ? " 'unsafe-eval'" : ""}`,
+    // Cloudflare Web Analytics (cookieless performance beacon) is injected at
+    // the edge when enabled in the dashboard; without this host the beacon is
+    // killed by the policy and the console fills with CSP violations.
+    `script-src 'self' https://static.cloudflareinsights.com 'nonce-${nonce}' 'strict-dynamic'${options.development ? " 'unsafe-eval'" : ""}`,
     `style-src 'self' ${options.development ? "'unsafe-inline'" : `'nonce-${nonce}'`}`,
     // React/Radix use bounded dynamic style attributes for sizes and positioning.
     "style-src-attr 'unsafe-inline'",

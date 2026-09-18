@@ -16,7 +16,7 @@ const runnerWorker = {
     } catch { return new Response("Runner origin allowlist is not configured", { status: 503 }); }
     const runtime = url.pathname === "/runtime.mjs";
     const headers = new Headers({
-      "Content-Security-Policy": ["default-src 'none'", "base-uri 'none'", "form-action 'none'", `frame-ancestors ${origins.join(" ")}`, `script-src 'self' 'wasm-unsafe-eval'`, runtime ? `connect-src ${url.origin}/pyodide/v314.0.5/` : "connect-src 'none'", runtime ? "worker-src 'none'" : "worker-src 'self'", "object-src 'none'"].join("; "),
+      "Content-Security-Policy": ["default-src 'none'", "base-uri 'none'", "form-action 'none'", `frame-ancestors ${origins.join(" ")}`, `script-src 'self' 'wasm-unsafe-eval'`, "style-src 'self'", runtime ? `connect-src ${url.origin}/pyodide/v314.0.5/` : "connect-src 'none'", runtime ? "worker-src 'none'" : "worker-src 'self'", "object-src 'none'"].join("; "),
       "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff", "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
       "Cross-Origin-Resource-Policy": "same-origin", "Cache-Control": "no-store", "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
       // Origin-key this runner origin so Chromium places the runner document and

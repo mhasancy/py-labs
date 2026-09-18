@@ -555,6 +555,7 @@ describe("Python execution isolation", () => {
     const response = await runner.fetch(new Request(`${RUNNER}/runtime.mjs`), env);
     const csp = response.headers.get("Content-Security-Policy")!;
     expect(csp).toContain(`connect-src ${RUNNER}/pyodide/v314.0.5/`);
+    expect(csp).toContain("style-src 'self'");
     expect(csp).toContain("worker-src 'none'"); expect(csp).toContain(`frame-ancestors ${APP}`);
     expect(csp).not.toContain("'unsafe-eval'");
     const outputModule = await runner.fetch(new Request(`${RUNNER}/output-buffer.mjs`), env);

@@ -1,5 +1,37 @@
 # v1.9.0 verification evidence
 
+## Addendum — P2+P3 follow-up: quiz economy copy, countdown clamp, failing-example framing, runner/app CSP, auto-complete timers, name normalization, q7 reword, lock card (executed 2026-09-19)
+
+All ten approved items implemented, no migration/dependency/secret/runner-protocol change except an additive runner `style-src` (no test pins the exact CSP). Quiz UI/docs/XP page now state the real rules (+5 per improved answer, +15 first perfect, 0 for wrong/retakes, 30s/question, no +50 exam bonus, +1 worked examples); the dead +2/−2/+10 calculator, its type and constants were removed. The countdown clamps into the issued budget against device-clock skew; failing runs are labeled as earning no XP; lesson timers auto-complete and hold at 100%; display names normalize per word (incl. hyphen/apostrophe segments) in self-service and admin paths; strings-q7 asks which line throws its result away (content bundle regenerated); locked quizzes explain the prerequisite path. bf-cache diagnosis: all 3 Lighthouse failure reasons are the global `private, no-store` policy (HTML + flight payloads) — required for authenticated content, so no change; documented as a deliberate privacy trade-off.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm test` | **745 tests in 93 files passed**, including new `quiz-economy` (4), `names` (3) and `study-timer` (2) tests. |
+| `pnpm exec tsc --noEmit` | **Passed.** |
+| ESLint on all touched source/test files | **Passed** with 0 errors and 0 warnings. |
+| `pnpm content` | Regenerated `src/content/bundle.json` (12 modules · 72 lessons · 1080 quiz questions); q7 text verified in bundle. |
+
+## Addendum — P1 reward fixes: lesson-XP ordering and practice-schema rejection (executed 2026-09-19)
+
+Two verified reward-breaking bugs fixed, no migration/dependency/secret/runner-protocol change. (1) `touchLesson` marked completion before checking the award guard, so lesson XP always read back `completed=1` and paid 0 while the client toasted phantom XP — the award now runs exactly once off the atomic 0→1 transition and the toast reports the real `xpAwarded` (already-recorded clicks say so instead). (2) `practiceSubmissionSchema.strict()` rejected the `solutionViewed`/`difficulty` fields every client sends, so all practice saves failed with "Invalid practice attempt" — both fields are now accepted and ignored by pass/fail logic.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm test` | **736 tests in 90 files passed**, including new `lesson-xp` (4): client-shaped practice payloads accepted, garbage still rejected, first completion pays minutes-based XP into the ledger, repeat pays 0 without growing it. |
+| `pnpm exec tsc --noEmit` | **Passed.** |
+| ESLint on all touched source/test files | **Passed** with 0 errors and 0 warnings. |
+
+## Addendum — Phase C follow-up: scroll progress, BreadcrumbList/FAQ schema, 5 more skeletons (executed 2026-09-18)
+
+Executed 2026-09-18 in this workspace on Node 24 / pnpm 12.4.1 with the locked dependencies. No migration, dependency, secret, runner-protocol or data-contract change.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm test` | **732 tests in 89 files passed**, including new `back-to-top` ring (4), `structured-data` (3) and `skeletons` (5) tests. The standalone top hairline was replaced by a circular progress ring around the back-to-top button (more visible; same rAF-throttled, reduced-motion-aware behavior). |
+| `pnpm exec tsc --noEmit` | **Passed.** |
+| ESLint on all touched source/test files | **Passed** with 0 errors and 0 warnings. |
+| Production origin correction | All crawler-facing `https://pylabs.org` references (layout metadata/JSON-LD, sitemap/robots fallbacks, `FALLBACK_APP_URL`, `llms.txt`, seo tests) now point at the published `https://mahadi.net`. Lesson-content sample strings (`user@pylabs.org` pedagogy, quiz assertions) intentionally untouched. |
+
 ## Addendum — Phase A+B UI/SEO follow-up: back-to-top, canonicals, noindex, llms.txt, debounced search, link check, Lighthouse (executed 2026-09-18)
 
 Executed 2026-09-18 in this workspace on Node 24 / pnpm 12.4.1 with the locked dependencies. No migration, dependency, secret, runner-protocol or data-contract change.

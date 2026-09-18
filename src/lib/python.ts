@@ -1,5 +1,5 @@
 /** Browser-only Python. No Pyodide or learner code ever executes in the app origin. */
-import { executeInWorker, isPythonPrepared, prewarmInWorker, submitInputInWorker } from "./python-worker-bridge";
+import { executeInWorker, isPythonPrepared, prewarmInWorker, stopPython, submitInputInWorker } from "./python-worker-bridge";
 import type { InputPrompt } from "../../runner/src/protocol";
 import { reportClientError } from "./client-error";
 export { isPythonPrepared, stopPython } from "./python-worker-bridge";
@@ -30,7 +30,12 @@ export function submitPythonInput(input: InputRequest, value: string): boolean {
   return submitInputInWorker(input, value);
 }
 export function cleanTraceback(raw: string): string {
-  return raw.split("\n").filter((line) => !line.includes("pyodide") && !line.includes("/lib/python3"))
+  // Pyodide's own bootstrap frames (CodeRunner/run_async) leak into PythonError
+  // messages; learners must see their code's frames, not the interpreter's.
+  return raw.split("\n").filter((line) =>
+    !line.includes("pyodide") && !line.includes("/lib/python3") &&
+    !line.includes("_pyodide") && !line.includes("CodeRunner") &&
+    !line.includes("run_async") && !line.includes("coroutine = eval"))
     .join("\n").replaceAll("<exec>", "your code").trim();
 }
 export function errorLine(raw: string): number | null {
@@ -69,6 +74,14 @@ export async function runPython(source: string, options: RunOptions = {}): Promi
         onInputResumed: () => { if (ownGeneration === generation) setState("running"); },
         onInitializationError: () => { initializationFailed = true; reportClientError("runner_initialization"); } });
     if (ownGeneration === generation) setState(initializationFailed ? "error" : result.cancelled ? "stopped" : "finished");
+    if (result.exitCode !== 0 && !result.cancelled &&
+        /stopped unexpectedly|stopped responding/.test(result.stderr)) {
+      // "Run again to reset" must actually reset. A worker that crashed or
+      // stopped responding leaves a poisoned coordinator behind; tearing it
+      // down here makes the next Run build a fresh frame realm instead of
+      // replaying the same failure from reused state.
+      stopPython();
+    }
     return { ok: result.exitCode === 0, output: result.stdout, error: cleanTraceback(result.stderr),
       errorLine: errorLine(result.stderr), inputUnavailable: result.inputUnavailable, started, timedOut: result.timedOut, cancelled: result.cancelled };
   } catch (error) {

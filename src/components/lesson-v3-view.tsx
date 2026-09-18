@@ -31,7 +31,6 @@ import {
   Copy,
   Check,
   Sliders,
-  Eye,
   ArrowDown,
 } from "lucide-react";
 import { Badge } from "@/components/ui";
@@ -52,17 +51,16 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
   const caseStudy = enriched.industry_case_study;
 
   // --- Interactive UX State ---
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState<string>("foundations");
   const [activeToken, setActiveToken] = useState<"command" | "string" | "parens">("command");
   const [activeStage, setActiveStage] = useState<number>(1);
   const [cpythonMode, setCpythonMode] = useState<"stepper" | "flow">("stepper");
   const [tableMode, setTableMode] = useState<"cards" | "table">("cards");
   const [activeDimension, setActiveDimension] = useState<number>(0);
-  const [testedPitfalls, setTestedPitfalls] = useState<Record<number, boolean>>({});
   const [copiedSnippet, setCopiedSnippet] = useState<string | null>(null);
+  const [isNavHidden, setIsNavHidden] = useState<boolean>(false);
 
-  // Reading progress tracker & Active Section ScrollSpy
+  // Active Section ScrollSpy & Site Navbar Hide Tracking
   useEffect(() => {
     const sections = [
       "foundations",
@@ -76,13 +74,25 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
       "study-guide",
     ];
 
-    const handleScroll = () => {
-      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalHeight > 0) {
-        const progress = Math.min(100, Math.max(0, Math.round((window.scrollY / totalHeight) * 100)));
-        setScrollProgress(progress);
-      }
+    const header = document.getElementById("navigation");
 
+    const checkNavHidden = () => {
+      if (header) {
+        setIsNavHidden(header.getAttribute("data-nav-hidden") === "true");
+      }
+    };
+
+    // Observe data-nav-hidden changes on the main site header
+    let observer: MutationObserver | null = null;
+    if (header && typeof MutationObserver !== "undefined") {
+      observer = new MutationObserver(() => {
+        checkNavHidden();
+      });
+      observer.observe(header, { attributes: true, attributeFilter: ["data-nav-hidden"] });
+    }
+
+    const handleScroll = () => {
+      checkNavHidden();
       const scrollPos = window.scrollY + 120;
       for (let i = sections.length - 1; i >= 0; i--) {
         const el = document.getElementById(sections[i]);
@@ -94,17 +104,16 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      observer?.disconnect();
+    };
   }, []);
 
   const handleCopy = (text: string, id: string) => {
     void navigator.clipboard.writeText(text);
     setCopiedSnippet(id);
     setTimeout(() => setCopiedSnippet(null), 2000);
-  };
-
-  const togglePitfallTest = (idx: number) => {
-    setTestedPitfalls((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
   const quickNavItems = [
@@ -253,16 +262,6 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
   return (
     <div className="space-y-16">
       {/* -------------------------------------------------------------
-          Fixed Top Reading Progress Indicator (UX Enhancement)
-      ------------------------------------------------------------- */}
-      <div className="fixed top-0 left-0 right-0 z-50 h-1 bg-border/40">
-        <div
-          className="h-full bg-gradient-to-r from-primary via-violet-500 to-emerald-500 transition-all duration-150"
-          style={{ width: `${scrollProgress}%` }}
-        />
-      </div>
-
-      {/* -------------------------------------------------------------
           3-Way Layout Comparison Switcher Header
       ------------------------------------------------------------- */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4 sm:px-6 shadow-xs">
@@ -307,15 +306,6 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
               <BookOpen size={13} />
               MODULE 01 · LESSON 01
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              <CheckCircle2 size={12} />
-              Interactive Edition
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 text-xs text-muted-fg font-mono bg-card px-3 py-1.5 rounded-xl border border-border">
-            <span>Read Progress:</span>
-            <span className="font-bold text-primary">{scrollProgress}%</span>
           </div>
         </div>
 
@@ -386,7 +376,9 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
       ------------------------------------------------------------- */}
       <nav
         aria-label="Lesson Sections Navigation"
-        className="sticky top-14 z-30 py-2.5 pointer-events-none"
+        className={`sticky z-30 py-2.5 pointer-events-none transition-[top] duration-300 ${
+          isNavHidden ? "top-0" : "top-14"
+        }`}
       >
         <div className="pointer-events-auto rounded-2xl border border-border bg-card/95 dark:bg-bg/95 backdrop-blur-md p-1.5 shadow-xs flex items-center justify-around gap-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {quickNavItems.map((item) => {
@@ -399,7 +391,8 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
                   setActiveSection(item.id);
                   const el = document.getElementById(item.id);
                   if (el) {
-                    const y = el.getBoundingClientRect().top + window.scrollY - 110;
+                    const offset = isNavHidden ? 60 : 110;
+                    const y = el.getBoundingClientRect().top + window.scrollY - offset;
                     window.scrollTo({ top: y, behavior: "smooth" });
                   }
                 }}
@@ -532,21 +525,25 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
             <Sliders size={14} />
             <span>02 / Interactive Syntax Anatomy</span>
           </div>
-          <span className="text-xs text-muted-fg font-mono hidden sm:inline">Click tokens to inspect</span>
         </div>
 
         <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
           <div className="space-y-2">
-            <h3 className="text-xl font-bold text-foreground">
-              Interactive Syntax Inspector: How a Python Line is Built
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-xl font-bold text-foreground">
+                Interactive Syntax Inspector: How a Python Line is Built
+              </h3>
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+                Click any token below to inspect!
+              </span>
+            </div>
             <p className="text-sm text-muted-fg">
               Every instruction in Python has precise roles. Click each part of the code below to see what it does, why it matters, and common mistakes beginners avoid:
             </p>
           </div>
 
           {/* Interactive Code Banner */}
-          <div className="rounded-2xl border border-border bg-bg-subtle/80 p-6 flex flex-wrap items-center justify-center gap-3 text-lg sm:text-2xl font-mono">
+          <div className="rounded-2xl border border-border bg-bg-subtle/80 p-4 sm:p-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base font-mono">
             <button
               type="button"
               onClick={() => setActiveToken("command")}
@@ -744,12 +741,14 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
           </div>
 
           {/* View Mode Toggle Button */}
-          <div className="flex items-center gap-1 bg-bg-subtle/80 p-1 rounded-xl border border-border text-xs">
+          <div className="flex items-center gap-1.5 bg-bg-subtle p-1 rounded-xl border border-border text-xs sm:text-sm">
             <button
               type="button"
               onClick={() => setTableMode("cards")}
-              className={`px-3 py-1 rounded-lg font-medium transition-all ${
-                tableMode === "cards" ? "bg-card text-foreground shadow-xs font-bold" : "text-muted-fg hover:text-foreground"
+              className={`px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
+                tableMode === "cards"
+                  ? "bg-card text-foreground shadow-xs border border-border/80 font-bold"
+                  : "text-muted-fg hover:text-foreground hover:bg-card/50"
               }`}
             >
               Interactive Focus
@@ -757,8 +756,10 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
             <button
               type="button"
               onClick={() => setTableMode("table")}
-              className={`px-3 py-1 rounded-lg font-medium transition-all ${
-                tableMode === "table" ? "bg-card text-foreground shadow-xs font-bold" : "text-muted-fg hover:text-foreground"
+              className={`px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
+                tableMode === "table"
+                  ? "bg-card text-foreground shadow-xs border border-border/80 font-bold"
+                  : "text-muted-fg hover:text-foreground hover:bg-card/50"
               }`}
             >
               Full Comparison Table
@@ -1416,14 +1417,13 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
             Common Traps &amp; How to Avoid Them
           </h2>
           <p className="text-base sm:text-lg text-foreground/90 leading-relaxed">
-            Every developer hits these exact stumbling blocks when starting out. Click <strong>&ldquo;Simulate Traceback&rdquo;</strong> to see how Python diagnoses errors in real life:
+            Every developer hits these exact stumbling blocks when starting out. Study the mistakes and clean fixes below to master defensive Python coding:
           </p>
         </div>
 
         <div className="space-y-6">
           {pitfalls.map((pit: any, idx: number) => {
             const parsed = parseTierHeading(pit.name);
-            const isSimulated = Boolean(testedPitfalls[idx]);
 
             return (
               <div
@@ -1434,8 +1434,8 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <AlertTriangle className="text-warn shrink-0" size={18} />
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warn/10 text-warn border border-warn/25">
-                      Trap 0{idx + 1}
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warn/10 text-warn border border-warn/25 font-mono">
+                      TRAP #{idx + 1}
                     </span>
                     {idx > 0 && (
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25">
@@ -1446,41 +1446,7 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
                       {parsed.cleanTitle || cleanHeading(pit.name)}
                     </h3>
                   </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => togglePitfallTest(idx)}
-                      className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border transition-all cursor-pointer ${
-                        isSimulated
-                          ? "border-bad/40 bg-bad/10 text-bad"
-                          : "border-border bg-bg-subtle text-foreground hover:bg-bg-subtle/80"
-                      }`}
-                    >
-                      <Eye size={13} />
-                      <span>{isSimulated ? "Hide Traceback" : "Simulate Traceback"}</span>
-                    </button>
-                    <Badge tone="warn" className="text-[10px] font-mono">TRAP #{idx + 1}</Badge>
-                  </div>
                 </div>
-
-                {/* Simulated Real Traceback Terminal Popup */}
-                {isSimulated && (
-                  <div className="rounded-2xl border border-bad/30 bg-bg p-4 space-y-2 font-mono text-xs shadow-inner">
-                    <div className="flex items-center justify-between text-[11px] text-muted-fg border-b border-border/40 pb-2">
-                      <span className="flex items-center gap-1.5 text-bad font-bold">
-                        <Terminal size={13} /> Python Traceback Output
-                      </span>
-                      <span>Terminal Diagnostic</span>
-                    </div>
-                    <div className="text-bad space-y-0.5 leading-relaxed pt-1">
-                      <div className="text-muted-fg">Traceback (most recent call last):</div>
-                      <div className="text-muted-fg pl-2">File &quot;exercise.py&quot;, line 1, in &lt;module&gt;</div>
-                      <div className="pl-4 font-semibold text-foreground">{pit.buggy_code}</div>
-                      <div className="text-bad font-bold pl-2 mt-1">{pit.error_behavior}</div>
-                    </div>
-                  </div>
-                )}
 
                 {/* Split Comparison: Buggy Code vs Clean Fix */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

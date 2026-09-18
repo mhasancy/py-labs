@@ -391,7 +391,7 @@ export default function PrivacyPolicyPage() {
             <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
               <h3 className="font-semibold text-fg">Infrastructure Providers</h3>
               <ul className="space-y-1.5 text-muted-fg leading-relaxed">
-                <li>• <strong>Cloudflare:</strong> Edge Workers, D1 database, R2 file storage, and static assets.</li>
+                <li>• <strong>Cloudflare:</strong> Edge Workers, D1 database, R2 file storage, static assets, and optional cookieless Web Analytics (performance beacon only, no advertising identifiers).</li>
                 <li>• <strong>Google OAuth (Optional):</strong> Only when you choose to connect Google sign-in.</li>
                 <li>• <strong>SMS Gateway (Optional):</strong> Receives phone numbers solely to transmit password reset OTPs.</li>
                 <li>• <strong>WhatsApp Support:</strong> Directly handles learner inquiries when initiated.</li>

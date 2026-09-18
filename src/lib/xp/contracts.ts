@@ -28,9 +28,9 @@ export const XP_VALUES = {
   CHEAT_SHEET_MINUTES: 5,
   DOCS_TIMER: 15,
   DOCS_MINUTES: 10,
-  QUIZ_CORRECT: 2,
-  QUIZ_INCORRECT: -2,
-  QUIZ_PERFECT_BONUS: 10,
+  // Quiz awards live in the atomic finalization statement (assessment.ts:
+  // +5 per improved best-score answer, +15 first perfect per scope/target),
+  // not in a separate calculator, so no QUIZ_* keys belong here.
   ACCOUNT_ACTION: 10,
   MEANINGFUL_NAME_REWARD: 20,
   NON_MEANINGFUL_NAME_PENALTY: -20,
@@ -846,13 +846,6 @@ export type ExerciseSubmissionResult = {
   availableXp: number;
   hintsUsed: number;
   alreadySolved: boolean;
-};
-
-export type QuizAwardResult = {
-  score: number;
-  total: number;
-  xpEarned: number;
-  isPerfect: boolean;
 };
 
 /**
