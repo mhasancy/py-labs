@@ -117,7 +117,8 @@ export function QuizRunner({
       clearActiveTimerBar();
       return;
     }
-    const totalSeconds = attempt.questions.length * 30;
+    // Cap at 3 minutes (180s) max for development
+    const totalSeconds = Math.min(attempt.questions.length * 30, 180);
     // The countdown anchors on this device's monotonic clock, not on
     // expiresAt − Date.now(): a device clock running ahead of the server by
     // more than the quiz budget must never display an instant-expiry countdown
@@ -222,9 +223,10 @@ export function QuizRunner({
           <h2 className="text-xl font-semibold">{title}</h2>
           <p>{questions.length} questions. You have 30 seconds per question. Answers and explanations appear after final submission.</p>
           <p className="text-xs text-muted-fg">
-            Scoring: <span className="font-medium text-good">+5 XP per improved answer</span>,{" "}
-            <span className="font-medium text-primary">+15 XP first perfect</span>.{" "}
-            Wrong answers cost nothing; retakes earn nothing new.
+            Scoring: <span className="font-medium text-good">+2 XP correct</span>,{" "}
+            <span className="font-medium text-bad">-2 XP incorrect</span>,{" "}
+            <span className="font-medium text-primary">+10 XP perfect bonus</span>.{" "}
+            XP is awarded only on your first completed attempt; retakes earn nothing.
           </p>
           {best ? (
             <div className="mt-2 space-y-1">

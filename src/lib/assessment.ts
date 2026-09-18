@@ -78,19 +78,28 @@ export async function finalizeQuizAttempt(userId:number,input:unknown):Promise<A
   const stamp = Date.now();
   if (issued.expires_at <= stamp) throw new AssessmentError("This attempt expired. Start a fresh attempt.");
   // Snapshot keys remain authoritative across curriculum deployments. Record the
-  // exact award in the same statement, before 0011's AFTER INSERT triggers advance
-  // this target's best score/perfect bonus. The PK join cannot sweep history or
-  // confuse another target's concurrent XP with this attempt's award. The formula
-  // matches the existing generated XP authority; it never awards XP separately.
+  // exact award in the same statement, before summary triggers advance this
+  // target's best-score statistics and add the receipt to the XP total
+  // (migration 0024). The PK join cannot sweep history or confuse another
+  // target's concurrent XP with this attempt's award.
+  //
+  // Policy: XP is awarded once, on the learner's first completed attempt for
+  // this scope/target — +2 per correct, -2 per incorrect (floored at zero),
+  // plus +10 when the attempt is perfect. Later attempts earn nothing.
+  // learning_quiz_best.attempts counts committed verified attempts only, so
+  // the second of two concurrent finalizations sees attempts >= 1 and the
+  // first-attempt award can never be claimed twice.
   await rawRun(`INSERT INTO quiz_attempts(user_id,scope,target_id,score,total,seconds,answers,created_at,verified,issued_attempt_id,xp_earned)
     SELECT a.user_id,a.scope,a.target_id,?,?,?,?,?,1,a.id,
-      MAX(?-COALESCE(b.best_score,0),0)*5
-      + CASE WHEN ?=? AND COALESCE(b.perfect,0)=0 THEN 15 ELSE 0 END
+      CASE WHEN COALESCE(b.attempts,0)=0 THEN
+        MAX(2*(2*?-?),0)
+        + CASE WHEN ?=? THEN 10 ELSE 0 END
+      ELSE 0 END
     FROM issued_assessment_attempts a
     LEFT JOIN learning_quiz_best b ON b.user_id=a.user_id AND b.scope=a.scope AND b.target_id=a.target_id
     WHERE a.id=? AND a.user_id=? AND a.finalized_at IS NULL AND a.expires_at>?
     ON CONFLICT(issued_attempt_id) DO NOTHING`,scored.score,scored.total,Math.floor((stamp-issued.created_at)/1000),JSON.stringify(scored.answers),stamp,
-    scored.score,scored.score,scored.total,issued.id,userId,stamp);
+    scored.score,scored.total,scored.score,scored.total,issued.id,userId,stamp);
 
   // The trigger queues lesson-scope mistakes; module and final exams need this.
   if (issued.scope !== "lesson") await queueExamReviewCards(userId,scored.answers);

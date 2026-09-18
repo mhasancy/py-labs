@@ -24,7 +24,7 @@ export function CheatSheetTimer({ signedIn }: CheatSheetTimerProps) {
     pauseReason,
   } = useXpTimer({
     feature: "cheatsheet",
-    requiredSeconds: 300, // 5 minutes
+    requiredSeconds: 180, // 3 minutes (capped for dev mode)
     resetOnReload: true,
     enabled: signedIn,
     onComplete: async (secs) => {
@@ -52,7 +52,7 @@ export function CheatSheetTimer({ signedIn }: CheatSheetTimerProps) {
           <Clock size={16} className={isPaused ? "text-warn" : "text-primary"} />
           <span className="font-medium text-fg">Active Study Timer</span>
           <Badge tone={isCompleted ? "good" : "neutral"} className="text-xs">
-            {isCompleted ? "5m target reached" : `${formattedActive} / ${formattedRequired}`}
+            {isCompleted ? "3m target reached" : `${formattedActive} / ${formattedRequired}`}
           </Badge>
           {isPaused && (
             <Badge tone="warn" className="text-xs">Paused</Badge>
@@ -69,7 +69,7 @@ export function CheatSheetTimer({ signedIn }: CheatSheetTimerProps) {
             </span>
           ) : (
             <span className="text-xs text-muted-fg">
-              {signedIn ? "+5 XP for 5 min active study" : "Sign in to earn +5 XP"}
+              {signedIn ? "+5 XP for 3 min active study" : "Sign in to earn +5 XP"}
             </span>
           )}
         </div>

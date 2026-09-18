@@ -299,9 +299,10 @@ export function Quiz({
             : "You get instant feedback per question, and the timer starts when you press the button."}
         </p>
         <p className="mt-1 text-xs text-muted-fg">
-          Scoring: <span className="font-medium text-good">+5 XP per improved answer</span>,{" "}
-          <span className="font-medium text-primary">+15 XP first perfect</span>,{" "}
-          <span className="text-muted-fg">retakes earn nothing new</span>.
+          Scoring: <span className="font-medium text-good">+2 XP correct</span>,{" "}
+          <span className="font-medium text-bad">-2 XP incorrect</span>,{" "}
+          <span className="font-medium text-primary">+10 XP perfect bonus</span>.{" "}
+          XP is awarded only on your first completed attempt.
         </p>
         {best ? (
           <div className="mt-2 space-y-1">
@@ -309,18 +310,19 @@ export function Quiz({
               Your best so far:{" "}
               <span className="font-medium text-fg">
                 {best.best}/{best.total}
-              </span>{" "}
-              <span className="font-semibold text-primary">
-                (+{best.best * XP.quizCorrect + (best.best === best.total && best.total > 0 ? XP.perfectQuizBonus : 0)} XP)
               </span>
             </p>
             <p className="text-xs text-muted-fg">
-              You have already completed this quiz. Retakes are for practice without re-awarding XP.
+              You have already completed this quiz. XP was awarded on your first attempt; retakes are for practice only.
             </p>
           </div>
         ) : (
           <p className="mt-1 text-xs text-muted-fg">
-            Sign in to earn up to <span className="font-semibold text-primary">+{questions.length * XP.quizCorrect + XP.perfectQuizBonus} XP</span> on your first completion.
+            Sign in to earn up to{" "}
+            <span className="font-semibold text-primary">
+              +{Math.max(0, questions.length * XP.quizCorrect - questions.length * XP.quizIncorrect) + XP.perfectQuizBonus} XP
+            </span>{" "}
+            on your first completed attempt.
           </p>
         )}
         <Button

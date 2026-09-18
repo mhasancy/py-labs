@@ -16,12 +16,14 @@ type UseXpTimerProps = {
 
 export function useXpTimer({
   feature,
-  requiredSeconds,
+  requiredSeconds: rawRequiredSeconds,
   initialSeconds = 0,
   onComplete,
   resetOnReload = false,
   enabled = true,
 }: UseXpTimerProps) {
+  // Cap at 3 minutes (180s) max for development
+  const requiredSeconds = Math.min(rawRequiredSeconds, 180);
   const [activeSeconds, setActiveSeconds] = useState(resetOnReload ? 0 : initialSeconds);
   const [isPaused, setIsPaused] = useState(false);
   const [pauseReason, setPauseReason] = useState<TimerPauseReason>("none");
@@ -103,7 +105,11 @@ export function useXpTimer({
           const next = prev + 1;
           if (next >= requiredSeconds && !onCompleteCalled.current) {
             onCompleteCalled.current = true;
-            onCompleteRef.current?.(next);
+            // Defer the completion callback so it does not trigger a Server Action
+            // or router state transition synchronously from inside the updater function
+            queueMicrotask(() => {
+              onCompleteRef.current?.(next);
+            });
           }
           return next;
         });
