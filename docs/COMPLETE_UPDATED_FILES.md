@@ -1,4 +1,4 @@
-# Complete updated files — v1.7.5
+# Complete updated files — v1.9.0
 
 Complete final file contents for cumulative changes since v1.6.0, including P2 improvements and subsequent release fixes. Copy only the content inside the fence below its exact path. Use the ZIP to preserve unchanged source, pinned interpreter assets and file permissions. `[NEW FILE]` and `[UPDATED]` headings correspond to `CHANGED_FILES.md`.
 

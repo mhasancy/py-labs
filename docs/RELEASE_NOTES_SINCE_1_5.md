@@ -1,13 +1,26 @@
 # PyLabs release notes — since v1.5.0
 
 Consolidated learner-facing release log from **v1.5.0** (2026-09-07) through the
-current **v1.7.6** (2026-09-12). The in-app **Logs** page reads
+current **v1.9.0** (2026-09-14). The in-app **Logs** page reads
 `src/content/changelog.json`; the engineering-level record is in
 [CHANGELOG.md](../CHANGELOG.md) and the per-version update docs under `docs/`.
 
 > Scope note: entries below combine released versions. Source-substring/verification
 > claims are limited to what the linked documents record; unmeasured browser, hosted
 > load, mobile-memory and assistive-technology checks remain operator gates.
+
+## v1.9.0 — Server optimization and scroll-safe centering (2026-09-14)
+
+- Scroll-safe centered sign-in, sign-up and verification screens that collapse
+  safely on short displays and high zoom.
+- High-fidelity loading screens that match real pages, with no layout shift.
+- Study timers and activity indicators for signed-in learners only.
+
+## v1.8.0 — Persistent sessions and name moderation (2026-09-13)
+
+- Persistent sign-in with active session management across devices.
+- Admin name moderation with clear learner alerts.
+- Balanced study times, calibrated quiz timers and full feedback screenshots.
 
 ## v1.7.6 — One consistent, touch-ready interface (2026-09-12)
 
@@ -95,13 +108,14 @@ current **v1.7.6** (2026-09-12). The in-app **Logs** page reads
 
 ## Compatibility and upgrade highlights
 
-- Migrations 0001–0017 are immutable; **v1.7.6 adds none**. Apply any outstanding
+- Migrations 0001–0017 are immutable; **v1.9.0 adds none**. Apply any outstanding
   migrations before starting the app.
 - Runner protocol remains `pylabs-python-v3`; deploy the runner before the app and
   refresh clients.
-- No dependency, secret or environment-variable change is introduced by v1.7.6.
+- No dependency, secret or environment-variable change is introduced by v1.9.0.
 - v1.6.0 revoked legacy client-scored results and old sessions; verified XP/certificates
   require server-scored attempts.
 
-See [V1_7_6_UPDATE.md](V1_7_6_UPDATE.md), [V1_7_5_UPDATE.md](V1_7_5_UPDATE.md),
-[CHANGELOG.md](../CHANGELOG.md) and [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md).
+See [V1_9_0_UPDATE.md](V1_9_0_UPDATE.md), [V1_7_6_UPDATE.md](V1_7_6_UPDATE.md),
+[V1_7_5_UPDATE.md](V1_7_5_UPDATE.md), [CHANGELOG.md](../CHANGELOG.md) and
+[TESTING_EVIDENCE.md](TESTING_EVIDENCE.md).

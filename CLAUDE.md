@@ -2,7 +2,7 @@
 
 @AGENTS.md
 
-[AGENTS.md](AGENTS.md) owns the v1.7 architecture, security, database, privacy and release invariants. [README.md](README.md) contains setup and the current command sequence. Read the installed Next documentation before framework changes.
+[AGENTS.md](AGENTS.md) owns the v1.9 architecture, security, database, privacy and release invariants. [README.md](README.md) contains setup and the current command sequence. Read the installed Next documentation before framework changes.
 
 ## Commands
 

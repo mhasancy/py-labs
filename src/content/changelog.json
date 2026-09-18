@@ -1,5 +1,51 @@
 [
   {
+    "version": "v1.9.0",
+    "date": 1789344000000,
+    "releaseDate": "Sep 14, 2026",
+    "type": "minor",
+    "title": "Server optimization and scroll-safe centering",
+    "summary": "Sparse pages center safely on tall screens without clipping on short displays or high zoom. Loading screens match real pages, study timers run only for signed-in learners, and floating controls clear mobile gesture bars.",
+    "features": [
+      "Scroll-safe centered sign-in, sign-up and verification screens",
+      "High-fidelity loading screens that match real pages",
+      "Study timers and activity indicators for signed-in learners"
+    ],
+    "improvements": [
+      "Centered layouts collapse safely on short viewports and high zoom",
+      "Floating controls clear mobile home indicators with larger touch targets",
+      "Faster server rendering with memoized preferences and throttled activity updates"
+    ],
+    "fixes": [
+      "Removed invalid nested page landmark on not-found screen",
+      "Guest visitors no longer see study countdowns or background session checks",
+      "Loading transitions no longer shift page layout"
+    ]
+  },
+  {
+    "version": "v1.8.0",
+    "date": 1789257600000,
+    "releaseDate": "Sep 13, 2026",
+    "type": "minor",
+    "title": "Persistent sessions and name moderation",
+    "summary": "Stay signed in across devices with active session controls, moderated display names with clear alerts, balanced study times and full feedback screenshots.",
+    "features": [
+      "Persistent sign-in with active session management across devices",
+      "Admin name moderation with clear learner alerts",
+      "Full feedback screenshots with detailed previews"
+    ],
+    "improvements": [
+      "Balanced lesson study times and calibrated quiz timers",
+      "Consistent timestamps across server and client",
+      "Floating controls stay stable during page zoom"
+    ],
+    "fixes": [
+      "Learner directory shows true total learner count",
+      "Feedback screenshots support all image formats",
+      "Timer issues link directly to session controls"
+    ]
+  },
+  {
     "version": "v1.7.6",
     "date": 1789171200000,
     "releaseDate": "Sep 12, 2026",
