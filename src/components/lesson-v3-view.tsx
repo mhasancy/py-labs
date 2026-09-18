@@ -1,0 +1,1863 @@
+"use client";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import {
+  Clock,
+  Terminal,
+  Cpu,
+  Layers,
+  CheckCircle2,
+  AlertTriangle,
+  Quote,
+  Zap,
+  Globe,
+  Server,
+  Code2,
+  HelpCircle,
+  Bug,
+  Compass,
+  BookOpen,
+  Activity,
+  Layers3,
+  Search,
+  ExternalLink,
+  Lightbulb,
+  ArrowRight,
+  Stethoscope,
+  Play,
+  Sparkles,
+  Copy,
+  Check,
+  Sliders,
+  Eye,
+  ArrowDown,
+} from "lucide-react";
+import { Badge } from "@/components/ui";
+import { CodeCard } from "@/components/code";
+import type { Lesson } from "@/content";
+import lessonData from "../../content/lessons/what-is-python.json";
+import { parseTierHeading } from "@/lib/level-tiers";
+
+function cleanHeading(title: string): string {
+  if (!title) return "";
+  return title.replace(/^[\p{Extended_Pictographic}\u{1F7E0}-\u{1F7E4}\u{1F534}]\s*/u, "").trim();
+}
+
+export function LessonV3View({ lesson }: { lesson: Lesson }) {
+  const enriched = (lessonData as any).enriched_content || {};
+  const workedExamples = enriched.worked_examples || [];
+  const pitfalls = enriched.common_pitfalls || [];
+  const caseStudy = enriched.industry_case_study;
+
+  // --- Interactive UX State ---
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [activeSection, setActiveSection] = useState<string>("foundations");
+  const [activeToken, setActiveToken] = useState<"command" | "string" | "parens">("command");
+  const [activeStage, setActiveStage] = useState<number>(1);
+  const [cpythonMode, setCpythonMode] = useState<"stepper" | "flow">("stepper");
+  const [tableMode, setTableMode] = useState<"cards" | "table">("cards");
+  const [activeDimension, setActiveDimension] = useState<number>(0);
+  const [testedPitfalls, setTestedPitfalls] = useState<Record<number, boolean>>({});
+  const [copiedSnippet, setCopiedSnippet] = useState<string | null>(null);
+
+  // Reading progress tracker & Active Section ScrollSpy
+  useEffect(() => {
+    const sections = [
+      "foundations",
+      "syntax-explorer",
+      "matrix",
+      "under-the-hood",
+      "ecosystem",
+      "examples",
+      "pitfalls",
+      "case-study",
+      "study-guide",
+    ];
+
+    const handleScroll = () => {
+      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (totalHeight > 0) {
+        const progress = Math.min(100, Math.max(0, Math.round((window.scrollY / totalHeight) * 100)));
+        setScrollProgress(progress);
+      }
+
+      const scrollPos = window.scrollY + 120;
+      for (let i = sections.length - 1; i >= 0; i--) {
+        const el = document.getElementById(sections[i]);
+        if (el && el.offsetTop <= scrollPos) {
+          setActiveSection(sections[i]);
+          break;
+        }
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const handleCopy = (text: string, id: string) => {
+    void navigator.clipboard.writeText(text);
+    setCopiedSnippet(id);
+    setTimeout(() => setCopiedSnippet(null), 2000);
+  };
+
+  const togglePitfallTest = (idx: number) => {
+    setTestedPitfalls((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+
+  const quickNavItems = [
+    { id: "foundations", label: "Foundations" },
+    { id: "syntax-explorer", label: "Syntax Explorer" },
+    { id: "matrix", label: "Language Matrix" },
+    { id: "under-the-hood", label: "Execution Flow" },
+    { id: "ecosystem", label: "Ecosystem" },
+    { id: "examples", label: "Worked Examples" },
+    { id: "pitfalls", label: "Traps & Pitfalls" },
+    { id: "case-study", label: "Industry Scale" },
+    { id: "study-guide", label: "Study Guide" },
+  ];
+
+  const dimensions = [
+    {
+      title: "Memory Management",
+      question: "Who manages computer RAM?",
+      lowLevel: "Manual Allocation: You must request RAM with malloc() and delete it with free(), or the app crashes and leaks memory.",
+      python: "100% Automatic: Python automatically allocates memory and reclaims it behind the scenes using garbage collection.",
+      highlight: "Python saves you from the #1 cause of software security bugs: buffer overflows and dangling pointers.",
+      tag: "Safety & Ease",
+    },
+    {
+      title: "How Code Runs",
+      question: "From human words to machine silicon",
+      lowLevel: "Compiled to Binary: Source code is compiled ahead of time directly into machine 0s and 1s for one CPU architecture.",
+      python: "Bytecode + Virtual Machine: Python translates to portable bytecode instructions (.pyc) that run anywhere instantly.",
+      highlight: "Run the exact same Python file on Windows, macOS, Linux, or Raspberry Pi without recompiling.",
+      tag: "Portability",
+    },
+    {
+      title: "Simplicity of Syntax",
+      question: "How easy is it to write and read?",
+      lowLevel: "Strict & Verbose: Requires declaring variable types, memory pointers, header includes, and mandatory class boilerplate.",
+      python: "Simple & Expressive: Reads like plain conversational English. Twenty lines of C can fit into two lines of Python!",
+      highlight: "Focus 100% of your mental energy on solving the problem, rather than fighting compiler syntax rules.",
+      tag: "Readability",
+    },
+    {
+      title: "Development Speed",
+      question: "From raw idea to working software",
+      lowLevel: "Slower Iteration: Writing, debugging memory pointers, and waiting for compiles slows down day-to-day iteration.",
+      python: "Rapid Prototyping: Test ideas interactively, experiment in seconds, and ship functional software 5x-10x faster.",
+      highlight: "Startups and Fortune 500 teams build MVPs and AI prototypes in Python before rivals finish boilerplate.",
+      tag: "Velocity",
+    },
+    {
+      title: "Primary Domains",
+      question: "Where each tool shines in the real world",
+      lowLevel: "Low-Level Systems: Operating systems (Linux, Windows kernel), 3D game engines, device drivers, and microcontrollers.",
+      python: "Modern Applications: Artificial Intelligence, Data Science, Web APIs, automation scripts, and cloud infrastructure.",
+      highlight: "The modern paradigm: Engineers use Python as the intuitive steering wheel over high-speed C++ engine code.",
+      tag: "Best Suited",
+    },
+  ];
+
+  // Colors accurately preserved from Python 2: Stage 1 = Cyan, Stage 2 = Violet, Stage 3 = Amber, Stage 4 = Emerald
+  const cpythonStages = [
+    {
+      step: 1,
+      title: "Python Source Code",
+      badge: "your_script.py",
+      whatHappens: "You write clean, readable Python code and save it as a text file.",
+      internals: "Lexer & Parser: CPython reads your script, converts text into tokens, and builds an Abstract Syntax Tree (AST).",
+      sampleInput: 'print("Hello, CPython!")',
+      sampleOutput: 'AST: Call(func=Name(id="print"), args=[Constant(value="Hello, CPython!")])',
+      snippet: 'print("Hello, CPython!")',
+      // Python 2 Theme: Cyan
+      btnActive: "border-cyan-500/60 bg-cyan-500/15 ring-2 ring-cyan-500/25 shadow-xs text-cyan-600 dark:text-cyan-300",
+      btnInactive: "border-cyan-500/25 bg-cyan-500/[0.03] hover:bg-cyan-500/10 hover:border-cyan-500/50 text-foreground",
+      numActive: "bg-cyan-500 text-white dark:bg-cyan-400 dark:text-gray-950 font-bold",
+      numInactive: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/25 font-bold",
+      badgeClass: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30",
+      cardStyle: "border-cyan-500/30 border-l-4 border-l-cyan-400 bg-cyan-500/[0.04] dark:bg-cyan-500/[0.08]",
+      pillStyle: "border-cyan-500/30 bg-card/90 text-cyan-600 dark:text-cyan-300",
+      dotStyle: "bg-cyan-400",
+      accentText: "text-cyan-600 dark:text-cyan-300",
+      boxBg: "border-cyan-500/20 bg-cyan-500/5",
+    },
+    {
+      step: 2,
+      title: "Bytecode Instructions",
+      badge: ".pyc",
+      whatHappens: "Python translates your code into compact virtual instructions (bytecode).",
+      internals: "Saved in __pycache__ directory so your program skips parsing and launches instantly on repeat runs.",
+      sampleInput: 'AST Tree Structure',
+      sampleOutput: 'LOAD_NAME (print) · LOAD_CONST ("Hello, CPython!") · CALL (1 arg)',
+      snippet: 'LOAD_NAME · CALL',
+      // Python 2 Theme: Violet
+      btnActive: "border-violet-500/60 bg-violet-500/15 ring-2 ring-violet-500/25 shadow-xs text-violet-600 dark:text-violet-300",
+      btnInactive: "border-violet-500/25 bg-violet-500/[0.03] hover:bg-violet-500/10 hover:border-violet-500/50 text-foreground",
+      numActive: "bg-violet-600 text-white dark:bg-violet-500 dark:text-white font-bold",
+      numInactive: "bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/25 font-bold",
+      badgeClass: "bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/30",
+      cardStyle: "border-violet-500/30 border-l-4 border-l-violet-500 bg-violet-500/[0.04] dark:bg-violet-500/[0.08]",
+      pillStyle: "border-violet-500/30 bg-card/90 text-violet-600 dark:text-violet-300",
+      dotStyle: "bg-violet-400",
+      accentText: "text-violet-600 dark:text-violet-300",
+      boxBg: "border-violet-500/20 bg-violet-500/5",
+    },
+    {
+      step: 3,
+      title: "CPython Virtual Machine",
+      badge: "PVM",
+      whatHappens: "The core CPython engine executes each bytecode instruction step-by-step.",
+      internals: "Stack Evaluation: PVM manages an internal value stack, tracks memory references, and calls optimized C routines.",
+      sampleInput: 'LOAD_NAME · CALL instructions',
+      sampleOutput: 'Stack pop -> invokes C builtin PyObject_Call',
+      snippet: 'Stack Pop ➔ C Call',
+      // Python 2 Theme: Amber
+      btnActive: "border-amber-500/60 bg-amber-500/15 ring-2 ring-amber-500/25 shadow-xs text-amber-600 dark:text-amber-300",
+      btnInactive: "border-amber-500/25 bg-amber-500/[0.03] hover:bg-amber-500/10 hover:border-amber-500/50 text-foreground",
+      numActive: "bg-amber-500 text-white dark:bg-amber-400 dark:text-gray-950 font-bold",
+      numInactive: "bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/25 font-bold",
+      badgeClass: "bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30",
+      cardStyle: "border-amber-500/30 border-l-4 border-l-amber-500 bg-amber-500/[0.04] dark:bg-amber-500/[0.08]",
+      pillStyle: "border-amber-500/30 bg-card/90 text-amber-600 dark:text-amber-300",
+      dotStyle: "bg-amber-400",
+      accentText: "text-amber-600 dark:text-amber-300",
+      boxBg: "border-amber-500/20 bg-amber-500/5",
+    },
+    {
+      step: 4,
+      title: "Hardware & Screen Output",
+      badge: "CPU & Screen",
+      whatHappens: "Your computer's physical processor executes machine calculations and the OS displays output.",
+      internals: "System Call: CPython sends write() syscall to stdout file descriptor (file handle 1).",
+      sampleInput: 'Syscall stdout',
+      sampleOutput: 'Stdout: Hello, CPython!',
+      snippet: 'Stdout: Hello, CPython!',
+      // Python 2 Theme: Emerald
+      btnActive: "border-emerald-500/60 bg-emerald-500/15 ring-2 ring-emerald-500/25 shadow-xs text-emerald-600 dark:text-emerald-300",
+      btnInactive: "border-emerald-500/25 bg-emerald-500/[0.03] hover:bg-emerald-500/10 hover:border-emerald-500/50 text-foreground",
+      numActive: "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-white font-bold",
+      numInactive: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/25 font-bold",
+      badgeClass: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30",
+      cardStyle: "border-emerald-500/30 border-l-4 border-l-emerald-500 bg-emerald-500/[0.04] dark:bg-emerald-500/[0.08]",
+      pillStyle: "border-emerald-500/30 bg-card/90 text-emerald-600 dark:text-emerald-300",
+      dotStyle: "bg-emerald-400",
+      accentText: "text-emerald-600 dark:text-emerald-300",
+      boxBg: "border-emerald-500/20 bg-emerald-500/5",
+    },
+  ];
+
+  return (
+    <div className="space-y-16">
+      {/* -------------------------------------------------------------
+          Fixed Top Reading Progress Indicator (UX Enhancement)
+      ------------------------------------------------------------- */}
+      <div className="fixed top-0 left-0 right-0 z-50 h-1 bg-border/40">
+        <div
+          className="h-full bg-gradient-to-r from-primary via-violet-500 to-emerald-500 transition-all duration-150"
+          style={{ width: `${scrollProgress}%` }}
+        />
+      </div>
+
+      {/* -------------------------------------------------------------
+          3-Way Layout Comparison Switcher Header
+      ------------------------------------------------------------- */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4 sm:px-6 shadow-xs">
+        <div className="space-y-0.5">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-2 w-2 rounded-full bg-primary animate-pulse" />
+            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              Layout Comparison Mode
+            </span>
+          </div>
+          <p className="text-xs sm:text-sm text-muted-fg">
+            Side-by-side design audit: Currently reviewing Version 3 (Next-Gen Interactive UI/UX).
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <Link
+            href={`/lesson/${lesson.id}`}
+            className="px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-bg-subtle font-medium text-foreground transition-colors"
+          >
+            Version 1 (Standard)
+          </Link>
+          <Link
+            href="/lesson/what-is-python-2"
+            className="px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-bg-subtle font-medium text-foreground transition-colors"
+          >
+            Version 2 (Enhanced)
+          </Link>
+          <span className="px-3.5 py-1.5 rounded-lg bg-primary text-primary-fg font-semibold shadow-xs flex items-center gap-1.5">
+            <Sparkles size={13} className="text-primary-fg" />
+            <span>Version 3 (Next-Gen)</span>
+          </span>
+        </div>
+      </div>
+
+      {/* -------------------------------------------------------------
+          Hero Header & Interactive Features Tag Bar
+      ------------------------------------------------------------- */}
+      <header className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-b from-primary/10 via-card to-card p-6 sm:p-10 space-y-6 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/15 px-3.5 py-1 text-xs font-bold text-primary">
+              <BookOpen size={13} />
+              MODULE 01 · LESSON 01
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 size={12} />
+              Interactive Edition
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 text-xs text-muted-fg font-mono bg-card px-3 py-1.5 rounded-xl border border-border">
+            <span>Read Progress:</span>
+            <span className="font-bold text-primary">{scrollProgress}%</span>
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground">
+            {lesson.title}
+          </h1>
+          <p className="text-base sm:text-lg text-muted-fg leading-relaxed max-w-3xl">
+            {lesson.summary}
+          </p>
+        </div>
+
+        {/* What You Will Master Chips */}
+        <div className="pt-2 border-t border-border/60">
+          <span className="text-xs font-bold uppercase tracking-wider text-muted-fg block mb-2">
+            Core Learning Milestones:
+          </span>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {[
+              { label: "Clean Syntax", sub: "1 line vs 5 lines" },
+              { label: "Automatic RAM", sub: "Garbage collection" },
+              { label: "CPython Flow", sub: "Source to Bytecode" },
+              { label: "Global Scale", sub: "AI, Web, & Cloud" },
+            ].map((milestone, idx) => (
+              <div
+                key={idx}
+                className="rounded-xl border border-border/80 bg-bg-subtle/50 p-2.5 space-y-0.5"
+              >
+                <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                  <Check size={12} className="text-primary shrink-0" />
+                  <span>{milestone.label}</span>
+                </div>
+                <div className="text-[11px] text-muted-fg pl-4">{milestone.sub}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 3-Stat Metric Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
+          <div className="rounded-2xl border border-border bg-card/90 p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-primary text-xs font-semibold uppercase tracking-wider">
+              <Clock size={14} /> Estimated Time
+            </div>
+            <div className="mt-2 text-2xl font-extrabold text-foreground">45 Minutes</div>
+            <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
+          </div>
+          <div className="rounded-2xl border border-border bg-card/90 p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+              <CheckCircle2 size={14} /> Difficulty Level
+            </div>
+            <div className="mt-2 text-2xl font-extrabold text-foreground">Beginner Friendly</div>
+            <div className="text-xs text-muted-fg mt-0.5">No prior coding needed</div>
+          </div>
+          <div className="rounded-2xl border border-border bg-card/90 p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+              <Zap size={14} /> Knowledge Check
+            </div>
+            <div className="mt-2 text-2xl font-extrabold text-foreground">15 Questions</div>
+            <div className="text-xs text-muted-fg mt-0.5">+50 XP Potential</div>
+          </div>
+        </div>
+
+      </header>
+
+      {/* -------------------------------------------------------------
+          Sticky Sub-Nav Bar (Clean Pill Buttons, Matched Shell Border, No Overflow)
+      ------------------------------------------------------------- */}
+      <nav
+        aria-label="Lesson Sections Navigation"
+        className="sticky top-14 z-30 py-2.5 pointer-events-none"
+      >
+        <div className="pointer-events-auto rounded-2xl border border-border bg-card/95 dark:bg-bg/95 backdrop-blur-md p-1.5 shadow-xs flex items-center justify-around gap-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          {quickNavItems.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setActiveSection(item.id);
+                  const el = document.getElementById(item.id);
+                  if (el) {
+                    const y = el.getBoundingClientRect().top + window.scrollY - 110;
+                    window.scrollTo({ top: y, behavior: "smooth" });
+                  }
+                }}
+                className={`shrink-0 px-2 lg:px-2.5 py-1 rounded-xl text-[11px] font-medium transition-all cursor-pointer ${
+                  isActive
+                    ? "bg-primary text-primary-fg shadow-xs font-bold scale-[1.02]"
+                    : "bg-bg-subtle text-muted-fg hover:text-foreground hover:bg-bg-subtle/80 border border-border"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* -------------------------------------------------------------
+          01 / FOUNDATIONS: Philosophy & Origins
+      ------------------------------------------------------------- */}
+      <section id="foundations" className="space-y-8 scroll-mt-28">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <Compass size={14} />
+          <span>01 / Foundations</span>
+        </div>
+
+        <div className="space-y-4">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            The Philosophy &amp; Origins of Python
+          </h2>
+          <div className="text-base sm:text-lg text-foreground/90 leading-relaxed space-y-4">
+            <p>
+              <strong>Python</strong> is an open-source, beginner-friendly programming language created by Dutch programmer <strong>Guido van Rossum</strong> in 1989 and first released in 1991.
+            </p>
+            <p>
+              Named not after the snake, but after the classic British comedy show <em>Monty Python&apos;s Flying Circus</em>, Python was designed with a simple goal: <strong>writing code should feel as natural, clear, and readable as plain English</strong>.
+            </p>
+          </div>
+        </div>
+
+        {/* Analogy Callout Card */}
+        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:p-6 space-y-2">
+          <div className="flex items-center gap-2 text-primary font-bold text-sm">
+            <Zap size={16} /> Think of it like this:
+          </div>
+          <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
+            Think of Python as the <strong>universal translator</strong> of programming: easy to read and understand like conversational English, yet powerful enough to train cutting-edge Artificial Intelligence and run planetary-scale web services.
+          </p>
+        </div>
+
+        {/* -----------------------------------------------------------
+            Your First Python Script — Side-by-Side Language Contrast & Anatomy
+        ----------------------------------------------------------- */}
+        <div className="rounded-3xl border border-violet-500/25 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+            <div className="space-y-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+                Why Everyone Loves Python
+              </span>
+              <h3 className="text-lg sm:text-xl font-bold text-foreground">
+                Your First Python Script: The Power of Clean Syntax
+              </h3>
+            </div>
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
+              <Zap size={13} />
+              <span>1 Line vs 5 Lines</span>
+            </div>
+          </div>
+
+          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+            See how traditional programming languages force you to write 5 lines of setup code just to say &ldquo;Hello&rdquo;—while Python accomplishes it in a single readable sentence:
+          </p>
+
+          {/* Side-by-Side Contrast */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+            {/* Traditional Languages */}
+            <div className="rounded-2xl border border-border bg-bg-subtle/60 p-5 space-y-3 flex flex-col justify-between">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs font-bold">
+                  <span className="text-muted-fg">Traditional Languages (Java / C++)</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-card border border-border text-muted-fg">5 Lines of Setup</span>
+                </div>
+                <div className="rounded-xl border border-border bg-card p-3.5 font-mono text-xs text-muted-fg leading-relaxed overflow-x-auto">
+                  <div className="text-muted-fg/60">{"// Requires class, method & types"}</div>
+                  <div><span className="text-violet-500 font-semibold">public class</span> Main &#123;</div>
+                  <div className="pl-4"><span className="text-violet-500 font-semibold">public static void</span> main(String[] args) &#123;</div>
+                  <div className="pl-8 text-foreground font-semibold">System.out.println(&quot;Hello, World!&quot;);</div>
+                  <div className="pl-4">&#125;</div>
+                  <div>&#125;</div>
+                </div>
+              </div>
+              <p className="text-xs text-muted-fg">
+                Heavy punctuation, mandatory classes, and confusing boilerplate for day-one learners.
+              </p>
+            </div>
+
+            {/* The Python Way */}
+            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5 space-y-3 flex flex-col justify-between">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs font-bold">
+                  <span className="text-emerald-600 dark:text-emerald-400">The Python Way</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400">1 Line · Pure Thought</span>
+                </div>
+                <div className="rounded-xl border border-emerald-500/20 bg-card p-3.5 font-mono text-xs text-foreground leading-relaxed">
+                  <div className="text-emerald-600 dark:text-emerald-400">{"// Instant execution"}</div>
+                  <div className="text-primary font-bold text-sm mt-1">print(&quot;Hello, World!&quot;)</div>
+                </div>
+              </div>
+              <p className="text-xs text-foreground/90 font-medium">
+                Direct, clean, and reads just like conversational English.
+              </p>
+            </div>
+          </div>
+
+          {/* Interactive CodeCard Runner */}
+          <CodeCard
+            code={`print("Hello, World!")\nprint("Welcome to Python!")`}
+            caption="hello_world.py — Press 'Run Code' to execute in your browser"
+            runnable={true}
+            expectedOutput={`Hello, World!\nWelcome to Python!\n`}
+          />
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------
+          02 / INTERACTIVE SYNTAX ANATOMY EXPLORER (Major UX Upgrade!)
+      ------------------------------------------------------------- */}
+      <section id="syntax-explorer" className="space-y-6 scroll-mt-28">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+            <Sliders size={14} />
+            <span>02 / Interactive Syntax Anatomy</span>
+          </div>
+          <span className="text-xs text-muted-fg font-mono hidden sm:inline">Click tokens to inspect</span>
+        </div>
+
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+          <div className="space-y-2">
+            <h3 className="text-xl font-bold text-foreground">
+              Interactive Syntax Inspector: How a Python Line is Built
+            </h3>
+            <p className="text-sm text-muted-fg">
+              Every instruction in Python has precise roles. Click each part of the code below to see what it does, why it matters, and common mistakes beginners avoid:
+            </p>
+          </div>
+
+          {/* Interactive Code Banner */}
+          <div className="rounded-2xl border border-border bg-bg-subtle/80 p-6 flex flex-wrap items-center justify-center gap-3 text-lg sm:text-2xl font-mono">
+            <button
+              type="button"
+              onClick={() => setActiveToken("command")}
+              className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+                activeToken === "command"
+                  ? "bg-primary text-primary-fg ring-4 ring-primary/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-primary hover:bg-card/80 border border-border"
+              }`}
+            >
+              print
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveToken("parens")}
+              className={`px-2.5 py-1.5 rounded-xl transition-all cursor-pointer ${
+                activeToken === "parens"
+                  ? "bg-amber-500 text-white ring-4 ring-amber-500/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-amber-500 hover:bg-card/80 border border-border"
+              }`}
+            >
+              (
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveToken("string")}
+              className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+                activeToken === "string"
+                  ? "bg-emerald-600 text-white ring-4 ring-emerald-500/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-emerald-600 dark:text-emerald-400 hover:bg-card/80 border border-border"
+              }`}
+            >
+              &quot;Hello, World!&quot;
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveToken("parens")}
+              className={`px-2.5 py-1.5 rounded-xl transition-all cursor-pointer ${
+                activeToken === "parens"
+                  ? "bg-amber-500 text-white ring-4 ring-amber-500/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-amber-500 hover:bg-card/80 border border-border"
+              }`}
+            >
+              )
+            </button>
+          </div>
+
+          {/* Active Token Deep-Dive Card */}
+          <div className="rounded-2xl border border-border bg-bg-subtle/40 p-5 sm:p-6 space-y-4">
+            {activeToken === "command" && (
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-sm font-bold text-primary bg-primary/10 px-2 py-0.5 rounded border border-primary/20">print</span>
+                    <span className="text-sm font-bold text-foreground">
+                      is the <strong className="text-primary font-bold">command</strong> (Built-in Function)
+                    </span>
+                  </div>
+                  <Badge tone="primary" className="text-xs font-mono">Action / Verb</Badge>
+                </div>
+                <p className="text-sm text-foreground/90 leading-relaxed">
+                  It tells Python what action to take: send text output directly to the screen or console. In Python, actions you perform are called <strong>functions</strong>.
+                </p>
+                <div className="rounded-xl border border-bad/20 bg-bad/5 p-3 text-xs text-foreground/80 flex items-start gap-2">
+                  <AlertTriangle size={15} className="text-bad shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Common Beginner Mistake:</strong> Typing <code className="font-mono text-bad">Print()</code> with a capital &ldquo;P&rdquo;. Python is strictly case-sensitive and will show <code className="font-mono">NameError: name &apos;Print&apos; is not defined</code>.
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {activeToken === "string" && (
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">&quot;Hello, World!&quot;</span>
+                    <span className="text-sm font-bold text-foreground">
+                      is the <strong className="text-emerald-600 dark:text-emerald-400 font-bold">string</strong> (Text Data)
+                    </span>
+                  </div>
+                  <Badge tone="good" className="text-xs font-mono">Data / Literal</Badge>
+                </div>
+                <p className="text-sm text-foreground/90 leading-relaxed">
+                  The message you write inside quotation marks. In computer programming, sequences of characters and sentences are called <strong>strings</strong> (type <code className="font-mono text-xs">str</code>).
+                </p>
+                <div className="rounded-xl border border-bad/20 bg-bad/5 p-3 text-xs text-foreground/80 flex items-start gap-2">
+                  <AlertTriangle size={15} className="text-bad shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Common Beginner Mistake:</strong> Forgetting quotes like <code className="font-mono text-bad">print(Hello)</code>. Python thinks <code className="font-mono">Hello</code> is a variable name and throws <code className="font-mono">NameError</code>.
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {activeToken === "parens" && (
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-sm font-bold text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">( ... )</span>
+                    <span className="text-sm font-bold text-foreground">
+                      is the <strong className="text-amber-500 font-bold">parentheses</strong> (Invocation Envelope)
+                    </span>
+                  </div>
+                  <Badge tone="warn" className="text-xs font-mono">Container / Call</Badge>
+                </div>
+                <p className="text-sm text-foreground/90 leading-relaxed">
+                  The parentheses tell Python to actually <strong>execute</strong> the function and hold the input parameters (arguments) that you want Python to act upon.
+                </p>
+                <div className="rounded-xl border border-bad/20 bg-bad/5 p-3 text-xs text-foreground/80 flex items-start gap-2">
+                  <AlertTriangle size={15} className="text-bad shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Common Beginner Mistake:</strong> Forgetting the closing parenthesis <code className="font-mono text-bad">print(&quot;Hello&quot;</code>. Python reports <code className="font-mono">SyntaxError: &apos;(&apos; was never closed</code>.
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 3 Summary Chips */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button
+              type="button"
+              onClick={() => setActiveToken("command")}
+              className={`text-left rounded-xl p-3 border transition-all ${
+                activeToken === "command" ? "border-primary bg-primary/10 shadow-xs" : "border-border bg-card hover:bg-bg-subtle"
+              }`}
+            >
+              <div className="text-xs font-bold text-primary flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-primary" />
+                print
+              </div>
+              <p className="text-xs text-muted-fg mt-1">is the <strong>command</strong> that sends text to screen.</p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveToken("string")}
+              className={`text-left rounded-xl p-3 border transition-all ${
+                activeToken === "string" ? "border-emerald-500 bg-emerald-500/10 shadow-xs" : "border-border bg-card hover:bg-bg-subtle"
+              }`}
+            >
+              <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                &quot;Hello, World!&quot;
+              </div>
+              <p className="text-xs text-muted-fg mt-1">is the <strong>string</strong> holding your text message.</p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveToken("parens")}
+              className={`text-left rounded-xl p-3 border transition-all ${
+                activeToken === "parens" ? "border-amber-500 bg-amber-500/10 shadow-xs" : "border-border bg-card hover:bg-bg-subtle"
+              }`}
+            >
+              <div className="text-xs font-bold text-amber-500 flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-amber-500" />
+                ( ... )
+              </div>
+              <p className="text-xs text-muted-fg mt-1">is the <strong>parentheses</strong> executing the command.</p>
+            </button>
+          </div>
+        </div>
+
+        {/* PEP 20 Quote Card */}
+        <div className="rounded-2xl border border-border/80 bg-gradient-to-br from-card to-bg-subtle/50 p-5 sm:p-6 shadow-xs">
+          <div className="flex items-start gap-3.5">
+            <div className="rounded-xl bg-primary/10 p-2.5 text-primary shrink-0">
+              <Quote size={18} />
+            </div>
+            <div className="space-y-2 flex-1">
+              <p className="text-sm sm:text-base font-medium italic text-foreground/90 leading-relaxed">
+                &ldquo;Beautiful is better than ugly. Explicit is better than implicit. Simple is better than complex. Readability counts.&rdquo;
+              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/40 text-xs text-muted-fg">
+                <span>— <strong>The Zen of Python</strong> (PEP 20) by Tim Peters</span>
+                <span className="font-mono bg-bg-subtle px-2 py-0.5 rounded border border-border text-[11px]">
+                  Run <code className="text-primary font-semibold">import this</code> in Python
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------
+          03 / LANGUAGE SPECTRUM: Machine vs. Human Convenience
+          (Interactive Tabbed Matrix + Full Table Toggle)
+      ------------------------------------------------------------- */}
+      <section id="matrix" className="space-y-6 scroll-mt-28">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+            <Layers size={14} />
+            <span>03 / Language Spectrum</span>
+          </div>
+
+          {/* View Mode Toggle Button */}
+          <div className="flex items-center gap-1 bg-bg-subtle/80 p-1 rounded-xl border border-border text-xs">
+            <button
+              type="button"
+              onClick={() => setTableMode("cards")}
+              className={`px-3 py-1 rounded-lg font-medium transition-all ${
+                tableMode === "cards" ? "bg-card text-foreground shadow-xs font-bold" : "text-muted-fg hover:text-foreground"
+              }`}
+            >
+              Interactive Focus
+            </button>
+            <button
+              type="button"
+              onClick={() => setTableMode("table")}
+              className={`px-3 py-1 rounded-lg font-medium transition-all ${
+                tableMode === "table" ? "bg-card text-foreground shadow-xs font-bold" : "text-muted-fg hover:text-foreground"
+              }`}
+            >
+              Full Comparison Table
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            How Python Compares to Low-Level Languages
+          </h2>
+          <p className="text-base sm:text-lg text-foreground/90 leading-relaxed">
+            Some languages (C, C++, Rust) prioritize raw hardware control, while Python prioritizes human productivity. Explore the 5 core dimensions below:
+          </p>
+        </div>
+
+        {/* View 1: Interactive Dimension Cards */}
+        {tableMode === "cards" ? (
+          <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+            {/* Dimension Selection Pills */}
+            <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden pb-1">
+              {dimensions.map((dim, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setActiveDimension(idx)}
+                  className={`shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+                    activeDimension === idx
+                      ? "bg-primary text-primary-fg shadow-xs font-bold"
+                      : "bg-bg-subtle text-muted-fg hover:text-foreground hover:bg-bg-subtle/80 border border-border"
+                  }`}
+                >
+                  {dim.title}
+                </button>
+              ))}
+            </div>
+
+            {/* Active Dimension Showcase Battle Card */}
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+                <div>
+                  <h3 className="text-lg sm:text-xl font-bold text-foreground">
+                    {dimensions[activeDimension].title}
+                  </h3>
+                  <p className="text-xs text-muted-fg mt-0.5">
+                    {dimensions[activeDimension].question}
+                  </p>
+                </div>
+                <Badge tone="primary" className="text-xs">{dimensions[activeDimension].tag}</Badge>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {/* Low-Level Card */}
+                <div className="rounded-2xl border border-border bg-bg-subtle/60 p-5 space-y-3 flex flex-col justify-between">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs font-bold text-muted-fg">
+                      <span>Low-Level Languages (C, C++, Rust)</span>
+                      <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-card border border-border">Manual Control</span>
+                    </div>
+                    <p className="text-sm text-foreground/90 leading-relaxed font-medium">
+                      {dimensions[activeDimension].lowLevel}
+                    </p>
+                  </div>
+                  <div className="text-xs text-muted-fg border-t border-border/60 pt-2.5">
+                    High setup complexity · Requires managing system hardware directly.
+                  </div>
+                </div>
+
+                {/* High-Level Python Card */}
+                <div className="rounded-2xl border border-primary/30 bg-primary/5 p-5 space-y-3 flex flex-col justify-between">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs font-bold text-primary">
+                      <span>High-Level Language (Python)</span>
+                      <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-primary/15 border border-primary/25">Automated</span>
+                    </div>
+                    <p className="text-sm text-foreground/90 leading-relaxed font-medium">
+                      {dimensions[activeDimension].python}
+                    </p>
+                  </div>
+                  <div className="text-xs text-primary/90 font-medium border-t border-primary/20 pt-2.5 flex items-center gap-1.5">
+                    <CheckCircle2 size={13} className="shrink-0 text-primary" />
+                    <span>{dimensions[activeDimension].highlight}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="border-t border-border bg-bg-subtle/40 -mx-6 -mb-6 sm:-mx-8 sm:-mb-8 px-6 sm:px-8 py-3.5 text-xs sm:text-sm text-foreground/85 leading-relaxed rounded-b-3xl flex items-center gap-2">
+              <Lightbulb className="text-sky-500 shrink-0" size={16} />
+              <span>
+                <strong>Beginner Takeaway:</strong> Modern software combines both! In Python, you write clean, easy-to-read code, while high-performance libraries (like NumPy and PyTorch) run lightning-fast C code underneath for heavy calculations.
+              </span>
+            </div>
+          </div>
+        ) : (
+          /* View 2: Complete Comparison Table (Equal Heights & 200px fixed column) */
+          <div className="relative rounded-2xl border border-border bg-card shadow-xs">
+            <div className="sticky top-[104px] z-20 rounded-t-2xl border-b border-border bg-card/95 backdrop-blur-md px-5 sm:px-6 py-3.5 shadow-xs transition-shadow">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-bold text-foreground text-base">
+                    How Python Compares to Low-Level Languages
+                  </h3>
+                  <p className="text-xs sm:text-sm text-muted-fg">
+                    Understanding what Python does for you compared to languages like C or Rust
+                  </p>
+                </div>
+                <Badge tone="neutral" className="text-xs font-mono">5 Core Differences</Badge>
+              </div>
+
+              {/* Table Column Headers */}
+              <div className="hidden lg:grid grid-cols-[200px_1fr_1fr] gap-4 sm:gap-5 pt-3 mt-3 border-t border-border/60 text-xs font-bold uppercase tracking-wider items-center">
+                <div className="text-muted-fg">Comparison Dimension</div>
+                <div className="text-muted-fg flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-muted-fg/40 shrink-0" />
+                  Low-Level (C, C++, Rust)
+                </div>
+                <div className="text-primary flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-primary shrink-0" />
+                  High-Level (Python)
+                </div>
+              </div>
+            </div>
+
+            <div className="divide-y divide-border text-sm">
+              {dimensions.map((dim, idx) => (
+                <div
+                  key={idx}
+                  className="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-[200px_1fr_1fr] gap-4 sm:gap-5 items-stretch hover:bg-bg-subtle/20 transition-colors"
+                >
+                  <div className="space-y-0.5 flex flex-col justify-center">
+                    <span className="text-sm font-bold text-foreground flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-primary shrink-0" />
+                      {dim.title}
+                    </span>
+                    <p className="text-xs text-muted-fg">{dim.question}</p>
+                  </div>
+                  <div className="rounded-xl border border-border/80 bg-bg-subtle/40 p-3.5 h-full flex flex-col justify-center">
+                    <p className="text-sm text-foreground/90 leading-relaxed">
+                      {dim.lowLevel}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-primary/20 bg-primary/5 p-3.5 h-full flex flex-col justify-center">
+                    <p className="text-sm text-foreground/90 leading-relaxed">
+                      {dim.python}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="border-t border-border bg-bg-subtle/40 px-5 sm:px-6 py-3 text-xs sm:text-sm text-foreground/85 leading-relaxed rounded-b-2xl flex items-center gap-2">
+              <Lightbulb className="text-sky-500 shrink-0" size={16} />
+              <span>
+                <strong>Beginner Takeaway:</strong> You don&apos;t have to choose between &ldquo;fast&rdquo; or &ldquo;easy&rdquo;—modern software combines both! Python handles the orchestration, while C libraries handle heavy calculations underneath.
+              </span>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* -------------------------------------------------------------
+          04 / UNDER THE HOOD: CPython Architecture & Interactive Pipeline
+      ------------------------------------------------------------- */}
+      <section id="under-the-hood" className="space-y-6 scroll-mt-28">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <Cpu size={14} />
+          <span>04 / Under the Hood</span>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25 ml-2 normal-case tracking-normal">
+            <Lightbulb size={12} className="text-sky-500 shrink-0" />
+            <span>Good to Know · Behind the Scenes</span>
+          </span>
+        </div>
+
+        <div className="space-y-3">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            How Python Actually Runs Your Code
+          </h2>
+          <p className="text-base sm:text-lg text-foreground/90 leading-relaxed">
+            Python doesn&apos;t read code line-by-line like a human. It translates your code into compact instructions called <strong>bytecode</strong>, which the <strong>Python Virtual Machine (PVM)</strong> executes in milliseconds.
+          </p>
+
+          {/* Reassuring Note for Beginners */}
+          <div className="rounded-2xl border border-sky-500/25 bg-sky-500/5 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
+            <Lightbulb className="text-sky-500 shrink-0 mt-0.5" size={18} />
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                  Beginner Note · Good to Know
+                </span>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-500/20">
+                  Upcoming Concepts Preview
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+                <strong>No worries if you don&apos;t understand this now;</strong> you can do it later once you are halfway through the course, or when you are ready to finish it. You don&apos;t need to memorize bytecode or virtual machines to write your first programs—this section is here so you know what is happening behind the scenes as your skills grow!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Interactive 4-Stage Stepper Pipeline Card */}
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+          {/* Header & Mode Switcher */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex h-2 w-2 rounded-full bg-primary animate-pulse" />
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-fg font-mono">
+                CPython Execution Architecture
+              </span>
+            </div>
+
+            {/* Color-Coded 4-Stage Mini Flow in Header (Matching Python 2 Identity) */}
+            <div className="flex items-center gap-1.5 text-xs font-mono bg-bg-subtle/80 px-3 py-1.5 rounded-xl border border-border overflow-x-auto">
+              <span className="text-cyan-600 dark:text-cyan-300 font-bold flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" /> Source Code (.py)
+              </span>
+              <span className="text-muted-fg font-bold">➔</span>
+              <span className="text-violet-600 dark:text-violet-300 font-bold flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-violet-400" /> Bytecode (.pyc)
+              </span>
+              <span className="text-muted-fg font-bold">➔</span>
+              <span className="text-amber-600 dark:text-amber-300 font-bold flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> Virtual Machine (PVM)
+              </span>
+              <span className="text-muted-fg font-bold">➔</span>
+              <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Screen Output
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5 bg-bg-subtle/80 p-1 rounded-xl border border-border text-xs">
+              <button
+                type="button"
+                onClick={() => setCpythonMode("stepper")}
+                className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
+                  cpythonMode === "stepper"
+                    ? "bg-card text-foreground shadow-xs font-bold"
+                    : "text-muted-fg hover:text-foreground"
+                }`}
+              >
+                Interactive Stepper
+              </button>
+              <button
+                type="button"
+                onClick={() => setCpythonMode("flow")}
+                className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
+                  cpythonMode === "flow"
+                    ? "bg-card text-foreground shadow-xs font-bold"
+                    : "text-muted-fg hover:text-foreground"
+                }`}
+              >
+                Complete 4-Stage Flow
+              </button>
+            </div>
+          </div>
+
+          {cpythonMode === "stepper" ? (
+            <div className="space-y-6">
+              {/* Stepper Buttons (Accurately Color-Coded to Python 2 Colors) */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                {cpythonStages.map((st) => {
+                  const isActive = activeStage === st.step;
+                  return (
+                    <button
+                      key={st.step}
+                      type="button"
+                      onClick={() => setActiveStage(st.step)}
+                      className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                        isActive ? st.btnActive : st.btnInactive
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span
+                          className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold font-mono ${
+                            isActive ? st.numActive : st.numInactive
+                          }`}
+                        >
+                          {st.step}
+                        </span>
+                        <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${st.badgeClass}`}>
+                          {st.badge}
+                        </span>
+                      </div>
+                      <div className="mt-2 text-xs sm:text-sm font-bold text-foreground truncate">
+                        {st.title}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Active Stage Detailed Breakdown (Matching Python 2 Signature Colors) */}
+              {(() => {
+                const cur = cpythonStages[activeStage - 1];
+                return (
+                  <div className={`rounded-2xl border ${cur.cardStyle} p-5 sm:p-6 space-y-4 shadow-xs`}>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-3">
+                      <div className="flex items-start sm:items-center gap-3.5">
+                        <span
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl font-mono font-bold text-base shadow-xs ${cur.numActive}`}
+                        >
+                          {cur.step}
+                        </span>
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h4 className="text-base sm:text-lg font-bold text-foreground">
+                              Stage {cur.step}: {cur.title}
+                            </h4>
+                            <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${cur.badgeClass}`}>
+                              {cur.badge}
+                            </span>
+                          </div>
+                          <p className="text-xs sm:text-sm text-muted-fg mt-0.5">{cur.whatHappens}</p>
+                        </div>
+                      </div>
+
+                      {/* Code Pill on the Right */}
+                      <div className="shrink-0 self-start sm:self-center">
+                        <div
+                          className={`rounded-xl border ${cur.pillStyle} px-3.5 py-2 font-mono text-xs shadow-2xs flex items-center gap-2`}
+                        >
+                          <span className={`h-2 w-2 rounded-full ${cur.dotStyle}`} />
+                          <span>{cur.snippet}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+                          Internal CPython Mechanism:
+                        </span>
+                        <div className={`rounded-xl border ${cur.boxBg} p-3.5 text-xs sm:text-sm text-foreground/90 leading-relaxed font-medium`}>
+                          {cur.internals}
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+                          Data Transformation:
+                        </span>
+                        <div className={`rounded-xl border ${cur.boxBg} p-3.5 font-mono text-xs space-y-1 overflow-x-auto`}>
+                          <div className="text-muted-fg text-[11px]">Input: {cur.sampleInput}</div>
+                          <div className={`font-semibold ${cur.accentText}`}>Output: {cur.sampleOutput}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          ) : (
+            /* Full Connected 4-Stage Pipeline (Python 2 Layout with Interconnected Arrows) */
+            <div className="space-y-2">
+              {cpythonStages.map((st, sIdx) => (
+                <React.Fragment key={st.step}>
+                  <div className={`rounded-2xl border ${st.cardStyle} p-4 sm:p-5 shadow-xs`}>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-start sm:items-center gap-3.5">
+                        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-mono font-bold text-sm shadow-xs ${st.numActive}`}>
+                          {st.step}
+                        </span>
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h4 className="font-bold text-foreground text-sm sm:text-base">
+                              Stage {st.step}: {st.title}
+                            </h4>
+                            <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${st.badgeClass}`}>
+                              {st.badge}
+                            </span>
+                          </div>
+                          <p className="text-sm font-medium text-foreground/90 mt-1">
+                            {st.whatHappens}
+                          </p>
+                          <p className="text-xs sm:text-sm text-muted-fg mt-0.5">
+                            {st.internals}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="shrink-0 self-start sm:self-center">
+                        <div className={`rounded-xl border ${st.pillStyle} px-3.5 py-2 font-mono text-xs shadow-2xs flex items-center gap-2`}>
+                          <span className={`h-1.5 w-1.5 rounded-full ${st.dotStyle}`} />
+                          <span>{st.snippet}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {sIdx < cpythonStages.length - 1 && (
+                    <div className="flex flex-col items-center py-1">
+                      <div className="h-3 w-0.5 bg-border" />
+                      <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-0.5 text-xs text-muted-fg font-medium shadow-2xs">
+                        <ArrowDown size={12} className={st.accentText} />
+                        <span>
+                          {sIdx === 0 && "Compiler checks syntax & translates to Bytecode"}
+                          {sIdx === 1 && "PVM reads and evaluates bytecode instructions"}
+                          {sIdx === 2 && "OS sends system calls to CPU hardware & terminal"}
+                        </span>
+                      </div>
+                      <div className="h-3 w-0.5 bg-border" />
+                    </div>
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
+          )}
+
+          {/* Quick Jargon Decoder Grid (Color-Coded to Python 2) */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            {[
+              { title: "CPython", color: "border-cyan-500/30 bg-cyan-500/[0.04]", text: "text-cyan-600 dark:text-cyan-400", desc: "The standard engine written in C" },
+              { title: "PyObject", color: "border-amber-500/30 bg-amber-500/[0.04]", text: "text-amber-600 dark:text-amber-400", desc: "Universal memory box for all data" },
+              { title: "Bytecode (.pyc)", color: "border-violet-500/30 bg-violet-500/[0.04]", text: "text-violet-600 dark:text-violet-400", desc: "Cached in __pycache__ for fast launch" },
+              { title: "PVM", color: "border-emerald-500/30 bg-emerald-500/[0.04]", text: "text-emerald-600 dark:text-emerald-400", desc: "Virtual Machine executing instructions" },
+            ].map((jargon, idx) => (
+              <div key={idx} className={`rounded-xl border ${jargon.color} p-3 space-y-1 shadow-2xs`}>
+                <span className={`font-mono text-xs font-bold ${jargon.text}`}>{jargon.title}</span>
+                <p className="text-[11px] text-muted-fg leading-tight">{jargon.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------
+          05 / ECOSYSTEM DOMINANCE
+      ------------------------------------------------------------- */}
+      <section id="ecosystem" className="space-y-8 scroll-mt-28">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <Globe size={14} />
+          <span>05 / Ecosystem Dominance</span>
+        </div>
+
+        <div className="space-y-3">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Where Python Rules the Industry
+          </h2>
+          <p className="text-base sm:text-lg text-foreground/90 leading-relaxed">
+            Python has become the world&apos;s most popular programming language across modern, high-growth technology fields:
+          </p>
+        </div>
+
+        {/* 5 Domain Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-2 shadow-xs hover:border-primary/40 transition-all">
+            <div className="flex items-center gap-2 text-primary font-bold text-sm">
+              <Zap size={16} /> AI &amp; Machine Learning
+            </div>
+            <p className="text-sm text-foreground/85 leading-relaxed">
+              Teaching computers to understand images, text, and data using leading AI libraries like <strong>PyTorch</strong>, <strong>TensorFlow</strong>, and <strong>Hugging Face</strong>.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-2 shadow-xs hover:border-good/40 transition-all">
+            <div className="flex items-center gap-2 text-good font-bold text-sm">
+              <Activity size={16} /> Data Science &amp; Analytics
+            </div>
+            <p className="text-sm text-foreground/85 leading-relaxed">
+              Cleaning numbers, exploring patterns, and turning large datasets into interactive charts using <strong>Pandas</strong>, <strong>NumPy</strong>, and <strong>Polars</strong>.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-2 shadow-xs hover:border-violet-500/40 transition-all">
+            <div className="flex items-center gap-2 text-violet-400 font-bold text-sm">
+              <Server size={16} /> Web Applications &amp; APIs
+            </div>
+            <p className="text-sm text-foreground/85 leading-relaxed">
+              Powering the websites and mobile backends you use every day with fast, modern web frameworks like <strong>FastAPI</strong> and <strong>Django</strong>.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-2 shadow-xs hover:border-warn/40 transition-all">
+            <div className="flex items-center gap-2 text-warn font-bold text-sm">
+              <Terminal size={16} /> Cloud Automation &amp; DevOps
+            </div>
+            <p className="text-sm text-foreground/85 leading-relaxed">
+              Writing quick scripts to automate repetitive daily tasks, organize files, manage cloud servers, and schedule backups.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-2 shadow-xs md:col-span-2 lg:col-span-2 hover:border-cyan-500/40 transition-all">
+            <div className="flex items-center gap-2 text-cyan-400 font-bold text-sm">
+              <Layers3 size={16} /> Rapid Prototyping
+            </div>
+            <p className="text-sm text-foreground/85 leading-relaxed">
+              Testing new ideas and turning concepts into working software in an afternoon, without fighting complicated setup code.
+            </p>
+          </div>
+        </div>
+
+        {/* Netflix Callout */}
+        <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-2 shadow-xs">
+          <div className="flex items-center gap-2 text-primary font-bold text-sm">
+            <Server size={16} /> Real-World Scale: How Netflix Uses Python
+          </div>
+          <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+            At <strong>Netflix</strong>, Python automates regional cloud servers and powers the movie recommendations for over <strong>260 million subscribers</strong>. It proves that clean, beginner-friendly Python code can run the biggest and most reliable services on Earth!
+          </p>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------
+          06 / WORKED EXAMPLES (All Walkthroughs Visible Sequentially)
+      ------------------------------------------------------------- */}
+      <section id="examples" className="space-y-8 scroll-mt-28">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <BookOpen size={14} />
+          <span>06 / Hands-on Examples</span>
+        </div>
+
+        <div className="space-y-3">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Worked Hands-on Walkthroughs
+          </h2>
+          <p className="text-base sm:text-lg text-foreground/90 leading-relaxed">
+            Progress step-by-step through all three hands-on walkthroughs, from beginner environment diagnostics to real-world data pipelines and internal bytecode disassembling:
+          </p>
+        </div>
+
+        {/* Sequentially Displayed Examples List (All 3 Directly Visible) */}
+        <div className="space-y-12">
+          {workedExamples.map((ex: any, idx: number) => {
+            const actualIdx = idx;
+            const walkthroughBadges = [
+              { label: "Walkthrough 01 · System Diagnostics", className: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25", tag: "System Setup" },
+              { label: "Walkthrough 02 · Practical Data Workflow", className: "bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/25", tag: "ETL Simulation" },
+              { label: "Walkthrough 03 · Under the Hood", className: "bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/30", tag: "Bytecode with dis" },
+            ];
+            const meta = walkthroughBadges[actualIdx] || { label: `Walkthrough 0${actualIdx + 1}`, className: "bg-primary/10 text-primary border border-primary/20", tag: "Core Practice" };
+            const cleanTitle = actualIdx === 0
+              ? "Checking Your Python Environment with sys & platform"
+              : actualIdx === 1
+              ? "Simulating an End-to-End Data Pipeline with Filter & Transform"
+              : "Disassembling Python Bytecode with the dis Module";
+
+              return (
+                <div
+                  key={actualIdx}
+                  className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs"
+                >
+                  {/* Header */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${meta.className}`}>
+                          {meta.label}
+                        </span>
+                        {actualIdx === 1 ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25">
+                            <Lightbulb size={12} className="text-sky-500 shrink-0" /> Good to Know · Domain Simulation
+                          </span>
+                        ) : null}
+                        {actualIdx === 2 ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25">
+                            <Lightbulb size={12} className="text-sky-500 shrink-0" /> Good to Know · Advanced Preview
+                          </span>
+                        ) : null}
+                      </div>
+                      <h3 className="text-lg sm:text-xl font-bold text-foreground">
+                        {cleanTitle}
+                      </h3>
+                    </div>
+                    <Badge tone="neutral" className="text-xs font-mono">{meta.tag}</Badge>
+                  </div>
+
+                  {/* Problem Statement Card */}
+                  <div className="rounded-2xl border border-border bg-bg-subtle/50 p-4 sm:p-5 space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
+                      <HelpCircle size={14} className="text-primary" /> Problem Scenario
+                    </span>
+                    <p className="text-sm text-foreground/90 leading-relaxed">
+                      {ex.problem}
+                    </p>
+                  </div>
+
+                  {/* Reassuring Notes */}
+                  {actualIdx === 1 ? (
+                    <div className="rounded-2xl border border-sky-500/20 bg-sky-500/5 p-4 flex items-start gap-3 shadow-2xs">
+                      <Lightbulb size={16} className="text-sky-500 shrink-0 mt-0.5" />
+                      <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+                        <strong>Good to know for beginners:</strong> This practical data workflow previews functions, loops, and lists. Don&apos;t worry about memorizing these patterns yet—you will practice them step-by-step in upcoming lessons!
+                      </p>
+                    </div>
+                  ) : null}
+                  {actualIdx === 2 ? (
+                    <div className="rounded-2xl border border-sky-500/20 bg-sky-500/5 p-4 flex items-start gap-3 shadow-2xs">
+                      <Lightbulb size={16} className="text-sky-500 shrink-0 mt-0.5" />
+                      <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+                        <strong>Good to know for beginners:</strong> This walkthrough peeks directly under the hood at internal bytecode instructions (<code className="font-mono text-xs text-primary">dis</code>). No worries if you don&apos;t understand this now; you can do it later once you are halfway through the course, or when you are ready to finish it!
+                      </p>
+                    </div>
+                  ) : null}
+
+                  {/* Code Solution with Copy Helper */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs text-muted-fg">
+                      <span className="font-bold uppercase tracking-wider flex items-center gap-1.5">
+                        <Code2 size={14} className="text-good" /> Executable Solution
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(ex.solution, `ex-${actualIdx}`)}
+                        className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-[11px] font-medium hover:bg-bg-subtle transition-colors"
+                      >
+                        {copiedSnippet === `ex-${actualIdx}` ? (
+                          <>
+                            <Check size={12} className="text-good" />
+                            <span>Copied!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy size={12} />
+                            <span>Copy code</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <CodeCard
+                      code={ex.solution}
+                      caption={cleanTitle}
+                      runnable={true}
+                      expectedOutput={ex.output}
+                    />
+                  </div>
+
+                  {/* Step-by-Step Explanation */}
+                  <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
+                      <Zap size={14} className="text-primary" /> Step-by-Step Explanation
+                    </span>
+                    <div className="text-sm text-foreground/90 leading-relaxed space-y-3">
+                      {ex.explanation.split("\n\n").map((para: string, pIdx: number) => (
+                        <p key={pIdx}>{para}</p>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------
+          07 / TRAPS TO AVOID (Interactive Error Simulator!)
+      ------------------------------------------------------------- */}
+      <section id="pitfalls" className="space-y-8 scroll-mt-28">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <Bug size={14} />
+          <span>07 / Traps to Avoid</span>
+        </div>
+
+        <div className="space-y-3">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Common Traps &amp; How to Avoid Them
+          </h2>
+          <p className="text-base sm:text-lg text-foreground/90 leading-relaxed">
+            Every developer hits these exact stumbling blocks when starting out. Click <strong>&ldquo;Simulate Traceback&rdquo;</strong> to see how Python diagnoses errors in real life:
+          </p>
+        </div>
+
+        <div className="space-y-6">
+          {pitfalls.map((pit: any, idx: number) => {
+            const parsed = parseTierHeading(pit.name);
+            const isSimulated = Boolean(testedPitfalls[idx]);
+
+            return (
+              <div
+                key={idx}
+                className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs"
+              >
+                {/* Pitfall Title */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <AlertTriangle className="text-warn shrink-0" size={18} />
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warn/10 text-warn border border-warn/25">
+                      Trap 0{idx + 1}
+                    </span>
+                    {idx > 0 && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25">
+                        <Lightbulb size={12} className="text-sky-500 shrink-0" /> Good to Know · Upcoming Concept
+                      </span>
+                    )}
+                    <h3 className="font-bold text-foreground text-base sm:text-lg">
+                      {parsed.cleanTitle || cleanHeading(pit.name)}
+                    </h3>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => togglePitfallTest(idx)}
+                      className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border transition-all cursor-pointer ${
+                        isSimulated
+                          ? "border-bad/40 bg-bad/10 text-bad"
+                          : "border-border bg-bg-subtle text-foreground hover:bg-bg-subtle/80"
+                      }`}
+                    >
+                      <Eye size={13} />
+                      <span>{isSimulated ? "Hide Traceback" : "Simulate Traceback"}</span>
+                    </button>
+                    <Badge tone="warn" className="text-[10px] font-mono">TRAP #{idx + 1}</Badge>
+                  </div>
+                </div>
+
+                {/* Simulated Real Traceback Terminal Popup */}
+                {isSimulated && (
+                  <div className="rounded-2xl border border-bad/30 bg-bg p-4 space-y-2 font-mono text-xs shadow-inner">
+                    <div className="flex items-center justify-between text-[11px] text-muted-fg border-b border-border/40 pb-2">
+                      <span className="flex items-center gap-1.5 text-bad font-bold">
+                        <Terminal size={13} /> Python Traceback Output
+                      </span>
+                      <span>Terminal Diagnostic</span>
+                    </div>
+                    <div className="text-bad space-y-0.5 leading-relaxed pt-1">
+                      <div className="text-muted-fg">Traceback (most recent call last):</div>
+                      <div className="text-muted-fg pl-2">File &quot;exercise.py&quot;, line 1, in &lt;module&gt;</div>
+                      <div className="pl-4 font-semibold text-foreground">{pit.buggy_code}</div>
+                      <div className="text-bad font-bold pl-2 mt-1">{pit.error_behavior}</div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Split Comparison: Buggy Code vs Clean Fix */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {/* Left: Buggy Code & Error */}
+                  <div className="rounded-2xl border border-bad/30 bg-bad/5 p-4 sm:p-5 space-y-3">
+                    <div className="flex items-center justify-between text-bad text-xs font-bold uppercase tracking-wider">
+                      <span>The Mistake</span>
+                      <span className="text-[11px] font-mono">Buggy Code</span>
+                    </div>
+                    <div className="h-14 flex items-center rounded-xl border border-bad/20 bg-bg px-3 py-2 font-mono text-xs text-bad overflow-hidden">
+                      <code className="whitespace-pre-wrap break-words line-clamp-2 leading-tight">{pit.buggy_code}</code>
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-muted-fg">What Happens:</span>
+                      <div className="h-14 flex items-center rounded-lg border border-border bg-bg-subtle/80 px-2.5 py-1.5 font-mono text-xs text-foreground/80 overflow-hidden">
+                        <span className="break-words line-clamp-2 leading-tight">{pit.error_behavior}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right: The Solution */}
+                  <div className="rounded-2xl border border-good/30 bg-good/5 p-4 sm:p-5 space-y-3">
+                    <div className="flex items-center justify-between text-good text-xs font-bold uppercase tracking-wider">
+                      <span>The Clean Fix</span>
+                      <span className="text-[11px] font-mono">Corrected Code</span>
+                    </div>
+                    <div className="h-14 flex items-center rounded-xl border border-good/20 bg-bg px-3 py-2 font-mono text-xs text-good overflow-hidden">
+                      <code className="whitespace-pre-wrap break-words line-clamp-2 leading-tight">{pit.how_to_fix}</code>
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-muted-fg">Recommended Practice:</span>
+                      <div className="h-14 flex items-center rounded-lg border border-border bg-bg-subtle/80 px-2.5 py-1.5 text-xs text-foreground/80 overflow-hidden">
+                        <span className="break-words line-clamp-2 leading-tight">Follow Python 3 standards and handle exceptions gracefully.</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Why it happens */}
+                <div className="rounded-2xl border border-border bg-bg-subtle/40 p-4 sm:p-5 space-y-1.5">
+                  <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                    <Zap size={13} /> Why It Happens
+                  </span>
+                  <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+                    {pit.why_it_happens}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------
+          08 / INDUSTRY CASE STUDY: Google
+      ------------------------------------------------------------- */}
+      {caseStudy ? (
+        <section id="case-study" className="rounded-3xl border border-border bg-card p-6 sm:p-10 space-y-6 shadow-xs scroll-mt-28">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">
+                G
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-xl font-extrabold text-foreground">
+                    Industry Case Study: How Google Uses Python
+                  </h3>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25">
+                    <Lightbulb size={12} className="text-sky-500 shrink-0" /> Good to Know · Architecture Preview
+                  </span>
+                </div>
+                <p className="text-xs text-muted-fg mt-0.5">
+                  How Google combines Python&apos;s developer speed with C++ performance for billions of users
+                </p>
+              </div>
+            </div>
+            <Badge tone="neutral" className="text-xs font-mono">
+              Enterprise Scale
+            </Badge>
+          </div>
+
+          {/* Reassuring Banner for Beginners */}
+          <div className="rounded-2xl border border-sky-500/20 bg-sky-500/5 p-4 flex items-start gap-3 shadow-2xs">
+            <Lightbulb size={16} className="text-sky-500 shrink-0 mt-0.5" />
+            <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+              <strong>Good to know for beginners:</strong> You don&apos;t need to write enterprise C++ or complex machine learning code today! This case study is simply here to inspire you and show how Python scales up to run the biggest systems in tech.
+            </p>
+          </div>
+
+          {/* Highlighted Core Philosophy Callout */}
+          <div className="rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 via-card to-card p-5 sm:p-6 shadow-xs">
+            <span className="text-xs font-bold uppercase tracking-widest text-primary">
+              The Guiding Engineering Rule
+            </span>
+            <p className="mt-1 text-lg sm:text-xl font-bold text-foreground italic">
+              &ldquo;Python where we can, C++ where we must.&rdquo;
+            </p>
+            <p className="mt-2 text-xs sm:text-sm text-muted-fg">
+              From early web search indexing to YouTube and artificial intelligence (TensorFlow), Google engineers orchestrate complex systems using intuitive Python interfaces over high-speed native code.
+            </p>
+          </div>
+
+          {/* Scale & Mechanics */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-2xl border border-border bg-bg-subtle/50 p-5 space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+                Operational Scale
+              </span>
+              <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed font-medium">
+                {caseStudy.scale}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-border bg-bg-subtle/50 p-5 space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+                TensorFlow Architecture Pattern
+              </span>
+              <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+                Tensor math executes on GPUs compiled in <strong>C++ and CUDA</strong>, while AI researchers interact exclusively via intuitive <strong>Python APIs</strong>.
+              </p>
+            </div>
+          </div>
+
+          {/* Case Study Code Pattern */}
+          <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
+              <Code2 size={14} className="text-good" /> High-Level Orchestration Pattern
+            </span>
+            <CodeCard
+              code={caseStudy.code_pattern}
+              caption="Python wrapper coordinating computational backend"
+              runnable={true}
+              expectedOutput="Tensor [1024x2048] initialized with 2,097,152 parameters.\n"
+            />
+          </div>
+
+          {/* 3 Key Takeaways as formatted visual chips */}
+          <div className="space-y-3 pt-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              Core Architectural Lessons from Google
+            </span>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {caseStudy.key_takeaways.map((takeaway: string, idx: number) => (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-border bg-card p-4 space-y-2 shadow-xs flex flex-col justify-between"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-bold">
+                      {idx + 1}
+                    </span>
+                    <span className="text-xs sm:text-sm font-bold text-foreground">
+                      {idx === 0 ? "Orchestration Layer" : idx === 1 ? "Developer Velocity" : "Team Collaboration"}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+                    {takeaway}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {/* -------------------------------------------------------------
+          09 / LESSON FOOTNOTE, TIPS & REFERENCE HUB
+      ------------------------------------------------------------- */}
+      <section id="study-guide" className="space-y-8 pt-8 border-t border-border/80 scroll-mt-28">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+              <Compass size={14} />
+              <span>Lesson Footnote &amp; Study Guide</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+              How to Excel in This Lesson &amp; Beyond
+            </h2>
+          </div>
+          <Badge tone="primary" className="text-xs font-mono">
+            Pro Tips &amp; References
+          </Badge>
+        </div>
+
+        {/* Reassuring Banner for Beginners */}
+        <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-sky-500 shrink-0" />
+            <span>A Reassuring Note for Beginners</span>
+          </div>
+          <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
+            Every master programmer was once a beginner staring at unfamiliar syntax. <strong>No worries if you don&apos;t understand this now; you can do it later once you are halfway through the course, or when you are ready to finish it.</strong> Programming intuition builds in layers—each time you run a snippet or see a function again in upcoming lessons, the pieces will naturally click together.
+          </p>
+        </div>
+
+        {/* Pro Tips Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-3 shadow-xs">
+            <div className="flex items-center gap-2 text-sm font-bold text-foreground">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/25">
+                <BookOpen size={16} />
+              </div>
+              <span>1. Read Each Section Carefully First</span>
+            </div>
+            <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+              Don&apos;t rush straight to the code. Reading each explanation gives you the &ldquo;why&rdquo; behind the syntax. When you understand the idea first, the code makes complete sense instead of feeling like random commands.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-3 shadow-xs">
+            <div className="flex items-center gap-2 text-sm font-bold text-foreground">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+                <Play size={16} />
+              </div>
+              <span>2. Type the Code &amp; Click the &ldquo;Run&rdquo; Button</span>
+            </div>
+            <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+              Every code card has an interactive editor and a green <strong>Run</strong> button. Type statements by hand to build muscle memory, then hit <strong>Run</strong>: your code executes right in your browser and displays real-time output underneath!
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-3 shadow-xs">
+            <div className="flex items-center gap-2 text-sm font-bold text-foreground">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/25">
+                <Stethoscope size={16} />
+              </div>
+              <span>3. Tracebacks Are Friendly Guides</span>
+            </div>
+            <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+              When an error pops up in red, don&apos;t panic! A traceback is Python diagnosing what happened: it points directly to the line number and names the exact issue (like <code className="font-mono text-xs">SyntaxError</code>). Treat it like an assistant telling you what to fix.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-3 shadow-xs">
+            <div className="flex items-center gap-2 text-sm font-bold text-foreground">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/30">
+                <Layers size={16} />
+              </div>
+              <span>4. Check References &amp; Take It Step-by-Step</span>
+            </div>
+            <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+              Use the built-in reference cards below anytime you forget a function name or parameter. Level 1 basics are all you need today; intermediate and advanced concepts are labeled &ldquo;Good to know&rdquo; previews for when you are ready.
+            </p>
+          </div>
+        </div>
+
+        {/* Curated Google Search Cards */}
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+            <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
+              <Search size={16} className="text-primary" />
+              <span>What Else You Can Search For &amp; Explore</span>
+            </div>
+            <span className="text-xs text-muted-fg font-mono">Curated Beginner Searches</span>
+          </div>
+          <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+            Curious to dive deeper? Here are high-yield search terms that explain these exact concepts with beginner-friendly diagrams and tutorials:
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {[
+              {
+                query: "Python 3 print sep and end parameters",
+                desc: "Discover how to format terminal output with custom commas, tabs, and line endings without extra code.",
+              },
+              {
+                query: "The Zen of Python PEP 20 beginner guide",
+                desc: "Read the 19 core design aphorisms that shaped Python into the world's most readable language.",
+              },
+              {
+                query: "CPython vs PyPy simple explanation",
+                desc: "Learn why standard Python is built in C and how Just-In-Time (JIT) compilers optimize loop execution.",
+              },
+              {
+                query: "Python memory model variables as name tags",
+                desc: "A crystal-clear visual mental model explaining how variables point to objects rather than storing raw values.",
+              },
+              {
+                query: "Python official tutorial docs.python.org 3",
+                desc: "The timeless tutorial crafted by Python's creator Guido van Rossum and the core development team.",
+              },
+              {
+                query: "Understanding Python Traceback for beginners",
+                desc: "How to read stack traces from bottom to top to identify typos and logic bugs in seconds.",
+              },
+            ].map((item, idx) => (
+              <a
+                key={idx}
+                href={`https://www.google.com/search?q=${encodeURIComponent(item.query)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex flex-col justify-between rounded-2xl border border-border bg-bg-subtle/40 hover:border-primary/50 hover:bg-card hover:shadow-xs transition-all p-4 space-y-2"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-primary group-hover:underline">
+                      <Globe size={13} className="text-primary/70 group-hover:text-primary shrink-0 transition-colors" />
+                      <span>&ldquo;{item.query}&rdquo;</span>
+                    </div>
+                    <ExternalLink size={12} className="text-muted-fg group-hover:text-primary shrink-0 transition-colors" />
+                  </div>
+                  <p className="text-xs text-muted-fg leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1 text-[11px] font-semibold text-primary/80 group-hover:text-primary pt-1">
+                  <span>Search on Google</span>
+                  <ExternalLink size={11} className="transition-transform group-hover:translate-x-0.5" />
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        {/* Built-in Reference Cards */}
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+            <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
+              <BookOpen size={16} className="text-primary" />
+              <span>Related Built-in References Right Here</span>
+            </div>
+            <span className="text-xs text-muted-fg font-mono">PyLabs Library Docs</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {[
+              {
+                name: "print()",
+                href: "/reference/builtin/builtin-print",
+                badge: "I/O Stream",
+                desc: "Output text, format separators, and control console flushing.",
+              },
+              {
+                name: "type()",
+                href: "/reference/builtin/builtin-type",
+                badge: "Introspection",
+                desc: "Inspect runtime data types and object class hierarchies.",
+              },
+              {
+                name: "dir()",
+                href: "/reference/builtin/builtin-dir",
+                badge: "Reflection",
+                desc: "List all attributes, methods, and functions in any module.",
+              },
+              {
+                name: "id()",
+                href: "/reference/builtin/builtin-id",
+                badge: "Memory",
+                desc: "Inspect unique integer memory addresses assigned to PyObjects.",
+              },
+            ].map((ref, idx) => (
+              <Link
+                key={idx}
+                href={ref.href}
+                className="group flex flex-col justify-between rounded-2xl border border-border bg-bg-subtle/30 hover:border-primary/50 hover:bg-card p-4 space-y-2 transition-all shadow-2xs"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-sm font-bold text-primary group-hover:underline">
+                      {ref.name}
+                    </span>
+                    <Badge tone="neutral" className="text-[10px] font-mono">
+                      {ref.badge}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-muted-fg leading-relaxed">
+                    {ref.desc}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1 text-[11px] font-semibold text-primary/80 group-hover:text-primary pt-1">
+                  <span>View reference</span>
+                  <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -16,7 +16,7 @@ import {
   CircleAlert,
   AlertTriangle,
   Lock,
-  Sparkles,
+  Zap,
 } from "lucide-react";
 import { loadCodeMirror, type CmEditor, type CmLineHandle } from "@/lib/editor";
 import { TerminalText } from "@/components/terminal-text";
@@ -31,6 +31,7 @@ import {
 } from "@/lib/python";
 import { Button, ButtonLink, Badge } from "@/components/ui";
 import { ConfirmModal } from "@/components/confirm-modal";
+import type { Exercise } from "@/content";
 import { submitWorkedExample } from "@/app/actions/learn";
 import { emitXpToast } from "@/components/xp-toast";
 import { parseTierHeading } from "@/lib/level-tiers";
@@ -413,7 +414,7 @@ export function CodeCard({
               </Badge>
             ) : (
               <span className="text-xs normal-case font-medium text-primary flex items-center gap-1">
-                <Sparkles className="h-3.5 w-3.5 inline text-primary shrink-0" /> Run to earn +1 XP
+                <Zap className="h-3.5 w-3.5 inline text-primary shrink-0" /> Run to earn +1 XP
               </span>
             )
           ) : null}
@@ -509,7 +510,7 @@ export function CodeCard({
             </>
           ) : (
             <>
-              <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
+              <Zap className="h-3.5 w-3.5 text-primary shrink-0" />
               <span>
                 <strong className="font-semibold text-fg">Run to earn +1 XP:</strong>{" "}
                 Select <strong className="font-semibold text-primary">Run</strong>

@@ -11,18 +11,22 @@ import { CodeCard } from "@/components/code";
 
 export function PracticeSection({
   practice,
+  showReferences = true,
 }: {
   practice: PracticeSet;
   lessonId?: string;
+  showReferences?: boolean;
 }) {
-  if (!practice.example && !practice.references?.length) return null;
+  if (!practice.example && (!practice.references?.length || !showReferences)) return null;
 
   return (
     <section className="my-10 space-y-8" data-testid="practice-section">
       {practice.example ? (
         <WorkedExampleCard example={practice.example} />
       ) : null}
-      <FurtherReading references={practice.references ?? []} />
+      {showReferences ? (
+        <FurtherReading references={practice.references ?? []} />
+      ) : null}
     </section>
   );
 }
