@@ -932,6 +932,31 @@
   );
 }
 
+/* ---- Nav hide on scroll -------------------------------------------------
+   The header is fixed, so it can slide out of the reading path while a learner
+   scrolls down and come back on the first upward scroll. The client island
+   (src/components/nav-scroll-hide.tsx) only flips `data-nav-hidden`; the motion
+   stays here as a single compositor transform. Hiding is the slower, calmer
+   slide, revealing is quicker because the learner is asking for it. The extra
+   2px clears the bottom border and the ::after gradient hairline. */
+.nav-scroll-hide {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-scroll-hide[data-nav-hidden="true"] {
+  transition: transform 380ms cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateY(calc(-100% - 2px));
+}
+
+/* Reduced motion keeps a static bar: no slide, no animation. */
+@media (prefers-reduced-motion: reduce) {
+  .nav-scroll-hide,
+  .nav-scroll-hide[data-nav-hidden="true"] {
+    transition: none;
+    transform: none;
+  }
+}
+
 /* Link underline grow from center */
 .nav-link-glow {
   position: relative;

@@ -28,6 +28,7 @@ import type { LucideIcon } from "lucide-react";
 import { Logo } from "./logo";
 import { HomeLogoLink } from "./home-logo-link";
 import { MobileMenu } from "./mobile-menu";
+import { NavScrollHide } from "./nav-scroll-hide";
 import { NavTooltip } from "./nav-tooltip";
 import { NavDropdown } from "./nav-dropdown";
 import type { NavDropdownItem } from "./nav-dropdown";
@@ -189,7 +190,7 @@ export async function Nav() {
 
   return (
     <>
-      <header id="navigation" tabIndex={-1} aria-label="Site navigation" className="fixed top-0 left-0 right-0 z-50 w-full border-b border-border/80 nav-glass nav-gradient-line">
+      <header id="navigation" tabIndex={-1} aria-label="Site navigation" className="fixed top-0 left-0 right-0 z-50 w-full border-b border-border/80 nav-glass nav-gradient-line nav-scroll-hide">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 sm:gap-3 px-3 sm:px-6">
         {/* 1. Pylabs Logo */}
         <HomeLogoLink />
@@ -420,6 +421,9 @@ export async function Nav() {
       </div>
     </header>
       <div className="h-14 w-full shrink-0" aria-hidden="true" />
+      {/* Client island: toggles data-nav-hidden on the header above so it can
+          slide away while reading and return on the first upward scroll. */}
+      <NavScrollHide />
     </>
   );
 }
