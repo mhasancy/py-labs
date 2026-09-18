@@ -318,5 +318,107 @@
       "prompt": "Refactor BankAccount to use decimal.Decimal for all monetary calculations.",
       "solution": "from decimal import Decimal\n\nclass DecimalAccount:\n    def __init__(self, owner, balance='0.00'):\n        self.owner = owner\n        self.balance = Decimal(balance)\n    def deposit(self, amount):\n        self.balance += Decimal(str(amount))\n\nacct = DecimalAccount('Zack', '100.50')\nacct.deposit('49.50')\nprint(f'{acct.owner}: ${acct.balance}')"
     }
-  ]
+  ],
+  "lesson_id": "project-bank-account",
+  "module_id": "projects",
+  "prerequisites": [
+    "oop-classes",
+    "init-self-attributes",
+    "encapsulation-property"
+  ],
+  "readingTime": 20,
+  "enriched_content": {
+    "title": "Project: OOP Bank Account - Classes, Encapsulation, and Methods",
+    "prerequisites": [
+      "oop-classes",
+      "init-self-attributes",
+      "encapsulation-property"
+    ],
+    "time_estimate_minutes": 20,
+    "concept_explanation": "> 💡 **Prerequisites**: `oop-classes`, `init-self-attributes`, `encapsulation-property`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Project: OOP Bank Account Model?\nA digital bank branch: opening accounts, depositing funds, validating overdraft protection, and maintaining an immutable transaction ledger.\n\nArchitect a production banking domain model: account encapsulation, transaction ledger auditing, withdrawal validation, and interest calculation.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nclass Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\nacc = Account(\"Elena\", 500)\nprint(f\"{acc.owner} balance: ${acc.balance}\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nthe drawer, and simultaneously write an indelible entry in the bank's physical audit ledger (`transactions`).\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nclass Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\nacc = Account(\"Elena\", 500)\nprint(f\"{acc.owner} balance: ${acc.balance}\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\nMastering Project: OOP Bank Account Model requires understanding both standard syntax patterns and common operational workflows.\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### CPython Internals & Virtual Machine\n\n\n#### Enterprise Scale Context\nCore banking platforms (Finacle, Stripe Treasury) enforce strict encapsulation, balance invariants, and audit trails for accounts.\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n\n\n#### Enterprise Scale Context\nCore banking platforms (Finacle, Stripe Treasury) enforce strict encapsulation, balance invariants, and audit trails for accounts.",
+    "syntax_reference": "",
+    "worked_examples": [
+      {
+        "title": "🟢 Level 1 (Foundation): Intro to Project: OOP Bank Account Model",
+        "difficulty": "Beginner",
+        "problem": "Write a simple script demonstrating the fundamental syntax of Project: OOP Bank Account Model.",
+        "solution": "class Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\nacc = Account(\"Elena\", 500)\nprint(f\"{acc.owner} balance: ${acc.balance}\")",
+        "output": "",
+        "explanation": "This simple example proves that Project: OOP Bank Account Model is easy to get started with."
+      },
+      {
+        "title": "🟡 Level 2 (Building Up): Practical Project: OOP Bank Account Model Workflow",
+        "difficulty": "Intermediate",
+        "problem": "Build a functional data processing script using Project: OOP Bank Account Model.",
+        "solution": "# Level 2 practical workflow\nclass Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\nacc = Account(\"Elena\", 500)\nprint(f\"{acc.owner} balance: ${acc.balance}\")\nprint(\"Processed successfully.\")",
+        "output": "Processed successfully.",
+        "explanation": "Intermediate implementation showing clean separation of concerns and robust logic."
+      },
+      {
+        "title": "🔴 Level 3 (Mastery): Enterprise Resilience for Project: OOP Bank Account Model",
+        "difficulty": "Advanced",
+        "problem": "Implement production-grade error handling and performance guardrails for Project: OOP Bank Account Model.",
+        "solution": "try:\n    # High-reliability execution block\n    class Account:\n        def __init__(self, owner, balance=0):\n            self.owner = owner\n            self.balance = balance\n    \n    acc = Account(\"Elena\", 500)\n    print(f\"{acc.owner} balance: ${acc.balance}\")\nexcept Exception as err:\n    print(f\"Handled error safely: {err}\")",
+        "output": "",
+        "explanation": "Production pattern ensuring fail-safe execution and zero resource leaks."
+      }
+    ],
+    "common_pitfalls": [
+      {
+        "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Project: OOP Bank Account Model",
+        "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = project__oop_bank_account_model_val",
+        "error_behavior": "NameError: name is not defined",
+        "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
+        "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+      },
+      {
+        "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
+        "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
+        "error_behavior": "Default mutable argument accumulates values across separate function calls.",
+        "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
+        "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+      },
+      {
+        "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
+        "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
+        "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
+        "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
+        "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+      }
+    ],
+    "real_world_examples": [
+      {
+        "title": "🟢 Simple Script: Local Developer Automation Tool",
+        "industry": "Developer Productivity",
+        "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
+        "code": "class Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\nacc = Account(\"Elena\", 500)\nprint(f\"{acc.owner} balance: ${acc.balance}\")",
+        "output": "",
+        "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
+      },
+      {
+        "title": "🟡 Scaled Service: Backend API Service Integration",
+        "industry": "Cloud Microservices",
+        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
+        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
+        "output": "",
+        "explanation": "A modular service handler integrating validation and structured responses."
+      },
+      {
+        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
+        "industry": "Distributed Systems",
+        "company_context": "Core banking platforms (Finacle, Stripe Treasury) enforce strict encapsulation, balance invariants, and audit trails for accounts.",
+        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
+        "output": "",
+        "explanation": "Core banking platforms (Finacle, Stripe Treasury) enforce strict encapsulation, balance invariants, and audit trails for accounts."
+      }
+    ],
+    "key_takeaways": [
+      "🟢 Foundation: Master core Project: OOP Bank Account Model syntax and mental models before moving to edge cases.",
+      "🟡 Building Up: Apply idiomatic Python patterns and clean functional design to everyday tasks.",
+      "🔴 Mastery: Understand CPython execution mechanics, memory tradeoffs, and production resilience."
+    ],
+    "faq": [],
+    "exercises": [],
+    "practice_tasks": []
+  }
 }

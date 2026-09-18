@@ -7,8 +7,7 @@
   "description": "Master JSON (JavaScript Object Notation) serialization and deserialization in Python. Deep-dive into RFC 8259 type mappings, in-memory (loads/dumps) vs file streaming (load/dump), formatting and minification, deterministic key sorting, handling non-serializable types (sets, datetimes) with custom encoders, Decimal precision parsing, and defensive JSONDecodeError handling.",
   "prerequisites": [
     "file-handling",
-    "dictionaries",
-    "functions"
+    "dictionaries"
   ],
   "learningObjectives": [
     "Understand the bidirectional type mapping between RFC 8259 JSON and Python native types",
@@ -336,5 +335,104 @@
       "Print formatted with f-strings."
     ],
     "tests": "assert data['active'] is True, 'active should be True.'\nassert OUTPUT.strip() == 'Service: auth is active: True on port 443', 'Output must match exactly.'"
+  },
+  "lesson_id": "json-handling",
+  "module_id": "files-data",
+  "enriched_content": {
+    "title": "JSON Serialization: json.dumps(), json.loads(), and API Data",
+    "prerequisites": [
+      "file-handling",
+      "dictionaries"
+    ],
+    "time_estimate_minutes": 25,
+    "concept_explanation": "> 💡 **Prerequisites**: `file-handling`, `dictionaries`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is JSON Serialization & API Payloads?\nJSON is the international postal standard for data: packaging complex Python dictionaries into text envelopes that any computer can read.\n\nMaster JSON (JavaScript Object Notation) serialization and deserialization in Python. Deep-dive into RFC 8259 type mappings, in-memory (loads/dumps) vs file streaming (load/dump), formatting and minification, deterministic key sorting, handling non-serializable types (sets, datetimes) with custom encoders, Decimal precision parsing, and defensive JSONDecodeError handling.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nimport json\ndata = {\"service\": \"auth\", \"active\": True}\njson_str = json.dumps(data)\nprint(\"JSON String:\", json_str)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nupward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nimport json\ndata = {\"service\": \"auth\", \"active\": True}\njson_str = json.dumps(data)\nprint(\"JSON String:\", json_str)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nalized in RFC 8259) is the undisputed standard data interchange format across modern web applications, REST/GraphQL APIs, cloud microservices, and document databases (such as MongoDB, Postgres JSONB, and Cloudflare D1/KV). Python's standard <code>json</code> module provides a fast C-accelerated parser that maps data bidirectionally between JSON and Python primitives.</p><h4>Type Mapping Reference:</h4><table><thead><tr><th>JSON Type</th><th>Python Type</th><th>Serialization Rule</th></tr></thead><tbody><tr><td><code>object</code> (<code>{\"k\": \"v\"}</code>)</td><td><code>dict</code></td><td>Keys must always be strings in JSON.</td></tr><tr><td><code>array</code> (<code>[1, 2]</code>)</td><td><code>list</code>, <code>tuple</code></td><td>Tuples serialize to JSON arrays; deserialize as lists.</td></tr><tr><td><code>string</code> (<code>\"text\"</code>)</td><td><code>str</code></td><td>Unicode characters; quotes are escaped.</td></tr><tr><td><code>number</code> (<code>42</code>, <code>3.14</code>)</td><td><code>int</code>, <code>float</code></td><td>Arbitrary precision ints; IEEE 754 floats.</td></tr><tr><td><code>bool\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\nean</code> (<code>true</code>, <code>false</code>)</td><td><code>bool</code> (<code>True</code>, <code>False</code>)</td><td>Lowercase in JSON, capitalized in Python.</td></tr><tr><td><code>null</code></td><td><code>None</code></td><td>JSON <code>null</code> maps strictl\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\ny to Python <code>None</code>.</td></tr></tbody></table>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nimport json\ndata = {\"service\": \"auth\", \"active\": True}\njson_str = json.dumps(data)\nprint(\"JSON String:\", json_str)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### String Operations (loads/dumps) vs File Streams (load/dump)\n<p>A common point of confusion for beginners is the difference between the 's' and non-'s' functions in the <code>json</code> module:</p><ul><li><strong><code>json.dumps(obj)</code> (Dump String):</strong> Serializes a Python object into an in-memory Unicode <code>str</code>.</li><li><strong><code>json.loads(str_data)</code> (Load String):</strong> Deserializes an in-memory JSON <code>str</code> (or UTF-8 <code>bytes</code>) into Python data structures.</li><li><strong><code>json.dump(obj, file_stream)</code>:</strong> Serializes an object and writes the resulting JSON text directly into an open file or network stream.</li><li><strong><code>json.load(file_stream)</code>:</strong> Reads a text stream from an open file descriptor and parses the JSON contents directly.</li></ul>\n\n#### Formatting: Indentation, Minification & Determinism\n<p>The <code>json.dumps()</code> and <code>json.dump()</code> functions accept several tuning parameters:</p><ul><li><strong><code>indent=N</code>:</strong> Pretty-prints output with <code>N</code> spaces per nesting level. If omitted (or <code>None</code>), produces compact single-line output.</li><li><strong><code>separators=(item_sep, key_sep)</code>:</strong> Overrides default separators (<code>', '</code>, <code>': '</code>). Passing <code>separators=(',', ':')</code> strips all whitespace, achieving maximum network minification.</li><li><strong><code>sort_keys=True</code>:</strong> Sorts dictionary keys alphabetically. <em>Crucial for security:</em> Generating cryptographic SHA-256 signatures or etags over JSON payloads requires <code>sort_keys=True</code> to ensure deterministic output regardless of dictionary insertion order.</li><li><strong><code>ensure_ascii=False</code>:</strong> By default (<code>True</code>), non-ASCII characters are escaped as <code>\\uXXXX</code>. Setting <code>ensure_ascii=False</code> writes raw UTF-8 characters (e.g. emojis and international scripts) directly, improving readability and payload size.</li></ul>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### High-Precision Decimals & JSONDecodeError Handling\n<p>Standard JSON numbers deserialize into standard 64-bit IEEE 754 Python <code>float</code> types. For financial and accounting systems, binary floating-point representation can introduce subtle precision errors (e.g. <code>0.1 + 0.2 != 0.3</code>). Python's <code>json.loads()</code> allows passing <code>parse_float=Decimal</code> to deserialize decimal numbers into exact <code>decimal.Decimal</code> objects.</p><h4>Handling Corrupted Payloads:</h4><p>Parsing invalid JSON (such as single-quoted strings, unquoted keys, trailing commas, or incomplete payloads) raises <code>json.JSONDecodeError</code>, which provides diagnostic attributes: <code>msg</code>, <code>lineno</code>, <code>colno</code>, and <code>pos</code>.</p>\n\n#### Enterprise Scale Context\nModern cloud architectures transmit petabytes of serialized JSON between microservices, AWS Lambda functions, and web browsers.\n\n#### Enterprise Scale Context\nModern cloud architectures transmit petabytes of serialized JSON between microservices, AWS Lambda functions, and web browsers.\n\n#### Enterprise Scale Context\nModern cloud architectures transmit petabytes of serialized JSON between microservices, AWS Lambda functions, and web browsers.",
+    "syntax_reference": "",
+    "worked_examples": [
+      {
+        "title": "🟢 Level 1 (Foundation): Mapping Native Python Objects to Standard JSON",
+        "difficulty": "Beginner",
+        "problem": "Python's json module automatically handles boolean lowercasing (True -> true) and null translation (None -> null) to comply with RFC 8259 standards.",
+        "solution": "import json\n\npayload = {\n    \"service\": \"auth-gateway\",\n    \"enabled\": True,\n    \"retry_delays\": [1, 2, 5],\n    \"owner\": None,\n    \"threshold\": 99.8\n}\n\nserialized = json.dumps(payload)\nprint(\"Serialized JSON string:\", serialized)\n\n# Note conversion: True -> true, None -> null\nprint(\"Contains lowercase 'true'?\", '\"enabled\": true' in serialized)\nprint(\"Contains lowercase 'null'?\", '\"owner\": null' in serialized)",
+        "output": "Serialized JSON string: {\"service\": \"auth-gateway\", \"enabled\": true, \"retry_delays\": [1, 2, 5], \"owner\": null, \"threshold\": 99.8}\nContains lowercase 'true'? True\nContains lowercase 'null'? True",
+        "explanation": "Python's json module automatically handles boolean lowercasing (True -> true) and null translation (None -> null) to comply with RFC 8259 standards."
+      },
+      {
+        "title": "🟡 Level 2 (Building Up): File Stream Serialization with dump() and load()",
+        "difficulty": "Intermediate",
+        "problem": "json.dump() and json.load() stream directly through file handles without requiring an intermediate string allocation in Python memory.",
+        "solution": "import json\nimport tempfile\nfrom pathlib import Path\n\napp_settings = {\n    \"cluster_name\": \"us-east-prod\",\n    \"worker_nodes\": 64,\n    \"ssl_enabled\": True\n}\n\nwith tempfile.TemporaryDirectory() as tmp:\n    config_path = Path(tmp) / 'config.json'\n    \n    # 1. json.dump() writes directly to file\n    with open(config_path, 'w', encoding='utf-8') as f:\n        json.dump(app_settings, f, indent=2)\n        \n    # 2. json.load() reads directly from file\n    with open(config_path, 'r', encoding='utf-8') as f:\n        recovered = json.load(f)\n        \n    print(\"Cluster name:\", recovered[\"cluster_name\"])\n    print(\"Worker nodes:\", recovered[\"worker_nodes\"])",
+        "output": "Cluster name: us-east-prod\nWorker nodes: 64",
+        "explanation": "json.dump() and json.load() stream directly through file handles without requiring an intermediate string allocation in Python memory."
+      },
+      {
+        "title": "🔴 Level 3 (Mastery): Financial Precision with Decimal & Error Diagnostics",
+        "difficulty": "Advanced",
+        "problem": "parse_float=Decimal guarantees exact arithmetic without IEEE float rounding errors. JSONDecodeError pinpointed the invalid trailing comma.",
+        "solution": "import json\nfrom decimal import Decimal\n\n# 1. Financial exact precision\ntransaction_json = '{\"account\": \"1042\", \"amount\": 199.95}'\ntransaction = json.loads(transaction_json, parse_float=Decimal)\nprint(\"Amount type:\", type(transaction[\"amount\"]).__name__)\nprint(\"Exact calculation (amount * 3):\", transaction[\"amount\"] * 3)\n\n# 2. Catching JSONDecodeError\ncorrupted = '{\"status\": \"active\",}'  # Invalid trailing comma!\ntry:\n    json.loads(corrupted)\nexcept json.JSONDecodeError as err:\n    print(f\"Syntax error on line {err.lineno}, col {err.colno}: {err.msg}\")",
+        "output": "Amount type: Decimal\nExact calculation (amount * 3): 599.85\nSyntax error on line 1, col 20: Trailing comma not allowed",
+        "explanation": "parse_float=Decimal guarantees exact arithmetic without IEEE float rounding errors. JSONDecodeError pinpointed the invalid trailing comma."
+      }
+    ],
+    "common_pitfalls": [
+      {
+        "name": "🟢 Beginner Pitfall: Syntax or Name Typos in JSON Serialization & API Payloads",
+        "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = json_serialization___api_payloads_val",
+        "error_behavior": "NameError: name is not defined",
+        "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
+        "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+      },
+      {
+        "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
+        "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
+        "error_behavior": "Default mutable argument accumulates values across separate function calls.",
+        "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
+        "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+      },
+      {
+        "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
+        "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
+        "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
+        "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
+        "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+      }
+    ],
+    "real_world_examples": [
+      {
+        "title": "🟢 Simple Script: Local Developer Automation Tool",
+        "industry": "Developer Productivity",
+        "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
+        "code": "import json\ndata = {\"service\": \"auth\", \"active\": True}\njson_str = json.dumps(data)\nprint(\"JSON String:\", json_str)",
+        "output": "",
+        "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
+      },
+      {
+        "title": "🟡 Scaled Service: Backend API Service Integration",
+        "industry": "Cloud Microservices",
+        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
+        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
+        "output": "",
+        "explanation": "A modular service handler integrating validation and structured responses."
+      },
+      {
+        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
+        "industry": "Distributed Systems",
+        "company_context": "Modern cloud architectures transmit petabytes of serialized JSON between microservices, AWS Lambda functions, and web browsers.",
+        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
+        "output": "",
+        "explanation": "Modern cloud architectures transmit petabytes of serialized JSON between microservices, AWS Lambda functions, and web browsers."
+      }
+    ],
+    "key_takeaways": [
+      "json.loads() and json.dumps() work on in-memory strings; json.load() and json.dump() work on streams.",
+      "Python True/False map to JSON true/false; None maps to JSON null.",
+      "Sets, datetimes, and custom objects are not natively serializable; use the default parameter to supply a custom encoder.",
+      "Use sort_keys=True to produce deterministic JSON strings for hashing and signatures.",
+      "Set ensure_ascii=False to emit readable UTF-8 characters and emojis instead of \\uXXXX escapes.",
+      "Pass parse_float=Decimal to json.loads() for exact financial and accounting calculations.",
+      "Catch json.JSONDecodeError to diagnose malformed syntax, trailing commas, or truncated payloads."
+    ],
+    "faq": [],
+    "exercises": [],
+    "practice_tasks": []
   }
 }

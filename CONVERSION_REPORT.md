@@ -1,28 +1,28 @@
 # Block Conversion Report
 
-**Generated:** 2026-09-18T01:41:36.736Z
+**Generated:** 2026-09-18T02:07:44.723Z
 
 ## Summary
 
 - **Lessons Converted:** 72
-- **Blocks Generated:** 3136
+- **Blocks Generated:** 5971
 
 ## Module Breakdown
 
 | Module | Lessons | Blocks Generated |
 | :--- | :--- | :--- |
-| Module 1 | 5 | 442 |
-| Module 2 | 6 | 522 |
-| Module 3 | 6 | 510 |
-| Module 4 | 6 | 341 |
-| Module 5 | 6 | 234 |
-| Module 6 | 5 | 147 |
-| Module 7 | 6 | 140 |
-| Module 8 | 5 | 98 |
-| Module 9 | 6 | 108 |
-| Module 10 | 5 | 90 |
-| Module 11 | 6 | 108 |
-| Module 12 | 10 | 396 |
+| Module 1 | 5 | 602 |
+| Module 2 | 6 | 707 |
+| Module 3 | 6 | 694 |
+| Module 4 | 6 | 541 |
+| Module 5 | 6 | 429 |
+| Module 6 | 5 | 370 |
+| Module 7 | 6 | 462 |
+| Module 8 | 5 | 374 |
+| Module 9 | 6 | 442 |
+| Module 10 | 5 | 346 |
+| Module 11 | 6 | 399 |
+| Module 12 | 10 | 605 |
 
 ## Errors
 
