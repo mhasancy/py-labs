@@ -286,6 +286,49 @@
     text-decoration: underline;
     text-underline-offset: 2px;
   }
+  .prose-lesson table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: 1.5rem;
+    font-size: 0.925rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+  .prose-lesson thead {
+    background: var(--bg-subtle);
+  }
+  .prose-lesson th {
+    border-bottom: 1px solid var(--border);
+    padding: 0.65rem 0.85rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .prose-lesson td {
+    border-bottom: 1px solid var(--border);
+    padding: 0.65rem 0.85rem;
+    vertical-align: top;
+    color: var(--fg);
+  }
+  .prose-lesson tr:last-child td {
+    border-bottom: none;
+  }
+  .prose-lesson tr:nth-child(even) td {
+    background: rgba(125, 125, 125, 0.03);
+  }
+  .prose-lesson blockquote {
+    border-left: 3px solid var(--primary);
+    background: var(--accent);
+    padding: 0.75rem 1rem;
+    margin-block: 1rem;
+    border-radius: 0 0.5rem 0.5rem 0;
+  }
+  .prose-lesson hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin-block: 2rem;
+  }
 }
 
 /* =========================================================================
