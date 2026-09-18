@@ -1,4 +1,4 @@
-# Complete cumulative change index — v1.7.5
+# Complete cumulative change index — v1.9.0
 
 Compared with the clean v1.6.0 P0/P1 source: **200 new files and 154 updated files**. The ZIP includes the entire repository, including unchanged P0/P1 implementations and required pinned runner assets. `COMPLETE_UPDATED_FILES.md` provides the complete final text of each changed UTF-8 file; binary artifacts are included at their exact paths in the ZIP.
 

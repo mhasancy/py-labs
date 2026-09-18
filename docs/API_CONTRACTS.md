@@ -1,4 +1,4 @@
-# Security API and action contracts — v1.7
+# Security API and action contracts — v1.9
 
 The complete endpoint/export catalog and OpenAPI usage are in [API_REFERENCE.md](API_REFERENCE.md). These contracts describe the implementation in this release. They do not imply that provider credentials, hosted resources or deployment settings have been verified. Complete rollout requirements are in [DEPLOYMENT_CHECKLIST.md](DEPLOYMENT_CHECKLIST.md).
 
