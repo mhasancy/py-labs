@@ -430,8 +430,8 @@ export async function Nav() {
 
 export function Footer() {
   return (
-    <footer className="border-t border-border/80 bg-card/85 backdrop-blur-md py-3.5 sm:py-4 footer-gradient-top relative z-10">
-      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 text-xs sm:text-sm text-muted-fg sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <footer className="border-t border-border/80 bg-card/85 backdrop-blur-md py-2.5 sm:py-3 footer-gradient-top relative z-10">
+      <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-4 text-xs sm:text-sm text-muted-fg sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p className="flex items-center gap-2 font-medium">
           <Logo size={17} className="text-primary" />
           <span className="text-fg font-semibold">PyLabs</span>

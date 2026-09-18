@@ -52,6 +52,12 @@ function formatRemaining(secs: number): string {
   return `${m}m ${String(s).padStart(2, "0")}s`;
 }
 
+function formatCompactRemaining(secs: number): string {
+  const m = Math.floor(Math.max(0, secs) / 60);
+  const s = Math.max(0, secs) % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
 export function ActiveTimerBar() {
   const [timer, setTimer] = useState<NormalizedActiveTimerData | null>(null);
 
@@ -92,45 +98,88 @@ export function ActiveTimerBar() {
     return null;
   }
 
-  const fraction = Math.min(1, Math.max(0, timer.remainingSeconds / timer.totalSeconds));
-  const percent = fraction * 100;
+  // Fraction remaining: starts at 1, goes down towards 0 as time runs down
+  const fractionRemaining = Math.min(1, Math.max(0, timer.remainingSeconds / timer.totalSeconds));
+
+  const formattedTime = formatRemaining(timer.remainingSeconds);
+  const compactTime = formatCompactRemaining(timer.remainingSeconds);
 
   return (
     <div
       data-testid="bottom-activity-timer-bar"
       role="status"
       aria-live="polite"
-      aria-label={`${timer.label} countdown: ${formatRemaining(timer.remainingSeconds)} remaining`}
-      className="fixed bottom-[max(0.875rem,env(safe-area-inset-bottom,0.875rem))] left-1/2 -translate-x-1/2 z-40 max-w-[92vw] rounded-full border border-border/80 bg-card/95 px-4 py-2 text-xs shadow-2xl backdrop-blur-md flex items-center gap-3 transition-all duration-200 hover:border-primary/50"
+      aria-label={`${timer.label} countdown: ${formattedTime} remaining`}
+      style={{ zoom: "calc(1 / var(--font-scale, 1))" }}
+      className="group fixed left-[max(1rem,env(safe-area-inset-left,1rem))] bottom-[max(3.85rem,calc(env(safe-area-inset-bottom,1rem)+2.85rem))] z-50 flex items-center"
     >
-      {/* Left side: clock icon + remaining time */}
-      <div className="flex items-center gap-1.5 shrink-0 font-medium text-fg">
-        <Clock size={14} className={timer.isPaused ? "text-warn animate-pulse" : "text-primary"} />
-        <span className="tabular-nums font-semibold tracking-tight">
-          {formatRemaining(timer.remainingSeconds)}
+      {/* Squircle / Smooth Rounded Rectangle Container */}
+      <div
+        className="relative flex h-11 w-13 items-center justify-center rounded-xl border border-border/80 bg-card shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer select-none"
+      >
+        {/* SVG Progress Border Trace: wraps smoothly around squircle */}
+        <svg
+          viewBox="0 0 52 44"
+          aria-hidden="true"
+          className="absolute inset-0 size-full pointer-events-none"
+        >
+          {/* Background track - crisp high-contrast track */}
+          <rect
+            x="2.5"
+            y="2.5"
+            width="47"
+            height="39"
+            rx="10"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="4"
+            className="text-border dark:text-muted-fg/30"
+          />
+          {/* Reducing outline progress along edge - vivid glowing progress */}
+          <rect
+            x="2.5"
+            y="2.5"
+            width="47"
+            height="39"
+            rx="10"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="4"
+            strokeLinecap="round"
+            className={timer.isPaused ? "text-warn" : "text-primary"}
+            pathLength={100}
+            strokeDasharray={100}
+            strokeDashoffset={100 * (1 - fractionRemaining)}
+            style={{ transition: "stroke-dashoffset 300ms linear, stroke 200ms ease" }}
+            data-testid="active-timer-progress"
+          />
+        </svg>
+
+        {/* Center Content: live digital time inside squircle */}
+        <span
+          className={`relative z-10 font-mono font-extrabold tracking-tight text-xs sm:text-[13px] leading-none tabular-nums ${
+            timer.isPaused ? "text-warn animate-pulse" : "text-fg"
+          }`}
+        >
+          {compactTime}
+        </span>
+      </div>
+
+      {/* Floating Hover Details Pill */}
+      <div
+        className="pointer-events-none absolute left-full ml-2.5 whitespace-nowrap rounded-xl border border-border/80 bg-card/95 px-3 py-1.5 text-xs shadow-xl backdrop-blur-md opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-200 flex items-center gap-2 z-50"
+      >
+        <span className="font-semibold tabular-nums text-fg">
+          {formattedTime}
+        </span>
+        <span className="text-muted-fg/80 truncate max-w-[160px] font-normal border-l border-border/60 pl-2">
+          {timer.label}
         </span>
         {timer.isPaused && (
-          <span className="inline-flex items-center gap-1 rounded bg-warn/15 px-1.5 py-0.5 text-[10px] font-semibold text-warn ml-0.5">
-            <Pause size={10} /> Paused
+          <span className="inline-flex items-center gap-0.5 rounded bg-warn/15 px-1.5 py-0.5 text-[10px] font-semibold text-warn">
+            <Pause size={10} className="mr-0.5" /> Paused
           </span>
         )}
-      </div>
-
-      {/* Center: progress track and fill */}
-      <div className="h-2 w-24 sm:w-36 md:w-48 bg-bg-subtle rounded-full overflow-hidden border border-border/40 relative shrink-0">
-        <div
-          style={{ width: `${percent}%` }}
-          className={`h-full transition-all duration-300 ease-linear rounded-full ${
-            timer.isPaused
-              ? "bg-warn shadow-[0_0_8px_rgba(245,158,11,0.5)]"
-              : "bg-primary shadow-[0_0_8px_rgba(8,145,178,0.5)] dark:shadow-[0_0_8px_rgba(34,211,238,0.5)]"
-          }`}
-        />
-      </div>
-
-      {/* Right side: label */}
-      <div className="text-muted-fg truncate max-w-[120px] sm:max-w-[180px] font-normal">
-        {timer.label}
       </div>
     </div>
   );

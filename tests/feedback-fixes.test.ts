@@ -23,14 +23,16 @@ describe("feedback fixes regression test suite", () => {
   });
 
   it("verifies quiz start card and finish show XP earned (#33, item 2)", () => {
-    expect(XP.quizCorrect).toBe(5);
-    expect(XP.perfectQuizBonus).toBe(15);
+    expect(XP.quizCorrect).toBe(2);
+    expect(XP.quizIncorrect).toBe(2);
+    expect(XP.perfectQuizBonus).toBe(10);
     const quizFile = fs.readFileSync(
       path.resolve(__dirname, "../src/components/quiz.tsx"),
       "utf-8",
     );
     expect(quizFile).toContain("Your best so far:");
     expect(quizFile).toContain("XP.quizCorrect");
+    expect(quizFile).toContain("XP.quizIncorrect");
     expect(quizFile).toContain("XP.perfectQuizBonus");
     expect(quizFile).toContain("<QuizXpAward earnedXp={0} guest />");
     expect(quizFile).toContain("Guest practice awards no XP.");

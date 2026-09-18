@@ -2,7 +2,6 @@
 import "server-only";
 import { rawRun, rawGet, rawAll, getDb } from "@/db/client";
 import { quizAttempts, lessonProgress, files, users, fileShares, exerciseAttempts, activity, sessions, feedback } from "@/db/schema";
-import { XP } from "@/lib/scoring";
 import { eq, desc, and, count } from "drizzle-orm";
 import { MODULES } from "@/content";
 import { invalidateLeaderboardCache, xpForUser, streakForUser, progressSnapshot, dailyGoalProgress, activityHeatmap } from "./analytics";
@@ -145,15 +144,13 @@ export async function adminUsers(
   } else if (sortField === "status") {
     orderClause = `u.active ${dir}, u.id ${dir}`;
   } else if (sortField === "xp") {
-    const xpExpr = `(COALESCE(s.lessons_completed, 0) * ${XP.lessonCompleted} + COALESCE(s.exercises_passed, 0) * ${XP.exercisePassed} + COALESCE(s.quiz_points, 0) * ${XP.quizCorrect} + COALESCE(s.perfect_quizzes, 0) * ${XP.perfectQuizBonus})`;
-    orderClause = `${xpExpr} ${dir}, u.id ${dir}`;
+    orderClause = `COALESCE(s.xp, 0) ${dir}, u.id ${dir}`;
   } else if (sortField === "lessons") {
     orderClause = `COALESCE(s.lessons_completed, 0) ${dir}, u.id ${dir}`;
   } else if (sortField === "accuracy") {
     orderClause = `(CASE WHEN COALESCE(s.answered, 0) > 0 THEN (s.quiz_points * 1.0 / s.answered) ELSE 0 END) ${dir}, u.id ${dir}`;
   } else if (sortField === "leaderboard") {
-    const xpExpr = `(COALESCE(s.lessons_completed, 0) * ${XP.lessonCompleted} + COALESCE(s.exercises_passed, 0) * ${XP.exercisePassed} + COALESCE(s.quiz_points, 0) * ${XP.quizCorrect} + COALESCE(s.perfect_quizzes, 0) * ${XP.perfectQuizBonus})`;
-    orderClause = `(CASE WHEN COALESCE(s.included, 0) = 0 THEN 0 WHEN ${xpExpr} = 0 THEN 1 ELSE 2 END) ${dir}, u.id ${dir}`;
+    orderClause = `(CASE WHEN COALESCE(s.included, 0) = 0 THEN 0 WHEN COALESCE(s.xp, 0) = 0 THEN 1 ELSE 2 END) ${dir}, u.id ${dir}`;
   } else if (sortField === "lastSeen") {
     orderClause = `COALESCE(u.last_seen_at, u.created_at, 0) ${dir}, u.id ${dir}`;
   }
@@ -176,6 +173,7 @@ export async function adminUsers(
     answered: number;
     correct: number;
     perfect: number;
+    xp: number;
   }>(
     `SELECT u.id, u.username, u.name, u.email, u.role, u.active,
             s.included AS showOnLeaderboard,
@@ -183,7 +181,8 @@ export async function adminUsers(
             u.created_at AS createdAt, u.last_seen_at AS lastSeenAt,
             s.lessons_completed AS lessonsCompleted,s.exercises_passed AS exercisesPassed,
             s.quizzes_taken AS quizzesTaken,s.quiz_points AS quizPoints,
-            s.answered AS answered,s.quiz_points AS correct,s.perfect_quizzes AS perfect
+            s.answered AS answered,s.quiz_points AS correct,s.perfect_quizzes AS perfect,
+            s.xp AS xp
      FROM users u JOIN user_learning_stats s ON s.user_id=u.id
      WHERE ? = '' OR lower(u.name) LIKE ? OR lower(u.email) LIKE ? OR lower(COALESCE(u.username, '')) LIKE ?
      ORDER BY ${orderClause} LIMIT ? OFFSET ?`,
@@ -211,11 +210,7 @@ export async function adminUsers(
       exercisesPassed: row.exercisesPassed,
       quizzesTaken: row.quizzesTaken,
       accuracy: row.answered ? Math.round((row.correct / row.answered) * 100) : 0,
-      xp:
-        row.lessonsCompleted * XP.lessonCompleted +
-        row.exercisesPassed * XP.exercisePassed +
-        row.quizPoints * XP.quizCorrect +
-        row.perfect * XP.perfectQuizBonus,
+      xp: row.xp,
     })),
     page,
     pageSize,

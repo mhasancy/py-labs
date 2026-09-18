@@ -47,13 +47,14 @@ describe("server-issued assessment integrity",()=>{
   const issued=await assessment.createQuizAttempt(3,"lesson",first.id);
   const result=await assessment.finalizeQuizAttempt(3,{attemptId:issued.attemptId,selections:selections(issued.attemptId).slice(0,2)});
   expect(result.score).toBe(2);expect(result.total).toBe(first.quiz.length);expect(result.answers.filter(a=>a.chosen===-1)).toHaveLength(first.quiz.length-2);
-  expect(result.xpEarned).toBe(10);
+  // First completed attempt: 2 correct, rest wrong → 2*2 - 2*(total-2) < 0 → floored at 0.
+  expect(result.xpEarned).toBe(0);
  });
  it("finalizes once under concurrent replay and returns the original committed result",async()=>{
   const issued=await assessment.createQuizAttempt(4,"lesson",first.id);const input={attemptId:issued.attemptId,selections:selections(issued.attemptId)};
   const results=await Promise.all(Array.from({length:8},()=>assessment.finalizeQuizAttempt(4,input)));
   expect(results.every(r=>r.score===first.quiz.length)).toBe(true);
-  expect(results.every(r=>r.xpEarned===first.quiz.length*5+15)).toBe(true);
+  expect(results.every(r=>r.xpEarned===first.quiz.length*2+10)).toBe(true);
   expect(db.prepare("SELECT COUNT(*) AS c FROM quiz_attempts WHERE issued_attempt_id=?").get(issued.attemptId)).toEqual({c:1});
   const replay=await assessment.finalizeQuizAttempt(4,{attemptId:issued.attemptId,selections:[]});expect(replay.score).toBe(first.quiz.length);
   expect(db.prepare("SELECT finalized_at FROM issued_assessment_attempts WHERE id=?").get(issued.attemptId)).toMatchObject({finalized_at:expect.any(Number)});
@@ -68,43 +69,50 @@ describe("immutable per-attempt XP awards",()=>{
   const issued=await assessment.createQuizAttempt(userId,"lesson",targetId);
   return await assessment.finalizeQuizAttempt(userId,{attemptId:issued.attemptId,selections:selections(issued.attemptId,correctCount)});
  }
- it("records only improvements and the first perfect bonus, with zero for repeat or lower scores",async()=>{
-  const initial=await finish(13,2);
+ it("awards XP once on the first completed attempt: +2 correct, -2 incorrect, +10 first perfect",async()=>{
+  const perfectFirst=await finish(13,first.quiz.length);
   const repeated=await finish(13,2);
   const lower=await finish(13,1);
   const improved=await finish(13,4);
-  const perfect=await finish(13,first.quiz.length);
   const perfectAgain=await finish(13,first.quiz.length);
-  expect([initial,repeated,lower,improved,perfect,perfectAgain].map(r=>r.xpEarned)).toEqual([10,0,0,10,(first.quiz.length-4)*5+15,0]);
-  expect(db.prepare("SELECT xp FROM user_learning_stats WHERE user_id=13").get()).toEqual({xp:first.quiz.length*5+15});
+  expect([perfectFirst,repeated,lower,improved,perfectAgain].map(r=>r.xpEarned)).toEqual([first.quiz.length*2+10,0,0,0,0]);
+  expect(db.prepare("SELECT xp FROM user_learning_stats WHERE user_id=13").get()).toEqual({xp:first.quiz.length*2+10});
+ });
+ it("floors a majority-wrong first attempt at zero and never pays improved retakes",async()=>{
+  const initial=await finish(18,2); // 2 correct, rest wrong: net is negative → floored at 0.
+  const improved=await finish(18,first.quiz.length-2); // second attempt earns nothing, even though the net would be positive.
+  expect(initial.xpEarned).toBe(0);
+  expect(improved.xpEarned).toBe(0);
+  expect(db.prepare("SELECT xp FROM user_learning_stats WHERE user_id=18").get()).toEqual({xp:0});
  });
  it("persists the original award across later improvements and submission replay",async()=>{
-  const initial=await finish(14,2);
+  const initial=await finish(14,8); // first attempt: 8 correct → 2*8 - 2*(total-8).
   await finish(14,first.quiz.length);
   const replay=await assessment.finalizeQuizAttempt(14,{attemptId:initial.attemptId,selections:[]});
   expect(replay).toEqual(initial);
-  expect(db.prepare("SELECT xp_earned FROM quiz_attempts WHERE issued_attempt_id=?").get(initial.attemptId)).toEqual({xp_earned:10});
+  expect(db.prepare("SELECT xp_earned FROM quiz_attempts WHERE issued_attempt_id=?").get(initial.attemptId)).toEqual({xp_earned:Math.max(2*8-2*(first.quiz.length-8),0)});
   expect(()=>db.prepare("UPDATE quiz_attempts SET xp_earned=99 WHERE issued_attempt_id=?").run(initial.attemptId)).toThrow("immutable");
  });
  it("serializes concurrent attempts for the same target without double-counting awards",async()=>{
   const issued=await Promise.all(Array.from({length:8},()=>assessment.createQuizAttempt(15,"lesson",first.id)));
   const results=await Promise.all(issued.map(a=>assessment.finalizeQuizAttempt(15,{attemptId:a.attemptId,selections:selections(a.attemptId)})));
-  expect(results.filter(r=>r.xpEarned===first.quiz.length*5+15)).toHaveLength(1);
+  expect(results.filter(r=>r.xpEarned===first.quiz.length*2+10)).toHaveLength(1);
   expect(results.filter(r=>r.xpEarned===0)).toHaveLength(7);
-  expect(db.prepare("SELECT xp FROM user_learning_stats WHERE user_id=15").get()).toEqual({xp:first.quiz.length*5+15});
+  expect(db.prepare("SELECT xp FROM user_learning_stats WHERE user_id=15").get()).toEqual({xp:first.quiz.length*2+10});
  });
- it("keeps awards scoped to their target under mixed concurrent improvements",async()=>{
+ it("keeps awards scoped to their target",async()=>{
   const targets=[first,LESSONS[1]];
-  const pending=await Promise.all(targets.flatMap(lesson=>[2,lesson.quiz.length].map(async correctCount=>{
-   const issued=await assessment.createQuizAttempt(16,"lesson",lesson.id);
-   return {issued,correctCount,lesson};
-  })));
-  const results=await Promise.all(pending.map(async({issued,correctCount,lesson})=>({lesson,result:await assessment.finalizeQuizAttempt(16,{attemptId:issued.attemptId,selections:selections(issued.attemptId,correctCount)})})));
   for(const lesson of targets){
-   const awards=results.filter(r=>r.lesson.id===lesson.id).map(r=>r.result.xpEarned!);
-   expect(awards.reduce((sum,n)=>sum+n,0)).toBe(lesson.quiz.length*5+15);
+   const strong=Math.min(8,lesson.quiz.length);
+   const partial=await finish(16,strong,lesson.id);
+   const perfect=await finish(16,lesson.quiz.length,lesson.id);
+   expect(partial.xpEarned).toBe(Math.max(2*strong-2*(lesson.quiz.length-strong),0));
+   expect(perfect.xpEarned).toBe(0);
   }
-  expect(db.prepare("SELECT xp FROM user_learning_stats WHERE user_id=16").get()).toEqual({xp:targets.reduce((sum,l)=>sum+l.quiz.length*5+15,0)});
+  expect(db.prepare("SELECT xp FROM user_learning_stats WHERE user_id=16").get()).toEqual({xp:targets.reduce((sum,l)=>{
+   const strong=Math.min(8,l.quiz.length);
+   return sum+Math.max(2*strong-2*(l.quiz.length-strong),0);
+  },0)});
  });
  it("returns unknown for an older hardened writer's unrecorded award without inventing or granting XP",async()=>{
   const issued=await assessment.createQuizAttempt(17,"lesson",first.id);

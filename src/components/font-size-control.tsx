@@ -154,25 +154,35 @@ export function FontSizeControl({
     );
   }
 
-  // 2. Floating Variant: Quick accessibility trigger pinned at bottom corner
+  // 2. Floating Variant: Quick accessibility trigger pinned on the right side above feedback button
   if (variant === "floating") {
     return (
       <div
-        className={cn("fixed left-[max(1rem,env(safe-area-inset-left,1rem))] bottom-[max(1rem,env(safe-area-inset-bottom,1rem))] z-40", className)}
+        className={cn("fixed right-[max(1rem,env(safe-area-inset-right,1rem))] bottom-[max(3.6rem,calc(env(safe-area-inset-bottom,1rem)+2.6rem))] z-40", className)}
         style={{ zoom: "calc(1 / var(--font-scale, 1))" }}
       >
-        <Popover open={isOpen} onOpenChange={setIsOpen}>
+        <Popover
+          open={isOpen}
+          onOpenChange={(next) => {
+            setIsOpen(next);
+            if (next) {
+              document.body.setAttribute("data-popover-open", "true");
+            } else {
+              document.body.removeAttribute("data-popover-open");
+            }
+          }}
+        >
           <PopoverTrigger asChild>
             <Button
               type="button"
               aria-label="Adjust font size"
-              className="size-11 rounded-full shadow-lg shadow-primary/25 border border-primary/40 bg-primary hover:bg-primary-hover text-primary-fg hover:scale-105 active:scale-95 transition-all duration-200 flex items-center justify-center p-0 cursor-pointer ring-2 ring-primary/25 hover:ring-primary/50"
+              className="size-8.5 rounded-full shadow-lg shadow-primary/25 border border-primary/40 bg-primary hover:bg-primary-hover text-primary-fg opacity-60 hover:opacity-80 hover:scale-105 active:scale-95 transition-all duration-200 flex items-center justify-center p-0 cursor-pointer ring-2 ring-primary/25 hover:ring-primary/50"
             >
-              <Type size={18} className="text-primary-fg stroke-[2.5]" />
+              <Type size={15} className="text-primary-fg stroke-[2.5]" />
             </Button>
           </PopoverTrigger>
           <PopoverContent
-            align="start"
+            align="end"
             side="top"
             sideOffset={12}
             style={{ zoom: "calc(1 / var(--font-scale, 1))" }}

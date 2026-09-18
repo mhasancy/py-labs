@@ -15,14 +15,19 @@ import type {
 } from "@/db/schema";
 
 /**
- * XP weights. Because totals are recomputed from raw history on every read
- * (see `xpForUser`), changing a number here retroactively rescores everyone.
+ * XP weights. Quiz XP is awarded once per scope/target — on the learner's
+ * first completed attempt: +2 per correct answer, -2 per incorrect answer
+ * (net floored at zero), plus a +10 perfect bonus. Later attempts earn
+ * nothing. Totals are built from the immutable quiz_attempts.xp_earned
+ * receipts applied by the migration 0024 trigger, so changing a number here
+ * does NOT retroactively rescore history — it only affects new awards.
  */
 export const XP = {
   lessonCompleted: 10,
   exercisePassed: 25,
-  quizCorrect: 5,
-  perfectQuizBonus: 15,
+  quizCorrect: 2,
+  quizIncorrect: 2,
+  perfectQuizBonus: 10,
 } as const;
 
 /**

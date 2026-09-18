@@ -121,8 +121,10 @@ export function LessonV2View({ lesson }: { lesson: Lesson }) {
             <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
-            <div className="mt-2 text-xl font-bold text-foreground">15 Questions</div>
-            <div className="text-xs text-muted-fg mt-0.5">+50 XP Potential</div>
+            <div className="mt-2 text-xl font-bold text-foreground">{lesson.quiz.length} Questions</div>
+            <div className="text-xs text-muted-fg mt-0.5">
+              +{lesson.quiz.length * 2 + 10} XP Potential
+            </div>
           </div>
         </div>
       </header>
