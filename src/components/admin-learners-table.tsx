@@ -18,6 +18,7 @@ import { ClientDate } from "@/components/client-date";
 import { UserHandle } from "@/components/user-handle";
 import { Badge, Button, Card, Input } from "@/components/ui";
 import { isPlaceholderEmail } from "@/lib/scoring";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import type { AdminUserListRow } from "@/db/queries/admin";
 
 type SortField =
@@ -141,9 +142,13 @@ export function AdminLearnersTable({
     router.push(`/admin/learners?${params.toString()}`);
   };
 
+  // Debounce the keystroke stream so the 11-column filter/sort only recomputes
+  // once the operator pauses; the input itself stays immediate.
+  const debouncedSearch = useDebouncedValue(search, 200);
+
   // 1. Filter
   const filteredUsers = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = debouncedSearch.trim().toLowerCase();
     return initialUsers.filter((u) => {
       if (q) {
         const matchName = u.name?.toLowerCase().includes(q);
@@ -172,7 +177,7 @@ export function AdminLearnersTable({
 
       return true;
     });
-  }, [initialUsers, search, roleFilter, statusFilter, leaderboardFilter]);
+  }, [initialUsers, debouncedSearch, roleFilter, statusFilter, leaderboardFilter]);
 
   // 2. Sort
   const sortedUsers = useMemo(() => {

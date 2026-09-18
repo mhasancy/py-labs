@@ -2,6 +2,7 @@
 // uses the supported Edge middleware adapter; application routes remain Node runtime.
 import { NextRequest, NextResponse } from "next/server";
 import { contentSecurityPolicy } from "@/lib/security-headers";
+import { isNoIndexPath } from "@/lib/seo";
 
 export function middleware(request: NextRequest) {
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24))));
@@ -22,6 +23,11 @@ export function middleware(request: NextRequest) {
   response.headers.set("Content-Security-Policy", policy);
   response.headers.set("x-request-id", headers.get("x-request-id")!);
   response.headers.set("Cache-Control", "private, no-store");
+  // robots.txt disallows these paths from crawling, but a disallow alone does
+  // not remove URLs from the index; an explicit noindex does.
+  if (isNoIndexPath(request.nextUrl.pathname)) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
   return response;
 }
 
