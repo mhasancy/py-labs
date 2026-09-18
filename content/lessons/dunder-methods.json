@@ -1,60 +1,12 @@
 {
-  "lesson_id": "dunder-methods",
-  "module_id": "oop",
-  "title": "Dunder Methods: __str__, __repr__, __len__, and Operator Overloading",
-  "concept_explanation": "Master Python's special double-underscore methods: string representations with __str__ and __repr__, arithmetic overloading, sequence indexing with __len__ and __getitem__.",
-  "syntax_reference": "",
-  "worked_examples": [],
-  "common_pitfalls": [],
-  "real_world_examples": [],
-  "industry_case_study": "",
-  "exercises": [
-    {
-      "id": "dunder-methods-ex1",
-      "title": "Task 1: Dunder Methods & Magic Protocols",
-      "prompt": "Practice applying concepts from Dunder Methods & Magic Protocols in a standalone script.",
-      "starter": "# Implement your solution below\n",
-      "solution": "# Solution for dunder-methods task 1\npass\n"
-    },
-    {
-      "id": "dunder-methods-ex2",
-      "title": "Task 2: Dunder Methods & Magic Protocols",
-      "prompt": "Practice applying concepts from Dunder Methods & Magic Protocols in a standalone script.",
-      "starter": "# Implement your solution below\n",
-      "solution": "# Solution for dunder-methods task 2\npass\n"
-    },
-    {
-      "id": "dunder-methods-ex3",
-      "title": "Task 3: Dunder Methods & Magic Protocols",
-      "prompt": "Practice applying concepts from Dunder Methods & Magic Protocols in a standalone script.",
-      "starter": "# Implement your solution below\n",
-      "solution": "# Solution for dunder-methods task 3\npass\n"
-    }
-  ],
-  "practice_tasks": [],
-  "key_takeaways": [
-    "Dunder methods enable custom objects to emulate built-in Python behaviors and operators.",
-    "__str__ provides human-friendly output for print(); __repr__ provides unambiguous debugging info.",
-    "__len__ connects an object to len(); __getitem__ enables indexing and slicing brackets obj[0].",
-    "__eq__ defines custom equality logic for the == operator."
-  ],
-  "summary_next_steps": "",
-  "cheat_sheet_reference": [
-    "builtin-repr",
-    "builtin-str",
-    "builtin-len"
-  ],
-  "faq": [],
-  "time_estimate_minutes": 30,
   "id": "dunder-methods",
+  "title": "Dunder Methods: __str__, __repr__, __len__, and Operator Overloading",
   "module": "oop",
   "order": 6,
   "readingTime": 30,
   "description": "Unlock the full expressive power of Python's Data Model through special 'dunder' methods. Master string representation protocols (__repr__ vs __str__), collection sizing with __len__, operator overloading with arithmetic and comparison protocols, the singleton NotImplemented, and container emulation with __getitem__.",
   "prerequisites": [
     "oop-classes",
-    "init-self-attributes",
-    "methods-class-static",
     "inheritance"
   ],
   "learningObjectives": [
@@ -370,5 +322,192 @@
       "print(p1 + p2) invokes __repr__."
     ],
     "tests": "assert p3.x == 4 and p3.y == 6, 'Point sum should be (4, 6).'\nassert repr(p3) == 'Point(4, 6)', 'Repr must match Point(4, 6).'\nassert OUTPUT.strip() == 'Point(4, 6)', 'Output must match exactly.'"
-  }
+  },
+  "lesson_id": "dunder-methods",
+  "module_id": "oop",
+  "enriched_content": {
+    "title": "Dunder Methods: __str__, __repr__, __len__, and Operator Overloading",
+    "prerequisites": [
+      "oop-classes",
+      "inheritance"
+    ],
+    "time_estimate_minutes": 30,
+    "concept_explanation": "> 💡 **Prerequisites**: `oop-classes`, `inheritance`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Dunder Methods & Magic Protocols?\nDunder methods (__str__, __len__) are Python’s secret handshake: they let custom classes speak directly to built-in functions like len() and print().\n\nUnlock the full expressive power of Python's Data Model through special 'dunder' methods. Master string representation protocols (__repr__ vs __str__), collection sizing with __len__, operator overloading with arithmetic and comparison protocols, the singleton NotImplemented, and container emulation with __getitem__.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nclass Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n    def __len__(self):\n        return self.pages\n\nbook = Book(\"Fluent Python\", 800)\nprint(\"Length of book:\", len(book))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nn Example:\n```python\nclass Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n    def __len__(self):\n        return self.pages\n\nbook = Book(\"Fluent Python\", 800)\nprint(\"Length of book:\", len(book))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\n or <code>.plus()</code>. Instead, Python defines a unified, consistent <strong>Data Model</strong> powered by double-underscore or <strong>'dunder' methods</strong>.</p><h4>How the Interpreter Dispatches to Dunder Methods:</h4><table><thead><tr><th>High-Level Operation</th><th>Interpreter Translation</th><th>Protocol Domain</th></tr></thead><tbody><tr><td><code>str(obj)</code> or <code>print(obj)</code></td><td><code>type(obj).__str__(obj)</code></td><td>String Representation</td></tr><tr><td><code>repr(obj)</code> or REPL inspection</td><td><code>type(obj).__repr__(obj)</code></td><td>Debugging Representation</td></tr><tr><td><code>len(obj)</code></td><td><code>type(obj).__len__(obj)</code></td><td>Sizing & Truthiness</td></tr><tr><td><code>a + b</code></td><td><code>type(a).__add__(a, b)</code></td><td>Arithmetic Overloading</td></tr><tr><td><code>a == b</code></td><td><code>type(a).__eq__(a, b)</code></td><td>Rich Comparisons</td></tr><tr><td><code>obj[key]</code></td><td><code>type(obj).__getitem__(obj, key)</code></td><td>Sequence / Mapping</td><\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n/tr></tbody></table><p>By implementing these standard protocols, your custom classes behave just like Python's built-in <code>list</code>, <code>dict</code>, or <code>int</code>.</p>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nclass Book:\n    def __init__(se\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\nlf, title, pages):\n        self.title = title\n        self.pages = pages\n    def __len__(self):\n        return self.pages\n\nbook = Book(\"Fluent Python\", 800)\nprint(\"Length of book:\", len(book))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### String Representations: __repr__ vs __str__\n<p>One of the most critical conventions in Python OOP is distinguishing between <strong><code>__repr__</code></strong> and <strong><code>__str__</code></strong>:</p><ul><li><strong><code>__repr__</code> (Representation):</strong> Written for developers. It should be unambiguous, concise, and where possible, look like valid Python code that could recreate the object (e.g. <code>Point(3, 4)</code>). If only one method is implemented, <strong>always implement <code>__repr__</code> first</strong>, because <code>str()</code> automatically falls back to <code>__repr__</code>.</li><li><strong><code>__str__</code> (String):</strong> Written for end users. It should produce clean, polished, human-readable text suitable for terminal displays and user interfaces.</li></ul>\n\n#### Collection Sizing with __len__ & Truth Testing\n<p>Implementing <strong><code>__len__</code></strong> enables your object to work with the built-in <strong><code>len()</code></strong> function. Python imposes strict invariants on <code>__len__</code>:</p><ul><li>It must return an <strong>integer</strong> (non-integers raise <code>TypeError</code>).</li><li>The returned integer must be <strong>non-negative</strong> (<code>>= 0</code>; negative numbers raise <code>ValueError</code>).</li></ul><h4>Truth Value Testing Interaction:</h4><p>When an object is tested in a boolean context (e.g. <code>if container:</code>), Python first checks for <code>__bool__()</code>. If <code>__bool__()</code> is not defined, Python falls back to <code>__len__()</code>: if <code>len(obj) == 0</code> it evaluates to <code>False</code>, otherwise <code>True</code>.</p>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Operator Overloading, Equality, & NotImplemented\n<p>Python allows your custom objects to overload arithmetic (<code>+</code>, <code>-</code>, <code>*</code>) and comparison (<code>==</code>, <code>&lt;</code>) operators. When implementing these methods, handling mismatched operand types properly is essential.</p><h4>The <code>NotImplemented</code> Singleton:</h4><p>Never raise a <code>TypeError</code> inside an operator method like <code>__add__</code> or <code>__eq__</code> when passed an incompatible type. Instead, return the built-in singleton <strong><code>NotImplemented</code></strong>. This signals to Python that your object cannot handle the operation, allowing Python to try the reflected operation on the other operand (e.g. <code>other.__radd__(self)</code> or <code>other.__eq__(self)</code>). If neither operand can handle it, Python raises <code>TypeError</code> automatically.</p>\n\n#### Enterprise Scale Context\nData science frameworks like PyTorch and NumPy overload arithmetic dunder methods (__add__, __matmul__) to enable tensor math.\n\n#### Enterprise Scale Context\nData science frameworks like PyTorch and NumPy overload arithmetic dunder methods (__add__, __matmul__) to enable tensor math.\n\n#### Enterprise Scale Context\nData science frameworks like PyTorch and NumPy overload arithmetic dunder methods (__add__, __matmul__) to enable tensor math.",
+    "syntax_reference": "",
+    "worked_examples": [
+      {
+        "title": "🟢 Level 1 (Foundation): Hooking into Python Protocols",
+        "difficulty": "Beginner",
+        "problem": "print and str() invoke __str__, while container displays and interactive shells invoke __repr__.",
+        "solution": "class Money:\n    def __init__(self, amount, currency=\"USD\"):\n        self.amount = round(float(amount), 2)\n        self.currency = currency\n\n    # Unambiguous developer representation\n    def __repr__(self):\n        return f\"Money({self.amount}, '{self.currency}')\"\n\n    # Human-friendly string formatting\n    def __str__(self):\n        return f\"${self.amount:.2f} {self.currency}\"\n\nm = Money(49.95)\nprint(\"str(m):\", str(m))\nprint(\"repr(m):\", repr(m))\nprint(\"Interactive REPL output:\", [m])  # Lists use repr() for items!",
+        "output": "str(m): $49.95 USD\nrepr(m): Money(49.95, 'USD')\nInteractive REPL output: [Money(49.95, 'USD')]",
+        "explanation": "print and str() invoke __str__, while container displays and interactive shells invoke __repr__."
+      },
+      {
+        "title": "🟡 Level 2 (Building Up): Demonstrating Fallback Behavior and Unambiguous Output",
+        "difficulty": "Intermediate",
+        "problem": "Because __str__ was omitted, Python seamlessly routed str(node) to __repr__.",
+        "solution": "class ServerNode:\n    def __init__(self, hostname, ip):\n        self.hostname = hostname\n        self.ip = ip\n\n    def __repr__(self):\n        return f\"ServerNode(hostname='{self.hostname}', ip='{self.ip}')\"\n\nnode = ServerNode(\"web-01\", \"10.0.0.1\")\n\n# Fallback: __str__ is not defined, so str() uses __repr__()\nprint(\"str() fallback:\", str(node))\nprint(\"repr():\", repr(node))\nprint(\"Are str and repr identical here?\", str(node) == repr(node))",
+        "output": "str() fallback: ServerNode(hostname='web-01', ip='10.0.0.1')\nrepr(): ServerNode(hostname='web-01', ip='10.0.0.1')\nAre str and repr identical here? True",
+        "explanation": "Because __str__ was omitted, Python seamlessly routed str(node) to __repr__."
+      },
+      {
+        "title": "🔴 Level 3 (Mastery): Arithmetic Overloading with Rich Comparison and NotImplemented",
+        "difficulty": "Advanced",
+        "problem": "Returning NotImplemented in __eq__ allows Python to compare against incompatible types gracefully, returning False instead of crashing.",
+        "solution": "class Vector2D:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __repr__(self):\n        return f\"Vector2D({self.x}, {self.y})\"\n\n    def __add__(self, other):\n        if not isinstance(other, Vector2D):\n            return NotImplemented  # Let Python try other.__radd__ or raise TypeError\n        return Vector2D(self.x + other.x, self.y + other.y)\n\n    def __eq__(self, other):\n        if not isinstance(other, Vector2D):\n            return NotImplemented\n        return (self.x, self.y) == (other.x, other.y)\n\nv1 = Vector2D(2, 5)\nv2 = Vector2D(3, 1)\n\nprint(\"v1 + v2:\", v1 + v2)\nprint(\"v1 == Vector2D(2, 5):\", v1 == Vector2D(2, 5))\nprint(\"v1 == 'invalid':\", v1 == \"invalid\")  # Returns False gracefully!",
+        "output": "v1 + v2: Vector2D(5, 6)\nv1 == Vector2D(2, 5): True\nv1 == 'invalid': False",
+        "explanation": "Returning NotImplemented in __eq__ allows Python to compare against incompatible types gracefully, returning False instead of crashing."
+      }
+    ],
+    "common_pitfalls": [
+      {
+        "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Dunder Methods & Magic Protocols",
+        "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = dunder_methods___magic_protocols_val",
+        "error_behavior": "NameError: name is not defined",
+        "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
+        "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+      },
+      {
+        "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
+        "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
+        "error_behavior": "Default mutable argument accumulates values across separate function calls.",
+        "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
+        "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+      },
+      {
+        "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
+        "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
+        "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
+        "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
+        "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+      }
+    ],
+    "real_world_examples": [
+      {
+        "title": "🟢 Simple Script: Local Developer Automation Tool",
+        "industry": "Developer Productivity",
+        "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
+        "code": "class Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n    def __len__(self):\n        return self.pages\n\nbook = Book(\"Fluent Python\", 800)\nprint(\"Length of book:\", len(book))",
+        "output": "",
+        "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
+      },
+      {
+        "title": "🟡 Scaled Service: Backend API Service Integration",
+        "industry": "Cloud Microservices",
+        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
+        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
+        "output": "",
+        "explanation": "A modular service handler integrating validation and structured responses."
+      },
+      {
+        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
+        "industry": "Distributed Systems",
+        "company_context": "Data science frameworks like PyTorch and NumPy overload arithmetic dunder methods (__add__, __matmul__) to enable tensor math.",
+        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
+        "output": "",
+        "explanation": "Data science frameworks like PyTorch and NumPy overload arithmetic dunder methods (__add__, __matmul__) to enable tensor math."
+      }
+    ],
+    "key_takeaways": [
+      "Dunder methods hook your classes into Python's native syntactic operators and built-in functions.",
+      "Always implement __repr__ first: it serves as the foundation for debugging and the fallback for str().",
+      "__str__ provides human-friendly formatting for print(), while __repr__ provides unambiguous technical representation.",
+      "__len__ must return a non-negative integer and serves as the automatic fallback for truth value testing.",
+      "Return NotImplemented (never raise TypeError) from binary operators when operand types are incompatible.",
+      "Classes implementing data model protocols act indistinguishably from built-in Python primitives."
+    ],
+    "faq": [],
+    "exercises": [],
+    "practice_tasks": []
+  },
+  "time_estimate_minutes": 30,
+  "concept_explanation": "> 💡 **Prerequisites**: `oop-classes`, `inheritance`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Dunder Methods & Magic Protocols?\nDunder methods (__str__, __len__) are Python’s secret handshake: they let custom classes speak directly to built-in functions like len() and print().\n\nUnlock the full expressive power of Python's Data Model through special 'dunder' methods. Master string representation protocols (__repr__ vs __str__), collection sizing with __len__, operator overloading with arithmetic and comparison protocols, the singleton NotImplemented, and container emulation with __getitem__.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nclass Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n    def __len__(self):\n        return self.pages\n\nbook = Book(\"Fluent Python\", 800)\nprint(\"Length of book:\", len(book))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nn Example:\n```python\nclass Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n    def __len__(self):\n        return self.pages\n\nbook = Book(\"Fluent Python\", 800)\nprint(\"Length of book:\", len(book))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\n or <code>.plus()</code>. Instead, Python defines a unified, consistent <strong>Data Model</strong> powered by double-underscore or <strong>'dunder' methods</strong>.</p><h4>How the Interpreter Dispatches to Dunder Methods:</h4><table><thead><tr><th>High-Level Operation</th><th>Interpreter Translation</th><th>Protocol Domain</th></tr></thead><tbody><tr><td><code>str(obj)</code> or <code>print(obj)</code></td><td><code>type(obj).__str__(obj)</code></td><td>String Representation</td></tr><tr><td><code>repr(obj)</code> or REPL inspection</td><td><code>type(obj).__repr__(obj)</code></td><td>Debugging Representation</td></tr><tr><td><code>len(obj)</code></td><td><code>type(obj).__len__(obj)</code></td><td>Sizing & Truthiness</td></tr><tr><td><code>a + b</code></td><td><code>type(a).__add__(a, b)</code></td><td>Arithmetic Overloading</td></tr><tr><td><code>a == b</code></td><td><code>type(a).__eq__(a, b)</code></td><td>Rich Comparisons</td></tr><tr><td><code>obj[key]</code></td><td><code>type(obj).__getitem__(obj, key)</code></td><td>Sequence / Mapping</td><\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n/tr></tbody></table><p>By implementing these standard protocols, your custom classes behave just like Python's built-in <code>list</code>, <code>dict</code>, or <code>int</code>.</p>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nclass Book:\n    def __init__(se\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\nlf, title, pages):\n        self.title = title\n        self.pages = pages\n    def __len__(self):\n        return self.pages\n\nbook = Book(\"Fluent Python\", 800)\nprint(\"Length of book:\", len(book))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### String Representations: __repr__ vs __str__\n<p>One of the most critical conventions in Python OOP is distinguishing between <strong><code>__repr__</code></strong> and <strong><code>__str__</code></strong>:</p><ul><li><strong><code>__repr__</code> (Representation):</strong> Written for developers. It should be unambiguous, concise, and where possible, look like valid Python code that could recreate the object (e.g. <code>Point(3, 4)</code>). If only one method is implemented, <strong>always implement <code>__repr__</code> first</strong>, because <code>str()</code> automatically falls back to <code>__repr__</code>.</li><li><strong><code>__str__</code> (String):</strong> Written for end users. It should produce clean, polished, human-readable text suitable for terminal displays and user interfaces.</li></ul>\n\n#### Collection Sizing with __len__ & Truth Testing\n<p>Implementing <strong><code>__len__</code></strong> enables your object to work with the built-in <strong><code>len()</code></strong> function. Python imposes strict invariants on <code>__len__</code>:</p><ul><li>It must return an <strong>integer</strong> (non-integers raise <code>TypeError</code>).</li><li>The returned integer must be <strong>non-negative</strong> (<code>>= 0</code>; negative numbers raise <code>ValueError</code>).</li></ul><h4>Truth Value Testing Interaction:</h4><p>When an object is tested in a boolean context (e.g. <code>if container:</code>), Python first checks for <code>__bool__()</code>. If <code>__bool__()</code> is not defined, Python falls back to <code>__len__()</code>: if <code>len(obj) == 0</code> it evaluates to <code>False</code>, otherwise <code>True</code>.</p>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Operator Overloading, Equality, & NotImplemented\n<p>Python allows your custom objects to overload arithmetic (<code>+</code>, <code>-</code>, <code>*</code>) and comparison (<code>==</code>, <code>&lt;</code>) operators. When implementing these methods, handling mismatched operand types properly is essential.</p><h4>The <code>NotImplemented</code> Singleton:</h4><p>Never raise a <code>TypeError</code> inside an operator method like <code>__add__</code> or <code>__eq__</code> when passed an incompatible type. Instead, return the built-in singleton <strong><code>NotImplemented</code></strong>. This signals to Python that your object cannot handle the operation, allowing Python to try the reflected operation on the other operand (e.g. <code>other.__radd__(self)</code> or <code>other.__eq__(self)</code>). If neither operand can handle it, Python raises <code>TypeError</code> automatically.</p>\n\n#### Enterprise Scale Context\nData science frameworks like PyTorch and NumPy overload arithmetic dunder methods (__add__, __matmul__) to enable tensor math.\n\n#### Enterprise Scale Context\nData science frameworks like PyTorch and NumPy overload arithmetic dunder methods (__add__, __matmul__) to enable tensor math.\n\n#### Enterprise Scale Context\nData science frameworks like PyTorch and NumPy overload arithmetic dunder methods (__add__, __matmul__) to enable tensor math.",
+  "syntax_reference": "",
+  "worked_examples": [
+    {
+      "title": "🟢 Level 1 (Foundation): Hooking into Python Protocols",
+      "difficulty": "Beginner",
+      "problem": "print and str() invoke __str__, while container displays and interactive shells invoke __repr__.",
+      "solution": "class Money:\n    def __init__(self, amount, currency=\"USD\"):\n        self.amount = round(float(amount), 2)\n        self.currency = currency\n\n    # Unambiguous developer representation\n    def __repr__(self):\n        return f\"Money({self.amount}, '{self.currency}')\"\n\n    # Human-friendly string formatting\n    def __str__(self):\n        return f\"${self.amount:.2f} {self.currency}\"\n\nm = Money(49.95)\nprint(\"str(m):\", str(m))\nprint(\"repr(m):\", repr(m))\nprint(\"Interactive REPL output:\", [m])  # Lists use repr() for items!",
+      "output": "str(m): $49.95 USD\nrepr(m): Money(49.95, 'USD')\nInteractive REPL output: [Money(49.95, 'USD')]",
+      "explanation": "print and str() invoke __str__, while container displays and interactive shells invoke __repr__."
+    },
+    {
+      "title": "🟡 Level 2 (Building Up): Demonstrating Fallback Behavior and Unambiguous Output",
+      "difficulty": "Intermediate",
+      "problem": "Because __str__ was omitted, Python seamlessly routed str(node) to __repr__.",
+      "solution": "class ServerNode:\n    def __init__(self, hostname, ip):\n        self.hostname = hostname\n        self.ip = ip\n\n    def __repr__(self):\n        return f\"ServerNode(hostname='{self.hostname}', ip='{self.ip}')\"\n\nnode = ServerNode(\"web-01\", \"10.0.0.1\")\n\n# Fallback: __str__ is not defined, so str() uses __repr__()\nprint(\"str() fallback:\", str(node))\nprint(\"repr():\", repr(node))\nprint(\"Are str and repr identical here?\", str(node) == repr(node))",
+      "output": "str() fallback: ServerNode(hostname='web-01', ip='10.0.0.1')\nrepr(): ServerNode(hostname='web-01', ip='10.0.0.1')\nAre str and repr identical here? True",
+      "explanation": "Because __str__ was omitted, Python seamlessly routed str(node) to __repr__."
+    },
+    {
+      "title": "🔴 Level 3 (Mastery): Arithmetic Overloading with Rich Comparison and NotImplemented",
+      "difficulty": "Advanced",
+      "problem": "Returning NotImplemented in __eq__ allows Python to compare against incompatible types gracefully, returning False instead of crashing.",
+      "solution": "class Vector2D:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __repr__(self):\n        return f\"Vector2D({self.x}, {self.y})\"\n\n    def __add__(self, other):\n        if not isinstance(other, Vector2D):\n            return NotImplemented  # Let Python try other.__radd__ or raise TypeError\n        return Vector2D(self.x + other.x, self.y + other.y)\n\n    def __eq__(self, other):\n        if not isinstance(other, Vector2D):\n            return NotImplemented\n        return (self.x, self.y) == (other.x, other.y)\n\nv1 = Vector2D(2, 5)\nv2 = Vector2D(3, 1)\n\nprint(\"v1 + v2:\", v1 + v2)\nprint(\"v1 == Vector2D(2, 5):\", v1 == Vector2D(2, 5))\nprint(\"v1 == 'invalid':\", v1 == \"invalid\")  # Returns False gracefully!",
+      "output": "v1 + v2: Vector2D(5, 6)\nv1 == Vector2D(2, 5): True\nv1 == 'invalid': False",
+      "explanation": "Returning NotImplemented in __eq__ allows Python to compare against incompatible types gracefully, returning False instead of crashing."
+    }
+  ],
+  "common_pitfalls": [
+    {
+      "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Dunder Methods & Magic Protocols",
+      "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = dunder_methods___magic_protocols_val",
+      "error_behavior": "NameError: name is not defined",
+      "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
+      "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+    },
+    {
+      "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
+      "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
+      "error_behavior": "Default mutable argument accumulates values across separate function calls.",
+      "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
+      "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+    },
+    {
+      "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
+      "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
+      "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
+      "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
+      "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+    }
+  ],
+  "real_world_examples": [
+    {
+      "title": "🟢 Simple Script: Local Developer Automation Tool",
+      "industry": "Developer Productivity",
+      "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
+      "code": "class Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n    def __len__(self):\n        return self.pages\n\nbook = Book(\"Fluent Python\", 800)\nprint(\"Length of book:\", len(book))",
+      "output": "",
+      "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
+    },
+    {
+      "title": "🟡 Scaled Service: Backend API Service Integration",
+      "industry": "Cloud Microservices",
+      "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
+      "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
+      "output": "",
+      "explanation": "A modular service handler integrating validation and structured responses."
+    },
+    {
+      "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
+      "industry": "Distributed Systems",
+      "company_context": "Data science frameworks like PyTorch and NumPy overload arithmetic dunder methods (__add__, __matmul__) to enable tensor math.",
+      "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
+      "output": "",
+      "explanation": "Data science frameworks like PyTorch and NumPy overload arithmetic dunder methods (__add__, __matmul__) to enable tensor math."
+    }
+  ],
+  "key_takeaways": [
+    "Dunder methods hook your classes into Python's native syntactic operators and built-in functions.",
+    "Always implement __repr__ first: it serves as the foundation for debugging and the fallback for str().",
+    "__str__ provides human-friendly formatting for print(), while __repr__ provides unambiguous technical representation.",
+    "__len__ must return a non-negative integer and serves as the automatic fallback for truth value testing.",
+    "Return NotImplemented (never raise TypeError) from binary operators when operand types are incompatible.",
+    "Classes implementing data model protocols act indistinguishably from built-in Python primitives."
+  ],
+  "faq": [],
+  "exercises": [],
+  "practice_tasks": []
 }

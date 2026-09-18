@@ -7,8 +7,7 @@
   "description": "Master encapsulation and managed attribute descriptors in Python. Learn Python's 'consenting adults' visibility conventions (_protected vs __mangled), build full descriptor lifecycles with @property (getter, setter, deleter), enforce defensive invariant validation, and understand cached properties.",
   "prerequisites": [
     "oop-classes",
-    "init-self-attributes",
-    "methods-class-static"
+    "init-self-attributes"
   ],
   "learningObjectives": [
     "Understand Python's philosophy of encapsulation and why language-enforced private access is avoided",
@@ -321,5 +320,103 @@
       "Print with f'User {u.username} is {u.age} years old'."
     ],
     "tests": "assert u.age == 26, 'Age should be 26.'\nassert OUTPUT.strip() == 'User Sam is 26 years old', 'Output must match exactly.'"
+  },
+  "lesson_id": "encapsulation-property",
+  "module_id": "oop",
+  "enriched_content": {
+    "title": "@property Encapsulation: Getters, Setters, and Data Hiding",
+    "prerequisites": [
+      "oop-classes",
+      "init-self-attributes"
+    ],
+    "time_estimate_minutes": 30,
+    "concept_explanation": "> 💡 **Prerequisites**: `oop-classes`, `init-self-attributes`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Encapsulation & @property?\n@property is like a security guard at the vault door: visitors access money through the teller window, which checks authorization first.\n\nMaster encapsulation and managed attribute descriptors in Python. Learn Python's 'consenting adults' visibility conventions (_protected vs __mangled), build full descriptor lifecycles with @property (getter, setter, deleter), enforce defensive invariant validation, and understand cached properties.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nclass BankAccount:\n    def __init__(self, balance):\n        self._balance = balance\n    @property\n    def balance(self):\n        return self._balance\n\nacc = BankAccount(1000)\nprint(\"Balance:\", acc.balance)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nkAccount:\n    def __init__(self, balance):\n        self._balance = balance\n    @property\n    def balance(self):\n        return self._balance\n\nacc = BankAccount(1000)\nprint(\"Balance:\", acc.balance)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nnd <code>public</code> keywords. Python takes a fundamentally different philosophical approach known in the community as <strong>'We are all consenting adults here'</strong>.</p><h4>Visibility Conventions:</h4><ul><li><strong>Public (<code>attr</code>):</strong> Part of the stable, published public API of the class.</li><li><strong>Protected (<code>_attr</code>):</strong> An advisory convention indicating that the attribute is internal to the implementation. Linters and IDEs flag external access, but the interpreter does not prevent it.</li><li><strong>Private / Name-Mangled (<code>__attr</code>):</strong> Attributes with two leading underscores (and at most one trailing underscore) trigger compiler <strong>name mangling</strong>. Python rewrites <code>__attr</code> into <code>_ClassName__attr</code> in the instance <code>__dict__</code> to prevent accidental overrides in derived subclasses. It is <strong>not</strong> a security boundary.</li></ul>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nclass BankAccount:\n    def __init__\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n(self, balance):\n        self._balance = balance\n    @property\n    def balance(self):\n        return self._balance\n\nacc = BankAccount(1000)\nprint(\"Balance:\", acc.balance)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### The Full @property Lifecycle: Getter, Setter, Deleter\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n\n<p>In Python, you should expose public attributes directly as simple fields (e.g. <code>user.email</code>). If business requirements later dictate validation, formatting, or caching, you can convert the field into a managed <strong><code>@property</code></strong> without breaking backwards compatibility for callers.</p><h4>The Three Lifecycle Methods:</h4><ul><li><strong>Getter (<code>@property</code>):</strong> Executed when reading <code>obj.attr</code>. Returns the value.</li><li><strong>Setter (<code>@attr.setter</code>):</strong> Executed when assigning <code>obj.attr = val</code>. Validates and assigns to an internal backing variable (e.g. <code>self._attr</code>).</li><li><strong>Deleter (<code>@attr.deleter</code>):</strong> Executed when calling <code>del obj.attr</code>. Cleans up backing resources or raises an exception if deletion is forbidden.</li></ul>\n\n#### The Infinite Recursion Pitfall & Backing Variables\n<p>A notorious bug when writing properties is accidentally assigning to the property name itself inside the setter or getter:</p><pre><code>@property\ndef price(self):\n    return self.price  # BUG: calls getter recursively until RecursionError!\n\n@price.setter\ndef price(self, val):\n    self.price = val   # BUG: calls setter recursively until RecursionError!</code></pre><h4>The Backing Variable Pattern:</h4><p>Always store the actual state in a designated backing variable, typically prefixed with a single underscore (e.g. <code>self._price</code>). The property methods act as gatekeepers to that private backing store.</p>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Computed Properties vs functools.cached_property\n<p>Properties are ideal for exposing <strong>dynamically calculated attributes</strong> that depend on other state. If calculating the attribute is computationally expensive and the underlying object is immutable, recalculating on every attribute access creates a performance bottleneck.</p><h4>When to Use <code>functools.cached_property</code>:</h4><p>Python's <code>functools.cached_property</code> decorator computes the value on first access, writes the result directly into the instance's <code>__dict__</code>, and subsequent accesses read directly from <code>__dict__</code> at native C speed without executing the method again.</p>\n\n#### Enterprise Scale Context\nDomain-Driven Design (DDD) prevents invalid state corruption across microservice entities using encapsulated property setters.\n\n#### Enterprise Scale Context\nDomain-Driven Design (DDD) prevents invalid state corruption across microservice entities using encapsulated property setters.\n\n#### Enterprise Scale Context\nDomain-Driven Design (DDD) prevents invalid state corruption across microservice entities using encapsulated property setters.",
+    "syntax_reference": "",
+    "worked_examples": [
+      {
+        "title": "🟢 Level 1 (Foundation): Inspecting Single vs Double Underscore Attributes",
+        "difficulty": "Beginner",
+        "problem": "Name mangling renames __secret to _SecureVault__secret to avoid collision, not to enforce cryptographic secrecy.",
+        "solution": "class SecureVault:\n    def __init__(self, key, secret_data):\n        self.key = key              # Public\n        self._audit_tag = \"V1\"       # Protected by convention\n        self.__secret = secret_data  # Name-mangled\n\nvault = SecureVault(\"API_KEY\", \"TOP_SECRET_PAYLOAD\")\n\nprint(\"Public:\", vault.key)\nprint(\"Protected:\", vault._audit_tag)\n\n# Direct access to __secret raises AttributeError:\ntry:\n    print(vault.__secret)\nexcept AttributeError as err:\n    print(\"Direct access caught:\", err)\n\n# But the mangled attribute is readily accessible in __dict__:\nprint(\"Mangled attribute accessed:\", vault._SecureVault__secret)",
+        "output": "Public: API_KEY\nProtected: V1\nDirect access caught: 'SecureVault' object has no attribute '__secret'\nMangled attribute accessed: TOP_SECRET_PAYLOAD",
+        "explanation": "Name mangling renames __secret to _SecureVault__secret to avoid collision, not to enforce cryptographic secrecy."
+      },
+      {
+        "title": "🟡 Level 2 (Building Up): Comprehensive Property Lifecycle with Validation",
+        "difficulty": "Intermediate",
+        "problem": "Assigning to sensor.celsius in __init__ and later assignments both execute the setter validation.",
+        "solution": "class TemperatureSensor:\n    def __init__(self, celsius=0.0):\n        # Channel through property setter for initial validation!\n        self.celsius = celsius\n\n    @property\n    def celsius(self):\n        \"\"\"Read the temperature in Celsius.\"\"\"\n        return self._celsius\n\n    @celsius.setter\n    def celsius(self, value):\n        \"\"\"Validate physical lower bound (Absolute Zero).\"\"\"\n        if not isinstance(value, (int, float)):\n            raise TypeError(\"Temperature must be a numerical value\")\n        if value < -273.15:\n            raise ValueError(\"Temperature cannot drop below Absolute Zero (-273.15°C)\")\n        self._celsius = float(value)\n\n    @celsius.deleter\n    def celsius(self):\n        raise PermissionError(\"Cannot delete primary sensor reading\")\n\nsensor = TemperatureSensor(25.0)\nprint(f\"Initial temp: {sensor.celsius}°C\")\nsensor.celsius = 100.0\nprint(f\"Boiling temp: {sensor.celsius}°C\")\n\ntry:\n    sensor.celsius = -300.0\nexcept ValueError as err:\n    print(\"Validation caught:\", err)",
+        "output": "Initial temp: 25.0°C\nBoiling temp: 100.0°C\nValidation caught: Temperature cannot drop below Absolute Zero (-273.15°C)",
+        "explanation": "Assigning to sensor.celsius in __init__ and later assignments both execute the setter validation."
+      },
+      {
+        "title": "🔴 Level 3 (Mastery): Computed Read-Only Properties vs Cached Properties",
+        "difficulty": "Advanced",
+        "problem": "The checksum computation ran only once; the second read retrieved the cached value immediately.",
+        "solution": "import time\nfrom functools import cached_property\n\nclass DatasetAnalyzer:\n    def __init__(self, data_points):\n        self.data_points = list(data_points)\n\n    # 1. Computed property: recalculates whenever accessed\n    @property\n    def count(self):\n        return len(self.data_points)\n\n    # 2. Cached property: expensive work performed once per instance\n    @cached_property\n    def checksum(self):\n        print(\"--- Computing expensive SHA256 checksum ---\")\n        time.sleep(0.01)  # Simulating heavy cryptographic work\n        return sum(self.data_points) % 10007\n\nanalyzer = DatasetAnalyzer([10, 20, 30, 40, 50])\nprint(\"Count:\", analyzer.count)\n\n# First access calculates\nprint(\"First checksum read:\", analyzer.checksum)\n# Second access reads directly from cache (__dict__)\nprint(\"Second checksum read (cached):\", analyzer.checksum)",
+        "output": "Count: 5\n--- Computing expensive SHA256 checksum ---\nFirst checksum read: 150\nSecond checksum read (cached): 150",
+        "explanation": "The checksum computation ran only once; the second read retrieved the cached value immediately."
+      }
+    ],
+    "common_pitfalls": [
+      {
+        "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Encapsulation & @property",
+        "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = encapsulation____property_val",
+        "error_behavior": "NameError: name is not defined",
+        "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
+        "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+      },
+      {
+        "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
+        "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
+        "error_behavior": "Default mutable argument accumulates values across separate function calls.",
+        "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
+        "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+      },
+      {
+        "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
+        "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
+        "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
+        "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
+        "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+      }
+    ],
+    "real_world_examples": [
+      {
+        "title": "🟢 Simple Script: Local Developer Automation Tool",
+        "industry": "Developer Productivity",
+        "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
+        "code": "class BankAccount:\n    def __init__(self, balance):\n        self._balance = balance\n    @property\n    def balance(self):\n        return self._balance\n\nacc = BankAccount(1000)\nprint(\"Balance:\", acc.balance)",
+        "output": "",
+        "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
+      },
+      {
+        "title": "🟡 Scaled Service: Backend API Service Integration",
+        "industry": "Cloud Microservices",
+        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
+        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
+        "output": "",
+        "explanation": "A modular service handler integrating validation and structured responses."
+      },
+      {
+        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
+        "industry": "Distributed Systems",
+        "company_context": "Domain-Driven Design (DDD) prevents invalid state corruption across microservice entities using encapsulated property setters.",
+        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
+        "output": "",
+        "explanation": "Domain-Driven Design (DDD) prevents invalid state corruption across microservice entities using encapsulated property setters."
+      }
+    ],
+    "key_takeaways": [
+      "Python relies on community visibility conventions (_attr) rather than hard compiler private access modifiers.",
+      "Double-underscore attributes (__attr) trigger name mangling to prevent accidental subclass override collisions, not for security.",
+      "Use @property to expose simple attribute syntax while executing dynamic computation or validation under the hood.",
+      "Always store property state in a backing variable (e.g. self._val) to prevent infinite recursion.",
+      "Assign to properties in __init__ (self.val = val) to ensure constructor inputs undergo identical validation checks.",
+      "Leverage functools.cached_property to memoize expensive, read-only property computations on immutable objects."
+    ],
+    "faq": [],
+    "exercises": [],
+    "practice_tasks": []
   }
 }

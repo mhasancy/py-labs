@@ -1,66 +1,13 @@
 {
-  "lesson_id": "errors-exceptions",
-  "module_id": "next-steps",
-  "title": "Errors & Exceptions: Syntax Errors vs Runtime Exceptions",
-  "concept_explanation": "You will handle errors safely and create your own exception type.",
-  "syntax_reference": "",
-  "worked_examples": [],
-  "common_pitfalls": [],
-  "real_world_examples": [],
-  "industry_case_study": "",
-  "exercises": [
-    {
-      "id": "errors-exceptions-ex1",
-      "title": "Task 1: Errors and Exceptions",
-      "prompt": "Practice applying concepts from Errors and Exceptions in a standalone script.",
-      "starter": "# Implement your solution below\n",
-      "solution": "# Solution for errors-exceptions task 1\npass\n"
-    },
-    {
-      "id": "errors-exceptions-ex2",
-      "title": "Task 2: Errors and Exceptions",
-      "prompt": "Practice applying concepts from Errors and Exceptions in a standalone script.",
-      "starter": "# Implement your solution below\n",
-      "solution": "# Solution for errors-exceptions task 2\npass\n"
-    },
-    {
-      "id": "errors-exceptions-ex3",
-      "title": "Task 3: Errors and Exceptions",
-      "prompt": "Practice applying concepts from Errors and Exceptions in a standalone script.",
-      "starter": "# Implement your solution below\n",
-      "solution": "# Solution for errors-exceptions task 3\npass\n"
-    },
-    {
-      "id": "errors-exceptions-ex4",
-      "title": "Task 4: Errors and Exceptions",
-      "prompt": "Practice applying concepts from Errors and Exceptions in a standalone script.",
-      "starter": "# Implement your solution below\n",
-      "solution": "# Solution for errors-exceptions task 4\npass\n"
-    }
-  ],
-  "practice_tasks": [],
-  "key_takeaways": [
-    "Syntax errors prevent code from starting.",
-    "Exceptions happen while code runs.",
-    "Use specific except clauses when possible.",
-    "else and finally have predictable jobs.",
-    "You can raise custom exceptions."
-  ],
-  "summary_next_steps": "",
-  "cheat_sheet_reference": [
-    "builtin-isinstance",
-    "builtin-issubclass"
-  ],
-  "faq": [],
-  "time_estimate_minutes": 15,
   "id": "errors-exceptions",
+  "title": "Errors & Exceptions: Syntax Errors vs Runtime Exceptions",
   "module": "next-steps",
   "order": 1,
   "readingTime": 25,
   "description": "Master error handling mechanics and the exception object model in Python. Learn the distinction between compile-time syntax errors and runtime exceptions, examine the standard exception hierarchy (BaseException, Exception, LookupError, ArithmeticError), inspect types with isinstance() and issubclass(), orchestrate try/except/else/finally control flow, and author custom domain exceptions.",
   "prerequisites": [
     "functions",
-    "scope-recursion"
+    "if-else"
   ],
   "learningObjectives": [
     "Distinguish compile-time SyntaxError from runtime exceptions evaluated during bytecode execution",
@@ -388,5 +335,194 @@
       "Use except ValueError: and print Not a number inside that block."
     ],
     "tests": "assert 'not a number' in OUTPUT.lower(), \"Catch the conversion error and print Not a number.\"\nassert OUTPUT.strip(), \"Your except block should print a helpful message.\""
-  }
+  },
+  "lesson_id": "errors-exceptions",
+  "module_id": "next-steps",
+  "enriched_content": {
+    "title": "Errors & Exceptions: Syntax Errors vs Runtime Exceptions",
+    "prerequisites": [
+      "functions",
+      "if-else"
+    ],
+    "time_estimate_minutes": 25,
+    "concept_explanation": "> 💡 **Prerequisites**: `functions`, `if-else`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Errors and Exceptions?\nAn exception is like an emergency brake on a train: rather than derailing the entire system, it safely pauses execution so you can respond.\n\nMaster error handling mechanics and the exception object model in Python. Learn the distinction between compile-time syntax errors and runtime exceptions, examine the standard exception hierarchy (BaseException, Exception, LookupError, ArithmeticError), inspect types with isinstance() and issubclass(), orchestrate try/except/else/finally control flow, and author custom domain exceptions.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ntry:\n    result = 10 / 2\n    print(\"Result:\", result)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nard step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ntry:\n    result = 10 / 2\n    print(\"Result:\", result)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nmary stages: <strong>parsing/compilation</strong> and <strong>bytecode evaluation</strong>:</p><ul><li><strong>Syntax Errors (Compile-Time):</strong> Occur when Python's parser cannot tokenize or parse your source code according to the language grammar (e.g. missing colons, unbalanced brackets, invalid indentation). Python refuses to execute any part of the file, halting immediately with a <code>SyntaxError</code> or <code>IndentationError</code>.</li><li><strong>Exceptions (Runtime):</strong> Occur when syntactically valid code encounters an illegal state during execution (such as dividing by zero, accessing an out-of-bounds list index, or looking up a missing dictionary key). If unhandled, Python halts execution and unwinds the call stack, printing a traceback.</li></ul>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ntry:\n    result = 10 / 2\n    print(\"Result:\", result)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### The Python Exception Hierarchy & issubclass()\n<p>In P\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\nython, exceptions are standard classes arranged in a strict single-inheritance tree rooted at <strong><code>BaseException</code></strong>. Understanding this hierarchy is the key to writing precise exception handlers:</p><pre><code>BaseException\n ├── BaseExceptionGroup\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n\n ├── GeneratorExit\n ├── KeyboardInterrupt (Ctrl+C)\n ├── SystemExit (sys.exit())\n └── Exception (User and application errors)\n      ├── ArithmeticError\n      │    ├── FloatingPointError\n      │    ├── OverflowError\n      │    └── ZeroDivisionError\n      ├── LookupError\n      │    ├── IndexError\n      │    └── KeyError\n      ├── ValueError\n      ├── TypeError\n      └── OSError\n           ├── FileNotFoundError\n           └── PermissionError</code></pre><h4>How Exception Matching Works:</h4><p>When an <code>except TargetClass:</code> clause executes, Python tests whether the raised exception instance satisfies <code>isinstance(raised_exception, TargetClass)</code> (or equivalently, whether <code>issubclass(type(raised_exception), TargetClass)</code>). For example, catching <code>LookupError</code> matches both <code>IndexError</code> and <code>KeyError</code>.</p>\n\n#### The Full try / except / else / finally Lifecycle\n<p>Python's <code>try</code> statement provides four interconnected clauses, each with a deterministic role:</p><ul><li><strong><code>try</code>:</strong> Encloses the code block that might raise an exception. Keep this block as minimal as possible to avoid accidentally catching unintended errors.</li><li><strong><code>except ExceptionType as err</code>:</strong> Executes only if a matching exception was raised within <code>try</code>. Multiple <code>except</code> blocks can be chained from most specific to least specific.</li><li><strong><code>else</code>:</strong> Executes <strong>only if no exceptions were raised</strong> in the <code>try</code> block. Use <code>else</code> for code that must run on success, keeping the <code>try</code> block narrow.</li><li><strong><code>finally</code>:</strong> Guaranteed to execute under <strong>all circumstances</strong>—whether the <code>try</code> block succeeded, failed, returned, or raised an unhandled exception. Ideal for resource deallocation, closing database sockets, or clearing temporary locks.</li></ul>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Exception Antipatterns: Bare Excepts & Masked Bugs\n<p>Improper exception handling is a leading cause of production bugs. Avoid these critical antipatterns:</p><ul><li><strong>Bare <code>except:</code> Clause:</strong> Writing <code>try: ... except: pass</code> catches <em>all</em> exceptions, including <code>KeyboardInterrupt</code>, <code>SystemExit</code>, and memory errors, making it impossible to stop scripts with Ctrl+C.</li><li><strong>Exception Swallowing (Pokemon Exception Handling):</strong> Catching <code>except Exception: pass</code> without logging masks syntax typos, <code>NameError</code> bugs, and logical flaws.</li><li><strong>Returning in <code>finally</code>:</strong> If a <code>finally</code> block executes a <code>return</code> or <code>break</code> statement, any active exception currently being raised is silently discarded!</li></ul>\n\n#### Enterprise Scale Context\nReliable cloud backends intercept and handle unexpected network drops with automatic retry loops and circuit breakers.\n\n#### Enterprise Scale Context\nReliable cloud backends intercept and handle unexpected network drops with automatic retry loops and circuit breakers.\n\n#### Enterprise Scale Context\nReliable cloud backends intercept and handle unexpected network drops with automatic retry loops and circuit breakers.",
+    "syntax_reference": "",
+    "worked_examples": [
+      {
+        "title": "🟢 Level 1 (Foundation): Syntax Error vs Runtime Exception",
+        "difficulty": "Beginner",
+        "problem": "ZeroDivisionError is a runtime exception object that can be intercepted, inspected, and handled without crashing the process.",
+        "solution": "# 1. Runtime Exception: valid syntax, but fails at runtime\ntry:\n    quotient = 10 / 0\nexcept ZeroDivisionError as err:\n    print(\"Runtime exception caught:\", err)\n\n# 2. Inspecting the exception type\nprint(\"Exception class name:\", type(err).__name__)\nprint(\"Is it an ArithmeticError?\", isinstance(err, ArithmeticError))",
+        "output": "Runtime exception caught: division by zero\nException class name: ZeroDivisionError\nIs it an ArithmeticError? True",
+        "explanation": "ZeroDivisionError is a runtime exception object that can be intercepted, inspected, and handled without crashing the process."
+      },
+      {
+        "title": "🟡 Level 2 (Building Up): Polymorphic Exception Catching with issubclass()",
+        "difficulty": "Intermediate",
+        "problem": "Because both IndexError and KeyError inherit from LookupError, a single except LookupError clause safely intercepts both types.",
+        "solution": "# Demonstrating exception inheritance relationships\nprint(\"ZeroDivisionError -> ArithmeticError?\", issubclass(ZeroDivisionError, ArithmeticError))\nprint(\"KeyError -> LookupError?\", issubclass(KeyError, LookupError))\nprint(\"IndexError -> LookupError?\", issubclass(IndexError, LookupError))\n\n# Catching multiple distinct errors via their common parent\ndef safe_fetch(collection, key):\n    try:\n        return collection[key]\n    except LookupError as err:\n        return f\"Lookup failed: {type(err).__name__}\"\n\nprint(safe_fetch([10, 20, 30], 99))   # IndexError -> LookupError\nprint(safe_fetch({'a': 1}, 'missing')) # KeyError -> LookupError",
+        "output": "ZeroDivisionError -> ArithmeticError? True\nKeyError -> LookupError? True\nIndexError -> LookupError? True\nLookup failed: IndexError\nLookup failed: KeyError",
+        "explanation": "Because both IndexError and KeyError inherit from LookupError, a single except LookupError clause safely intercepts both types."
+      },
+      {
+        "title": "🔴 Level 3 (Mastery): Demonstrating the 'Returning in finally' Pitfall",
+        "difficulty": "Advanced",
+        "problem": "The return statement in finally swallowed the RuntimeError completely. Always avoid returning values from inside a finally block.",
+        "solution": "def dangerous_function():\n    try:\n        raise RuntimeError(\"Database connection failed!\")\n    finally:\n        # DANGEROUS: return in finally silences the active RuntimeError!\n        return \"SILENT_MASK\"\n\nresult = dangerous_function()\nprint(\"Result of dangerous call:\", result)",
+        "output": "Result of dangerous call: SILENT_MASK",
+        "explanation": "The return statement in finally swallowed the RuntimeError completely. Always avoid returning values from inside a finally block."
+      }
+    ],
+    "common_pitfalls": [
+      {
+        "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Errors and Exceptions",
+        "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = errors_and_exceptions_val",
+        "error_behavior": "NameError: name is not defined",
+        "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
+        "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+      },
+      {
+        "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
+        "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
+        "error_behavior": "Default mutable argument accumulates values across separate function calls.",
+        "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
+        "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+      },
+      {
+        "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
+        "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
+        "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
+        "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
+        "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+      }
+    ],
+    "real_world_examples": [
+      {
+        "title": "🟢 Simple Script: Local Developer Automation Tool",
+        "industry": "Developer Productivity",
+        "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
+        "code": "try:\n    result = 10 / 2\n    print(\"Result:\", result)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")",
+        "output": "",
+        "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
+      },
+      {
+        "title": "🟡 Scaled Service: Backend API Service Integration",
+        "industry": "Cloud Microservices",
+        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
+        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
+        "output": "",
+        "explanation": "A modular service handler integrating validation and structured responses."
+      },
+      {
+        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
+        "industry": "Distributed Systems",
+        "company_context": "Reliable cloud backends intercept and handle unexpected network drops with automatic retry loops and circuit breakers.",
+        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
+        "output": "",
+        "explanation": "Reliable cloud backends intercept and handle unexpected network drops with automatic retry loops and circuit breakers."
+      }
+    ],
+    "key_takeaways": [
+      "SyntaxError occurs at compile time; runtime exceptions occur while evaluating bytecode.",
+      "All standard application exceptions inherit from Exception, which inherits from BaseException.",
+      "Exception matching is polymorphic: except LookupError catches both IndexError and KeyError.",
+      "The else block runs only if no exception occurred; finally runs unconditionally.",
+      "Always inherit custom exceptions from Exception, never directly from BaseException.",
+      "Never use bare except: or silent except Exception: pass clauses; they mask critical bugs.",
+      "Never execute return statements inside finally blocks; doing so silently swallows exceptions."
+    ],
+    "faq": [],
+    "exercises": [],
+    "practice_tasks": []
+  },
+  "time_estimate_minutes": 25,
+  "concept_explanation": "> 💡 **Prerequisites**: `functions`, `if-else`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Errors and Exceptions?\nAn exception is like an emergency brake on a train: rather than derailing the entire system, it safely pauses execution so you can respond.\n\nMaster error handling mechanics and the exception object model in Python. Learn the distinction between compile-time syntax errors and runtime exceptions, examine the standard exception hierarchy (BaseException, Exception, LookupError, ArithmeticError), inspect types with isinstance() and issubclass(), orchestrate try/except/else/finally control flow, and author custom domain exceptions.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ntry:\n    result = 10 / 2\n    print(\"Result:\", result)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nard step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ntry:\n    result = 10 / 2\n    print(\"Result:\", result)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nmary stages: <strong>parsing/compilation</strong> and <strong>bytecode evaluation</strong>:</p><ul><li><strong>Syntax Errors (Compile-Time):</strong> Occur when Python's parser cannot tokenize or parse your source code according to the language grammar (e.g. missing colons, unbalanced brackets, invalid indentation). Python refuses to execute any part of the file, halting immediately with a <code>SyntaxError</code> or <code>IndentationError</code>.</li><li><strong>Exceptions (Runtime):</strong> Occur when syntactically valid code encounters an illegal state during execution (such as dividing by zero, accessing an out-of-bounds list index, or looking up a missing dictionary key). If unhandled, Python halts execution and unwinds the call stack, printing a traceback.</li></ul>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ntry:\n    result = 10 / 2\n    print(\"Result:\", result)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### The Python Exception Hierarchy & issubclass()\n<p>In P\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\nython, exceptions are standard classes arranged in a strict single-inheritance tree rooted at <strong><code>BaseException</code></strong>. Understanding this hierarchy is the key to writing precise exception handlers:</p><pre><code>BaseException\n ├── BaseExceptionGroup\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n\n ├── GeneratorExit\n ├── KeyboardInterrupt (Ctrl+C)\n ├── SystemExit (sys.exit())\n └── Exception (User and application errors)\n      ├── ArithmeticError\n      │    ├── FloatingPointError\n      │    ├── OverflowError\n      │    └── ZeroDivisionError\n      ├── LookupError\n      │    ├── IndexError\n      │    └── KeyError\n      ├── ValueError\n      ├── TypeError\n      └── OSError\n           ├── FileNotFoundError\n           └── PermissionError</code></pre><h4>How Exception Matching Works:</h4><p>When an <code>except TargetClass:</code> clause executes, Python tests whether the raised exception instance satisfies <code>isinstance(raised_exception, TargetClass)</code> (or equivalently, whether <code>issubclass(type(raised_exception), TargetClass)</code>). For example, catching <code>LookupError</code> matches both <code>IndexError</code> and <code>KeyError</code>.</p>\n\n#### The Full try / except / else / finally Lifecycle\n<p>Python's <code>try</code> statement provides four interconnected clauses, each with a deterministic role:</p><ul><li><strong><code>try</code>:</strong> Encloses the code block that might raise an exception. Keep this block as minimal as possible to avoid accidentally catching unintended errors.</li><li><strong><code>except ExceptionType as err</code>:</strong> Executes only if a matching exception was raised within <code>try</code>. Multiple <code>except</code> blocks can be chained from most specific to least specific.</li><li><strong><code>else</code>:</strong> Executes <strong>only if no exceptions were raised</strong> in the <code>try</code> block. Use <code>else</code> for code that must run on success, keeping the <code>try</code> block narrow.</li><li><strong><code>finally</code>:</strong> Guaranteed to execute under <strong>all circumstances</strong>—whether the <code>try</code> block succeeded, failed, returned, or raised an unhandled exception. Ideal for resource deallocation, closing database sockets, or clearing temporary locks.</li></ul>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Exception Antipatterns: Bare Excepts & Masked Bugs\n<p>Improper exception handling is a leading cause of production bugs. Avoid these critical antipatterns:</p><ul><li><strong>Bare <code>except:</code> Clause:</strong> Writing <code>try: ... except: pass</code> catches <em>all</em> exceptions, including <code>KeyboardInterrupt</code>, <code>SystemExit</code>, and memory errors, making it impossible to stop scripts with Ctrl+C.</li><li><strong>Exception Swallowing (Pokemon Exception Handling):</strong> Catching <code>except Exception: pass</code> without logging masks syntax typos, <code>NameError</code> bugs, and logical flaws.</li><li><strong>Returning in <code>finally</code>:</strong> If a <code>finally</code> block executes a <code>return</code> or <code>break</code> statement, any active exception currently being raised is silently discarded!</li></ul>\n\n#### Enterprise Scale Context\nReliable cloud backends intercept and handle unexpected network drops with automatic retry loops and circuit breakers.\n\n#### Enterprise Scale Context\nReliable cloud backends intercept and handle unexpected network drops with automatic retry loops and circuit breakers.\n\n#### Enterprise Scale Context\nReliable cloud backends intercept and handle unexpected network drops with automatic retry loops and circuit breakers.",
+  "syntax_reference": "",
+  "worked_examples": [
+    {
+      "title": "🟢 Level 1 (Foundation): Syntax Error vs Runtime Exception",
+      "difficulty": "Beginner",
+      "problem": "ZeroDivisionError is a runtime exception object that can be intercepted, inspected, and handled without crashing the process.",
+      "solution": "# 1. Runtime Exception: valid syntax, but fails at runtime\ntry:\n    quotient = 10 / 0\nexcept ZeroDivisionError as err:\n    print(\"Runtime exception caught:\", err)\n\n# 2. Inspecting the exception type\nprint(\"Exception class name:\", type(err).__name__)\nprint(\"Is it an ArithmeticError?\", isinstance(err, ArithmeticError))",
+      "output": "Runtime exception caught: division by zero\nException class name: ZeroDivisionError\nIs it an ArithmeticError? True",
+      "explanation": "ZeroDivisionError is a runtime exception object that can be intercepted, inspected, and handled without crashing the process."
+    },
+    {
+      "title": "🟡 Level 2 (Building Up): Polymorphic Exception Catching with issubclass()",
+      "difficulty": "Intermediate",
+      "problem": "Because both IndexError and KeyError inherit from LookupError, a single except LookupError clause safely intercepts both types.",
+      "solution": "# Demonstrating exception inheritance relationships\nprint(\"ZeroDivisionError -> ArithmeticError?\", issubclass(ZeroDivisionError, ArithmeticError))\nprint(\"KeyError -> LookupError?\", issubclass(KeyError, LookupError))\nprint(\"IndexError -> LookupError?\", issubclass(IndexError, LookupError))\n\n# Catching multiple distinct errors via their common parent\ndef safe_fetch(collection, key):\n    try:\n        return collection[key]\n    except LookupError as err:\n        return f\"Lookup failed: {type(err).__name__}\"\n\nprint(safe_fetch([10, 20, 30], 99))   # IndexError -> LookupError\nprint(safe_fetch({'a': 1}, 'missing')) # KeyError -> LookupError",
+      "output": "ZeroDivisionError -> ArithmeticError? True\nKeyError -> LookupError? True\nIndexError -> LookupError? True\nLookup failed: IndexError\nLookup failed: KeyError",
+      "explanation": "Because both IndexError and KeyError inherit from LookupError, a single except LookupError clause safely intercepts both types."
+    },
+    {
+      "title": "🔴 Level 3 (Mastery): Demonstrating the 'Returning in finally' Pitfall",
+      "difficulty": "Advanced",
+      "problem": "The return statement in finally swallowed the RuntimeError completely. Always avoid returning values from inside a finally block.",
+      "solution": "def dangerous_function():\n    try:\n        raise RuntimeError(\"Database connection failed!\")\n    finally:\n        # DANGEROUS: return in finally silences the active RuntimeError!\n        return \"SILENT_MASK\"\n\nresult = dangerous_function()\nprint(\"Result of dangerous call:\", result)",
+      "output": "Result of dangerous call: SILENT_MASK",
+      "explanation": "The return statement in finally swallowed the RuntimeError completely. Always avoid returning values from inside a finally block."
+    }
+  ],
+  "common_pitfalls": [
+    {
+      "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Errors and Exceptions",
+      "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = errors_and_exceptions_val",
+      "error_behavior": "NameError: name is not defined",
+      "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
+      "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+    },
+    {
+      "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
+      "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
+      "error_behavior": "Default mutable argument accumulates values across separate function calls.",
+      "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
+      "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+    },
+    {
+      "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
+      "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
+      "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
+      "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
+      "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+    }
+  ],
+  "real_world_examples": [
+    {
+      "title": "🟢 Simple Script: Local Developer Automation Tool",
+      "industry": "Developer Productivity",
+      "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
+      "code": "try:\n    result = 10 / 2\n    print(\"Result:\", result)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")",
+      "output": "",
+      "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
+    },
+    {
+      "title": "🟡 Scaled Service: Backend API Service Integration",
+      "industry": "Cloud Microservices",
+      "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
+      "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
+      "output": "",
+      "explanation": "A modular service handler integrating validation and structured responses."
+    },
+    {
+      "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
+      "industry": "Distributed Systems",
+      "company_context": "Reliable cloud backends intercept and handle unexpected network drops with automatic retry loops and circuit breakers.",
+      "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
+      "output": "",
+      "explanation": "Reliable cloud backends intercept and handle unexpected network drops with automatic retry loops and circuit breakers."
+    }
+  ],
+  "key_takeaways": [
+    "SyntaxError occurs at compile time; runtime exceptions occur while evaluating bytecode.",
+    "All standard application exceptions inherit from Exception, which inherits from BaseException.",
+    "Exception matching is polymorphic: except LookupError catches both IndexError and KeyError.",
+    "The else block runs only if no exception occurred; finally runs unconditionally.",
+    "Always inherit custom exceptions from Exception, never directly from BaseException.",
+    "Never use bare except: or silent except Exception: pass clauses; they mask critical bugs.",
+    "Never execute return statements inside finally blocks; doing so silently swallows exceptions."
+  ],
+  "faq": [],
+  "exercises": [],
+  "practice_tasks": []
 }

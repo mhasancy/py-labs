@@ -221,7 +221,7 @@ class BlockConverter {
       const title = pitfall.pitfall || pitfall.name || pitfall.title || 'Pitfall';
       blocks.push({
         type: 'heading',
-        text: `⚠ Common Pitfall: ${title}`
+        text: title.match(/^[🟢🟡🔴]/) ? title : `⚠ Common Pitfall: ${title}`
       });
 
       const badCode = pitfall.buggy_code || pitfall.bad_code;
@@ -265,7 +265,10 @@ class BlockConverter {
 
     for (const example of examples) {
       const title = example.company || example.title || example.domain || 'Real-World Example';
-      blocks.push({ type: 'heading', text: `🌍 Real-World Example: ${title}` });
+      blocks.push({
+        type: 'heading',
+        text: title.match(/^[🟢🟡🔴]/) ? title : `🌍 Real-World Example: ${title}`
+      });
 
       const useCase = example.use_case || example.scenario;
       if (useCase) {
@@ -464,24 +467,25 @@ class BlockConverter {
   async convertLesson(enrichedLesson: EnrichedLesson): Promise<{ id: string; title: string; minutes?: number; keyPoints?: string[]; blocks: Block[] }> {
     const blocks: Block[] = [];
     const enriched = {
-      ...enrichedLesson,
-      ...(enrichedLesson.enriched_content || {})
+      ...(enrichedLesson.enriched_content || {}),
+      ...enrichedLesson
     };
 
     // 1. Concept Explanation (Markdown -> Heading + Text blocks)
+    const hasLadder = enriched.concept_explanation && enriched.concept_explanation.includes('🟢 Foundation');
     if (enriched.concept_explanation && enriched.concept_explanation.length > 200) {
       const conceptBlocks = await this.convertMarkdownToBlocks(enriched.concept_explanation);
       blocks.push(...conceptBlocks);
     }
 
-    // 2. Mental Model & Under the Hood (if present)
-    if (enriched.mental_model || enriched.what_happens_under_the_hood || enriched.code_examples) {
+    // 2. Mental Model & Under the Hood (if present and not already unified in ladder)
+    if (!hasLadder && (enriched.mental_model || enriched.what_happens_under_the_hood || enriched.code_examples)) {
       const internalBlocks = await this.convertMentalModelAndInternals(enriched);
       blocks.push(...internalBlocks);
     }
 
-    // 3. Sections (if present in modules 6..11)
-    if (enriched.sections && Array.isArray(enriched.sections) && enriched.sections.length > 0) {
+    // 3. Sections (if present and not already unified in ladder)
+    if (!hasLadder && enriched.sections && Array.isArray(enriched.sections) && enriched.sections.length > 0) {
       const sectionBlocks = await this.convertSectionsToBlocks(enriched.sections);
       blocks.push(...sectionBlocks);
     }
