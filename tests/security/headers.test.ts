@@ -6,7 +6,7 @@ describe("production origin boundaries", () => {
   const nonce = "dGVzdC1ub25jZS1mb3ItcG9saWN5";
   it("restricts scripts to nonces, disables app workers, and permits only runner frames", () => {
     const csp = contentSecurityPolicy(nonce, { development: false, appOrigin: "https://app.example", runnerUrl: "https://runner.example/runner.html" });
-    expect(csp).toContain(`script-src 'self' 'nonce-${nonce}' 'strict-dynamic';`);
+    expect(csp).toContain(`script-src 'self' https://static.cloudflareinsights.com 'nonce-${nonce}' 'strict-dynamic';`);
     expect(csp).toContain("frame-src https://runner.example;");
     expect(csp).toContain("worker-src 'none'");
     expect(csp).not.toContain("'unsafe-eval'");

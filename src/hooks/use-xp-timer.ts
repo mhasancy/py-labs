@@ -97,6 +97,9 @@ export function useXpTimer({
       const status = coordinator.getStatus();
       if (!status.isPaused) {
         setActiveSeconds((prev) => {
+          // Hold at the target: the study requirement is met, the completion
+          // callback has fired, and further ticks would only grow the display.
+          if (prev >= requiredSeconds) return prev;
           const next = prev + 1;
           if (next >= requiredSeconds && !onCompleteCalled.current) {
             onCompleteCalled.current = true;

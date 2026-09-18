@@ -24,6 +24,7 @@ import {
   Lightbulb,
 } from "lucide-react";
 import { Badge, Button, ButtonLink, Card, Progress } from "@/components/ui";
+import { FAQ_ITEMS } from "@/lib/faq";
 import { useXpTimer } from "@/hooks/use-xp-timer";
 import { submitTimerCompletion } from "@/app/actions/timer";
 import { XpTimerBanner } from "@/components/xp-timer-banner";
@@ -285,7 +286,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2.5">
                     <span className="text-[10px] uppercase font-bold tracking-wider text-muted-fg block">Time Budget</span>
-                    <span className="font-semibold text-fg">1 min / question</span>
+                    <span className="font-semibold text-fg">30 sec / question</span>
                   </div>
                   <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2.5">
                     <span className="text-[10px] uppercase font-bold tracking-wider text-muted-fg block">Prerequisite</span>
@@ -297,22 +298,22 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                   <span className="text-[11px] font-semibold text-muted-fg uppercase tracking-wider block">Scoring Breakdown</span>
                   <div className="grid grid-cols-3 gap-1.5 text-center text-xs">
                     <div className="rounded-lg border border-good/30 bg-good/5 p-2">
-                      <span className="block font-bold text-good">+2 XP</span>
-                      <span className="text-[10px] text-muted-fg">Per Correct</span>
+                      <span className="block font-bold text-good">+5 XP</span>
+                      <span className="text-[10px] text-muted-fg">Per Improved</span>
                     </div>
-                    <div className="rounded-lg border border-bad/30 bg-bad/5 p-2">
-                      <span className="block font-bold text-bad">-2 XP</span>
-                      <span className="text-[10px] text-muted-fg">Per Incorrect</span>
+                    <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2">
+                      <span className="block font-bold text-fg">0 XP</span>
+                      <span className="text-[10px] text-muted-fg">Wrong / Retakes</span>
                     </div>
                     <div className="rounded-lg border border-primary/30 bg-primary/5 p-2">
-                      <span className="block font-bold text-primary">+10 XP</span>
-                      <span className="text-[10px] text-muted-fg">100% Bonus</span>
+                      <span className="block font-bold text-primary">+15 XP</span>
+                      <span className="text-[10px] text-muted-fg">First Perfect</span>
                     </div>
                   </div>
                 </div>
 
                 <p className="text-[11px] text-muted-fg bg-bg-subtle/50 rounded-lg p-2.5 border border-border/50">
-                  <strong className="text-fg">Auto-Submit:</strong> Quizzes automatically lock and grade on the server when the 10-minute countdown expires.
+                  <strong className="text-fg">Auto-Submit:</strong> Quizzes automatically lock and grade on the server when the per-question countdown (30 seconds each) expires.
                 </p>
               </div>
 
@@ -329,7 +330,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     </div>
                   </div>
                   <Badge tone="primary" className="text-xs font-semibold px-2 py-0.5">
-                    50 Qs · 50 Min
+                    30 Qs · 15 Min
                   </Badge>
                 </div>
 
@@ -533,7 +534,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                       </div>
                     </div>
                     <Badge tone="good" className="text-xs font-semibold px-2 py-0.5">
-                      +2 XP Each
+                      +1 XP Each
                     </Badge>
                   </div>
 
@@ -634,16 +635,16 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                 </div>
                 <div className="space-y-1.5 text-muted-fg">
                   <div className="flex justify-between items-center">
-                    <span>Correct / Incorrect Answer:</span>
-                    <span className="font-semibold tabular-nums text-fg"><span className="text-good">+2</span> / <span className="text-bad">-2 XP</span></span>
+                    <span>Improved Answer (beats your best):</span>
+                    <span className="font-semibold text-good tabular-nums">+5 XP</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span>100% Perfect Quiz Bonus:</span>
-                    <span className="font-semibold text-good tabular-nums">+10 XP</span>
+                    <span>First 100% at Each Quiz:</span>
+                    <span className="font-semibold text-good tabular-nums">+15 XP</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span>Final Exam Certification:</span>
-                    <span className="font-semibold text-good tabular-nums">+50 XP</span>
+                    <span>Wrong Answers / Retakes:</span>
+                    <span className="font-semibold tabular-nums text-muted-fg">0 XP</span>
                   </div>
                 </div>
               </div>
@@ -662,7 +663,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                   </div>
                   <div className="flex justify-between items-center">
                     <span>Worked Example Modified:</span>
-                    <span className="font-semibold text-good tabular-nums">+2 XP</span>
+                    <span className="font-semibold text-good tabular-nums">+1 XP</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span>Hint Penalty:</span>
@@ -931,36 +932,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
         description: "Answers to the most common questions about PyLabs and Python learning.",
         content: (
           <div className="space-y-3">
-            {[
-              {
-                q: "Is PyLabs completely free?",
-                a: "Yes! All 29 lessons, 290 quiz questions, 53 practice exercises, the Python playground, and certificate generation are 100% free with no paywalls or hidden subscriptions.",
-              },
-              {
-                q: "Do I need to install Python on my computer?",
-                a: "No. PyLabs executes Python directly in your web browser via Pyodide WebAssembly. You can write and run code on Windows, macOS, Linux, Chromebooks, and even mobile devices.",
-              },
-              {
-                q: "What are the requirements for choosing a username?",
-                a: "Your username serves as your unique login ID across PyLabs. It must be between 4 and 15 characters long, start with a letter, and contain only lowercase letters, digits, dots, hyphens, and underscores (e.g., alex.dev, py_coder, ada-1).",
-              },
-              {
-                q: "Can I save my progress without creating an account?",
-                a: "You can read lessons and run code as a guest visitor. However, creating a free account allows you to save quiz scores, preserve exercise completions, build daily streaks, climb the leaderboard, and earn official certificates.",
-              },
-              {
-                q: "Can I download or share my Python scripts?",
-                a: "You can save scripts to your Drive, grant a named signed-in learner or the administrator access, and download files you are authorized to access. Shared Python opens read-only with Save a copy; files are not public links.",
-              },
-              {
-                q: "What should I do if I forget my password?",
-                a: "Visit the Forgot Password page (/forgot). If you linked Google, a phone number, or answered security questions, you can reset it immediately. If not, you can request supervised admin recovery.",
-              },
-              {
-                q: "Can I use PyLabs on mobile phones and tablets?",
-                a: "Yes! PyLabs is fully responsive across mobile phones, tablets, and desktops. Tap targets meet 44px touch standards, multi-column tables scroll horizontally without breaking screen layouts, bottom activity bars automatically clear phone gesture indicators, and typography can be zoomed globally or per-page.",
-              },
-            ].map((faq, index) => {
+            {FAQ_ITEMS.map((faq, index) => {
               const isOpen = expandedFaq === `faq-${index}`;
               return (
                 <div

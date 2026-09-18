@@ -414,7 +414,7 @@ export function CodeCard({
               </Badge>
             ) : (
               <span className="text-xs normal-case font-medium text-primary flex items-center gap-1">
-                <Zap className="h-3.5 w-3.5 inline text-primary shrink-0" /> Run to earn +1 XP
+                <Zap className="h-3.5 w-3.5 inline text-primary shrink-0" /> Run cleanly to earn +1 XP
               </span>
             )
           ) : null}
@@ -512,9 +512,9 @@ export function CodeCard({
             <>
               <Zap className="h-3.5 w-3.5 text-primary shrink-0" />
               <span>
-                <strong className="font-semibold text-fg">Run to earn +1 XP:</strong>{" "}
+                <strong className="font-semibold text-fg">Run cleanly to earn +1 XP:</strong>{" "}
                 Select <strong className="font-semibold text-primary">Run</strong>
-                {suggestedChange ? ` — or try: ${suggestedChange}` : " (or edit code first to experiment)"}!
+                {suggestedChange ? ` — or try: ${suggestedChange}` : " (or edit code first to experiment)"}! Runs that end in an error earn no XP.
               </span>
             </>
           )}

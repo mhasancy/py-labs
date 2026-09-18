@@ -1,12 +1,32 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { canonicalUrl } from "@/lib/seo";
 
 export function Crumbs({
   items,
 }: {
   items: { label: string; href?: string }[];
 }) {
+  // Mirrors the visible trail as BreadcrumbList structured data so every
+  // content page using Crumbs (lessons, modules, reference, cheatsheets,
+  // practice) carries crawler-readable hierarchy with zero per-page edits.
+  // The final crumb is the current page and carries no href.
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.label,
+      ...(item.href ? { item: canonicalUrl(item.href) } : {}),
+    })),
+  };
   return (
+    <>
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    />
     <nav
       aria-label="Breadcrumb"
       className="mb-5 flex flex-wrap items-center gap-1 text-sm"
@@ -32,5 +52,6 @@ export function Crumbs({
         </span>
       ))}
     </nav>
+    </>
   );
 }
