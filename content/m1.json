@@ -12,24 +12,120 @@
       "minutes": 45,
       "blocks": [
         {
+          "type": "text",
+          "html": "<blockquote>\n<p>💡 <strong>Prerequisites</strong>: None — absolute beginner friendly!\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
+        },
+        {
           "type": "heading",
-          "text": "1.1 What Is Python?"
+          "text": "🟢 Foundation: What is Python?"
         },
         {
           "type": "text",
-          "html": "<p><strong>Python</strong> is an open-source, high-level, general-purpose programming language conceived by Dutch programmer Guido van Rossum in December 1989 and officially released in February 1991. Named not after the serpent, but after the British comedy troupe <em>Monty Python&#39;s Flying Circus</em>, Python was created with an uncompromising aesthetic philosophy: <strong>code should be as readable and expressive as plain English</strong>.</p>\n<p>In computer engineering, languages exist on a spectrum between <em>machine convenience</em> and <em>human convenience</em>:</p>\n<ul>\n<li><strong>Low-Level Languages (C, C++, Rust, Assembly):</strong> Give programmers direct control over memory addresses, CPU registers, and pointer arithmetic. While extremely fast, they require hundreds of lines of boilerplate code to accomplish simple tasks and place the burden of preventing memory crashes on the developer.</li>\n<li><strong>High-Level Languages (Python):</strong> Abstract away memory allocation, pointer tracking, and hardware specifics. In Python, you describe <em>what</em> you want to accomplish, and the underlying runtime manages memory allocation, garbage collection, and platform compatibility on your behalf.</li>\n</ul>\n<p>Python&#39;s guiding principles are captured in <strong>The Zen of Python</strong> (PEP 20), accessible by running <code>import this</code> in any Python terminal:</p>\n<blockquote>\n<p><em>&quot;Beautiful is better than ugly. Explicit is better than implicit. Simple is better than complex. Readability counts.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>Think of Python as the universal translator of programming languages: clear like conversational English, but powerful enough to command supercomputers.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: None — absolute beginner friendly!\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
         },
         {
           "type": "heading",
-          "text": "1.2 How It Works (Under the Hood)"
+          "text": "🟢 Foundation: What is Python?"
         },
         {
           "type": "text",
-          "html": "<p>Many beginners believe Python is a purely &quot;interpreted&quot; language that reads source text line-by-line in real time. In reality, modern Python (CPython) is a <strong>bytecode-compiled language</strong>:</p>\n<ol>\n<li><strong>Compilation to Bytecode (<code>.pyc</code>):</strong> When you run a Python script, CPython&#39;s compiler parses the source file into an Abstract Syntax Tree (AST) and compiles it into low-level intermediate instructions called <strong>bytecode</strong> (<code>.pyc</code> files stored in <code>__pycache__</code>). Bytecode represents optimized virtual instructions (such as <code>LOAD_NAME</code>, <code>BINARY_OP</code>, <code>CALL</code>).</li>\n<li><strong>CPython Virtual Machine (PVM):</strong> The compiled bytecode is fed into the CPython Virtual Machine. The PVM is a giant C evaluation loop (<code>Python/ceval.c</code>) that fetches instructions, pops arguments off an evaluation stack, executes corresponding C routines, and pushes results.</li>\n<li><strong>Dynamic Memory &amp; Reference Counting:</strong> Every object in Python is a dynamically allocated <code>PyObject</code> structure on the system heap. Memory cleanup is instantaneous: when an object&#39;s reference counter drops to zero, CPython immediately frees its memory.</li>\n</ol>\n"
+          "html": "<p>Think of Python as the universal translator of programming languages: clear like conversational English, but powerful enough to command supercomputers.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: None — absolute beginner friendly!\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
         },
         {
           "type": "heading",
-          "text": "1.3 When to Use It"
+          "text": "🟢 Foundation: What is Python?"
+        },
+        {
+          "type": "text",
+          "html": "<p>Think of Python as the universal translator of programming languages: clear like conversational English, but powerful enough to command supercomputers.</p>\n<p><strong>Python</strong> is an open-source, high-level, general-purpose programming language conceived by Dutch progra</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟢 Simple Foundation Example:"
+        },
+        {
+          "type": "text",
+          "html": "<pre><code class=\"language-python\">print(&quot;Hello, World!&quot;)\nprint(&quot;Welcome to Python!&quot;)\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟡 Building Up: How It Works & Core Mechanics"
+        },
+        {
+          "type": "heading",
+          "text": "Practical Patterns & Usage"
+        },
+        {
+          "type": "text",
+          "html": "<p>mmer Guido van Rossum in December 1989 and officially released in February 1991. Named not after the serpent, but after the British comedy troupe <em>Monty Python&#39;s Flying Circus</em>, Python was created with an uncompromising aesthetic philosophy: <strong>code should be as readable and expressive as plain English</strong>.</p>\n<p>In computer engineering, languages exist </p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟢 Simple Foundation Example:"
+        },
+        {
+          "type": "text",
+          "html": "<pre><code class=\"language-python\">print(&quot;Hello, World!&quot;)\nprint(&quot;Welcome to Python!&quot;)\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟡 Building Up: How It Works & Core Mechanics"
+        },
+        {
+          "type": "heading",
+          "text": "Practical Patterns & Usage"
+        },
+        {
+          "type": "text",
+          "html": "<p>on a spectrum between <em>machine convenience</em> and <em>human convenience</em>:</p>\n<ul>\n<li><strong>Low-Level Languages (C, C++, Rust, Assembly):</strong> Give programmers direct control over memory addresses, CPU registers, and pointer arithmetic. While extremely fast, they require hundreds of lines of boilerplate code to accomplish simple tasks and place the burden of preventing memory crashes on the developer.</li>\n<li><strong>High-Level Languages (Python):</strong> Abstract away memory allocation, pointer tracking, and hardware specifics. In Python, you describe <em>what</em> you want to accomplish, and the underlying runtime manages memory allocation, garbage collection, and platform compatibility on your behalf.</li>\n</ul>\n<p>Python&#39;s guiding principles are captured in <strong>The Zen of Python</strong> (PEP 20), accessible by running `import thi</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
+        },
+        {
+          "type": "heading",
+          "text": "Deep Dive & Advanced Architecture"
+        },
+        {
+          "type": "text",
+          "html": "<p>s` in any Python terminal:</p>\n<blockquote>\n<p><em>&quot;Beautiful is better than ugly. Explicit is better than implicit. Simple is better than complex. Readability counts.&quot;</em></p>\n</blockquote>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟢 Simple Foundation Example:"
+        },
+        {
+          "type": "text",
+          "html": "<pre><code class=\"language-python\">print(&quot;Hello, World!&quot;)\nprint(&quot;Welcome to Python!&quot;)\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟡 Building Up: How It Works & Core Mechanics"
+        },
+        {
+          "type": "heading",
+          "text": "How It Works Under the Hood"
+        },
+        {
+          "type": "text",
+          "html": "<p>Many beginners believe Python is a purely &quot;interpreted&quot; language that reads source text line-by-line in real time. In reality, modern Python (CPython) is a <strong>bytecode-compiled language</strong>:</p>\n<ol>\n<li>**Compi</li>\n</ol>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
+        },
+        {
+          "type": "heading",
+          "text": "Deep Dive & Advanced Architecture"
+        },
+        {
+          "type": "text",
+          "html": "<p>lation to Bytecode (<code>.pyc</code>):** When you run a Python script, CPython&#39;s compiler parses the source file into an Abstract Syntax Tree (AST) and compiles it into low-level intermediate instructions called <strong>bytecode</strong> (<code>.pyc</code> files stored in <code>__pycache__</code>). Bytecode represents optimized virtual instructions (such as <code>LOAD_NAME</code>, <code>BINARY_OP</code>, <code>CALL</code>).\n2. <strong>CPython Virtual Machine (PVM):</strong> The compiled bytecode is fed into the CPython Virtual Machine. The PVM is a giant C evaluation loop (<code>Python/ceval.c</code>) that fetches instructions, pops arguments off an evaluation stack, executes corresponding C routines, and pushes results.\n3. <strong>Dynamic Memory &amp; Reference Counting:</strong> Every object in Python is a dynamically allocated <code>PyObject</code> structure on the system heap. Memory cleanup is instantaneous: when an object&#39;s reference counter drops to zero, CPython immediately frees its memory.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Practical Applications & When to Use It"
         },
         {
           "type": "text",
@@ -37,7 +133,19 @@
         },
         {
           "type": "heading",
-          "text": "1.4 When NOT to Use It"
+          "text": "Architecture & Execution Flow"
+        },
+        {
+          "type": "text",
+          "html": "<pre><code>+-------------------------------------------------------------+\n|                 Python Source Code (script.py)              |\n|                 print(&quot;Hello from CPython!&quot;)                 |\n+-------------------------------------------------------------+\n                               |\n                               v [Compiler: AST &amp; Code Generation]\n+-------------------------------------------------------------+\n|                  Bytecode Instructions (.pyc)               |\n|       LOAD_NAME (print)  LOAD_CONST (&#39;Hello...&#39;)  CALL       |\n+-------------------------------------------------------------+\n                               |\n                               v [CPython Virtual Machine (ceval.c)]\n+-------------------------------------------------------------+\n|                     Evaluation Stack                        |\n|       Executes C primitives, manages PyObject heap           |\n+-------------------------------------------------------------+\n                               |\n                               v [Operating System Layer]\n+-------------------------------------------------------------+\n|                    Hardware &amp; CPU Execution                 |\n|               Memory / I/O / Terminal Screen                |\n+-------------------------------------------------------------+\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
+        },
+        {
+          "type": "heading",
+          "text": "Edge Cases, Gotchas & When NOT to Use It"
         },
         {
           "type": "text",
@@ -45,11 +153,27 @@
         },
         {
           "type": "heading",
-          "text": "1.5 Visual Diagram"
+          "text": "Enterprise Scale Context"
         },
         {
           "type": "text",
-          "html": "<pre><code>+-------------------------------------------------------------+\n|                 Python Source Code (script.py)              |\n|                 print(&quot;Hello from CPython!&quot;)                 |\n+-------------------------------------------------------------+\n                               |\n                               v [Compiler: AST &amp; Code Generation]\n+-------------------------------------------------------------+\n|                  Bytecode Instructions (.pyc)               |\n|       LOAD_NAME (print)  LOAD_CONST (&#39;Hello...&#39;)  CALL       |\n+-------------------------------------------------------------+\n                               |\n                               v [CPython Virtual Machine (ceval.c)]\n+-------------------------------------------------------------+\n|                     Evaluation Stack                        |\n|       Executes C primitives, manages PyObject heap           |\n+-------------------------------------------------------------+\n                               |\n                               v [Operating System Layer]\n+-------------------------------------------------------------+\n|                    Hardware &amp; CPU Execution                 |\n|               Memory / I/O / Terminal Screen                |\n+-------------------------------------------------------------+\n</code></pre>\n"
+          "html": "<p>At Netflix, Python orchestrates regional failover microservices and deep recommendation pipelines serving 260+ million subscribers.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Enterprise Scale Context"
+        },
+        {
+          "type": "text",
+          "html": "<p>At Netflix, Python orchestrates regional failover microservices and deep recommendation pipelines serving 260+ million subscribers.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Enterprise Scale Context"
+        },
+        {
+          "type": "text",
+          "html": "<p>At Netflix, Python orchestrates regional failover microservices and deep recommendation pipelines serving 260+ million subscribers.</p>\n"
         },
         {
           "type": "heading",
@@ -61,7 +185,7 @@
         },
         {
           "type": "heading",
-          "text": "System Environment Diagnostics and Runtime Discovery"
+          "text": "🟢 Level 1 (Foundation): System Environment Diagnostics and Runtime Discovery"
         },
         {
           "type": "text",
@@ -71,7 +195,7 @@
           "type": "code",
           "code": "import sys\nimport platform\n\nprint(\"=\" * 45)\nprint(\"PYTHON RUNTIME ENVIRONMENT DIAGNOSTIC\")\nprint(\"=\" * 45)\nprint(\"Python Implementation:\", platform.python_implementation())\nprint(\"Python Version:\", platform.python_version())\nprint(\"OS Platform:\", platform.system(), platform.release())\nprint(\"Bytecode Optimization Level:\", sys.flags.optimize)\nprint(\"=\" * 45)\n",
           "runnable": true,
-          "caption": "System Environment Diagnostics and Runtime Discovery"
+          "caption": "🟢 Level 1 (Foundation): System Environment Diagnostics and Runtime Discovery"
         },
         {
           "type": "note",
@@ -86,7 +210,7 @@
         },
         {
           "type": "heading",
-          "text": "AI & Data Science Domain Simulation: Keyword Sentiment Classifier"
+          "text": "🟡 Level 2 (Building Up): AI & Data Science Domain Simulation: Keyword Sentiment Classifier"
         },
         {
           "type": "text",
@@ -96,7 +220,7 @@
           "type": "code",
           "code": "def classify_sentiment(text: str) -> str:\n    \"\"\"Analyze customer review sentiment based on keyword weights.\"\"\"\n    positive_words = [\"love\", \"great\", \"excellent\", \"fast\", \"reliable\"]\n    negative_words = [\"slow\", \"broken\", \"terrible\", \"poor\", \"bug\"]\n    \n    score = 0\n    words = text.lower().split()\n    for w in words:\n        if w in positive_words:\n            score += 1\n        elif w in negative_words:\n            score -= 1\n            \n    if score > 0:\n        return \"POSITIVE\"\n    elif score < 0:\n        return \"NEGATIVE\"\n    return \"NEUTRAL\"\n\nreview1 = \"The database query engine is fast and reliable\"\nreview2 = \"The service connection is slow and broken\"\n\nprint(\"Review 1 Sentiment:\", classify_sentiment(review1))\nprint(\"Review 2 Sentiment:\", classify_sentiment(review2))\n",
           "runnable": true,
-          "caption": "AI & Data Science Domain Simulation: Keyword Sentiment Classifier"
+          "caption": "🟡 Level 2 (Building Up): AI & Data Science Domain Simulation: Keyword Sentiment Classifier"
         },
         {
           "type": "note",
@@ -111,7 +235,7 @@
         },
         {
           "type": "heading",
-          "text": "Peeking Under the Hood: Disassembling Python Bytecode with dis"
+          "text": "🔴 Level 3 (Mastery): Peeking Under the Hood: Disassembling Python Bytecode with dis"
         },
         {
           "type": "text",
@@ -121,7 +245,7 @@
           "type": "code",
           "code": "import dis\n\ndef calculate_square(number: int) -> int:\n    return number * number\n\nprint(\"Function output for 8:\", calculate_square(8))\nprint(\"--- Bytecode Disassembly ---\")\ndis.dis(calculate_square)\n",
           "runnable": true,
-          "caption": "Peeking Under the Hood: Disassembling Python Bytecode with dis"
+          "caption": "🔴 Level 3 (Mastery): Peeking Under the Hood: Disassembling Python Bytecode with dis"
         },
         {
           "type": "note",
@@ -136,13 +260,13 @@
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Panicking Over Tracebacks"
+          "text": "🟢 Beginner Pitfall: Panicking Over Tracebacks"
         },
         {
           "type": "code",
           "code": "print(unknown_variable)",
           "runnable": false,
-          "caption": "❌ Problematic Code: Panicking Over Tracebacks"
+          "caption": "❌ Problematic Code: 🟢 Beginner Pitfall: Panicking Over Tracebacks"
         },
         {
           "type": "note",
@@ -159,17 +283,17 @@
           "type": "code",
           "code": "unknown_variable = \"Declared!\"\nprint(unknown_variable)",
           "runnable": true,
-          "caption": "✅ Fix: Panicking Over Tracebacks"
+          "caption": "✅ Fix: 🟢 Beginner Pitfall: Panicking Over Tracebacks"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Confusing Python 2 with Python 3 Syntax"
+          "text": "🟢 Beginner Pitfall: Confusing Python 2 with Python 3 Syntax"
         },
         {
           "type": "code",
           "code": "print \"Legacy Syntax\"",
           "runnable": false,
-          "caption": "❌ Problematic Code: Confusing Python 2 with Python 3 Syntax"
+          "caption": "❌ Problematic Code: 🟢 Beginner Pitfall: Confusing Python 2 with Python 3 Syntax"
         },
         {
           "type": "note",
@@ -186,17 +310,17 @@
           "type": "code",
           "code": "print(\"Modern Python 3 Syntax\")",
           "runnable": true,
-          "caption": "✅ Fix: Confusing Python 2 with Python 3 Syntax"
+          "caption": "✅ Fix: 🟢 Beginner Pitfall: Confusing Python 2 with Python 3 Syntax"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Assuming Python Is Fully Compiled Ahead of Time"
+          "text": "🟡 Intermediate Pitfall: Assuming Python Is Fully Compiled Ahead of Time"
         },
         {
           "type": "code",
           "code": "def process():\n    print(\"Start\")\n    print(10 / 0)  # Division by zero\nprocess()",
           "runnable": false,
-          "caption": "❌ Problematic Code: Assuming Python Is Fully Compiled Ahead of Time"
+          "caption": "❌ Problematic Code: 🟡 Intermediate Pitfall: Assuming Python Is Fully Compiled Ahead of Time"
         },
         {
           "type": "note",
@@ -213,17 +337,17 @@
           "type": "code",
           "code": "def process():\n    print(\"Start\")\n    try:\n        print(10 / 0)\n    except ZeroDivisionError:\n        print(\"Handled zero division error safely\")\nprocess()",
           "runnable": true,
-          "caption": "✅ Fix: Assuming Python Is Fully Compiled Ahead of Time"
+          "caption": "✅ Fix: 🟡 Intermediate Pitfall: Assuming Python Is Fully Compiled Ahead of Time"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Overwriting File Names with Standard Library Module Names"
+          "text": "🟡 Intermediate Pitfall: Overwriting File Names with Standard Library Module Names"
         },
         {
           "type": "code",
           "code": "# Created a file named math.py\nimport math\nprint(math.sqrt(16))",
           "runnable": false,
-          "caption": "❌ Problematic Code: Overwriting File Names with Standard Library Module Names"
+          "caption": "❌ Problematic Code: 🟡 Intermediate Pitfall: Overwriting File Names with Standard Library Module Names"
         },
         {
           "type": "note",
@@ -240,17 +364,17 @@
           "type": "code",
           "code": "Rename your local file to math_demo.py or calculate.py.",
           "runnable": true,
-          "caption": "✅ Fix: Overwriting File Names with Standard Library Module Names"
+          "caption": "✅ Fix: 🟡 Intermediate Pitfall: Overwriting File Names with Standard Library Module Names"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Relying on Unseeded Randomness or Locale-Dependent Behavior"
+          "text": "🔴 Advanced Pitfall: Relying on Unseeded Randomness or Locale-Dependent Behavior"
         },
         {
           "type": "code",
           "code": "import random\n# Running tests without seed leads to non-reproducible CI failures",
           "runnable": false,
-          "caption": "❌ Problematic Code: Relying on Unseeded Randomness or Locale-Dependent Behavior"
+          "caption": "❌ Problematic Code: 🔴 Advanced Pitfall: Relying on Unseeded Randomness or Locale-Dependent Behavior"
         },
         {
           "type": "note",
@@ -267,17 +391,17 @@
           "type": "code",
           "code": "import random\nrandom.seed(42)",
           "runnable": true,
-          "caption": "✅ Fix: Relying on Unseeded Randomness or Locale-Dependent Behavior"
+          "caption": "✅ Fix: 🔴 Advanced Pitfall: Relying on Unseeded Randomness or Locale-Dependent Behavior"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Expecting C-Level Execution Speed for Pure CPU Number Crunching"
+          "text": "🔴 Advanced Pitfall: Expecting C-Level Execution Speed for Pure CPU Number Crunching"
         },
         {
           "type": "code",
           "code": "# Running a raw loop for 100,000,000 matrix operations in pure Python",
           "runnable": false,
-          "caption": "❌ Problematic Code: Expecting C-Level Execution Speed for Pure CPU Number Crunching"
+          "caption": "❌ Problematic Code: 🔴 Advanced Pitfall: Expecting C-Level Execution Speed for Pure CPU Number Crunching"
         },
         {
           "type": "note",
@@ -294,17 +418,17 @@
           "type": "code",
           "code": "import numpy as np\narr = np.ones(100_000_000) * 2  # Executes at C speed",
           "runnable": true,
-          "caption": "✅ Fix: Expecting C-Level Execution Speed for Pure CPU Number Crunching"
+          "caption": "✅ Fix: 🔴 Advanced Pitfall: Expecting C-Level Execution Speed for Pure CPU Number Crunching"
         },
         {
           "type": "heading",
-          "text": "🌍 Real-World Example: NASA Jet Propulsion Laboratory Rover Telemetry Wrapper"
+          "text": "🟢 Simple Script: NASA Jet Propulsion Laboratory Rover Telemetry Wrapper"
         },
         {
           "type": "code",
           "code": "# Simulated NASA instrument sequencing check\nINSTRUMENT_ID = \"SHERLOC_SPECTROMETER\"\nTARGET_COORDINATES = (18.44, 77.45)  # Jezero Crater\nBATTERY_MIN_THRESHOLD_PCT = 35.0\ncurrent_battery_pct = 78.4\n\nis_ready_for_scan = current_battery_pct >= BATTERY_MIN_THRESHOLD_PCT\n\nprint(\"Instrument:\", INSTRUMENT_ID)\nprint(\"Target Coordinates:\", TARGET_COORDINATES)\nprint(\"Mission Power Ready:\", is_ready_for_scan)\n",
           "runnable": true,
-          "caption": "NASA Jet Propulsion Laboratory Rover Telemetry Wrapper"
+          "caption": "🟢 Simple Script: NASA Jet Propulsion Laboratory Rover Telemetry Wrapper"
         },
         {
           "type": "text",
@@ -312,13 +436,13 @@
         },
         {
           "type": "heading",
-          "text": "🌍 Real-World Example: Instagram High-Throughput Django Endpoint Wrapper"
+          "text": "🟡 Scaled Service: Instagram High-Throughput Django Endpoint Wrapper"
         },
         {
           "type": "code",
           "code": "def fetch_user_feed_metadata(user_id: int, page: int = 1) -> dict:\n    \"\"\"Simulate fetching paginated user media feed metadata.\"\"\"\n    return {\n        \"user_id\": user_id,\n        \"page\": page,\n        \"status\": \"HTTP_200_OK\",\n        \"media_count\": 12\n    }\n\nresponse = fetch_user_feed_metadata(918234)\nprint(\"API Endpoint Response:\", response)\n",
           "runnable": true,
-          "caption": "Instagram High-Throughput Django Endpoint Wrapper"
+          "caption": "🟡 Scaled Service: Instagram High-Throughput Django Endpoint Wrapper"
         },
         {
           "type": "text",
@@ -326,13 +450,13 @@
         },
         {
           "type": "heading",
-          "text": "🌍 Real-World Example: Automated Cloud Server Health Audit Probe"
+          "text": "🔴 Enterprise Production: Automated Cloud Server Health Audit Probe"
         },
         {
           "type": "code",
           "code": "import platform\n\nserver_hostname = \"aws-prod-worker-04\"\nactive_os = platform.system()\ncpu_cores = 8\nis_primary = True\n\nprint(f\"[PROBE] Node: {server_hostname} | OS: {active_os} | Cores: {cpu_cores} | Primary: {is_primary}\")\n",
           "runnable": true,
-          "caption": "Automated Cloud Server Health Audit Probe"
+          "caption": "🔴 Enterprise Production: Automated Cloud Server Health Audit Probe"
         },
         {
           "type": "text",
@@ -340,13 +464,13 @@
         },
         {
           "type": "heading",
-          "text": "🌍 Real-World Example: Wall Street Algorithmic Market Volatility Filter"
+          "text": "🔴 Enterprise Production: Wall Street Algorithmic Market Volatility Filter"
         },
         {
           "type": "code",
           "code": "asset_ticker = \"AAPL\"\nclosing_prices = [180.25, 182.10, 181.50, 184.00, 185.75]\nprice_change_pct = ((closing_prices[-1] - closing_prices[0]) / closing_prices[0]) * 100\n\nprint(\"Asset:\", asset_ticker)\nprint(\"5-Day Return:\", round(price_change_pct, 2), \"%\")\n",
           "runnable": true,
-          "caption": "Wall Street Algorithmic Market Volatility Filter"
+          "caption": "🔴 Enterprise Production: Wall Street Algorithmic Market Volatility Filter"
         },
         {
           "type": "text",
@@ -493,24 +617,120 @@
       "minutes": 45,
       "blocks": [
         {
+          "type": "text",
+          "html": "<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>what-is-python</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
+        },
+        {
           "type": "heading",
-          "text": "1.1 What Is Your First Python Program?"
+          "text": "🟢 Foundation: What is Writing Your First Script?"
         },
         {
           "type": "text",
-          "html": "<p>In computer programming, writing a program that displays &quot;Hello, World!&quot; is a universal tradition dating back to Brian Kernighan&#39;s 1972 tutorial at Bell Laboratories. When you write your first Python program, you are commanding the computer to perform its most fundamental task: converting your human-authored source code into digital signals and rendering human-readable text on a display terminal.</p>\n<p>In Python, this is accomplished through the <code>print()</code> function. Think of a function like a postal dispatch service: you place content (your text or calculation) inside the parentheses, hand it to Python, and Python delivers it to the standard output stream of your terminal. Unlike languages such as C++ or Java—which require boilerplate class definitions, imports, and compilation commands just to print a greeting—Python is expressive and immediate. A single line <code>print(&quot;Hello, World!&quot;)</code> is a complete, valid, executable program.</p>\n"
+          "html": "<p>Writing a program is like writing down a cooking recipe: the computer executes each instruction line-by-line in exact order.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>what-is-python</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
         },
         {
           "type": "heading",
-          "text": "1.2 How It Works (Under the Hood)"
+          "text": "🟢 Foundation: What is Writing Your First Script?"
         },
         {
           "type": "text",
-          "html": "<p>When you invoke <code>python app.py</code> containing <code>print(&quot;Hello, World!&quot;)</code>, CPython (the reference implementation of Python written in C) performs a multi-stage execution pipeline:</p>\n<ol>\n<li><strong>Lexical Analysis &amp; Parsing:</strong> The Python tokenizer scans the characters, verifying string boundaries and syntax delimiters. It builds an Abstract Syntax Tree (AST) representing the function call and argument nodes.</li>\n<li><strong>Bytecode Compilation:</strong> The AST is compiled into Python bytecode instructions. You can inspect this using the <code>dis</code> module: it emits <code>LOAD_NAME (print)</code>, <code>LOAD_CONST (&#39;Hello, World!&#39;)</code>, and <code>CALL</code> (or <code>CALL_FUNCTION</code> in earlier CPython versions).</li>\n<li><strong>VM Evaluation Loop:</strong> The Python Virtual Machine executes the instruction loop inside <code>Python/ceval.c</code>. It resolves the identifier <code>print</code> from the <code>builtins</code> namespace, retrieving the C implementation <code>builtin_print</code> in <code>Python/bltinmodule.c</code>.</li>\n<li><strong>I/O Buffering &amp; Syscalls:</strong> <code>builtin_print</code> converts arguments to strings (calling their <code>__str__</code> methods), writes them to the <code>sys.stdout</code> text stream buffer, appends the line separator, and triggers a POSIX <code>write()</code> (or Windows <code>WriteFile</code>) system call to file descriptor 1 (<code>STDOUT_FILENO</code>). The operating system terminal driver then rasterizes the text onto your console window.</li>\n</ol>\n"
+          "html": "<p>Writing a program is like writing down a cooking recipe: the computer executes each instruction line-by-line in exact order.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>what-is-python</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
         },
         {
           "type": "heading",
-          "text": "1.3 When to Use It"
+          "text": "🟢 Foundation: What is Writing Your First Script?"
+        },
+        {
+          "type": "text",
+          "html": "<p>Writing a program is like writing down a cooking recipe: the computer executes each instruction line-by-line in exact order.</p>\n<p>In computer programming, writing a program that displays &quot;Hello, World!&quot; is a universal tradition dating back to Brian Kernighan&#39;s 1972 tutorial at Bell Lab</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟢 Simple Foundation Example:"
+        },
+        {
+          "type": "text",
+          "html": "<pre><code class=\"language-python\">name = &quot;Alex&quot;\nprint(f&quot;Welcome, {name}!&quot;)\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟡 Building Up: How It Works & Core Mechanics"
+        },
+        {
+          "type": "heading",
+          "text": "Practical Patterns & Usage"
+        },
+        {
+          "type": "text",
+          "html": "<p>oratories. When you write your first Python program, you are commanding the computer to perform its most fundamental task: converting your human-authored source code into digital signals and rendering human-readable text on a display terminal.</p>\n<p>In Python, this is accomplished through the <code>print()</code> function. Think of a fu</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟢 Simple Foundation Example:"
+        },
+        {
+          "type": "text",
+          "html": "<pre><code class=\"language-python\">name = &quot;Alex&quot;\nprint(f&quot;Welcome, {name}!&quot;)\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟡 Building Up: How It Works & Core Mechanics"
+        },
+        {
+          "type": "heading",
+          "text": "Practical Patterns & Usage"
+        },
+        {
+          "type": "text",
+          "html": "<p>nction like a postal dispatch service: you place content (your text or calculation) inside the parentheses, hand it to Python, and Python delivers it to the standard output stream of your terminal. Unlike languages such as C++ or Java—which require boilerplate class definitions, imports, and compilation commands just to print a greeting—Python is expressive and immediate. A single line <code>print(&quot;Hello, World!&quot;)</code> is a complete, valid, executable program.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟢 Simple Foundation Example:"
+        },
+        {
+          "type": "text",
+          "html": "<pre><code class=\"language-python\">name = &quot;Alex&quot;\nprint(f&quot;Welcome, {name}!&quot;)\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟡 Building Up: How It Works & Core Mechanics"
+        },
+        {
+          "type": "heading",
+          "text": "How It Works Under the Hood"
+        },
+        {
+          "type": "text",
+          "html": "<p>When you invoke <code>python app.py</code> containing <code>print(&quot;Hello, World!&quot;)</code>, CPython (the reference</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
+        },
+        {
+          "type": "heading",
+          "text": "Deep Dive & Advanced Architecture"
+        },
+        {
+          "type": "text",
+          "html": "<p>implementation of Python written in C) performs a multi-stage execution pipeline:</p>\n<ol>\n<li><strong>Lexical Analysis &amp; Parsing:</strong> The Python tokenizer scans the characters, verifying string boundaries and syntax delimiters. It builds an Abstract Syntax Tree (AST) representing the function call and argument nodes.</li>\n<li><strong>Bytecode Compilation:</strong> The AST is compiled into Python bytecode instructions. You can inspect this using the <code>dis</code> module: it emits <code>LOAD_NAME (print)</code>, <code>LOAD_CONST (&#39;Hello, World!&#39;)</code>, and <code>CALL</code> (or <code>CALL_FUNCTION</code> in earlier CPython versions).</li>\n<li><strong>VM Evaluation Loop:</strong> The P</li>\n</ol>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
+        },
+        {
+          "type": "heading",
+          "text": "Deep Dive & Advanced Architecture"
+        },
+        {
+          "type": "text",
+          "html": "<p>ython Virtual Machine executes the instruction loop inside <code>Python/ceval.c</code>. It resolves the identifier <code>print</code> from the <code>builtins</code> namespace, retrieving the C implementation <code>builtin_print</code> in <code>Python/bltinmodule.c</code>.\n4. <strong>I/O Buffering &amp; Syscalls:</strong> <code>builtin_print</code> converts arguments to strings (calling their <code>__str__</code> methods), writes them to the <code>sys.stdout</code> text stream buffer, appends the line separator, and triggers a POSIX <code>write()</code> (or Windows <code>WriteFile</code>) system call to file descriptor 1 (<code>STDOUT_FILENO</code>). The operating system terminal driver then rasterizes the text onto your console window.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Practical Applications & When to Use It"
         },
         {
           "type": "text",
@@ -518,7 +738,19 @@
         },
         {
           "type": "heading",
-          "text": "1.4 When NOT to Use It"
+          "text": "Architecture & Execution Flow"
+        },
+        {
+          "type": "text",
+          "html": "<pre><code>+-------------------------------------------------------------+\n|                  Python Source Code File                     |\n|                  print(&quot;Hello, World!&quot;)                     |\n+-------------------------------------------------------------+\n                              |\n                              v [Tokenizer &amp; AST Compiler]\n+-------------------------------------------------------------+\n|                 Bytecode (Code Object)                      |\n|       LOAD_NAME (print)  LOAD_CONST (&#39;Hello, World!&#39;) CALL   |\n+-------------------------------------------------------------+\n                              |\n                              v [CPython VM: ceval.c]\n+-------------------------------------------------------------+\n|           Built-in Namespace &amp; PyObject_Print               |\n|      Resolves builtins.print -&gt; invokes C function          |\n+-------------------------------------------------------------+\n                              |\n                              v [TextIOWrapper]\n+-------------------------------------------------------------+\n|                sys.stdout Stream Buffer                     |\n|        Formats arguments + sep (&#39; &#39;) + end (&#39;\\n&#39;)           |\n+-------------------------------------------------------------+\n                              |\n                              v [OS System Call: write(fd=1)]\n+-------------------------------------------------------------+\n|               Operating System Terminal / PTY               |\n|                    Screen: Hello, World!                    |\n+-------------------------------------------------------------+\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
+        },
+        {
+          "type": "heading",
+          "text": "Edge Cases, Gotchas & When NOT to Use It"
         },
         {
           "type": "text",
@@ -526,11 +758,27 @@
         },
         {
           "type": "heading",
-          "text": "1.5 Visual Diagram"
+          "text": "Enterprise Scale Context"
         },
         {
           "type": "text",
-          "html": "<pre><code>+-------------------------------------------------------------+\n|                  Python Source Code File                     |\n|                  print(&quot;Hello, World!&quot;)                     |\n+-------------------------------------------------------------+\n                              |\n                              v [Tokenizer &amp; AST Compiler]\n+-------------------------------------------------------------+\n|                 Bytecode (Code Object)                      |\n|       LOAD_NAME (print)  LOAD_CONST (&#39;Hello, World!&#39;) CALL   |\n+-------------------------------------------------------------+\n                              |\n                              v [CPython VM: ceval.c]\n+-------------------------------------------------------------+\n|           Built-in Namespace &amp; PyObject_Print               |\n|      Resolves builtins.print -&gt; invokes C function          |\n+-------------------------------------------------------------+\n                              |\n                              v [TextIOWrapper]\n+-------------------------------------------------------------+\n|                sys.stdout Stream Buffer                     |\n|        Formats arguments + sep (&#39; &#39;) + end (&#39;\\n&#39;)           |\n+-------------------------------------------------------------+\n                              |\n                              v [OS System Call: write(fd=1)]\n+-------------------------------------------------------------+\n|               Operating System Terminal / PTY               |\n|                    Screen: Hello, World!                    |\n+-------------------------------------------------------------+\n</code></pre>\n"
+          "html": "<p>Every microservice at Google and YouTube boots from entry-point scripts structured on these exact execution rules.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Enterprise Scale Context"
+        },
+        {
+          "type": "text",
+          "html": "<p>Every microservice at Google and YouTube boots from entry-point scripts structured on these exact execution rules.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Enterprise Scale Context"
+        },
+        {
+          "type": "text",
+          "html": "<p>Every microservice at Google and YouTube boots from entry-point scripts structured on these exact execution rules.</p>\n"
         },
         {
           "type": "heading",
@@ -542,7 +790,7 @@
         },
         {
           "type": "heading",
-          "text": "Console Welcome Banner and System Diagnostics"
+          "text": "🟢 Level 1 (Foundation): Console Welcome Banner and System Diagnostics"
         },
         {
           "type": "text",
@@ -552,7 +800,7 @@
           "type": "code",
           "code": "# Application startup banner generator\nAPP_NAME = \"PyLabs Task Engine\"\nVERSION_MAJOR = 2\nVERSION_MINOR = 4\nBUILD_REV = \"20260915\"\n\nprint(\"=\" * 40)\nprint(APP_NAME, \" v\", sep=\"\", end=\"\")\nprint(VERSION_MAJOR, VERSION_MINOR, sep=\".\", end=\" (build \")\nprint(BUILD_REV, \")\", sep=\"\")\nprint(\"=\" * 40)\nprint(\"Status\", \"ONLINE\", sep=\" -> \")\nprint(\"Environment\", \"Staging\", sep=\" -> \")\nprint(\"=\" * 40)\n",
           "runnable": true,
-          "caption": "Console Welcome Banner and System Diagnostics"
+          "caption": "🟢 Level 1 (Foundation): Console Welcome Banner and System Diagnostics"
         },
         {
           "type": "note",
@@ -567,7 +815,7 @@
         },
         {
           "type": "heading",
-          "text": "Automated Receipt & Transaction Summary Generator"
+          "text": "🟡 Level 2 (Building Up): Automated Receipt & Transaction Summary Generator"
         },
         {
           "type": "text",
@@ -577,7 +825,7 @@
           "type": "code",
           "code": "def print_receipt(order_id: str, customer: str, item1_name: str, item1_price: float, item2_name: str, item2_price: float, tax_rate: float = 0.08) -> None:\n    subtotal = item1_price + item2_price\n    tax = subtotal * tax_rate\n    total = subtotal + tax\n\n    print(\"*\" * 36)\n    print(\"       METROPOLIS RETAIL CORP       \")\n    print(\"*\" * 36)\n    print(\"Order ID:\", order_id)\n    print(\"Customer:\", customer)\n    print(\"-\" * 36)\n    print(\"ITEMS PURCHASED:\")\n    print(\"  -\", item1_name, f\"${item1_price:.2f}\", sep=\" ... \")\n    print(\"  -\", item2_name, f\"${item2_price:.2f}\", sep=\" ... \")\n    print(\"-\" * 36)\n    print(\"Subtotal:\", f\"${subtotal:.2f}\", sep=\"    \")\n    print(\"Sales Tax (8%):\", f\"${tax:.2f}\", sep=\" \")\n    print(\"Total Amount:\", f\"${total:.2f}\", sep=\"  \")\n    print(\"*\" * 36)\n    print(\"Thank you for choosing Metropolis!\", end=\"\\n\")\n\nprint_receipt(\"ORD-98214\", \"Sarah Connor\", \"Mechanical Keyboard\", 89.99, \"USB-C Adapter Hub\", 24.50)\n",
           "runnable": true,
-          "caption": "Automated Receipt & Transaction Summary Generator"
+          "caption": "🟡 Level 2 (Building Up): Automated Receipt & Transaction Summary Generator"
         },
         {
           "type": "note",
@@ -592,7 +840,7 @@
         },
         {
           "type": "heading",
-          "text": "CLI Progress and Structured Log Emitter with Flush and Stderr Separation"
+          "text": "🔴 Level 3 (Mastery): CLI Progress and Structured Log Emitter with Flush and Stderr Separation"
         },
         {
           "type": "text",
@@ -602,7 +850,7 @@
           "type": "code",
           "code": "import sys\nimport time\n\ndef run_backup_pipeline(database_name: str, total_chunks: int) -> bool:\n    \"\"\"\n    Simulate a production database backup with real-time progress indicators\n    and separate error stream routing.\n    \"\"\"\n    print(\"BACKUP_INIT: Target database ->\", database_name)\n    print(\"BACKUP_CONFIG: Total data chunks to transfer ->\", total_chunks)\n    \n    if total_chunks <= 0:\n        print(\"CRITICAL: Invalid chunk count specified:\", total_chunks, file=sys.stderr)\n        return False\n\n    print(\"Transferring chunks: [\", end=\"\", flush=True)\n\n    for _ in range(total_chunks):\n        # In production this represents a network transfer block\n        time.sleep(0.01)\n        print(\"=\", end=\"\", flush=True)\n\n    print(\"] 100% Complete!\", flush=True)\n    print(\"BACKUP_SUCCESS: Database\", database_name, \"archived to storage vault.\")\n    return True\n\nsuccess = run_backup_pipeline(\"users_production_shard_01\", 10)\n",
           "runnable": true,
-          "caption": "CLI Progress and Structured Log Emitter with Flush and Stderr Separation"
+          "caption": "🔴 Level 3 (Mastery): CLI Progress and Structured Log Emitter with Flush and Stderr Separation"
         },
         {
           "type": "note",
@@ -617,13 +865,13 @@
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Case Sensitivity (Print instead of print)"
+          "text": "🟢 Beginner Pitfall: Case Sensitivity (Print instead of print)"
         },
         {
           "type": "code",
           "code": "Print(\"Starting server...\")",
           "runnable": false,
-          "caption": "❌ Problematic Code: Case Sensitivity (Print instead of print)"
+          "caption": "❌ Problematic Code: 🟢 Beginner Pitfall: Case Sensitivity (Print instead of print)"
         },
         {
           "type": "note",
@@ -640,17 +888,17 @@
           "type": "code",
           "code": "print(\"Starting server...\")",
           "runnable": true,
-          "caption": "✅ Fix: Case Sensitivity (Print instead of print)"
+          "caption": "✅ Fix: 🟢 Beginner Pitfall: Case Sensitivity (Print instead of print)"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Missing Parentheses (Legacy Python 2 Statement Syntax)"
+          "text": "🟢 Beginner Pitfall: Missing Parentheses (Legacy Python 2 Statement Syntax)"
         },
         {
           "type": "code",
           "code": "print \"Hello, World!\"",
           "runnable": false,
-          "caption": "❌ Problematic Code: Missing Parentheses (Legacy Python 2 Statement Syntax)"
+          "caption": "❌ Problematic Code: 🟢 Beginner Pitfall: Missing Parentheses (Legacy Python 2 Statement Syntax)"
         },
         {
           "type": "note",
@@ -667,17 +915,17 @@
           "type": "code",
           "code": "print(\"Hello, World!\")",
           "runnable": true,
-          "caption": "✅ Fix: Missing Parentheses (Legacy Python 2 Statement Syntax)"
+          "caption": "✅ Fix: 🟢 Beginner Pitfall: Missing Parentheses (Legacy Python 2 Statement Syntax)"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Mismatched or Unterminated Quotes"
+          "text": "🟡 Intermediate Pitfall: Mismatched or Unterminated Quotes"
         },
         {
           "type": "code",
           "code": "print(\"Welcome to Python')",
           "runnable": false,
-          "caption": "❌ Problematic Code: Mismatched or Unterminated Quotes"
+          "caption": "❌ Problematic Code: 🟡 Intermediate Pitfall: Mismatched or Unterminated Quotes"
         },
         {
           "type": "note",
@@ -694,17 +942,17 @@
           "type": "code",
           "code": "print(\"Welcome to Python\")",
           "runnable": true,
-          "caption": "✅ Fix: Mismatched or Unterminated Quotes"
+          "caption": "✅ Fix: 🟡 Intermediate Pitfall: Mismatched or Unterminated Quotes"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Type Mismatch When Concatenating Strings and Numbers"
+          "text": "🟡 Intermediate Pitfall: Type Mismatch When Concatenating Strings and Numbers"
         },
         {
           "type": "code",
           "code": "score = 95\nprint(\"Your final score is: \" + score)",
           "runnable": false,
-          "caption": "❌ Problematic Code: Type Mismatch When Concatenating Strings and Numbers"
+          "caption": "❌ Problematic Code: 🟡 Intermediate Pitfall: Type Mismatch When Concatenating Strings and Numbers"
         },
         {
           "type": "note",
@@ -721,17 +969,17 @@
           "type": "code",
           "code": "score = 95\nprint(\"Your final score is:\", score)  # Recommended: comma separation\n# Alternative: print(\"Your final score is: \" + str(score))",
           "runnable": true,
-          "caption": "✅ Fix: Type Mismatch When Concatenating Strings and Numbers"
+          "caption": "✅ Fix: 🟡 Intermediate Pitfall: Type Mismatch When Concatenating Strings and Numbers"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Overwriting / Shadowing the Built-in print Identifier"
+          "text": "🔴 Advanced Pitfall: Overwriting / Shadowing the Built-in print Identifier"
         },
         {
           "type": "code",
           "code": "print = \"Status: OK\"\nprint(\"Processing job...\")",
           "runnable": false,
-          "caption": "❌ Problematic Code: Overwriting / Shadowing the Built-in print Identifier"
+          "caption": "❌ Problematic Code: 🔴 Advanced Pitfall: Overwriting / Shadowing the Built-in print Identifier"
         },
         {
           "type": "note",
@@ -748,17 +996,17 @@
           "type": "code",
           "code": "status_message = \"Status: OK\"\nprint(\"Processing job...\")",
           "runnable": true,
-          "caption": "✅ Fix: Overwriting / Shadowing the Built-in print Identifier"
+          "caption": "✅ Fix: 🔴 Advanced Pitfall: Overwriting / Shadowing the Built-in print Identifier"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Accidental Tuple Output via Trailing Commas"
+          "text": "🔴 Advanced Pitfall: Accidental Tuple Output via Trailing Commas"
         },
         {
           "type": "code",
           "code": "status = \"Active\",\nprint(status)",
           "runnable": false,
-          "caption": "❌ Problematic Code: Accidental Tuple Output via Trailing Commas"
+          "caption": "❌ Problematic Code: 🔴 Advanced Pitfall: Accidental Tuple Output via Trailing Commas"
         },
         {
           "type": "note",
@@ -775,17 +1023,17 @@
           "type": "code",
           "code": "status = \"Active\"\nprint(status)",
           "runnable": true,
-          "caption": "✅ Fix: Accidental Tuple Output via Trailing Commas"
+          "caption": "✅ Fix: 🔴 Advanced Pitfall: Accidental Tuple Output via Trailing Commas"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Output Buffering Freezing Real-Time Terminal Animations"
+          "text": "🔴 Advanced Pitfall: Output Buffering Freezing Real-Time Terminal Animations"
         },
         {
           "type": "code",
           "code": "import time\nfor i in range(5):\n    print(\".\", end=\"\")\n    time.sleep(1)",
           "runnable": false,
-          "caption": "❌ Problematic Code: Output Buffering Freezing Real-Time Terminal Animations"
+          "caption": "❌ Problematic Code: 🔴 Advanced Pitfall: Output Buffering Freezing Real-Time Terminal Animations"
         },
         {
           "type": "note",
@@ -802,17 +1050,17 @@
           "type": "code",
           "code": "import time\nfor i in range(5):\n    print(\".\", end=\"\", flush=True)\n    time.sleep(1)",
           "runnable": true,
-          "caption": "✅ Fix: Output Buffering Freezing Real-Time Terminal Animations"
+          "caption": "✅ Fix: 🔴 Advanced Pitfall: Output Buffering Freezing Real-Time Terminal Animations"
         },
         {
           "type": "heading",
-          "text": "🌍 Real-World Example: DevOps Container Health-Check Probe"
+          "text": "🟢 Simple Script: DevOps Container Health-Check Probe"
         },
         {
           "type": "code",
           "code": "service_name = \"auth-api-gateway\"\ncluster_region = \"us-west-2\"\nreplicas_healthy = 8\ntotal_replicas = 8\n\nprint(\"[PROBE]\", service_name, sep=\" \", end=\" -> \")\nprint(replicas_healthy, total_replicas, sep=\"/\", end=\" replicas ready in \")\nprint(cluster_region)\nprint(\"[HEALTH] STATUS=200 LEVEL=INFO MESSAGE='Cluster operational'\")\n",
           "runnable": true,
-          "caption": "DevOps Container Health-Check Probe"
+          "caption": "🟢 Simple Script: DevOps Container Health-Check Probe"
         },
         {
           "type": "text",
@@ -820,13 +1068,13 @@
         },
         {
           "type": "heading",
-          "text": "🌍 Real-World Example: API Request Debug Logger in Microservices"
+          "text": "🟡 Scaled Service: API Request Debug Logger in Microservices"
         },
         {
           "type": "code",
           "code": "http_method = \"POST\"\nendpoint = \"/api/v1/payments/charge\"\nstatus_code = 201\nlatency_ms = 48.2\n\nprint(http_method, endpoint, sep=\" \", end=\" | \")\nprint(\"HTTP\", status_code, sep=\" \", end=\" | \")\nprint(latency_ms, \"ms\", sep=\"\")\n",
           "runnable": true,
-          "caption": "API Request Debug Logger in Microservices"
+          "caption": "🟡 Scaled Service: API Request Debug Logger in Microservices"
         },
         {
           "type": "text",
@@ -834,13 +1082,13 @@
         },
         {
           "type": "heading",
-          "text": "🌍 Real-World Example: Data Pipeline Batch Migration Progress"
+          "text": "🔴 Enterprise Production: Data Pipeline Batch Migration Progress"
         },
         {
           "type": "code",
           "code": "batch_id = 42\nrows_loaded = 50000\ntotal_rows = 250000\nelapsed_sec = 14.8\n\nprint(\"BATCH\", batch_id, sep=\" #\", end=\": \")\nprint(rows_loaded, total_rows, sep=\" of \", end=\" rows | \")\nprint(\"Elapsed:\", elapsed_sec, \"s\", sep=\" \")\n",
           "runnable": true,
-          "caption": "Data Pipeline Batch Migration Progress"
+          "caption": "🔴 Enterprise Production: Data Pipeline Batch Migration Progress"
         },
         {
           "type": "text",
@@ -848,13 +1096,13 @@
         },
         {
           "type": "heading",
-          "text": "🌍 Real-World Example: Foreign Currency Conversion Audit Record"
+          "text": "🔴 Enterprise Production: Foreign Currency Conversion Audit Record"
         },
         {
           "type": "code",
           "code": "source_currency = \"USD\"\ntarget_currency = \"EUR\"\nexchange_rate = 0.92\namount_usd = 1500.00\namount_eur = amount_usd * exchange_rate\n\nprint(\"AUDIT\", source_currency, target_currency, sep=\"-\", end=\" -> \")\nprint(\"Rate:\", exchange_rate, end=\" | \")\nprint(\"Converted:\", amount_usd, \"USD to\", amount_eur, \"EUR\", sep=\" \")\n",
           "runnable": true,
-          "caption": "Foreign Currency Conversion Audit Record"
+          "caption": "🔴 Enterprise Production: Foreign Currency Conversion Audit Record"
         },
         {
           "type": "text",
@@ -1001,24 +1249,140 @@
       "minutes": 45,
       "blocks": [
         {
+          "type": "text",
+          "html": "<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>first-program</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
+        },
+        {
           "type": "heading",
-          "text": "1.1 What Is Python Syntax and Comments?"
+          "text": "🟢 Foundation: What is Python Syntax & Indentation?"
         },
         {
           "type": "text",
-          "html": "<p>In human language, grammar governs how words assemble into coherent sentences. If you violate grammar, listeners get confused. In programming, <strong>syntax</strong> represents the strict grammatical laws of a language: the exact arrangements of keywords, identifiers, operators, and whitespace that the interpreter accepts as valid instructions. A single instruction in Python is called a <strong>statement</strong>.</p>\n<p>While languages like C, Java, and JavaScript rely on semicolons (<code>;</code>) to terminate statements and curly brackets (<code>{}</code>) to group code blocks, Python is deliberately line-oriented and uses <strong>indentation</strong> (leading whitespace) to denote block structure. When you indent a line by 4 spaces, you are telling Python: <em>&quot;This code is subordinate to the header line above it.&quot;</em></p>\n<p>Alongside executable syntax, Python provides <strong>comments</strong>—prose annotations prefixed by the hash symbol (<code>#</code>). Comments are completely invisible to the Python runtime; the tokenizer strips them out during the compilation stage. Comments exist purely for human comprehension, answering the critical question: <em>&quot;Why was this code written this way?&quot;</em></p>\n"
+          "html": "<p>Indentation in Python is like paragraph indents in an essay: it visibly groups related thoughts together so everyone understands the hierarchy.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>first-program</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
         },
         {
           "type": "heading",
-          "text": "1.2 How It Works (Under the Hood)"
+          "text": "🟢 Foundation: What is Python Syntax & Indentation?"
         },
         {
           "type": "text",
-          "html": "<p>When CPython reads a <code>.py</code> script, its lexical analyzer (tokenizer) converts source characters into a stream of semantic tokens. Indentation is tracked using an internal <strong>indentation stack</strong>:</p>\n<ol>\n<li><strong>Indentation Stack (<code>PyTokenizer</code>):</strong> The tokenizer maintains an array of integer column offsets initialized to <code>[0]</code>. When the scanner detects leading whitespace at the beginning of a logical line, it compares the space count against the top of the stack.</li>\n<li><strong>Emitting INDENT and DEDENT:</strong> If the space count is greater than the current top, the new column count is pushed onto the stack and an <code>INDENT</code> token is emitted into the parser stream. If the column count is smaller, Python pops entries from the stack until a matching level is found, emitting one <code>DEDENT</code> token for each popped level. If no matching indentation level exists, Python immediately halts with an <code>IndentationError: unindent does not match any outer indentation level</code>.</li>\n<li><strong>Comment Stripping:</strong> When the tokenizer encounters a <code>#</code> character outside of a string literal, it discards every character up to the newline. Comments never produce tokens and do not occupy space in the compiled bytecode code object (<code>PyCodeObject</code>).</li>\n<li><strong>Docstrings as First-Class Attributes:</strong> Unlike comments, if a string literal appears as the first statement in a module, class, or function body, the bytecode compiler does not discard it. Instead, it assigns the string literal to the runtime attribute <code>__doc__</code>. This allows built-in utilities like <code>help()</code> and documentation generators like Sphinx to inspect docstrings at runtime.</li>\n</ol>\n"
+          "html": "<p>Indentation in Python is like paragraph indents in an essay: it visibly groups related thoughts together so everyone understands the hierarchy.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>first-program</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
         },
         {
           "type": "heading",
-          "text": "1.3 When to Use It"
+          "text": "🟢 Foundation: What is Python Syntax & Indentation?"
+        },
+        {
+          "type": "text",
+          "html": "<p>Indentation in Python is like paragraph indents in an essay: it visibly groups related thoughts together so everyone understands the hierarchy.</p>\n<p>In human language, grammar governs how words assemble into coherent sentences. If you violate grammar, listeners get</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟢 Simple Foundation Example:"
+        },
+        {
+          "type": "text",
+          "html": "<pre><code class=\"language-python\"></code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Clean, indented code"
+        },
+        {
+          "type": "text",
+          "html": "<p>if True:\n    print(&quot;Indented blocks define scope in Python!&quot;)</p>\n<pre><code></code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟡 Building Up: How It Works & Core Mechanics"
+        },
+        {
+          "type": "heading",
+          "text": "Practical Patterns & Usage"
+        },
+        {
+          "type": "text",
+          "html": "<p>confused. In programming, <strong>syntax</strong> represents the strict grammatical laws of a language: the exact arrangements of keywords, identifiers, operators, and whitespace that the interpreter accepts as valid instructions. A single instruction in Python is called a <strong>statement</strong>.</p>\n<p>While languages like C, Java, and JavaScript rely on semicolons </p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟢 Simple Foundation Example:"
+        },
+        {
+          "type": "text",
+          "html": "<pre><code class=\"language-python\"></code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Clean, indented code"
+        },
+        {
+          "type": "text",
+          "html": "<p>if True:\n    print(&quot;Indented blocks define scope in Python!&quot;)</p>\n<pre><code></code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟡 Building Up: How It Works & Core Mechanics"
+        },
+        {
+          "type": "heading",
+          "text": "Practical Patterns & Usage"
+        },
+        {
+          "type": "text",
+          "html": "<p>(<code>;</code>) to terminate statements and curly brackets (<code>{}</code>) to group code blocks, Python is deliberately line-oriented and uses <strong>indentation</strong> (leading whitespace) to denote block structure. When you indent a line by 4 spaces, you are telling Python: <em>&quot;This code is subordinate to the header line above it.&quot;</em></p>\n<p>Alongside executable syntax, Python provides <strong>comments</strong>—prose annotations prefixed by the hash symbol (<code>#</code>). Comments are completely invisible to the Python runtime; the tokenizer strips them out during the compilation stage. Comments exist purely for human comprehension, answering the critical question: <em>&quot;Why was this code written this way?&quot;</em></p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n<h3></h3>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
+        },
+        {
+          "type": "heading",
+          "text": "Deep Dive & Advanced Architecture"
+        },
+        {
+          "type": "heading",
+          "text": "🟢 Simple Foundation Example:"
+        },
+        {
+          "type": "text",
+          "html": "<pre><code class=\"language-python\"></code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Clean, indented code"
+        },
+        {
+          "type": "text",
+          "html": "<p>if True:\n    print(&quot;Indented blocks define scope in Python!&quot;)</p>\n<pre><code></code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟡 Building Up: How It Works & Core Mechanics"
+        },
+        {
+          "type": "heading",
+          "text": "How It Works Under the Hood"
+        },
+        {
+          "type": "text",
+          "html": "<p>When CPython reads a <code>.py</code> script, its lexical analyzer (tokenizer) converts source characters into a stream of semantic tokens. Indentation is tracked using an internal <strong>indentation stack</strong>:</p>\n<ol>\n<li><strong>Indentation Stack (<code>PyTokenizer</code>):</strong> The tokenizer maintains an array of integer column offsets initialized to <code>[0]</code>. When the scanner detects leading whitespace at the beginning of a logical line, it compares the space count against the</li>\n</ol>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
+        },
+        {
+          "type": "heading",
+          "text": "Deep Dive & Advanced Architecture"
+        },
+        {
+          "type": "text",
+          "html": "<p>top of the stack.\n2. <strong>Emitting INDENT and DEDENT:</strong> If the space count is greater than the current top, the new column count is pushed onto the stack and an <code>INDENT</code> token is emitted into the parser stream. If the column count is smaller, Python pops entries from the stack until a matching level is found, emitting one <code>DEDENT</code> token for each popped level. If no matching indentation level exists, Python immediately halts with an <code>IndentationError: unindent does not match any outer indentation level</code>.\n3. <strong>Comment Stripping:</strong> When the tokenizer encounters a <code>#</code> character outside of a string literal, it discards every character up to the newline. Comments never produce tokens and do not occupy space in the compiled bytecode code object (<code>PyCodeObject</code>).\n4. <strong>Docstrings as First-Class Attributes:</strong> Unlike comments, if a string literal appears as the first statement in a module, class, or function body, the bytecode compiler does not discard it. Instead, it assigns the string literal to the runtime attribute <code>__doc__</code>. This allows built-in utilities like <code>help()</code> and documentation generators like Sphinx to inspect docstrings at runtime.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Practical Applications & When to Use It"
         },
         {
           "type": "text",
@@ -1026,15 +1390,7 @@
         },
         {
           "type": "heading",
-          "text": "1.4 When NOT to Use It"
-        },
-        {
-          "type": "text",
-          "html": "<ul>\n<li><strong>Never Mix Tabs and Spaces:</strong> Mixing tabs and spaces creates invisible indentation mismatches that trigger fatal <code>TabError</code> exceptions in CPython.</li>\n<li><strong>Avoid Redundant Comments:</strong> Never write comments that merely repeat what the code obviously expresses (e.g., <code>x = x + 1  # add 1 to x</code>). Good comments explain the <em>why</em>, not the <em>what</em>.</li>\n<li><strong>Do Not Leave Dead Code in Comments:</strong> Avoid commenting out dozens of obsolete lines of code. Version control systems like Git track historical revisions reliably; dead code in comments creates confusion during security audits.</li>\n<li><strong>Avoid Backslash Line Continuations When Parentheses Work:</strong> While <code>\\</code> can split a line, trailing whitespace after the backslash causes a mysterious <code>SyntaxError</code>. Implicit continuation inside parentheses is safer and preferred by PEP 8.</li>\n</ul>\n"
-        },
-        {
-          "type": "heading",
-          "text": "1.5 Visual Diagram"
+          "text": "Architecture & Execution Flow"
         },
         {
           "type": "text",
@@ -1050,6 +1406,42 @@
         },
         {
           "type": "heading",
+          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
+        },
+        {
+          "type": "heading",
+          "text": "Edge Cases, Gotchas & When NOT to Use It"
+        },
+        {
+          "type": "text",
+          "html": "<ul>\n<li><strong>Never Mix Tabs and Spaces:</strong> Mixing tabs and spaces creates invisible indentation mismatches that trigger fatal <code>TabError</code> exceptions in CPython.</li>\n<li><strong>Avoid Redundant Comments:</strong> Never write comments that merely repeat what the code obviously expresses (e.g., <code>x = x + 1  # add 1 to x</code>). Good comments explain the <em>why</em>, not the <em>what</em>.</li>\n<li><strong>Do Not Leave Dead Code in Comments:</strong> Avoid commenting out dozens of obsolete lines of code. Version control systems like Git track historical revisions reliably; dead code in comments creates confusion during security audits.</li>\n<li><strong>Avoid Backslash Line Continuations When Parentheses Work:</strong> While <code>\\</code> can split a line, trailing whitespace after the backslash causes a mysterious <code>SyntaxError</code>. Implicit continuation inside parentheses is safer and preferred by PEP 8.</li>\n</ul>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Enterprise Scale Context"
+        },
+        {
+          "type": "text",
+          "html": "<p>PEP 8 guidelines enforced by linters (Ruff, Flake8) prevent indentation bugs in multi-million-line repositories at Meta and Stripe.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Enterprise Scale Context"
+        },
+        {
+          "type": "text",
+          "html": "<p>PEP 8 guidelines enforced by linters (Ruff, Flake8) prevent indentation bugs in multi-million-line repositories at Meta and Stripe.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Enterprise Scale Context"
+        },
+        {
+          "type": "text",
+          "html": "<p>PEP 8 guidelines enforced by linters (Ruff, Flake8) prevent indentation bugs in multi-million-line repositories at Meta and Stripe.</p>\n"
+        },
+        {
+          "type": "heading",
           "text": "Syntax Reference"
         },
         {
@@ -1058,7 +1450,7 @@
         },
         {
           "type": "heading",
-          "text": "Temperature Sensor Calibration Script with Clean PEP 8 Formatting"
+          "text": "🟢 Level 1 (Foundation): Temperature Sensor Calibration Script with Clean PEP 8 Formatting"
         },
         {
           "type": "text",
@@ -1068,7 +1460,7 @@
           "type": "code",
           "code": "# Sensor calibration calculation\nRAW_SENSOR_READING = 1024\nCALIBRATION_OFFSET = -24\nSCALING_FACTOR = 0.05\n\n# Compute calibrated temperature in Celsius\ncalibrated_temp = (RAW_SENSOR_READING + CALIBRATION_OFFSET) * SCALING_FACTOR\n\nprint(\"Raw Sensor Value:\", RAW_SENSOR_READING)\nprint(\"Offset Applied:\", CALIBRATION_OFFSET)\nprint(\"Calibrated Temp:\", round(calibrated_temp, 2), \"C\")\n",
           "runnable": true,
-          "caption": "Temperature Sensor Calibration Script with Clean PEP 8 Formatting"
+          "caption": "🟢 Level 1 (Foundation): Temperature Sensor Calibration Script with Clean PEP 8 Formatting"
         },
         {
           "type": "note",
@@ -1083,7 +1475,7 @@
         },
         {
           "type": "heading",
-          "text": "Financial Loan Risk Assessment Engine with Nested Indentation and Docstrings"
+          "text": "🟡 Level 2 (Building Up): Financial Loan Risk Assessment Engine with Nested Indentation and Docstrings"
         },
         {
           "type": "text",
@@ -1093,7 +1485,7 @@
           "type": "code",
           "code": "def evaluate_loan_risk(credit_score: int, annual_income: float, requested_amount: float) -> str:\n    \"\"\"\n    Evaluate loan application risk rating based on income and credit score.\n    \n    Returns 'LOW', 'MODERATE', or 'HIGH' risk tier.\n    \"\"\"\n    # High income to loan ratio threshold: 3x the requested amount\n    income_ratio = annual_income / requested_amount\n\n    if credit_score >= 720:\n        if income_ratio >= 3.0:\n            return \"LOW\"\n        else:\n            return \"MODERATE\"\n    elif credit_score >= 640:\n        return \"MODERATE\"\n    else:\n        return \"HIGH\"\n\napplicant_risk = evaluate_loan_risk(750, 95000.0, 25000.0)\nprint(\"Application Risk Assessment:\", applicant_risk)\nprint(\"Docstring inspect:\", evaluate_loan_risk.__doc__.strip().splitlines()[0])\n",
           "runnable": true,
-          "caption": "Financial Loan Risk Assessment Engine with Nested Indentation and Docstrings"
+          "caption": "🟡 Level 2 (Building Up): Financial Loan Risk Assessment Engine with Nested Indentation and Docstrings"
         },
         {
           "type": "note",
@@ -1108,7 +1500,7 @@
         },
         {
           "type": "heading",
-          "text": "Production Service Health Monitor with Explicit Continuation and Structured Docstrings"
+          "text": "🔴 Level 3 (Mastery): Production Service Health Monitor with Explicit Continuation and Structured Docstrings"
         },
         {
           "type": "text",
@@ -1118,7 +1510,7 @@
           "type": "code",
           "code": "# Long calculation using implicit line continuation inside parentheses\ntotal_system_latency_ms = (\n    12.4 +   # DNS resolution latency\n    45.2 +   # TLS handshake latency\n    88.6 +   # Database query duration\n    14.1     # Network egress transport\n)\n\nis_healthy = total_system_latency_ms < 200.0\n\nprint(\"Total Latency:\", round(total_system_latency_ms, 1), \"ms\")\nif is_healthy:\n    print(\"Service Status: HEALTHY (Latency within SLA threshold)\")\n",
           "runnable": true,
-          "caption": "Production Service Health Monitor with Explicit Continuation and Structured Docstrings"
+          "caption": "🔴 Level 3 (Mastery): Production Service Health Monitor with Explicit Continuation and Structured Docstrings"
         },
         {
           "type": "note",
@@ -1133,13 +1525,13 @@
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Unexpected Indentation (IndentationError)"
+          "text": "🟢 Beginner Pitfall: Unexpected Indentation (IndentationError)"
         },
         {
           "type": "code",
           "code": "print(\"Step 1\")\n    print(\"Step 2\")",
           "runnable": false,
-          "caption": "❌ Problematic Code: Unexpected Indentation (IndentationError)"
+          "caption": "❌ Problematic Code: 🟢 Beginner Pitfall: Unexpected Indentation (IndentationError)"
         },
         {
           "type": "note",
@@ -1156,17 +1548,17 @@
           "type": "code",
           "code": "print(\"Step 1\")\nprint(\"Step 2\")",
           "runnable": true,
-          "caption": "✅ Fix: Unexpected Indentation (IndentationError)"
+          "caption": "✅ Fix: 🟢 Beginner Pitfall: Unexpected Indentation (IndentationError)"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Inconsistent Tabs and Spaces (TabError)"
+          "text": "🟢 Beginner Pitfall: Inconsistent Tabs and Spaces (TabError)"
         },
         {
           "type": "code",
           "code": "def process():\n\tprint(\"Using Tab\")\n    print(\"Using Spaces\")",
           "runnable": false,
-          "caption": "❌ Problematic Code: Inconsistent Tabs and Spaces (TabError)"
+          "caption": "❌ Problematic Code: 🟢 Beginner Pitfall: Inconsistent Tabs and Spaces (TabError)"
         },
         {
           "type": "note",
@@ -1183,17 +1575,17 @@
           "type": "code",
           "code": "def process():\n    print(\"Using 4 Spaces\")\n    print(\"Using 4 Spaces\")",
           "runnable": true,
-          "caption": "✅ Fix: Inconsistent Tabs and Spaces (TabError)"
+          "caption": "✅ Fix: 🟢 Beginner Pitfall: Inconsistent Tabs and Spaces (TabError)"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Case-Sensitivity Identifier Misalignment"
+          "text": "🟡 Intermediate Pitfall: Case-Sensitivity Identifier Misalignment"
         },
         {
           "type": "code",
           "code": "server_port = 8080\nprint(\"Listening on:\", Server_Port)",
           "runnable": false,
-          "caption": "❌ Problematic Code: Case-Sensitivity Identifier Misalignment"
+          "caption": "❌ Problematic Code: 🟡 Intermediate Pitfall: Case-Sensitivity Identifier Misalignment"
         },
         {
           "type": "note",
@@ -1210,17 +1602,17 @@
           "type": "code",
           "code": "server_port = 8080\nprint(\"Listening on:\", server_port)",
           "runnable": true,
-          "caption": "✅ Fix: Case-Sensitivity Identifier Misalignment"
+          "caption": "✅ Fix: 🟡 Intermediate Pitfall: Case-Sensitivity Identifier Misalignment"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Misplaced Docstring Treated as Normal String"
+          "text": "🟡 Intermediate Pitfall: Misplaced Docstring Treated as Normal String"
         },
         {
           "type": "code",
           "code": "def calculate_tax(amount):\n    # Initial setup\n    rate = 0.08\n    \"\"\"Calculate total tax for order.\"\"\"\n    return amount * rate",
           "runnable": false,
-          "caption": "❌ Problematic Code: Misplaced Docstring Treated as Normal String"
+          "caption": "❌ Problematic Code: 🟡 Intermediate Pitfall: Misplaced Docstring Treated as Normal String"
         },
         {
           "type": "note",
@@ -1237,17 +1629,17 @@
           "type": "code",
           "code": "def calculate_tax(amount):\n    \"\"\"Calculate total tax for order.\"\"\"\n    rate = 0.08\n    return amount * rate",
           "runnable": true,
-          "caption": "✅ Fix: Misplaced Docstring Treated as Normal String"
+          "caption": "✅ Fix: 🟡 Intermediate Pitfall: Misplaced Docstring Treated as Normal String"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Invisible Trailing Whitespace After Backslash Continuation"
+          "text": "🔴 Advanced Pitfall: Invisible Trailing Whitespace After Backslash Continuation"
         },
         {
           "type": "code",
           "code": "total = 10 + 20 + \\ \n        30",
           "runnable": false,
-          "caption": "❌ Problematic Code: Invisible Trailing Whitespace After Backslash Continuation"
+          "caption": "❌ Problematic Code: 🔴 Advanced Pitfall: Invisible Trailing Whitespace After Backslash Continuation"
         },
         {
           "type": "note",
@@ -1264,17 +1656,17 @@
           "type": "code",
           "code": "total = (\n    10 + 20 +\n    30\n)",
           "runnable": true,
-          "caption": "✅ Fix: Invisible Trailing Whitespace After Backslash Continuation"
+          "caption": "✅ Fix: 🔴 Advanced Pitfall: Invisible Trailing Whitespace After Backslash Continuation"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Over-Commenting Obvious Code (Comment Noise)"
+          "text": "🔴 Advanced Pitfall: Over-Commenting Obvious Code (Comment Noise)"
         },
         {
           "type": "code",
           "code": "# Initialize i to zero\ni = 0\n# Loop while i is less than 10\nwhile i < 10:\n    # Increment i by 1\n    i = i + 1",
           "runnable": false,
-          "caption": "❌ Problematic Code: Over-Commenting Obvious Code (Comment Noise)"
+          "caption": "❌ Problematic Code: 🔴 Advanced Pitfall: Over-Commenting Obvious Code (Comment Noise)"
         },
         {
           "type": "note",
@@ -1291,17 +1683,17 @@
           "type": "code",
           "code": "# Retry up to 10 times to handle transient connection resets\ni = 0\nwhile i < 10:\n    i += 1",
           "runnable": true,
-          "caption": "✅ Fix: Over-Commenting Obvious Code (Comment Noise)"
+          "caption": "✅ Fix: 🔴 Advanced Pitfall: Over-Commenting Obvious Code (Comment Noise)"
         },
         {
           "type": "heading",
-          "text": "🌍 Real-World Example: Stripe API SDK Request Signing Header"
+          "text": "🟢 Simple Script: Stripe API SDK Request Signing Header"
         },
         {
           "type": "code",
           "code": "# Webhook signature validation\n# Stripe uses HMAC-SHA256 signatures to prevent replay attacks.\nAPI_VERSION = \"2024-06-20\"\nTIMESTAMP_TOLERANCE_SEC = 300  # 5-minute maximum drift window\n\nis_valid_timestamp = 1718900000 <= 1718900120 + TIMESTAMP_TOLERANCE_SEC\n\nif is_valid_timestamp:\n    # Proceed with cryptographic payload verification\n    print(\"Signature timestamp within tolerance window. Status: OK\")\n",
           "runnable": true,
-          "caption": "Stripe API SDK Request Signing Header"
+          "caption": "🟢 Simple Script: Stripe API SDK Request Signing Header"
         },
         {
           "type": "text",
@@ -1309,13 +1701,13 @@
         },
         {
           "type": "heading",
-          "text": "🌍 Real-World Example: NASA Deep-Space Telemetry Parsing Pipeline"
+          "text": "🟡 Scaled Service: NASA Deep-Space Telemetry Parsing Pipeline"
         },
         {
           "type": "code",
           "code": "# Downlink packet decompression ratio\nUNCOMPRESSED_FRAME_BYTES = 4096\nCOMPRESSED_PAYLOAD_BYTES = 512\n\ncompression_ratio = (\n    UNCOMPRESSED_FRAME_BYTES /\n    COMPRESSED_PAYLOAD_BYTES\n)\n\nprint(\"Deep Space Network Telemetry Frame:\")\nprint(\"Decompression Ratio:\", compression_ratio, \": 1\")\n",
           "runnable": true,
-          "caption": "NASA Deep-Space Telemetry Parsing Pipeline"
+          "caption": "🟡 Scaled Service: NASA Deep-Space Telemetry Parsing Pipeline"
         },
         {
           "type": "text",
@@ -1323,13 +1715,13 @@
         },
         {
           "type": "heading",
-          "text": "🌍 Real-World Example: Spotify Audio Feature Normalization Worker"
+          "text": "🔴 Enterprise Production: Spotify Audio Feature Normalization Worker"
         },
         {
           "type": "code",
           "code": "def normalize_loudness(decibels: float, max_db: float = 0.0, min_db: float = -60.0) -> float:\n    \"\"\"\n    Normalize raw track decibel levels to a standard unit scale [0.0, 1.0].\n    Used in recommendation similarity scoring vectors.\n    \"\"\"\n    # Clip and rescale to avoid division by zero\n    clamped_db = max(min_db, min(decibels, max_db))\n    return (clamped_db - min_db) / (max_db - min_db)\n\nscore = normalize_loudness(-15.0)\nprint(\"Normalized Audio Energy Score:\", round(score, 3))\n",
           "runnable": true,
-          "caption": "Spotify Audio Feature Normalization Worker"
+          "caption": "🔴 Enterprise Production: Spotify Audio Feature Normalization Worker"
         },
         {
           "type": "text",
@@ -1337,13 +1729,13 @@
         },
         {
           "type": "heading",
-          "text": "🌍 Real-World Example: Healthcare EHR HIPAA Access Audit Trail"
+          "text": "🔴 Enterprise Production: Healthcare EHR HIPAA Access Audit Trail"
         },
         {
           "type": "code",
           "code": "# HIPAA compliance access controller\n# Patient medical history access requires mandatory reason logging.\nDOCTOR_ROLE = \"ATTENDING_PHYSICIAN\"\ncurrent_role = \"ATTENDING_PHYSICIAN\"\n\nif current_role == DOCTOR_ROLE:\n    # Log access timestamp and authorization grant to audit ledger\n    print(\"AUDIT_LOG: Role ATTENDING_PHYSICIAN granted access to EHR medical chart.\")\n",
           "runnable": true,
-          "caption": "Healthcare EHR HIPAA Access Audit Trail"
+          "caption": "🔴 Enterprise Production: Healthcare EHR HIPAA Access Audit Trail"
         },
         {
           "type": "text",
@@ -1490,24 +1882,120 @@
       "minutes": 45,
       "blocks": [
         {
+          "type": "text",
+          "html": "<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>syntax-comments</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
+        },
+        {
           "type": "heading",
-          "text": "1.1 What Is a Variable and Constant?"
+          "text": "🟢 Foundation: What is Variables and Memory Labels?"
         },
         {
           "type": "text",
-          "html": "<p>In everyday language, we think of a variable as a labeled storage box: you take a physical box labeled <code>score</code>, place the number <code>10</code> inside it, and when you change the score to <code>15</code>, you throw out the old number and place the new number into the box. This is how languages like C or Pascal treat variables—as fixed memory addresses with static data types.</p>\n<p><strong>Python does not work this way.</strong> In Python, all data lives on the heap as an independent <strong>object</strong> (<code>PyObject</code>). A variable is not a box; it is a <strong>name tag</strong> (or pointer) tied by a string to that object. When you write <code>score = 10</code>, Python creates an integer object <code>10</code> in heap memory and ties the label <code>score</code> to it. When you subsequently write <code>score = 15</code>, Python does not alter the integer <code>10</code>; it creates a brand new integer object <code>15</code> and moves the <code>score</code> label to point to <code>15</code>.</p>\n<p>A <strong>constant</strong> is a variable whose value is intended to remain immutable throughout the entire runtime lifecycle of an application (such as <code>MAX_RETRIES = 5</code> or <code>PI = 3.14159</code>). While Python does not provide a native <code>const</code> keyword, professional developers signal constant intent by naming the identifier in <code>UPPER_SNAKE_CASE</code> and enforcing immutability using static type checkers (<code>typing.Final</code>).</p>\n"
+          "html": "<p>A variable is not a physical box that holds data; it is a sticky nametag pointing to an object floating in computer memory.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>syntax-comments</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
         },
         {
           "type": "heading",
-          "text": "1.2 How It Works (Under the Hood)"
+          "text": "🟢 Foundation: What is Variables and Memory Labels?"
         },
         {
           "type": "text",
-          "html": "<p>To understand Python variables at an expert level, inspect how CPython allocates and tracks memory:</p>\n<ol>\n<li><strong>The PyObject Header:</strong> Every object allocated in Python has a standard C header defined in <code>Include/object.h</code>:<ul>\n<li><code>ob_refcnt</code>: An integer reference count tracking how many variable names, lists, or frames currently point to this object.</li>\n<li><code>ob_type</code>: A pointer to the object&#39;s type descriptor (e.g., <code>&amp;PyLong_Type</code>, <code>&amp;PyUnicode_Type</code>), which determines its behavior and available methods.</li>\n</ul>\n</li>\n<li><strong>Symbol Tables and Bytecode:</strong> Inside a function frame, variable names are indexed in an internal array called <code>co_varnames</code>. When CPython compiles <code>x = 42</code>, it emits the bytecode instructions <code>LOAD_CONST 42</code> (pushing the object onto the evaluation stack) followed by <code>STORE_FAST 0 (x)</code> (storing the object pointer into local slot 0). This pointer assignment increments the object&#39;s <code>ob_refcnt</code> by 1.</li>\n<li><strong>Garbage Collection via Reference Counting:</strong> When a variable is rebound or goes out of scope, its pointer is removed and <code>ob_refcnt</code> decrements. When an object&#39;s reference count reaches zero (<code>ob_refcnt == 0</code>), CPython&#39;s memory allocator immediately deallocates its memory, returning it to the system pool.</li>\n<li><strong>Small Integer Caching:</strong> For optimization, CPython pre-allocates an array of small integer objects ranging from <code>-5</code> to <code>256</code> at interpreter startup. Any variable assigned to an integer in this range points to the exact same pre-existing <code>PyObject</code> singleton in memory (<code>id(a) == id(b)</code>).</li>\n</ol>\n"
+          "html": "<p>A variable is not a physical box that holds data; it is a sticky nametag pointing to an object floating in computer memory.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>syntax-comments</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
         },
         {
           "type": "heading",
-          "text": "1.3 When to Use It"
+          "text": "🟢 Foundation: What is Variables and Memory Labels?"
+        },
+        {
+          "type": "text",
+          "html": "<p>A variable is not a physical box that holds data; it is a sticky nametag pointing to an object floating in computer memory.</p>\n<p>In everyday language, we think of a variable as a labeled storage box: you take a physical box labeled <code>score</code>, place the number <code>10</code> inside it, and whe</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟢 Simple Foundation Example:"
+        },
+        {
+          "type": "text",
+          "html": "<pre><code class=\"language-python\">score = 100\nplayer_name = &quot;Maya&quot;\nprint(player_name, &quot;has&quot;, score, &quot;points&quot;)\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟡 Building Up: How It Works & Core Mechanics"
+        },
+        {
+          "type": "heading",
+          "text": "Practical Patterns & Usage"
+        },
+        {
+          "type": "text",
+          "html": "<p>n you change the score to <code>15</code>, you throw out the old number and place the new number into the box. This is how languages like C or Pascal treat variables—as fixed memory addresses with static data types.</p>\n<p><strong>Python does not work this way.</strong> In Python, all data lives on the heap as an independent <strong>object</strong> (<code>PyObject</code>). A </p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟢 Simple Foundation Example:"
+        },
+        {
+          "type": "text",
+          "html": "<pre><code class=\"language-python\">score = 100\nplayer_name = &quot;Maya&quot;\nprint(player_name, &quot;has&quot;, score, &quot;points&quot;)\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟡 Building Up: How It Works & Core Mechanics"
+        },
+        {
+          "type": "heading",
+          "text": "Practical Patterns & Usage"
+        },
+        {
+          "type": "text",
+          "html": "<p>variable is not a box; it is a <strong>name tag</strong> (or pointer) tied by a string to that object. When you write <code>score = 10</code>, Python creates an integer object <code>10</code> in heap memory and ties the label <code>score</code> to it. When you subsequently write <code>score = 15</code>, Python does not alter the integer <code>10</code>; it creates a brand new integer object <code>15</code> and moves the <code>score</code> label to point to <code>15</code>.</p>\n<p>A <strong>constant</strong> is a variable whose value is intended to remain immutable throughout the entire runtime lifecycle of an application (such as <code>MAX_RETRIES = 5</code> or <code>PI = 3.14159</code>). While Python does not provide a native <code>const</code> keyword, professional developers signal constant intent by naming the identifier in <code>UPPER_SNAKE_CASE</code> and enforcing immutability using static type checkers (<code>typing.Final</code>)</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
+        },
+        {
+          "type": "heading",
+          "text": "Deep Dive & Advanced Architecture"
+        },
+        {
+          "type": "text",
+          "html": "<p>.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟢 Simple Foundation Example:"
+        },
+        {
+          "type": "text",
+          "html": "<pre><code class=\"language-python\">score = 100\nplayer_name = &quot;Maya&quot;\nprint(player_name, &quot;has&quot;, score, &quot;points&quot;)\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟡 Building Up: How It Works & Core Mechanics"
+        },
+        {
+          "type": "heading",
+          "text": "How It Works Under the Hood"
+        },
+        {
+          "type": "text",
+          "html": "<p>To understand Python variables at an expert level, inspect how CPython allocates and tracks memory:</p>\n<ol>\n<li><strong>The PyObject Header:</strong> Every object allocated in Python has a standard C header defined in <code>Include/object.h</code>:<ul>\n<li><code>ob_refcnt</code>: An integer reference count tracking how many variable names, lists, or frames currently</li>\n</ul>\n</li>\n</ol>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
+        },
+        {
+          "type": "heading",
+          "text": "Deep Dive & Advanced Architecture"
+        },
+        {
+          "type": "text",
+          "html": "<p>point to this object.</p>\n<ul>\n<li><code>ob_type</code>: A pointer to the object&#39;s type descriptor (e.g., <code>&amp;PyLong_Type</code>, <code>&amp;PyUnicode_Type</code>), which determines its behavior and available methods.</li>\n</ul>\n<ol start=\"2\">\n<li><strong>Symbol Tables and Bytecode:</strong> Inside a function frame, variable names are indexed in an internal array called <code>co_varnames</code>. When CPython compiles <code>x = 42</code>, it emits the bytecode instructions <code>LOAD_CONST 42</code> (pushing the object onto the evaluation stack) followed by <code>STORE_FAST 0 (x)</code> (storing the object pointer into local slot 0). This pointer assignment increments the object&#39;s <code>ob_refcnt</code> by 1.</li>\n<li><strong>Garbage Collection via Reference Counting:</strong> When a variable is rebound or goes out of scope, its pointer is removed and <code>ob_refcnt</code> decrements. When an object&#39;s reference count reaches zero (<code>ob_refcnt == 0</code>), CPython&#39;s memory allocator immediately deallocates its memory, returning it to the system pool.</li>\n<li><strong>Small Integer Caching:</strong> For optimization, CPython pre-allocates an array of small integer objects ranging from <code>-5</code> to <code>256</code> at interpreter startup. Any variable assigned to an integer in this range points to the exact same pre-existing <code>PyObject</code> singleton in memory (<code>id(a) == id(b)</code>).</li>\n</ol>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Practical Applications & When to Use It"
         },
         {
           "type": "text",
@@ -1515,7 +2003,19 @@
         },
         {
           "type": "heading",
-          "text": "1.4 When NOT to Use It"
+          "text": "Architecture & Execution Flow"
+        },
+        {
+          "type": "text",
+          "html": "<pre><code>C-Style Memory Box Model (Fixed Address):\n[ Memory Address 0x7FFF00 ]\n+-------------------------+\n| Variable &#39;x&#39;: int = 42  |  &lt;- Value lives directly in the slot\n+-------------------------+\n\nPython Object-Reference Pointer Model (PyObject Heap):\nStack Frame (co_varnames)           Heap Memory Allocation\n+-----------------------+           +-----------------------------------+\n| Identifier: &#39;score&#39;   | --------&gt; | PyLongObject                      |\n| Pointer: 0x10A4B820   |           | ob_refcnt: 1                      |\n+-----------------------+           | ob_type: &lt;class &#39;int&#39;&gt;            |\n                                    | ob_digit: 42                      |\n                                    +-----------------------------------+\n                                                      ^\n+-----------------------+                             |\n| Identifier: &#39;backup&#39;  | ----------------------------+\n| Pointer: 0x10A4B820   |  (Both variables point to the exact same object!)\n+-----------------------+\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
+        },
+        {
+          "type": "heading",
+          "text": "Edge Cases, Gotchas & When NOT to Use It"
         },
         {
           "type": "text",
@@ -1523,11 +2023,27 @@
         },
         {
           "type": "heading",
-          "text": "1.5 Visual Diagram"
+          "text": "Enterprise Scale Context"
         },
         {
           "type": "text",
-          "html": "<pre><code>C-Style Memory Box Model (Fixed Address):\n[ Memory Address 0x7FFF00 ]\n+-------------------------+\n| Variable &#39;x&#39;: int = 42  |  &lt;- Value lives directly in the slot\n+-------------------------+\n\nPython Object-Reference Pointer Model (PyObject Heap):\nStack Frame (co_varnames)           Heap Memory Allocation\n+-----------------------+           +-----------------------------------+\n| Identifier: &#39;score&#39;   | --------&gt; | PyLongObject                      |\n| Pointer: 0x10A4B820   |           | ob_refcnt: 1                      |\n+-----------------------+           | ob_type: &lt;class &#39;int&#39;&gt;            |\n                                    | ob_digit: 42                      |\n                                    +-----------------------------------+\n                                                      ^\n+-----------------------+                             |\n| Identifier: &#39;backup&#39;  | ----------------------------+\n| Pointer: 0x10A4B820   |  (Both variables point to the exact same object!)\n+-----------------------+\n</code></pre>\n"
+          "html": "<p>CPython optimizes variable bindings using reference counting and internal object pools to achieve instant garbage collection.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Enterprise Scale Context"
+        },
+        {
+          "type": "text",
+          "html": "<p>CPython optimizes variable bindings using reference counting and internal object pools to achieve instant garbage collection.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Enterprise Scale Context"
+        },
+        {
+          "type": "text",
+          "html": "<p>CPython optimizes variable bindings using reference counting and internal object pools to achieve instant garbage collection.</p>\n"
         },
         {
           "type": "heading",
@@ -1539,7 +2055,7 @@
         },
         {
           "type": "heading",
-          "text": "E-Commerce Dynamic Cart & Inventory State Tracker"
+          "text": "🟢 Level 1 (Foundation): E-Commerce Dynamic Cart & Inventory State Tracker"
         },
         {
           "type": "text",
@@ -1549,7 +2065,7 @@
           "type": "code",
           "code": "# E-commerce shopping cart inventory tracker\nitem_name = \"Ergonomic Desk Chair\"\nunit_price = 199.99\nquantity = 2\nDISCOUNT_THRESHOLD_QTY = 3\nDISCOUNT_RATE = 0.10\n\nsubtotal = unit_price * quantity\nprint(\"Item:\", item_name)\nprint(\"Quantity:\", quantity)\nprint(\"Subtotal:\", round(subtotal, 2), \"USD\")\n\n# Customer increases quantity\nquantity += 2  # augmented assignment: quantity is now 4\nsubtotal = unit_price * quantity\n\nif quantity >= DISCOUNT_THRESHOLD_QTY:\n    discount_amount = subtotal * DISCOUNT_RATE\n    final_total = subtotal - discount_amount\n    print(\"Discount Applied (10%):\", round(discount_amount, 2), \"USD\")\n    print(\"Updated Total:\", round(final_total, 2), \"USD\")\n",
           "runnable": true,
-          "caption": "E-Commerce Dynamic Cart & Inventory State Tracker"
+          "caption": "🟢 Level 1 (Foundation): E-Commerce Dynamic Cart & Inventory State Tracker"
         },
         {
           "type": "note",
@@ -1564,7 +2080,7 @@
         },
         {
           "type": "heading",
-          "text": "Financial Currency Exchange with Multiple Assignment & Simultaneous Swap"
+          "text": "🟡 Level 2 (Building Up): Financial Currency Exchange with Multiple Assignment & Simultaneous Swap"
         },
         {
           "type": "text",
@@ -1574,7 +2090,7 @@
           "type": "code",
           "code": "# Currency order matching and multi-variable swap\nbase_currency, quote_currency = \"EUR\", \"USD\"\nbid_price, ask_price = 1.0850, 1.0855\n\nprint(f\"Original Market Pair: {base_currency}/{quote_currency}\")\nprint(f\"Bid: {bid_price} | Ask: {ask_price}\")\n\n# Simultaneous reciprocal swap\nbase_currency, quote_currency = quote_currency, base_currency\nbid_price, ask_price = round(1 / ask_price, 4), round(1 / bid_price, 4)\n\nprint(f\"Inverted Market Pair: {base_currency}/{quote_currency}\")\nprint(f\"Bid: {bid_price} | Ask: {ask_price}\")\n",
           "runnable": true,
-          "caption": "Financial Currency Exchange with Multiple Assignment & Simultaneous Swap"
+          "caption": "🟡 Level 2 (Building Up): Financial Currency Exchange with Multiple Assignment & Simultaneous Swap"
         },
         {
           "type": "note",
@@ -1589,7 +2105,7 @@
         },
         {
           "type": "heading",
-          "text": "Production Microservice Configuration with typing.Final and Environment Fallbacks"
+          "text": "🔴 Level 3 (Mastery): Production Microservice Configuration with typing.Final and Environment Fallbacks"
         },
         {
           "type": "text",
@@ -1599,7 +2115,7 @@
           "type": "code",
           "code": "from typing import Final\n\n# Production service runtime configuration\nSERVICE_NAME: Final[str] = \"payment-gateway\"\nMAX_RETRIES: Final[int] = 3\nTIMEOUT_SECONDS: Final[float] = 5.0\n\ncurrent_attempt = 1\nis_connected = False\n\nprint(f\"Initializing {SERVICE_NAME} (Max Retries: {MAX_RETRIES}, Timeout: {TIMEOUT_SECONDS}s)\")\nwhile current_attempt <= MAX_RETRIES and not is_connected:\n    print(f\"Attempt {current_attempt} of {MAX_RETRIES}...\")\n    if current_attempt == 2:\n        is_connected = True\n        print(f\"Successfully established connection on attempt {current_attempt}!\")\n    current_attempt += 1\n",
           "runnable": true,
-          "caption": "Production Microservice Configuration with typing.Final and Environment Fallbacks"
+          "caption": "🔴 Level 3 (Mastery): Production Microservice Configuration with typing.Final and Environment Fallbacks"
         },
         {
           "type": "note",
@@ -1614,13 +2130,13 @@
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Using Python Reserved Keywords as Variable Names"
+          "text": "🟢 Beginner Pitfall: Using Python Reserved Keywords as Variable Names"
         },
         {
           "type": "code",
           "code": "class = \"Mathematics 101\"\nfor = 5",
           "runnable": false,
-          "caption": "❌ Problematic Code: Using Python Reserved Keywords as Variable Names"
+          "caption": "❌ Problematic Code: 🟢 Beginner Pitfall: Using Python Reserved Keywords as Variable Names"
         },
         {
           "type": "note",
@@ -1637,17 +2153,17 @@
           "type": "code",
           "code": "course_class = \"Mathematics 101\"\nloop_iterations = 5",
           "runnable": true,
-          "caption": "✅ Fix: Using Python Reserved Keywords as Variable Names"
+          "caption": "✅ Fix: 🟢 Beginner Pitfall: Using Python Reserved Keywords as Variable Names"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Starting a Variable Name with a Digit"
+          "text": "🟢 Beginner Pitfall: Starting a Variable Name with a Digit"
         },
         {
           "type": "code",
           "code": "2nd_player = \"Marcus\"",
           "runnable": false,
-          "caption": "❌ Problematic Code: Starting a Variable Name with a Digit"
+          "caption": "❌ Problematic Code: 🟢 Beginner Pitfall: Starting a Variable Name with a Digit"
         },
         {
           "type": "note",
@@ -1664,17 +2180,17 @@
           "type": "code",
           "code": "player_2 = \"Marcus\"\n# or: second_player = \"Marcus\"",
           "runnable": true,
-          "caption": "✅ Fix: Starting a Variable Name with a Digit"
+          "caption": "✅ Fix: 🟢 Beginner Pitfall: Starting a Variable Name with a Digit"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Shadowing Built-in Function Names"
+          "text": "🟡 Intermediate Pitfall: Shadowing Built-in Function Names"
         },
         {
           "type": "code",
           "code": "list = [10, 20, 30]\n# Later in the code:\nnew_list = list(\"hello\")",
           "runnable": false,
-          "caption": "❌ Problematic Code: Shadowing Built-in Function Names"
+          "caption": "❌ Problematic Code: 🟡 Intermediate Pitfall: Shadowing Built-in Function Names"
         },
         {
           "type": "note",
@@ -1691,17 +2207,17 @@
           "type": "code",
           "code": "scores = [10, 20, 30]\nnew_list = list(\"hello\")",
           "runnable": true,
-          "caption": "✅ Fix: Shadowing Built-in Function Names"
+          "caption": "✅ Fix: 🟡 Intermediate Pitfall: Shadowing Built-in Function Names"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Assuming Assignment Copies Mutable Objects"
+          "text": "🟡 Intermediate Pitfall: Assuming Assignment Copies Mutable Objects"
         },
         {
           "type": "code",
           "code": "original = [1, 2, 3]\nclone = original\nclone.append(4)\nprint(original)  # Surprise: [1, 2, 3, 4]!",
           "runnable": false,
-          "caption": "❌ Problematic Code: Assuming Assignment Copies Mutable Objects"
+          "caption": "❌ Problematic Code: 🟡 Intermediate Pitfall: Assuming Assignment Copies Mutable Objects"
         },
         {
           "type": "note",
@@ -1718,17 +2234,17 @@
           "type": "code",
           "code": "original = [1, 2, 3]\nclone = original.copy()  # Explicit shallow copy\nclone.append(4)",
           "runnable": true,
-          "caption": "✅ Fix: Assuming Assignment Copies Mutable Objects"
+          "caption": "✅ Fix: 🟡 Intermediate Pitfall: Assuming Assignment Copies Mutable Objects"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Referencing a Variable Before Assignment (UnboundLocalError)"
+          "text": "🔴 Advanced Pitfall: Referencing a Variable Before Assignment (UnboundLocalError)"
         },
         {
           "type": "code",
           "code": "total = 100\ndef add_bonus():\n    total += 10\nadd_bonus()",
           "runnable": false,
-          "caption": "❌ Problematic Code: Referencing a Variable Before Assignment (UnboundLocalError)"
+          "caption": "❌ Problematic Code: 🔴 Advanced Pitfall: Referencing a Variable Before Assignment (UnboundLocalError)"
         },
         {
           "type": "note",
@@ -1745,17 +2261,17 @@
           "type": "code",
           "code": "total = 100\ndef add_bonus(current_total):\n    return current_total + 10\ntotal = add_bonus(total)",
           "runnable": true,
-          "caption": "✅ Fix: Referencing a Variable Before Assignment (UnboundLocalError)"
+          "caption": "✅ Fix: 🔴 Advanced Pitfall: Referencing a Variable Before Assignment (UnboundLocalError)"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Accidental Global Constant Mutation"
+          "text": "🔴 Advanced Pitfall: Accidental Global Constant Mutation"
         },
         {
           "type": "code",
           "code": "TAX_RATE = 0.08\n# In order calculation:\nTAX_RATE = 0.05  # BAD: Mutating a constant identifier",
           "runnable": false,
-          "caption": "❌ Problematic Code: Accidental Global Constant Mutation"
+          "caption": "❌ Problematic Code: 🔴 Advanced Pitfall: Accidental Global Constant Mutation"
         },
         {
           "type": "note",
@@ -1772,17 +2288,17 @@
           "type": "code",
           "code": "TAX_RATE = 0.08\nspecial_tax_rate = 0.05  # Use a separate descriptive local variable",
           "runnable": true,
-          "caption": "✅ Fix: Accidental Global Constant Mutation"
+          "caption": "✅ Fix: 🔴 Advanced Pitfall: Accidental Global Constant Mutation"
         },
         {
           "type": "heading",
-          "text": "🌍 Real-World Example: Stripe Checkout Session State Manager"
+          "text": "🟢 Simple Script: Stripe Checkout Session State Manager"
         },
         {
           "type": "code",
           "code": "# Stripe checkout session state machine\ncheckout_session_id = \"cs_live_981a2bc4\"\ncurrency = \"USD\"\norder_amount_cents = 4999\nis_payment_captured = False\n\n# Webhook event: payment authorized\nis_payment_captured = True\n\nprint(\"SESSION:\", checkout_session_id)\nprint(\"AMOUNT:\", order_amount_cents / 100, currency)\nprint(\"CAPTURED:\", is_payment_captured)\n",
           "runnable": true,
-          "caption": "Stripe Checkout Session State Manager"
+          "caption": "🟢 Simple Script: Stripe Checkout Session State Manager"
         },
         {
           "type": "text",
@@ -1790,13 +2306,13 @@
         },
         {
           "type": "heading",
-          "text": "🌍 Real-World Example: AWS Lambda Runtime Environment Configuration"
+          "text": "🟡 Scaled Service: AWS Lambda Runtime Environment Configuration"
         },
         {
           "type": "code",
           "code": "from typing import Final\n\nREGION_NAME: Final[str] = \"us-east-1\"\nMEMORY_LIMIT_MB: Final[int] = 512\nCOLD_START_TIMEOUT_MS: Final[int] = 3000\n\nexecution_count = 0\nexecution_count += 1  # Warm container invocation reuse\n\nprint(f\"Lambda Worker in {REGION_NAME} | Memory: {MEMORY_LIMIT_MB}MB | Invocations: {execution_count}\")\n",
           "runnable": true,
-          "caption": "AWS Lambda Runtime Environment Configuration"
+          "caption": "🟡 Scaled Service: AWS Lambda Runtime Environment Configuration"
         },
         {
           "type": "text",
@@ -1804,13 +2320,13 @@
         },
         {
           "type": "heading",
-          "text": "🌍 Real-World Example: Train-Test Dataset Split Ratio Constants"
+          "text": "🔴 Enterprise Production: Train-Test Dataset Split Ratio Constants"
         },
         {
           "type": "code",
           "code": "RANDOM_SEED = 42\nTRAIN_SPLIT_RATIO = 0.80\nTEST_SPLIT_RATIO = 0.20\nTOTAL_RECORDS = 100_000\n\ntrain_count = int(TOTAL_RECORDS * TRAIN_SPLIT_RATIO)\ntest_count = int(TOTAL_RECORDS * TEST_SPLIT_RATIO)\n\nprint(\"Training Records:\", train_count)\nprint(\"Testing Records:\", test_count)\n",
           "runnable": true,
-          "caption": "Train-Test Dataset Split Ratio Constants"
+          "caption": "🔴 Enterprise Production: Train-Test Dataset Split Ratio Constants"
         },
         {
           "type": "text",
@@ -1818,13 +2334,13 @@
         },
         {
           "type": "heading",
-          "text": "🌍 Real-World Example: OAuth 2.0 Token Refresh Lifespan Tracker"
+          "text": "🔴 Enterprise Production: OAuth 2.0 Token Refresh Lifespan Tracker"
         },
         {
           "type": "code",
           "code": "ACCESS_TOKEN_LIFESPAN_SEC = 3600\nREFRESH_TOKEN_LIFESPAN_SEC = 86400 * 30  # 30 days\n\nelapsed_token_age_sec = 3500\nrequires_refresh = elapsed_token_age_sec >= ACCESS_TOKEN_LIFESPAN_SEC - 300\n\nprint(\"Token Age:\", elapsed_token_age_sec, \"s\")\nprint(\"Refresh Required (Within 5m buffer):\", requires_refresh)\n",
           "runnable": true,
-          "caption": "OAuth 2.0 Token Refresh Lifespan Tracker"
+          "caption": "🔴 Enterprise Production: OAuth 2.0 Token Refresh Lifespan Tracker"
         },
         {
           "type": "text",
@@ -1971,24 +2487,120 @@
       "minutes": 45,
       "blocks": [
         {
+          "type": "text",
+          "html": "<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>variables-constants</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
+        },
+        {
           "type": "heading",
-          "text": "1.1 What Are Data Types and Type Conversion?"
+          "text": "🟢 Foundation: What is Core Data Types & Type Casting?"
         },
         {
           "type": "text",
-          "html": "<p>In computer science, a <strong>data type</strong> is an architectural classification that tells the computer how to interpret raw binary bits in memory, how much storage to allocate, and what operations are legally permitted on that value. For example, adding two integers (<code>10 + 20 = 30</code>) executes binary arithmetic, whereas adding two strings (<code>&quot;10&quot; + &quot;20&quot; = &quot;1020&quot;</code>) performs textual concatenation.</p>\n<p>Python provides four fundamental scalar types:</p>\n<ol>\n<li><code>int</code>: Integers (whole numbers without fractional components, e.g. <code>-42</code>, <code>0</code>, <code>1000</code>).</li>\n<li><code>float</code>: Floating-point numbers representing real numbers with decimals (e.g. <code>3.14159</code>, <code>-0.05</code>).</li>\n<li><code>str</code>: Unicode text sequences enclosed in quotes (e.g. <code>&quot;Hello&quot;</code>, <code>&#39;Python&#39;</code>).</li>\n<li><code>bool</code>: Boolean logical flags, which can strictly be either <code>True</code> or <code>False</code>.</li>\n</ol>\n<p>Because Python is <strong>dynamically typed</strong>, variable types are inferred automatically at runtime. However, Python is also <strong>strongly typed</strong>, meaning the interpreter strictly forbids nonsensical operations between incompatible types (e.g. <code>&quot;Price: &quot; + 50</code> raises a <code>TypeError</code>). To bridge different domains, developers use <strong>type conversion</strong>: converting a value from one type to another either implicitly (automatic promotion) or explicitly (casting).</p>\n"
+          "html": "<p>Data types are like measuring units in science: you cannot add 5 meters to 3 kilograms without first converting them into compatible units.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>variables-constants</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
         },
         {
           "type": "heading",
-          "text": "1.2 How It Works (Under the Hood)"
+          "text": "🟢 Foundation: What is Core Data Types & Type Casting?"
         },
         {
           "type": "text",
-          "html": "<p>Understanding Python&#39;s internal type architecture reveals why CPython behaves as it does:</p>\n<ol>\n<li><strong>Arbitrary-Precision Integers (<code>PyLongObject</code>):</strong> Unlike C, Java, or Rust—where integers overflow when exceeding 32 or 64 bits—CPython integers have arbitrary precision. CPython stores integers as variable-length arrays of 30-bit digits (<code>ob_digit[]</code>). As an integer grows beyond $2^{30}$, Python automatically allocates additional digits in memory, meaning integer overflow is impossible in pure Python.</li>\n<li><strong>IEEE 754 Floating-Point (<code>PyFloatObject</code>):</strong> Python floats are implemented directly on top of C&#39;s 64-bit <code>double</code> (IEEE 754 standard: 1 sign bit, 11 exponent bits, 52 fraction bits). Because binary floating-point cannot represent certain base-10 fractions exactly (such as $0.1$ or $0.2$), expressions like <code>0.1 + 0.2</code> yield <code>0.30000000000000004</code>. For financial applications where exact decimal representation is mandatory, Python provides the standard library <code>decimal.Decimal</code> module.</li>\n<li><strong>Booleans Subclass Integers:</strong> In CPython, <code>bool</code> is explicitly a subclass of <code>int</code>. <code>True</code> is an integer singleton with value <code>1</code>, and <code>False</code> has value <code>0</code>. This is why <code>True + True == 2</code> evaluates successfully in Python.</li>\n<li><strong>Truth Value Testing (Truthiness):</strong> When any Python object is passed to <code>bool(x)</code> or used in an <code>if x:</code> check, CPython invokes the object&#39;s <code>__bool__()</code> magic method, falling back to <code>__len__()</code> if <code>__bool__()</code> is not defined. Zero numbers (<code>0</code>, <code>0.0</code>), empty strings (<code>&quot;&quot;</code>), empty collections (<code>[]</code>, <code>{}</code>), and <code>None</code> return <code>False</code>. All other values evaluate to <code>True</code>.</li>\n</ol>\n"
+          "html": "<p>Data types are like measuring units in science: you cannot add 5 meters to 3 kilograms without first converting them into compatible units.</p>\n<blockquote>\n<p>💡 <strong>Prerequisites</strong>: <code>variables-constants</code>\n🎯 <strong>Learning Ladder</strong>: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)</p>\n</blockquote>\n"
         },
         {
           "type": "heading",
-          "text": "1.3 When to Use It"
+          "text": "🟢 Foundation: What is Core Data Types & Type Casting?"
+        },
+        {
+          "type": "text",
+          "html": "<p>Data types are like measuring units in science: you cannot add 5 meters to 3 kilograms without first converting them into compatible units.</p>\n<p>In computer science, a <strong>data type</strong> is an architectural classification that tells the computer how to int</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟢 Simple Foundation Example:"
+        },
+        {
+          "type": "text",
+          "html": "<pre><code class=\"language-python\">age_str = &quot;25&quot;\nage = int(age_str)  # Convert text to integer\nprint(&quot;Next year age:&quot;, age + 1)\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟡 Building Up: How It Works & Core Mechanics"
+        },
+        {
+          "type": "heading",
+          "text": "Practical Patterns & Usage"
+        },
+        {
+          "type": "text",
+          "html": "<p>erpret raw binary bits in memory, how much storage to allocate, and what operations are legally permitted on that value. For example, adding two integers (<code>10 + 20 = 30</code>) executes binary arithmetic, whereas adding two strings (<code>&quot;10&quot; + &quot;20&quot; = &quot;1020&quot;</code>) performs textual concatenation.</p>\n<p>Python provides four fundamental scalar types:</p>\n<ol>\n<li><code>int</code>: Intege</li>\n</ol>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟢 Simple Foundation Example:"
+        },
+        {
+          "type": "text",
+          "html": "<pre><code class=\"language-python\">age_str = &quot;25&quot;\nage = int(age_str)  # Convert text to integer\nprint(&quot;Next year age:&quot;, age + 1)\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟡 Building Up: How It Works & Core Mechanics"
+        },
+        {
+          "type": "heading",
+          "text": "Practical Patterns & Usage"
+        },
+        {
+          "type": "text",
+          "html": "<p>rs (whole numbers without fractional components, e.g. <code>-42</code>, <code>0</code>, <code>1000</code>).\n2. <code>float</code>: Floating-point numbers representing real numbers with decimals (e.g. <code>3.14159</code>, <code>-0.05</code>).\n3. <code>str</code>: Unicode text sequences enclosed in quotes (e.g. <code>&quot;Hello&quot;</code>, <code>&#39;Python&#39;</code>).\n4. <code>bool</code>: Boolean logical flags, which can strictly be either <code>True</code> or <code>False</code>.</p>\n<p>Because Python is <strong>dynamically typed</strong>, variable types are inferred automatically at runtime. However, Python is also <strong>strongly typed</strong>, meaning the interpreter strictly forbids nonsensical operations between incompatible types (e.g. <code>&quot;Price: &quot; + 50</code> raises a <code>TypeError</code>). To bridge different domains, developers use <strong>type conversion</strong>: converting a value from one type to another either i</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
+        },
+        {
+          "type": "heading",
+          "text": "Deep Dive & Advanced Architecture"
+        },
+        {
+          "type": "text",
+          "html": "<p>mplicitly (automatic promotion) or explicitly (casting).</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟢 Simple Foundation Example:"
+        },
+        {
+          "type": "text",
+          "html": "<pre><code class=\"language-python\">age_str = &quot;25&quot;\nage = int(age_str)  # Convert text to integer\nprint(&quot;Next year age:&quot;, age + 1)\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🟡 Building Up: How It Works & Core Mechanics"
+        },
+        {
+          "type": "heading",
+          "text": "How It Works Under the Hood"
+        },
+        {
+          "type": "text",
+          "html": "<p>Understanding Python&#39;s internal type architecture reveals why CPython behaves as it does:</p>\n<ol>\n<li><strong>Arbitrary-Precision Integers (<code>PyLongObject</code>):</strong> Unlike C, Java, or Rust—where integers overflow when exceeding 32 or 64 bits—CPython integers have arbitrary precision. CPython stores integers a</li>\n</ol>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
+        },
+        {
+          "type": "heading",
+          "text": "Deep Dive & Advanced Architecture"
+        },
+        {
+          "type": "text",
+          "html": "<p>s variable-length arrays of 30-bit digits (<code>ob_digit[]</code>). As an integer grows beyond $2^{30}$, Python automatically allocates additional digits in memory, meaning integer overflow is impossible in pure Python.\n2. <strong>IEEE 754 Floating-Point (<code>PyFloatObject</code>):</strong> Python floats are implemented directly on top of C&#39;s 64-bit <code>double</code> (IEEE 754 standard: 1 sign bit, 11 exponent bits, 52 fraction bits). Because binary floating-point cannot represent certain base-10 fractions exactly (such as $0.1$ or $0.2$), expressions like <code>0.1 + 0.2</code> yield <code>0.30000000000000004</code>. For financial applications where exact decimal representation is mandatory, Python provides the standard library <code>decimal.Decimal</code> module.\n3. <strong>Booleans Subclass Integers:</strong> In CPython, <code>bool</code> is explicitly a subclass of <code>int</code>. <code>True</code> is an integer singleton with value <code>1</code>, and <code>False</code> has value <code>0</code>. This is why <code>True + True == 2</code> evaluates successfully in Python.\n4. <strong>Truth Value Testing (Truthiness):</strong> When any Python object is passed to <code>bool(x)</code> or used in an <code>if x:</code> check, CPython invokes the object&#39;s <code>__bool__()</code> magic method, falling back to <code>__len__()</code> if <code>__bool__()</code> is not defined. Zero numbers (<code>0</code>, <code>0.0</code>), empty strings (<code>&quot;&quot;</code>), empty collections (<code>[]</code>, <code>{}</code>), and <code>None</code> return <code>False</code>. All other values evaluate to <code>True</code>.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Practical Applications & When to Use It"
         },
         {
           "type": "text",
@@ -1996,7 +2608,19 @@
         },
         {
           "type": "heading",
-          "text": "1.4 When NOT to Use It"
+          "text": "Architecture & Execution Flow"
+        },
+        {
+          "type": "text",
+          "html": "<pre><code>Incoming External Payload (Network/File/API):\n[ Raw String Literal: &quot;104.50&quot; ]\n               |\n               v [Explicit Casting Function: float()]\n+--------------------------------------------------------------+\n| CPython Memory Allocation: PyFloatObject                     |\n| - ob_refcnt: 1                                               |\n| - ob_type: &lt;class &#39;float&#39;&gt;                                   |\n| - ob_fval: 104.50 (64-bit IEEE 754 floating point double)    |\n+--------------------------------------------------------------+\n               |\n               v [Implicit Type Promotion: + 5 (int)]\n+--------------------------------------------------------------+\n| Binary Operation: float.__add__(104.50, float(5))            |\n| Python automatically promotes integer 5 -&gt; 5.0               |\n| Result: 109.50 (&lt;class &#39;float&#39;&gt;)                             |\n+--------------------------------------------------------------+\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🔴 Mastery: Advanced Patterns & Deep Dive"
+        },
+        {
+          "type": "heading",
+          "text": "Edge Cases, Gotchas & When NOT to Use It"
         },
         {
           "type": "text",
@@ -2004,11 +2628,27 @@
         },
         {
           "type": "heading",
-          "text": "1.5 Visual Diagram"
+          "text": "Enterprise Scale Context"
         },
         {
           "type": "text",
-          "html": "<pre><code>Incoming External Payload (Network/File/API):\n[ Raw String Literal: &quot;104.50&quot; ]\n               |\n               v [Explicit Casting Function: float()]\n+--------------------------------------------------------------+\n| CPython Memory Allocation: PyFloatObject                     |\n| - ob_refcnt: 1                                               |\n| - ob_type: &lt;class &#39;float&#39;&gt;                                   |\n| - ob_fval: 104.50 (64-bit IEEE 754 floating point double)    |\n+--------------------------------------------------------------+\n               |\n               v [Implicit Type Promotion: + 5 (int)]\n+--------------------------------------------------------------+\n| Binary Operation: float.__add__(104.50, float(5))            |\n| Python automatically promotes integer 5 -&gt; 5.0               |\n| Result: 109.50 (&lt;class &#39;float&#39;&gt;)                             |\n+--------------------------------------------------------------+\n</code></pre>\n"
+          "html": "<p>High-throughput APIs (FastAPI, Pydantic) validate and cast millions of JSON request fields into typed Python primitives per second.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Enterprise Scale Context"
+        },
+        {
+          "type": "text",
+          "html": "<p>High-throughput APIs (FastAPI, Pydantic) validate and cast millions of JSON request fields into typed Python primitives per second.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Enterprise Scale Context"
+        },
+        {
+          "type": "text",
+          "html": "<p>High-throughput APIs (FastAPI, Pydantic) validate and cast millions of JSON request fields into typed Python primitives per second.</p>\n"
         },
         {
           "type": "heading",
@@ -2020,7 +2660,7 @@
         },
         {
           "type": "heading",
-          "text": "User Input Simulation and Explicit Type Casting"
+          "text": "🟢 Level 1 (Foundation): User Input Simulation and Explicit Type Casting"
         },
         {
           "type": "text",
@@ -2030,7 +2670,7 @@
           "type": "code",
           "code": "# User input simulation and explicit casting\nraw_unit_price = \"49.95\"\nraw_quantity = \"3\"\nraw_is_member = \"True\"\n\n# Explicit casting\nunit_price = float(raw_unit_price)\nquantity = int(raw_quantity)\nis_member = (raw_is_member == \"True\")\n\nsubtotal = unit_price * quantity\nprint(\"Unit Price:\", unit_price, type(unit_price))\nprint(\"Quantity:\", quantity, type(quantity))\nprint(\"Subtotal:\", round(subtotal, 2), \"USD\")\nprint(\"Member Status:\", is_member, type(is_member))\n",
           "runnable": true,
-          "caption": "User Input Simulation and Explicit Type Casting"
+          "caption": "🟢 Level 1 (Foundation): User Input Simulation and Explicit Type Casting"
         },
         {
           "type": "note",
@@ -2045,7 +2685,7 @@
         },
         {
           "type": "heading",
-          "text": "Defensive Ingestion Pipeline with ValueError Exception Handling"
+          "text": "🟡 Level 2 (Building Up): Defensive Ingestion Pipeline with ValueError Exception Handling"
         },
         {
           "type": "text",
@@ -2055,7 +2695,7 @@
           "type": "code",
           "code": "# Safe parsing with error handling\ndef parse_sensor_reading(raw_reading: str) -> float | None:\n    \"\"\"Safely parse incoming raw sensor string into a float.\"\"\"\n    try:\n        return float(raw_reading.strip())\n    except ValueError:\n        return None\n\nreadings = [\"  23.5 \", \"N/A\", \"101.4\", \"ERROR_SENSOR\", \"0.0\"]\nvalid_readings = []\n\nfor r in readings:\n    val = parse_sensor_reading(r)\n    if val is not None:\n        valid_readings.append(val)\n    else:\n        print(f\"Skipped invalid sensor reading: '{r}'\")\n\nprint(\"Valid Readings:\", valid_readings)\nprint(\"Average:\", round(sum(valid_readings) / len(valid_readings), 2))\n",
           "runnable": true,
-          "caption": "Defensive Ingestion Pipeline with ValueError Exception Handling"
+          "caption": "🟡 Level 2 (Building Up): Defensive Ingestion Pipeline with ValueError Exception Handling"
         },
         {
           "type": "note",
@@ -2070,7 +2710,7 @@
         },
         {
           "type": "heading",
-          "text": "Financial Exact Decimal vs IEEE 754 Floating-Point Comparison"
+          "text": "🔴 Level 3 (Mastery): Financial Exact Decimal vs IEEE 754 Floating-Point Comparison"
         },
         {
           "type": "text",
@@ -2080,7 +2720,7 @@
           "type": "code",
           "code": "from decimal import Decimal\n\n# IEEE 754 float precision artifact\nfloat_sum = 0.1 + 0.1 + 0.1\nprint(\"Standard Float Sum:\", float_sum)\nprint(\"Is float exactly 0.3?:\", float_sum == 0.3)\n\n# Decimal exact arithmetic\ndec_sum = Decimal(\"0.1\") + Decimal(\"0.1\") + Decimal(\"0.1\")\nprint(\"Decimal Exact Sum:\", dec_sum)\nprint(\"Is Decimal exactly 0.3?:\", dec_sum == Decimal(\"0.3\"))\n",
           "runnable": true,
-          "caption": "Financial Exact Decimal vs IEEE 754 Floating-Point Comparison"
+          "caption": "🔴 Level 3 (Mastery): Financial Exact Decimal vs IEEE 754 Floating-Point Comparison"
         },
         {
           "type": "note",
@@ -2095,13 +2735,13 @@
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Assuming bool('False') Evaluates to False"
+          "text": "🟢 Beginner Pitfall: Assuming bool('False') Evaluates to False"
         },
         {
           "type": "code",
           "code": "user_input = \"False\"\nis_enabled = bool(user_input)\nprint(is_enabled)",
           "runnable": false,
-          "caption": "❌ Problematic Code: Assuming bool('False') Evaluates to False"
+          "caption": "❌ Problematic Code: 🟢 Beginner Pitfall: Assuming bool('False') Evaluates to False"
         },
         {
           "type": "note",
@@ -2118,17 +2758,17 @@
           "type": "code",
           "code": "user_input = \"False\"\nis_enabled = (user_input.strip().lower() == \"true\")\nprint(is_enabled)",
           "runnable": true,
-          "caption": "✅ Fix: Assuming bool('False') Evaluates to False"
+          "caption": "✅ Fix: 🟢 Beginner Pitfall: Assuming bool('False') Evaluates to False"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Truncation Instead of Rounding with int()"
+          "text": "🟢 Beginner Pitfall: Truncation Instead of Rounding with int()"
         },
         {
           "type": "code",
           "code": "rating = 4.9\nstars = int(rating)\nprint(stars)  # Displays 4 instead of 5!",
           "runnable": false,
-          "caption": "❌ Problematic Code: Truncation Instead of Rounding with int()"
+          "caption": "❌ Problematic Code: 🟢 Beginner Pitfall: Truncation Instead of Rounding with int()"
         },
         {
           "type": "note",
@@ -2145,17 +2785,17 @@
           "type": "code",
           "code": "rating = 4.9\nstars = round(rating)  # Returns 5",
           "runnable": true,
-          "caption": "✅ Fix: Truncation Instead of Rounding with int()"
+          "caption": "✅ Fix: 🟢 Beginner Pitfall: Truncation Instead of Rounding with int()"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Direct String Concatenation with Numbers (TypeError)"
+          "text": "🟡 Intermediate Pitfall: Direct String Concatenation with Numbers (TypeError)"
         },
         {
           "type": "code",
           "code": "port = 8080\nurl = \"http://localhost:\" + port",
           "runnable": false,
-          "caption": "❌ Problematic Code: Direct String Concatenation with Numbers (TypeError)"
+          "caption": "❌ Problematic Code: 🟡 Intermediate Pitfall: Direct String Concatenation with Numbers (TypeError)"
         },
         {
           "type": "note",
@@ -2172,17 +2812,17 @@
           "type": "code",
           "code": "port = 8080\nurl = f\"http://localhost:{port}\"  # Recommended: f-string\n# Alternative: url = \"http://localhost:\" + str(port)",
           "runnable": true,
-          "caption": "✅ Fix: Direct String Concatenation with Numbers (TypeError)"
+          "caption": "✅ Fix: 🟡 Intermediate Pitfall: Direct String Concatenation with Numbers (TypeError)"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Unchecked ValueError on Malformed Numeric Strings"
+          "text": "🟡 Intermediate Pitfall: Unchecked ValueError on Malformed Numeric Strings"
         },
         {
           "type": "code",
           "code": "user_age = int(\"twenty-five\")",
           "runnable": false,
-          "caption": "❌ Problematic Code: Unchecked ValueError on Malformed Numeric Strings"
+          "caption": "❌ Problematic Code: 🟡 Intermediate Pitfall: Unchecked ValueError on Malformed Numeric Strings"
         },
         {
           "type": "note",
@@ -2199,17 +2839,17 @@
           "type": "code",
           "code": "raw_input = \"twenty-five\"\ntry:\n    user_age = int(raw_input)\nexcept ValueError:\n    user_age = 0  # Default fallback",
           "runnable": true,
-          "caption": "✅ Fix: Unchecked ValueError on Malformed Numeric Strings"
+          "caption": "✅ Fix: 🟡 Intermediate Pitfall: Unchecked ValueError on Malformed Numeric Strings"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Mixing Division Operators (/ vs //)"
+          "text": "🔴 Advanced Pitfall: Mixing Division Operators (/ vs //)"
         },
         {
           "type": "code",
           "code": "page_index = 10 / 2\n# Using float as a list index:\nitems[page_index]",
           "runnable": false,
-          "caption": "❌ Problematic Code: Mixing Division Operators (/ vs //)"
+          "caption": "❌ Problematic Code: 🔴 Advanced Pitfall: Mixing Division Operators (/ vs //)"
         },
         {
           "type": "note",
@@ -2226,17 +2866,17 @@
           "type": "code",
           "code": "page_index = 10 // 2  # Floor division produces int 5\nitems[page_index]",
           "runnable": true,
-          "caption": "✅ Fix: Mixing Division Operators (/ vs //)"
+          "caption": "✅ Fix: 🔴 Advanced Pitfall: Mixing Division Operators (/ vs //)"
         },
         {
           "type": "heading",
-          "text": "⚠ Common Pitfall: Floating-Point Precision Mismatch in Equality Checks"
+          "text": "🔴 Advanced Pitfall: Floating-Point Precision Mismatch in Equality Checks"
         },
         {
           "type": "code",
           "code": "if 0.1 + 0.2 == 0.3:\n    print(\"Match\")",
           "runnable": false,
-          "caption": "❌ Problematic Code: Floating-Point Precision Mismatch in Equality Checks"
+          "caption": "❌ Problematic Code: 🔴 Advanced Pitfall: Floating-Point Precision Mismatch in Equality Checks"
         },
         {
           "type": "note",
@@ -2253,17 +2893,17 @@
           "type": "code",
           "code": "import math\nif math.isclose(0.1 + 0.2, 0.3):\n    print(\"Match\")",
           "runnable": true,
-          "caption": "✅ Fix: Floating-Point Precision Mismatch in Equality Checks"
+          "caption": "✅ Fix: 🔴 Advanced Pitfall: Floating-Point Precision Mismatch in Equality Checks"
         },
         {
           "type": "heading",
-          "text": "🌍 Real-World Example: Stripe Webhook Event Amount Deserializer"
+          "text": "🟢 Simple Script: Stripe Webhook Event Amount Deserializer"
         },
         {
           "type": "code",
           "code": "payload_amount_str = \"12500\"  # $125.00 in cents\npayload_currency = \"usd\"\n\namount_cents = int(payload_amount_str)\namount_dollars = amount_cents / 100\n\nprint(\"Transacted Cents:\", amount_cents, type(amount_cents))\nprint(\"Display Dollars:\", f\"${amount_dollars:.2f}\", payload_currency.upper())\n",
           "runnable": true,
-          "caption": "Stripe Webhook Event Amount Deserializer"
+          "caption": "🟢 Simple Script: Stripe Webhook Event Amount Deserializer"
         },
         {
           "type": "text",
@@ -2271,13 +2911,13 @@
         },
         {
           "type": "heading",
-          "text": "🌍 Real-World Example: FastAPI HTTP Query Parameter Parser"
+          "text": "🟡 Scaled Service: FastAPI HTTP Query Parameter Parser"
         },
         {
           "type": "code",
           "code": "raw_query_limit = \"25\"\nraw_include_deleted = \"0\"\n\nlimit = int(raw_query_limit)\ninclude_deleted = bool(int(raw_include_deleted))\n\nprint(\"Page Limit:\", limit, type(limit))\nprint(\"Include Deleted Records:\", include_deleted, type(include_deleted))\n",
           "runnable": true,
-          "caption": "FastAPI HTTP Query Parameter Parser"
+          "caption": "🟡 Scaled Service: FastAPI HTTP Query Parameter Parser"
         },
         {
           "type": "text",
@@ -2285,13 +2925,13 @@
         },
         {
           "type": "heading",
-          "text": "🌍 Real-World Example: Hardware Microcontroller Sensor Telemetry Normalizer"
+          "text": "🔴 Enterprise Production: Hardware Microcontroller Sensor Telemetry Normalizer"
         },
         {
           "type": "code",
           "code": "register_hex = \"0x028A\"  # Raw 12-bit ADC reading\nraw_adc = int(register_hex, 16)  # Base 16 parsing\nvoltage = (raw_adc / 4095.0) * 3.3\n\nprint(\"ADC Integer:\", raw_adc)\nprint(\"Measured Voltage:\", round(voltage, 3), \"V\")\n",
           "runnable": true,
-          "caption": "Hardware Microcontroller Sensor Telemetry Normalizer"
+          "caption": "🔴 Enterprise Production: Hardware Microcontroller Sensor Telemetry Normalizer"
         },
         {
           "type": "text",
@@ -2299,13 +2939,13 @@
         },
         {
           "type": "heading",
-          "text": "🌍 Real-World Example: CSV ETL Pipeline Column Type Promotion"
+          "text": "🔴 Enterprise Production: CSV ETL Pipeline Column Type Promotion"
         },
         {
           "type": "code",
           "code": "raw_csv_row = [\"42\", \"98.6\", \"true\"]\n\nparsed_id = int(raw_csv_row[0])\nparsed_temp = float(raw_csv_row[1])\nparsed_active = raw_csv_row[2].lower() == \"true\"\n\nprint(\"Row Schema:\", type(parsed_id).__name__, type(parsed_temp).__name__, type(parsed_active).__name__)\n",
           "runnable": true,
-          "caption": "CSV ETL Pipeline Column Type Promotion"
+          "caption": "🔴 Enterprise Production: CSV ETL Pipeline Column Type Promotion"
         },
         {
           "type": "text",

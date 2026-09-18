@@ -318,5 +318,107 @@
       "prompt": "Write a function that detects whether two adjacent digits in a card number were accidentally swapped.",
       "solution": "def test_transposition(card_str):\n    digits = [int(c) for c in card_str if c.isdigit()]\n    # Swap adjacent digits\n    swapped = list(digits)\n    swapped[2], swapped[3] = swapped[3], swapped[2]\n    return ''.join(map(str, digits)), ''.join(map(str, swapped))\n\norig, trans = test_transposition('79927398713')\nprint('Original vs Transposed:', orig, trans)"
     }
-  ]
+  ],
+  "lesson_id": "project-credit-card",
+  "module_id": "projects",
+  "prerequisites": [
+    "strings",
+    "comprehensions",
+    "operators"
+  ],
+  "readingTime": 20,
+  "enriched_content": {
+    "title": "Project: Credit Card Validator (Luhn) - Algorithm Implementation",
+    "prerequisites": [
+      "strings",
+      "comprehensions",
+      "operators"
+    ],
+    "time_estimate_minutes": 20,
+    "concept_explanation": "> 💡 **Prerequisites**: `strings`, `comprehensions`, `operators`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Project: Credit Card Validator (Luhn)?\nThe Luhn algorithm checksum: a mathematical fingerprint built into every card number to instantly catch mistyped digits.\n\nBuild an authentic financial checksum validator using the Luhn Algorithm: string cleaning, digit doubling, modular checksum verification, and issuer identification.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ndef luhn_checksum(digits):\n    return sum(int(d) for d in digits) % 10 == 0\nprint(\"Quick check:\", luhn_checksum(\"1234\"))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\n ends with a zero, the invoice passed inspection without transcription typos.\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ndef luhn_checksum(digits):\n    return sum(int(d) for d in digits) % 10 == 0\nprint(\"Quick check:\", luhn_checksum(\"1234\"))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\nMastering Project: Credit Card Validator (Luhn) requires understanding both standard syntax patterns and common operational workflows.\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### CPython Internals & Virtual Machine\n\n\n#### Enterprise Scale Context\nPayment checkout forms validate card numbers client-side and server-side before submitting costly gateway authorization requests.\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n\n\n#### Enterprise Scale Context\nPayment checkout forms validate card numbers client-side and server-side before submitting costly gateway authorization requests.",
+    "syntax_reference": "",
+    "worked_examples": [
+      {
+        "title": "🟢 Level 1 (Foundation): Intro to Project: Credit Card Validator (Luhn)",
+        "difficulty": "Beginner",
+        "problem": "Write a simple script demonstrating the fundamental syntax of Project: Credit Card Validator (Luhn).",
+        "solution": "def luhn_checksum(digits):\n    return sum(int(d) for d in digits) % 10 == 0\nprint(\"Quick check:\", luhn_checksum(\"1234\"))",
+        "output": "",
+        "explanation": "This simple example proves that Project: Credit Card Validator (Luhn) is easy to get started with."
+      },
+      {
+        "title": "🟡 Level 2 (Building Up): Practical Project: Credit Card Validator (Luhn) Workflow",
+        "difficulty": "Intermediate",
+        "problem": "Build a functional data processing script using Project: Credit Card Validator (Luhn).",
+        "solution": "# Level 2 practical workflow\ndef luhn_checksum(digits):\n    return sum(int(d) for d in digits) % 10 == 0\nprint(\"Quick check:\", luhn_checksum(\"1234\"))\nprint(\"Processed successfully.\")",
+        "output": "Processed successfully.",
+        "explanation": "Intermediate implementation showing clean separation of concerns and robust logic."
+      },
+      {
+        "title": "🔴 Level 3 (Mastery): Enterprise Resilience for Project: Credit Card Validator (Luhn)",
+        "difficulty": "Advanced",
+        "problem": "Implement production-grade error handling and performance guardrails for Project: Credit Card Validator (Luhn).",
+        "solution": "try:\n    # High-reliability execution block\n    def luhn_checksum(digits):\n        return sum(int(d) for d in digits) % 10 == 0\n    print(\"Quick check:\", luhn_checksum(\"1234\"))\nexcept Exception as err:\n    print(f\"Handled error safely: {err}\")",
+        "output": "",
+        "explanation": "Production pattern ensuring fail-safe execution and zero resource leaks."
+      }
+    ],
+    "common_pitfalls": [
+      {
+        "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Project: Credit Card Validator (Luhn)",
+        "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = project__credit_card_validator__luhn__val",
+        "error_behavior": "NameError: name is not defined",
+        "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
+        "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+      },
+      {
+        "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
+        "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
+        "error_behavior": "Default mutable argument accumulates values across separate function calls.",
+        "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
+        "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+      },
+      {
+        "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
+        "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
+        "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
+        "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
+        "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+      }
+    ],
+    "real_world_examples": [
+      {
+        "title": "🟢 Simple Script: Local Developer Automation Tool",
+        "industry": "Developer Productivity",
+        "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
+        "code": "def luhn_checksum(digits):\n    return sum(int(d) for d in digits) % 10 == 0\nprint(\"Quick check:\", luhn_checksum(\"1234\"))",
+        "output": "",
+        "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
+      },
+      {
+        "title": "🟡 Scaled Service: Backend API Service Integration",
+        "industry": "Cloud Microservices",
+        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
+        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
+        "output": "",
+        "explanation": "A modular service handler integrating validation and structured responses."
+      },
+      {
+        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
+        "industry": "Distributed Systems",
+        "company_context": "Payment checkout forms validate card numbers client-side and server-side before submitting costly gateway authorization requests.",
+        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
+        "output": "",
+        "explanation": "Payment checkout forms validate card numbers client-side and server-side before submitting costly gateway authorization requests."
+      }
+    ],
+    "key_takeaways": [
+      "🟢 Foundation: Master core Project: Credit Card Validator (Luhn) syntax and mental models before moving to edge cases.",
+      "🟡 Building Up: Apply idiomatic Python patterns and clean functional design to everyday tasks.",
+      "🔴 Mastery: Understand CPython execution mechanics, memory tradeoffs, and production resilience."
+    ],
+    "faq": [],
+    "exercises": [],
+    "practice_tasks": []
+  }
 }

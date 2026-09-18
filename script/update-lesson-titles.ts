@@ -252,7 +252,9 @@ async function updateLessonTitles(): Promise<void> {
   console.log(`- Enriched files updated:   ${enrichedUpdated} titles`);
 }
 
-updateLessonTitles().catch((err) => {
-  console.error('❌ Failed to update lesson titles:', err);
-  process.exit(1);
-});
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  updateLessonTitles().catch((err) => {
+    console.error('❌ Failed to update lesson titles:', err);
+    process.exit(1);
+  });
+}
