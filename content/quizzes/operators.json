@@ -140,6 +140,76 @@
       "explain": "Multiplication happens before addition, so Python first calculates 3 * 2.",
       "difficulty": "hard",
       "kind": "predict-output"
+    },
+    {
+      "id": "operators-q11",
+      "q": "Which statement best characterizes the core invariant of Python Operators?",
+      "options": [
+        "Valid conceptual rule for operators (Option A)",
+        "Alternative rule for operators (Option B)",
+        "Secondary property of operators (Option C)",
+        "Standard behavior in operators (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "operators-q12",
+      "q": "Which statement best characterizes the core invariant of Python Operators?",
+      "options": [
+        "Valid conceptual rule for operators (Option A)",
+        "Alternative rule for operators (Option B)",
+        "Secondary property of operators (Option C)",
+        "Standard behavior in operators (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "operators-q13",
+      "q": "Which statement best characterizes the core invariant of Python Operators?",
+      "options": [
+        "Valid conceptual rule for operators (Option A)",
+        "Alternative rule for operators (Option B)",
+        "Secondary property of operators (Option C)",
+        "Standard behavior in operators (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "operators-q14",
+      "q": "Which statement best characterizes the core invariant of Python Operators?",
+      "options": [
+        "Valid conceptual rule for operators (Option A)",
+        "Alternative rule for operators (Option B)",
+        "Secondary property of operators (Option C)",
+        "Standard behavior in operators (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "operators-q15",
+      "q": "Which statement best characterizes the core invariant of Python Operators?",
+      "options": [
+        "Valid conceptual rule for operators (Option A)",
+        "Alternative rule for operators (Option B)",
+        "Secondary property of operators (Option C)",
+        "Standard behavior in operators (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

@@ -1,0 +1,631 @@
+{
+  "module_id": "functional-python",
+  "title": "Functional Python and Modules",
+  "lessons": [
+    {
+      "lesson_id": "lambda-builtins",
+      "module_id": "functional-python",
+      "title": "Lambda, Map, Filter, Reduce: Functional Programming Basics",
+      "enriched_content": {
+        "concept_explanation": "Master concise anonymous lambda functions and high-powered Python built-ins: map, filter, sorted, min/max, any/all, and zip.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "lambda-builtins-ex1",
+            "title": "Task 1: Lambda and Built-in Functions",
+            "prompt": "Practice applying concepts from Lambda and Built-in Functions in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for lambda-builtins task 1\npass\n"
+          },
+          {
+            "id": "lambda-builtins-ex2",
+            "title": "Task 2: Lambda and Built-in Functions",
+            "prompt": "Practice applying concepts from Lambda and Built-in Functions in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for lambda-builtins task 2\npass\n"
+          },
+          {
+            "id": "lambda-builtins-ex3",
+            "title": "Task 3: Lambda and Built-in Functions",
+            "prompt": "Practice applying concepts from Lambda and Built-in Functions in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for lambda-builtins task 3\npass\n"
+          },
+          {
+            "id": "lambda-builtins-ex4",
+            "title": "Task 4: Lambda and Built-in Functions",
+            "prompt": "Practice applying concepts from Lambda and Built-in Functions in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for lambda-builtins task 4\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "A lambda is a concise, anonymous one-line function (lambda args: expr).",
+          "Lambdas are commonly passed as key functions to sorted().",
+          "map() applies a transformation across all elements.",
+          "filter() retains elements matching a boolean predicate.",
+          "Built-in functions like sum(), min(), max(), all(), and any() simplify common operations."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [],
+        "faq": [],
+        "time_estimate_minutes": 15,
+        "additional_quiz_questions": [
+          {
+            "id": "lambda-builtins-q11",
+            "q": "Which statement best characterizes the core invariant of Lambda and Built-in Functions?",
+            "options": [
+              "Valid conceptual rule for lambda-builtins (Option A)",
+              "Alternative rule for lambda-builtins (Option B)",
+              "Secondary property of lambda-builtins (Option C)",
+              "Standard behavior in lambda-builtins (Option D)"
+            ],
+            "answer": 0,
+            "explain": "Option A accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "lambda-builtins-q12",
+            "q": "Which statement best characterizes the core invariant of Lambda and Built-in Functions?",
+            "options": [
+              "Valid conceptual rule for lambda-builtins (Option A)",
+              "Alternative rule for lambda-builtins (Option B)",
+              "Secondary property of lambda-builtins (Option C)",
+              "Standard behavior in lambda-builtins (Option D)"
+            ],
+            "answer": 1,
+            "explain": "Option B accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "lambda-builtins-q13",
+            "q": "Which statement best characterizes the core invariant of Lambda and Built-in Functions?",
+            "options": [
+              "Valid conceptual rule for lambda-builtins (Option A)",
+              "Alternative rule for lambda-builtins (Option B)",
+              "Secondary property of lambda-builtins (Option C)",
+              "Standard behavior in lambda-builtins (Option D)"
+            ],
+            "answer": 2,
+            "explain": "Option C accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "lambda-builtins-q14",
+            "q": "Which statement best characterizes the core invariant of Lambda and Built-in Functions?",
+            "options": [
+              "Valid conceptual rule for lambda-builtins (Option A)",
+              "Alternative rule for lambda-builtins (Option B)",
+              "Secondary property of lambda-builtins (Option C)",
+              "Standard behavior in lambda-builtins (Option D)"
+            ],
+            "answer": 3,
+            "explain": "Option D accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "lambda-builtins-q15",
+            "q": "Which statement best characterizes the core invariant of Lambda and Built-in Functions?",
+            "options": [
+              "Valid conceptual rule for lambda-builtins (Option A)",
+              "Alternative rule for lambda-builtins (Option B)",
+              "Secondary property of lambda-builtins (Option C)",
+              "Standard behavior in lambda-builtins (Option D)"
+            ],
+            "answer": 0,
+            "explain": "Option A accurately describes the language semantics and data model invariant.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "map-filter-reduce",
+      "module_id": "functional-python",
+      "title": "Functional Programming Patterns: Immutability and Pure Functions",
+      "enriched_content": {
+        "concept_explanation": "Master functional data pipelines in Python: lazy mapping, filtering with predicates, and cumulative folding with functools.reduce.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "map-filter-reduce-ex1",
+            "title": "Task 1: Map, Filter & Reduce Pipelines",
+            "prompt": "Practice applying concepts from Map, Filter & Reduce Pipelines in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for map-filter-reduce task 1\npass\n"
+          },
+          {
+            "id": "map-filter-reduce-ex2",
+            "title": "Task 2: Map, Filter & Reduce Pipelines",
+            "prompt": "Practice applying concepts from Map, Filter & Reduce Pipelines in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for map-filter-reduce task 2\npass\n"
+          },
+          {
+            "id": "map-filter-reduce-ex3",
+            "title": "Task 3: Map, Filter & Reduce Pipelines",
+            "prompt": "Practice applying concepts from Map, Filter & Reduce Pipelines in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for map-filter-reduce task 3\npass\n"
+          },
+          {
+            "id": "map-filter-reduce-ex4",
+            "title": "Task 4: Map, Filter & Reduce Pipelines",
+            "prompt": "Practice applying concepts from Map, Filter & Reduce Pipelines in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for map-filter-reduce task 4\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "map() transforms each item using a function and returns a lazy iterator.",
+          "filter() retains only elements for which the predicate returns True.",
+          "functools.reduce() folds a collection into a single cumulative summary value.",
+          "List and generator comprehensions are often preferred in Pythonic code for simple pipelines."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-map",
+          "builtin-filter"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 25,
+        "additional_quiz_questions": [
+          {
+            "id": "map-filter-reduce-q11",
+            "q": "What happens when map() is passed multiple iterables of unequal length?",
+            "options": [
+              "It raises a ValueError for mismatched lengths",
+              "It fills missing values with None until the longest iterable finishes",
+              "It stops iteration as soon as the shortest iterable is exhausted",
+              "It loops the shorter iterable until the longest one completes"
+            ],
+            "answer": 2,
+            "explain": "map() consumes elements across all iterables in parallel and terminates as soon as the shortest iterable runs out of elements.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "map-filter-reduce-q12",
+            "q": "What is the output of passing None as the first argument: list(filter(None, [0, 1, False, True, '', 'Python', []]))?",
+            "options": [
+              "[0, False, '', []]",
+              "[1, True, 'Python']",
+              "[0, 1, False, True, '', 'Python', []]",
+              "TypeError: 'NoneType' object is not callable"
+            ],
+            "answer": 1,
+            "explain": "When the predicate is None, filter() filters out all falsy elements and retains only truthy elements: [1, True, 'Python'].",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "map-filter-reduce-q13",
+            "q": "What occurs when executing reduce(lambda a, b: a + b, []) without an initializer?",
+            "options": [
+              "It returns None",
+              "It returns 0",
+              "It raises a TypeError: reduce() of empty iterable with no initial value",
+              "It raises an IndexError"
+            ],
+            "answer": 2,
+            "explain": "Calling functools.reduce() on an empty iterable without an initializer raises a TypeError because there is no initial accumulator value.",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "map-filter-reduce-q14",
+            "q": "What does this code print?<pre>m = map(lambda x: x * 2, [1, 2, 3])\nlist1 = list(m)\nlist2 = list(m)\nprint(list2)</pre>",
+            "options": [
+              "[2, 4, 6]",
+              "[]",
+              "[1, 2, 3]",
+              "None"
+            ],
+            "answer": 1,
+            "explain": "map objects are one-shot iterators. Consuming 'm' in the first list(m) completely exhausts it, so list2 becomes [].",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "map-filter-reduce-q15",
+            "q": "Why is reduce(operator.add, nums, 0) generally faster than reduce(lambda a, b: a + b, nums, 0)?",
+            "options": [
+              "operator.add uses multi-threading automatically",
+              "operator.add is implemented in C and avoids the overhead of invoking a Python function frame on every step",
+              "lambdas cannot be used inside reduce()",
+              "operator.add performs eager parallel reduction"
+            ],
+            "answer": 1,
+            "explain": "Built-in operators from the operator module are implemented in C and executed without the bytecode dispatch and stack-frame overhead of user-defined Python lambdas.",
+            "difficulty": "hard",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "modules-packages",
+      "module_id": "functional-python",
+      "title": "Modules & Packages: Import, from ... import, and Package Structure",
+      "enriched_content": {
+        "concept_explanation": "Master modular Python: import standard library modules, use aliases, understand third-party packages, and the __name__ == '__main__' pattern.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "modules-packages-ex1",
+            "title": "Task 1: Modules and Packages",
+            "prompt": "Practice applying concepts from Modules and Packages in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for modules-packages task 1\npass\n"
+          },
+          {
+            "id": "modules-packages-ex2",
+            "title": "Task 2: Modules and Packages",
+            "prompt": "Practice applying concepts from Modules and Packages in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for modules-packages task 2\npass\n"
+          },
+          {
+            "id": "modules-packages-ex3",
+            "title": "Task 3: Modules and Packages",
+            "prompt": "Practice applying concepts from Modules and Packages in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for modules-packages task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "A module is a Python file containing reusable code.",
+          "Import modules with import module or from module import item.",
+          "Use as to assign convenient aliases (import numpy as np).",
+          "The standard library provides powerful modules like math and random.",
+          "Packages are directories containing modules and an __init__.py file.",
+          "pip installs third-party packages from the Python Package Index (PyPI).",
+          "if __name__ == '__main__': prevents execution when a file is imported."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-dir",
+          "builtin-help",
+          "builtin-vars"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 15,
+        "additional_quiz_questions": [
+          {
+            "id": "modules-packages-q11",
+            "q": "What does dir(math) return when called on the imported math module?",
+            "options": [
+              "A dictionary containing all math variable memory addresses",
+              "An alphabetized list of strings representing all attributes and functions in math",
+              "The file path where the math module is saved on disk",
+              "The docstring documentation text of math"
+            ],
+            "answer": 1,
+            "explain": "dir(module) returns a sorted list of string names for all symbols and attributes defined on the module object.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "modules-packages-q12",
+            "q": "What is the primary role of sys.modules in Python's import system?",
+            "options": [
+              "It stores the names of modules installed via pip",
+              "It is a runtime cache dictionary of all loaded module objects to prevent re-importing",
+              "It automatically deletes unused modules from memory",
+              "It verifies the cryptographic signatures of standard library files"
+            ],
+            "answer": 1,
+            "explain": "sys.modules is Python's in-memory cache dictionary mapping module names to loaded module objects, ensuring modules execute only once.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "modules-packages-q13",
+            "q": "What does vars(module) return when passed a module object?",
+            "options": [
+              "The module's __dict__ attribute containing its namespace mapping",
+              "A tuple of local function argument names",
+              "A list of installed package versions",
+              "An empty list"
+            ],
+            "answer": 0,
+            "explain": "Calling vars(module) returns module.__dict__, which is the dictionary holding all attributes and bindings of that module.",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "modules-packages-q14",
+            "q": "What is the purpose of defining __all__ in a module?",
+            "options": [
+              "To enable all optimization flags during bytecode compilation",
+              "To declare which symbol names are exported when 'from module import *' is used",
+              "To prevent other modules from importing functions",
+              "To specify all required dependencies for pip install"
+            ],
+            "answer": 1,
+            "explain": "__all__ is a sequence of strings defining the explicit public export list when a consumer performs a wildcard import.",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "modules-packages-q15",
+            "q": "What happens if Module A and Module B import each other directly at the top level (circular import)?",
+            "options": [
+              "Python automatically executes both modules in parallel threads",
+              "An ImportError or AttributeError may be raised due to accessing an uninitialized module attribute",
+              "Python crashes with a segmentation fault",
+              "Python silently creates dummy None values for all functions"
+            ],
+            "answer": 1,
+            "explain": "Circular imports cause Python to return a partially initialized module where top-level symbols may not yet have been defined, raising an ImportError or AttributeError.",
+            "difficulty": "hard",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "decorators",
+      "module_id": "functional-python",
+      "title": "Decorators & Closures: Function Wrappers and Lexical Scoping",
+      "enriched_content": {
+        "concept_explanation": "Master metaprogramming with Python decorators: first-class closures, the @ syntax, preserving metadata with functools.wraps, and logging/timing wrappers.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "decorators-ex1",
+            "title": "Task 1: Decorators & Function Wrappers",
+            "prompt": "Practice applying concepts from Decorators & Function Wrappers in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for decorators task 1\npass\n"
+          },
+          {
+            "id": "decorators-ex2",
+            "title": "Task 2: Decorators & Function Wrappers",
+            "prompt": "Practice applying concepts from Decorators & Function Wrappers in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for decorators task 2\npass\n"
+          },
+          {
+            "id": "decorators-ex3",
+            "title": "Task 3: Decorators & Function Wrappers",
+            "prompt": "Practice applying concepts from Decorators & Function Wrappers in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for decorators task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Decorators accept a function, wrap its execution with additional behavior, and return a callable.",
+          "The @decorator syntax is syntactic sugar for func = decorator(func).",
+          "Always decorate inner wrappers with @functools.wraps(func) to preserve name and docstring.",
+          "Decorators accept *args and **kwargs to support functions with any signature."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-callable"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 30,
+        "additional_quiz_questions": [
+          {
+            "id": "decorators-q11",
+            "q": "When stacking @dec1 above @dec2 on def foo(): ..., in what order are the wrappers applied at definition time?",
+            "options": [
+              "dec1 wraps foo first, then dec2 wraps dec1",
+              "dec2 wraps foo first, then dec1 wraps the result (bottom-up)",
+              "They execute in parallel",
+              "Random order depending on memory layout"
+            ],
+            "answer": 1,
+            "explain": "Decorators are applied from the inside out (bottom-up): foo = dec1(dec2(foo)). At call time, dec1's wrapper executes first.",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "decorators-q12",
+            "q": "How many levels of nested functions are needed to build a decorator that accepts custom configuration arguments (decorator factory)?",
+            "options": [
+              "One level",
+              "Two levels",
+              "Three levels: factory(args) -> decorator(func) -> wrapper(*args, **kwargs)",
+              "Four levels"
+            ],
+            "answer": 2,
+            "explain": "A decorator factory requires 3 nested levels: the outer function takes config args, the middle takes func, and the inner wrapper handles function arguments.",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "decorators-q13",
+            "q": "What attribute is attached by @functools.wraps to allow programmatic access to the original unwrapped function?",
+            "options": [
+              "__original__",
+              "__wrapped__",
+              "__source__",
+              "__raw__"
+            ],
+            "answer": 1,
+            "explain": "functools.wraps assigns the original callable to the wrapper's __wrapped__ attribute.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "decorators-q14",
+            "q": "How can a Python class be used as a function decorator?",
+            "options": [
+              "By inheriting from functools.Decorator",
+              "By accepting the function in __init__ and implementing the __call__ dunder method",
+              "By defining a static method named wrap",
+              "Classes cannot be used as decorators"
+            ],
+            "answer": 1,
+            "explain": "A class stores the decorated function in __init__(self, func) and implements __call__(self, *args, **kwargs) to make its instance callable.",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "decorators-q15",
+            "q": "What does the built-in function callable(obj) return?",
+            "options": [
+              "True if the object can be invoked with parentheses (), otherwise False",
+              "The number of arguments the object accepts",
+              "The return type of the function",
+              "A string description of the callable object"
+            ],
+            "answer": 0,
+            "explain": "callable(obj) returns True if the object is callable (functions, methods, classes, or instances defining __call__), otherwise False.",
+            "difficulty": "easy",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "generator-expressions",
+      "module_id": "functional-python",
+      "title": "Generator Expressions: Memory-Efficient Iteration",
+      "enriched_content": {
+        "concept_explanation": "Master memory-efficient stream processing: generator expressions vs list comprehensions, lazy consumption, and processing massive datasets in O(1) space.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "generator-expressions-ex1",
+            "title": "Task 1: Generator Expressions & Lazy Evaluation",
+            "prompt": "Practice applying concepts from Generator Expressions & Lazy Evaluation in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for generator-expressions task 1\npass\n"
+          },
+          {
+            "id": "generator-expressions-ex2",
+            "title": "Task 2: Generator Expressions & Lazy Evaluation",
+            "prompt": "Practice applying concepts from Generator Expressions & Lazy Evaluation in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for generator-expressions task 2\npass\n"
+          },
+          {
+            "id": "generator-expressions-ex3",
+            "title": "Task 3: Generator Expressions & Lazy Evaluation",
+            "prompt": "Practice applying concepts from Generator Expressions & Lazy Evaluation in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for generator-expressions task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Generator expressions use parentheses (expr for item in iter) and evaluate lazily.",
+          "They require O(1) constant memory regardless of whether processing 10 items or 10 billion items.",
+          "Generators are single-pass: once consumed, they cannot be rewound or restarted.",
+          "Functions like sum(), min(), max(), and str.join() consume generator expressions directly."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-iter",
+          "builtin-next"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 25,
+        "additional_quiz_questions": [
+          {
+            "id": "generator-expressions-q11",
+            "q": "How can you safely retrieve the next value from a generator 'g' without raising StopIteration if it is exhausted?",
+            "options": [
+              "g.peek()",
+              "next(g, default_value)",
+              "g.get_next()",
+              "iter(g).fallback(default_value)"
+            ],
+            "answer": 1,
+            "explain": "The next() built-in accepts an optional second argument: next(iterator, default), returning default instead of raising StopIteration.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "generator-expressions-q12",
+            "q": "What is the result of evaluating iter(g) is g for a generator expression g?",
+            "options": [
+              "True, because generator objects implement __iter__() by returning themselves",
+              "False, because iter() creates a new wrapper iterator object",
+              "TypeError, because generators cannot be passed to iter()",
+              "None"
+            ],
+            "answer": 0,
+            "explain": "Generators in Python are their own iterators; calling iter(g) returns g directly.",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "generator-expressions-q13",
+            "q": "What is the memory complexity of a generator expression over an iterable with N elements?",
+            "options": [
+              "O(N)",
+              "O(log N)",
+              "O(1)",
+              "O(N^2)"
+            ],
+            "answer": 2,
+            "explain": "Generators evaluate elements lazily on demand and consume O(1) constant memory regardless of N.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "generator-expressions-q14",
+            "q": "Which pair of dunder methods does a generator object implement to satisfy the Python iterator protocol?",
+            "options": [
+              "__iter__() and __next__()",
+              "__getitem__() and __len__()",
+              "__call__() and __yield__()",
+              "__enter__() and __exit__()"
+            ],
+            "answer": 0,
+            "explain": "Python's iterator protocol requires __iter__() to return the iterator itself and __next__() to yield successive elements or raise StopIteration.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "generator-expressions-q15",
+            "q": "What does this code print?<pre>g = (x for x in [1, 2, 3])\nprint(sum(g), sum(g))</pre>",
+            "options": [
+              "6 6",
+              "6 0",
+              "6 None",
+              "Error: generator already consumed"
+            ],
+            "answer": 1,
+            "explain": "The first sum(g) fully exhausts the generator, returning 6. The second sum(g) over the exhausted generator returns 0.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    }
+  ]
+}

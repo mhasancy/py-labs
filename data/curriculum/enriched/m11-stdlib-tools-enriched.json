@@ -1,0 +1,751 @@
+{
+  "module_id": "stdlib-tools",
+  "title": "Standard Library Power Tools",
+  "lessons": [
+    {
+      "lesson_id": "regex-basics",
+      "module_id": "stdlib-tools",
+      "title": "Regular Expressions: re.search(), re.match(), and Pattern Matching",
+      "enriched_content": {
+        "concept_explanation": "Master pattern matching fundamentals with re: raw string syntax, character classes, anchors, quantifiers, re.search(), and re.match().",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "regex-basics-ex1",
+            "title": "Task 1: Regular Expressions (re module)",
+            "prompt": "Practice applying concepts from Regular Expressions (re module) in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for regex-basics task 1\npass\n"
+          },
+          {
+            "id": "regex-basics-ex2",
+            "title": "Task 2: Regular Expressions (re module)",
+            "prompt": "Practice applying concepts from Regular Expressions (re module) in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for regex-basics task 2\npass\n"
+          },
+          {
+            "id": "regex-basics-ex3",
+            "title": "Task 3: Regular Expressions (re module)",
+            "prompt": "Practice applying concepts from Regular Expressions (re module) in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for regex-basics task 3\npass\n"
+          },
+          {
+            "id": "regex-basics-ex4",
+            "title": "Task 4: Regular Expressions (re module)",
+            "prompt": "Practice applying concepts from Regular Expressions (re module) in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for regex-basics task 4\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Always use raw strings r'...' for regex patterns to prevent Python escape character conflicts.",
+          "re.search() scans the entire string for the first match; re.match() matches only at the start.",
+          "Metacharacters \\d, \\w, \\s represent digits, word characters, and whitespace.",
+          "Use ^ (start) and $ (end) anchors to enforce full-string validation."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "string-find",
+          "string-replace"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 25,
+        "additional_quiz_questions": [
+          {
+            "id": "regex-basics-q11",
+            "q": "What is the critical distinction between re.search() and re.match()?",
+            "options": [
+              "re.search() is case-insensitive; re.match() is case-sensitive",
+              "re.match() only checks for a match at the very beginning of the string, while re.search() scans the entire string for the first match",
+              "re.search() returns all matches; re.match() returns only the first",
+              "There is no difference; re.match() is a deprecated alias"
+            ],
+            "answer": 1,
+            "explain": "re.match() matches strictly anchored at index 0 of the string, whereas re.search() searches across all character indices for the first match.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "regex-basics-q12",
+            "q": "What does re.fullmatch(r'\\d{3}', '123abc') return?",
+            "options": [
+              "<re.Match object>",
+              "None",
+              "'123'",
+              "3"
+            ],
+            "answer": 1,
+            "explain": "re.fullmatch() succeeds only if the entire string matches the pattern. Because '123abc' contains trailing letters, it returns None.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "regex-basics-q13",
+            "q": "What does adding a question mark after a quantifier (e.g. .*? or .+?) accomplish?",
+            "options": [
+              "It makes the quantifier optional",
+              "It turns the quantifier into non-greedy (lazy) matching, causing it to consume as few characters as possible to satisfy the match",
+              "It enables case-insensitive matching",
+              "It causes a SyntaxError"
+            ],
+            "answer": 1,
+            "explain": "Standard quantifiers (* and +) are greedy, consuming the maximum matching text. Appending ? makes them lazy/minimal.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "regex-basics-q14",
+            "q": "Why is re.compile(pattern) recommended when matching patterns repeatedly inside loops?",
+            "options": [
+              "It turns the regex into machine code on disk",
+              "It pre-compiles the pattern into an internal bytecode Pattern object, avoiding repetitive compilation overhead on each iteration",
+              "It prevents memory leaks in Python 3.12",
+              "It allows matching Unicode strings"
+            ],
+            "answer": 1,
+            "explain": "Compiling with re.compile() caches the regex automaton upfront, improving performance during high-throughput loop operations.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "regex-basics-q15",
+            "q": "What does this code print?<pre>import re\ntext = 'order-42'\nm = re.search(r'\\d+', text)\nprint(m.group(), m.start())</pre>",
+            "options": [
+              "42 0",
+              "42 6",
+              "order 0",
+              "42 5"
+            ],
+            "answer": 1,
+            "explain": "The digits '42' begin at index 6 in 'order-42', so m.group() is '42' and m.start() is 6.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "regex-advanced",
+      "module_id": "stdlib-tools",
+      "title": "Advanced Regex: re.sub(), Capture Groups, and Lookahead/Lookbehind",
+      "enriched_content": {
+        "concept_explanation": "Master production text extraction and sanitization: re.findall, re.finditer, named groups (?P<name>), and text masking with re.sub.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "regex-advanced-ex1",
+            "title": "Task 1: Advanced Regex: findall, sub & Groups",
+            "prompt": "Practice applying concepts from Advanced Regex: findall, sub & Groups in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for regex-advanced task 1\npass\n"
+          },
+          {
+            "id": "regex-advanced-ex2",
+            "title": "Task 2: Advanced Regex: findall, sub & Groups",
+            "prompt": "Practice applying concepts from Advanced Regex: findall, sub & Groups in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for regex-advanced task 2\npass\n"
+          },
+          {
+            "id": "regex-advanced-ex3",
+            "title": "Task 3: Advanced Regex: findall, sub & Groups",
+            "prompt": "Practice applying concepts from Advanced Regex: findall, sub & Groups in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for regex-advanced task 3\npass\n"
+          },
+          {
+            "id": "regex-advanced-ex4",
+            "title": "Task 4: Advanced Regex: findall, sub & Groups",
+            "prompt": "Practice applying concepts from Advanced Regex: findall, sub & Groups in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for regex-advanced task 4\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "re.findall() returns a list of all matching substrings in the target text.",
+          "re.sub(pattern, repl, text) finds and replaces patterns, supporting backreferences like \\1.",
+          "Named capture groups (?P<name>pattern) allow accessing captured data via m.group('name').",
+          "re.compile() caches compiled regex byte-patterns for high-performance loops."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "string-split",
+          "string-replace"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 25,
+        "additional_quiz_questions": [
+          {
+            "id": "regex-advanced-q11",
+            "q": "What data structure does match.groupdict() return when using named capture groups?",
+            "options": [
+              "A list of tuples",
+              "A dictionary mapping each group name string to its matched substring",
+              "A JSON string",
+              "A namedtuple"
+            ],
+            "answer": 1,
+            "explain": "match.groupdict() generates a dictionary containing all named capture groups defined via (?P<name>...) and their corresponding matched text.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "regex-advanced-q12",
+            "q": "What is the memory advantage of re.finditer() over re.findall() when scanning large files?",
+            "options": [
+              "re.finditer() runs on multiple threads",
+              "re.finditer() returns a lazy iterator of Match objects, yielding one match at a time instead of constructing a full list of all matches in memory upfront",
+              "re.finditer() skips whitespace automatically",
+              "There is no difference in memory"
+            ],
+            "answer": 1,
+            "explain": "re.finditer() streams matches on demand as an iterator of Match objects, avoiding large list allocations when parsing gigabyte-scale logs.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "regex-advanced-q13",
+            "q": "What argument type can be provided to re.sub() as the replacement parameter besides a string template?",
+            "options": [
+              "A list of strings",
+              "A callable function that accepts a Match object and returns a replacement string",
+              "A compiled regex pattern",
+              "An integer index"
+            ],
+            "answer": 1,
+            "explain": "Passing a function to re.sub(pattern, repl_func, text) invokes repl_func(match) for every match, enabling dynamic programmatic replacements.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "regex-advanced-q14",
+            "q": "What does the re.VERBOSE (re.X) flag allow in regular expression patterns?",
+            "options": [
+              "It enables printing debug logs to stdout",
+              "It allows formatting patterns across multiple lines with whitespace and inline comments (#) that are ignored by the compiler",
+              "It slows down regex execution to trace steps",
+              "It enables fuzzy string matching"
+            ],
+            "answer": 1,
+            "explain": "re.VERBOSE allows formatting complex regexes across multiple lines with comments and whitespace, drastically improving maintainability.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "regex-advanced-q15",
+            "q": "What does this code print?<pre>import re\ntext = '2026-09-17'\nm = re.search(r'(?P<y>\\d{4})-(?P<m>\\d{2})-(?P<d>\\d{2})', text)\nprint(m.group('m'))</pre>",
+            "options": [
+              "2026",
+              "09",
+              "17",
+              "m"
+            ],
+            "answer": 1,
+            "explain": "The named group 'm' matches the 2-digit month string '09'.",
+            "difficulty": "easy",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "datetime-dates",
+      "module_id": "stdlib-tools",
+      "title": "Dates & Times: datetime, timedelta, and Timezone Handling",
+      "enriched_content": {
+        "concept_explanation": "Master calendar data in Python: date, time, and datetime classes, extracting components, working with timestamps, and timezone awareness.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "datetime-dates-ex1",
+            "title": "Task 1: Dates, Times & Timestamps",
+            "prompt": "Practice applying concepts from Dates, Times & Timestamps in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for datetime-dates task 1\npass\n"
+          },
+          {
+            "id": "datetime-dates-ex2",
+            "title": "Task 2: Dates, Times & Timestamps",
+            "prompt": "Practice applying concepts from Dates, Times & Timestamps in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for datetime-dates task 2\npass\n"
+          },
+          {
+            "id": "datetime-dates-ex3",
+            "title": "Task 3: Dates, Times & Timestamps",
+            "prompt": "Practice applying concepts from Dates, Times & Timestamps in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for datetime-dates task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "datetime.date represents calendar days; datetime.datetime represents full points in time.",
+          "Extract individual calendar units with attributes .year, .month, .day, .hour, .minute.",
+          "Always use timezone-aware timestamps with timezone.utc in production systems.",
+          "The .isoformat() method generates standard ISO-8601 strings accepted by all web APIs."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-format"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 25,
+        "additional_quiz_questions": [
+          {
+            "id": "datetime-dates-q11",
+            "q": "What distinguishes a 'naive' datetime object from an 'aware' datetime object in Python?",
+            "options": [
+              "Naive objects cannot be subtracted from one another",
+              "An aware datetime possesses timezone information (tzinfo is not None); a naive datetime does not and assumes local system context",
+              "Naive datetimes only support dates before the year 2000",
+              "Aware datetimes are mutable"
+            ],
+            "answer": 1,
+            "explain": "Aware datetime objects carry timezone offsets (tzinfo), making them unambiguous across geographical regions, whereas naive objects lack timezone metadata.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "datetime-dates-q12",
+            "q": "What is the return type and value of timedelta(days=2, hours=12).total_seconds()?",
+            "options": [
+              "An integer: 60",
+              "A float representing the total duration in seconds: 216000.0",
+              "A string: '2.5 days'",
+              "An integer: 36"
+            ],
+            "answer": 1,
+            "explain": "total_seconds() computes the entire elapsed duration expressed in seconds (2*86400 + 12*3600 = 216000.0).",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "datetime-dates-q13",
+            "q": "Which standard library constant is the recommended representation for UTC timezone in modern Python?",
+            "options": [
+              "datetime.timezone.utc",
+              "datetime.UTC_ZONE",
+              "time.GMT",
+              "datetime.DEFAULT_TZ"
+            ],
+            "answer": 0,
+            "explain": "datetime.timezone.utc (or datetime.UTC in Python 3.11+) is the canonical standard representation for UTC.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "datetime-dates-q14",
+            "q": "How do date.weekday() and date.isoweekday() differ for Monday?",
+            "options": [
+              "weekday() returns 1; isoweekday() returns 0",
+              "weekday() returns 0; isoweekday() returns 1",
+              "Both return 0",
+              "Both return 1"
+            ],
+            "answer": 1,
+            "explain": "Python's standard weekday() indexes Monday as 0 (Sunday=6); ISO 8601 isoweekday() indexes Monday as 1 (Sunday=7).",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "datetime-dates-q15",
+            "q": "What does this code print?<pre>from datetime import date, timedelta\nd = date(2026, 3, 1) - timedelta(days=1)\nprint(d.day)</pre>",
+            "options": [
+              "29",
+              "28",
+              "31",
+              "30"
+            ],
+            "answer": 1,
+            "explain": "2026 is not a leap year (2026 is not divisible by 4), so February has 28 days. March 1 minus 1 day is February 28.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "datetime-parsing",
+      "module_id": "stdlib-tools",
+      "title": "strptime/strftime: Parsing and Formatting Dates",
+      "enriched_content": {
+        "concept_explanation": "Master time arithmetic and string formatting: timedelta operations, formatting dates with strftime, and parsing incoming API strings with strptime.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "datetime-parsing-ex1",
+            "title": "Task 1: Date Parsing & Formatting (strptime/strftime)",
+            "prompt": "Practice applying concepts from Date Parsing & Formatting (strptime/strftime) in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for datetime-parsing task 1\npass\n"
+          },
+          {
+            "id": "datetime-parsing-ex2",
+            "title": "Task 2: Date Parsing & Formatting (strptime/strftime)",
+            "prompt": "Practice applying concepts from Date Parsing & Formatting (strptime/strftime) in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for datetime-parsing task 2\npass\n"
+          },
+          {
+            "id": "datetime-parsing-ex3",
+            "title": "Task 3: Date Parsing & Formatting (strptime/strftime)",
+            "prompt": "Practice applying concepts from Date Parsing & Formatting (strptime/strftime) in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for datetime-parsing task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "timedelta represents durations and supports addition/subtraction with dates.",
+          "strftime() formats a datetime into a custom string using % directives.",
+          "strptime() parses a string into a datetime object by matching against a pattern.",
+          "Remember: strftime = format to string; strptime = parse from string."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-format",
+          "string-split"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 25,
+        "additional_quiz_questions": [
+          {
+            "id": "datetime-parsing-q11",
+            "q": "What is the mnemonic distinction between strftime and strptime?",
+            "options": [
+              "strftime = string From time (object -> str); strptime = string Parse time (str -> object)",
+              "strftime parses; strptime formats",
+              "strftime is for dates; strptime is for timedeltas",
+              "There is no difference; they are aliases"
+            ],
+            "answer": 0,
+            "explain": "strftime formats a datetime object into a string (string-format-time); strptime parses a string into a datetime object (string-parse-time).",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "datetime-parsing-q12",
+            "q": "What directive distinguishes a 4-digit year from a 2-digit year in strftime/strptime?",
+            "options": [
+              "%Y is 4-digit (e.g. 2026); %y is 2-digit (e.g. 26)",
+              "%y is 4-digit; %Y is 2-digit",
+              "%YEAR is 4-digit; %yr is 2-digit",
+              "%d is 4-digit; %m is 2-digit"
+            ],
+            "answer": 0,
+            "explain": "Uppercase %Y formats 4-digit years (2026), while lowercase %y formats 2-digit zero-padded years (26).",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "datetime-parsing-q13",
+            "q": "What exception does datetime.strptime() raise when the string cannot be parsed according to the specified format?",
+            "options": [
+              "TypeError",
+              "ValueError",
+              "KeyError",
+              "FormatError"
+            ],
+            "answer": 1,
+            "explain": "strptime raises a ValueError with a detailed message when the input string does not match the provided format string.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "datetime-parsing-q14",
+            "q": "Which directive parses or formats the UTC offset (+HHMM or -HHMM) in strptime/strftime?",
+            "options": [
+              "%Z",
+              "%z",
+              "%u",
+              "%o"
+            ],
+            "answer": 1,
+            "explain": "%z handles numerical UTC offsets (such as +0000 or -0500), creating timezone-aware datetime objects when parsed.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "datetime-parsing-q15",
+            "q": "What does this code print?<pre>from datetime import datetime\ndt = datetime.strptime('17/09/2026', '%d/%m/%Y')\nprint(dt.strftime('%Y-%m-%d'))</pre>",
+            "options": [
+              "2026-17-09",
+              "2026-09-17",
+              "09-17-2026",
+              "ValueError"
+            ],
+            "answer": 1,
+            "explain": "17 is parsed as day (%d) and 09 as month (%m). Output formatted as %Y-%m-%d produces '2026-09-17'.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "random-module",
+      "module_id": "stdlib-tools",
+      "title": "Pseudo-Randomness & Secrets: random, secrets, and Cryptographic Randomness",
+      "enriched_content": {
+        "concept_explanation": "Master random generation: pseudo-random numbers with random, seeding for reproducible tests, shuffling, choices, and cryptographic security with secrets.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "random-module-ex1",
+            "title": "Task 1: Randomness & Cryptographic Secrets",
+            "prompt": "Practice applying concepts from Randomness & Cryptographic Secrets in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for random-module task 1\npass\n"
+          },
+          {
+            "id": "random-module-ex2",
+            "title": "Task 2: Randomness & Cryptographic Secrets",
+            "prompt": "Practice applying concepts from Randomness & Cryptographic Secrets in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for random-module task 2\npass\n"
+          },
+          {
+            "id": "random-module-ex3",
+            "title": "Task 3: Randomness & Cryptographic Secrets",
+            "prompt": "Practice applying concepts from Randomness & Cryptographic Secrets in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for random-module task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "random.seed() ensures reproducible test results by locking the pseudo-random generator state.",
+          "random.randint(a, b) includes both endpoints a and b.",
+          "random.choice() selects one element; random.sample() picks k unique elements without replacement.",
+          "Always use the secrets module instead of random for passwords, sessions, and security tokens."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-round"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 25,
+        "additional_quiz_questions": [
+          {
+            "id": "random-module-q11",
+            "q": "Why is the standard random module unsuitable for generating passwords, session tokens, or API keys?",
+            "options": [
+              "It is too slow for production workloads",
+              "It uses the Mersenne Twister PRNG, which is completely deterministic and reversible after observing 624 outputs, allowing attackers to predict future tokens",
+              "It requires internet access to fetch entropy",
+              "It only generates floating-point numbers"
+            ],
+            "answer": 1,
+            "explain": "The Mersenne Twister algorithm underlying random is designed for modeling and simulations, not security. Its internal state can be reconstructed after observing 624 consecutive outputs.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "random-module-q12",
+            "q": "Which standard library module must be used in Python for cryptographically secure random numbers?",
+            "options": [
+              "crypto",
+              "secrets",
+              "security",
+              "hashlib"
+            ],
+            "answer": 1,
+            "explain": "The secrets module (introduced in PEP 506) sources entropy directly from the operating system CSPRNG (/dev/urandom or BCryptGenRandom) for security-sensitive operations.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "random-module-q13",
+            "q": "What is the key difference between random.choices() and random.sample()?",
+            "options": [
+              "choices() samples with replacement (can pick duplicates); sample() samples without replacement (guarantees distinct elements)",
+              "sample() allows probability weights; choices() does not",
+              "choices() only works on dictionaries",
+              "There is no difference"
+            ],
+            "answer": 0,
+            "explain": "choices() allows replacement (and supports relative weights); sample() guarantees that no item is picked more than once.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "random-module-q14",
+            "q": "What security vulnerability does secrets.compare_digest(a, b) mitigate?",
+            "options": [
+              "SQL Injection",
+              "Timing attacks, by comparing two strings in constant time rather than short-circuiting on the first mismatch",
+              "Buffer overflows",
+              "Cross-Site Scripting (XSS)"
+            ],
+            "answer": 1,
+            "explain": "Standard equality (==) returns False as soon as a mismatched character is found, leaking timing information. compare_digest evaluates in constant time.",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "random-module-q15",
+            "q": "How does random.randint(1, 10) differ from random.randrange(1, 10)?",
+            "options": [
+              "randint is inclusive of 10 ([1, 10]); randrange excludes 10 ([1, 10))",
+              "randrange is inclusive; randint is exclusive",
+              "randint only produces even numbers",
+              "randrange accepts negative numbers only"
+            ],
+            "answer": 0,
+            "explain": "random.randint(a, b) includes both endpoints [a, b]. random.randrange(a, b) mirrors range() and excludes the stop boundary [a, b).",
+            "difficulty": "easy",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "math-statistics",
+      "module_id": "stdlib-tools",
+      "title": "Math & Statistics: math module, statistics.mean(), median(), stdev()",
+      "enriched_content": {
+        "concept_explanation": "Master numerical computation: math module functions, floating-point precision caveats, and summary statistics with statistics.mean, median, and stdev.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "math-statistics-ex1",
+            "title": "Task 1: Math, Numeric Precision & Statistics",
+            "prompt": "Practice applying concepts from Math, Numeric Precision & Statistics in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for math-statistics task 1\npass\n"
+          },
+          {
+            "id": "math-statistics-ex2",
+            "title": "Task 2: Math, Numeric Precision & Statistics",
+            "prompt": "Practice applying concepts from Math, Numeric Precision & Statistics in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for math-statistics task 2\npass\n"
+          },
+          {
+            "id": "math-statistics-ex3",
+            "title": "Task 3: Math, Numeric Precision & Statistics",
+            "prompt": "Practice applying concepts from Math, Numeric Precision & Statistics in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for math-statistics task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "math module provides low-level functions: ceil, floor, sqrt, pow, gcd, and constants pi, e.",
+          "statistics module provides summary tools: mean, median, mode, and stdev.",
+          "Median is preferred over mean for data containing extreme outliers.",
+          "Use math.isclose() instead of == when comparing floating-point calculation results."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-sum",
+          "builtin-min",
+          "builtin-max"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 25,
+        "additional_quiz_questions": [
+          {
+            "id": "math-statistics-q11",
+            "q": "Why does 0.1 + 0.2 == 0.3 evaluate to False in standard Python?",
+            "options": [
+              "Python limits arithmetic to integers",
+              "Binary floating-point arithmetic (IEEE 754 standard) cannot represent decimal fractions like 0.1 and 0.2 exactly in base-2, introducing tiny precision rounding errors",
+              "0.1 is converted to a string automatically",
+              "Python math operations round down by default"
+            ],
+            "answer": 1,
+            "explain": "In IEEE 754 binary floating point, 0.1 and 0.2 are repeating binary fractions that cannot be stored with infinite precision, leading to small fractional discrepancies.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "math-statistics-q12",
+            "q": "Which function should be used to safely compare two floating-point numbers for equality within an acceptable tolerance?",
+            "options": [
+              "math.isclose(a, b)",
+              "math.equals(a, b)",
+              "round(a) == round(b)",
+              "a is b"
+            ],
+            "answer": 0,
+            "explain": "math.isclose(a, b, rel_tol=1e-9) compares whether two floats are equal within a relative or absolute tolerance margin.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "math-statistics-q13",
+            "q": "Which class should be used for financial and monetary calculations requiring exact decimal precision?",
+            "options": [
+              "float",
+              "decimal.Decimal",
+              "math.Currency",
+              "int"
+            ],
+            "answer": 1,
+            "explain": "decimal.Decimal implements exact base-10 arithmetic with user-configurable precision, avoiding binary float rounding issues in currency accounting.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "math-statistics-q14",
+            "q": "How do math.trunc(-3.7) and math.floor(-3.7) differ?",
+            "options": [
+              "trunc(-3.7) evaluates to -3 (rounds towards zero); floor(-3.7) evaluates to -4 (rounds towards negative infinity)",
+              "Both evaluate to -3",
+              "Both evaluate to -4",
+              "trunc raises a ValueError on negative numbers"
+            ],
+            "answer": 0,
+            "explain": "math.trunc() truncates fractional digits rounding towards zero (-3); math.floor() always rounds down to the nearest lower integer (-4).",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "math-statistics-q15",
+            "q": "What does statistics.multimode([10, 20, 20, 30, 30]) return?",
+            "options": [
+              "20",
+              "[20, 30]",
+              "30",
+              "None"
+            ],
+            "answer": 1,
+            "explain": "statistics.multimode() returns a list of all most frequently occurring values, which in this multimodal dataset is [20, 30].",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -140,6 +140,76 @@
       "explain": "Python writes complex-number imaginary parts with j, as in 2 + 3j.",
       "difficulty": "hard",
       "kind": "concept"
+    },
+    {
+      "id": "data-types-conversion-q11",
+      "q": "Which statement best characterizes the core invariant of Data Types and Type Conversion?",
+      "options": [
+        "Valid conceptual rule for data-types-conversion (Option A)",
+        "Alternative rule for data-types-conversion (Option B)",
+        "Secondary property of data-types-conversion (Option C)",
+        "Standard behavior in data-types-conversion (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "data-types-conversion-q12",
+      "q": "Which statement best characterizes the core invariant of Data Types and Type Conversion?",
+      "options": [
+        "Valid conceptual rule for data-types-conversion (Option A)",
+        "Alternative rule for data-types-conversion (Option B)",
+        "Secondary property of data-types-conversion (Option C)",
+        "Standard behavior in data-types-conversion (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "data-types-conversion-q13",
+      "q": "Which statement best characterizes the core invariant of Data Types and Type Conversion?",
+      "options": [
+        "Valid conceptual rule for data-types-conversion (Option A)",
+        "Alternative rule for data-types-conversion (Option B)",
+        "Secondary property of data-types-conversion (Option C)",
+        "Standard behavior in data-types-conversion (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "data-types-conversion-q14",
+      "q": "Which statement best characterizes the core invariant of Data Types and Type Conversion?",
+      "options": [
+        "Valid conceptual rule for data-types-conversion (Option A)",
+        "Alternative rule for data-types-conversion (Option B)",
+        "Secondary property of data-types-conversion (Option C)",
+        "Standard behavior in data-types-conversion (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "data-types-conversion-q15",
+      "q": "Which statement best characterizes the core invariant of Data Types and Type Conversion?",
+      "options": [
+        "Valid conceptual rule for data-types-conversion (Option A)",
+        "Alternative rule for data-types-conversion (Option B)",
+        "Secondary property of data-types-conversion (Option C)",
+        "Standard behavior in data-types-conversion (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

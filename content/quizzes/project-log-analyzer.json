@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "project-log-analyzer-q10"
+    },
+    {
+      "id": "project-log-analyzer-q11",
+      "q": "Why should high-volume production server log files be processed as streaming line iterators rather than with `file.readlines()`?",
+      "options": [
+        "readlines() loads the entire file into memory at once, risking Out-Of-Memory (OOM) crashes on multi-gigabyte log files; iterating `for line in file:` maintains O(1) constant memory",
+        "readlines() skips log lines containing error codes",
+        "CPython limits file.readlines() to 1,000 lines",
+        "Line iterators automatically parallelize over GPU cores"
+      ],
+      "answer": 0,
+      "explain": "A streaming iterator reads a single buffer into memory at a time, allowing 100 GB log files to be processed effortlessly on small containers.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-log-analyzer-q12",
+      "q": "How does `re.compile()` optimize regular expression matching across millions of log records?",
+      "options": [
+        "It precompiles the regex pattern into an internal bytecode state machine once, avoiding recompilation on every loop iteration",
+        "It converts Python regex into native assembly language",
+        "It automatically discards invalid IP addresses",
+        "It forces Python to execute multithreaded"
+      ],
+      "answer": 0,
+      "explain": "Compiling with re.compile() caches the deterministic finite automaton (DFA/NFA) representation, saving significant CPU overhead during tight loops.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-log-analyzer-q13",
+      "q": "What does this print?<pre>import re\nline = 'IP: 192.168.1.1 - 404'\nmatch = re.search(r'IP: (\\S+) - (\\d{3})', line)\nprint(match.group(1), match.group(2))</pre>",
+      "options": [
+        "192.168.1.1 404",
+        "IP: 192.168.1.1 404",
+        "192.168.1.1 -",
+        "404 192.168.1.1"
+      ],
+      "answer": 0,
+      "explain": "Group 1 captures the IP (\\S+ -> '192.168.1.1') and Group 2 captures the status code (\\d{3} -> '404').",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-log-analyzer-q14",
+      "q": "How can you extract the top 3 most frequent client IP addresses using `collections.Counter`?",
+      "options": [
+        "ip_counter.most_common(3)",
+        "ip_counter.top(3)",
+        "sorted(ip_counter)[:3]",
+        "ip_counter.highest(3)"
+      ],
+      "answer": 0,
+      "explain": "Counter.most_common(k) uses heapq internally to return a list of the (element, count) tuples for the top k items in O(N log K) time.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-log-analyzer-q15",
+      "q": "What is the bug in this log status rate calculation?<pre>def error_rate(status_counts):\n    errors = status_counts.get('500', 0)\n    total = sum(status_counts.values())\n    return (errors / total) * 100</pre>",
+      "options": [
+        "It raises ZeroDivisionError if status_counts is empty (no logs processed)",
+        "sum(status_counts.values()) is syntax error",
+        "errors must be a float",
+        "status_counts cannot contain strings"
+      ],
+      "answer": 0,
+      "explain": "If the log file is empty, total is 0 and (errors / total) raises ZeroDivisionError. It must check `if not total: return 0.0`.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

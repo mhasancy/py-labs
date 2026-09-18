@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "assert-defensive-q10"
+    },
+    {
+      "id": "assert-defensive-q11",
+      "q": "Why is writing state-mutating expressions like 'assert stack.pop() == 42' dangerous?",
+      "options": [
+        "stack.pop() returns None in assert statements",
+        "If Python runs with optimizations (-O or -OO), the assert bytecode is completely removed, meaning stack.pop() is never executed, causing silent state corruption",
+        "pop() cannot be evaluated inside a conditional expression",
+        "It causes a TypeError at compile time"
+      ],
+      "answer": 1,
+      "explain": "Assertions must be free of side effects. Under -O flags, CPython strips assert statements entirely, meaning any mutation contained within the assertion is skipped, breaking program logic.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "assert-defensive-q12",
+      "q": "What is the internal translation of 'assert test, message' in CPython?",
+      "options": [
+        "try: test except AssertionError: print(message)",
+        "if __debug__: if not test: raise AssertionError(message)",
+        "while not test: raise SystemError(message)",
+        "if bool(test) is False: raise ValueError(message)"
+      ],
+      "answer": 1,
+      "explain": "The CPython compiler lowers 'assert test, message' directly into 'if __debug__: if not test: raise AssertionError(message)'. When __debug__ is False (-O flag), the block is eliminated.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "assert-defensive-q13",
+      "q": "Why does 'assert (x > 0, \"Must be positive\")' emit a SyntaxWarning in modern Python?",
+      "options": [
+        "Tuples are immutable and cannot be compared",
+        "A non-empty tuple (condition, message) is always truthy, so the assertion never fails even when condition is False",
+        "The message must be passed as a keyword argument",
+        "Parentheses are reserved for arithmetic operations in assert statements"
+      ],
+      "answer": 1,
+      "explain": "Passing a parenthesized pair creates a 2-tuple. Because any non-empty tuple evaluates to True in Python truth-value testing (bool((False, 'msg')) is True), the assertion will always pass silently.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "assert-defensive-q14",
+      "q": "What is the conceptual difference between defensive assertions and data validation?",
+      "options": [
+        "Data validation checks for programmer logic errors; assertions validate user inputs",
+        "Assertions document internal invariants and detect programmer bugs; data validation validates untrusted external inputs and raises standard exceptions",
+        "Assertions are for production only; validation is for testing only",
+        "There is no difference; both are interchangeable"
+      ],
+      "answer": 1,
+      "explain": "Data validation handles anticipated, untrusted runtime conditions (e.g., bad HTTP requests, invalid user inputs) and raises standard exceptions (e.g. ValueError). Assertions verify internal invariants that should mathematically never be violated unless there is a bug in the code.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "assert-defensive-q15",
+      "q": "What does this code print?<pre>def calculate_discount(price, pct):\n    assert 0 <= pct <= 1, \"Invalid discount\"\n    return price * (1 - pct)\n\ntry:\n    calculate_discount(100, 1.5)\nexcept AssertionError as e:\n    print(f\"Caught: {e}\")</pre>",
+      "options": [
+        "Caught: Invalid discount",
+        "Caught: AssertionError",
+        "-50",
+        "None"
+      ],
+      "answer": 0,
+      "explain": "Because 1.5 violates the invariant '0 <= pct <= 1', an AssertionError is raised with the provided message.",
+      "difficulty": "easy",
+      "kind": "concept"
     }
   ]
 }

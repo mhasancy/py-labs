@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "nested-data-structures-q10"
+    },
+    {
+      "id": "nested-data-structures-q11",
+      "q": "Which statement best characterizes the core invariant of Nested Data Structures & JSON Modeling?",
+      "options": [
+        "Valid conceptual rule for nested-data-structures (Option A)",
+        "Alternative rule for nested-data-structures (Option B)",
+        "Secondary property of nested-data-structures (Option C)",
+        "Standard behavior in nested-data-structures (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "nested-data-structures-q12",
+      "q": "Which statement best characterizes the core invariant of Nested Data Structures & JSON Modeling?",
+      "options": [
+        "Valid conceptual rule for nested-data-structures (Option A)",
+        "Alternative rule for nested-data-structures (Option B)",
+        "Secondary property of nested-data-structures (Option C)",
+        "Standard behavior in nested-data-structures (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "nested-data-structures-q13",
+      "q": "Which statement best characterizes the core invariant of Nested Data Structures & JSON Modeling?",
+      "options": [
+        "Valid conceptual rule for nested-data-structures (Option A)",
+        "Alternative rule for nested-data-structures (Option B)",
+        "Secondary property of nested-data-structures (Option C)",
+        "Standard behavior in nested-data-structures (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "nested-data-structures-q14",
+      "q": "Which statement best characterizes the core invariant of Nested Data Structures & JSON Modeling?",
+      "options": [
+        "Valid conceptual rule for nested-data-structures (Option A)",
+        "Alternative rule for nested-data-structures (Option B)",
+        "Secondary property of nested-data-structures (Option C)",
+        "Standard behavior in nested-data-structures (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "nested-data-structures-q15",
+      "q": "Which statement best characterizes the core invariant of Nested Data Structures & JSON Modeling?",
+      "options": [
+        "Valid conceptual rule for nested-data-structures (Option A)",
+        "Alternative rule for nested-data-structures (Option B)",
+        "Secondary property of nested-data-structures (Option C)",
+        "Standard behavior in nested-data-structures (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

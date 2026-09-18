@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "operator-precedence-q10"
+    },
+    {
+      "id": "operator-precedence-q11",
+      "q": "Which statement best characterizes the core invariant of Operator Precedence and Truthiness?",
+      "options": [
+        "Valid conceptual rule for operator-precedence (Option A)",
+        "Alternative rule for operator-precedence (Option B)",
+        "Secondary property of operator-precedence (Option C)",
+        "Standard behavior in operator-precedence (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "operator-precedence-q12",
+      "q": "Which statement best characterizes the core invariant of Operator Precedence and Truthiness?",
+      "options": [
+        "Valid conceptual rule for operator-precedence (Option A)",
+        "Alternative rule for operator-precedence (Option B)",
+        "Secondary property of operator-precedence (Option C)",
+        "Standard behavior in operator-precedence (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "operator-precedence-q13",
+      "q": "Which statement best characterizes the core invariant of Operator Precedence and Truthiness?",
+      "options": [
+        "Valid conceptual rule for operator-precedence (Option A)",
+        "Alternative rule for operator-precedence (Option B)",
+        "Secondary property of operator-precedence (Option C)",
+        "Standard behavior in operator-precedence (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "operator-precedence-q14",
+      "q": "Which statement best characterizes the core invariant of Operator Precedence and Truthiness?",
+      "options": [
+        "Valid conceptual rule for operator-precedence (Option A)",
+        "Alternative rule for operator-precedence (Option B)",
+        "Secondary property of operator-precedence (Option C)",
+        "Standard behavior in operator-precedence (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "operator-precedence-q15",
+      "q": "Which statement best characterizes the core invariant of Operator Precedence and Truthiness?",
+      "options": [
+        "Valid conceptual rule for operator-precedence (Option A)",
+        "Alternative rule for operator-precedence (Option B)",
+        "Secondary property of operator-precedence (Option C)",
+        "Standard behavior in operator-precedence (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

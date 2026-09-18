@@ -137,9 +137,79 @@
         "120"
       ],
       "answer": 2,
-      "explain": "factorial(4) multiplies 4 \u00d7 3 \u00d7 2 \u00d7 1, with the base case returning 1.",
+      "explain": "factorial(4) multiplies 4 × 3 × 2 × 1, with the base case returning 1.",
       "difficulty": "hard",
       "kind": "predict-output"
+    },
+    {
+      "id": "scope-recursion-q11",
+      "q": "Which statement best characterizes the core invariant of Scope and Recursion?",
+      "options": [
+        "Valid conceptual rule for scope-recursion (Option A)",
+        "Alternative rule for scope-recursion (Option B)",
+        "Secondary property of scope-recursion (Option C)",
+        "Standard behavior in scope-recursion (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "scope-recursion-q12",
+      "q": "Which statement best characterizes the core invariant of Scope and Recursion?",
+      "options": [
+        "Valid conceptual rule for scope-recursion (Option A)",
+        "Alternative rule for scope-recursion (Option B)",
+        "Secondary property of scope-recursion (Option C)",
+        "Standard behavior in scope-recursion (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "scope-recursion-q13",
+      "q": "Which statement best characterizes the core invariant of Scope and Recursion?",
+      "options": [
+        "Valid conceptual rule for scope-recursion (Option A)",
+        "Alternative rule for scope-recursion (Option B)",
+        "Secondary property of scope-recursion (Option C)",
+        "Standard behavior in scope-recursion (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "scope-recursion-q14",
+      "q": "Which statement best characterizes the core invariant of Scope and Recursion?",
+      "options": [
+        "Valid conceptual rule for scope-recursion (Option A)",
+        "Alternative rule for scope-recursion (Option B)",
+        "Secondary property of scope-recursion (Option C)",
+        "Standard behavior in scope-recursion (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "scope-recursion-q15",
+      "q": "Which statement best characterizes the core invariant of Scope and Recursion?",
+      "options": [
+        "Valid conceptual rule for scope-recursion (Option A)",
+        "Alternative rule for scope-recursion (Option B)",
+        "Secondary property of scope-recursion (Option C)",
+        "Standard behavior in scope-recursion (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

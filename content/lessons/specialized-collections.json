@@ -1,0 +1,533 @@
+{
+  "lesson_id": "specialized-collections",
+  "module_id": "dictionaries-sets",
+  "title": "Specialized Collections: Counter, defaultdict, OrderedDict",
+  "concept_explanation": "Level up your data structures using Python's collections module: Counter for frequencies, defaultdict for zero-boilerplate grouping, and namedtuple for readable records.",
+  "syntax_reference": "",
+  "worked_examples": [],
+  "common_pitfalls": [
+    {
+      "title": "Unintended Key Insertion During Read Access in defaultdict",
+      "explanation": "When accessing a key in a defaultdict using brackets d[key], if the key is missing, Python invokes default_factory() and automatically inserts the key and default value into the dictionary! If you only want to inspect whether a key exists without mutating the collection, use 'key in d' or d.get(key) instead.",
+      "bad_code": "from collections import defaultdict\nscores = defaultdict(int)\n# Checking if player exists via subscript inadvertently inserts them!\nif scores['player_99'] > 0:\n    print('Has score')\nprint('Keys in scores:', list(scores.keys()))  # ['player_99'] was inserted with 0!\n",
+      "good_code": "from collections import defaultdict\nscores = defaultdict(int)\n# Use 'in' operator to inspect without triggering default_factory\nif 'player_99' in scores and scores['player_99'] > 0:\n    print('Has score')\nprint('Keys in scores:', list(scores.keys()))  # Empty: cleanly preserved!\n"
+    },
+    {
+      "title": "Using list.pop(0) Instead of deque.popleft() for Queues",
+      "explanation": "In a standard Python list, list.pop(0) removes the first element, forcing CPython to shift all subsequent N-1 pointers in memory to the left, taking O(N) time. In contrast, collections.deque.popleft() unlinks a node block in strict O(1) time. In a queue processing 100,000 items, list.pop(0) can take tens of seconds while deque finishes in milliseconds.",
+      "bad_code": "# Anti-pattern: using list as a FIFO queue\nq = [1, 2, 3, 4, 5]\nwhile q:\n    item = q.pop(0)  # O(N) penalty on every single iteration!\n",
+      "good_code": "from collections import deque\n# Optimal pattern: deque provides O(1) popleft\nq = deque([1, 2, 3, 4, 5])\nwhile q:\n    item = q.popleft()  # Strict O(1) constant time\n"
+    },
+    {
+      "title": "Passing an Object Instance Instead of a Callable to defaultdict",
+      "explanation": "defaultdict expects a callable factory function (such as list, int, set, or a lambda). Passing an instantiated object like defaultdict([]) or defaultdict(0) raises TypeError: first argument must be callable or None.",
+      "bad_code": "from collections import defaultdict\ntry:\n    # Bug: passing [] instead of list\n    d = defaultdict([])\nexcept TypeError as e:\n    print('Factory error:', e)\n",
+      "good_code": "from collections import defaultdict\n# Correct: pass the type callable list\nd = defaultdict(list)\nd['items'].append(1)\nprint('Success:', d['items'])\n"
+    },
+    {
+      "title": "Attempting Direct In-Place Attribute Assignment on a namedtuple",
+      "explanation": "namedtuple instances are genuine tuples under the hood and therefore strictly immutable. Attempting to modify an attribute directly with pt.x = 5 raises AttributeError: can't set attribute. To update fields, use the ._replace() method, which returns a brand-new instance with the specified values replaced.",
+      "bad_code": "from collections import namedtuple\nUser = namedtuple('User', ['name', 'active'])\nu = User('Alex', False)\ntry:\n    u.active = True  # Raises AttributeError\nexcept AttributeError as e:\n    print('Mutation error:', e)\n",
+      "good_code": "from collections import namedtuple\nUser = namedtuple('User', ['name', 'active'])\nu = User('Alex', False)\n# Use ._replace() to produce a new instance\nu_active = u._replace(active=True)\nprint('Updated user:', u_active)\n"
+    }
+  ],
+  "real_world_examples": [],
+  "industry_case_study": "",
+  "exercises": [
+    {
+      "id": "specialized-collections-ex1",
+      "title": "Task 1: Specialized Collections (collections module)",
+      "prompt": "Practice applying concepts from Specialized Collections (collections module) in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for specialized-collections task 1\npass\n"
+    },
+    {
+      "id": "specialized-collections-ex2",
+      "title": "Task 2: Specialized Collections (collections module)",
+      "prompt": "Practice applying concepts from Specialized Collections (collections module) in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for specialized-collections task 2\npass\n"
+    },
+    {
+      "id": "specialized-collections-ex3",
+      "title": "Task 3: Specialized Collections (collections module)",
+      "prompt": "Practice applying concepts from Specialized Collections (collections module) in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for specialized-collections task 3\npass\n"
+    }
+  ],
+  "practice_tasks": [],
+  "key_takeaways": [
+    "The collections module provides specialized containers tailored for high performance and clean code.",
+    "Counter tallies element frequencies and supports multiset arithmetic (+, -, &, |).",
+    "defaultdict automatically initializes missing keys on access using a factory callable (int, list, set).",
+    "deque is an O(1) double-ended queue implemented as a doubly linked list of 64-element memory blocks.",
+    "namedtuple provides dot attribute access on immutable records with identical memory footprint to tuples."
+  ],
+  "summary_next_steps": "",
+  "cheat_sheet_reference": [],
+  "faq": [],
+  "time_estimate_minutes": 25,
+  "id": "specialized-collections",
+  "summary": "Level up your data structures using Python's collections module: Counter for frequencies, defaultdict for zero-boilerplate grouping, and namedtuple for readable records.",
+  "module": "Module 4: Dictionaries & Sets",
+  "moduleId": "dictionaries-sets",
+  "estimatedMinutes": 25,
+  "difficulty": "intermediate",
+  "prerequisites": [
+    "what-is-python",
+    "variables-constants",
+    "data-types-conversion",
+    "operators",
+    "lists",
+    "tuples",
+    "dictionaries",
+    "dict-methods"
+  ],
+  "relatedReferences": [
+    "builtin-dict",
+    "builtin-list"
+  ],
+  "mental_model": "While Python's built-in list, dict, and set solve everyday problems, the collections module provides purpose-built container types engineered for specific algorithmic patterns. Think of Counter as a frequency tally bag, defaultdict as a self-initializing hash map that never raises KeyError on lookup, deque as a double-ended queue operating like a conveyor belt where both ends can push and pop in O(1) time without shifting elements, namedtuple as a memory-efficient immutable record that pairs the zero-overhead footprint of a tuple with the readable attribute syntax of an object, and ChainMap as a transparent stack of configuration overlays. Choosing the right specialized collection eliminates boilerplate guards, reduces algorithmic complexity, and makes data flow self-documenting.",
+  "what_happens_under_the_hood": "Under the hood in CPython, the collections module leverages both highly optimized C extensions and tailored Python classes:\n\n1. collections.deque (C implementation in _collectionsmodule.c):\nUnlike a Python list (which is a contiguous array of pointers that must reallocate and shift all elements when popping or inserting at index 0, taking O(n) time), a deque is implemented as a doubly linked list of fixed-size memory blocks (each block holds 64 object pointers). Adding or removing elements from either the left or right head/tail operates in strict O(1) time and never requires shifting existing blocks. Furthermore, when initialized with maxlen=N, inserting an element at one end when full automatically discards an element from the opposite end in O(1) time.\n\n2. collections.defaultdict (C implementation in _collectionsmodule.c):\ndefaultdict is a direct C-level subclass of dict (PyDefaultDict_Type). When a requested key is missing during subscript lookup (d[key]), Python's mapping protocol falls back to the internal __missing__(key) method. In standard dict, __missing__ raises KeyError. In defaultdict, if default_factory is not None, __missing__ calls default_factory(), inserts the returned value into the underlying hash table under key, and returns the newly inserted object—all at C speed.\n\n3. collections.Counter (Python subclass of dict):\nCounter inherits from dict but overrides __missing__ to return 0 without inserting the key into the dictionary. Batch tallying uses a C-accelerated helper (_count_elements) to increment counts directly in the internal table. The .most_common(k) method uses heapq.nlargest under the hood to return top elements in O(n log k) time instead of sorting the entire dictionary in O(n log n) time.\n\n4. collections.namedtuple (Factory function generating tuple subclasses):\nnamedtuple generates a custom class definition via dynamic string templating and compiles it using exec(). The generated class subclasses tuple and sets __slots__ = (), which means instances carry zero instance dictionary (__dict__) overhead. Field accesses like point.x are implemented via Python property descriptors that index directly into the tuple with tuple.__getitem__(self, 0), achieving attribute readability at identical memory footprint and speed to regular tuples.\n\n5. collections.ChainMap:\nChainMap maintains a list of mapping references (self.maps). When performing a lookup cm[key], it linearly searches each mapping in order until the key is found, avoiding data copying or deep merging.",
+  "code_examples": [
+    {
+      "title": "collections.Counter for Frequency Analysis and Arithmetic",
+      "description": "Counting word occurrences, extracting top-ranked items with most_common(), and performing counter algebra.",
+      "code": "from collections import Counter\n\n# Automatic tallying of an iterable\nwords = ['apple', 'banana', 'apple', 'cherry', 'apple', 'banana']\ncounts = Counter(words)\nprint('Apple count:', counts['apple'])\nprint('Missing fruit (returns 0 without error):', counts['durian'])\nprint('Is durian in counter?', 'durian' in counts)  # Notice it was NOT inserted!\n\n# Top K frequent items via heap\nprint('Top 2 most common:', counts.most_common(2))\n\n# Counter arithmetic\ncart_monday = Counter(apples=4, oranges=2, bananas=1)\ncart_tuesday = Counter(apples=1, oranges=3, milk=2)\n\ncombined = cart_monday + cart_tuesday  # Addition\ndiff = cart_monday - cart_tuesday      # Subtraction (drops 0 and negatives)\noverlap = cart_monday & cart_tuesday   # Intersection (min of counts)\n\nprint('Combined carts:', combined)\nprint('Monday - Tuesday:', diff)\nprint('Overlap (&):', overlap)\nprint('Total items on Monday:', cart_monday.total())  # Python 3.10+\n",
+      "output": "Apple count: 3\nMissing fruit (returns 0 without error): 0\nIs durian in counter? False\nTop 2 most common: [('apple', 3), ('banana', 2)]\nCombined carts: Counter({'oranges': 5, 'apples': 5, 'milk': 2, 'bananas': 1})\nMonday - Tuesday: Counter({'apples': 3, 'bananas': 1})\nOverlap (&): Counter({'oranges': 2, 'apples': 1})\nTotal items on Monday: 7\n"
+    },
+    {
+      "title": "collections.defaultdict for Boilerplate-Free Grouping",
+      "description": "Eliminating manual key existence checks when grouping and accumulating values.",
+      "code": "from collections import defaultdict\n\n# Grouping students by grade using defaultdict(list)\nstudent_records = [\n    ('Alice', 'Grade A'),\n    ('Bob', 'Grade B'),\n    ('Charlie', 'Grade A'),\n    ('Diana', 'Grade C'),\n    ('Evan', 'Grade B')\n]\n\ngrade_groups = defaultdict(list)\nfor student, grade in student_records:\n    grade_groups[grade].append(student)  # Auto-initializes list on first access!\n\nfor grade, students in sorted(grade_groups.items()):\n    print(f'{grade}: {students}')\n\n# Accumulating totals using defaultdict(int)\ninventory_deltas = [('item_1', 10), ('item_2', 5), ('item_1', -3)]\nstock = defaultdict(int)\nfor item, delta in inventory_deltas:\n    stock[item] += delta\n\nprint('Final inventory:', dict(stock))\n",
+      "output": "Grade A: ['Alice', 'Charlie']\nGrade B: ['Bob', 'Evan']\nGrade C: ['Diana']\nFinal inventory: {'item_1': 7, 'item_2': 5}\n"
+    },
+    {
+      "title": "Nested defaultdict for Multi-Level Trees",
+      "description": "Building arbitrary multi-dimensional dictionary trees without initializing intermediate levels.",
+      "code": "from collections import defaultdict\n\n# Recursive factory function defining an infinite tree\ndef tree():\n    return defaultdict(tree)\n\ntaxonomy = tree()\ntaxonomy['Animalia']['Chordata']['Mammalia']['Carnivora'] = 'Tiger'\ntaxonomy['Plantae']['Angiosperms']['Eudicots']['Rosales'] = 'Rose'\n\nprint('Tiger taxonomy:', taxonomy['Animalia']['Chordata']['Mammalia']['Carnivora'])\nprint('Root keys:', list(taxonomy.keys()))\n",
+      "output": "Tiger taxonomy: Tiger\nRoot keys: ['Animalia', 'Plantae']\n"
+    },
+    {
+      "title": "collections.deque: Double-Ended Queues and Circular Ring Buffers",
+      "description": "Performing O(1) appends and pops at both ends and managing fixed-size sliding history with maxlen.",
+      "code": "from collections import deque\n\n# Standard double-ended queue operations\ntask_queue = deque(['task_2', 'task_3'])\ntask_queue.appendleft('urgent_task_1')  # O(1) push to head\ntask_queue.append('task_4')             # O(1) push to tail\n\nprint('Current queue:', list(task_queue))\nprint('Popped head:', task_queue.popleft())  # O(1) pop from head\nprint('Popped tail:', task_queue.pop())      # O(1) pop from tail\nprint('Remaining:', list(task_queue))\n\n# Fixed-capacity ring buffer (sliding window)\nrecent_logs = deque(maxlen=3)\nfor i in range(1, 6):\n    recent_logs.append(f'Event {i}')\n    print(f'Added Event {i} -> Buffer contents: {list(recent_logs)}')\n\n# Rotating elements\ncycle = deque([1, 2, 3, 4, 5])\ncycle.rotate(2)  # Shift right by 2 steps\nprint('Rotated right by 2:', list(cycle))\n",
+      "output": "Current queue: ['urgent_task_1', 'task_2', 'task_3', 'task_4']\nPopped head: urgent_task_1\nPopped tail: task_4\nRemaining: ['task_2', 'task_3']\nAdded Event 1 -> Buffer contents: ['Event 1']\nAdded Event 2 -> Buffer contents: ['Event 1', 'Event 2']\nAdded Event 3 -> Buffer contents: ['Event 1', 'Event 2', 'Event 3']\nAdded Event 4 -> Buffer contents: ['Event 2', 'Event 3', 'Event 4']\nAdded Event 5 -> Buffer contents: ['Event 3', 'Event 4', 'Event 5']\nRotated right by 2: [4, 5, 1, 2, 3]\n"
+    },
+    {
+      "title": "collections.namedtuple: Lightweight Immutable Records",
+      "description": "Constructing named tuples with field access, unpacking, dictionary export, and immutable updates via _replace().",
+      "code": "from collections import namedtuple\n\n# Define Point record\nPoint = namedtuple('Point', ['x', 'y', 'label'])\npt = Point(10, 20, 'OriginOffset')\n\n# Attribute access and indexing\nprint(f'Point: x={pt.x}, y={pt.y}, label={pt.label}')\nprint('Tuple index [0]:', pt[0])\n\n# Unpacking works just like a tuple\nx_val, y_val, lbl = pt\nprint('Unpacked x:', x_val)\n\n# Namedtuples are immutable; modifying attribute raises AttributeError\ntry:\n    pt.x = 99\nexcept AttributeError as exc:\n    print('Immutable error:', exc)\n\n# Updating fields requires ._replace() which returns a NEW instance\npt_moved = pt._replace(x=100)\nprint('Original pt.x:', pt.x)\nprint('Moved pt_moved.x:', pt_moved.x)\n\n# Convert to dictionary\nprint('As dict:', pt._asdict())\n",
+      "output": "Point: x=10, y=20, label=OriginOffset\nTuple index [0]: 10\nUnpacked x: 10\nImmutable error: can't set attribute\nOriginal pt.x: 10\nMoved pt_moved.x: 100\nAs dict: {'x': 10, 'y': 20, 'label': 'OriginOffset'}\n"
+    },
+    {
+      "title": "collections.ChainMap: Cascading Context and Config Management",
+      "description": "Managing layered configuration scopes (CLI flags -> Environment variables -> Configuration file defaults) with priority resolution.",
+      "code": "from collections import ChainMap\n\n# Define layered configuration tiers\nsystem_defaults = {'theme': 'dark', 'port': 8080, 'debug': False, 'workers': 4}\nconfig_file = {'port': 9000, 'theme': 'solarized'}\ncli_flags = {'debug': True}  # Highest precedence\n\n# ChainMap prioritizes from left to right (first map wins)\napp_config = ChainMap(cli_flags, config_file, system_defaults)\n\nprint('Resolved debug (from cli):', app_config['debug'])\nprint('Resolved port (from file):', app_config['port'])\nprint('Resolved workers (from defaults):', app_config['workers'])\n\n# Writing to ChainMap only mutates the FIRST mapping\napp_config['new_runtime_key'] = 'active'\nprint('In cli_flags?', 'new_runtime_key' in cli_flags)\nprint('In system_defaults?', 'new_runtime_key' in system_defaults)\n",
+      "output": "Resolved debug (from cli): True\nResolved port (from file): 9000\nResolved workers (from defaults): 4\nIn cli_flags? True\nIn system_defaults? False\n"
+    },
+    {
+      "title": "collections.OrderedDict: Order-Sensitive Operations & LRU Cache Core",
+      "description": "Using move_to_end() to build an eviction policy and comparing strict key order semantics.",
+      "code": "from collections import OrderedDict\n\ncache = OrderedDict()\ncache['user:1'] = {'name': 'Alice'}\ncache['user:2'] = {'name': 'Bob'}\ncache['user:3'] = {'name': 'Charlie'}\n\n# User 1 is accessed: mark as most recently used by moving to end\ncache.move_to_end('user:1')\nprint('Keys after accessing user:1:', list(cache.keys()))\n\n# Evict least recently used (first item)\nlru_key, lru_val = cache.popitem(last=False)\nprint(f'Evicted LRU key: {lru_key}')\nprint('Remaining cache keys:', list(cache.keys()))\n\n# OrderedDict equality checks ORDER, unlike standard dicts!\nd1 = OrderedDict([('a', 1), ('b', 2)])\nd2 = OrderedDict([('b', 2), ('a', 1)])\nprint('OrderedDicts equal?', d1 == d2)\nprint('Standard dicts equal?', dict(d1) == dict(d2))\n",
+      "output": "Keys after accessing user:1: ['user:2', 'user:3', 'user:1']\nEvicted LRU key: user:2\nRemaining cache keys: ['user:3', 'user:1']\nOrderedDicts equal? False\nStandard dicts equal? True\n"
+    }
+  ],
+  "syntax_reference_table": [
+    {
+      "container": "Counter",
+      "import_statement": "from collections import Counter",
+      "key_methods": "most_common(k), elements(), total(), +, -, &, |",
+      "time_complexity": "Lookup: O(1), Tally: O(N), most_common(k): O(N log k)",
+      "primary_use_case": "Frequency distributions, histograms, inventory counting, multiset math."
+    },
+    {
+      "container": "defaultdict",
+      "import_statement": "from collections import defaultdict",
+      "key_methods": "Standard dict methods, default_factory",
+      "time_complexity": "Lookup / Missing insert: O(1) amortized",
+      "primary_use_case": "Grouping records (defaultdict(list)), running sums (defaultdict(int)), graph adjacency lists."
+    },
+    {
+      "container": "deque",
+      "import_statement": "from collections import deque",
+      "key_methods": "append(), appendleft(), pop(), popleft(), rotate(), maxlen",
+      "time_complexity": "Appends & pops both ends: O(1); Random index access: O(N)",
+      "primary_use_case": "FIFO queues, sliding window telemetry buffers, breadcrumb undo/redo stacks."
+    },
+    {
+      "container": "namedtuple",
+      "import_statement": "from collections import namedtuple",
+      "key_methods": "._fields, ._asdict(), ._replace(**kwargs), ._make(iterable)",
+      "time_complexity": "Creation / Field lookup: O(1); Identical memory to standard tuple",
+      "primary_use_case": "Lightweight immutable domain models, database row results, 2D/3D coordinate vectors."
+    },
+    {
+      "container": "ChainMap",
+      "import_statement": "from collections import ChainMap",
+      "key_methods": "new_child(), parents, .maps",
+      "time_complexity": "Lookup: O(M) where M is number of chained mapping layers",
+      "primary_use_case": "Tiered configurations, command-line override cascades, nested scoping environments."
+    },
+    {
+      "container": "OrderedDict",
+      "import_statement": "from collections import OrderedDict",
+      "key_methods": "move_to_end(key, last=True), popitem(last=True)",
+      "time_complexity": "move_to_end: O(1), popitem: O(1)",
+      "primary_use_case": "Custom LRU / FIFO caches, reordering entries, order-sensitive dictionary comparisons."
+    }
+  ],
+  "edge_cases": [
+    {
+      "case": "Counter Subtraction Stripping Zero and Negative Counts",
+      "behavior": "When performing Counter subtraction (c1 - c2), Python multiset algebra specifies that items with counts <= 0 are completely removed from the resulting Counter. If you want to retain zero or negative counts, use the in-place method c1.subtract(c2) instead.",
+      "example": "from collections import Counter\nc1 = Counter(a=3, b=1)\nc2 = Counter(a=1, b=5)\n\n# Operator subtraction drops b because 1 - 5 = -4 <= 0\nprint('c1 - c2:', c1 - c2)\n\n# .subtract() keeps negative values in-place\nc1.subtract(c2)\nprint('After c1.subtract(c2):', c1)\n",
+      "output": "c1 - c2: Counter({'a': 2})\nAfter c1.subtract(c2): Counter({'a': 2, 'b': -4})\n"
+    },
+    {
+      "case": "ChainMap Mutates Only the First Mapping",
+      "behavior": "Modifications (insertions, updates, deletions) performed on a ChainMap instance always target the primary (first) mapping in self.maps. Attempting to delete a key that exists only in subsequent maps raises KeyError.",
+      "example": "from collections import ChainMap\ntier1 = {'a': 1}\ntier2 = {'b': 2}\ncm = ChainMap(tier1, tier2)\ntry:\n    del cm['b']  # 'b' is only in tier2, not tier1\nexcept KeyError as exc:\n    print('Deletion error:', exc)\n",
+      "output": "Deletion error: 'Key not found in the first mapping: \\'b\\''\n"
+    },
+    {
+      "case": "namedtuple Field Name Collision with Keywords or Leading Digits",
+      "behavior": "By default, passing field names that are Python keywords (like 'class', 'for') or start with a digit raises ValueError. Setting rename=True automatically renames invalid identifiers to positional placeholders like '_0', '_1'.",
+      "example": "from collections import namedtuple\n# With rename=True, invalid fields 'class' and '2nd' become '_1' and '_2'\nRecord = namedtuple('Record', ['id', 'class', '2nd'], rename=True)\nprint('Normalized fields:', Record._fields)\n",
+      "output": "Normalized fields: ('id', '_1', '_2')\n"
+    },
+    {
+      "case": "deque.rotate() Negative vs Positive Offsets",
+      "behavior": "d.rotate(n) shifts items circularly. Positive n rotates elements to the right (tail wraps to head). Negative n rotates elements to the left (head wraps to tail).",
+      "example": "from collections import deque\nd = deque([1, 2, 3, 4, 5])\nd.rotate(1)\nprint('Rotate +1 (right):', list(d))\nd.rotate(-2)\nprint('Rotate -2 (left):', list(d))\n",
+      "output": "Rotate +1 (right): [5, 1, 2, 3, 4]\nRotate -2 (left): [2, 3, 4, 5, 1]\n"
+    }
+  ],
+  "memory_performance_tradeoffs": {
+    "deque_vs_list": "deque avoids O(N) array-shifting penalties on left inserts/pops using 64-pointer memory blocks, but has O(N) random subscript indexing vs list's O(1) array offset.",
+    "namedtuple_memory": "namedtuple instances declare __slots__ = () and have zero instance __dict__ overhead, consuming identical memory to standard tuples while providing dot attribute access.",
+    "counter_heap": "Counter.most_common(k) uses heapq.nlargest to find top elements in O(N log k) time and O(k) auxiliary memory, outperforming full dictionary sorts that require O(N log N).",
+    "chainmap_overhead": "ChainMap provides zero-copy logical union of dictionaries; creating a ChainMap takes O(1) time and memory regardless of how large the underlying dictionaries are."
+  },
+  "practice_exercises": [
+    {
+      "id": "ex_sliding_log_buffer",
+      "title": "Sliding Window Log Buffer with collections.deque",
+      "difficulty": "easy",
+      "problem": "Write a class LogTracker(capacity) that initializes an internal ring buffer with the given capacity. Implement add_log(message) to append logs and get_logs() to return a standard list of the most recent logs.",
+      "starter_code": "from collections import deque\n\nclass LogTracker:\n    def __init__(self, capacity):\n        # Your code here\n        pass\n\n    def add_log(self, message):\n        pass\n\n    def get_logs(self):\n        pass\n",
+      "solution_code": "from collections import deque\n\nclass LogTracker:\n    def __init__(self, capacity):\n        self._buffer = deque(maxlen=capacity)\n\n    def add_log(self, message):\n        self._buffer.append(message)\n\n    def get_logs(self):\n        return list(self._buffer)\n",
+      "tests": "tracker = LogTracker(3)\ntracker.add_log('msg1')\ntracker.add_log('msg2')\nassert tracker.get_logs() == ['msg1', 'msg2']\ntracker.add_log('msg3')\ntracker.add_log('msg4')\nassert tracker.get_logs() == ['msg2', 'msg3', 'msg4']\n",
+      "hint": "Initialize self._buffer = deque(maxlen=capacity) and call append() on it."
+    },
+    {
+      "id": "ex_group_by_domain",
+      "title": "Email Domain Grouping with defaultdict(list)",
+      "difficulty": "medium",
+      "problem": "Write a function group_emails_by_domain(emails) that takes a list of email strings and returns a dictionary mapping each domain (the text after '@') to a sorted list of usernames (the text before '@').",
+      "starter_code": "from collections import defaultdict\n\ndef group_emails_by_domain(emails):\n    # Group usernames by domain\n    pass\n",
+      "solution_code": "from collections import defaultdict\n\ndef group_emails_by_domain(emails):\n    groups = defaultdict(list)\n    for email in emails:\n        user, domain = email.split('@', 1)\n        groups[domain].append(user)\n    return {domain: sorted(users) for domain, users in groups.items()}\n",
+      "tests": "emails = ['alice@corp.com', 'bob@gmail.com', 'charlie@corp.com']\nres = group_emails_by_domain(emails)\nassert res == {'corp.com': ['alice', 'charlie'], 'gmail.com': ['bob']}\nassert group_emails_by_domain([]) == {}\n",
+      "hint": "Split each email on '@', append user to groups[domain], then sort the usernames."
+    },
+    {
+      "id": "ex_top_k_frequent_words",
+      "title": "Top-K Frequent Word Analyzer with Counter",
+      "difficulty": "hard",
+      "problem": "Write a function top_k_words(text, k, min_len=3) that takes a paragraph of text, lowercases all tokens, filters out tokens with length less than min_len, and returns the top k most frequent words as a list of (word, count) tuples.",
+      "starter_code": "from collections import Counter\n\ndef top_k_words(text, k, min_len=3):\n    # Return top k words as list of tuples\n    pass\n",
+      "solution_code": "from collections import Counter\n\ndef top_k_words(text, k, min_len=3):\n    tokens = text.lower().split()\n    valid_tokens = [w for w in tokens if len(w) >= min_len]\n    counts = Counter(valid_tokens)\n    return counts.most_common(k)\n",
+      "tests": "text = 'the cat sat on the mat the cat'\nassert top_k_words(text, 2, min_len=3) == [('the', 3), ('cat', 2)]\nassert top_k_words('a in on at', 2, min_len=3) == []\n",
+      "hint": "Filter the lowercase tokens using list comprehension, pass to Counter, and call .most_common(k)."
+    }
+  ],
+  "interactive_quiz": [
+    {
+      "q": "Which standard library module provides Counter, defaultdict, and deque?",
+      "options": [
+        "itertools",
+        "collections",
+        "functools",
+        "structures"
+      ],
+      "answer": 1,
+      "explain": "The 'collections' module provides high-performance container datatypes.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "specialized-collections-q1"
+    },
+    {
+      "q": "What does this print?<pre>from collections import Counter\nc = Counter(\"banana\")\nprint(c[\"a\"])</pre>",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "0"
+      ],
+      "answer": 2,
+      "explain": "The letter 'a' appears 3 times in 'banana'. Counter automatically tracks frequencies.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "specialized-collections-q2"
+    },
+    {
+      "q": "What happens when accessing a missing key in a collections.defaultdict(int)?",
+      "options": [
+        "Raises KeyError",
+        "Returns 0 and creates the key",
+        "Returns None without modifying dict",
+        "Raises ValueError"
+      ],
+      "answer": 1,
+      "explain": "defaultdict(int) calls int() (which returns 0) for any missing key and inserts it.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "specialized-collections-q3"
+    },
+    {
+      "q": "What does this print?<pre>from collections import defaultdict\nd = defaultdict(int)\nd[\"clicks\"] += 5\nprint(d[\"clicks\"])</pre>",
+      "options": [
+        "0",
+        "5",
+        "KeyError",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "The key is initialized to 0, then 5 is added, resulting in 5.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "specialized-collections-q4"
+    },
+    {
+      "q": "Why use collections.deque instead of a standard list for queues?",
+      "options": [
+        "It uses less disk space",
+        "Fast O(1) appends and pops from both ends",
+        "It sorts numbers automatically",
+        "It prevents duplicate items"
+      ],
+      "answer": 1,
+      "explain": "deque provides O(1) pops and appends at both left and right, whereas list.pop(0) is O(N).",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "specialized-collections-q5"
+    },
+    {
+      "q": "What does this print?<pre>from collections import deque\nq = deque([1, 2])\nq.appendleft(0)\nprint(list(q))</pre>",
+      "options": [
+        "[1, 2, 0]",
+        "[0, 1, 2]",
+        "[0, 2, 1]",
+        "[1, 0, 2]"
+      ],
+      "answer": 1,
+      "explain": "q.appendleft(0) inserts 0 at the front, producing [0, 1, 2].",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "specialized-collections-q6"
+    },
+    {
+      "q": "Which line has a bug when importing namedtuple from collections?",
+      "options": [
+        "from collections import namedtuple",
+        "import namedtuple from collections",
+        "import collections; NT = collections.namedtuple",
+        "from collections import defaultdict, namedtuple"
+      ],
+      "answer": 1,
+      "explain": "In Python, the syntax is 'from module import name', not 'import name from module'.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "specialized-collections-q7"
+    },
+    {
+      "q": "What does this print?<pre>from collections import Counter\nc = Counter([\"apple\", \"apple\", \"pear\"])\nprint(c.most_common(1)[0][0])</pre>",
+      "options": [
+        "pear",
+        "apple",
+        "2",
+        "1"
+      ],
+      "answer": 1,
+      "explain": "most_common(1) returns [('apple', 2)]. [0][0] is 'apple'.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "specialized-collections-q8"
+    },
+    {
+      "q": "Which syntax correctly defines a Point namedtuple with fields x and y?",
+      "options": [
+        "Point = namedtuple('Point', ['x', 'y'])",
+        "Point = new namedtuple('Point', x, y)",
+        "Point = namedtuple(x, y)",
+        "Point = class namedtuple('x', 'y')"
+      ],
+      "answer": 0,
+      "explain": "namedtuple('TypeName', ['field1', 'field2']) creates a named tuple class.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "specialized-collections-q9"
+    },
+    {
+      "q": "What does this print?<pre>from collections import namedtuple\nPoint = namedtuple('Point', ['x', 'y'])\np = Point(3, 4)\nprint(p.x + p.y)</pre>",
+      "options": [
+        "7",
+        "12",
+        "34",
+        "Error"
+      ],
+      "answer": 0,
+      "explain": "Named tuple fields can be accessed as attributes: p.x is 3, p.y is 4. 3 + 4 = 7.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "specialized-collections-q10"
+    },
+    {
+      "q": "What is the difference between accessing a missing key in a Counter vs in a defaultdict(int)?",
+      "options": [
+        "Counter raises KeyError; defaultdict returns 0",
+        "Counter returns 0 without inserting the key; defaultdict returns 0 and inserts the key",
+        "Counter inserts the key with None; defaultdict raises KeyError",
+        "Both behave identically"
+      ],
+      "answer": 1,
+      "explain": "Counter overrides __missing__ to return 0 without modifying the dict. In contrast, defaultdict calls int(), stores 0 under the key, and mutates the mapping.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "specialized-collections-q11"
+    },
+    {
+      "q": "What happens when you append an element to a `collections.deque` that has reached its `maxlen`?",
+      "options": [
+        "Raises an OverflowError",
+        "The element at the opposite end is discarded automatically in O(1) time",
+        "The deque doubles its capacity",
+        "The new element is rejected"
+      ],
+      "answer": 1,
+      "explain": "When a bounded deque (maxlen=N) is full, appending an item pushes out and discards the item at the opposite end, creating a circular sliding window.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "specialized-collections-q12"
+    },
+    {
+      "q": "How can you update a field in an existing `namedtuple` instance `p = Point(1, 2)`?",
+      "options": [
+        "p.x = 10",
+        "p['x'] = 10",
+        "p = p._replace(x=10)",
+        "p.update(x=10)"
+      ],
+      "answer": 2,
+      "explain": "Because namedtuples are immutable, field assignment raises AttributeError. You must use the ._replace() helper which creates a new updated instance.",
+      "difficulty": "medium",
+      "kind": "syntax",
+      "id": "specialized-collections-q13"
+    },
+    {
+      "q": "What does this print?<pre>from collections import Counter\nc1 = Counter(a=2, b=1)\nc2 = Counter(a=1, b=3)\nprint(c1 - c2)</pre>",
+      "options": [
+        "Counter({'a': 1, 'b': -2})",
+        "Counter({'a': 1})",
+        "Counter({'a': 3, 'b': 4})",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "Counter operator subtraction keeps only counts strictly greater than 0. Since 1 - 3 = -2, 'b' is stripped from the resulting Counter.",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "specialized-collections-q14"
+    },
+    {
+      "q": "How does `collections.ChainMap` handle writes and mutations?",
+      "options": [
+        "Mutations are broadcast to all underlying dictionaries",
+        "Mutations are written only to the first dictionary in the chain (maps[0])",
+        "ChainMap is read-only and raises TypeError on write",
+        "Mutations are written to the last dictionary in the chain"
+      ],
+      "answer": 1,
+      "explain": "Writes, updates, and deletions on a ChainMap strictly target the primary (first) mapping in self.maps.",
+      "difficulty": "hard",
+      "kind": "under-the-hood",
+      "id": "specialized-collections-q15"
+    },
+    {
+      "q": "Why does a `namedtuple` have a smaller memory footprint than a regular class instance with the same attributes?",
+      "options": [
+        "namedtuple compresses strings to integers",
+        "namedtuple sets __slots__ = () and avoids allocating an instance __dict__",
+        "namedtuple stores data in C shared memory",
+        "namedtuple instances are singletons"
+      ],
+      "answer": 1,
+      "explain": "Regular class instances allocate an internal __dict__ to store arbitrary dynamic attributes. namedtuple defines __slots__ = (), carrying only the compact tuple pointer array.",
+      "difficulty": "hard",
+      "kind": "under-the-hood",
+      "id": "specialized-collections-q16"
+    },
+    {
+      "q": "What does `OrderedDict.move_to_end(key, last=False)` do?",
+      "options": [
+        "Deletes the key",
+        "Moves the specified key to the beginning (front) of the ordered dictionary",
+        "Moves the specified key to the end of the ordered dictionary",
+        "Reverses the entire dictionary"
+      ],
+      "answer": 1,
+      "explain": "move_to_end(key, last=False) moves the existing key to the front/beginning. With last=True (the default), it moves it to the end.",
+      "difficulty": "hard",
+      "kind": "concept",
+      "id": "specialized-collections-q17"
+    }
+  ],
+  "debugging_scenarios": [
+    {
+      "scenario": "Silent Memory Leak from Unintended Keys in defaultdict(list)",
+      "symptom": "A high-volume API server monitoring telemetry saw memory steadily climb even when logging queries for non-existent sensors.",
+      "cause": "The developer wrote if sensor_id in sensors_map[device_id]:, which created empty lists for every queried non-existent device_id.",
+      "resolution": "Check if device_id in sensors_map: before subscripting, or use sensors_map.get(device_id, []) to avoid mutating the map during read queries."
+    },
+    {
+      "scenario": "Severe Performance Degradation in Worker Queue",
+      "symptom": "Job queue latency degraded from 2ms to over 800ms per task as the queue grew to 50,000 pending items.",
+      "cause": "The worker was popping tasks using tasks.pop(0) on a standard Python list, incurring an O(N) array shift on every job.",
+      "resolution": "Replaced tasks = [] with tasks = collections.deque() and used tasks.popleft(), restoring strict O(1) constant-time dequeue throughput."
+    }
+  ],
+  "real_world_applications": [
+    {
+      "title": "Sliding-Window Rate Limiting & Rolling Metrics",
+      "description": "In production API gateways, collections.deque(maxlen=window_size) provides a zero-overhead sliding ring buffer of timestamps. As new requests arrive, older timestamps automatically slide off the left edge in O(1) time without manual pruning."
+    },
+    {
+      "title": "Hierarchical Scoped Configuration (ChainMap)",
+      "description": "Modern CLI frameworks like Click and configuration managers use ChainMap(cli_overrides, env_vars, file_config, defaults) to resolve application settings dynamically, ensuring command-line flags effortlessly override system defaults."
+    },
+    {
+      "title": "Real-Time Frequency Telemetry & Log Monitoring",
+      "description": "In distributed observability microservices, collections.Counter aggregates HTTP status codes and error traces, enabling instant extraction of top offenders via counter.most_common(10) with minimal CPU overhead."
+    }
+  ],
+  "best_practices": [
+    "Use deque instead of list whenever you need to pop from the front (popleft()) or push to the front (appendleft()).",
+    "Use deque(maxlen=N) for bounded ring buffers and sliding time-windows.",
+    "Use defaultdict(list) or defaultdict(set) for one-to-many grouping to eliminate repetitive if key not in d guards.",
+    "Be careful when reading from a defaultdict; use 'key in d' or .get() if you do not want missing keys to be auto-inserted.",
+    "Use namedtuple for lightweight, self-documenting immutable data records instead of raw tuples or dictionary bags.",
+    "Use Counter.most_common(k) for top-k frequency queries; it runs in O(N log k) without sorting the whole collection."
+  ],
+  "related_resources": [
+    {
+      "id": "builtin-dict",
+      "title": "Built-in dict Class Reference",
+      "type": "reference"
+    },
+    {
+      "id": "builtin-list",
+      "title": "Built-in list Class Reference",
+      "type": "reference"
+    }
+  ]
+}

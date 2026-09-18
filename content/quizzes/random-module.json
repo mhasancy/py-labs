@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "random-module-q10"
+    },
+    {
+      "id": "random-module-q11",
+      "q": "Why is the standard random module unsuitable for generating passwords, session tokens, or API keys?",
+      "options": [
+        "It is too slow for production workloads",
+        "It uses the Mersenne Twister PRNG, which is completely deterministic and reversible after observing 624 outputs, allowing attackers to predict future tokens",
+        "It requires internet access to fetch entropy",
+        "It only generates floating-point numbers"
+      ],
+      "answer": 1,
+      "explain": "The Mersenne Twister algorithm underlying random is designed for modeling and simulations, not security. Its internal state can be reconstructed after observing 624 consecutive outputs.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "random-module-q12",
+      "q": "Which standard library module must be used in Python for cryptographically secure random numbers?",
+      "options": [
+        "crypto",
+        "secrets",
+        "security",
+        "hashlib"
+      ],
+      "answer": 1,
+      "explain": "The secrets module (introduced in PEP 506) sources entropy directly from the operating system CSPRNG (/dev/urandom or BCryptGenRandom) for security-sensitive operations.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "random-module-q13",
+      "q": "What is the key difference between random.choices() and random.sample()?",
+      "options": [
+        "choices() samples with replacement (can pick duplicates); sample() samples without replacement (guarantees distinct elements)",
+        "sample() allows probability weights; choices() does not",
+        "choices() only works on dictionaries",
+        "There is no difference"
+      ],
+      "answer": 0,
+      "explain": "choices() allows replacement (and supports relative weights); sample() guarantees that no item is picked more than once.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "random-module-q14",
+      "q": "What security vulnerability does secrets.compare_digest(a, b) mitigate?",
+      "options": [
+        "SQL Injection",
+        "Timing attacks, by comparing two strings in constant time rather than short-circuiting on the first mismatch",
+        "Buffer overflows",
+        "Cross-Site Scripting (XSS)"
+      ],
+      "answer": 1,
+      "explain": "Standard equality (==) returns False as soon as a mismatched character is found, leaking timing information. compare_digest evaluates in constant time.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "random-module-q15",
+      "q": "How does random.randint(1, 10) differ from random.randrange(1, 10)?",
+      "options": [
+        "randint is inclusive of 10 ([1, 10]); randrange excludes 10 ([1, 10))",
+        "randrange is inclusive; randint is exclusive",
+        "randint only produces even numbers",
+        "randrange accepts negative numbers only"
+      ],
+      "answer": 0,
+      "explain": "random.randint(a, b) includes both endpoints [a, b]. random.randrange(a, b) mirrors range() and excludes the stop boundary [a, b).",
+      "difficulty": "easy",
+      "kind": "concept"
     }
   ]
 }

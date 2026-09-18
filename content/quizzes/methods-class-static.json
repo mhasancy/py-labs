@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "methods-class-static-q10"
+    },
+    {
+      "id": "methods-class-static-q11",
+      "q": "Why is using 'cls(...)' inside a @classmethod factory preferred over hardcoding the class name like 'MyClass(...)'?",
+      "options": [
+        "cls runs faster than MyClass",
+        "Using cls(...) ensures that subclasses calling the factory instantiate instances of the subclass rather than the parent class",
+        "MyClass is not accessible inside @classmethod",
+        "Python syntax forbids referencing class names inside their own methods"
+      ],
+      "answer": 1,
+      "explain": "Using cls(...) preserves polymorphic inheritance. If SubClass inherits the factory method, SubClass.factory() passes SubClass as cls, returning a SubClass instance.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "methods-class-static-q12",
+      "q": "What argument is automatically passed as the first parameter to a method decorated with @staticmethod?",
+      "options": [
+        "self (the instance)",
+        "cls (the class)",
+        "None: static methods receive no implicit first argument",
+        "The module object"
+      ],
+      "answer": 2,
+      "explain": "Unlike instance methods (which receive self) or class methods (which receive cls), static methods receive no implicit first argument; they behave like ordinary functions residing in the class namespace.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "methods-class-static-q13",
+      "q": "What happens if you invoke a @classmethod through an instance rather than through the class directly (e.g., instance.my_class_method())?",
+      "options": [
+        "It raises an AttributeError",
+        "It raises a TypeError because instance cannot call class methods",
+        "Python automatically passes type(instance) as the cls parameter, executing normally",
+        "The instance is passed as self instead of cls"
+      ],
+      "answer": 2,
+      "explain": "When called through an instance, the descriptor protocol extracts type(instance) and binds it as the first parameter (cls).",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "methods-class-static-q14",
+      "q": "What error occurs if an instance method is called directly on the class without passing an instance (e.g., MyClass.do_work())?",
+      "options": [
+        "AttributeError: 'MyClass' has no attribute 'do_work'",
+        "TypeError: MyClass.do_work() missing 1 required positional argument: 'self'",
+        "SyntaxError: invalid call syntax",
+        "It executes with self set to None"
+      ],
+      "answer": 1,
+      "explain": "Instance methods require an instance as their first argument. Calling MyClass.do_work() without passing an instance leaves self unbound, raising a TypeError.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "methods-class-static-q15",
+      "q": "What does this code print?<pre>class Base:\n    @classmethod\n    def create(cls):\n        return cls.__name__\nclass Derived(Base):\n    pass\nprint(Derived.create())</pre>",
+      "options": [
+        "Base",
+        "Derived",
+        "cls",
+        "TypeError"
+      ],
+      "answer": 1,
+      "explain": "Derived.create() invokes the inherited classmethod with cls bound to Derived, so cls.__name__ outputs 'Derived'.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

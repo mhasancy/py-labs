@@ -140,6 +140,76 @@
       "explain": "When the first key values tie, Python compares the second value, which is the word string.",
       "difficulty": "hard",
       "kind": "concept"
+    },
+    {
+      "id": "project-word-stats-q11",
+      "q": "Why does `key=lambda item: (-item[1], item[0])` sort frequencies descending while words sort ascending?",
+      "options": [
+        "Negating the integer count inverts the numeric order, while the string is compared lexicographically in natural ascending order",
+        "Tuples are always evaluated from right to left in Python's sorted() function",
+        "The minus sign instructs Python to reverse all elements in the tuple",
+        "Dictionaries automatically invert negative numbers during sorting"
+      ],
+      "answer": 0,
+      "explain": "Python sorts tuples element-by-element. Negating the count reverses numeric order (-3 comes before -1), and if counts tie, item[0] compares strings ascending ('apple' before 'zebra').",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-word-stats-q12",
+      "q": "What is the standard library alternative to manual word frequency counting with dictionaries?",
+      "options": [
+        "collections.Counter(text.split())",
+        "math.frequency(text)",
+        "itertools.count(text)",
+        "functools.counter(text)"
+      ],
+      "answer": 0,
+      "explain": "collections.Counter is a dict subclass specifically optimized in C for multiset frequency counting and provides .most_common(n).",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-word-stats-q13",
+      "q": "What does this print?<pre>text = 'Apple apple APPLE'\nwords = [w.lower() for w in text.split()]\nprint(len(set(words)))</pre>",
+      "options": [
+        "3",
+        "2",
+        "1",
+        "0"
+      ],
+      "answer": 2,
+      "explain": "Normalizing with lower() turns all tokens into 'apple', resulting in a set of length 1.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-word-stats-q14",
+      "q": "When processing large text files, why is `max(words, key=len)` faster than sorting words by length with `words.sort(key=len)` and taking the last element?",
+      "options": [
+        "max() runs in O(N) single-pass time, whereas sorting takes O(N log N) time",
+        "max() compiles into GPU machine code in CPython 3.12",
+        "sort() allocates a new dictionary for every element",
+        "max() ignores strings longer than 255 characters"
+      ],
+      "answer": 0,
+      "explain": "Finding the extreme element requires only a single O(N) pass with O(1) memory, avoiding the O(N log N) overhead of full sorting.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-word-stats-q15",
+      "q": "What is the bug in this code intended to find the longest word?<pre>words = ['hello', 'world', 'extraordinary']\nlongest = ''\nfor word in words:\n    if len(word) < len(longest):\n        longest = word\nprint(longest)</pre>",
+      "options": [
+        "The comparison uses < instead of >, so longest remains empty ''",
+        "len() cannot be called inside a loop",
+        "longest must be initialized to None",
+        "print(longest) raises a NameError"
+      ],
+      "answer": 0,
+      "explain": "Because len(word) is never less than 0 (the length of ''), the if condition is never True and longest remains ''. It should be >.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

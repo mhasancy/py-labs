@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "generators-yield-q10"
+    },
+    {
+      "id": "generators-yield-q11",
+      "q": "What happens when a generator function (containing yield) is called with arguments?",
+      "options": [
+        "It executes the entire function body until the first return statement",
+        "It immediately allocates and returns a generator object without executing any code in the function body until next() is invoked",
+        "It raises a SyntaxError if next() is not called immediately",
+        "It compiles the function to C code in memory"
+      ],
+      "answer": 1,
+      "explain": "Calling a generator function does not execute its body; it creates a generator object that holds the function's bytecode, local variables, and instruction pointer in a suspended state.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "generators-yield-q12",
+      "q": "Which exception is raised inside a generator function when its .close() method is called?",
+      "options": [
+        "StopIteration",
+        "GeneratorExit",
+        "SystemExit",
+        "RuntimeError"
+      ],
+      "answer": 1,
+      "explain": "Calling generator.close() raises a GeneratorExit exception at the point where the generator was suspended, allowing it to run finally blocks for cleanup.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "generators-yield-q13",
+      "q": "Why must you prime a generator with next(g) or g.send(None) before sending a non-None value via g.send(value)?",
+      "options": [
+        "Generators cannot accept integers",
+        "A newly created generator is suspended at the start of the function, before reaching the first yield expression where a value could be received",
+        "It resets the generator's internal memory counter",
+        "Python does not require priming in Python 3.12"
+      ],
+      "answer": 1,
+      "explain": "A generator cannot receive a value with .send() until it has reached an active yield expression. Attempting to send a non-None value to a just-started generator raises a TypeError.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "generators-yield-q14",
+      "q": "In the expression 'res = yield from subgenerator()', how does res receive its value?",
+      "options": [
+        "It receives the last yielded value from subgenerator",
+        "It receives the value returned by the subgenerator's 'return' statement (carried by the StopIteration exception)",
+        "It receives a list of all yielded elements",
+        "It evaluates to None always"
+      ],
+      "answer": 1,
+      "explain": "When a subgenerator finishes, its 'return value' is stored in StopIteration.value, which yield from captures and evaluates to as the expression result.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "generators-yield-q15",
+      "q": "What does this code print?<pre>def stepper():\n    yield 1\n    return 'DONE'\ns = stepper()\nprint(next(s))\ntry:\n    next(s)\nexcept StopIteration as e:\n    print(e.value)</pre>",
+      "options": [
+        "1 None",
+        "1 DONE",
+        "DONE 1",
+        "1 StopIteration"
+      ],
+      "answer": 1,
+      "explain": "The first next() yields 1. The second next() reaches the return statement, raising StopIteration with 'DONE' as the exception value.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

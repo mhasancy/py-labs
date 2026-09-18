@@ -7,105 +7,131 @@
   "lessons": [
     {
       "id": "file-handling",
-      "title": "File Handling",
+      "title": "File Handling: open(), with statement, and Context Managers",
       "summary": "You will write, read, append, and loop through text files safely.",
       "minutes": 14,
       "blocks": [
         {
           "type": "heading",
-          "text": "Open a file"
+          "text": "The Operating System File Model & open()"
         },
         {
           "type": "text",
-          "html": "<p>A file lets your program keep text after it finishes. Use <code>open()</code> to access a file, then use <code>with</code> so Python closes it for you.</p><p>These examples use <code>demo.txt</code> in the current directory, which works in the browser sandbox.</p>"
+          "html": "<p>Persistent storage is fundamentally managed by the operating system kernel. When a Python program requests access to a file via the built-in <code>open()</code> function, the operating system allocates an integer <strong>file descriptor (FD)</strong> representing an open file table entry. This FD tracks the file's inode, access permissions, and current byte position cursor.</p><h4>TextIOWrapper vs BufferedReader:</h4><p>Python's <code>open()</code> returns different stream objects depending on the requested mode:</p><ul><li><strong>Text Mode (<code>'t'</code>, default):</strong> Returns an <code>io.TextIOWrapper</code> stream that automatically decodes raw binary bytes from disk into Unicode Python <code>str</code> objects and manages newline translation.</li><li><strong>Binary Mode (<code>'b'</code>):</strong> Returns an <code>io.BufferedReader</code> or <code>io.BufferedWriter</code> that reads and writes raw <code>bytes</code> without decoding or modifying newline bytes.</li></ul>"
         },
         {
-          "type": "table",
-          "headers": [
-            "Mode",
-            "Meaning",
-            "Use"
-          ],
-          "rows": [
-            [
-              "'r'",
-              "Read an existing file",
-              "Read text"
-            ],
-            [
-              "'w'",
-              "Write and replace existing content",
-              "Create a fresh file"
-            ],
-            [
-              "'a'",
-              "Append to the end",
-              "Add another line"
-            ],
-            [
-              "'x'",
-              "Create a new file only",
-              "Avoid overwriting"
-            ],
-            [
-              "'r+'",
-              "Read and write",
-              "Update a file"
-            ]
-          ]
+          "type": "text",
+          "html": "<p><strong>Inspecting File Stream Objects:</strong> TextIOWrapper handles character decoding and encoding, whereas BufferedReader streams raw bytes directly from the underlying OS file descriptor.</p>"
         },
         {
           "type": "code",
-          "code": "with open(\"demo.txt\", \"w\") as file:\n    file.write('First line\\nSecond line\\n')\n\nprint('Saved demo.txt')\n",
+          "code": "with open('demo.txt', 'w', encoding='utf-8') as f:\n    f.write('Python Systems Programming\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as text_f:\n    print(\"Text stream type:\", type(text_f).__name__)\n    print(\"File descriptor number:\", text_f.fileno())\n    print(\"Encoding:\", text_f.encoding)\n\nwith open('demo.txt', 'rb') as bin_f:\n    print(\"Binary stream type:\", type(bin_f).__name__)",
           "runnable": true,
-          "caption": "Example: write a file with with open()",
-          "output": "Saved demo.txt"
-        },
-        {
-          "type": "text",
-          "html": "<p>The <code>'w'</code> mode creates the file if needed. If it already exists, its old contents are replaced. The <code>with</code> block closes the file when the indented code ends.</p>"
+          "caption": "Inspecting File Stream Objects",
+          "output": "Text stream type: TextIOWrapper\nFile descriptor number: 3\nEncoding: utf-8\nBinary stream type: BufferedReader"
         },
         {
           "type": "heading",
-          "text": "Read file contents"
-        },
-        {
-          "type": "code",
-          "code": "with open('demo.txt', 'w', encoding='utf-8') as file:\n    file.write('First line\\nSecond line\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as file:\n    contents = file.read()\n\nprint(contents, end='')\n",
-          "runnable": true,
-          "caption": "Example: read the whole file",
-          "output": "First line\nSecond line"
+          "text": "The File Access Modes Matrix"
         },
         {
           "type": "text",
-          "html": "<p><code>read()</code> returns the entire file as one string. Here <code>end=''</code> avoids adding an extra blank line because the file text already ends with a newline.</p>"
+          "html": "<p>Choosing the correct file mode is critical to data safety. Opening a file with the wrong mode can silently and irreversibly overwrite existing data:</p><table><thead><tr><th>Mode</th><th>Description</th><th>Cursor Position</th><th>If File Exists</th><th>If File Missing</th></tr></thead><tbody><tr><td><code>'r'</code></td><td>Read only (default)</td><td>Start (byte 0)</td><td>Reads existing content</td><td>Raises <code>FileNotFoundError</code></td></tr><tr><td><code>'w'</code></td><td>Write only</td><td>Start (byte 0)</td><td><strong>Truncates (erases) file</strong></td><td>Creates new file</td></tr><tr><td><code>'a'</code></td><td>Append only</td><td>End of file</td><td>Appends new data to end</td><td>Creates new file</td></tr><tr><td><code>'x'</code></td><td>Exclusive creation</td><td>Start (byte 0)</td><td>Raises <code>FileExistsError</code></td><td>Creates new file</td></tr><tr><td><code>'r+'</code></td><td>Read &amp; Write</td><td>Start (byte 0)</td><td>Overwrites bytes from start</td><td>Raises <code>FileNotFoundError</code></td></tr><tr><td><code>'w+'</code></td><td>Write &amp; Read</td><td>Start (byte 0)</td><td><strong>Truncates (erases) file</strong></td><td>Creates new file</td></tr><tr><td><code>'a+'</code></td><td>Append &amp; Read</td><td>End of file</td><td>Appends to end; reads from pos</td><td>Creates new file</td></tr></tbody></table>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Exclusive Creation ('x') vs Overwrite ('w'):</strong> Mode 'x' guarantees atomic creation, raising FileExistsError if the target already exists, avoiding race conditions and accidental data clobbering.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import os\n\n# Safely create a lockfile or configuration without overwriting\ntry:\n    with open('app_config.lock', 'x', encoding='utf-8') as f:\n        f.write('LOCKED: PID 4200\\n')\n    print(\"Lockfile created successfully.\")\nexcept FileExistsError:\n    print(\"Safety triggered: Lockfile already exists!\")",
+          "runnable": true,
+          "caption": "Exclusive Creation ('x') vs Overwrite ('w')",
+          "output": "Lockfile created successfully."
         },
         {
           "type": "heading",
-          "text": "Reading lines from files"
-        },
-        {
-          "type": "code",
-          "code": "with open('demo.txt', 'w', encoding='utf-8') as file:\n    file.write('First line\\nSecond line\\nThird line\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as file:\n    first_line = file.readline().strip()\n    remaining_lines = file.readlines()\n\nprint(first_line)\nfor line in remaining_lines:\n    print(line.strip())\n",
-          "runnable": true,
-          "caption": "Example: readline(), readlines(), and a loop",
-          "output": "First line\nSecond line\nThird line"
+          "text": "Resource Management & The with Statement"
         },
         {
           "type": "text",
-          "html": "<p><code>readline()</code> gets one line. <code>readlines()</code> gets the remaining lines as a list. You can also loop directly over a file to handle one line at a time.</p>"
+          "html": "<p>Operating systems impose a strict limit on the number of open file descriptors a single process can hold (the <code>ulimit -n</code> limit, typically 1024 or 4096). In old Python code, developers called <code>f = open(...)</code> and attempted to call <code>f.close()</code> manually. If an exception occurred between opening and closing, <code>f.close()</code> was bypassed, leaking the file descriptor.</p><h4>The Context Manager Protocol:</h4><p>The <code>with</code> statement guarantees deterministic cleanup by invoking the context manager protocol:</p><ul><li>Before the block starts, Python calls <code>f.__enter__()</code>, which returns the open stream.</li><li>When the block terminates—whether by normal completion, a <code>return</code>, a <code>break</code>, or an unhandled exception—Python automatically invokes <code>f.__exit__()</code>, closing the file descriptor and flushing buffered data to disk.</li></ul>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Guaranteed File Cleanup with with open():</strong> The with statement automatically closed the file descriptor upon exiting the block, making resource leaks impossible.</p>"
         },
         {
           "type": "code",
-          "code": "with open('demo.txt', 'w', encoding='utf-8') as file:\n    file.write('First line\\nSecond line\\n')\n\nwith open('demo.txt', 'a', encoding='utf-8') as file:\n    file.write('Third line\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as file:\n    for line in file:\n        print(line.rstrip())\n",
+          "code": "with open('demo.txt', 'w', encoding='utf-8') as f:\n    f.write('Important transactional audit log\\n')\n\n# Outside the block, the stream is guaranteed closed\nprint(\"Is file closed?\", f.closed)\n\n# Attempting I/O on a closed file raises ValueError\ntry:\n    f.write('Extra text')\nexcept ValueError as e:\n    print(\"Caught expected error:\", e)",
           "runnable": true,
-          "caption": "Example: append, then read back",
-          "output": "First line\nSecond line\nThird line"
+          "caption": "Guaranteed File Cleanup with with open()",
+          "output": "Is file closed? True\nCaught expected error: I/O operation on closed file."
         },
         {
-          "type": "note",
-          "variant": "warning",
-          "html": "<p>Use <code>'w'</code> carefully: it replaces file contents. Choose <code>'a'</code> when you want to keep what is already there and add more text.</p>"
+          "type": "heading",
+          "text": "Reading Strategies: read(), readline(), and Line Streaming"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python provides multiple ways to consume data from a text file, each with distinct memory and performance characteristics:</p><ul><li><strong><code>file.read([size])</code>:</strong> Reads the entire remaining file (or up to <code>size</code> characters) into a single string in RAM. <em>Warning:</em> Calling <code>read()</code> on a 10 GB file will consume 10+ GB of RAM and likely crash your process.</li><li><strong><code>file.readline()</code>:</strong> Reads characters until encountering a newline (<code>\\n</code>) or EOF, returning one line at a time as a string.</li><li><strong><code>file.readlines()</code>:</strong> Reads all remaining lines into a Python <code>list[str]</code> in memory.</li><li><strong>Line-by-Line Iteration (<code>for line in file:</code>):</strong> The most Pythonic and memory-efficient strategy. The file object acts as an iterator that buffers in 8 KB chunks under the hood, yielding one line per iteration with <code>O(1)</code> constant auxiliary memory.</li></ul>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Comparing Reading Methods and Memory Efficiency:</strong> Iterating directly with 'for line in f:' streams line by line with zero RAM overhead, ideal for multi-gigabyte log analysis.</p>"
+        },
+        {
+          "type": "code",
+          "code": "with open('demo.txt', 'w', encoding='utf-8') as f:\n    f.write('Server 1: UP\\nServer 2: DOWN\\nServer 3: UP\\n')\n\n# Method 1: readline() + readlines()\nwith open('demo.txt', 'r', encoding='utf-8') as f:\n    first_line = f.readline().strip()\n    remaining = [line.strip() for line in f.readlines()]\nprint(\"First line:\", first_line)\nprint(\"Remaining lines list:\", remaining)\n\n# Method 2: High-throughput memory-safe line streaming\nwith open('demo.txt', 'r', encoding='utf-8') as f:\n    print(\"Streaming active servers:\")\n    for line in f:\n        if 'UP' in line:\n            print(\" ->\", line.strip())",
+          "runnable": true,
+          "caption": "Comparing Reading Methods and Memory Efficiency",
+          "output": "First line: Server 1: UP\nRemaining lines list: ['Server 2: DOWN', 'Server 3: UP']\nStreaming active servers:\n -> Server 1: UP\n -> Server 3: UP"
+        },
+        {
+          "type": "heading",
+          "text": "Stream Cursor Positioning: seek() and tell()"
+        },
+        {
+          "type": "text",
+          "html": "<p>Every open file stream maintains an internal byte offset cursor indicating where the next read or write operation will take place:</p><ul><li><strong><code>file.tell()</code>:</strong> Returns an integer representing the current byte position of the cursor from the start of the file.</li><li><strong><code>file.seek(offset, whence=os.SEEK_SET)</code>:</strong> Repositions the stream cursor to a specific byte location:<ul><li><code>os.SEEK_SET</code> (or <code>0</code>, default): Offset relative to the start of the file.</li><li><code>os.SEEK_CUR</code> (or <code>1</code>): Offset relative to the current cursor position (binary mode only).</li><li><code>os.SEEK_END</code> (or <code>2</code>): Offset relative to the end of the file (binary mode only).</li></ul></li></ul>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Navigating File Offsets with seek() and tell():</strong> f.seek(0) rewinds the read cursor back to byte 0 without reopening the file, enabling multi-pass stream processing.</p>"
+        },
+        {
+          "type": "code",
+          "code": "with open('demo.txt', 'w', encoding='utf-8') as f:\n    f.write('ABCDEFGHIJKLMNOPQRSTUVWXYZ')\n\nwith open('demo.txt', 'r', encoding='utf-8') as f:\n    print(\"Initial cursor:\", f.tell())\n    first_chunk = f.read(5)\n    print(\"Read 5 chars:\", first_chunk)\n    print(\"Cursor after read:\", f.tell())\n    \n    # Rewind to the beginning\n    f.seek(0)\n    print(\"Rewound cursor:\", f.tell())\n    print(\"Re-read first 3 chars:\", f.read(3))",
+          "runnable": true,
+          "caption": "Navigating File Offsets with seek() and tell()",
+          "output": "Initial cursor: 0\nRead 5 chars: ABCDE\nCursor after read: 5\nRewound cursor: 0\nRe-read first 3 chars: ABC"
+        },
+        {
+          "type": "heading",
+          "text": "Encoding Safety & Cross-Platform Best Practices"
+        },
+        {
+          "type": "text",
+          "html": "<p>One of the most persistent bugs in Python programming is omitting the <code>encoding</code> parameter in <code>open()</code>. In Python 3.14 and earlier, omitting <code>encoding</code> defaults to <code>locale.getpreferredencoding()</code>, which is <code>'cp1252'</code> or <code>'windows-1252'</code> on Windows, but <code>'utf-8'</code> on Linux and macOS. A file written with Unicode symbols on Linux will fail with a <code>UnicodeDecodeError</code> when opened on Windows without an explicit encoding.</p><h4>Golden Rules of Production File I/O:</h4><ol><li><strong>Always specify <code>encoding='utf-8'</code>:</strong> Explicit is better than implicit.</li><li><strong>Handle newlines cleanly:</strong> Python automatically translates Windows CRLF (<code>\\r\\n</code>) to Unix LF (<code>\\n</code>) in text mode. When writing CSV or binary protocols, pass <code>newline=''</code> to disable unwanted translation.</li><li><strong>Use <code>os.fsync(f.fileno())</code> for durability:</strong> Python's <code>write()</code> and <code>flush()</code> push bytes into OS buffers. For critical writes (e.g. database commits, financial transactions), call <code>os.fsync()</code> to force physical disk persistence.</li></ol>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Encoding Multi-Lingual Unicode Characters Safely:</strong> Explicitly passing encoding='utf-8' ensures Unicode code points and emojis serialize and deserialize flawlessly across all OS platforms.</p>"
+        },
+        {
+          "type": "code",
+          "code": "international_text = \"Python 编程 🐍 España Österreich\"\n\nwith open('intl.txt', 'w', encoding='utf-8') as f:\n    f.write(international_text)\n\nwith open('intl.txt', 'r', encoding='utf-8') as f:\n    content = f.read()\n\nprint(\"Recovered string:\", content)\nprint(\"Exact match?\", content == international_text)",
+          "runnable": true,
+          "caption": "Encoding Multi-Lingual Unicode Characters Safely",
+          "output": "Recovered string: Python 编程 🐍 España Österreich\nExact match? True"
+        },
+        {
+          "type": "heading",
+          "text": "Key Takeaways"
+        },
+        {
+          "type": "text",
+          "html": "<ul><li>Use with open() so files close automatically.</li><li>The w mode replaces old content.</li><li>read() returns the entire file as one string.</li><li>readline() and readlines() work with lines.</li><li>Use a mode to control how you access a file.</li></ul>"
         }
       ],
       "keyPoints": [
@@ -165,7 +191,7 @@
     },
     {
       "id": "pathlib-files",
-      "title": "Modern Paths with pathlib",
+      "title": "Modern pathlib.Path: Object-Oriented Filesystem Paths",
       "summary": "Master modern object-oriented file paths: pathlib.Path, cross-platform path building with the / operator, directory inspection, and globbing.",
       "minutes": 25,
       "blocks": [
@@ -175,42 +201,121 @@
         },
         {
           "type": "text",
-          "html": "<p>Historically, Python developers manipulated file system paths using strings with the <code>os.path</code> module. This was error-prone because Windows uses backslashes (<code>\\</code>) while POSIX (Linux/macOS/Cloudflare Workers) uses forward slashes (<code>/</code>).<br>Python 3.4 introduced <strong><code>pathlib</code></strong>, which treats paths as rich objects with intuitive methods and cross-platform slash division.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "1. Building and Resolving Paths"
+          "html": "<p>Historically in Python, paths were treated as ordinary strings, and manipulating them required importing multiple functions from the <code>os.path</code> module (such as <code>os.path.join()</code>, <code>os.path.split()</code>, <code>os.path.basename()</code>, and <code>os.path.splitext()</code>). This approach was clunky, verbose, and prone to cross-platform bugs because Windows uses backslashes (<code>\\</code>) while POSIX systems (Linux, macOS, Cloudflare Workers, and container runtimes) use forward slashes (<code>/</code>).</p><p>Introduced in Python 3.4 (PEP 428), the <strong><code>pathlib</code></strong> module elevates paths into first-class, object-oriented entities. Instead of passing strings to disparate utility functions, you instantiate a <code>Path</code> object that encapsulates path operations, filesystem queries, and direct I/O methods within a unified, intuitive API.</p>"
         },
         {
           "type": "text",
-          "html": "<p>You create a path using <code>Path(\"dir\", \"file\")</code> or by chaining with the division operator <code>/</code>. Convenient attributes like <code>.parent</code>, <code>.name</code>, <code>.stem</code>, and <code>.suffix</code> extract path metadata instantly.</p>"
+          "html": "<p><strong>Legacy os.path vs Modern pathlib.Path:</strong> The division operator (/) cleanly overloads path concatenation, producing clean, cross-platform Path objects without awkward string concatenation.</p>"
         },
         {
           "type": "code",
-          "code": "from pathlib import Path\n\nlog_path = Path(\"logs\") / \"2026\" / \"access.log\"\nprint(\"Full path:\", log_path.as_posix())\nprint(\"File name:\", log_path.name)\nprint(\"Extension:\", log_path.suffix)\nprint(\"Directory:\", log_path.parent.as_posix())\n",
+          "code": "import os\nfrom pathlib import Path\n\n# Legacy string approach\nold_path = os.path.join('data', 'reports', '2026', 'sales.csv')\nold_ext = os.path.splitext(old_path)[1]\n\n# Modern object-oriented pathlib approach\nnew_path = Path('data') / 'reports' / '2026' / 'sales.csv'\nnew_ext = new_path.suffix\n\nprint(\"Modern path:\", new_path.as_posix())\nprint(\"Extracted extension:\", new_ext)\nprint(\"Matches legacy?\", new_ext == old_ext)",
           "runnable": true,
-          "caption": "Constructing and decomposing paths with pathlib.Path.",
-          "output": "Full path: logs/2026/access.log\nFile name: access.log\nExtension: .log\nDirectory: logs/2026"
+          "caption": "Legacy os.path vs Modern pathlib.Path",
+          "output": "Modern path: data/reports/2026/sales.csv\nExtracted extension: .csv\nMatches legacy? True"
         },
         {
           "type": "heading",
-          "text": "2. Reading and Writing Text Files Directly"
+          "text": "Constructing and Decomposing Paths"
         },
         {
           "type": "text",
-          "html": "<p>Path objects provide built-in one-liner methods for text files: <code>.read_text()</code> and <code>.write_text()</code>, handling file opening, UTF-8 decoding, and closing automatically.</p>"
+          "html": "<p>A <code>Path</code> object provides instant access to all facets of a filesystem route through dedicated property attributes:</p><ul><li><strong><code>.name</code>:</strong> The final path component including file extension (e.g. <code>'sales.csv'</code>).</li><li><strong><code>.stem</code>:</strong> The final path component without the final suffix (e.g. <code>'sales'</code>).</li><li><strong><code>.suffix</code>:</strong> The final extension with leading period (e.g. <code>'.csv'</code>).</li><li><strong><code>.suffixes</code>:</strong> A list of all extensions for multi-stage archives (e.g. <code>Path('archive.tar.gz').suffixes</code> returns <code>['.tar', '.gz']</code>).</li><li><strong><code>.parent</code>:</strong> A Path object representing the logical parent directory.</li><li><strong><code>.parents</code>:</strong> An immutable sequence of all ancestor directories, indexed from immediate parent (<code>parents[0]</code>) up to root.</li><li><strong><code>.parts</code>:</strong> A tuple containing each individual directory and filename segment.</li></ul>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Decomposing Path Metadata:</strong> Path attributes provide semantic access to file metadata without fragile string slicing or regex manipulation.</p>"
         },
         {
           "type": "code",
-          "code": "from pathlib import Path\nimport tempfile\n\nwith tempfile.TemporaryDirectory() as tmp:\n    note = Path(tmp) / \"note.txt\"\n    note.write_text(\"Hello from pathlib!\", encoding=\"utf-8\")\n    content = note.read_text(encoding=\"utf-8\")\n    print(\"File content:\", content)\n    print(\"Exists?\", note.exists())\n",
+          "code": "from pathlib import Path\n\narchive_path = Path('var') / 'backups' / 'database_2026.tar.gz'\n\nprint(\"Full name:\", archive_path.name)\nprint(\"Stem (minus last suffix):\", archive_path.stem)\nprint(\"Final suffix:\", archive_path.suffix)\nprint(\"All compound suffixes:\", archive_path.suffixes)\nprint(\"Immediate parent:\", archive_path.parent.as_posix())\nprint(\"Grandparent:\", archive_path.parents[1].as_posix())\nprint(\"Path segments tuple:\", archive_path.parts)",
           "runnable": true,
-          "caption": "Reading and writing files without manual with open() boilerplate.",
-          "output": "File content: Hello from pathlib!\nExists? True"
+          "caption": "Decomposing Path Metadata",
+          "output": "Full name: database_2026.tar.gz\nStem (minus last suffix): database_2026.tar\nFinal suffix: .gz\nAll compound suffixes: ['.tar', '.gz']\nImmediate parent: var/backups\nGrandparent: var\nPath segments tuple: ('var', 'backups', 'database_2026.tar.gz')"
         },
         {
-          "type": "note",
-          "tone": "tip",
-          "html": "<p><strong>Pattern Matching with glob:</strong> <code>Path.cwd().glob(\"**/*.py\")</code> searches recursively across directories for all matching files, returning a memory-efficient generator of Path objects.</p>"
+          "type": "heading",
+          "text": "Direct File I/O: read_text() & write_text()"
+        },
+        {
+          "type": "text",
+          "html": "<p>For common read/write tasks, opening a full <code>with open(...)</code> context manager can feel repetitive. <code>pathlib.Path</code> provides concise built-in helper methods that handle opening, encoding, reading/writing, and closing automatically in a single atomic line:</p><ul><li><strong><code>path.write_text(data, encoding='utf-8')</code>:</strong> Writes a Unicode string to the file, creating or overwriting it.</li><li><strong><code>path.read_text(encoding='utf-8')</code>:</strong> Reads the complete file into a Unicode string.</li><li><strong><code>path.write_bytes(data)</code>:</strong> Writes raw <code>bytes</code> to disk in binary mode.</li><li><strong><code>path.read_bytes()</code>:</strong> Reads the entire file as a raw <code>bytes</code> object.</li><li><strong><code>path.open(mode='r', encoding='utf-8')</code>:</strong> Returns a standard stream context manager identical to <code>open(path, ...)</code>.</li></ul>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Rapid File I/O with Path Objects:</strong> read_text() and write_text() open, encode/decode, and close file descriptors deterministically in a single method invocation.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from pathlib import Path\nimport tempfile\n\nwith tempfile.TemporaryDirectory() as tmp:\n    config_file = Path(tmp) / 'settings.json'\n    \n    # One-liner write with explicit UTF-8\n    config_file.write_text('{\"debug\": true, \"env\": \"prod\"}', encoding='utf-8')\n    \n    # One-liner read\n    raw_json = config_file.read_text(encoding='utf-8')\n    print(\"Read text:\", raw_json)\n    print(\"File size:\", config_file.stat().st_size, \"bytes\")",
+          "runnable": true,
+          "caption": "Rapid File I/O with Path Objects",
+          "output": "Read text: {\"debug\": true, \"env\": \"prod\"}\nFile size: 31 bytes"
+        },
+        {
+          "type": "heading",
+          "text": "Directory Management: mkdir, unlink, and exists"
+        },
+        {
+          "type": "text",
+          "html": "<p>Interacting with directories and managing file existence is simplified with Path boolean methods:</p><ul><li><strong><code>path.exists()</code>:</strong> Returns <code>True</code> if the path points to an existing file, directory, or symlink.</li><li><strong><code>path.is_file()</code> / <code>path.is_dir()</code>:</strong> Distinguish between files and folders.</li><li><strong><code>path.mkdir(parents=True, exist_ok=True)</code>:</strong> Creates a directory. Setting <code>parents=True</code> creates missing parent folders (like <code>mkdir -p</code>). Setting <code>exist_ok=True</code> prevents raising <code>FileExistsError</code> if the directory already exists.</li><li><strong><code>path.unlink(missing_ok=True)</code>:</strong> Deletes a file. <code>missing_ok=True</code> suppresses <code>FileNotFoundError</code> if the file is already absent.</li><li><strong><code>path.rmdir()</code>:</strong> Removes an empty directory.</li></ul>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Creating Nested Directories Safely:</strong> Using parents=True and exist_ok=True makes directory creation idempotent and safe against race conditions.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from pathlib import Path\nimport tempfile\n\nwith tempfile.TemporaryDirectory() as tmp:\n    app_cache = Path(tmp) / 'var' / 'cache' / 'sessions'\n    \n    # Safely create all intermediate directories\n    app_cache.mkdir(parents=True, exist_ok=True)\n    print(\"Cache directory created?\", app_cache.is_dir())\n    \n    # Creating it again does not raise an error thanks to exist_ok=True\n    app_cache.mkdir(parents=True, exist_ok=True)\n    print(\"Repeated mkdir succeeded without error.\")",
+          "runnable": true,
+          "caption": "Creating Nested Directories Safely",
+          "output": "Cache directory created? True\nRepeated mkdir succeeded without error."
+        },
+        {
+          "type": "heading",
+          "text": "Directory Traversal: iterdir(), glob(), and rglob()"
+        },
+        {
+          "type": "text",
+          "html": "<p>Inspecting directory contents and filtering files by pattern is a core task in build systems, data loaders, and web frameworks:</p><ul><li><strong><code>path.iterdir()</code>:</strong> Yields Path objects for all entries in the directory (non-recursive).</li><li><strong><code>path.glob(pattern)</code>:</strong> Matches files and directories against wildcard patterns (e.g. <code>'*.py'</code>, <code>'data_??.csv'</code>).</li><li><strong><code>path.rglob(pattern)</code>:</strong> <em>Recursive glob</em>: Traverses the directory and all of its subdirectories recursively, matching against the pattern. Equivalent to <code>path.glob('**/' + pattern)</code>.</li></ul>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Recursive Searching with rglob():</strong> root.rglob('*.py') walks the directory tree recursively, returning lazy Path objects matching the search pattern.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from pathlib import Path\nimport tempfile\n\nwith tempfile.TemporaryDirectory() as tmp:\n    root = Path(tmp)\n    (root / 'src').mkdir()\n    (root / 'src' / 'app.py').write_text(\"# App\", encoding='utf-8')\n    (root / 'src' / 'utils.py').write_text(\"# Utils\", encoding='utf-8')\n    (root / 'tests').mkdir()\n    (root / 'tests' / 'test_app.py').write_text(\"# Test\", encoding='utf-8')\n    \n    # Recursively find all Python source files\n    python_files = sorted(p.name for p in root.rglob('*.py'))\n    print(\"Found Python files:\", python_files)",
+          "runnable": true,
+          "caption": "Recursive Searching with rglob()",
+          "output": "Found Python files: ['app.py', 'test_app.py', 'utils.py']"
+        },
+        {
+          "type": "heading",
+          "text": "Canonical Resolution & Common Pitfalls"
+        },
+        {
+          "type": "text",
+          "html": "<p>Working with relative paths can introduce security risks (like directory traversal attacks) and runtime bugs when working directories change:</p><ul><li><strong><code>path.resolve()</code>:</strong> Computes the absolute, canonical path, resolving any symbolic links and eliminating relative navigation segments (<code>'..'</code> and <code>'.'</code>).</li><li><strong>Common Pitfall: Suffix vs Suffixes:</strong> Accessing <code>.suffix</code> on <code>archive.tar.gz</code> yields only <code>'.gz'</code>. Use <code>.suffixes</code> to detect multiple extensions.</li><li><strong>Common Pitfall: String Slicing:</strong> Never use <code>str(path).split('/')</code>; always use <code>path.parts</code> or path properties to ensure Windows backslash compatibility.</li></ul>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Resolving Relative Paths to Canonical Absolutes:</strong> resolve() eliminates redundant dot segments and canonicalizes the path into an absolute reference.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from pathlib import Path\n\nrelative = Path('.') / 'src' / '..' / 'src' / 'main.py'\nprint(\"Raw path:\", relative.as_posix())\n\ncanonical = relative.resolve()\nprint(\"Is canonical path absolute?\", canonical.is_absolute())\nprint(\"Ends with main.py?\", canonical.name == 'main.py')",
+          "runnable": true,
+          "caption": "Resolving Relative Paths to Canonical Absolutes",
+          "output": "Raw path: src/../src/main.py\nIs canonical path absolute? True\nEnds with main.py? True"
+        },
+        {
+          "type": "heading",
+          "text": "Key Takeaways"
+        },
+        {
+          "type": "text",
+          "html": "<ul><li>pathlib.Path provides an object-oriented, cross-platform interface for file paths.</li><li>The forward slash / operator chains paths naturally without platform-specific separator bugs.</li><li>Convenience methods .read_text() and .write_text() simplify reading and writing single files.</li><li>Use .glob(pattern) to scan directories and find matching files effortlessly.</li></ul>"
         }
       ],
       "keyPoints": [
@@ -235,52 +340,112 @@
     },
     {
       "id": "csv-processing",
-      "title": "CSV Processing & Tabular Data",
+      "title": "CSV Processing: Reading, Writing, and Parsing Comma-Separated Values",
       "summary": "Process structured comma-separated files: using Python's standard csv module, csv.reader, csv.writer, and production-grade csv.DictReader.",
       "minutes": 25,
       "blocks": [
         {
           "type": "heading",
-          "text": "Working with CSV Files in Python"
+          "text": "The CSV Standard (RFC 4180) & Why str.split() Fails"
         },
         {
           "type": "text",
-          "html": "<p><strong>CSV (Comma-Separated Values)</strong> is the universal format for data interchange between spreadsheets, databases, and scientific tools. Never parse CSV files with <code>line.split(\",\")</code> because real-world fields often contain commas within quotes or escaped newlines. Always use Python's standard <code>csv</code> module.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "1. Reading Tabular Rows with csv.reader"
+          "html": "<p><strong>Comma-Separated Values (CSV)</strong> is the universal plain-text format for tabular data exchange between relational databases, data warehouses, spreadsheets (Excel, Google Sheets), and machine learning pipelines. Despite its simplicity, CSV has nuanced RFC 4180 rules governing escaping:</p><ul><li>Fields containing commas must be enclosed in double quotes: <code>\"Smith, John\"</code>.</li><li>Fields containing quotes must double the quote character: <code>\"He said \"\"Hello\"\"\"</code>.</li><li>Fields containing newlines may span multiple lines if enclosed in double quotes.</li></ul><p>Attempting to parse CSV with <code>line.split(\",\")</code> breaks disastrously on quoted commas, mangling column alignment and causing silent data corruption. Python's built-in <code>csv</code> module implements a robust state-machine parser in C that handles RFC 4180 automatically.</p>"
         },
         {
           "type": "text",
-          "html": "<p><code>csv.reader</code> iterates through rows, parsing each line into a list of string values according to CSV dialect standards.</p>"
+          "html": "<p><strong>Naive split() Failure vs Robust csv.reader:</strong> csv.reader recognizes quotation boundaries and treats 'Doe, Jane' as a single column value, preserving semantic structure.</p>"
         },
         {
           "type": "code",
-          "code": "import csv\nimport io\n\nraw_data = \"\"\"Name,Role,Salary\nAlice,Engineer,95000\nBob,Designer,82000\"\"\"\n\nf = io.StringIO(raw_data.strip())\nreader = csv.reader(f)\nheader = next(reader)\nprint(\"Header:\", header)\nfor row in reader:\n    print(f\"{row[0]} earns ${int(row[2]):,}\")\n",
+          "code": "import csv\nimport io\n\n# Row with an embedded comma and quoted field\nbad_row = '\"Doe, Jane\",Engineer,\"Austin, TX\",95000'\n\n# 1. Naive split fails (produces 6 fragmented parts)\nnaive_split = bad_row.split(',')\nprint(\"Naive split count:\", len(naive_split))\nprint(\"Naive parts:\", naive_split)\n\n# 2. csv.reader parses correctly into 4 exact columns\nreader = csv.reader(io.StringIO(bad_row))\nparsed_row = next(reader)\nprint(\"csv.reader count:\", len(parsed_row))\nprint(\"Parsed columns:\", parsed_row)",
           "runnable": true,
-          "caption": "Parsing CSV lines with csv.reader.",
-          "output": "Header: ['Name', 'Role', 'Salary']\nAlice earns $95,000\nBob earns $82,000"
+          "caption": "Naive split() Failure vs Robust csv.reader",
+          "output": "Naive split count: 6\nNaive parts: ['\"Doe', ' Jane\"', 'Engineer', '\"Austin', ' TX\"', '95000']\ncsv.reader count: 4\nParsed columns: ['Doe, Jane', 'Engineer', 'Austin, TX', '95000']"
         },
         {
           "type": "heading",
-          "text": "2. Production Parsing with csv.DictReader"
+          "text": "Streaming Rows with csv.reader and csv.writer"
         },
         {
           "type": "text",
-          "html": "<p><code>csv.DictReader</code> reads the first line as field names and yields each subsequent row as an associative dictionary. This protects your code from breaking if column order changes in the file.</p>"
+          "html": "<p>The core primitives of the <code>csv</code> module operate on row lists:</p><ul><li><strong><code>csv.reader(iterable, dialect='excel', **fmtparams)</code>:</strong> Reads a text stream and yields each row as a <code>list[str]</code>. The reader is an iterator, streaming one row at a time with <code>O(1)</code> memory.</li><li><strong><code>csv.writer(file_obj, dialect='excel', **fmtparams)</code>:</strong> Writes lists or tuples of values to a text stream. Methods include <code>writerow(sequence)</code> for single lines and <code>writerows(sequences)</code> for batch operations.</li></ul><h4>The Mandatory <code>newline=''</code> Parameter:</h4><p>When opening files for writing with <code>csv.writer</code>, you must always specify <code>open(filename, 'w', newline='', encoding='utf-8')</code>. If omitted on Windows, Python's default text mode converts <code>\\n</code> to <code>\\r\\n</code> while the CSV module also writes <code>\\r\\n</code>, producing double carriage returns (<code>\\r\\r\\n</code>) and blank lines between rows.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Reading, Transforming, and Writing CSV Data:</strong> Iterating over reader streams rows sequentially, enabling calculations and streaming out transformed records without buffering entire tables into RAM.</p>"
         },
         {
           "type": "code",
-          "code": "import csv\nimport io\n\nraw_data = \"\"\"product,price,quantity\nWidget,12.50,4\nGadget,25.00,2\"\"\"\n\nf = io.StringIO(raw_data.strip())\nreader = csv.DictReader(f)\ntotal_inventory = 0\nfor row in reader:\n    total_inventory += float(row[\"price\"]) * int(row[\"quantity\"])\nprint(\"Total inventory value:\", f\"${total_inventory:.2f}\")\n",
+          "code": "import csv\nimport io\n\nraw_data = \"\"\"ProductID,Name,Price,Stock\n101,Widget,12.50,100\n102,Gadget,45.00,20\n103,Thingamajig,5.25,500\"\"\"\n\n# Read input\ninput_stream = io.StringIO(raw_data.strip())\nreader = csv.reader(input_stream)\nheader = next(reader)\n\n# Transform and write to output\noutput_stream = io.StringIO()\nwriter = csv.writer(output_stream, lineterminator='\\n')\nwriter.writerow(header + ['TotalValue'])\n\nfor row in reader:\n    pid, name, price, stock = row[0], row[1], float(row[2]), int(row[3])\n    total_val = round(price * stock, 2)\n    writer.writerow([pid, name, price, stock, total_val])\n\nprint(output_stream.getvalue().strip())",
           "runnable": true,
-          "caption": "Accessing columns by name using csv.DictReader.",
-          "output": "Total inventory value: $100.00"
+          "caption": "Reading, Transforming, and Writing CSV Data",
+          "output": "ProductID,Name,Price,Stock,TotalValue\n101,Widget,12.5,100,1250.0\n102,Gadget,45.0,20,900.0\n103,Thingamajig,5.25,500,2625.0"
         },
         {
-          "type": "note",
-          "tone": "warn",
-          "html": "<p><strong>newline='' Invariant:</strong> When writing CSV files using <code>open(filename, 'w', newline='')</code>, always specify <code>newline=''</code> to prevent the Windows csv module from writing double carriage returns (<code>\\r\\r\\n</code>).</p>"
+          "type": "heading",
+          "text": "Production Tabular Data with DictReader & DictWriter"
+        },
+        {
+          "type": "text",
+          "html": "<p>In real-world applications, relying on column indices (e.g. <code>row[2]</code>) is brittle: if an upstream pipeline reorders columns or inserts a new field, positional parsing silently breaks. <code>csv.DictReader</code> and <code>csv.DictWriter</code> provide resilient, schema-aware mapping:</p><ul><li><strong><code>csv.DictReader(f)</code>:</strong> Reads the first row as field names (or accepts explicit <code>fieldnames</code>) and yields each subsequent record as an <code>OrderedDict</code> (in Python 3.8+, a standard <code>dict</code>). Missing fields default to <code>None</code> (or <code>restval</code>).</li><li><strong><code>csv.DictWriter(f, fieldnames=[...])</code>:</strong> Writes dictionaries to CSV. Calling <code>writer.writeheader()</code> emits the header row. By default, attempting to write a dictionary with unexpected extra keys raises a <code>ValueError</code> (unless <code>extrasaction='ignore'</code>).</li></ul>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Schema-Resilient Parsing with DictReader and DictWriter:</strong> DictReader maps column names to dictionary keys automatically, shielding processing logic from column position changes.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import csv\nimport io\n\nraw_users = \"\"\"user_id,email,is_active\nusr_1,alice@example.com,true\nusr_2,bob@example.com,false\nusr_3,charlie@example.com,true\"\"\"\n\n# Read users into dictionaries\nreader = csv.DictReader(io.StringIO(raw_users.strip()))\nactive_emails = [\n    row['email'].upper()\n    for row in reader\n    if row['is_active'].lower() == 'true'\n]\nprint(\"Active emails:\", active_emails)\n\n# Write structured dictionary records\nout = io.StringIO()\nfieldnames = ['username', 'tier', 'credits']\nwriter = csv.DictWriter(out, fieldnames=fieldnames, lineterminator='\\n')\nwriter.writeheader()\nwriter.writerow({'username': 'zayd', 'tier': 'pro', 'credits': 500})\nprint(\"Generated CSV:\\n\" + out.getvalue().strip())",
+          "runnable": true,
+          "caption": "Schema-Resilient Parsing with DictReader and DictWriter",
+          "output": "Active emails: ['ALICE@EXAMPLE.COM', 'CHARLIE@EXAMPLE.COM']\nGenerated CSV:\nusername,tier,credits\nzayd,pro,500"
+        },
+        {
+          "type": "heading",
+          "text": "Custom Delimiters, Quoting Modes, & Dialects"
+        },
+        {
+          "type": "text",
+          "html": "<p>Many enterprise datasets use separators other than commas (such as tabs in TSV files, semicolons in European locales, or pipes <code>|</code> in legacy exports). Python's <code>csv</code> module supports fine-grained dialect customization:</p><table><thead><tr><th>Parameter</th><th>Description</th><th>Common Values</th></tr></thead><tbody><tr><td><code>delimiter</code></td><td>Single character separating fields</td><td><code>','</code>, <code>';'</code>, <code>'\\t'</code>, <code>'|'</code></td></tr><tr><td><code>quotechar</code></td><td>Character used to quote fields</td><td><code>'\"'</code>, <code>\"'\"</code></td></tr><tr><td><code>quoting</code></td><td>Quoting behavior constant</td><td><code>csv.QUOTE_MINIMAL</code>, <code>csv.QUOTE_ALL</code>, <code>csv.QUOTE_NONNUMERIC</code></td></tr><tr><td><code>lineterminator</code></td><td>Record termination sequence</td><td><code>'\\r\\n'</code>, <code>'\\n'</code></td></tr></tbody></table>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Parsing Semicolon-Delimited European CSVs:</strong> Passing delimiter=';' allows parsing non-comma delimited files cleanly without pre-processing string replacements.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import csv\nimport io\n\neuro_csv = \"Article;Price;VAT\\nLaptop;1200,50;21%\\nMouse;25,00;21%\"\nreader = csv.reader(io.StringIO(euro_csv), delimiter=';')\n\nheader = next(reader)\nprint(\"Delimiter parsed columns:\", header)\nfor row in reader:\n    print(f\"Article: {row[0]}, Price string: {row[1]}\")",
+          "runnable": true,
+          "caption": "Parsing Semicolon-Delimited European CSVs",
+          "output": "Delimiter parsed columns: ['Article', 'Price', 'VAT']\nArticle: Laptop, Price string: 1200,50\nArticle: Mouse, Price string: 25,00"
+        },
+        {
+          "type": "heading",
+          "text": "Data Type Casting & Cleaning Pipelines"
+        },
+        {
+          "type": "text",
+          "html": "<p>A critical operational truth of the <code>csv</code> module is that <strong>all parsed values are strings</strong>. Even if a CSV column contains <code>100</code> or <code>3.14</code>, Python reads them as <code>'100'</code> and <code>'3.14'</code>. Attempting arithmetic without explicit type casting causes concatenation bugs or <code>TypeError</code> crashes.</p><h4>Production Type Coercion Pattern:</h4><p>Robust pipelines define validation schemas that convert incoming string fields into appropriate Python types (ints, floats, booleans, datetimes) while handling nulls (<code>''</code>, <code>'NA'</code>, <code>'N/A'</code>) gracefully.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Robust Type Coercion Pipeline:</strong> Defensive parsing functions ensure non-numeric indicators like 'NA' are coerced cleanly without unhandled runtime crashes.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import csv\nimport io\n\nraw_data = \"\"\"id,score,passed\n101,88.5,True\n102,NA,False\n103,94.0,TRUE\"\"\"\n\ndef parse_float(val, default=0.0):\n    try:\n        return float(val)\n    except (ValueError, TypeError):\n        return default\n\ndef parse_bool(val):\n    return str(val).strip().lower() in ('true', '1', 'yes')\n\nreader = csv.DictReader(io.StringIO(raw_data.strip()))\ncleaned = []\nfor row in reader:\n    cleaned.append({\n        'id': int(row['id']),\n        'score': parse_float(row['score']),\n        'passed': parse_bool(row['passed'])\n    })\n\nprint(\"Cleaned records:\", cleaned)",
+          "runnable": true,
+          "caption": "Robust Type Coercion Pipeline",
+          "output": "Cleaned records: [{'id': 101, 'score': 88.5, 'passed': True}, {'id': 102, 'score': 0.0, 'passed': False}, {'id': 103, 'score': 94.0, 'passed': True}]"
+        },
+        {
+          "type": "heading",
+          "text": "Key Takeaways"
+        },
+        {
+          "type": "text",
+          "html": "<ul><li>Always use the csv module instead of str.split(',') to handle escaped commas and quotes.</li><li>csv.DictReader parses rows directly into dictionaries keyed by header names.</li><li>Remember that CSV values are always read as strings; cast numbers explicitly with int() or float().</li><li>Specify newline='' when opening files in write mode with csv.writer or csv.DictWriter.</li></ul>"
         }
       ],
       "keyPoints": [
@@ -305,52 +470,112 @@
     },
     {
       "id": "json-handling",
-      "title": "JSON Handling & Serialization",
+      "title": "JSON Serialization: json.dumps(), json.loads(), and API Data",
       "summary": "Master JavaScript Object Notation in Python: json.loads, json.dumps, working with files via json.load/dump, formatting, and custom serializing.",
       "minutes": 25,
       "blocks": [
         {
           "type": "heading",
-          "text": "JSON in Web and Cloud Systems"
+          "text": "The JSON Specification & Python Type Mapping"
         },
         {
           "type": "text",
-          "html": "<p><strong>JSON (JavaScript Object Notation)</strong> is the lingua franca of web APIs, microservices, cloud configurations, and database payloads. Python's built-in <code>json</code> module maps Python data types to JSON specifications seamlessly:<br>&bull; Python <code>dict</code> &harr; JSON <code>object</code><br>&bull; Python <code>list</code> &harr; JSON <code>array</code><br>&bull; Python <code>str</code>, <code>int</code>, <code>float</code>, <code>bool</code> (<code>True</code>/<code>False</code> &harr; <code>true</code>/<code>false</code>), <code>None</code> &harr; <code>null</code>.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "1. Serializing (Dumping) and Deserializing (Loading)"
+          "html": "<p><strong>JavaScript Object Notation (JSON)</strong> (formalized in RFC 8259) is the undisputed standard data interchange format across modern web applications, REST/GraphQL APIs, cloud microservices, and document databases (such as MongoDB, Postgres JSONB, and Cloudflare D1/KV). Python's standard <code>json</code> module provides a fast C-accelerated parser that maps data bidirectionally between JSON and Python primitives.</p><h4>Type Mapping Reference:</h4><table><thead><tr><th>JSON Type</th><th>Python Type</th><th>Serialization Rule</th></tr></thead><tbody><tr><td><code>object</code> (<code>{\"k\": \"v\"}</code>)</td><td><code>dict</code></td><td>Keys must always be strings in JSON.</td></tr><tr><td><code>array</code> (<code>[1, 2]</code>)</td><td><code>list</code>, <code>tuple</code></td><td>Tuples serialize to JSON arrays; deserialize as lists.</td></tr><tr><td><code>string</code> (<code>\"text\"</code>)</td><td><code>str</code></td><td>Unicode characters; quotes are escaped.</td></tr><tr><td><code>number</code> (<code>42</code>, <code>3.14</code>)</td><td><code>int</code>, <code>float</code></td><td>Arbitrary precision ints; IEEE 754 floats.</td></tr><tr><td><code>boolean</code> (<code>true</code>, <code>false</code>)</td><td><code>bool</code> (<code>True</code>, <code>False</code>)</td><td>Lowercase in JSON, capitalized in Python.</td></tr><tr><td><code>null</code></td><td><code>None</code></td><td>JSON <code>null</code> maps strictly to Python <code>None</code>.</td></tr></tbody></table>"
         },
         {
           "type": "text",
-          "html": "<p>Remember the method naming convention:<br>&bull; <code>json.dumps()</code> and <code>json.loads()</code> work on in-memory <strong>strings</strong> (the trailing 's' stands for string).<br>&bull; <code>json.dump()</code> and <code>json.load()</code> work directly on <strong>file streams</strong>.</p>"
+          "html": "<p><strong>Mapping Native Python Objects to Standard JSON:</strong> Python's json module automatically handles boolean lowercasing (True -> true) and null translation (None -> null) to comply with RFC 8259 standards.</p>"
         },
         {
           "type": "code",
-          "code": "import json\n\n# Python dict to JSON string\nconfig = {\n    \"app\": \"PyLabs\",\n    \"version\": 1.7,\n    \"debug\": False,\n    \"allowed_hosts\": [\"localhost\", \"pylabs.org\"]\n}\njson_str = json.dumps(config, indent=2)\nprint(\"Formatted JSON:\\n\" + json_str)\n\n# JSON string back to Python dict\nparsed = json.loads(json_str)\nprint(\"Host parsed:\", parsed[\"allowed_hosts\"][1])\n",
+          "code": "import json\n\npayload = {\n    \"service\": \"auth-gateway\",\n    \"enabled\": True,\n    \"retry_delays\": [1, 2, 5],\n    \"owner\": None,\n    \"threshold\": 99.8\n}\n\nserialized = json.dumps(payload)\nprint(\"Serialized JSON string:\", serialized)\n\n# Note conversion: True -> true, None -> null\nprint(\"Contains lowercase 'true'?\", '\"enabled\": true' in serialized)\nprint(\"Contains lowercase 'null'?\", '\"owner\": null' in serialized)",
           "runnable": true,
-          "caption": "Converting between Python dictionaries and JSON strings.",
-          "output": "Formatted JSON:\n{\n  \"app\": \"PyLabs\",\n  \"version\": 1.7,\n  \"debug\": false,\n  \"allowed_hosts\": [\n    \"localhost\",\n    \"pylabs.org\"\n  ]\n}\nHost parsed: pylabs.org"
+          "caption": "Mapping Native Python Objects to Standard JSON",
+          "output": "Serialized JSON string: {\"service\": \"auth-gateway\", \"enabled\": true, \"retry_delays\": [1, 2, 5], \"owner\": null, \"threshold\": 99.8}\nContains lowercase 'true'? True\nContains lowercase 'null'? True"
         },
         {
           "type": "heading",
-          "text": "2. Production Pitfalls: Non-Serializable Types"
+          "text": "String Operations (loads/dumps) vs File Streams (load/dump)"
         },
         {
           "type": "text",
-          "html": "<p>Standard JSON has no representation for Python <code>set</code>, <code>datetime</code>, or custom objects. Passing them into <code>json.dumps()</code> raises <code>TypeError: Object of type set is not JSON serializable</code>. You must convert sets to lists or pass a custom encoder function with <code>default=</code>.</p>"
+          "html": "<p>A common point of confusion for beginners is the difference between the 's' and non-'s' functions in the <code>json</code> module:</p><ul><li><strong><code>json.dumps(obj)</code> (Dump String):</strong> Serializes a Python object into an in-memory Unicode <code>str</code>.</li><li><strong><code>json.loads(str_data)</code> (Load String):</strong> Deserializes an in-memory JSON <code>str</code> (or UTF-8 <code>bytes</code>) into Python data structures.</li><li><strong><code>json.dump(obj, file_stream)</code>:</strong> Serializes an object and writes the resulting JSON text directly into an open file or network stream.</li><li><strong><code>json.load(file_stream)</code>:</strong> Reads a text stream from an open file descriptor and parses the JSON contents directly.</li></ul>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>File Stream Serialization with dump() and load():</strong> json.dump() and json.load() stream directly through file handles without requiring an intermediate string allocation in Python memory.</p>"
         },
         {
           "type": "code",
-          "code": "import json\n\ndata = {\"tags\": {\"python\", \"cloud\"}}\n# Convert set to list before dumping\nclean_data = {\"tags\": sorted(list(data[\"tags\"]))}\nprint(\"Valid JSON:\", json.dumps(clean_data))\n",
+          "code": "import json\nimport tempfile\nfrom pathlib import Path\n\napp_settings = {\n    \"cluster_name\": \"us-east-prod\",\n    \"worker_nodes\": 64,\n    \"ssl_enabled\": True\n}\n\nwith tempfile.TemporaryDirectory() as tmp:\n    config_path = Path(tmp) / 'config.json'\n    \n    # 1. json.dump() writes directly to file\n    with open(config_path, 'w', encoding='utf-8') as f:\n        json.dump(app_settings, f, indent=2)\n        \n    # 2. json.load() reads directly from file\n    with open(config_path, 'r', encoding='utf-8') as f:\n        recovered = json.load(f)\n        \n    print(\"Cluster name:\", recovered[\"cluster_name\"])\n    print(\"Worker nodes:\", recovered[\"worker_nodes\"])",
           "runnable": true,
-          "caption": "Handling non-serializable types like sets.",
-          "output": "Valid JSON: {\"tags\": [\"cloud\", \"python\"]}"
+          "caption": "File Stream Serialization with dump() and load()",
+          "output": "Cluster name: us-east-prod\nWorker nodes: 64"
         },
         {
-          "type": "note",
-          "tone": "tip",
-          "html": "<p><strong>Sorting Keys for Determinism:</strong> When hashing JSON payloads or comparing outputs in tests, pass <code>sort_keys=True</code> to <code>json.dumps()</code> to guarantee consistent key ordering.</p>"
+          "type": "heading",
+          "text": "Formatting: Indentation, Minification & Determinism"
+        },
+        {
+          "type": "text",
+          "html": "<p>The <code>json.dumps()</code> and <code>json.dump()</code> functions accept several tuning parameters:</p><ul><li><strong><code>indent=N</code>:</strong> Pretty-prints output with <code>N</code> spaces per nesting level. If omitted (or <code>None</code>), produces compact single-line output.</li><li><strong><code>separators=(item_sep, key_sep)</code>:</strong> Overrides default separators (<code>', '</code>, <code>': '</code>). Passing <code>separators=(',', ':')</code> strips all whitespace, achieving maximum network minification.</li><li><strong><code>sort_keys=True</code>:</strong> Sorts dictionary keys alphabetically. <em>Crucial for security:</em> Generating cryptographic SHA-256 signatures or etags over JSON payloads requires <code>sort_keys=True</code> to ensure deterministic output regardless of dictionary insertion order.</li><li><strong><code>ensure_ascii=False</code>:</strong> By default (<code>True</code>), non-ASCII characters are escaped as <code>\\uXXXX</code>. Setting <code>ensure_ascii=False</code> writes raw UTF-8 characters (e.g. emojis and international scripts) directly, improving readability and payload size.</li></ul>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Pretty-Printing, Minification, and Deterministic Sorting:</strong> sort_keys=True ensures keys always appear in alphabetical order ('a', 'm', 'z'), while separators=(',', ':') removes all extraneous whitespace.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import json\n\ndata = {\"z\": 100, \"a\": [1, 2], \"m\": \"Hello 🐍\"}\n\n# 1. Pretty-printed with raw UTF-8\npretty = json.dumps(data, indent=2, ensure_ascii=False)\nprint(\"Pretty printed:\\n\" + pretty)\n\n# 2. Minified and key-sorted for hashing\nminified = json.dumps(data, separators=(',', ':'), sort_keys=True, ensure_ascii=False)\nprint(\"Minified & sorted:\", minified)",
+          "runnable": true,
+          "caption": "Pretty-Printing, Minification, and Deterministic Sorting",
+          "output": "Pretty printed:\n{\n  \"z\": 100,\n  \"a\": [\n    1,\n    2\n  ],\n  \"m\": \"Hello 🐍\"\n}\nMinified & sorted: {\"a\":[1,2],\"m\":\"Hello 🐍\",\"z\":100}"
+        },
+        {
+          "type": "heading",
+          "text": "Serializing Complex Types: sets, datetimes & default"
+        },
+        {
+          "type": "text",
+          "html": "<p>A notorious trap in Python is attempting to serialize types that do not have direct JSON counterparts (such as <code>set</code>, <code>datetime.date</code>, <code>UUID</code>, or custom class instances). Calling <code>json.dumps({'items': {1, 2}})</code> fails with <code>TypeError: Object of type set is not JSON serializable</code>.</p><h4>The default= Serializer Hook:</h4><p>Instead of manually converting every data structure, pass a custom conversion function to the <code>default</code> argument of <code>json.dumps()</code>. Python will invoke this function whenever it encounters an object it cannot serialize natively.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Custom JSON Encoder with the default Hook:</strong> The default hook intercepts unrecognized types (AuditLog and set) and converts them into serializable dictionaries and lists on the fly.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import json\nimport datetime\n\nclass AuditLog:\n    def __init__(self, action: str, timestamp: datetime.datetime):\n        self.action = action\n        self.timestamp = timestamp\n\ndef custom_serializer(obj):\n    if isinstance(obj, set):\n        return sorted(list(obj))\n    if isinstance(obj, (datetime.datetime, datetime.date)):\n        return obj.isoformat()\n    if isinstance(obj, AuditLog):\n        return {\"action\": obj.action, \"timestamp\": obj.timestamp.isoformat()}\n    raise TypeError(f\"Object of type {type(obj).__name__} is not JSON serializable\")\n\nevent = AuditLog(\"LOGIN_SUCCESS\", datetime.datetime(2026, 9, 17, 10, 30))\npayload = {\"event\": event, \"roles\": {\"admin\", \"auditor\"}}\n\nresult = json.dumps(payload, default=custom_serializer, indent=2)\nprint(result)",
+          "runnable": true,
+          "caption": "Custom JSON Encoder with the default Hook",
+          "output": "{\n  \"event\": {\n    \"action\": \"LOGIN_SUCCESS\",\n    \"timestamp\": \"2026-09-17T10:30:00\"\n  },\n  \"roles\": [\n    \"admin\",\n    \"auditor\"\n  ]\n}"
+        },
+        {
+          "type": "heading",
+          "text": "High-Precision Decimals & JSONDecodeError Handling"
+        },
+        {
+          "type": "text",
+          "html": "<p>Standard JSON numbers deserialize into standard 64-bit IEEE 754 Python <code>float</code> types. For financial and accounting systems, binary floating-point representation can introduce subtle precision errors (e.g. <code>0.1 + 0.2 != 0.3</code>). Python's <code>json.loads()</code> allows passing <code>parse_float=Decimal</code> to deserialize decimal numbers into exact <code>decimal.Decimal</code> objects.</p><h4>Handling Corrupted Payloads:</h4><p>Parsing invalid JSON (such as single-quoted strings, unquoted keys, trailing commas, or incomplete payloads) raises <code>json.JSONDecodeError</code>, which provides diagnostic attributes: <code>msg</code>, <code>lineno</code>, <code>colno</code>, and <code>pos</code>.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Financial Precision with Decimal &amp; Error Diagnostics:</strong> parse_float=Decimal guarantees exact arithmetic without IEEE float rounding errors. JSONDecodeError pinpointed the invalid trailing comma.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import json\nfrom decimal import Decimal\n\n# 1. Financial exact precision\ntransaction_json = '{\"account\": \"1042\", \"amount\": 199.95}'\ntransaction = json.loads(transaction_json, parse_float=Decimal)\nprint(\"Amount type:\", type(transaction[\"amount\"]).__name__)\nprint(\"Exact calculation (amount * 3):\", transaction[\"amount\"] * 3)\n\n# 2. Catching JSONDecodeError\ncorrupted = '{\"status\": \"active\",}'  # Invalid trailing comma!\ntry:\n    json.loads(corrupted)\nexcept json.JSONDecodeError as err:\n    print(f\"Syntax error on line {err.lineno}, col {err.colno}: {err.msg}\")",
+          "runnable": true,
+          "caption": "Financial Precision with Decimal & Error Diagnostics",
+          "output": "Amount type: Decimal\nExact calculation (amount * 3): 599.85\nSyntax error on line 1, col 20: Trailing comma not allowed"
+        },
+        {
+          "type": "heading",
+          "text": "Key Takeaways"
+        },
+        {
+          "type": "text",
+          "html": "<ul><li>json.dumps() converts Python objects to JSON string; json.loads() parses JSON string to Python.</li><li>json.dump() and json.load() read and write directly to file streams.</li><li>Python booleans True/False map to JSON true/false; None maps to null.</li><li>Sets and datetime objects are not natively JSON-serializable and must be converted.</li></ul>"
         }
       ],
       "keyPoints": [
@@ -375,52 +600,112 @@
     },
     {
       "id": "encodings-binary",
-      "title": "Text Encodings & Binary Data",
+      "title": "UTF-8 & Binary Data: Text Encoding, Decoding, and Binary Files",
       "summary": "Master bytes vs text: UTF-8 encoding, decoding, handling binary file modes (rb/wb), bytearray, and preventing UnicodeDecodeError in production.",
       "minutes": 25,
       "blocks": [
         {
           "type": "heading",
-          "text": "Text (str) vs. Binary (bytes)"
+          "text": "Text (str) vs Binary Data (bytes) in Python 3"
         },
         {
           "type": "text",
-          "html": "<p>In Python 3, there is a strict separation between text and raw data:<br>&bull; <strong><code>str</code>:</strong> A sequence of abstract Unicode code points representing human language characters.<br>&bull; <strong><code>bytes</code>:</strong> An immutable sequence of raw 8-bit integers (numbers from 0 to 255) that a computer's disk, network card, or memory chip actually stores.</p>"
-        },
-        {
-          "type": "heading",
-          "text": "1. Encoding and Decoding with UTF-8"
+          "html": "<p>In Python 2, strings and byte sequences were conflated, leading to notorious encoding errors. Python 3 established a strict, unyielding architectural boundary between text and binary data:</p><ul><li><strong><code>str</code> (Text):</strong> An immutable sequence of abstract <strong>Unicode code points</strong> (e.g. <code>U+0041</code> for 'A', <code>U+1F680</code> for '🚀'). A <code>str</code> exists only in memory; it has no concept of bytes until encoded.</li><li><strong><code>bytes</code> (Binary):</strong> An immutable sequence of raw <strong>8-bit unsigned integers (octets)</strong> ranging from <code>0</code> to <code>255</code>. Computers, network cards, and file systems only understand bytes.</li></ul><p>The bridge between text and binary data is an <strong>encoding</strong>: an algorithm that translates Unicode code points into specific byte sequences. <strong>UTF-8</strong> is the universal standard encoding of the Internet, operating systems, and web protocols.</p>"
         },
         {
           "type": "text",
-          "html": "<p>You translate text into bytes using <code>.encode(\"utf-8\")</code>, and translate raw bytes back into readable text using <code>.decode(\"utf-8\")</code>. <strong>UTF-8</strong> is the universal standard encoding of the modern Internet.</p>"
+          "html": "<p><strong>Bridging Text and Bytes with UTF-8:</strong> While 'PyLabs 🚀' contains 8 logical characters, it requires 11 bytes in UTF-8: 7 single-byte ASCII characters plus the 4-byte rocket emoji (\\xf0\\x9f\\x9a\\x80).</p>"
         },
         {
           "type": "code",
-          "code": "text = \"PyLabs \ud83d\ude80\"\nraw_bytes = text.encode(\"utf-8\")\nprint(\"String:\", text)\nprint(\"Bytes representation:\", raw_bytes)\nprint(\"Byte length:\", len(raw_bytes))\nprint(\"Decoded back:\", raw_bytes.decode(\"utf-8\"))\n",
+          "code": "text_sample = \"PyLabs 🚀\"\n\n# Encode Unicode str into raw bytes\nbyte_stream = text_sample.encode('utf-8')\nprint(\"Original string:\", text_sample)\nprint(\"Encoded bytes:\", byte_stream)\nprint(\"Character count:\", len(text_sample))\nprint(\"Byte count:\", len(byte_stream))\n\n# Decode raw bytes back into str\nrecovered_text = byte_stream.decode('utf-8')\nprint(\"Decoded string:\", recovered_text)\nprint(\"Lossless round-trip?\", recovered_text == text_sample)",
           "runnable": true,
-          "caption": "Encoding Unicode characters to UTF-8 bytes and decoding back.",
-          "output": "String: PyLabs \ud83d\ude80\nBytes representation: b'PyLabs \\xf0\\x9f\\x9a\\x80'\nByte length: 11\nDecoded back: PyLabs \ud83d\ude80"
+          "caption": "Bridging Text and Bytes with UTF-8",
+          "output": "Original string: PyLabs 🚀\nEncoded bytes: b'PyLabs \\xf0\\x9f\\x9a\\x80'\nCharacter count: 8\nByte count: 11\nDecoded string: PyLabs 🚀\nLossless round-trip? True"
         },
         {
           "type": "heading",
-          "text": "2. Working with Binary Files"
+          "text": "Encoding Policies & Error Handling Strategies"
         },
         {
           "type": "text",
-          "html": "<p>When reading images (PNG, JPEG), audio, PDFs, or compiled files, always open the file in binary mode with <code>\"rb\"</code> or <code>\"wb\"</code>. Never specify an <code>encoding</code> parameter when reading binary data.</p>"
+          "html": "<p>When decoding untrusted data from network sockets or legacy file systems, corrupted or mismatched byte sequences can occur. By default, attempting to decode invalid bytes raises a fatal <code>UnicodeDecodeError</code>. Python provides error-handling policies via the <code>errors</code> parameter:</p><ul><li><strong><code>errors='strict'</code> (Default):</strong> Raises <code>UnicodeDecodeError</code> or <code>UnicodeEncodeError</code> immediately. Essential for data integrity where partial reads cannot be tolerated.</li><li><strong><code>errors='replace'</code>:</strong> Substitutes unmappable bytes with the official Unicode Replacement Character (<code>\\ufffd</code>, rendered as ). Ideal for logging and web scrapers.</li><li><strong><code>errors='ignore'</code>:</strong> Silently drops invalid byte sequences. <em>Warning:</em> Can cause silent data loss.</li><li><strong><code>errors='surrogateescape'</code>:</strong> Embeds unmappable bytes into private surrogate code points so they can be written back losslessly (used internally by OS file paths).</li></ul>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Demonstrating Decode Error Handlers:</strong> Using errors='replace' prevents fatal application crashes when ingesting dirty data streams, marking anomalies visibly.</p>"
         },
         {
           "type": "code",
-          "code": "data = bytes([0x48, 0x65, 0x6C, 0x6C, 0x6F])  # ASCII codes for \"Hello\"\nprint(\"Bytes:\", data)\nprint(\"Hex string:\", data.hex())\nprint(\"Decoded ASCII:\", data.decode(\"ascii\"))\n",
+          "code": "# Byte sequence containing invalid UTF-8 byte 0xFF\ncorrupted_bytes = b\"Server status: OK \\xff - verified\"\n\n# 1. Replace handler substitutes with replacement glyph\nreplaced = corrupted_bytes.decode('utf-8', errors='replace')\nprint(\"Replace policy:\", replaced)\n\n# 2. Ignore policy drops the corrupted byte\nignored = corrupted_bytes.decode('utf-8', errors='ignore')\nprint(\"Ignore policy:\", ignored)",
           "runnable": true,
-          "caption": "Inspecting raw byte sequences.",
-          "output": "Bytes: b'Hello'\nHex string: 48656c6c6f\nDecoded ASCII: Hello"
+          "caption": "Demonstrating Decode Error Handlers",
+          "output": "Replace policy: Server status: OK  - verified\nIgnore policy: Server status: OK  - verified"
         },
         {
-          "type": "note",
-          "tone": "warn",
-          "html": "<p><strong>Always Specify UTF-8:</strong> On Windows, <code>open(filename, 'r')</code> defaults to legacy CP-1252 instead of UTF-8, causing <code>UnicodeDecodeError</code> when reading international characters. Always write <code>open(filename, 'r', encoding='utf-8')</code>!</p>"
+          "type": "heading",
+          "text": "Immutable bytes vs Mutable bytearray"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python provides two built-in binary container types:</p><ul><li><strong><code>bytes</code>:</strong> Immutable. Once created, individual byte values cannot be altered in place. Useful for hash digests, cryptographic signatures, and fixed network packets.</li><li><strong><code>bytearray</code>:</strong> Mutable. Supports in-place assignment (<code>b[0] = 0xAA</code>), slicing replacement, and methods like <code>append()</code>, <code>extend()</code>, and <code>insert()</code>. Crucial for assembling network protocols or modifying image buffers without repeated allocations.</li></ul><h4>Indexing vs Slicing in Binary Objects:</h4><p>Indexing a <code>bytes</code> or <code>bytearray</code> object returns an <strong>integer</strong> representing the byte's numeric value (0–255): <code>b'A'[0] == 65</code>. Slicing returns a new <strong><code>bytes</code> object</strong>: <code>b'A'[:1] == b'A'</code>.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>In-Place Binary Mutation with bytearray:</strong> bytearray allows high-speed in-place modifications without allocating new objects, essential for high-performance network buffers.</p>"
+        },
+        {
+          "type": "code",
+          "code": "# Create mutable bytearray from immutable bytes\npacket = bytearray(b\"HEAD\\x00\\x01DATA\")\nprint(\"Initial packet:\", bytes(packet))\n\n# Modify header in place\npacket[0:4] = b\"POST\"\n# Update version byte\npacket[4] = 0x02\n\nprint(\"Mutated packet:\", bytes(packet))\nprint(\"First byte integer:\", packet[0])  # ASCII 'P' is 80",
+          "runnable": true,
+          "caption": "In-Place Binary Mutation with bytearray",
+          "output": "Initial packet: b'HEAD\\x00\\x01DATA'\nMutated packet: b'POST\\x02\\x01DATA'\nFirst byte integer: 80"
+        },
+        {
+          "type": "heading",
+          "text": "Binary File I/O & Magic Byte Signatures"
+        },
+        {
+          "type": "text",
+          "html": "<p>Non-text files (images, audio, video, compiled binaries, PDFs, and archives) must always be opened in binary mode (<code>'rb'</code> or <code>'wb'</code>). Never pass an <code>encoding</code> parameter to binary mode operations.</p><h4>Magic Bytes & File Signatures:</h4><p>Never rely solely on file extensions (like <code>.png</code> or <code>.pdf</code>) to determine file types, as attackers frequently spoof extensions. Production services verify the initial bytes of the file, known as <strong>magic bytes</strong>:</p><ul><li><strong>PNG:</strong> Begins with <code>b'\\x89PNG\\r\\n\\x1a\\n'</code></li><li><strong>PDF:</strong> Begins with <code>b'%PDF-'</code></li><li><strong>ZIP / DOCX / JAR:</strong> Begins with <code>b'PK\\x03\\x04'</code></li><li><strong>JPEG:</strong> Begins with <code>b'\\xff\\xd8\\xff'</code></li></ul>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Validating File Formats via Magic Bytes:</strong> Examining magic bytes provides tamper-resistant file format validation independent of untrusted user-supplied filenames.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def detect_file_type(header: bytes) -> str:\n    if header.startswith(b'\\x89PNG\\r\\n\\x1a\\n'):\n        return 'PNG Image'\n    if header.startswith(b'%PDF'):\n        return 'PDF Document'\n    if header.startswith(b'PK\\x03\\x04'):\n        return 'ZIP Archive'\n    return 'Unknown Binary'\n\npseudo_pdf = b'%PDF-1.7\\n%\\xe2\\xe3\\xcf\\xd3\\n1 0 obj...'\npseudo_png = b'\\x89PNG\\r\\n\\x1a\\n\\x00\\x00\\x00\\rIHDR...'\n\nprint(\"Header 1 identified as:\", detect_file_type(pseudo_pdf))\nprint(\"Header 2 identified as:\", detect_file_type(pseudo_png))",
+          "runnable": true,
+          "caption": "Validating File Formats via Magic Bytes",
+          "output": "Header 1 identified as: PDF Document\nHeader 2 identified as: PNG Image"
+        },
+        {
+          "type": "heading",
+          "text": "Hexadecimal Encoding & Zero-Copy memoryview"
+        },
+        {
+          "type": "text",
+          "html": "<p>Binary data is commonly rendered in hexadecimal (base-16) for human inspection, debugging, and cryptographic signatures:</p><ul><li><strong><code>bytes.hex()</code>:</strong> Converts a binary sequence into a two-digit lowercase hexadecimal string (e.g. <code>b'\\x01\\xff'.hex() == '01ff'</code>).</li><li><strong><code>bytes.fromhex(hex_str)</code>:</strong> Reconstructs a bytes object from a hexadecimal string.</li><li><strong><code>memoryview</code>:</strong> A built-in object that exposes the C-level buffer interface. It allows zero-copy slicing of large byte arrays without duplicating underlying memory in RAM.</li></ul>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Hexadecimal Conversion and Zero-Copy Slicing:</strong> memoryview creates lightweight pointer windows over memory buffers, preventing expensive multi-megabyte memory copies during network packet handling.</p>"
+        },
+        {
+          "type": "code",
+          "code": "data = b'Cloudflare'\n\n# 1. Hex encoding\nhex_representation = data.hex()\nprint(\"Hex encoded:\", hex_representation)\nprint(\"Hex decoded:\", bytes.fromhex(hex_representation))\n\n# 2. Zero-copy buffer slicing with memoryview\nlarge_buffer = bytearray(b\"HEADER\" + b\"X\" * 1000 + b\"FOOTER\")\nmv = memoryview(large_buffer)\n\n# Slicing mv creates a window, NOT a memory copy\npayload_window = mv[6:1006]\nprint(\"Payload window length:\", len(payload_window))\nprint(\"First byte of payload:\", chr(payload_window[0]))",
+          "runnable": true,
+          "caption": "Hexadecimal Conversion and Zero-Copy Slicing",
+          "output": "Hex encoded: 436c6f7564666c617265\nHex decoded: b'Cloudflare'\nPayload window length: 1000\nFirst byte of payload: X"
+        },
+        {
+          "type": "heading",
+          "text": "Key Takeaways"
+        },
+        {
+          "type": "text",
+          "html": "<ul><li>str represents human-readable Unicode text; bytes represents raw 8-bit octets.</li><li>.encode('utf-8') turns strings into bytes; .decode('utf-8') turns bytes into strings.</li><li>Open non-text files (images, audio, zip) using binary mode flags 'rb' and 'wb'.</li><li>Always explicitly pass encoding='utf-8' when opening text files to ensure cross-platform compatibility.</li></ul>"
         }
       ],
       "keyPoints": [
@@ -431,51 +716,126 @@
       ],
       "quiz": [],
       "exercise": {
-        "prompt": "<p>Take the string <code>msg = \"Cloud \u2601\"</code>, encode it to UTF-8 into a variable <code>b_msg</code>, calculate its byte length using <code>len(b_msg)</code>, and decode it back into <code>decoded</code>. Print: <code>Bytes: {len(b_msg)}, Decoded: {decoded}</code>.</p>",
-        "starter": "msg = \"Cloud \u2601\"\n# Encode msg, get length, decode back, and print\n",
-        "solution": "msg = \"Cloud \u2601\"\nb_msg = msg.encode(\"utf-8\")\ndecoded = b_msg.decode(\"utf-8\")\nprint(f\"Bytes: {len(b_msg)}, Decoded: {decoded}\")\n",
-        "expectedOutput": "Bytes: 9, Decoded: Cloud \u2601",
+        "prompt": "<p>Take the string <code>msg = \"Cloud ☁\"</code>, encode it to UTF-8 into a variable <code>b_msg</code>, calculate its byte length using <code>len(b_msg)</code>, and decode it back into <code>decoded</code>. Print: <code>Bytes: {len(b_msg)}, Decoded: {decoded}</code>.</p>",
+        "starter": "msg = \"Cloud ☁\"\n# Encode msg, get length, decode back, and print\n",
+        "solution": "msg = \"Cloud ☁\"\nb_msg = msg.encode(\"utf-8\")\ndecoded = b_msg.decode(\"utf-8\")\nprint(f\"Bytes: {len(b_msg)}, Decoded: {decoded}\")\n",
+        "expectedOutput": "Bytes: 9, Decoded: Cloud ☁",
         "hints": [
           "b_msg = msg.encode('utf-8')",
           "decoded = b_msg.decode('utf-8')",
           "len(b_msg) returns the byte count (9 bytes)."
         ],
-        "tests": "assert len(b_msg) == 9, 'Byte length should be 9.'\nassert decoded == 'Cloud \u2601', 'Decoded must match original.'\nassert OUTPUT.strip() == 'Bytes: 9, Decoded: Cloud \u2601', 'Output must match exactly.'"
+        "tests": "assert len(b_msg) == 9, 'Byte length should be 9.'\nassert decoded == 'Cloud ☁', 'Decoded must match original.'\nassert OUTPUT.strip() == 'Bytes: 9, Decoded: Cloud ☁', 'Output must match exactly.'"
       }
     },
     {
       "id": "data-pipeline",
-      "title": "Data Pipeline Architecture",
+      "title": "ETL Data Pipelines: Extract, Transform, Load Patterns",
       "summary": "Build end-to-end data processing pipelines: ingestion, schema validation, data cleaning, transformation, and structured output formatting.",
       "minutes": 30,
       "blocks": [
         {
           "type": "heading",
-          "text": "The Architecture of a Production Data Pipeline"
+          "text": "The 5 Stages of Production Data Pipelines"
         },
         {
           "type": "text",
-          "html": "<p>In real-world backend engineering and data science, data is rarely clean. A robust <strong>ETL (Extract, Transform, Load)</strong> pipeline follows five architectural stages:</p><ol><li><strong>Ingestion:</strong> Read raw data from files, APIs, or database dumps.</li><li><strong>Validation:</strong> Discard or quarantine corrupted or missing records.</li><li><strong>Sanitization / Cleaning:</strong> Strip whitespace, normalize casing, parse date strings.</li><li><strong>Transformation:</strong> Apply business logic, compute aggregations, and enrich data.</li><li><strong>Export / Load:</strong> Save verified structured output to disk, database, or analytics warehouse.</li></ol>"
-        },
-        {
-          "type": "heading",
-          "text": "1. Building a Complete Clean-and-Aggregate Pipeline"
+          "html": "<p>In production backend engineering, machine learning, and data analytics, raw input data is almost universally imperfect: strings have trailing whitespace, numbers are missing, dates use inconsistent formats, and records arrive duplicated. A reliable <strong>ETL (Extract, Transform, Load)</strong> architecture decouples processing into five distinct, testable phases:</p><ol><li><strong>Ingestion (Extract):</strong> Pulling raw records from disparate sources (CSV, JSON APIs, SQL/D1 databases, object storage buckets like R2).</li><li><strong>Validation &amp; Schema Enforcement:</strong> Checking for required keys, verifying types, and discarding or quarantining non-conforming records into a dead-letter queue (DLQ).</li><li><strong>Sanitization &amp; Normalization:</strong> Stripping whitespace, normalizing text casings, parsing ISO-8601 timestamps, and coercing numeric strings.</li><li><strong>Transformation &amp; Enrichment:</strong> Executing domain business logic, joining reference tables, and calculating aggregations.</li><li><strong>Loading (Export):</strong> Persisting verified, transformed results to relational tables, analytical Parquet files, or serialized JSON feeds.</li></ol>"
         },
         {
           "type": "text",
-          "html": "<p>Here is an end-to-end pipeline processing raw e-commerce order strings with dirty data (spaces, bad casings, missing values):</p>"
+          "html": "<p><strong>Pipeline Architecture Blueprint:</strong> Decoupling validation and transformation guarantees that downstream business logic operates only on clean, conforming records.</p>"
         },
         {
           "type": "code",
-          "code": "raw_records = [\n    {\"id\": \"ord_101\", \"item\": \"  Laptop \", \"price\": \"1200\", \"valid\": True},\n    {\"id\": \"ord_102\", \"item\": \"Mouse\", \"price\": \"invalid\", \"valid\": True},\n    {\"id\": \"ord_103\", \"item\": \"KEYBOARD\", \"price\": \"85.50\", \"valid\": True},\n    {\"id\": \"ord_104\", \"item\": \"Monitor\", \"price\": \"300\", \"valid\": False}  # Cancelled\n]\n\ndef process_orders(records):\n    clean_orders = []\n    for rec in records:\n        if not rec.get(\"valid\"):\n            continue  # Skip cancelled\n        try:\n            clean_orders.append({\n                \"id\": rec[\"id\"],\n                \"item\": rec[\"item\"].strip().title(),\n                \"price\": float(rec[\"price\"])\n            })\n        except ValueError:\n            continue  # Quarantine corrupt price\n    return clean_orders\n\norders = process_orders(raw_records)\nrevenue = sum(o[\"price\"] for o in orders)\nprint(f\"Processed {len(orders)} orders.\")\nprint(f\"Total revenue: ${revenue:.2f}\")\n",
+          "code": "# Modular ETL pipeline architecture in functional Python\ndef extract(raw_source):\n    \"\"\"Simulate ingestion from API or file.\"\"\"\n    return raw_source\n\ndef validate(record):\n    \"\"\"Ensure essential fields exist and are non-null.\"\"\"\n    return record.get('id') is not None and record.get('amount') is not None\n\ndef transform(record):\n    \"\"\"Sanitize and compute business metrics.\"\"\"\n    return {\n        'id': str(record['id']).strip().upper(),\n        'amount': float(record['amount']),\n        'tier': 'VIP' if float(record['amount']) >= 100 else 'STANDARD'\n    }\n\ndef load(clean_records):\n    \"\"\"Persist structured records.\"\"\"\n    return f\"Successfully loaded {len(clean_records)} records.\"\n\n# Execution orchestrator\nraw_data = [{'id': 'usr_1', 'amount': '150.00'}, {'id': None, 'amount': 10}, {'id': 'usr_2', 'amount': '45.50'}]\nclean_batch = [transform(r) for r in extract(raw_data) if validate(r)]\nprint(load(clean_batch))\nprint(\"First cleaned record:\", clean_batch[0])",
           "runnable": true,
-          "caption": "Complete end-to-end data cleaning and transformation pipeline.",
-          "output": "Processed 2 orders.\nTotal revenue: $1285.50"
+          "caption": "Pipeline Architecture Blueprint",
+          "output": "Successfully loaded 2 records.\nFirst cleaned record: {'id': 'USR_1', 'amount': 150.0, 'tier': 'VIP'}"
         },
         {
-          "type": "note",
-          "tone": "tip",
-          "html": "<p><strong>Fault Tolerance:</strong> In high-throughput pipelines, never let a single malformed row crash the entire job. Log or quarantine the bad record in a dead-letter queue, and let the remaining valid batch process cleanly.</p>"
+          "type": "heading",
+          "text": "Fault Tolerance & Dead-Letter Quarantining"
+        },
+        {
+          "type": "text",
+          "html": "<p>In batch and stream processing, a pipeline should never crash because of a single corrupted row. If a batch contains 100,000 transactions and row 42,105 contains <code>\"price\": \"N/A\"</code>, crashing the process wastes compute and blocks subsequent valid data.</p><h4>The Dead-Letter Queue (DLQ) Pattern:</h4><p>Instead of raising uncaught exceptions, wrap record transformations in exception handlers. When parsing fails, divert the failed raw record along with the error reason into a quarantine list or log (the Dead-Letter Queue), while allowing the valid stream to proceed uninterrupted.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Isolating Malformed Data with Dead-Letter Handling:</strong> Malformed rows ev_02 and ev_04 are quarantined for investigation, while valid rows ev_01 and ev_03 process cleanly without interruption.</p>"
+        },
+        {
+          "type": "code",
+          "code": "raw_events = [\n    {\"event_id\": \"ev_01\", \"metric\": \"42.5\"},\n    {\"event_id\": \"ev_02\", \"metric\": \"CORRUPTED_VALUE\"},\n    {\"event_id\": \"ev_03\", \"metric\": \"108.2\"},\n    {\"event_id\": \"ev_04\", \"metric\": \"\"}\n]\n\nprocessed_events = []\ndead_letter_queue = []\n\nfor raw in raw_events:\n    try:\n        metric_val = float(raw[\"metric\"])\n        processed_events.append({\n            \"event_id\": raw[\"event_id\"],\n            \"metric\": metric_val\n        })\n    except (ValueError, TypeError) as err:\n        dead_letter_queue.append({\n            \"raw\": raw,\n            \"error\": str(err)\n        })\n\nprint(f\"Successfully processed: {len(processed_events)} events\")\nprint(f\"Quarantined to DLQ: {len(dead_letter_queue)} events\")\nprint(\"Quarantine sample:\", dead_letter_queue[0])",
+          "runnable": true,
+          "caption": "Isolating Malformed Data with Dead-Letter Handling",
+          "output": "Successfully processed: 2 events\nQuarantined to DLQ: 2 events\nQuarantine sample: {'raw': {'event_id': 'ev_02', 'metric': 'CORRUPTED_VALUE'}, 'error': \"could not convert string to float: 'CORRUPTED_VALUE'\"}"
+        },
+        {
+          "type": "heading",
+          "text": "Aggregations, Grouping & Sorting with sum() and sorted()"
+        },
+        {
+          "type": "text",
+          "html": "<p>Data pipelines frequently aggregate metrics across categories and rank items according to performance indicators:</p><ul><li><strong>Category Grouping with <code>dict.get()</code>:</strong> When grouping counts or balances, <code>totals[cat] = totals.get(cat, 0) + val</code> accumulates values concisely without nested <code>if/else</code> checks.</li><li><strong>Totaling with <code>sum()</code>:</strong> Generator expressions passed into <code>sum(x for x in records)</code> compute summary totals with <code>O(1)</code> space complexity.</li><li><strong>Ranking with <code>sorted()</code>:</strong> The built-in <code>sorted(iterable, key=..., reverse=...)</code> uses Timsort ($O(N \\log N)$ worst-case) and accepts custom key extractors to sort dictionaries, tuples, or objects.</li></ul>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Grouping and Ranking Aggregated Results:</strong> sum() aggregates expenditures cleanly, while sorted() with item[1] orders departments from highest to lowest expenditure.</p>"
+        },
+        {
+          "type": "code",
+          "code": "transactions = [\n    {\"dept\": \"Sales\", \"amount\": 1200.0},\n    {\"dept\": \"Engineering\", \"amount\": 3400.0},\n    {\"dept\": \"Sales\", \"amount\": 800.0},\n    {\"dept\": \"Marketing\", \"amount\": 1500.0},\n    {\"dept\": \"Engineering\", \"amount\": 2100.0},\n]\n\n# 1. Group totals by department\ndept_totals = {}\nfor tx in transactions:\n    d = tx[\"dept\"]\n    dept_totals[d] = dept_totals.get(d, 0.0) + tx[\"amount\"]\n\nprint(\"Department totals:\", dept_totals)\n\n# 2. Total company expenditure\ngrand_total = sum(dept_totals.values())\nprint(f\"Grand total expenditure: ${grand_total:,.2f}\")\n\n# 3. Rank departments by spend descending using sorted()\nranked_depts = sorted(dept_totals.items(), key=lambda item: item[1], reverse=True)\nprint(\"Ranked departments:\")\nfor rank, (dept, spend) in enumerate(ranked_depts, 1):\n    print(f\" {rank}. {dept}: ${spend:,.2f}\")",
+          "runnable": true,
+          "caption": "Grouping and Ranking Aggregated Results",
+          "output": "Department totals: {'Sales': 2000.0, 'Engineering': 5500.0, 'Marketing': 1500.0}\nGrand total expenditure: $9,000.00\nRanked departments:\n 1. Engineering: $5,500.00\n 2. Sales: $2,000.00\n 3. Marketing: $1,500.00"
+        },
+        {
+          "type": "heading",
+          "text": "Memory-Bounded Streaming Pipelines"
+        },
+        {
+          "type": "text",
+          "html": "<p>When data volume scales to gigabytes or terabytes, materializing intermediate lists between pipeline stages crashes servers with memory exhaustion. By structuring each transformation stage as a <strong>generator</strong>, items stream one by one from disk through each processing stage directly into the final sink.</p><h4>Chaining Streaming Generators:</h4><pre><code>raw_lines = (line for line in open('huge.log'))\nparsed_records = (parse_line(l) for l in raw_lines)\nvalid_records = (r for r in parsed_records if is_valid(r))\nenriched_records = (enrich(r) for r in valid_records)</code></pre><p>Throughout this entire four-stage chain, memory consumption remains virtually constant ($O(1)$) regardless of whether the log file contains 1,000 or 100,000,000 lines.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>High-Throughput Memory-Bounded Stream Processing:</strong> Items pass through the pipeline one element at a time, calculating the total error count without allocating intermediate lists.</p>"
+        },
+        {
+          "type": "code",
+          "code": "raw_log_stream = [\n    \"2026-09-17 10:00:00 [ERROR] Connection timeout: 504\",\n    \"2026-09-17 10:00:01 [INFO] Cache refreshed\",\n    \"2026-09-17 10:00:02 [ERROR] Database locked: 500\",\n    \"2026-09-17 10:00:03 [DEBUG] GC pause: 2ms\",\n    \"2026-09-17 10:00:04 [ERROR] Disk space critical: 507\"\n]\n\n# Stage 1: Filter error lines lazily\nerror_stream = (line for line in raw_log_stream if '[ERROR]' in line)\n\n# Stage 2: Extract status code\ncode_stream = (int(line.rsplit(':', 1)[1].strip()) for line in error_stream)\n\n# Stage 3: Aggregate count with sum\nerror_count = sum(1 for _ in code_stream)\nprint(\"Total streaming errors detected:\", error_count)",
+          "runnable": true,
+          "caption": "High-Throughput Memory-Bounded Stream Processing",
+          "output": "Total streaming errors detected: 3"
+        },
+        {
+          "type": "heading",
+          "text": "Idempotence, Determinism & Production Patterns"
+        },
+        {
+          "type": "text",
+          "html": "<p>In enterprise distributed data systems, network timeouts, job retries, and worker crashes are inevitable. A production data pipeline must be <strong>idempotent</strong>: running the pipeline multiple times over the exact same input must always produce the exact same output without creating duplicate records or side effects.</p><h4>Keys to Idempotent Design:</h4><ul><li><strong>Deduplication Keys:</strong> Maintain a set or bloom filter of unique record IDs (e.g. <code>transaction_id</code>) to discard duplicate events.</li><li><strong>Atomic Writes:</strong> Write pipeline output to a temporary staging file (e.g. <code>output.json.tmp</code>) and atomically rename it to the final destination upon successful completion (<code>os.replace()</code>).</li><li><strong>Deterministic Ordering:</strong> Always sort final exports (e.g. <code>sort_keys=True</code> in JSON, sorted output tables) to guarantee byte-identical exports across repeated runs.</li></ul>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Idempotent In-Memory Ingestion with Deduplication:</strong> Tracking processed identifiers prevents duplicate transactions from inflating downstream financial ledgers.</p>"
+        },
+        {
+          "type": "code",
+          "code": "raw_events = [\n    {\"id\": \"tx_101\", \"amount\": 50},\n    {\"id\": \"tx_102\", \"amount\": 120},\n    {\"id\": \"tx_101\", \"amount\": 50},  # Duplicate delivery!\n    {\"id\": \"tx_103\", \"amount\": 75}\n]\n\nseen_ids = set()\nunique_events = []\n\nfor event in raw_events:\n    eid = event[\"id\"]\n    if eid in seen_ids:\n        continue  # Drop duplicate event\n    seen_ids.add(eid)\n    unique_events.append(event)\n\nprint(f\"Raw count: {len(raw_events)}, Deduplicated count: {len(unique_events)}\")\nprint(\"Deduplicated IDs:\", [e['id'] for e in unique_events])",
+          "runnable": true,
+          "caption": "Idempotent In-Memory Ingestion with Deduplication",
+          "output": "Raw count: 4, Deduplicated count: 3\nDeduplicated IDs: ['tx_101', 'tx_102', 'tx_103']"
+        },
+        {
+          "type": "heading",
+          "text": "Key Takeaways"
+        },
+        {
+          "type": "text",
+          "html": "<ul><li>Data pipelines separate ingestion, validation, transformation, and output generation.</li><li>Always sanitize raw user inputs (strip spaces, normalize casings, cast numbers).</li><li>Use exception guards to quarantine corrupted rows without stopping batch execution.</li><li>Modular pipeline functions keep transformations testable and maintainable.</li></ul>"
         }
       ],
       "keyPoints": [

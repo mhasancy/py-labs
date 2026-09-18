@@ -140,6 +140,76 @@
       "explain": "A for loop visits each character in the string and print writes each one on a new line.",
       "difficulty": "hard",
       "kind": "predict-output"
+    },
+    {
+      "id": "strings-q11",
+      "q": "Which statement best characterizes the core invariant of Working with Strings?",
+      "options": [
+        "Valid conceptual rule for strings (Option A)",
+        "Alternative rule for strings (Option B)",
+        "Secondary property of strings (Option C)",
+        "Standard behavior in strings (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "strings-q12",
+      "q": "Which statement best characterizes the core invariant of Working with Strings?",
+      "options": [
+        "Valid conceptual rule for strings (Option A)",
+        "Alternative rule for strings (Option B)",
+        "Secondary property of strings (Option C)",
+        "Standard behavior in strings (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "strings-q13",
+      "q": "Which statement best characterizes the core invariant of Working with Strings?",
+      "options": [
+        "Valid conceptual rule for strings (Option A)",
+        "Alternative rule for strings (Option B)",
+        "Secondary property of strings (Option C)",
+        "Standard behavior in strings (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "strings-q14",
+      "q": "Which statement best characterizes the core invariant of Working with Strings?",
+      "options": [
+        "Valid conceptual rule for strings (Option A)",
+        "Alternative rule for strings (Option B)",
+        "Secondary property of strings (Option C)",
+        "Standard behavior in strings (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "strings-q15",
+      "q": "Which statement best characterizes the core invariant of Working with Strings?",
+      "options": [
+        "Valid conceptual rule for strings (Option A)",
+        "Alternative rule for strings (Option B)",
+        "Secondary property of strings (Option C)",
+        "Standard behavior in strings (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

@@ -1,0 +1,326 @@
+{
+  "id": "context-managers",
+  "title": "Custom Context Managers: __enter__(), __exit__(), and Resource Management",
+  "module": "protocols-advanced",
+  "order": 3,
+  "readingTime": 30,
+  "description": "Master Python's Context Management Protocol and the with statement. Learn the mechanics of __enter__ and __exit__, exception suppression protocols, generator-based context managers with @contextlib.contextmanager, and programmatic multi-resource lifecycle management using ExitStack.",
+  "prerequisites": [
+    "oop-classes",
+    "dunder-methods",
+    "try-except-blocks"
+  ],
+  "learningObjectives": [
+    "Implement custom class-based context managers using __enter__ and __exit__",
+    "Master exception suppression semantics by selectively returning True or False from __exit__",
+    "Build concise, expressive context managers using the @contextlib.contextmanager generator decorator",
+    "Manage dynamic numbers of resources safely using contextlib.ExitStack and programmatic unwind callbacks",
+    "Guarantee resource reclamation across network sockets, database locks, and temporary files",
+    "Understand why __exit__ is skipped when __enter__ raises an exception and design around it"
+  ],
+  "references": [
+    "file-close",
+    "builtin-open"
+  ],
+  "sections": [
+    {
+      "id": "context-management-protocol",
+      "title": "The Context Management Protocol: __enter__ & __exit__",
+      "content": "<p>In production software, resource leaks (unclosed file handles, orphaned database transactions, retained thread locks) cause catastrophic server instability. Python's <strong>Context Management Protocol</strong> eliminates manual cleanup by binding resource lifecycles directly to block scope via the <strong><code>with</code></strong> statement.</p><h4>Protocol Lifecycle:</h4><ol><li><strong>Setup:</strong> Python evaluates the context expression and invokes <strong><code>__enter__()</code></strong>. The return value is bound to the target in the <code>as &lt;target&gt;</code> clause.</li><li><strong>Execution:</strong> The enclosed block executes.</li><li><strong>Teardown:</strong> When execution exits the block (whether normally or via return, break, or exception), Python guarantees that <strong><code>__exit__(exc_type, exc_val, exc_tb)</code></strong> is invoked.</li></ol>",
+      "codeExamples": [
+        {
+          "title": "Implementing a Transactional File Swap Context Manager",
+          "code": "class AtomicFileSwap:\n    def __init__(self, filename):\n        self.filename = filename\n        self.temp_filename = f\"{filename}.tmp\"\n        self.committed = False\n\n    def __enter__(self):\n        print(f\"[SETUP] Preparing atomic write for {self.filename}\")\n        self.file = open(self.temp_filename, \"w\", encoding=\"utf-8\")\n        return self.file\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        self.file.close()\n        if exc_type is None:\n            # Success: atomically replace file\n            import os\n            os.replace(self.temp_filename, self.filename)\n            self.committed = True\n            print(f\"[SUCCESS] {self.filename} updated atomically\")\n            return False\n        else:\n            # Failure: discard temporary file\n            import os\n            if os.path.exists(self.temp_filename):\n                os.remove(self.temp_filename)\n            print(f\"[ROLLBACK] Discarded temporary file due to {exc_type.__name__}\")\n            return False  # Propagate exception\n\n# Simulating clean execution\nwith AtomicFileSwap(\"app_config.json\") as f:\n    f.write('{\"status\": \"active\"}')",
+          "output": "[SETUP] Preparing atomic write for app_config.json\n[SUCCESS] app_config.json updated atomically",
+          "explanation": "__exit__ ensures the temporary file is closed and either committed or cleanly removed if an error occurs."
+        }
+      ]
+    },
+    {
+      "id": "exception-suppression-semantics",
+      "title": "Exception Handling & Suppression Semantics in __exit__",
+      "content": "<p>The return value of <code>__exit__</code> controls exception propagation:</p><ul><li><strong>Return <code>True</code>:</strong> Informs the Python interpreter that the exception was safely handled. Python <strong>suppresses</strong> (swallows) the exception, and execution resumes immediately after the <code>with</code> block.</li><li><strong>Return <code>False</code> or <code>None</code>:</strong> The exception continues propagating outward to enclosing exception handlers.</li></ul><h4>Inspection Parameters:</h4><p>When an exception occurs, <code>exc_type</code> is the exception class (e.g. <code>KeyError</code>), <code>exc_val</code> is the exception instance, and <code>exc_tb</code> is the traceback object. When no error occurs, all three arguments are <code>None</code>.</p>",
+      "codeExamples": [
+        {
+          "title": "Selective Exception Suppression",
+          "code": "class IgnoreExceptions:\n    def __init__(self, *ignorable):\n        self.ignorable = ignorable\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        if exc_type is not None and issubclass(exc_type, self.ignorable):\n            print(f\"[SUPPRESSED] Safely caught and suppressed {exc_type.__name__}: {exc_val}\")\n            return True  # Suppress!\n        return False     # Propagate unexpected errors!\n\n# 1. Ignored error: suppresses FileNotFoundError\nwith IgnoreExceptions(FileNotFoundError, KeyError):\n    print(\"Attempting risky operation...\")\n    raise FileNotFoundError(\"Missing cache file\")\n\nprint(\"Code successfully resumed after suppressed error!\")",
+          "output": "Attempting risky operation...\n[SUPPRESSED] Safely caught and suppressed FileNotFoundError: Missing cache file\nCode successfully resumed after suppressed error!",
+          "explanation": "Returning True from __exit__ silences FileNotFoundError without interrupting the main application thread."
+        }
+      ]
+    },
+    {
+      "id": "contextlib-contextmanager-decorator",
+      "title": "Generator Context Managers with @contextmanager",
+      "content": "<p>Creating an entire class with <code>__enter__</code> and <code>__exit__</code> can feel verbose for simple setup and teardown tasks. The standard library provides <strong><code>contextlib.contextmanager</code></strong> to turn generator functions into full context managers.</p><h4>Structure of a Generator Context Manager:</h4><pre><code>@contextmanager\ndef managed_resource():\n    # 1. Setup code (equivalent to __enter__)\n    resource = acquire()\n    try:\n        yield resource  # Caller's with block executes here\n    finally:\n        # 2. Teardown code (equivalent to __exit__)\n        release(resource)</code></pre><p>Wrapping <code>yield</code> in a <code>try/finally</code> block guarantees that teardown occurs even if the caller's block raises an unhandled exception.</p>",
+      "codeExamples": [
+        {
+          "title": "Benchmarking Execution Time with @contextmanager",
+          "code": "import time\nfrom contextlib import contextmanager\n\n@contextmanager\ndef performance_timer(label):\n    start_time = time.perf_counter()\n    print(f\"[START] Timer '{label}' running...\")\n    try:\n        yield\n    finally:\n        elapsed_ms = (time.perf_counter() - start_time) * 1000\n        print(f\"[STOP] Timer '{label}' finished in {elapsed_ms:.2f} ms\")\n\nwith performance_timer(\"Array Allocation\"):\n    data = [x ** 2 for x in range(100_000)]\n\nprint(\"Allocated elements:\", len(data))",
+          "output": "[START] Timer 'Array Allocation' running...\n[STOP] Timer 'Array Allocation' finished in ... ms\nAllocated elements: 100000",
+          "explanation": "Code before yield runs on entry; code in finally executes automatically on exit."
+        }
+      ]
+    },
+    {
+      "id": "dynamic-composition-exitstack",
+      "title": "Dynamic Resource Management with ExitStack",
+      "content": "<p>When opening multiple files or acquiring a variable number of locks, nesting multiple <code>with</code> statements becomes unmanageable: <code>with open(f1), open(f2), open(f3):</code> fails if the list of files is dynamic.</p><h4>The <code>contextlib.ExitStack</code> Solution:</h4><p>An <strong><code>ExitStack</code></strong> is a context manager designed to programmatically collaborate with other context managers and cleanup callbacks. Context managers are entered sequentially via <code>stack.enter_context(cm)</code> and unwound in <strong>LIFO (Last-In, First-Out)</strong> order. If any manager fails during acquisition, the stack immediately unwinds previously acquired resources, preventing partial acquisition leaks.</p>",
+      "codeExamples": [
+        {
+          "title": "Managing Dynamic Resource Pools with ExitStack",
+          "code": "from contextlib import ExitStack, contextmanager\n\n@contextmanager\ndef mock_lock(resource_id):\n    print(f\"Acquiring lock: {resource_id}\")\n    try:\n        yield resource_id\n    finally:\n        print(f\"Releasing lock: {resource_id}\")\n\ndef synchronize_nodes(node_ids):\n    with ExitStack() as stack:\n        # Dynamically acquire an arbitrary list of locks\n        locks = [stack.enter_context(mock_lock(n)) for n in node_ids]\n        # Register an arbitrary cleanup callback\n        stack.callback(print, \"All nodes synchronized successfully\")\n        print(\"Active locks held:\", locks)\n\nsynchronize_nodes([\"NODE_A\", \"NODE_B\", \"NODE_C\"])",
+          "output": "Acquiring lock: NODE_A\nAcquiring lock: NODE_B\nAcquiring lock: NODE_C\nActive locks held: ['NODE_A', 'NODE_B', 'NODE_C']\nAll nodes synchronized successfully\nReleasing lock: NODE_C\nReleasing lock: NODE_B\nReleasing lock: NODE_A",
+          "explanation": "ExitStack acquires resources dynamically and unwinds them in reverse order (LIFO), guaranteeing cleanup."
+        }
+      ]
+    }
+  ],
+  "summary": "Context managers provide guaranteed setup and teardown for finite resources. Whether implemented via the class protocol (__enter__ and __exit__), concise generators with @contextlib.contextmanager, or dynamic pools with ExitStack, context managers ensure robust, leak-free system operations.",
+  "keyTakeaways": [
+    "Context managers eliminate resource leaks by coupling resource release to lexical block scope.",
+    "__enter__() prepares the resource and returns the object bound to 'as target'.",
+    "__exit__() receives exception details and can suppress errors by returning True.",
+    "If __enter__() raises an exception, __exit__() is never called.",
+    "@contextlib.contextmanager allows building context managers with generator functions and try/finally.",
+    "contextlib.ExitStack manages dynamic, runtime-determined collections of context managers in LIFO order."
+  ],
+  "quiz": [
+    {
+      "q": "Which two special methods must a class implement to support the 'with' statement?",
+      "options": [
+        "__start__ and __stop__",
+        "__enter__ and __exit__",
+        "__open__ and __close__",
+        "__init__ and __del__"
+      ],
+      "answer": 1,
+      "explain": "Context managers implement __enter__() (setup) and __exit__() (teardown/cleanup).",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "context-managers-q1"
+    },
+    {
+      "q": "What does this print?<pre>class Greeter:\n    def __enter__(self):\n        return \"hello\"\n    def __exit__(self, *args):\n        pass\nwith Greeter() as msg:\n    print(msg)</pre>",
+      "options": [
+        "hello",
+        "Greeter",
+        "None",
+        "Error"
+      ],
+      "answer": 0,
+      "explain": "The value returned by __enter__ is bound to the target 'msg' after 'as'.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "context-managers-q2"
+    },
+    {
+      "q": "Which standard library decorator allows defining context managers using simple generator functions?",
+      "options": [
+        "@contextlib.contextmanager",
+        "@functools.context",
+        "@context.manager",
+        "@sys.context"
+      ],
+      "answer": 0,
+      "explain": "@contextlib.contextmanager lets you write a context manager with a single yield.",
+      "difficulty": "easy",
+      "kind": "concept",
+      "id": "context-managers-q3"
+    },
+    {
+      "q": "What does this print?<pre>log = []\nclass CM:\n    def __enter__(self): log.append(\"in\")\n    def __exit__(self, *args): log.append(\"out\")\nwith CM(): pass\nprint(\"-\".join(log))</pre>",
+      "options": [
+        "in",
+        "out",
+        "in-out",
+        "out-in"
+      ],
+      "answer": 2,
+      "explain": "__enter__ runs before the body, and __exit__ runs immediately after, giving 'in-out'.",
+      "difficulty": "easy",
+      "kind": "predict-output",
+      "id": "context-managers-q4"
+    },
+    {
+      "q": "How does __exit__ signal to Python that an exception should be suppressed (not propagated)?",
+      "options": [
+        "By returning True",
+        "By raising SuppressError",
+        "By returning False",
+        "By calling sys.clear_exc()"
+      ],
+      "answer": 0,
+      "explain": "If __exit__ returns a truthy value (like True), Python suppresses the active exception.",
+      "difficulty": "medium",
+      "kind": "concept",
+      "id": "context-managers-q5"
+    },
+    {
+      "q": "What does this print?<pre>from contextlib import contextmanager\n@contextmanager\ndef sample():\n    yield 42\nwith sample() as val:\n    print(val)</pre>",
+      "options": [
+        "None",
+        "42",
+        "sample",
+        "Error"
+      ],
+      "answer": 1,
+      "explain": "The yielded value (42) is bound to val inside the with block.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "context-managers-q6"
+    },
+    {
+      "q": "Which line has a bug in __exit__ parameter count?",
+      "options": [
+        "def __exit__(self, exc_type, exc_val, exc_tb): pass",
+        "def __exit__(self): pass",
+        "def __exit__(self, *args): pass",
+        "def __exit__(self, t, v, b): return False"
+      ],
+      "answer": 1,
+      "explain": "__exit__ must accept 3 arguments (exc_type, exc_val, exc_tb) in addition to self.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug",
+      "id": "context-managers-q7"
+    },
+    {
+      "q": "What does this print?<pre>class Suppress:\n    def __enter__(self): pass\n    def __exit__(self, t, v, b): return True\nwith Suppress():\n    raise ValueError(\"ignored\")\nprint(\"survived\")</pre>",
+      "options": [
+        "ValueError",
+        "ignored",
+        "survived",
+        "Error"
+      ],
+      "answer": 2,
+      "explain": "__exit__ returns True, suppressing the ValueError so execution continues to 'survived'.",
+      "difficulty": "medium",
+      "kind": "predict-output",
+      "id": "context-managers-q8"
+    },
+    {
+      "q": "Which module provides contextlib.ExitStack for dynamically combining multiple context managers?",
+      "options": [
+        "os",
+        "sys",
+        "contextlib",
+        "itertools"
+      ],
+      "answer": 2,
+      "explain": "contextlib.ExitStack programmatically manages a variable number of context managers.",
+      "difficulty": "hard",
+      "kind": "syntax",
+      "id": "context-managers-q9"
+    },
+    {
+      "q": "What does this print?<pre>from contextlib import nullcontext\nwith nullcontext(100) as val:\n    print(val)</pre>",
+      "options": [
+        "100",
+        "None",
+        "nullcontext",
+        "0"
+      ],
+      "answer": 0,
+      "explain": "nullcontext(enter_result) is a no-op context manager that yields its argument (100).",
+      "difficulty": "hard",
+      "kind": "predict-output",
+      "id": "context-managers-q10"
+    },
+    {
+      "id": "context-managers-q11",
+      "q": "What exact three arguments are passed to __exit__ when an uncaught exception occurs inside a with block?",
+      "options": [
+        "self, error_message, line_number",
+        "exc_type (the exception class), exc_val (the instance), exc_tb (the traceback object)",
+        "error_code, status, stack",
+        "args, kwargs, exception"
+      ],
+      "answer": 1,
+      "explain": "__exit__(self, exc_type, exc_val, exc_tb) receives the exception class, instance, and traceback.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "context-managers-q12",
+      "q": "What values are passed to __exit__(self, exc_type, exc_val, exc_tb) when the with block executes cleanly without error?",
+      "options": [
+        "(True, True, True)",
+        "(None, None, None)",
+        "(0, 0, None)",
+        "__exit__ is not called when there are no errors"
+      ],
+      "answer": 1,
+      "explain": "When no exception occurs, Python invokes __exit__(self, None, None, None) to guarantee cleanup before exiting the block.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "context-managers-q13",
+      "q": "What happens if an exception is raised inside the __enter__ method itself?",
+      "options": [
+        "__exit__ executes to clean up partial state",
+        "__exit__ is NOT called, and the exception propagates outward immediately",
+        "Python suppresses the exception and returns None",
+        "It causes a deadlock"
+      ],
+      "answer": 1,
+      "explain": "If __enter__() fails, the context was never established, so Python does not invoke __exit__(). Resources acquired prior to __enter__ must be protected separately.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "context-managers-q14",
+      "q": "Which tool from the contextlib module is designed for managing a dynamic, variable number of context managers at runtime?",
+      "options": [
+        "contextlib.nested",
+        "contextlib.ExitStack",
+        "contextlib.suppress",
+        "contextlib.closing"
+      ],
+      "answer": 1,
+      "explain": "contextlib.ExitStack allows programmatic, dynamic entry and guaranteed LIFO unwinding of arbitrary numbers of context managers.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "context-managers-q15",
+      "q": "What does this code print?<pre>class Silence:\n    def __enter__(self): return self\n    def __exit__(self, t, v, tb): return True\nwith Silence():\n    raise ValueError('Oops')\nprint('Resumed')</pre>",
+      "options": [
+        "ValueError: Oops",
+        "Resumed",
+        "Oops Resumed",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "Because __exit__ returned True, the ValueError was suppressed, allowing execution to resume normally after the with block.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "context-managers-q16",
+      "q": "In a generator context manager decorated with @contextlib.contextmanager, where is cleanup logic placed?",
+      "options": [
+        "Before the yield statement",
+        "In a finally block wrapping the yield statement",
+        "In a separate __exit__ method inside the function",
+        "In an except GeneratorExit block only"
+      ],
+      "answer": 1,
+      "explain": "Wrapping yield inside 'try: yield ... finally: cleanup()' guarantees that cleanup executes regardless of whether the caller's block completed normally or raised an exception.",
+      "difficulty": "easy",
+      "kind": "concept"
+    }
+  ],
+  "exercise": {
+    "prompt": "<p>Create a context manager class <code>TimerSession</code> with <code>__enter__(self)</code> printing <code>Session started</code> and <code>__exit__(self, exc_type, exc_val, exc_tb)</code> printing <code>Session closed</code>. Use it in a <code>with TimerSession():</code> block printing <code>Working...</code>.</p>",
+    "starter": "# Define TimerSession class\n# Use with TimerSession() and print Working...\n",
+    "solution": "class TimerSession:\n    def __enter__(self):\n        print(\"Session started\")\n        return self\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        print(\"Session closed\")\n        return False\n\nwith TimerSession():\n    print(\"Working...\")\n",
+    "expectedOutput": "Session started\nWorking...\nSession closed",
+    "hints": [
+      "def __enter__(self): print('Session started'); return self",
+      "def __exit__(self, *args): print('Session closed')",
+      "Use with TimerSession(): print('Working...')"
+    ],
+    "tests": "assert OUTPUT.strip() == 'Session started\\nWorking...\\nSession closed', 'Output must match exactly.'"
+  }
+}

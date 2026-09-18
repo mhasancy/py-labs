@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "encodings-binary-q10"
+    },
+    {
+      "id": "encodings-binary-q11",
+      "q": "What is the primary difference between a bytes object and a bytearray object in Python?",
+      "options": [
+        "bytes can store text; bytearray stores numbers",
+        "bytes is immutable, whereas bytearray is mutable and supports in-place modifications",
+        "bytearray is limited to 256 bytes",
+        "bytes only supports ASCII characters"
+      ],
+      "answer": 1,
+      "explain": "A bytearray is a mutable sequence of integers (0-255) that can be modified in place, while bytes is immutable.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "encodings-binary-q12",
+      "q": "How many bytes does an emoji character like 🚀 take when encoded in UTF-8?",
+      "options": [
+        "1 byte",
+        "2 bytes",
+        "4 bytes",
+        "8 bytes"
+      ],
+      "answer": 2,
+      "explain": "In UTF-8, characters from the Supplementary Multilingual Plane (such as emojis) require 4 bytes.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "encodings-binary-q13",
+      "q": "What does the errors='replace' parameter do when passed to bytes.decode()?",
+      "options": [
+        "Replaces the entire file with empty bytes",
+        "Substitutes invalid byte sequences with the Unicode replacement character (\\ufffd)",
+        "Silently removes corrupted bytes",
+        "Translates bytes into ASCII"
+      ],
+      "answer": 1,
+      "explain": "The 'replace' error handler inserts the official replacement character (\\ufffd, ) whenever an invalid byte sequence is encountered.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "encodings-binary-q14",
+      "q": "Which built-in object provides zero-copy slicing over binary buffers?",
+      "options": [
+        "memoryview",
+        "buffer_slice",
+        "ptr",
+        "rawview"
+      ],
+      "answer": 0,
+      "explain": "memoryview allows Python code to access the internal data of an object that supports the buffer protocol without copying memory.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "encodings-binary-q15",
+      "q": "What does bytes.fromhex('48656c6c6f') return?",
+      "options": [
+        "b'Hello'",
+        "\"Hello\"",
+        "['48', '65']",
+        "None"
+      ],
+      "answer": 0,
+      "explain": "bytes.fromhex parses pairs of hexadecimal digits into raw bytes: 0x48 ('H'), 0x65 ('e'), etc., returning b'Hello'.",
+      "difficulty": "easy",
+      "kind": "concept"
     }
   ]
 }

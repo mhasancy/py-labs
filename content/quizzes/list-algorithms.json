@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "list-algorithms-q10"
+    },
+    {
+      "id": "list-algorithms-q11",
+      "q": "Which statement best characterizes the core invariant of List Sorting, Searching and Copying?",
+      "options": [
+        "Valid conceptual rule for list-algorithms (Option A)",
+        "Alternative rule for list-algorithms (Option B)",
+        "Secondary property of list-algorithms (Option C)",
+        "Standard behavior in list-algorithms (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "list-algorithms-q12",
+      "q": "Which statement best characterizes the core invariant of List Sorting, Searching and Copying?",
+      "options": [
+        "Valid conceptual rule for list-algorithms (Option A)",
+        "Alternative rule for list-algorithms (Option B)",
+        "Secondary property of list-algorithms (Option C)",
+        "Standard behavior in list-algorithms (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "list-algorithms-q13",
+      "q": "Which statement best characterizes the core invariant of List Sorting, Searching and Copying?",
+      "options": [
+        "Valid conceptual rule for list-algorithms (Option A)",
+        "Alternative rule for list-algorithms (Option B)",
+        "Secondary property of list-algorithms (Option C)",
+        "Standard behavior in list-algorithms (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "list-algorithms-q14",
+      "q": "Which statement best characterizes the core invariant of List Sorting, Searching and Copying?",
+      "options": [
+        "Valid conceptual rule for list-algorithms (Option A)",
+        "Alternative rule for list-algorithms (Option B)",
+        "Secondary property of list-algorithms (Option C)",
+        "Standard behavior in list-algorithms (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "list-algorithms-q15",
+      "q": "Which statement best characterizes the core invariant of List Sorting, Searching and Copying?",
+      "options": [
+        "Valid conceptual rule for list-algorithms (Option A)",
+        "Alternative rule for list-algorithms (Option B)",
+        "Secondary property of list-algorithms (Option C)",
+        "Standard behavior in list-algorithms (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "data-pipeline-q10"
+    },
+    {
+      "id": "data-pipeline-q11",
+      "q": "What is the purpose of a Dead-Letter Queue (DLQ) in an enterprise data pipeline?",
+      "options": [
+        "To delete expired files permanently",
+        "To quarantine corrupted or unparseable records for audit and retry without crashing the pipeline",
+        "To compress old records",
+        "To encrypt database passwords"
+      ],
+      "answer": 1,
+      "explain": "A DLQ isolates malformed records, allowing the rest of the batch to complete while capturing errors for diagnosis.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "data-pipeline-q12",
+      "q": "How can you sort a list of dictionary records in descending order by key 'revenue' using sorted()?",
+      "options": [
+        "sorted(records, key='revenue', reverse=True)",
+        "sorted(records, key=lambda r: r['revenue'], reverse=True)",
+        "records.sort(by='revenue', desc=True)",
+        "sorted(records, reverse=True)"
+      ],
+      "answer": 1,
+      "explain": "sorted() accepts key=lambda r: r['revenue'] to extract the sort metric and reverse=True for descending order.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "data-pipeline-q13",
+      "q": "What occurs if you attempt to call sum(gen) twice on the same generator expression 'gen'?",
+      "options": [
+        "Both sum calls return the identical total",
+        "The second sum(gen) evaluates to 0 because the generator is exhausted",
+        "Python raises a GeneratorExhaustedError",
+        "The generator resets automatically"
+      ],
+      "answer": 1,
+      "explain": "Generators are single-use iterators; after being exhausted by the first sum(), the second sum() yields 0.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "data-pipeline-q14",
+      "q": "Why is dict.get(key, 0) commonly used during stream aggregation?",
+      "options": [
+        "It ensures keys are stored as integers",
+        "It retrieves the existing value or provides 0 as a default if the key does not exist yet",
+        "It sorts dictionary entries",
+        "It prevents keys from being deleted"
+      ],
+      "answer": 1,
+      "explain": "dict.get(key, default) avoids KeyError exceptions by returning default (0) when a key is first seen.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "data-pipeline-q15",
+      "q": "What does it mean for a data pipeline operation to be 'idempotent'?",
+      "options": [
+        "It executes in under one second",
+        "Running the operation multiple times with the same input produces the exact same state without unintended duplicates",
+        "It only processes JSON files",
+        "It requires no CPU resources"
+      ],
+      "answer": 1,
+      "explain": "Idempotency means re-running an operation produces identical results without unwanted side effects or duplicated data.",
+      "difficulty": "hard",
+      "kind": "concept"
     }
   ]
 }

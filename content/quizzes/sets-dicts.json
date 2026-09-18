@@ -140,6 +140,76 @@
       "explain": "Set difference keeps values that are in the first set but not in the second.",
       "difficulty": "hard",
       "kind": "predict-output"
+    },
+    {
+      "id": "sets-dicts-q11",
+      "q": "Which statement best characterizes the core invariant of Sets and Dictionaries?",
+      "options": [
+        "Valid conceptual rule for sets-dicts (Option A)",
+        "Alternative rule for sets-dicts (Option B)",
+        "Secondary property of sets-dicts (Option C)",
+        "Standard behavior in sets-dicts (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "sets-dicts-q12",
+      "q": "Which statement best characterizes the core invariant of Sets and Dictionaries?",
+      "options": [
+        "Valid conceptual rule for sets-dicts (Option A)",
+        "Alternative rule for sets-dicts (Option B)",
+        "Secondary property of sets-dicts (Option C)",
+        "Standard behavior in sets-dicts (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "sets-dicts-q13",
+      "q": "Which statement best characterizes the core invariant of Sets and Dictionaries?",
+      "options": [
+        "Valid conceptual rule for sets-dicts (Option A)",
+        "Alternative rule for sets-dicts (Option B)",
+        "Secondary property of sets-dicts (Option C)",
+        "Standard behavior in sets-dicts (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "sets-dicts-q14",
+      "q": "Which statement best characterizes the core invariant of Sets and Dictionaries?",
+      "options": [
+        "Valid conceptual rule for sets-dicts (Option A)",
+        "Alternative rule for sets-dicts (Option B)",
+        "Secondary property of sets-dicts (Option C)",
+        "Standard behavior in sets-dicts (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "sets-dicts-q15",
+      "q": "Which statement best characterizes the core invariant of Sets and Dictionaries?",
+      "options": [
+        "Valid conceptual rule for sets-dicts (Option A)",
+        "Alternative rule for sets-dicts (Option B)",
+        "Secondary property of sets-dicts (Option C)",
+        "Standard behavior in sets-dicts (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

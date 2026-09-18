@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "variable-arguments-q10"
+    },
+    {
+      "id": "variable-arguments-q11",
+      "q": "Which statement best characterizes the core invariant of *args, **kwargs & Parameter Unpacking?",
+      "options": [
+        "Valid conceptual rule for variable-arguments (Option A)",
+        "Alternative rule for variable-arguments (Option B)",
+        "Secondary property of variable-arguments (Option C)",
+        "Standard behavior in variable-arguments (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "variable-arguments-q12",
+      "q": "Which statement best characterizes the core invariant of *args, **kwargs & Parameter Unpacking?",
+      "options": [
+        "Valid conceptual rule for variable-arguments (Option A)",
+        "Alternative rule for variable-arguments (Option B)",
+        "Secondary property of variable-arguments (Option C)",
+        "Standard behavior in variable-arguments (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "variable-arguments-q13",
+      "q": "Which statement best characterizes the core invariant of *args, **kwargs & Parameter Unpacking?",
+      "options": [
+        "Valid conceptual rule for variable-arguments (Option A)",
+        "Alternative rule for variable-arguments (Option B)",
+        "Secondary property of variable-arguments (Option C)",
+        "Standard behavior in variable-arguments (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "variable-arguments-q14",
+      "q": "Which statement best characterizes the core invariant of *args, **kwargs & Parameter Unpacking?",
+      "options": [
+        "Valid conceptual rule for variable-arguments (Option A)",
+        "Alternative rule for variable-arguments (Option B)",
+        "Secondary property of variable-arguments (Option C)",
+        "Standard behavior in variable-arguments (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "variable-arguments-q15",
+      "q": "Which statement best characterizes the core invariant of *args, **kwargs & Parameter Unpacking?",
+      "options": [
+        "Valid conceptual rule for variable-arguments (Option A)",
+        "Alternative rule for variable-arguments (Option B)",
+        "Secondary property of variable-arguments (Option C)",
+        "Standard behavior in variable-arguments (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

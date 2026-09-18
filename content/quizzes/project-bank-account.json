@@ -140,6 +140,76 @@
       "difficulty": "hard",
       "kind": "predict-output",
       "id": "project-bank-account-q10"
+    },
+    {
+      "id": "project-bank-account-q11",
+      "q": "Why should financial software use `decimal.Decimal` or integer cents instead of standard Python `float` for monetary balances?",
+      "options": [
+        "IEEE 754 floating-point numbers cannot accurately represent fractional decimal values like 0.1, introducing rounding errors that violate accounting laws",
+        "Floats are capped at a maximum of $10,000",
+        "CPython raises an AccountingWarning when depositing floats",
+        "Float operations are executed asynchronously"
+      ],
+      "answer": 0,
+      "explain": "Binary floating-point arithmetic causes subtle fractional imprecision (e.g. 0.1 + 0.2 == 0.30000000000000004), which can corrupt ledger totals over millions of transactions.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-bank-account-q12",
+      "q": "How does using a read-only `@property` for `balance` protect an account's data invariants?",
+      "options": [
+        "It exposes a getter method without a setter, preventing external callers from arbitrarily reassigning `acct.balance = 999999`",
+        "It automatically encrypts the balance attribute in RAM",
+        "It connects the balance directly to the federal reserve API",
+        "It prevents Python garbage collection from deleting the instance"
+      ],
+      "answer": 0,
+      "explain": "A property without a setter raises an AttributeError if code attempts direct assignment, forcing all mutations to pass through validated deposit and withdrawal methods.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-bank-account-q13",
+      "q": "What does this print?<pre>class Account:\n    def __init__(self, balance):\n        self._balance = balance\n    @property\n    def balance(self):\n        return self._balance\n\na = Account(250)\ntry:\n    a.balance = 500\nexcept AttributeError:\n    print('Assignment blocked')</pre>",
+      "options": [
+        "Assignment blocked",
+        "500",
+        "250",
+        "None"
+      ],
+      "answer": 0,
+      "explain": "Attempting to assign to a read-only property raises an AttributeError.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "project-bank-account-q14",
+      "q": "In an audit ledger, why is it critical that transaction history entries are immutable?",
+      "options": [
+        "Append-only immutable audit logs ensure financial records cannot be tampered with or retroactively erased to hide discrepancies",
+        "CPython crashes if a list element is modified",
+        "Immutable records use half the memory of mutable records",
+        "Banking regulations require all Python variables to be named tuples"
+      ],
+      "answer": 0,
+      "explain": "Double-entry bookkeeping and compliance standards (like SOX) require append-only immutability so every balance change is mathematically verifiable.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "project-bank-account-q15",
+      "q": "What is the security flaw in this fund transfer function?<pre>def transfer(source, target, amount):\n    source.balance -= amount\n    target.balance += amount</pre>",
+      "options": [
+        "It fails to check if amount is positive, allowing a malicious user to transfer negative funds and drain the target account",
+        "source and target must be dictionaries",
+        "-= is not supported in Python functions",
+        "Transfer functions must be asynchronous"
+      ],
+      "answer": 0,
+      "explain": "If amount is negative (e.g. -500), source.balance -= (-500) increases source balance while target.balance decreases, enabling balance theft.",
+      "difficulty": "hard",
+      "kind": "concept"
     }
   ]
 }

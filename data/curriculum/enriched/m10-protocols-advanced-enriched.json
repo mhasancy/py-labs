@@ -1,0 +1,633 @@
+{
+  "module_id": "protocols-advanced",
+  "title": "Protocols and Advanced Iteration",
+  "lessons": [
+    {
+      "lesson_id": "iterators-generators",
+      "module_id": "protocols-advanced",
+      "title": "Iterator Protocol: __iter__(), __next__(), and Iterables",
+      "enriched_content": {
+        "concept_explanation": "You will get values one at a time with iterators and generators, then plan your next practice.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "iterators-generators-ex1",
+            "title": "Task 1: Iterators, Generators and Next Steps",
+            "prompt": "Practice applying concepts from Iterators, Generators and Next Steps in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for iterators-generators task 1\npass\n"
+          },
+          {
+            "id": "iterators-generators-ex2",
+            "title": "Task 2: Iterators, Generators and Next Steps",
+            "prompt": "Practice applying concepts from Iterators, Generators and Next Steps in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for iterators-generators task 2\npass\n"
+          },
+          {
+            "id": "iterators-generators-ex3",
+            "title": "Task 3: Iterators, Generators and Next Steps",
+            "prompt": "Practice applying concepts from Iterators, Generators and Next Steps in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for iterators-generators task 3\npass\n"
+          },
+          {
+            "id": "iterators-generators-ex4",
+            "title": "Task 4: Iterators, Generators and Next Steps",
+            "prompt": "Practice applying concepts from Iterators, Generators and Next Steps in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for iterators-generators task 4\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "iter() creates an iterator from a collection.",
+          "next() gets the next iterator value.",
+          "yield turns a function into a generator.",
+          "Generator expressions use parentheses.",
+          "Generators can save memory by producing values on demand."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-iter",
+          "builtin-next",
+          "builtin-enumerate"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 15,
+        "additional_quiz_questions": [
+          {
+            "id": "iterators-generators-q11",
+            "q": "What is the technical difference between an iterable and an iterator in Python?",
+            "options": [
+              "An iterable is mutable; an iterator is immutable",
+              "An iterable implements __iter__() returning an iterator; an iterator implements both __next__() (which advances state or raises StopIteration) and __iter__() (which returns self)",
+              "An iterator is always a generator function; an iterable is a list",
+              "There is no difference; the terms are synonymous in Python"
+            ],
+            "answer": 1,
+            "explain": "Iterables are data sources whose __iter__() returns a fresh iterator. Iterators maintain iteration state and implement both __next__() and __iter__().",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "iterators-generators-q12",
+            "q": "What does the two-argument sentinel form 'iter(callable, sentinel)' do?",
+            "options": [
+              "It raises an error because iter() only accepts one argument",
+              "It repeatedly invokes the zero-argument callable until its return value equals sentinel, at which point it terminates with StopIteration",
+              "It sets the default value for next()",
+              "It converts callable into a recursive generator"
+            ],
+            "answer": 1,
+            "explain": "The sentinel form of iter(func, sentinel) creates an iterator that calls func() repeatedly until it produces sentinel, making it ideal for reading chunks from sockets or streams.",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "iterators-generators-q13",
+            "q": "What happens when next(it, 'DEFAULT') is called on an exhausted iterator?",
+            "options": [
+              "It raises StopIteration",
+              "It returns 'DEFAULT' without raising an exception",
+              "It resets the iterator to the beginning",
+              "It raises a ValueError"
+            ],
+            "answer": 1,
+            "explain": "Providing a second argument to next(it, default) suppresses StopIteration and returns the default value when the iterator is empty.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "iterators-generators-q14",
+            "q": "What does list(enumerate(['alpha', 'beta'], start=5)) evaluate to?",
+            "options": [
+              "[(0, 'alpha'), (1, 'beta')]",
+              "[(5, 'alpha'), (6, 'beta')]",
+              "[('alpha', 5), ('beta', 6)]",
+              "[(5, 'alpha'), (5, 'beta')]"
+            ],
+            "answer": 1,
+            "explain": "enumerate(iterable, start=N) pairs each element with a running index starting at N, yielding (5, 'alpha') and (6, 'beta').",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "iterators-generators-q15",
+            "q": "What does this code print?<pre>nums = [10, 20]\nit = iter(nums)\nprint(next(it), next(it), next(it, 99))</pre>",
+            "options": [
+              "10 20 StopIteration",
+              "10 20 99",
+              "10 20 None",
+              "10 20 20"
+            ],
+            "answer": 1,
+            "explain": "The first two next() calls consume 10 and 20. The third call encounters an exhausted iterator and returns the fallback default 99.",
+            "difficulty": "easy",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "generators-yield",
+      "module_id": "protocols-advanced",
+      "title": "Generator Functions: yield, yield from, and Lazy Evaluation",
+      "enriched_content": {
+        "concept_explanation": "Master generator functions: state suspension with yield, building infinite sequences, memory-efficient data streaming, and generator methods.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "generators-yield-ex1",
+            "title": "Task 1: Generators & The Yield Protocol",
+            "prompt": "Practice applying concepts from Generators & The Yield Protocol in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for generators-yield task 1\npass\n"
+          },
+          {
+            "id": "generators-yield-ex2",
+            "title": "Task 2: Generators & The Yield Protocol",
+            "prompt": "Practice applying concepts from Generators & The Yield Protocol in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for generators-yield task 2\npass\n"
+          },
+          {
+            "id": "generators-yield-ex3",
+            "title": "Task 3: Generators & The Yield Protocol",
+            "prompt": "Practice applying concepts from Generators & The Yield Protocol in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for generators-yield task 3\npass\n"
+          },
+          {
+            "id": "generators-yield-ex4",
+            "title": "Task 4: Generators & The Yield Protocol",
+            "prompt": "Practice applying concepts from Generators & The Yield Protocol in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for generators-yield task 4\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "yield pauses function execution, saves local variables, and returns a value to the caller.",
+          "Subsequent calls to next() resume execution immediately after the yield statement.",
+          "Generators can represent infinite sequences in O(1) memory space.",
+          "yield from sub_iterable delegates iteration cleanly to nested generators."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-iter",
+          "builtin-next"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 25,
+        "additional_quiz_questions": [
+          {
+            "id": "generators-yield-q11",
+            "q": "What happens when a generator function (containing yield) is called with arguments?",
+            "options": [
+              "It executes the entire function body until the first return statement",
+              "It immediately allocates and returns a generator object without executing any code in the function body until next() is invoked",
+              "It raises a SyntaxError if next() is not called immediately",
+              "It compiles the function to C code in memory"
+            ],
+            "answer": 1,
+            "explain": "Calling a generator function does not execute its body; it creates a generator object that holds the function's bytecode, local variables, and instruction pointer in a suspended state.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "generators-yield-q12",
+            "q": "Which exception is raised inside a generator function when its .close() method is called?",
+            "options": [
+              "StopIteration",
+              "GeneratorExit",
+              "SystemExit",
+              "RuntimeError"
+            ],
+            "answer": 1,
+            "explain": "Calling generator.close() raises a GeneratorExit exception at the point where the generator was suspended, allowing it to run finally blocks for cleanup.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "generators-yield-q13",
+            "q": "Why must you prime a generator with next(g) or g.send(None) before sending a non-None value via g.send(value)?",
+            "options": [
+              "Generators cannot accept integers",
+              "A newly created generator is suspended at the start of the function, before reaching the first yield expression where a value could be received",
+              "It resets the generator's internal memory counter",
+              "Python does not require priming in Python 3.12"
+            ],
+            "answer": 1,
+            "explain": "A generator cannot receive a value with .send() until it has reached an active yield expression. Attempting to send a non-None value to a just-started generator raises a TypeError.",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "generators-yield-q14",
+            "q": "In the expression 'res = yield from subgenerator()', how does res receive its value?",
+            "options": [
+              "It receives the last yielded value from subgenerator",
+              "It receives the value returned by the subgenerator's 'return' statement (carried by the StopIteration exception)",
+              "It receives a list of all yielded elements",
+              "It evaluates to None always"
+            ],
+            "answer": 1,
+            "explain": "When a subgenerator finishes, its 'return value' is stored in StopIteration.value, which yield from captures and evaluates to as the expression result.",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "generators-yield-q15",
+            "q": "What does this code print?<pre>def stepper():\n    yield 1\n    return 'DONE'\ns = stepper()\nprint(next(s))\ntry:\n    next(s)\nexcept StopIteration as e:\n    print(e.value)</pre>",
+            "options": [
+              "1 None",
+              "1 DONE",
+              "DONE 1",
+              "1 StopIteration"
+            ],
+            "answer": 1,
+            "explain": "The first next() yields 1. The second next() reaches the return statement, raising StopIteration with 'DONE' as the exception value.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "context-managers",
+      "module_id": "protocols-advanced",
+      "title": "Custom Context Managers: __enter__(), __exit__(), and Resource Management",
+      "enriched_content": {
+        "concept_explanation": "Master deterministic resource management: the __enter__ and __exit__ protocol, exception handling in context managers, and contextlib.contextmanager.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "context-managers-ex1",
+            "title": "Task 1: Context Managers & The with Statement",
+            "prompt": "Practice applying concepts from Context Managers & The with Statement in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for context-managers task 1\npass\n"
+          },
+          {
+            "id": "context-managers-ex2",
+            "title": "Task 2: Context Managers & The with Statement",
+            "prompt": "Practice applying concepts from Context Managers & The with Statement in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for context-managers task 2\npass\n"
+          },
+          {
+            "id": "context-managers-ex3",
+            "title": "Task 3: Context Managers & The with Statement",
+            "prompt": "Practice applying concepts from Context Managers & The with Statement in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for context-managers task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "The with statement guarantees deterministic resource cleanup via context managers.",
+          "__enter__ sets up state; __exit__ cleans up, receiving any exception information.",
+          "Returning True from __exit__ suppresses the exception from propagating.",
+          "contextlib.contextmanager turns a generator containing try/finally around yield into a context manager."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "file-close",
+          "builtin-open"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 25,
+        "additional_quiz_questions": [
+          {
+            "id": "context-managers-q11",
+            "q": "What exact three arguments are passed to __exit__ when an uncaught exception occurs inside a with block?",
+            "options": [
+              "self, error_message, line_number",
+              "exc_type (the exception class), exc_val (the instance), exc_tb (the traceback object)",
+              "error_code, status, stack",
+              "args, kwargs, exception"
+            ],
+            "answer": 1,
+            "explain": "__exit__(self, exc_type, exc_val, exc_tb) receives the exception class, instance, and traceback.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "context-managers-q12",
+            "q": "What values are passed to __exit__(self, exc_type, exc_val, exc_tb) when the with block executes cleanly without error?",
+            "options": [
+              "(True, True, True)",
+              "(None, None, None)",
+              "(0, 0, None)",
+              "__exit__ is not called when there are no errors"
+            ],
+            "answer": 1,
+            "explain": "When no exception occurs, Python invokes __exit__(self, None, None, None) to guarantee cleanup before exiting the block.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "context-managers-q13",
+            "q": "What happens if an exception is raised inside the __enter__ method itself?",
+            "options": [
+              "__exit__ executes to clean up partial state",
+              "__exit__ is NOT called, and the exception propagates outward immediately",
+              "Python suppresses the exception and returns None",
+              "It causes a deadlock"
+            ],
+            "answer": 1,
+            "explain": "If __enter__() fails, the context was never established, so Python does not invoke __exit__(). Resources acquired prior to __enter__ must be protected separately.",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "context-managers-q14",
+            "q": "Which tool from the contextlib module is designed for managing a dynamic, variable number of context managers at runtime?",
+            "options": [
+              "contextlib.nested",
+              "contextlib.ExitStack",
+              "contextlib.suppress",
+              "contextlib.closing"
+            ],
+            "answer": 1,
+            "explain": "contextlib.ExitStack allows programmatic, dynamic entry and guaranteed LIFO unwinding of arbitrary numbers of context managers.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "context-managers-q15",
+            "q": "What does this code print?<pre>class Silence:\n    def __enter__(self): return self\n    def __exit__(self, t, v, tb): return True\nwith Silence():\n    raise ValueError('Oops')\nprint('Resumed')</pre>",
+            "options": [
+              "ValueError: Oops",
+              "Resumed",
+              "Oops Resumed",
+              "None"
+            ],
+            "answer": 1,
+            "explain": "Because __exit__ returned True, the ValueError was suppressed, allowing execution to resume normally after the with block.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "itertools-tools",
+      "module_id": "protocols-advanced",
+      "title": "itertools Power Tools: chain(), cycle(), islice(), groupby()",
+      "enriched_content": {
+        "concept_explanation": "Process data streams efficiently with the standard itertools module: chain, islice, cycle, product, combinations, and cumulative accumulators.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "itertools-tools-ex1",
+            "title": "Task 1: Itertools & High-Performance Iteration",
+            "prompt": "Practice applying concepts from Itertools & High-Performance Iteration in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for itertools-tools task 1\npass\n"
+          },
+          {
+            "id": "itertools-tools-ex2",
+            "title": "Task 2: Itertools & High-Performance Iteration",
+            "prompt": "Practice applying concepts from Itertools & High-Performance Iteration in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for itertools-tools task 2\npass\n"
+          },
+          {
+            "id": "itertools-tools-ex3",
+            "title": "Task 3: Itertools & High-Performance Iteration",
+            "prompt": "Practice applying concepts from Itertools & High-Performance Iteration in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for itertools-tools task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "itertools functions are written in C and process iterators in O(1) memory.",
+          "itertools.chain() links multiple iterables without creating combined intermediate lists.",
+          "itertools.islice() slices lazy iterators and generators where normal [a:b] syntax fails.",
+          "product, combinations, and permutations solve complex combinatorial math in one line."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-iter",
+          "builtin-next",
+          "builtin-slice"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 25,
+        "additional_quiz_questions": [
+          {
+            "id": "itertools-tools-q11",
+            "q": "Why must input data be sorted by the key function before calling itertools.groupby()?",
+            "options": [
+              "groupby raises a ValueError if input is not sorted",
+              "groupby only groups consecutive elements that share the same key; if identical keys are separated by other keys, separate groups will be produced",
+              "Sorting optimizes CPU branch prediction",
+              "groupby requires random access indexing"
+            ],
+            "answer": 1,
+            "explain": "itertools.groupby() aggregates consecutive items sharing a key. It does not perform a global hash-based grouping like SQL GROUP BY; sorting is mandatory to group all matching keys together.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "itertools-tools-q12",
+            "q": "What is the memory advantage of itertools.islice(stream, start, stop) over standard list slicing stream[start:stop]?",
+            "options": [
+              "islice compiles the slice into GPU memory",
+              "islice streams elements lazily without allocating or copying an intermediate list in memory",
+              "islice mutates the original list in place",
+              "There is no difference in memory"
+            ],
+            "answer": 1,
+            "explain": "Standard list slicing creates a full copy of the slice in memory. islice() returns an iterator that consumes elements on the fly with O(1) memory overhead.",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "itertools-tools-q13",
+            "q": "What does itertools.chain.from_iterable(iterable_of_iterables) do?",
+            "options": [
+              "It merges lists in parallel like zip",
+              "It flattens a nested stream of iterables into a single continuous stream without requiring memory-heavy star-unpacking",
+              "It removes duplicate elements across lists",
+              "It reverses the outer iterable"
+            ],
+            "answer": 1,
+            "explain": "chain.from_iterable() lazily flattens an iterable of iterables (such as a generator of batches) without loading all batches into memory at once.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "itertools-tools-q14",
+            "q": "How does itertools.combinations('ABC', 2) differ from itertools.permutations('ABC', 2)?",
+            "options": [
+              "combinations considers element order, yielding 6 elements; permutations yields 3",
+              "permutations considers element ordering distinct ('AB' != 'BA'), yielding 6 pairs; combinations ignores ordering, yielding 3 pairs ('AB', 'AC', 'BC')",
+              "combinations allows replacement of elements",
+              "permutations works only on numerical lists"
+            ],
+            "answer": 1,
+            "explain": "Permutations treat different orderings as unique (n! / (n-r)!); combinations treat ordering as irrelevant (n! / (r!(n-r)!)).",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "itertools-tools-q15",
+            "q": "What does this code print?<pre>import itertools\nres = list(itertools.takewhile(lambda x: x < 5, [1, 3, 5, 2, 4]))\nprint(res)</pre>",
+            "options": [
+              "[1, 3, 2, 4]",
+              "[1, 3]",
+              "[5]",
+              "[1, 3, 5]"
+            ],
+            "answer": 1,
+            "explain": "takewhile yields elements as long as the predicate is True; as soon as it encounters 5 (which is not < 5), it terminates immediately, ignoring subsequent matching elements.",
+            "difficulty": "medium",
+            "kind": "concept"
+          }
+        ]
+      }
+    },
+    {
+      "lesson_id": "type-annotations",
+      "module_id": "protocols-advanced",
+      "title": "Type Hints & Generics: Static Typing with mypy and typing module",
+      "enriched_content": {
+        "concept_explanation": "Write self-documenting code with Python typing: primitive hints, Optional, Union / pipe syntax, collections typing, Callable signatures, and mypy verification.",
+        "syntax_reference": "",
+        "worked_examples": [],
+        "common_pitfalls": [],
+        "real_world_examples": [],
+        "industry_case_study": "",
+        "exercises": [
+          {
+            "id": "type-annotations-ex1",
+            "title": "Task 1: Type Annotations & Static Analysis",
+            "prompt": "Practice applying concepts from Type Annotations & Static Analysis in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for type-annotations task 1\npass\n"
+          },
+          {
+            "id": "type-annotations-ex2",
+            "title": "Task 2: Type Annotations & Static Analysis",
+            "prompt": "Practice applying concepts from Type Annotations & Static Analysis in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for type-annotations task 2\npass\n"
+          },
+          {
+            "id": "type-annotations-ex3",
+            "title": "Task 3: Type Annotations & Static Analysis",
+            "prompt": "Practice applying concepts from Type Annotations & Static Analysis in a standalone script.",
+            "starter": "# Implement your solution below\n",
+            "solution": "# Solution for type-annotations task 3\npass\n"
+          }
+        ],
+        "practice_tasks": [],
+        "key_takeaways": [
+          "Type hints document expected parameter and return types for developers and static checkers.",
+          "Modern Python uses built-ins: list[int], dict[str, float], and union pipe X | Y.",
+          "Callable[[ParamTypes], ReturnType] annotates callback functions.",
+          "Type annotations do not slow down runtime execution; they are checked by tools like mypy."
+        ],
+        "summary_next_steps": "",
+        "cheat_sheet_reference": [
+          "builtin-type",
+          "builtin-isinstance"
+        ],
+        "faq": [],
+        "time_estimate_minutes": 25,
+        "additional_quiz_questions": [
+          {
+            "id": "type-annotations-q11",
+            "q": "Does CPython validate or enforce type annotations during program execution?",
+            "options": [
+              "Yes, passing an incorrect type immediately raises a TypeError",
+              "No, CPython treats type annotations as non-enforcing metadata stored in __annotations__; static type checkers like mypy or pyright must be used for verification",
+              "Only in production mode (-O)",
+              "Only if the typing module is imported"
+            ],
+            "answer": 1,
+            "explain": "Python remains a dynamically typed language. CPython compiles annotations into metadata without executing runtime type enforcement.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "type-annotations-q12",
+            "q": "What does @typing.runtime_checkable accomplish when decorating a typing.Protocol class?",
+            "options": [
+              "It compiles the Protocol to C code",
+              "It allows isinstance() and issubclass() to inspect whether an object structurally satisfies the methods defined in the Protocol at runtime",
+              "It prevents subclasses from overriding methods",
+              "It disables duck typing"
+            ],
+            "answer": 1,
+            "explain": "@runtime_checkable enables runtime structural checking: isinstance(obj, MyProtocol) verifies that obj defines all required methods.",
+            "difficulty": "hard",
+            "kind": "concept"
+          },
+          {
+            "id": "type-annotations-q13",
+            "q": "What is the modern Python 3.10+ syntax for typing.Optional[str]?",
+            "options": [
+              "str or None",
+              "str | None",
+              "Optional(str)",
+              "?str"
+            ],
+            "answer": 1,
+            "explain": "PEP 604 introduced the union operator | in Python 3.10, allowing str | None as a clean alternative to Optional[str].",
+            "difficulty": "easy",
+            "kind": "concept"
+          },
+          {
+            "id": "type-annotations-q14",
+            "q": "How did PEP 585 in Python 3.9 modernize collection generics?",
+            "options": [
+              "It deprecated all collections",
+              "It allowed using standard built-in types (list[int], dict[str, int]) as generics without importing List or Dict from typing",
+              "It forced all lists to be statically sized",
+              "It removed tuples from the language"
+            ],
+            "answer": 1,
+            "explain": "PEP 585 enabled built-in collection types (list, dict, set, tuple) to support direct generic subscripting.",
+            "difficulty": "medium",
+            "kind": "concept"
+          },
+          {
+            "id": "type-annotations-q15",
+            "q": "What does this code print?<pre>def compute(a: int) -> int:\n    return a * 2\nprint(compute.__annotations__['a'] is int)</pre>",
+            "options": [
+              "False",
+              "True",
+              "TypeError",
+              "None"
+            ],
+            "answer": 1,
+            "explain": "The __annotations__ dictionary maps parameter names and 'return' to their annotated type objects, so compute.__annotations__['a'] is int evaluates to True.",
+            "difficulty": "easy",
+            "kind": "concept"
+          }
+        ]
+      }
+    }
+  ]
+}

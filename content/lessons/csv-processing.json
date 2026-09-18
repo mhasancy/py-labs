@@ -1,0 +1,385 @@
+{
+  "lesson_id": "csv-processing",
+  "module_id": "files-data",
+  "title": "CSV Processing: Reading, Writing, and Parsing Comma-Separated Values",
+  "concept_explanation": "Process structured comma-separated files: using Python's standard csv module, csv.reader, csv.writer, and production-grade csv.DictReader.",
+  "syntax_reference": "",
+  "worked_examples": [],
+  "common_pitfalls": [],
+  "real_world_examples": [],
+  "industry_case_study": "",
+  "exercises": [
+    {
+      "id": "csv-processing-ex1",
+      "title": "Task 1: CSV Processing & Tabular Data",
+      "prompt": "Practice applying concepts from CSV Processing & Tabular Data in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for csv-processing task 1\npass\n"
+    },
+    {
+      "id": "csv-processing-ex2",
+      "title": "Task 2: CSV Processing & Tabular Data",
+      "prompt": "Practice applying concepts from CSV Processing & Tabular Data in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for csv-processing task 2\npass\n"
+    },
+    {
+      "id": "csv-processing-ex3",
+      "title": "Task 3: CSV Processing & Tabular Data",
+      "prompt": "Practice applying concepts from CSV Processing & Tabular Data in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for csv-processing task 3\npass\n"
+    }
+  ],
+  "practice_tasks": [],
+  "key_takeaways": [
+    "Always use the csv module instead of str.split(',') to handle escaped commas and quotes.",
+    "csv.DictReader parses rows directly into dictionaries keyed by header names.",
+    "Remember that CSV values are always read as strings; cast numbers explicitly with int() or float().",
+    "Specify newline='' when opening files in write mode with csv.writer or csv.DictWriter."
+  ],
+  "summary_next_steps": "",
+  "cheat_sheet_reference": [
+    "file-readline",
+    "builtin-open"
+  ],
+  "faq": [],
+  "time_estimate_minutes": 25,
+  "id": "csv-processing",
+  "module": "files-data",
+  "order": 3,
+  "readingTime": 25,
+  "description": "Master RFC 4180-compliant tabular data processing with Python's standard csv module. Learn why manual string splitting fails, how to stream rows with csv.reader and csv.writer, production-grade schema-resilient parsing with csv.DictReader and csv.DictWriter, custom delimiter handling, dialect configuration, and newline translation management.",
+  "prerequisites": [
+    "file-handling",
+    "dictionaries",
+    "functions"
+  ],
+  "learningObjectives": [
+    "Understand RFC 4180 CSV standards and why naive string splitting fails on real-world datasets",
+    "Parse and stream tabular rows using csv.reader and write formatted records using csv.writer",
+    "Implement schema-agnostic tabular processing with csv.DictReader and csv.DictWriter",
+    "Configure custom delimiters, quoting conventions (QUOTE_MINIMAL, QUOTE_ALL), and escape characters",
+    "Eliminate duplicate carriage-return artifacts across operating systems using newline=''",
+    "Build type-safe transformation pipelines that validate and cast string fields into domain numbers and dates"
+  ],
+  "references": [
+    "file-readline",
+    "builtin-open"
+  ],
+  "sections": [
+    {
+      "id": "csv-specification-pitfalls",
+      "title": "The CSV Standard (RFC 4180) & Why str.split() Fails",
+      "content": "<p><strong>Comma-Separated Values (CSV)</strong> is the universal plain-text format for tabular data exchange between relational databases, data warehouses, spreadsheets (Excel, Google Sheets), and machine learning pipelines. Despite its simplicity, CSV has nuanced RFC 4180 rules governing escaping:</p><ul><li>Fields containing commas must be enclosed in double quotes: <code>\"Smith, John\"</code>.</li><li>Fields containing quotes must double the quote character: <code>\"He said \"\"Hello\"\"\"</code>.</li><li>Fields containing newlines may span multiple lines if enclosed in double quotes.</li></ul><p>Attempting to parse CSV with <code>line.split(\",\")</code> breaks disastrously on quoted commas, mangling column alignment and causing silent data corruption. Python's built-in <code>csv</code> module implements a robust state-machine parser in C that handles RFC 4180 automatically.</p>",
+      "codeExamples": [
+        {
+          "title": "Naive split() Failure vs Robust csv.reader",
+          "code": "import csv\nimport io\n\n# Row with an embedded comma and quoted field\nbad_row = '\"Doe, Jane\",Engineer,\"Austin, TX\",95000'\n\n# 1. Naive split fails (produces 6 fragmented parts)\nnaive_split = bad_row.split(',')\nprint(\"Naive split count:\", len(naive_split))\nprint(\"Naive parts:\", naive_split)\n\n# 2. csv.reader parses correctly into 4 exact columns\nreader = csv.reader(io.StringIO(bad_row))\nparsed_row = next(reader)\nprint(\"csv.reader count:\", len(parsed_row))\nprint(\"Parsed columns:\", parsed_row)",
+          "output": "Naive split count: 6\nNaive parts: ['\"Doe', ' Jane\"', 'Engineer', '\"Austin', ' TX\"', '95000']\ncsv.reader count: 4\nParsed columns: ['Doe, Jane', 'Engineer', 'Austin, TX', '95000']",
+          "explanation": "csv.reader recognizes quotation boundaries and treats 'Doe, Jane' as a single column value, preserving semantic structure."
+        }
+      ]
+    },
+    {
+      "id": "csv-reader-writer",
+      "title": "Streaming Rows with csv.reader and csv.writer",
+      "content": "<p>The core primitives of the <code>csv</code> module operate on row lists:</p><ul><li><strong><code>csv.reader(iterable, dialect='excel', **fmtparams)</code>:</strong> Reads a text stream and yields each row as a <code>list[str]</code>. The reader is an iterator, streaming one row at a time with <code>O(1)</code> memory.</li><li><strong><code>csv.writer(file_obj, dialect='excel', **fmtparams)</code>:</strong> Writes lists or tuples of values to a text stream. Methods include <code>writerow(sequence)</code> for single lines and <code>writerows(sequences)</code> for batch operations.</li></ul><h4>The Mandatory <code>newline=''</code> Parameter:</h4><p>When opening files for writing with <code>csv.writer</code>, you must always specify <code>open(filename, 'w', newline='', encoding='utf-8')</code>. If omitted on Windows, Python's default text mode converts <code>\\n</code> to <code>\\r\\n</code> while the CSV module also writes <code>\\r\\n</code>, producing double carriage returns (<code>\\r\\r\\n</code>) and blank lines between rows.</p>",
+      "codeExamples": [
+        {
+          "title": "Reading, Transforming, and Writing CSV Data",
+          "code": "import csv\nimport io\n\nraw_data = \"\"\"ProductID,Name,Price,Stock\n101,Widget,12.50,100\n102,Gadget,45.00,20\n103,Thingamajig,5.25,500\"\"\"\n\n# Read input\ninput_stream = io.StringIO(raw_data.strip())\nreader = csv.reader(input_stream)\nheader = next(reader)\n\n# Transform and write to output\noutput_stream = io.StringIO()\nwriter = csv.writer(output_stream, lineterminator='\\n')\nwriter.writerow(header + ['TotalValue'])\n\nfor row in reader:\n    pid, name, price, stock = row[0], row[1], float(row[2]), int(row[3])\n    total_val = round(price * stock, 2)\n    writer.writerow([pid, name, price, stock, total_val])\n\nprint(output_stream.getvalue().strip())",
+          "output": "ProductID,Name,Price,Stock,TotalValue\n101,Widget,12.5,100,1250.0\n102,Gadget,45.0,20,900.0\n103,Thingamajig,5.25,500,2625.0",
+          "explanation": "Iterating over reader streams rows sequentially, enabling calculations and streaming out transformed records without buffering entire tables into RAM."
+        }
+      ]
+    },
+    {
+      "id": "dictreader-dictwriter",
+      "title": "Production Tabular Data with DictReader & DictWriter",
+      "content": "<p>In real-world applications, relying on column indices (e.g. <code>row[2]</code>) is brittle: if an upstream pipeline reorders columns or inserts a new field, positional parsing silently breaks. <code>csv.DictReader</code> and <code>csv.DictWriter</code> provide resilient, schema-aware mapping:</p><ul><li><strong><code>csv.DictReader(f)</code>:</strong> Reads the first row as field names (or accepts explicit <code>fieldnames</code>) and yields each subsequent record as an <code>OrderedDict</code> (in Python 3.8+, a standard <code>dict</code>). Missing fields default to <code>None</code> (or <code>restval</code>).</li><li><strong><code>csv.DictWriter(f, fieldnames=[...])</code>:</strong> Writes dictionaries to CSV. Calling <code>writer.writeheader()</code> emits the header row. By default, attempting to write a dictionary with unexpected extra keys raises a <code>ValueError</code> (unless <code>extrasaction='ignore'</code>).</li></ul>",
+      "codeExamples": [
+        {
+          "title": "Schema-Resilient Parsing with DictReader and DictWriter",
+          "code": "import csv\nimport io\n\nraw_users = \"\"\"user_id,email,is_active\nusr_1,alice@example.com,true\nusr_2,bob@example.com,false\nusr_3,charlie@example.com,true\"\"\"\n\n# Read users into dictionaries\nreader = csv.DictReader(io.StringIO(raw_users.strip()))\nactive_emails = [\n    row['email'].upper()\n    for row in reader\n    if row['is_active'].lower() == 'true'\n]\nprint(\"Active emails:\", active_emails)\n\n# Write structured dictionary records\nout = io.StringIO()\nfieldnames = ['username', 'tier', 'credits']\nwriter = csv.DictWriter(out, fieldnames=fieldnames, lineterminator='\\n')\nwriter.writeheader()\nwriter.writerow({'username': 'zayd', 'tier': 'pro', 'credits': 500})\nprint(\"Generated CSV:\\n\" + out.getvalue().strip())",
+          "output": "Active emails: ['ALICE@EXAMPLE.COM', 'CHARLIE@EXAMPLE.COM']\nGenerated CSV:\nusername,tier,credits\nzayd,pro,500",
+          "explanation": "DictReader maps column names to dictionary keys automatically, shielding processing logic from column position changes."
+        }
+      ]
+    },
+    {
+      "id": "dialects-custom-delimiters",
+      "title": "Custom Delimiters, Quoting Modes, & Dialects",
+      "content": "<p>Many enterprise datasets use separators other than commas (such as tabs in TSV files, semicolons in European locales, or pipes <code>|</code> in legacy exports). Python's <code>csv</code> module supports fine-grained dialect customization:</p><table><thead><tr><th>Parameter</th><th>Description</th><th>Common Values</th></tr></thead><tbody><tr><td><code>delimiter</code></td><td>Single character separating fields</td><td><code>','</code>, <code>';'</code>, <code>'\\t'</code>, <code>'|'</code></td></tr><tr><td><code>quotechar</code></td><td>Character used to quote fields</td><td><code>'\"'</code>, <code>\"'\"</code></td></tr><tr><td><code>quoting</code></td><td>Quoting behavior constant</td><td><code>csv.QUOTE_MINIMAL</code>, <code>csv.QUOTE_ALL</code>, <code>csv.QUOTE_NONNUMERIC</code></td></tr><tr><td><code>lineterminator</code></td><td>Record termination sequence</td><td><code>'\\r\\n'</code>, <code>'\\n'</code></td></tr></tbody></table>",
+      "codeExamples": [
+        {
+          "title": "Parsing Semicolon-Delimited European CSVs",
+          "code": "import csv\nimport io\n\neuro_csv = \"Article;Price;VAT\\nLaptop;1200,50;21%\\nMouse;25,00;21%\"\nreader = csv.reader(io.StringIO(euro_csv), delimiter=';')\n\nheader = next(reader)\nprint(\"Delimiter parsed columns:\", header)\nfor row in reader:\n    print(f\"Article: {row[0]}, Price string: {row[1]}\")",
+          "output": "Delimiter parsed columns: ['Article', 'Price', 'VAT']\nArticle: Laptop, Price string: 1200,50\nArticle: Mouse, Price string: 25,00",
+          "explanation": "Passing delimiter=';' allows parsing non-comma delimited files cleanly without pre-processing string replacements."
+        }
+      ]
+    },
+    {
+      "id": "production-data-cleaning",
+      "title": "Data Type Casting & Cleaning Pipelines",
+      "content": "<p>A critical operational truth of the <code>csv</code> module is that <strong>all parsed values are strings</strong>. Even if a CSV column contains <code>100</code> or <code>3.14</code>, Python reads them as <code>'100'</code> and <code>'3.14'</code>. Attempting arithmetic without explicit type casting causes concatenation bugs or <code>TypeError</code> crashes.</p><h4>Production Type Coercion Pattern:</h4><p>Robust pipelines define validation schemas that convert incoming string fields into appropriate Python types (ints, floats, booleans, datetimes) while handling nulls (<code>''</code>, <code>'NA'</code>, <code>'N/A'</code>) gracefully.</p>",
+      "codeExamples": [
+        {
+          "title": "Robust Type Coercion Pipeline",
+          "code": "import csv\nimport io\n\nraw_data = \"\"\"id,score,passed\n101,88.5,True\n102,NA,False\n103,94.0,TRUE\"\"\"\n\ndef parse_float(val, default=0.0):\n    try:\n        return float(val)\n    except (ValueError, TypeError):\n        return default\n\ndef parse_bool(val):\n    return str(val).strip().lower() in ('true', '1', 'yes')\n\nreader = csv.DictReader(io.StringIO(raw_data.strip()))\ncleaned = []\nfor row in reader:\n    cleaned.append({\n        'id': int(row['id']),\n        'score': parse_float(row['score']),\n        'passed': parse_bool(row['passed'])\n    })\n\nprint(\"Cleaned records:\", cleaned)",
+          "output": "Cleaned records: [{'id': 101, 'score': 88.5, 'passed': True}, {'id': 102, 'score': 0.0, 'passed': False}, {'id': 103, 'score': 94.0, 'passed': True}]",
+          "explanation": "Defensive parsing functions ensure non-numeric indicators like 'NA' are coerced cleanly without unhandled runtime crashes."
+        }
+      ]
+    }
+  ],
+  "summary": "Python's csv module delivers high-performance, RFC 4180-compliant processing of tabular data. While naive string splitting fails on quoted commas and multi-line fields, csv.reader and csv.writer handle escaping transparently. csv.DictReader and csv.DictWriter provide schema-resilient mapping by binding rows directly to column header dictionaries. When writing CSV files, always specify newline='' on open() to prevent double carriage-return artifacts across Windows platforms. Because all CSV values arrive as strings, production data pipelines must enforce explicit type coercion and null-handling routines.",
+  "keyTakeaways": [
+    "Never use line.split(',') to parse CSV; always use the standard csv module.",
+    "csv.DictReader maps rows directly to dictionaries keyed by header names, preventing column-order bugs.",
+    "Always specify newline='' when opening files in write mode with csv.writer or csv.DictWriter.",
+    "csv.DictWriter requires calling writeheader() to emit the field names.",
+    "All CSV values are read as strings; explicitly cast numbers using int() and float().",
+    "Configure custom delimiters (delimiter=';' or '\\t') for TSV and European formats.",
+    "csv.reader and csv.DictReader stream rows lazily with O(1) memory complexity."
+  ],
+  "quiz": [
+    {
+      "id": "csv-processing-q1",
+      "q": "What does CSV stand for?",
+      "options": [
+        "Computer Software Verification",
+        "Comma-Separated Values",
+        "Compiled Standard Variables",
+        "Common Structured Vector"
+      ],
+      "answer": 1,
+      "explain": "CSV stands for Comma-Separated Values, a standard tabular text data format.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "csv-processing-q2",
+      "q": "What does this print?<pre>import csv\nline = \"Alice,95,Math\"\nrows = list(csv.reader([line]))\nprint(rows[0][0])</pre>",
+      "options": [
+        "95",
+        "Alice",
+        "Math",
+        "line"
+      ],
+      "answer": 1,
+      "explain": "csv.reader splits the row into ['Alice', '95', 'Math']. Index 0 is 'Alice'.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "csv-processing-q3",
+      "q": "Which class in the csv module reads rows directly into dictionaries using header keys?",
+      "options": [
+        "csv.reader",
+        "csv.DictReader",
+        "csv.TableReader",
+        "csv.MapReader"
+      ],
+      "answer": 1,
+      "explain": "csv.DictReader maps the information in each row to a dictionary whose keys are the column headers.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "csv-processing-q4",
+      "q": "What does this print?<pre>import csv\ndata = [\"name,age\", \"Bob,30\"]\nreader = csv.DictReader(data)\nrow = next(reader)\nprint(row[\"age\"])</pre>",
+      "options": [
+        "Bob",
+        "30",
+        "name",
+        "age"
+      ],
+      "answer": 1,
+      "explain": "DictReader maps column 'age' to '30' for Bob.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "csv-processing-q5",
+      "q": "Why is newline='' recommended when opening a CSV file for writing with open() in Python?",
+      "options": [
+        "To speed up hard drive writes",
+        "To prevent blank lines from being inserted between rows on Windows",
+        "To automatically strip commas",
+        "To encrypt the CSV data"
+      ],
+      "answer": 1,
+      "explain": "open(..., newline='') prevents Python's universal newline translation from inserting extra carriage returns.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "csv-processing-q6",
+      "q": "What does this print?<pre>import csv\nline = \"apple;10;fruit\"\nrows = list(csv.reader([line], delimiter=\";\"))\nprint(len(rows[0]))</pre>",
+      "options": [
+        "1",
+        "3",
+        "2",
+        "14"
+      ],
+      "answer": 1,
+      "explain": "With delimiter=';', the row splits into 3 columns: ['apple', '10', 'fruit'].",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "csv-processing-q7",
+      "q": "Which line has a bug when writing rows with csv.writer w?",
+      "options": [
+        "w.writerow(['a', 'b'])",
+        "w.writerows([['a', 'b'], ['c', 'd']])",
+        "w.write_row('a', 'b')",
+        "w.writerow([1, 2])"
+      ],
+      "answer": 2,
+      "explain": "The method is w.writerow(iterable), not w.write_row().",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "csv-processing-q8",
+      "q": "What does this print?<pre>import csv\nheader = \"id,val\"\nrow1 = \"1,100\"\nreader = csv.DictReader([header, row1])\nprint(next(reader)[\"val\"])</pre>",
+      "options": [
+        "1",
+        "100",
+        "id",
+        "val"
+      ],
+      "answer": 1,
+      "explain": "Key 'val' maps to '100'.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "csv-processing-q9",
+      "q": "Which method on csv.DictWriter writes the initial header row to the file?",
+      "options": [
+        "writer.write_columns()",
+        "writer.writeheader()",
+        "writer.header()",
+        "writer.write_keys()"
+      ],
+      "answer": 1,
+      "explain": "writer.writeheader() writes a row with the field names specified at writer creation.",
+      "difficulty": "hard",
+      "kind": "syntax"
+    },
+    {
+      "id": "csv-processing-q10",
+      "q": "What does this print?<pre>import csv\nlines = [\"a,b\", \"1,2\", \"3,4\"]\nr = list(csv.reader(lines))\nprint(sum(int(row[1]) for row in r[1:]))</pre>",
+      "options": [
+        "6",
+        "4",
+        "2",
+        "b"
+      ],
+      "answer": 0,
+      "explain": "r[1:] skips header. The second column has '2' and '4'. 2 + 4 = 6.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    },
+    {
+      "id": "csv-processing-q11",
+      "q": "Why is splitting a CSV row with string.split(',') an antipattern in production code?",
+      "options": [
+        "It is slower than regular expressions",
+        "It fails when values contain commas inside quotes or embedded newlines",
+        "split() cannot handle strings longer than 256 characters",
+        "It automatically deletes empty cells"
+      ],
+      "answer": 1,
+      "explain": "Naive string splitting cannot recognize quote boundaries and corrupts fields that contain commas or line breaks.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "csv-processing-q12",
+      "q": "What data type do csv.reader and csv.DictReader produce for all cell values?",
+      "options": [
+        "int for digits, float for decimals, str for text",
+        "str (string) for all values without automatic type conversion",
+        "bytes",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "The csv module does not infer types; every cell value is returned as a string (str).",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "csv-processing-q13",
+      "q": "What happens when csv.DictReader encounters a row with more columns than its fieldnames?",
+      "options": [
+        "It raises an IndexError immediately",
+        "The extra values are collected into a list under the key specified by restkey (default None)",
+        "The extra columns are silently truncated and discarded",
+        "The entire row is skipped"
+      ],
+      "answer": 1,
+      "explain": "DictReader stores surplus field values in a list assigned to the key restkey (which defaults to None).",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "csv-processing-q14",
+      "q": "Which quoting mode in Python's csv module tells the writer to quote only fields that contain delimiters or quotes?",
+      "options": [
+        "csv.QUOTE_ALL",
+        "csv.QUOTE_MINIMAL",
+        "csv.QUOTE_NONE",
+        "csv.QUOTE_NONNUMERIC"
+      ],
+      "answer": 1,
+      "explain": "csv.QUOTE_MINIMAL (the default) quotes only those fields that contain special characters like the delimiter or quotechar.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "csv-processing-q15",
+      "q": "What is the function of csv.writer.writerows(rows)?",
+      "options": [
+        "Writes a single row and adds a timestamp",
+        "Writes all rows from an iterable of row sequences to the file in one call",
+        "Sorts rows before writing",
+        "Formats rows as an HTML table"
+      ],
+      "answer": 1,
+      "explain": "writerows() iterates over a collection of row sequences, writing each row to the file stream.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "csv-processing-q16",
+      "q": "What exception is raised when passing a dictionary with unexpected extra keys to csv.DictWriter (default extrasaction='raise')?",
+      "options": [
+        "KeyError",
+        "ValueError",
+        "TypeError",
+        "IndexError"
+      ],
+      "answer": 1,
+      "explain": "csv.DictWriter raises a ValueError: dict contains fields not in fieldnames when extrasaction is 'raise'.",
+      "difficulty": "hard",
+      "kind": "concept"
+    }
+  ],
+  "exercise": {
+    "prompt": "<p>Parse the following CSV string using <code>csv.DictReader</code> and calculate the total quantity sold across all items:<br><code>data = \"item,qty\\nApples,15\\nBananas,30\\nOranges,25\"</code>.<br>Print: <code>Total items sold: 70</code>.</p>",
+    "starter": "import csv\nimport io\n\ndata = \"item,qty\\nApples,15\\nBananas,30\\nOranges,25\"\n# Parse with csv.DictReader and sum qty\n# Print the total line\n",
+    "solution": "import csv\nimport io\n\ndata = \"item,qty\\nApples,15\\nBananas,30\\nOranges,25\"\nreader = csv.DictReader(io.StringIO(data))\ntotal = sum(int(row[\"qty\"]) for row in reader)\nprint(f\"Total items sold: {total}\")\n",
+    "expectedOutput": "Total items sold: 70",
+    "hints": [
+      "reader = csv.DictReader(io.StringIO(data))",
+      "Sum int(row['qty']) across all rows in reader.",
+      "Print formatted: Total items sold: {total}"
+    ],
+    "tests": "assert total == 70, 'Total should be 70.'\nassert OUTPUT.strip() == 'Total items sold: 70', 'Output must match exactly.'"
+  }
+}

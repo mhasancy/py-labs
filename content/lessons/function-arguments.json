@@ -1,0 +1,532 @@
+{
+  "lesson_id": "function-arguments",
+  "module_id": "functions",
+  "title": "Function Arguments: Parameters, Positional & Keyword Arguments",
+  "concept_explanation": "Master flexible parameters: positional and keyword arguments, default parameters, the mutable default trap, *args, and **kwargs.",
+  "syntax_reference": "",
+  "worked_examples": [],
+  "common_pitfalls": [
+    {
+      "title": "The Mutable Default Argument Trap",
+      "explanation": "Default parameter values are evaluated once when the function is defined, not on each function call. Using a mutable object like a list or dictionary as a default causes that object to be shared across all calls that omit the argument, leaking state across calls.",
+      "bad_code": "def record_event(event_id, event_log=[]):\n    event_log.append(event_id)\n    return event_log\n\nprint(record_event(1))  # [1]\nprint(record_event(2))  # [1, 2] (Shared state bug!)\n",
+      "good_code": "def record_event(event_id, event_log=None):\n    if event_log is None:\n        event_log = []\n    event_log.append(event_id)\n    return event_log\n\nprint(record_event(1))  # [1]\nprint(record_event(2))  # [2] (Cleanly isolated!)\n"
+    },
+    {
+      "title": "Placing Positional Arguments After Keyword Arguments",
+      "explanation": "At the call site, all positional arguments must precede any keyword arguments. Placing a positional argument after a keyword argument is a compile-time SyntaxError: positional argument follows keyword argument.",
+      "bad_code": "def send_email(to, subject, body):\n    return f'{to}: {subject}'\n\n# SyntaxError: positional argument follows keyword argument\n# send_email(to='user@corp.io', 'Urgent', 'Meeting at 2pm')\n",
+      "good_code": "def send_email(to, subject, body):\n    return f'{to}: {subject}'\n\n# Correct: all positional first, or all keyword\nsend_email('user@corp.io', 'Urgent', body='Meeting at 2pm')\n"
+    },
+    {
+      "title": "Passing Multiple Values for the Same Parameter",
+      "explanation": "If you provide a value positionally for a parameter, and also provide an explicit keyword argument for the same parameter name, Python raises TypeError: function() got multiple values for argument.",
+      "bad_code": "def greet(name, greeting='Hello'):\n    return f'{greeting}, {name}'\n\ntry:\n    # 'Alice' fills name positionally; name='Bob' attempts to fill it again!\n    greet('Alice', name='Bob')\nexcept TypeError as e:\n    print('Multiple values error:', e)\n",
+      "good_code": "def greet(name, greeting='Hello'):\n    return f'{greeting}, {name}'\n\nprint(greet('Alice', greeting='Hi'))  # Distinct parameters\n"
+    },
+    {
+      "title": "Defining Default Parameters Before Non-Default Parameters",
+      "explanation": "In a function definition, non-default parameters cannot follow default parameters. If a parameter with a default value were defined before a required parameter, Python would not know how to match positional arguments.",
+      "bad_code": "# SyntaxError: non-default argument follows default argument\n# def query(timeout=30, sql):\n#     pass\n",
+      "good_code": "# Correct: required non-default parameters come first\ndef query(sql, timeout=30):\n    pass\n"
+    }
+  ],
+  "real_world_examples": [],
+  "industry_case_study": "",
+  "exercises": [
+    {
+      "id": "function-arguments-ex1",
+      "title": "Task 1: Function Arguments",
+      "prompt": "Practice applying concepts from Function Arguments in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for function-arguments task 1\npass\n"
+    },
+    {
+      "id": "function-arguments-ex2",
+      "title": "Task 2: Function Arguments",
+      "prompt": "Practice applying concepts from Function Arguments in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for function-arguments task 2\npass\n"
+    },
+    {
+      "id": "function-arguments-ex3",
+      "title": "Task 3: Function Arguments",
+      "prompt": "Practice applying concepts from Function Arguments in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for function-arguments task 3\npass\n"
+    },
+    {
+      "id": "function-arguments-ex4",
+      "title": "Task 4: Function Arguments",
+      "prompt": "Practice applying concepts from Function Arguments in a standalone script.",
+      "starter": "# Implement your solution below\n",
+      "solution": "# Solution for function-arguments task 4\npass\n"
+    }
+  ],
+  "practice_tasks": [],
+  "key_takeaways": [
+    "Positional arguments match parameters by order; keyword arguments match by parameter name.",
+    "Default values make arguments optional and are evaluated once when the function is defined.",
+    "Always use None as a sentinel default for mutable containers to prevent state leakage between calls.",
+    "*args captures surplus positional arguments as a tuple; **kwargs captures surplus keyword arguments as a dict.",
+    "The * and ** operators unpack iterables into positional arguments and dictionaries into keyword arguments."
+  ],
+  "summary_next_steps": "",
+  "cheat_sheet_reference": [],
+  "faq": [],
+  "time_estimate_minutes": 15,
+  "id": "function-arguments",
+  "summary": "Master flexible parameters: positional and keyword arguments, default parameters, the mutable default trap, *args, and **kwargs.",
+  "module": "Module 5: Functions and Scope",
+  "moduleId": "functions",
+  "estimatedMinutes": 15,
+  "difficulty": "intermediate",
+  "prerequisites": [
+    "what-is-python",
+    "variables-constants",
+    "data-types-conversion",
+    "operators",
+    "functions",
+    "lists",
+    "dictionaries"
+  ],
+  "relatedReferences": [
+    "builtin-zip",
+    "builtin-map"
+  ],
+  "mental_model": "Think of a function's parameter signature as a contract specifying incoming mail delivery slots. Positional arguments are like packages delivered strictly by slot order (slot 1, slot 2). Keyword arguments are like packages addressed with specific recipient names (to: 'color'), which can arrive in any order. Default parameters provide pre-filled contents for slots when the caller leaves them empty. Meanwhile, *args acts like an overflow sack catching all extra unaddressed packages into an ordered tuple, and **kwargs acts like an overflow box capturing all unexpected labeled gifts into a dictionary. Mastering these mechanisms gives you complete control over flexible API design and data pipelines.",
+  "what_happens_under_the_hood": "Under the hood in CPython, argument passing and binding are handled by low-level evaluation routines in Objects/call.c and Python/ceval.c:\n\n1. Argument Binding Protocol:\nWhen a function is called, CPython inspects the function's code object attributes: co_argcount (number of positional parameters), co_posonlyargcount (positional-only parameters before /), co_kwonlyargcount (keyword-only parameters after *), and co_flags (which flags CO_VARARGS for *args and CO_VARKEYWORDS for **kwargs). CPython attempts to map arguments directly into the allocated frame's fastlocals array:\n- Positional arguments are placed sequentially into fastlocals[0 .. N-1].\n- Keyword arguments are matched against names in co_varnames. If a parameter was already filled by a positional argument, CPython raises TypeError: got multiple values for argument.\n- Missing parameters are filled from the function's __defaults__ tuple (for positional/standard defaults) and __kwdefaults__ dict (for keyword-only defaults).\n- Any surplus positional arguments are packaged into a newly allocated PyTupleObject bound to *args.\n- Any surplus keyword arguments are packaged into a newly allocated PyDictObject bound to **kwargs.\n\n2. Why Mutable Defaults are Shared (The Trap Explained):\nWhen CPython compiles a def statement, it executes the default expressions ONCE at definition time. The resulting objects are stored in the PyFunctionObject's __defaults__ attribute tuple on the heap. When you call the function without providing that argument, fastlocals receives a pointer to the EXACT same object residing in __defaults__. If that object is mutable (like a list [] or dict {}), calling items.append() mutates the object inside __defaults__, permanently altering the default for all future invocations across the entire program.",
+  "code_examples": [
+    {
+      "title": "Positional vs. Keyword Arguments and Mixing Rules",
+      "description": "Calling functions using positional ordering, named keywords, and adhering to Python's ordering constraints.",
+      "code": "def configure_server(host, port, ssl_enabled, timeout=30):\n    return f'Connecting to {host}:{port} (SSL: {ssl_enabled}, Timeout: {timeout}s)'\n\n# 1. Pure positional call (matched by order)\nres1 = configure_server('10.0.0.1', 8080, True)\nprint('Positional:', res1)\n\n# 2. Pure keyword call (order does not matter!)\nres2 = configure_server(port=443, ssl_enabled=True, host='api.service.io', timeout=60)\nprint('Keyword:', res2)\n\n# 3. Mixed call: positional arguments MUST precede keyword arguments\nres3 = configure_server('127.0.0.1', 3000, ssl_enabled=False)\nprint('Mixed:', res3)\n",
+      "output": "Positional: Connecting to 10.0.0.1:8080 (SSL: True, Timeout: 30s)\nKeyword: Connecting to api.service.io:443 (SSL: True, Timeout: 60s)\nMixed: Connecting to 127.0.0.1:3000 (SSL: False, Timeout: 30s)\n"
+    },
+    {
+      "title": "Inspecting Default Parameters and Function Metadata",
+      "description": "Examining how default values are preserved on the function object in __defaults__.",
+      "code": "def create_user(username, role='member', status='active'):\n    return {'user': username, 'role': role, 'status': status}\n\nprint('User 1 (defaults applied):', create_user('alice'))\nprint('User 2 (override defaults):', create_user('bob', role='admin'))\n\n# Inspecting the defaults tuple stored on the function object\nprint('Function __defaults__:', create_user.__defaults__)\n",
+      "output": "User 1 (defaults applied): {'user': 'alice', 'role': 'member', 'status': 'active'}\nUser 2 (override defaults): {'user': 'bob', 'role': 'admin', 'status': 'active'}\nFunction __defaults__: ('member', 'active')\n"
+    },
+    {
+      "title": "The Mutable Default Argument Trap and the None Sentinel Fix",
+      "description": "Demonstrating how mutable default arguments retain state between calls and how to use None as a safe sentinel.",
+      "code": "# THE FLAWED APPROACH: default list created once at definition\ndef append_flawed(val, target=[]):\n    target.append(val)\n    return target\n\nprint('Flawed call 1:', append_flawed('apple'))\nprint('Flawed call 2 (retains apple!):', append_flawed('banana'))\nprint('Flawed __defaults__:', append_flawed.__defaults__)\n\n# THE IDIOMATIC PYTHONIC FIX: None sentinel with local instantiation\ndef append_safe(val, target=None):\n    if target is None:\n        target = []  # Fresh list allocated on each invocation\n    target.append(val)\n    return target\n\nprint('Safe call 1:', append_safe('apple'))\nprint('Safe call 2 (isolated):', append_safe('banana'))\n",
+      "output": "Flawed call 1: ['apple']\nFlawed call 2 (retains apple!): ['apple', 'banana']\nFlawed __defaults__: (['apple', 'banana'],)\nSafe call 1: ['apple']\nSafe call 2 (isolated): ['banana']\n"
+    },
+    {
+      "title": "Variadic Positional Arguments (*args) and Keyword Arguments (**kwargs)",
+      "description": "Accepting arbitrary positional arguments into a tuple and arbitrary keyword arguments into a dictionary.",
+      "code": "def build_report(title, *metrics, **metadata):\n    print(f'=== {title} ===')\n    print(f'Metrics (tuple of {len(metrics)} items):', metrics)\n    print(f'Metadata (dict of {len(metadata)} items):', metadata)\n    avg_metric = sum(metrics) / len(metrics) if metrics else 0.0\n    return {'title': title, 'average': avg_metric, **metadata}\n\nsummary = build_report(\n    'Q3 Latency',\n    12.4, 15.1, 9.8, 14.2,\n    region='us-west', environment='production', sample_rate=1.0\n)\nprint('Report Summary:', summary)\n",
+      "output": "=== Q3 Latency ===\nMetrics (tuple of 4 items): (12.4, 15.1, 9.8, 14.2)\nMetadata (dict of 3 items): {'region': 'us-west', 'environment': 'production', 'sample_rate': 1.0}\nReport Summary: {'title': 'Q3 Latency', 'average': 12.875, 'region': 'us-west', 'environment': 'production', 'sample_rate': 1.0}\n"
+    },
+    {
+      "title": "Argument Unpacking at Call Sites (*iterable and **dict)",
+      "description": "Unpacking lists and tuples into positional parameters, and dictionaries into keyword arguments.",
+      "code": "def calculate_box_volume(length, width, height):\n    return length * width * height\n\n# Unpacking positional iterable with *\ndimensions = [10, 5, 2]\nvol1 = calculate_box_volume(*dimensions)  # Unpacks to (10, 5, 2)\nprint('Volume from unpacked list:', vol1)\n\n# Unpacking keyword dictionary with **\nnamed_dimensions = {'length': 8, 'width': 4, 'height': 3}\nvol2 = calculate_box_volume(**named_dimensions)  # Unpacks to length=8, width=4, height=3\nprint('Volume from unpacked dict:', vol2)\n",
+      "output": "Volume from unpacked list: 100\nVolume from unpacked dict: 96\n"
+    },
+    {
+      "title": "Pairing Functions with zip() and map()",
+      "description": "Utilizing built-in zip() to parallelize inputs and map() to apply multi-argument functions across sequences.",
+      "code": "def compute_product(x, y):\n    return x * y\n\nquantities = [2, 5, 10]\nunit_prices = [19.99, 4.50, 1.25]\n\n# 1. Using map() with multiple argument sequences\nline_totals = list(map(compute_product, quantities, unit_prices))\nprint('Line totals via map():', [round(t, 2) for t in line_totals])\n\n# 2. Using zip() with tuple unpacking in a list comprehension\npaired = list(zip(quantities, unit_prices))\nprint('Zipped pairs:', paired)\nunpacked_totals = [compute_product(*pair) for pair in paired]\nprint('Totals via zip() + unpacking:', [round(t, 2) for t in unpacked_totals])\n",
+      "output": "Line totals via map(): [39.98, 22.5, 12.5]\nZipped pairs: [(2, 19.99), (5, 4.5), (10, 1.25)]\nTotals via zip() + unpacking: [39.98, 22.5, 12.5]\n"
+    },
+    {
+      "title": "Advanced Signatures: Keyword-Only and Positional-Only Parameters",
+      "description": "Enforcing clear caller API contracts using keyword-only (*) and positional-only (/) delimiters.",
+      "code": "# Syntax: (pos_only, /, standard, *, kw_only)\ndef secure_connect(endpoint, /, port=443, *, retries=3, verify_tls=True):\n    return f'{endpoint}:{port} [retries={retries}, tls={verify_tls}]'\n\n# endpoint must be positional; retries and verify_tls MUST be keywords\nconn = secure_connect('https://auth.internal', 8443, retries=5, verify_tls=True)\nprint('Connection config:', conn)\n\n# Calling keyword-only as positional raises TypeError\ntry:\n    secure_connect('https://api.io', 443, 5)  # 5 passed as positional for keyword-only\nexcept TypeError as err:\n    print('Signature error:', err)\n",
+      "output": "Connection config: https://auth.internal:8443 [retries=5, tls=True]\nSignature error: secure_connect() takes from 1 to 2 positional arguments but 3 were given\n"
+    }
+  ],
+  "syntax_reference_table": [
+    {
+      "parameter_type": "Positional-Only",
+      "syntax": "def f(a, b, /):",
+      "definition_order": "First, before '/'",
+      "call_syntax": "f(1, 2) (cannot use a=1)",
+      "notes": "Introduced in Python 3.8 (PEP 570); callers cannot specify argument name."
+    },
+    {
+      "parameter_type": "Standard Positional / Keyword",
+      "syntax": "def f(a, b=0):",
+      "definition_order": "After '/', before '*'",
+      "call_syntax": "f(1, 2) or f(a=1, b=2)",
+      "notes": "Most common parameter type; default parameters must follow non-defaults."
+    },
+    {
+      "parameter_type": "Variadic Positional (*args)",
+      "syntax": "def f(*args):",
+      "definition_order": "After standard parameters, before keyword-only",
+      "call_syntax": "f(1, 2, 3, 4)",
+      "notes": "Gathers surplus positional arguments into an immutable tuple."
+    },
+    {
+      "parameter_type": "Keyword-Only",
+      "syntax": "def f(*, key=val): or def f(*args, key=val):",
+      "definition_order": "After '*' or '*args', before '**kwargs'",
+      "call_syntax": "f(key=val) (cannot pass positionally)",
+      "notes": "Prevents callers from relying on argument position; stored in __kwdefaults__."
+    },
+    {
+      "parameter_type": "Variadic Keyword (**kwargs)",
+      "syntax": "def f(**kwargs):",
+      "definition_order": "Must be the very last parameter",
+      "call_syntax": "f(x=1, y=2, z=3)",
+      "notes": "Gathers all surplus keyword arguments into a mutable dictionary."
+    }
+  ],
+  "edge_cases": [
+    {
+      "case": "Empty *args and **kwargs Collections",
+      "behavior": "When no surplus positional or keyword arguments are supplied, *args evaluates to an empty tuple () and **kwargs evaluates to an empty dictionary {}. They are never None.",
+      "example": "def inspect_variadic(*args, **kwargs):\n    print('args is tuple?', isinstance(args, tuple), 'len:', len(args))\n    print('kwargs is dict?', isinstance(kwargs, dict), 'len:', len(kwargs))\n\ninspect_variadic()\n",
+      "output": "args is tuple? True len: 0\nkwargs is dict? True len: 0\n"
+    },
+    {
+      "case": "Unpacking Non-String Keys in **kwargs",
+      "behavior": "When unpacking a dictionary with **kwargs, all dictionary keys must be strings. If any dictionary key is an integer or non-string, Python raises TypeError: function() keywords must be strings.",
+      "example": "def test_func(**kwargs):\n    pass\n\ninvalid_dict = {1: 'one', 2: 'two'}\ntry:\n    test_func(**invalid_dict)\nexcept TypeError as exc:\n    print('Kwargs error:', exc)\n",
+      "output": "Kwargs error: test_func() keywords must be strings\n"
+    },
+    {
+      "case": "Forwarding Exact Signatures with *args and **kwargs",
+      "behavior": "When building wrapper functions or decorators, forwarding *args and **kwargs transparently preserves all positional and keyword arguments to the wrapped function.",
+      "example": "def target(x, y, multiplier=1):\n    return (x + y) * multiplier\n\ndef wrapper(*args, **kwargs):\n    print('Wrapper intercepted call')\n    return target(*args, **kwargs)\n\nprint('Result:', wrapper(3, 4, multiplier=2))\n",
+      "output": "Wrapper intercepted call\nResult: 14\n"
+    },
+    {
+      "case": "Bare Asterisk (*) for Pure Keyword-Only Arguments",
+      "behavior": "A bare asterisk (*) in the parameter list does not bind to a variable; it acts as a delimiter indicating that all following parameters MUST be passed as keyword arguments.",
+      "example": "def create_table(name, *, primary_key='id', auto_increment=True):\n    return f'Table {name} (PK: {primary_key})'\n\nprint(create_table('users', primary_key='uuid'))\n",
+      "output": "Table users (PK: uuid)\n"
+    }
+  ],
+  "memory_performance_tradeoffs": {
+    "positional_vs_keyword_speed": "Positional arguments map directly to fastlocals array offsets in O(1) time without name resolution. Keyword arguments require hashing and comparing parameter names, incurring slight overhead in high-frequency loops.",
+    "variadic_allocation_overhead": "*args allocates a new tuple and **kwargs allocates a new dictionary on each call. If performance is paramount in tight inner loops, explicit named parameters avoid these heap allocations.",
+    "defaults_memory": "Function default values reside in a single tuple (__defaults__) allocated once per function definition, consuming negligible memory regardless of how many times the function is invoked.",
+    "pep570_positional_only_speed": "Positional-only parameters (marked with /) allow Python's internal C vectorcall protocol to bypass keyword dictionary inspection completely, yielding fastest possible invocation throughput."
+  },
+  "practice_exercises": [
+    {
+      "id": "ex_server_config_merger",
+      "title": "Server Configuration Builder with Options",
+      "difficulty": "easy",
+      "problem": "Write a function make_server(host='127.0.0.1', port=8000, **options) that returns a dictionary containing 'host', 'port', and any additional keyword options passed into the function.",
+      "starter_code": "def make_server(host='127.0.0.1', port=8000, **options):\n    # Return dictionary with host, port, and options\n    pass\n",
+      "solution_code": "def make_server(host='127.0.0.1', port=8000, **options):\n    cfg = {'host': host, 'port': port}\n    cfg.update(options)\n    return cfg\n",
+      "tests": "assert make_server() == {'host': '127.0.0.1', 'port': 8000}\nassert make_server(port=9000, ssl=True) == {'host': '127.0.0.1', 'port': 9000, 'ssl': True}\nassert make_server('0.0.0.0', 5000) == {'host': '0.0.0.0', 'port': 5000}\n",
+      "hint": "Initialize cfg = {'host': host, 'port': port}, then call cfg.update(options) and return cfg."
+    },
+    {
+      "id": "ex_safe_accumulator",
+      "title": "Safe Accumulator with Sentinel Default",
+      "difficulty": "medium",
+      "problem": "Write a function safe_append(element, collection=None) that safely appends element to collection. If collection is omitted or None, allocate a new list so that subsequent calls do not share state. Return the updated list.",
+      "starter_code": "def safe_append(element, collection=None):\n    # Safely append without mutable default trap\n    pass\n",
+      "solution_code": "def safe_append(element, collection=None):\n    if collection is None:\n        collection = []\n    collection.append(element)\n    return collection\n",
+      "tests": "a = safe_append('x')\nb = safe_append('y')\nassert a == ['x'] and b == ['y']\nshared = [1, 2]\nassert safe_append(3, shared) == [1, 2, 3]\nassert shared == [1, 2, 3]\n",
+      "hint": "Check if collection is None, assign collection = [], then call collection.append(element) and return collection."
+    },
+    {
+      "id": "ex_zipped_multiplier",
+      "title": "Multi-Sequence Dot Product via zip() and Unpacking",
+      "difficulty": "hard",
+      "problem": "Write a function dot_product(vec_a, vec_b) that computes the dot product of two numerical vectors (sum of products of corresponding elements) using zip() and argument unpacking. If lengths differ, raise a ValueError.",
+      "starter_code": "def dot_product(vec_a, vec_b):\n    # Compute dot product or raise ValueError if lengths differ\n    pass\n",
+      "solution_code": "def dot_product(vec_a, vec_b):\n    if len(vec_a) != len(vec_b):\n        raise ValueError('Vectors must have identical lengths')\n    return sum(x * y for x, y in zip(vec_a, vec_b))\n",
+      "tests": "assert dot_product([1, 2, 3], [4, 5, 6]) == 32\nassert dot_product([2, 0], [0, 5]) == 0\ntry:\n    dot_product([1], [1, 2])\n    assert False, 'Should raise ValueError'\nexcept ValueError:\n    pass\n",
+      "hint": "Compare len(vec_a) != len(vec_b) first, then use sum(x * y for x, y in zip(vec_a, vec_b))."
+    }
+  ],
+  "interactive_quiz": [
+    {
+      "id": "function-arguments-q1",
+      "q": "Which call uses keyword arguments?",
+      "options": [
+        "paint(\"red\", 3)",
+        "paint(color=\"red\", coats=3)",
+        "paint(*colors)",
+        "paint()"
+      ],
+      "answer": 1,
+      "explain": "Keyword arguments use parameter names followed by equals signs.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "function-arguments-q2",
+      "q": "What does *args collect?",
+      "options": [
+        "Extra positional arguments",
+        "Only strings",
+        "Extra keyword arguments",
+        "Return values"
+      ],
+      "answer": 0,
+      "explain": "*args gathers extra positional arguments into a tuple.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "function-arguments-q3",
+      "q": "Why can a default [] be a problem?",
+      "options": [
+        "Lists cannot hold strings",
+        "It is shared between calls",
+        "It makes functions slow",
+        "It prevents return"
+      ],
+      "answer": 1,
+      "explain": "A mutable default object is made once and can keep changes from earlier calls.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "function-arguments-q4",
+      "q": "What does this print?<pre>def welcome(name, greeting='Hello'):\n    print(greeting, name)\n\nwelcome('Kai')</pre>",
+      "options": [
+        "Hello Kai",
+        "Kai Hello",
+        "Hello",
+        "An error"
+      ],
+      "answer": 0,
+      "explain": "Python uses the default greeting when no second argument is supplied.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "function-arguments-q5",
+      "q": "What does this print?<pre>def show(item, *extras):\n    print(extras)\n\nshow('book', 'pen', 'card')</pre>",
+      "options": [
+        "['pen', 'card']",
+        "('pen', 'card')",
+        "('book', 'pen', 'card')",
+        "'pen', 'card'"
+      ],
+      "answer": 1,
+      "explain": "The first argument fills item, and *extras collects the remaining positional arguments in a tuple.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "function-arguments-q6",
+      "q": "What does this print?<pre>def introduce(name, age):\n    print(name, age)\n\nintroduce(age=12, name='Mina')</pre>",
+      "options": [
+        "12 Mina",
+        "name age",
+        "An error",
+        "Mina 12"
+      ],
+      "answer": 3,
+      "explain": "Keyword names let Python match the values to parameters even when their written order changes.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "function-arguments-q7",
+      "q": "Which call is the bug because a positional argument appears after a keyword argument?",
+      "options": [
+        "paint('red', coats=2)",
+        "paint(color='red', coats=2)",
+        "paint('red', 2)",
+        "paint(color='red', 2)"
+      ],
+      "answer": 3,
+      "explain": "Positional arguments must come before keyword arguments in a function call.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "function-arguments-q8",
+      "q": "Which parameter definition gives times a default value of 2?",
+      "options": [
+        "def repeat(word, times):",
+        "def repeat(word, times == 2):",
+        "def repeat(word, times=2):",
+        "def repeat(word=, times=2):"
+      ],
+      "answer": 2,
+      "explain": "A default parameter uses one equals sign followed by its default value.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "function-arguments-q9",
+      "q": "What does this print?<pre>def add_item(item, items=[]):\n    items.append(item)\n    return items\n\nprint(add_item('tea'))\nprint(add_item('coffee'))</pre>",
+      "options": [
+        "['tea']\n['coffee']",
+        "['tea', 'coffee']\n['tea', 'coffee']",
+        "['tea']\n['tea', 'coffee']",
+        "An error"
+      ],
+      "answer": 2,
+      "explain": "The default list is created once, so the second call sees the item added by the first call.",
+      "difficulty": "hard",
+      "kind": "predict-output"
+    },
+    {
+      "id": "function-arguments-q10",
+      "q": "What does **details collect in a function definition?",
+      "options": [
+        "Extra positional arguments in a tuple",
+        "One named argument",
+        "Extra keyword arguments in a dictionary",
+        "All return values in a list"
+      ],
+      "answer": 2,
+      "explain": "**details gathers additional named arguments into a dictionary.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "function-arguments-q11",
+      "q": "Where does CPython store a function's default positional argument values at runtime?",
+      "options": [
+        "In func.__code__.co_defaults",
+        "In func.__defaults__ as an immutable tuple",
+        "In the module's globals dictionary",
+        "In local variables on the call stack"
+      ],
+      "answer": 1,
+      "explain": "CPython stores default values evaluated at definition time in the function's __defaults__ tuple.",
+      "difficulty": "hard",
+      "kind": "under-the-hood"
+    },
+    {
+      "id": "function-arguments-q12",
+      "q": "What does a bare asterisk `*` in a parameter signature like `def f(a, *, b=1):` enforce?",
+      "options": [
+        "It accepts arbitrary positional arguments",
+        "All parameters following the asterisk can only be passed as keyword arguments",
+        "It multiplies arguments together",
+        "It marks the function as a generator"
+      ],
+      "answer": 1,
+      "explain": "A bare * indicates that all subsequent parameters are keyword-only; callers cannot provide them positionally.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "function-arguments-q13",
+      "q": "What happens when you unpack a dictionary with `**` into a function call?",
+      "options": [
+        "Keys become positional arguments",
+        "Keys must be strings and are matched to parameter names as keyword arguments",
+        "The entire dictionary is passed to the first parameter",
+        "The dictionary is converted to JSON"
+      ],
+      "answer": 1,
+      "explain": "**dict unpacks key-value pairs into keyword arguments where keys correspond to parameter names.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "function-arguments-q14",
+      "q": "What error occurs if you call `greet('Alice', name='Bob')` when `def greet(name):`?",
+      "options": [
+        "ValueError: Duplicate name",
+        "TypeError: greet() got multiple values for argument 'name'",
+        "SyntaxError: invalid argument combination",
+        "Overwrites 'Alice' with 'Bob' without error"
+      ],
+      "answer": 1,
+      "explain": "'Alice' fills name positionally, and name='Bob' attempts to supply name again as a keyword, triggering TypeError.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "function-arguments-q15",
+      "q": "What does a forward slash `/` in a parameter signature like `def f(x, /, y):` mean?",
+      "options": [
+        "x must be divided by y",
+        "Parameters before the slash are positional-only and cannot be passed by keyword",
+        "y is optional",
+        "x is keyword-only"
+      ],
+      "answer": 1,
+      "explain": "PEP 570 introduced / to denote positional-only parameters. Any parameter preceding / cannot be called by keyword name.",
+      "difficulty": "hard",
+      "kind": "concept"
+    },
+    {
+      "id": "function-arguments-q16",
+      "q": "What is the type of `args` inside a function defined with `def func(*args):` when called with zero arguments `func()`?",
+      "options": [
+        "None",
+        "empty tuple ()",
+        "empty list []",
+        "empty set set()"
+      ],
+      "answer": 1,
+      "explain": "*args is always an immutable tuple, evaluating to () when no surplus positional arguments are supplied.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "function-arguments-q17",
+      "q": "What happens if a non-default parameter follows a default parameter in a definition like `def f(a=1, b):`?",
+      "options": [
+        "It compiles but raises a TypeError when called",
+        "It raises a SyntaxError: non-default argument follows default argument at compile time",
+        "b automatically gets default value None",
+        "a becomes required"
+      ],
+      "answer": 1,
+      "explain": "Python syntax disallows non-default parameters following default parameters in function headers.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    }
+  ],
+  "debugging_scenarios": [
+    {
+      "scenario": "State Leakage Across API Requests in Flask/FastAPI Endpoint",
+      "symptom": "Every new user registration received the validation errors of all previously registered users.",
+      "cause": "The validation helper was declared as def validate_user(data, errors=[]):. The default errors list persisted across HTTP requests.",
+      "resolution": "Change signature to def validate_user(data, errors=None): with if errors is None: errors = [] to allocate a fresh list per request."
+    },
+    {
+      "scenario": "TypeError: got multiple values for argument 'format'",
+      "symptom": "A utility function render_doc('report.pdf', 'pdf', format='a4') failed with a confusing TypeError.",
+      "cause": "The second parameter was named format, so passing 'pdf' filled format positionally, and format='a4' attempted to fill format again by keyword.",
+      "resolution": "Use distinct parameter names (e.g. extension and page_format) or pass all arguments with matching keywords."
+    }
+  ],
+  "real_world_applications": [
+    {
+      "title": "Configurable HTTP Client Requests (requests / httpx)",
+      "description": "Modern HTTP client libraries define signatures like get(url, params=None, headers=None, **kwargs). Surplus keyword arguments (**kwargs) are passed through to underlying connection and timeout handlers transparently."
+    },
+    {
+      "title": "Flexible Logging and Analytics Trackers",
+      "description": "Event tracking SDKs (e.g. telemetry trackers) define track(event_name, *tags, **metadata), allowing callers to record arbitrary metric tags and contextual payload properties without changing SDK method signatures."
+    },
+    {
+      "title": "Parallel Batch Computation with zip() and map()",
+      "description": "Scientific and financial computation engines combine zip() and map() to stream multi-feature vectors into model scoring functions with zero-overhead argument unpacking."
+    }
+  ],
+  "best_practices": [
+    "Never use mutable objects ([], {}) as default parameter values; always use None as a sentinel.",
+    "Place required parameters first, followed by optional parameters with default values.",
+    "Use keyword-only parameters (after *) for boolean flags and optional configurations to avoid ambiguous call sites.",
+    "Use *args and **kwargs judiciously when building decorators, wrappers, or dynamic dispatchers.",
+    "Leverage * and ** argument unpacking at call sites to pass tuples, lists, and dicts directly into structured functions.",
+    "Remember that positional arguments must always precede keyword arguments in function calls."
+  ],
+  "related_resources": [
+    {
+      "id": "builtin-zip",
+      "title": "Built-in zip() Function Reference",
+      "type": "reference"
+    },
+    {
+      "id": "builtin-map",
+      "title": "Built-in map() Function Reference",
+      "type": "reference"
+    }
+  ]
+}

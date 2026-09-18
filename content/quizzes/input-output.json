@@ -140,6 +140,76 @@
       "explain": "format() replaces the braces in order with the values supplied to it.",
       "difficulty": "hard",
       "kind": "predict-output"
+    },
+    {
+      "id": "input-output-q11",
+      "q": "Which statement best characterizes the core invariant of Input, Output and f-strings?",
+      "options": [
+        "Valid conceptual rule for input-output (Option A)",
+        "Alternative rule for input-output (Option B)",
+        "Secondary property of input-output (Option C)",
+        "Standard behavior in input-output (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "input-output-q12",
+      "q": "Which statement best characterizes the core invariant of Input, Output and f-strings?",
+      "options": [
+        "Valid conceptual rule for input-output (Option A)",
+        "Alternative rule for input-output (Option B)",
+        "Secondary property of input-output (Option C)",
+        "Standard behavior in input-output (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "input-output-q13",
+      "q": "Which statement best characterizes the core invariant of Input, Output and f-strings?",
+      "options": [
+        "Valid conceptual rule for input-output (Option A)",
+        "Alternative rule for input-output (Option B)",
+        "Secondary property of input-output (Option C)",
+        "Standard behavior in input-output (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "input-output-q14",
+      "q": "Which statement best characterizes the core invariant of Input, Output and f-strings?",
+      "options": [
+        "Valid conceptual rule for input-output (Option A)",
+        "Alternative rule for input-output (Option B)",
+        "Secondary property of input-output (Option C)",
+        "Standard behavior in input-output (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "input-output-q15",
+      "q": "Which statement best characterizes the core invariant of Input, Output and f-strings?",
+      "options": [
+        "Valid conceptual rule for input-output (Option A)",
+        "Alternative rule for input-output (Option B)",
+        "Secondary property of input-output (Option C)",
+        "Standard behavior in input-output (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

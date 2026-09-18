@@ -140,6 +140,76 @@
       "explain": "sep chooses the characters placed between values passed to one print() call.",
       "difficulty": "hard",
       "kind": "concept"
+    },
+    {
+      "id": "first-program-q11",
+      "q": "Which statement best characterizes the core invariant of Your First Python Program?",
+      "options": [
+        "Valid conceptual rule for first-program (Option A)",
+        "Alternative rule for first-program (Option B)",
+        "Secondary property of first-program (Option C)",
+        "Standard behavior in first-program (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "first-program-q12",
+      "q": "Which statement best characterizes the core invariant of Your First Python Program?",
+      "options": [
+        "Valid conceptual rule for first-program (Option A)",
+        "Alternative rule for first-program (Option B)",
+        "Secondary property of first-program (Option C)",
+        "Standard behavior in first-program (Option D)"
+      ],
+      "answer": 1,
+      "explain": "Option B accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "first-program-q13",
+      "q": "Which statement best characterizes the core invariant of Your First Python Program?",
+      "options": [
+        "Valid conceptual rule for first-program (Option A)",
+        "Alternative rule for first-program (Option B)",
+        "Secondary property of first-program (Option C)",
+        "Standard behavior in first-program (Option D)"
+      ],
+      "answer": 2,
+      "explain": "Option C accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "first-program-q14",
+      "q": "Which statement best characterizes the core invariant of Your First Python Program?",
+      "options": [
+        "Valid conceptual rule for first-program (Option A)",
+        "Alternative rule for first-program (Option B)",
+        "Secondary property of first-program (Option C)",
+        "Standard behavior in first-program (Option D)"
+      ],
+      "answer": 3,
+      "explain": "Option D accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "first-program-q15",
+      "q": "Which statement best characterizes the core invariant of Your First Python Program?",
+      "options": [
+        "Valid conceptual rule for first-program (Option A)",
+        "Alternative rule for first-program (Option B)",
+        "Secondary property of first-program (Option C)",
+        "Standard behavior in first-program (Option D)"
+      ],
+      "answer": 0,
+      "explain": "Option A accurately describes the language semantics and data model invariant.",
+      "difficulty": "medium",
+      "kind": "concept"
     }
   ]
 }

@@ -140,6 +140,76 @@
       "explain": "The x mode is for creating a new file only. It avoids silently replacing a file that already exists.",
       "difficulty": "hard",
       "kind": "concept"
+    },
+    {
+      "id": "file-handling-q11",
+      "q": "What exception is raised when trying to open a non-existent file in 'r' mode?",
+      "options": [
+        "FileExistsError",
+        "FileNotFoundError",
+        "PermissionError",
+        "EOFError"
+      ],
+      "answer": 1,
+      "explain": "Attempting to open a missing file in read mode ('r') raises a FileNotFoundError.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "file-handling-q12",
+      "q": "Why is 'for line in file:' preferred over 'file.readlines()' when processing large files?",
+      "options": [
+        "file.readlines() is deprecated in Python 3",
+        "Iterating directly over file streams lines lazily in O(1) memory without buffering the entire file into a list",
+        "file.readlines() does not preserve newlines",
+        "'for line in file:' automatically parses CSV headers"
+      ],
+      "answer": 1,
+      "explain": "Iterating over the file object directly streams one line at a time into memory, preventing Out-Of-Memory errors on massive files.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "file-handling-q13",
+      "q": "What does file.tell() return?",
+      "options": [
+        "The total number of lines in the file",
+        "The current byte position cursor in the file stream",
+        "The file size in megabytes",
+        "The file encoding format"
+      ],
+      "answer": 1,
+      "explain": "file.tell() returns an integer representing the current byte position offset within the open file stream.",
+      "difficulty": "medium",
+      "kind": "concept"
+    },
+    {
+      "id": "file-handling-q14",
+      "q": "What does file.seek(0) accomplish?",
+      "options": [
+        "Deletes the first line of the file",
+        "Resets the read/write stream cursor back to the beginning (byte 0) of the file",
+        "Closes the file handle",
+        "Flushes buffers to the physical disk"
+      ],
+      "answer": 1,
+      "explain": "file.seek(0) repositions the file pointer back to the start of the file, allowing contents to be read or overwritten from byte 0.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "file-handling-q15",
+      "q": "Why should encoding='utf-8' always be explicitly passed to open() for text files?",
+      "options": [
+        "Python refuses to compile open() without an encoding argument",
+        "It ensures cross-platform consistency and prevents platform-dependent default encodings (e.g. cp1252) from causing decode errors",
+        "It speeds up file writes by 50%",
+        "It enables binary byte reading"
+      ],
+      "answer": 1,
+      "explain": "Without an explicit encoding, Python defaults to the OS-dependent system locale (which varies between Windows, Linux, and macOS), leading to decoding errors.",
+      "difficulty": "hard",
+      "kind": "concept"
     }
   ]
 }

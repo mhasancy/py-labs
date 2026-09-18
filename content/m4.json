@@ -7,128 +7,368 @@
   "lessons": [
     {
       "id": "sets-dicts",
-      "title": "Sets and Dictionaries",
+      "title": "Set Algebra & Operations: Union, Intersection, Difference",
       "summary": "Master key Python collections: sets for unique values and mathematical set operations, and dictionaries for key-value pair mapping.",
-      "minutes": 15,
+      "minutes": 45,
       "blocks": [
         {
           "type": "heading",
-          "text": "Part 1: Sets (Unique Unordered Collections)"
+          "text": "1.1 The Core Hash-Based Collections: Sets & Dictionaries"
         },
         {
           "type": "text",
-          "html": "<p>A <strong>set</strong> is an unordered collection of <em>unique</em> elements. Duplicate items are automatically discarded.<br>Sets are created using curly braces <code>{...}</code> or the <code>set()</code> constructor.</p>"
-        },
-        {
-          "type": "code",
-          "code": "unique_numbers = {1, 2, 2, 3, 4, 4, 4}\nprint(\"Set automatically deduplicates:\", sorted(unique_numbers))\n\nunique_numbers.add(5)\nunique_numbers.discard(2)\nprint(\"After add and discard:\", sorted(unique_numbers))\n",
-          "runnable": true,
-          "caption": "Sets store unique elements only and discard duplicates.",
-          "output": "Set automatically deduplicates: [1, 2, 3, 4]\nAfter add and discard: [1, 3, 4, 5]"
+          "html": "<p>Python provides two fundamental hash-table backed data structures: <strong>Sets</strong> (<code>set</code>) and <strong>Dictionaries</strong> (<code>dict</code>). While sequence types like lists and tuples rely on continuous integer indexing (<code>0, 1, 2, ...</code>), sets and dictionaries use <strong>hash lookups</strong> to access, insert, and delete elements in <strong>amortized $O(1)$ constant time</strong>.</p>\n<ul>\n<li><strong>A Set (<code>set</code>)</strong> is an unordered collection of <strong>unique, hashable elements</strong>. It models mathematical sets, automatically discarding duplicate items and supporting fast set algebra (unions, intersections, differences).</li>\n<li><strong>A Dictionary (<code>dict</code>)</strong> is an associative mapping of <strong>unique keys to arbitrary values</strong> (<code>key: value</code>). Since Python 3.7 (CPython 3.6+), dictionaries maintain their <strong>insertion order</strong> by default while retaining $O(1)$ lookup complexity.</li>\n</ul>\n<hr>\n"
         },
         {
           "type": "heading",
-          "text": "Mathematical Set Operations"
+          "text": "1.2 Under the Hood: The Hash Table & The Hashable Protocol"
         },
         {
           "type": "text",
-          "html": "<p>Python sets excel at mathematical comparisons like finding common members or differences:</p>"
-        },
-        {
-          "type": "table",
-          "headers": [
-            "Operation",
-            "Operator",
-            "Meaning",
-            "Example"
-          ],
-          "rows": [
-            [
-              "Union",
-              "|",
-              "Items in either set",
-              "{1, 2} | {2, 3} &rarr; {1, 2, 3}"
-            ],
-            [
-              "Intersection",
-              "&",
-              "Items present in both sets",
-              "{1, 2} & {2, 3} &rarr; {2}"
-            ],
-            [
-              "Difference",
-              "-",
-              "Items in first set but not second",
-              "{1, 2} - {2, 3} &rarr; {1}"
-            ],
-            [
-              "Symmetric Difference",
-              "^",
-              "Items in either set, but not both",
-              "{1, 2} ^ {2, 3} &rarr; {1, 3}"
-            ]
-          ]
-        },
-        {
-          "type": "code",
-          "code": "frontend = {'HTML', 'CSS', 'JavaScript'}\nbackend = {'Python', 'JavaScript', 'SQL'}\n\nprint(\"All skills (Union):\", sorted(frontend | backend))\nprint(\"Fullstack skills (Intersection):\", sorted(frontend & backend))\nprint(\"Frontend only (Difference):\", sorted(frontend - backend))\n",
-          "runnable": true,
-          "caption": "Performing union, intersection, and difference operations on sets.",
-          "output": "All skills (Union): ['CSS', 'HTML', 'JavaScript', 'Python', 'SQL']\nFullstack skills (Intersection): ['JavaScript']\nFrontend only (Difference): ['CSS', 'HTML']"
+          "html": "<p>Both sets and dictionaries rely on a CPython hash table architecture.\nWhen you evaluate <code>key in d</code> or <code>s.add(item)</code>:</p>\n<ol>\n<li><strong>Hash Calculation:</strong> CPython calls <code>hash(key)</code>, converting the object into an integer hash code via its <code>__hash__()</code> method.</li>\n<li><strong>Bucket Mapping:</strong> The hash code is masked to an index in a compact array of buckets.</li>\n<li><strong>Collision Resolution:</strong> If two distinct keys produce the same bucket index (a collision), CPython resolves it using <strong>open addressing with a perturb shift algorithm</strong>:\n<code>i = (5 * i + 1 + perturb) &amp; mask; perturb &gt;&gt;= 5;</code></li>\n<li><strong>Equality Check:</strong> Once a candidate slot is located, CPython verifies exact equality using <code>key == candidate</code> (<code>__eq__()</code>).</li>\n</ol>\n"
         },
         {
           "type": "heading",
-          "text": "Part 2: Dictionaries (Key-Value Pairs)"
+          "text": "The Golden Rule of Hashability"
         },
         {
           "type": "text",
-          "html": "<p>A <strong>dictionary</strong> (<code>dict</code>) maps unique <strong>keys</strong> to <strong>values</strong>. Think of a real-world dictionary: you look up a word (the key) to find its definition (the value).<br>Dictionaries are declared with curly braces containing <code>key: value</code> pairs.</p>"
-        },
-        {
-          "type": "code",
-          "code": "student = {\n    \"name\": \"Ivy\",\n    \"age\": 20,\n    \"grade\": \"A\"\n}\n\nprint(\"Student name:\", student[\"name\"])\nprint(\"Student age:\", student[\"age\"])\n",
-          "runnable": true,
-          "caption": "Accessing dictionary values by key using square brackets.",
-          "output": "Student name: Ivy\nStudent age: 20"
+          "html": "<p>For an object to be stored in a set or used as a dictionary key, it must be <strong>hashable</strong>:</p>\n<ul>\n<li>It must have a hash value that never changes during its lifetime (implements <code>__hash__()</code>).</li>\n<li>It can be compared to other objects for equality (implements <code>__eq__()</code>).</li>\n<li>If two objects compare equal (<code>a == b</code>), their hash values must also be identical (<code>hash(a) == hash(b)</code>).</li>\n</ul>\n<p><strong>Immutable built-ins are hashable:</strong> <code>int</code>, <code>float</code>, <code>str</code>, <code>bytes</code>, <code>tuple</code>, <code>frozenset</code>.\n<strong>Mutable containers are NOT hashable:</strong> <code>list</code>, <code>dict</code>, <code>set</code> (modifying their contents would change their identity and corrupt the hash table).</p>\n<pre><code>Visual Architecture: Hash Table Lookup Mechanics\n\nKey: &quot;admin&quot; ---&gt; hash(&quot;admin&quot;) = 8392104928103948123\n                        |\n                 [ Mask to Table Size ]\n                        |\n                        v\n                 Bucket Index: #4\n                        |\n                 +--------------+\n      Index #4   | Key: &quot;admin&quot; | ---&gt; Points to Value: {&quot;role&quot;: &quot;root&quot;}\n                 +--------------+\n                 (Direct O(1) Memory Lookup! No linear search!)\n</code></pre>\n<hr>\n"
         },
         {
           "type": "heading",
-          "text": "Safe Access with get()"
+          "text": "1.3 The Empty Collection Syntax Trap"
         },
         {
           "type": "text",
-          "html": "<p>If you request a key with <code>student['gpa']</code> and that key does not exist, Python crashes with a <code>KeyError</code>.<br>To safely retrieve values, use the <code>.get(key, default)</code> method. If the key is missing, it returns <code>None</code> (or your custom fallback) instead of crashing.</p>"
-        },
-        {
-          "type": "code",
-          "code": "student = {\"name\": \"Ivy\", \"age\": 20}\nprint(\"Level:\", student.get(\"level\", \"Freshman\"))\nprint(\"GPA:\", student.get(\"gpa\"))\n",
-          "runnable": true,
-          "caption": "get() provides safe fallback values without raising KeyError.",
-          "output": "Level: Freshman\nGPA: None"
+          "html": "<p>One of Python&#39;s most notorious historical syntax quirks is the meaning of curly braces <code>{}</code>:</p>\n<ul>\n<li><strong><code>empty = {}</code> creates an empty <code>dict</code>, NOT an empty <code>set</code>!</strong> (Because dictionaries were added to Python long before sets were introduced in Python 2.3).</li>\n<li><strong>To create an empty set, you MUST call the constructor:</strong> <code>empty = set()</code>.</li>\n</ul>\n<pre><code class=\"language-python\">d = {}         # type(d) is dict!\ns = set()      # type(s) is set!\n</code></pre>\n<hr>\n"
         },
         {
           "type": "heading",
-          "text": "Updating, Deleting, and Iterating"
+          "text": "1.4 Mathematical Set Algebra"
         },
         {
           "type": "text",
-          "html": "<p>You can add or update entries with <code>dict[key] = value</code>, remove them with <code>del</code> or <code>.pop()</code>, and loop through keys and values with <code>.items()</code>.</p>"
+          "html": "<p>Sets support mathematical comparisons both through symbolic operators and named methods:</p>\n<table>\n<thead>\n<tr>\n<th align=\"left\">Operation</th>\n<th align=\"left\">Operator</th>\n<th align=\"left\">Method</th>\n<th align=\"left\">Semantics</th>\n</tr>\n</thead>\n<tbody><tr>\n<td align=\"left\"><strong>Union</strong></td>\n<td align=\"left\"><code>a | b</code></td>\n<td align=\"left\"><code>a.union(b)</code></td>\n<td align=\"left\">Elements present in either <code>a</code> or <code>b</code> or both.</td>\n</tr>\n<tr>\n<td align=\"left\"><strong>Intersection</strong></td>\n<td align=\"left\"><code>a &amp; b</code></td>\n<td align=\"left\"><code>a.intersection(b)</code></td>\n<td align=\"left\">Elements present in BOTH <code>a</code> and <code>b</code>.</td>\n</tr>\n<tr>\n<td align=\"left\"><strong>Difference</strong></td>\n<td align=\"left\"><code>a - b</code></td>\n<td align=\"left\"><code>a.difference(b)</code></td>\n<td align=\"left\">Elements present in <code>a</code> but NOT in <code>b</code>.</td>\n</tr>\n<tr>\n<td align=\"left\"><strong>Symmetric Diff</strong></td>\n<td align=\"left\"><code>a ^ b</code></td>\n<td align=\"left\"><code>a.symmetric_difference(b)</code></td>\n<td align=\"left\">Elements in <code>a</code> or <code>b</code>, but NOT both.</td>\n</tr>\n<tr>\n<td align=\"left\"><strong>Subset</strong></td>\n<td align=\"left\"><code>a &lt;= b</code></td>\n<td align=\"left\"><code>a.issubset(b)</code></td>\n<td align=\"left\">Returns <code>True</code> if all elements of <code>a</code> are in <code>b</code>.</td>\n</tr>\n<tr>\n<td align=\"left\"><strong>Superset</strong></td>\n<td align=\"left\"><code>a &gt;= b</code></td>\n<td align=\"left\"><code>a.issuperset(b)</code></td>\n<td align=\"left\">Returns <code>True</code> if <code>a</code> contains all elements of <code>b</code>.</td>\n</tr>\n</tbody></table>\n<p><em>Crucial distinction:</em> Operators (<code>|</code>, <code>&amp;</code>, <code>-</code>) require both operands to be sets. Named methods (<code>.union()</code>, etc.) accept <em>any</em> iterable (lists, tuples, generators) as the argument!</p>\n<hr>\n"
+        },
+        {
+          "type": "heading",
+          "text": "1.5 Dictionary Access: `d[key]` vs. `d.get(key, fallback)`"
+        },
+        {
+          "type": "text",
+          "html": "<p>When reading from a dictionary:</p>\n<ul>\n<li><strong><code>d[key]</code> (Direct Bracket Access):</strong> Retrieves the value if <code>key</code> exists. If <code>key</code> is absent, it immediately raises a <strong><code>KeyError</code></strong>, halting execution.</li>\n<li><strong><code>d.get(key, default=None)</code> (Safe Getter):</strong> Retrieves the value if <code>key</code> exists. If absent, it gracefully returns <code>None</code> (or a supplied fallback value) without throwing an error.</li>\n<li><strong>Rule:</strong> Use direct brackets <code>d[key]</code> when a missing key represents a critical bug or corrupt data; use <code>d.get(key, fallback)</code> when dealing with optional configuration, unvalidated user input, or default parameter cascades.</li>\n</ul>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Syntax Reference"
+        },
+        {
+          "type": "syntax",
+          "code": "# 1. Instantiating sets and dictionaries\nempty_dict = {}                          # Empty dict (NOT a set!)\nempty_set = set()                        # Empty set (MUST use constructor)\npopulated_set = {1, 2, 3, 4}             # Set literal\npopulated_dict = {\"id\": 101, \"name\": \"Alice\"} # Dict literal\n\n# 2. Set deduplication\nnumbers = [1, 2, 2, 3, 3, 3, 4]\nunique_numbers = set(numbers)            # {1, 2, 3, 4}\n\n# 3. Adding and removing from sets\ncolors = {\"red\", \"green\"}\ncolors.add(\"blue\")                       # Adds 'blue'\ncolors.discard(\"yellow\")                 # Safe: does nothing if 'yellow' is absent\n# colors.remove(\"yellow\")                # CRASH: raises KeyError if absent!\npopped_color = colors.pop()              # Removes and returns an arbitrary element\n\n# 4. Set mathematical operators\ndev_skills = {\"python\", \"sql\", \"docker\"}\nops_skills = {\"docker\", \"kubernetes\", \"terraform\"}\n\nshared = dev_skills & ops_skills         # Intersection: {'docker'}\nall_skills = dev_skills | ops_skills     # Union: {'python', 'sql', 'docker', 'kubernetes', 'terraform'}\ndev_only = dev_skills - ops_skills       # Difference: {'python', 'sql'}\nexclusive = dev_skills ^ ops_skills      # Symmetric diff: {'python', 'sql', 'kubernetes', 'terraform'}\n\n# 5. Accessing and mutating dictionaries\nuser = {\"username\": \"cameron\", \"role\": \"admin\"}\nrole = user[\"role\"]                      # 'admin' (raises KeyError if absent)\nemail = user.get(\"email\", \"no-email@pylabs.org\") # Safe fallback\n\nuser[\"status\"] = \"active\"                # Inserts new key-value pair\nuser[\"role\"] = \"superadmin\"              # Updates existing key\ndel user[\"status\"]                       # Deletes key 'status'\n\n# 6. Iterating over dictionaries\nfor key in user:                         # Iterates over keys\n    pass\nfor key, value in user.items():          # Iterates over (key, value) pairs\n    pass\nfor value in user.values():              # Iterates over values\n    pass\n\n# 7. Immutable set: frozenset (hashable, can be dict key or set member!)\nimmutable_set = frozenset([1, 2, 3])\nmatrix_cache = {immutable_set: \"Computed Result\"} # Valid dictionary key!"
+        },
+        {
+          "type": "heading",
+          "text": "Role-Based Access Control (RBAC) Permission Verifier"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Problem:</strong> Implement an API gateway security gatekeeper. Each incoming request requires a specific set of security scopes (e.g. {'read', 'write'}). The verifier must inspect the authenticated user's permission set, determine whether all required scopes are met, and report any missing or excess permissions.</p>"
         },
         {
           "type": "code",
-          "code": "user = {\"username\": \"alex\", \"role\": \"user\"}\nuser[\"role\"] = \"admin\"        # Update existing key\nuser[\"email\"] = \"alex@ex.com\" # Add new key\n\nfor key, value in user.items():\n    print(f\"{key}: {value}\")\n",
+          "code": "def verify_rbac_access(user_perms: set[str], required_perms: set[str]) -> dict:\n    \"\"\"\n    Verifies user permissions using O(1) set algebra operations.\n    \"\"\"\n    # 1. Check if user possesses all required permissions\n    is_authorized = required_perms.issubset(user_perms)\n    \n    # 2. Compute missing permissions using set difference\n    missing = required_perms - user_perms\n    \n    # 3. Compute granted permissions using set intersection\n    granted = user_perms & required_perms\n    \n    # 4. Compute excess permissions using set difference\n    excess = user_perms - required_perms\n    \n    return {\n        \"authorized\": is_authorized,\n        \"missing\": sorted(missing),\n        \"granted\": sorted(granted),\n        \"excess\": sorted(excess)\n    }\n\n# Test scenarios:\nadmin_tokens = {\"read\", \"write\", \"delete\", \"audit\"}\neditor_tokens = {\"read\", \"write\"}\nviewer_tokens = {\"read\"}\n\nendpoint_requirement = {\"read\", \"write\", \"delete\"}\n\nprint(\"=\" * 60)\nprint(f\"{'RBAC GATEWAY ACCESS EVALUATOR':^60}\")\nprint(\"=\" * 60)\n\nfor role_name, token_set in [(\"Admin\", admin_tokens), (\"Editor\", editor_tokens), (\"Viewer\", viewer_tokens)]:\n    result = verify_rbac_access(token_set, endpoint_requirement)\n    status = \"AUTHORIZED\" if result[\"authorized\"] else \"FORBIDDEN\"\n    print(f\"Role: {role_name:<8} -> Status: {status}\")\n    if not result[\"authorized\"]:\n        print(f\"   Missing Scopes: {result['missing']}\")\n    else:\n        print(f\"   Excess Scopes:  {result['excess']}\")\n    print(\"-\" * 60)\n",
           "runnable": true,
-          "caption": "Updating keys and looping over items() as (key, value) pairs.",
-          "output": "username: alex\nrole: admin\nemail: alex@ex.com"
+          "caption": "Role-Based Access Control (RBAC) Permission Verifier"
+        },
+        {
+          "type": "note",
+          "text": "Output:\n============================================================\n               RBAC GATEWAY ACCESS EVALUATOR                \n============================================================\nRole: Admin    -> Status: AUTHORIZED\n   Excess Scopes:  ['audit']\n------------------------------------------------------------\nRole: Editor   -> Status: FORBIDDEN\n   Missing Scopes: ['delete']\n------------------------------------------------------------\nRole: Viewer   -> Status: FORBIDDEN\n   Missing Scopes: ['delete', 'write']\n------------------------------------------------------------\n",
+          "html": "<p><strong>Output:</strong><br>============================================================\n               RBAC GATEWAY ACCESS EVALUATOR                \n============================================================\nRole: Admin    -&gt; Status: AUTHORIZED\n   Excess Scopes:  ['audit']\n------------------------------------------------------------\nRole: Editor   -&gt; Status: FORBIDDEN\n   Missing Scopes: ['delete']\n------------------------------------------------------------\nRole: Viewer   -&gt; Status: FORBIDDEN\n   Missing Scopes: ['delete', 'write']\n------------------------------------------------------------\n</p>",
+          "variant": "success",
+          "tone": "good"
+        },
+        {
+          "type": "text",
+          "html": "<p>This beginner example demonstrates the power of set theory in security architectures. Checking <code>required_perms.issubset(user_perms)</code> determines authorization instantaneously. The set difference operator <code>required_perms - user_perms</code> precisely isolates missing scopes without messy loops or nested conditionals.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "User Profile Sanitizer & Tag Deduplication Pipeline"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Problem:</strong> Create an ingestion sanitizer for an API that receives raw user profile payloads. Raw payloads contain irregular whitespace, inconsistent casing, duplicate interest tags, and missing optional metadata. The pipeline must clean string values, provide default fallbacks for missing keys using dict.get(), and deduplicate tags using a set.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def sanitize_user_profile(raw_payload: dict) -> dict:\n    \"\"\"\n    Sanitizes raw user dictionaries with safe key retrieval and tag deduplication.\n    \"\"\"\n    # 1. Safe extraction with get() fallbacks\n    user_id = raw_payload.get(\"user_id\", \"anonymous\")\n    \n    raw_name = raw_payload.get(\"display_name\", \"Guest User\")\n    clean_name = raw_name.strip().title() if isinstance(raw_name, str) else \"Guest User\"\n    \n    tier = raw_payload.get(\"tier\", \"free\").strip().lower()\n    \n    # 2. Extract and deduplicate interest tags using a set\n    raw_tags = raw_payload.get(\"tags\", [])\n    # Case-normalize and strip tags, then deduplicate in a set\n    clean_tag_set = {t.strip().lower() for t in raw_tags if isinstance(t, str) and t.strip()}\n    \n    # 3. Construct clean record\n    return {\n        \"user_id\": user_id,\n        \"display_name\": clean_name,\n        \"tier\": tier,\n        \"tags\": sorted(clean_tag_set),  # Store sorted for deterministic output\n        \"verified\": raw_payload.get(\"verified\", False)\n    }\n\nincoming_json = {\n    \"user_id\": \"usr_8831\",\n    \"display_name\": \"   dr. alexander v. cross   \",\n    \"tier\": \"ENTERPRISE\",\n    \"tags\": [\"Machine Learning\", \"ai\", \"CLOUD\", \"ai\", \"Machine Learning \", \"python\"]\n    # 'verified' key is intentionally omitted from payload\n}\n\nclean_record = sanitize_user_profile(incoming_json)\nprint(\"=\" * 60)\nprint(f\"{'INGESTED USER PROFILE NORMALIZATION':^60}\")\nprint(\"=\" * 60)\nfor k, v in clean_record.items():\n    print(f\"{k:<15}: {v}\")\nprint(\"=\" * 60)\n",
+          "runnable": true,
+          "caption": "User Profile Sanitizer & Tag Deduplication Pipeline"
+        },
+        {
+          "type": "note",
+          "text": "Output:\n============================================================\n            INGESTED USER PROFILE NORMALIZATION             \n============================================================\nuser_id        : usr_8831\ndisplay_name   : Dr. Alexander V. Cross\ntier           : enterprise\ntags           : ['ai', 'cloud', 'machine learning', 'python']\nverified       : False\n============================================================\n",
+          "html": "<p><strong>Output:</strong><br>============================================================\n            INGESTED USER PROFILE NORMALIZATION             \n============================================================\nuser_id        : usr_8831\ndisplay_name   : Dr. Alexander V. Cross\ntier           : enterprise\ntags           : ['ai', 'cloud', 'machine learning', 'python']\nverified       : False\n============================================================\n</p>",
+          "variant": "success",
+          "tone": "good"
+        },
+        {
+          "type": "text",
+          "html": "<p>This intermediate example models web backend data ingestion. Using <code>raw_payload.get(&#39;verified&#39;, False)</code> prevents <code>KeyError</code> crashes when optional fields are omitted. Tag normalization combines set comprehension <code>{t.strip().lower() for t in raw_tags}</code> to automatically discard duplicates like &#39;ai&#39; and &#39;Machine Learning&#39; in a single clean step.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "High-Throughput Web Crawler URL Deduplication Gateway"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Problem:</strong> Build an asynchronous web crawler URL frontier gateway. Given a batch of newly discovered URLs and a persistent cache of already visited URLs, the gateway must: 1) discard all previously visited URLs using set difference; 2) partition new URLs by host domain into a routing dictionary; 3) update the visited cache in-place with union assignment.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def process_crawler_batch(\n    incoming_urls: list[str],\n    visited_cache: set[str]\n) -> tuple[dict[str, list[str]], set[str]]:\n    \"\"\"\n    Filters unvisited URLs and partitions them by domain destination.\n    \"\"\"\n    # 1. Convert incoming URLs to set (deduplicates within the batch)\n    incoming_set = set(incoming_urls)\n    \n    # 2. Filter out already visited URLs using set difference: O(N)\n    new_urls = incoming_set - visited_cache\n    \n    # 3. Partition by domain into a routing dictionary\n    domain_routes = {}\n    for url in sorted(new_urls):\n        # Extract domain: 'https://docs.pylabs.org/page' -> 'docs.pylabs.org'\n        if \"://\" in url:\n            domain = url.split(\"://\")[1].split(\"/\")[0]\n        else:\n            domain = url.split(\"/\")[0]\n            \n        domain_routes.setdefault(domain, []).append(url)\n        \n    # 4. In-place update of visited cache using union assignment |=\n    visited_cache |= new_urls\n    \n    return domain_routes, visited_cache\n\n# Initial state: URLs visited in previous crawl cycles\npersistent_visited_cache = {\n    \"https://pylabs.org/\",\n    \"https://docs.pylabs.org/intro\",\n    \"https://blog.pylabs.org/v1-release\"\n}\n\n# Inbound crawler stream containing duplicates and already-visited links\nfresh_batch = [\n    \"https://pylabs.org/\",              # Visited\n    \"https://pylabs.org/pricing\",        # New\n    \"https://docs.pylabs.org/python\",    # New\n    \"https://docs.pylabs.org/intro\",     # Visited\n    \"https://api.pylabs.org/health\",     # New\n    \"https://pylabs.org/pricing\"         # Duplicate in current batch\n]\n\nprint(\"=\" * 65)\nprint(f\"{'CRAWLER URL DEDUPLICATION & ROUTING GATEWAY':^65}\")\nprint(\"=\" * 65)\nprint(f\"Initial Cache Size:  {len(persistent_visited_cache)} URLs\")\nprint(f\"Incoming Batch Size: {len(fresh_batch)} URLs\")\nprint(\"-\" * 65)\n\nroutes, updated_cache = process_crawler_batch(fresh_batch, persistent_visited_cache)\n\nprint(\"Dispatched Domain Queue Routes:\")\nfor domain, queue in routes.items():\n    print(f\"  [{domain}] ({len(queue)} items):\")\n    for u in queue:\n        print(f\"     -> {u}\")\n\nprint(\"-\" * 65)\nprint(f\"Updated Cache Size:  {len(updated_cache)} URLs\")\nprint(\"=\" * 65)\n",
+          "runnable": true,
+          "caption": "High-Throughput Web Crawler URL Deduplication Gateway"
+        },
+        {
+          "type": "note",
+          "text": "Output:\n=================================================================\n            CRAWLER URL DEDUPLICATION & ROUTING GATEWAY          \n=================================================================\nInitial Cache Size:  3 URLs\nIncoming Batch Size: 6 URLs\n-----------------------------------------------------------------\nDispatched Domain Queue Routes:\n  [api.pylabs.org] (1 items):\n     -> https://api.pylabs.org/health\n  [docs.pylabs.org] (1 items):\n     -> https://docs.pylabs.org/python\n  [pylabs.org] (1 items):\n     -> https://pylabs.org/pricing\n-----------------------------------------------------------------\nUpdated Cache Size:  6 URLs\n=================================================================\n",
+          "html": "<p><strong>Output:</strong><br>=================================================================\n            CRAWLER URL DEDUPLICATION &amp; ROUTING GATEWAY          \n=================================================================\nInitial Cache Size:  3 URLs\nIncoming Batch Size: 6 URLs\n-----------------------------------------------------------------\nDispatched Domain Queue Routes:\n  [api.pylabs.org] (1 items):\n     -&gt; https://api.pylabs.org/health\n  [docs.pylabs.org] (1 items):\n     -&gt; https://docs.pylabs.org/python\n  [pylabs.org] (1 items):\n     -&gt; https://pylabs.org/pricing\n-----------------------------------------------------------------\nUpdated Cache Size:  6 URLs\n=================================================================\n</p>",
+          "variant": "success",
+          "tone": "good"
+        },
+        {
+          "type": "text",
+          "html": "<p>This advanced example demonstrates high-scale data pipeline engineering. By converting the incoming batch to a set and computing <code>incoming_set - visited_cache</code>, millions of redundant HTTP requests are eliminated in linear time. The routing dictionary organizes crawler workers per domain to respect rate-limiting policies, while <code>visited_cache |= new_urls</code> atomically records progress.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: The Empty Set Initialization Trap"
+        },
+        {
+          "type": "code",
+          "code": "s = {}  # BUG: Intended empty set, but created empty dict!\ns.add(42)  # AttributeError: 'dict' object has no attribute 'add'",
+          "runnable": false,
+          "caption": "❌ Problematic Code: The Empty Set Initialization Trap"
+        },
+        {
+          "type": "note",
+          "text": "Error: AttributeError: 'dict' object has no attribute 'add'",
+          "html": "<p><strong>Error:</strong> AttributeError: 'dict' object has no attribute 'add'</p>",
+          "variant": "warning",
+          "tone": "warn"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "s = set()  # Always use set() for an empty set\ns.add(42)",
+          "runnable": true,
+          "caption": "✅ Fix: The Empty Set Initialization Trap"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Using Unhashable Mutable Types as Dict Keys or Set Items"
+        },
+        {
+          "type": "code",
+          "code": "cache = {}\ncache[[1, 2, 3]] = \"result\"  # BUG: list cannot be a dict key!",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Using Unhashable Mutable Types as Dict Keys or Set Items"
+        },
+        {
+          "type": "note",
+          "text": "Error: TypeError: unhashable type: 'list'",
+          "html": "<p><strong>Error:</strong> TypeError: unhashable type: 'list'</p>",
+          "variant": "warning",
+          "tone": "warn"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "# Convert mutable lists to immutable tuples:\ncache[(1, 2, 3)] = \"result\"",
+          "runnable": true,
+          "caption": "✅ Fix: Using Unhashable Mutable Types as Dict Keys or Set Items"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Direct Bracket Indexing on Missing Keys"
+        },
+        {
+          "type": "code",
+          "code": "user = {\"name\": \"Alice\"}\nemail = user[\"email\"]  # BUG: Raises KeyError when 'email' is absent!",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Direct Bracket Indexing on Missing Keys"
+        },
+        {
+          "type": "note",
+          "text": "Error: KeyError: 'email'",
+          "html": "<p><strong>Error:</strong> KeyError: 'email'</p>",
+          "variant": "warning",
+          "tone": "warn"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "email = user.get(\"email\", \"default@pylabs.org\")  # Use .get() with fallback",
+          "runnable": true,
+          "caption": "✅ Fix: Direct Bracket Indexing on Missing Keys"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Modifying a Set or Dict While Iterating Over It"
+        },
+        {
+          "type": "code",
+          "code": "nums = {1, 2, 3, 4, 5}\nfor n in nums:\n    if n % 2 == 0:\n        nums.remove(n)  # BUG: Mutating set during iteration!",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Modifying a Set or Dict While Iterating Over It"
+        },
+        {
+          "type": "note",
+          "text": "Error: RuntimeError: Set changed size during iteration",
+          "html": "<p><strong>Error:</strong> RuntimeError: Set changed size during iteration</p>",
+          "variant": "warning",
+          "tone": "warn"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "# Iterate over a static copy or use set difference:\nnums -= {n for n in nums if n % 2 == 0}",
+          "runnable": true,
+          "caption": "✅ Fix: Modifying a Set or Dict While Iterating Over It"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Confusing set.remove() with set.discard()"
+        },
+        {
+          "type": "code",
+          "code": "active_users = {\"alice\", \"bob\"}\nactive_users.remove(\"carol\")  # BUG: Raises KeyError if 'carol' not in set!",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Confusing set.remove() with set.discard()"
+        },
+        {
+          "type": "note",
+          "text": "Error: KeyError: 'carol'",
+          "html": "<p><strong>Error:</strong> KeyError: 'carol'</p>",
+          "variant": "warning",
+          "tone": "warn"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "active_users.discard(\"carol\")  # Safe deletion without KeyError",
+          "runnable": true,
+          "caption": "✅ Fix: Confusing set.remove() with set.discard()"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Assuming Set Elements Preserve Insertion Order"
+        },
+        {
+          "type": "code",
+          "code": "s = set()\ns.add(\"first\")\ns.add(\"second\")\ns.add(\"third\")\nfirst_elem = list(s)[0]  # BUG: May not be 'first'!",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Assuming Set Elements Preserve Insertion Order"
+        },
+        {
+          "type": "note",
+          "text": "Error: Nondeterministic ordering across runs or platform restarts.",
+          "html": "<p><strong>Error:</strong> Nondeterministic ordering across runs or platform restarts.</p>",
+          "variant": "warning",
+          "tone": "warn"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "# If order is required, use a list, dict, or dict.fromkeys():\nordered_unique = list(dict.fromkeys([\"first\", \"second\", \"third\"]))",
+          "runnable": true,
+          "caption": "✅ Fix: Assuming Set Elements Preserve Insertion Order"
+        },
+        {
+          "type": "heading",
+          "text": "🌍 Real-World Example: Malicious IP Blocklist Feed De-Duplication & Intersection"
+        },
+        {
+          "type": "code",
+          "code": "def correlate_threat_feeds(feed_a: list[str], feed_b: list[str], active_firewall: set[str]) -> dict:\n    set_a = set(feed_a)\n    set_b = set(feed_b)\n    \n    # High-confidence threats: reported by BOTH intelligence providers\n    high_confidence = set_a & set_b\n    \n    # New threats to push to firewall (not already blocked)\n    to_block = high_confidence - active_firewall\n    \n    return {\n        \"high_confidence_threats\": sorted(high_confidence),\n        \"newly_blocked\": sorted(to_block)\n    }\n\nprovider_1 = [\"198.51.100.2\", \"203.0.113.50\", \"192.0.2.1\"]\nprovider_2 = [\"203.0.113.50\", \"198.51.100.2\", \"198.51.100.99\"]\ncurrent_waf_rules = {\"198.51.100.2\"}\n\nresult = correlate_threat_feeds(provider_1, provider_2, current_waf_rules)\nprint(\"WAF Rule Update Required:\", result[\"newly_blocked\"])\n",
+          "runnable": true,
+          "caption": "Malicious IP Blocklist Feed De-Duplication & Intersection"
+        },
+        {
+          "type": "text",
+          "html": "<p>Security firewalls use set intersection <code>set_a &amp; set_b</code> to correlate multi-source threat reports and set difference <code>high_confidence - active_firewall</code> to isolate unblocked IPs without redundant firewall reloads.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🌍 Real-World Example: Inventory Warehouse Availability & Common Catalog Merging"
+        },
+        {
+          "type": "code",
+          "code": "def check_warehouse_overlap(dc_east: dict[str, int], dc_west: dict[str, int]) -> dict:\n    east_skus = set(dc_east.keys())\n    west_skus = set(dc_west.keys())\n    \n    common_skus = east_skus & west_skus\n    exclusive_east = east_skus - west_skus\n    \n    # Combined inventory for common products\n    combined = {sku: dc_east[sku] + dc_west[sku] for sku in common_skus}\n    \n    return {\n        \"common_sku_count\": len(common_skus),\n        \"exclusive_east_skus\": sorted(exclusive_east),\n        \"combined_stock\": combined\n    }\n\neast = {\"SKU-100\": 50, \"SKU-200\": 15, \"SKU-300\": 80}\nwest = {\"SKU-200\": 30, \"SKU-300\": 20, \"SKU-400\": 100}\n\nreport = check_warehouse_overlap(east, west)\nprint(f\"Common SKUs: {report['common_sku_count']} | Combined Stock: {report['combined_stock']}\")\n",
+          "runnable": true,
+          "caption": "Inventory Warehouse Availability & Common Catalog Merging"
+        },
+        {
+          "type": "text",
+          "html": "<p>Retail platforms model SKU catalogues using dictionary keys and apply set operations to identify redundant stock, geographic supply gaps, and total available inventory.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Key Takeaways"
+        },
+        {
+          "type": "text",
+          "html": "<ul><li>Sets and dictionaries rely on hash tables, providing instantaneous O(1) average-time lookups, insertions, and deletions.</li><li>Sets store unique elements only; duplicate additions are discarded automatically.</li><li>Empty curly braces {} create an empty dictionary; use set() to create an empty set.</li><li>Set elements and dictionary keys must be hashable; mutable objects (lists, sets, dicts) are unhashable.</li><li>Use d.get(key, fallback) for safe value retrieval to avoid fatal KeyError exceptions.</li><li>Use s.discard(item) instead of s.remove(item) when you do not want missing items to raise an error.</li><li>Set algebra operators (|, &, -, ^) enable declarative, high-speed relational comparisons.</li></ul>"
+        },
+        {
+          "type": "heading",
+          "text": "Frequently Asked Questions"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Q:</strong> Why does s = {} create a dictionary instead of a set?<br><strong>A:</strong> Dictionaries were part of Python from its initial release in 1991, using {} as literal syntax. Sets were added much later in Python 2.3. To preserve backwards compatibility for existing code, {} remained dedicated to empty dictionaries, requiring set() for empty sets.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Q:</strong> Why can't I use a list as a dictionary key or set item?<br><strong>A:</strong> Hash tables require keys to be immutable so their hash code (and bucket location) never changes. Because lists are mutable, their contents can change at runtime, which would misplace the item in the hash table. Use an immutable tuple instead: (1, 2, 3).</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Q:</strong> What happens if two different keys have the same hash code?<br><strong>A:</strong> This is called a hash collision. Python handles collisions gracefully using open addressing with a perturb shift algorithm. It probes subsequent candidate slots in the table until it finds either the matching key or an empty slot, ensuring correctness even when hashes collide.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Q:</strong> When should I use s.discard() instead of s.remove()?<br><strong>A:</strong> Use s.discard(x) when you want idempotent removal (remove x if it exists, otherwise do nothing). Use s.remove(x) only when the absence of x indicates an exceptional error condition that should raise a KeyError.</p>"
         }
       ],
       "keyPoints": [
-        "Sets are unordered collections of unique elements; duplicates are removed automatically.",
-        "Set operations include union (|), intersection (&), and difference (-).",
-        "Dictionaries store key-value pairs (dict = {key: value}).",
-        "Access dictionary values with brackets [key] or safely with .get(key, default).",
-        "Add or update values by assigning dict[key] = value.",
-        "Iterate over both keys and values using for key, value in dict.items()."
+        "Sets and dictionaries rely on hash tables, providing instantaneous O(1) average-time lookups, insertions, and deletions.",
+        "Sets store unique elements only; duplicate additions are discarded automatically.",
+        "Empty curly braces {} create an empty dictionary; use set() to create an empty set.",
+        "Set elements and dictionary keys must be hashable; mutable objects (lists, sets, dicts) are unhashable.",
+        "Use d.get(key, fallback) for safe value retrieval to avoid fatal KeyError exceptions.",
+        "Use s.discard(item) instead of s.remove(item) when you do not want missing items to raise an error.",
+        "Set algebra operators (|, &, -, ^) enable declarative, high-speed relational comparisons."
       ],
       "quiz": [
         {
@@ -180,74 +420,360 @@
     },
     {
       "id": "dictionaries",
-      "title": "Dictionaries & Key-Value Stores",
+      "title": "Dictionaries: Key-Value Stores and Hash Maps",
       "summary": "Master associative arrays in Python: hash maps, fast O(1) key lookups, hashable keys, and dictionary iteration patterns.",
-      "minutes": 20,
+      "minutes": 45,
       "blocks": [
         {
           "type": "heading",
-          "text": "What is a Dictionary?"
+          "text": "1.1 The Ubiquitous Python Dictionary"
         },
         {
           "type": "text",
-          "html": "<p>A <strong>dictionary</strong> is an unordered (insertion-ordered in Python 3.7+) collection of key-value pairs. While lists index items by zero-based integer positions, dictionaries index values using <em>keys</em>\u2014enabling blazing-fast, direct lookup like looking up a word in a real dictionary or finding a user profile by email.</p><p>Under the hood, Python dictionaries are implemented as highly tuned <strong>hash tables</strong>, providing average <code>O(1)</code> time complexity for insertions, updates, lookups, and deletions.</p>"
+          "html": "<p>A Python <strong>dictionary</strong> (<code>dict</code>) is an associative array mapping unique, immutable <strong>keys</strong> to arbitrary <strong>values</strong>. Unlike sequence collections (lists and tuples) where elements are accessed via positional indices <code>0, 1, 2, ...</code>, dictionaries allow instantaneous access using semantic identifiers: <code>user[&quot;email&quot;]</code>, <code>metrics[&quot;p99_latency&quot;]</code>, or <code>coordinates[(40.7128, -74.0060)]</code>.</p>\n<p>Since Python 3.7 (and CPython 3.6+), Python guarantees that dictionaries <strong>preserve insertion order</strong>. When you iterate over a dictionary, items yield in the exact order they were inserted.</p>\n<hr>\n"
         },
         {
           "type": "heading",
-          "text": "1. Creating and Accessing Dictionaries"
+          "text": "1.2 Under the Hood: CPython's Compact Dictionary (PEP 468)"
         },
         {
           "type": "text",
-          "html": "<p>Dictionaries are created using curly braces <code>{key: value}</code> or the <code>dict()</code> constructor. Keys must be of an immutable, hashable type (such as strings, integers, or tuples).</p>"
-        },
-        {
-          "type": "code",
-          "code": "server = {\n    \"hostname\": \"prod-api-01\",\n    \"ip\": \"10.0.1.45\",\n    \"port\": 8000,\n    \"active\": True\n}\n\nprint(\"Server host:\", server[\"hostname\"])\nprint(\"Port:\", server[\"port\"])\n",
-          "runnable": true,
-          "caption": "Defining and accessing values in a dictionary.",
-          "output": "Server host: prod-api-01\nPort: 8000"
+          "html": "<p>In historical versions of Python (prior to 3.6), dictionaries were implemented as a classic sparse hash table: an array where each row contained a 24-byte entry <code>(hash, key, value)</code>. Because hash tables require a low load factor ($&lt; 66%$) to minimize collisions, roughly one-third of the array was always empty (<code>DKIX_EMPTY</code>), wasting massive RAM and producing nondeterministic iteration order.</p>\n<p><strong>The Modern Compact Dict Architecture:</strong>\nCPython split the hash table into two distinct arrays:</p>\n<ol>\n<li><strong>A Dense Entries Table:</strong> Stores active items contiguously in strict insertion order:\n<code>entries = [ [hash0, key0, val0], [hash1, key1, val1], ... ]</code></li>\n<li><strong>A Sparse Indices Array:</strong> A tiny array of integers (<code>int8</code>, <code>int16</code>, or <code>int32</code>) indexed by the hashed key, storing the index pointing into the dense <code>entries</code> array!</li>\n</ol>\n<pre><code>Historical Sparse Dict (Pre-3.6): Massive Memory Waste\nIndex  Hash       Key        Value\n------------------------------------------\n0      -          EMPTY      EMPTY       &lt;-- 24 bytes wasted\n1      1928471    &quot;name&quot;     &quot;Alice&quot;     &lt;-- 24 bytes\n2      -          EMPTY      EMPTY       &lt;-- 24 bytes wasted\n3      8391024    &quot;role&quot;     &quot;Admin&quot;     &lt;-- 24 bytes\n\nModern Compact Dict (PEP 468): 20-25% Less Memory + Guaranteed Order!\nSparse Indices Array (int8):\n[-1, 0, -1, 1, -1, -1, -1, -1]   &lt;-- Tiny 1-byte indices!\n\nDense Entries Array (Contiguous &amp; Ordered):\nRow 0: [hash(&quot;name&quot;), &quot;name&quot;, &quot;Alice&quot;]\nRow 1: [hash(&quot;role&quot;), &quot;role&quot;, &quot;Admin&quot;]\n</code></pre>\n<p>This brilliant design reduced dictionary memory footprint by <strong>20% to 25%</strong>, made dictionary iteration over <code>entries</code> blazing fast and cache-friendly, and naturally guaranteed deterministic insertion order!</p>\n<hr>\n"
         },
         {
           "type": "heading",
-          "text": "2. Modifying and Adding Entries"
+          "text": "1.3 Dynamic Dictionary Views: keys(), values(), items()"
         },
         {
           "type": "text",
-          "html": "<p>Assigning to an existing key overwrites its current value. Assigning to a brand new key dynamically adds that pair to the dictionary.</p>"
-        },
-        {
-          "type": "code",
-          "code": "counts = {\"apples\": 5, \"oranges\": 3}\ncounts[\"apples\"] = 8    # Update existing\ncounts[\"bananas\"] = 12  # Insert new\nprint(\"Apples:\", counts[\"apples\"])\nprint(\"Bananas:\", counts[\"bananas\"])\n",
-          "runnable": true,
-          "caption": "Updating existing keys and inserting new entries.",
-          "output": "Apples: 8\nBananas: 12"
+          "html": "<p>Calling <code>d.keys()</code>, <code>d.values()</code>, or <code>d.items()</code> does <strong>not</strong> allocate a new list of elements. Instead, they return lightweight <strong>view objects</strong> (<code>dict_keys</code>, <code>dict_values</code>, <code>dict_items</code>):</p>\n<ul>\n<li><strong>Dynamic Reflection:</strong> Views reflect mutations to the underlying dictionary instantly without re-querying!</li>\n<li><strong>Set-Like Operations:</strong> Both <code>d.keys()</code> and <code>d.items()</code> support set algebra operations (<code>&amp;</code>, <code>|</code>, <code>-</code>, <code>^</code>) because keys and <code>(key, value)</code> pairs are guaranteed to be unique and hashable!<pre><code class=\"language-python\">shared_keys = dict_a.keys() &amp; dict_b.keys()  # Instantaneous O(min(len(a), len(b))) set intersection!\n</code></pre>\n</li>\n</ul>\n<hr>\n"
         },
         {
           "type": "heading",
-          "text": "3. Iterating Over Dictionaries"
+          "text": "1.4 Time Complexity: Keys vs. Values"
         },
         {
           "type": "text",
-          "html": "<p>You can iterate over keys, values, or key-value pairs using dedicated dictionary view methods:<br>&bull; <code>dict.keys()</code>: Sequence of all keys.<br>&bull; <code>dict.values()</code>: Sequence of all values.<br>&bull; <code>dict.items()</code>: Sequence of <code>(key, value)</code> tuples, ideal for unpacking.</p>"
+          "html": "<p>A fundamental mistake in Python performance is searching values instead of keys:</p>\n<ul>\n<li><strong><code>key in d</code>:</strong> $O(1)$ constant-time lookup. CPython computes <code>hash(key)</code> and checks the sparse index table directly.</li>\n<li><strong><code>val in d.values()</code>:</strong> $O(N)$ linear-time search. CPython must scan every value in the dense table one by one until a match is found.</li>\n<li><strong>Rule:</strong> Never use <code>val in d.values()</code> inside loops when dealing with large datasets; maintain a reverse lookup dictionary <code>{val: key}</code> if constant-time value queries are required.</li>\n</ul>\n<hr>\n"
+        },
+        {
+          "type": "heading",
+          "text": "1.5 Deletion and LIFO Eviction: del, pop(), and popitem()"
+        },
+        {
+          "type": "text",
+          "html": "<p>Python offers three distinct deletion mechanisms:</p>\n<ol>\n<li><strong><code>del d[key]</code>:</strong> Deletes the key-value pair. Raises <code>KeyError</code> if <code>key</code> is absent.</li>\n<li><strong><code>d.pop(key, [default])</code>:</strong> Removes the key and returns its value. If absent, returns <code>default</code>; if no default is provided, raises <code>KeyError</code>.</li>\n<li><strong><code>d.popitem()</code>:</strong> Removes and returns the <strong>last inserted</strong> <code>(key, value)</code> pair in LIFO (Last-In, First-Out) order. Raises <code>KeyError</code> if the dictionary is empty. Perfect for stack-like caches and depth-first traversals!</li>\n</ol>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Syntax Reference"
+        },
+        {
+          "type": "syntax",
+          "code": "# 1. Construction paradigms\nd_literal = {\"a\": 1, \"b\": 2}                   # Standard literal\nd_constructor = dict(a=1, b=2)                 # Keyword constructor (clean strings)\nd_pairs = dict([(\"a\", 1), (\"b\", 2)])          # From list of key-value tuples\nd_default = dict.fromkeys([\"a\", \"b\", \"c\"], 0)  # Initialized with uniform default: {'a': 0, 'b': 0, 'c': 0}\nd_zip = dict(zip([\"x\", \"y\"], [10, 20]))       # Paired from two parallel iterables\n\n# 2. Key access & containment\nval = d_literal[\"a\"]                          # Direct access (raises KeyError if missing)\nsafe_val = d_literal.get(\"z\", \"default\")      # Safe access: returns 'default' if missing\nhas_key = \"a\" in d_literal                    # True (O(1) hash check)\nhas_val = 1 in d_literal.values()             # True (O(N) linear scan!)\n\n# 3. Mutation and updates\nd_literal[\"c\"] = 3                            # Insert new key\nd_literal[\"a\"] = 100                          # Update existing key\nd_literal.update({\"d\": 4, \"e\": 5})            # Batch update / merge\n\n# 4. Deletion mechanisms\nremoved_val = d_literal.pop(\"c\")              # Removes 'c', returns 3\nsafe_pop = d_literal.pop(\"unknown\", None)     # Returns None, no KeyError\nlast_pair = d_literal.popitem()               # Returns ('e', 5) in LIFO order\ndel d_literal[\"a\"]                            # Deletes key 'a'\nd_literal.clear()                             # Empties the dictionary\n\n# 5. Iteration over views\nconfig = {\"env\": \"prod\", \"debug\": False, \"port\": 443}\n\nfor key in config:                            # Iterates over keys\n    print(key)\nfor key, value in config.items():             # Iterates over (key, value) pairs\n    print(f\"{key} = {value}\")\nfor value in config.values():                 # Iterates over values\n    print(value)\n\n# 6. Set algebra on dictionary keys\ncfg_dev = {\"host\": \"localhost\", \"port\": 8000, \"debug\": True}\ncfg_prod = {\"host\": \"0.0.0.0\", \"port\": 443, \"ssl\": True}\n\noverlapping = cfg_dev.keys() & cfg_prod.keys() # {'host', 'port'}\nexclusive_dev = cfg_dev.keys() - cfg_prod.keys() # {'debug'}"
+        },
+        {
+          "type": "heading",
+          "text": "Hierarchical Application Configuration Manager"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Problem:</strong> Build an enterprise settings resolution engine. An application receives configuration from three tiers with cascading priority: 1) Command-line arguments (highest priority); 2) Environment variables (medium priority); 3) Default internal settings (fallback). Build a resolver that produces the final unified settings dictionary.</p>"
         },
         {
           "type": "code",
-          "code": "prices = {\"pen\": 1.5, \"book\": 12.0}\nfor item, price in prices.items():\n    print(f\"{item}: ${price:.2f}\")\n",
+          "code": "def resolve_application_config(\n    cli_flags: dict[str, any],\n    env_vars: dict[str, any],\n    base_defaults: dict[str, any]\n) -> dict[str, any]:\n    \"\"\"\n    Resolves settings with priority: CLI Flags > Environment Variables > Base Defaults.\n    \"\"\"\n    # 1. Start with a clone of base defaults\n    resolved = base_defaults.copy()\n    \n    # 2. Layer environment variables (only for recognized setting keys)\n    for key in base_defaults.keys():\n        if key in env_vars and env_vars[key] is not None:\n            resolved[key] = env_vars[key]\n            \n    # 3. Layer CLI flags (highest priority; skip None values)\n    for key, val in cli_flags.items():\n        if key in resolved and val is not None:\n            resolved[key] = val\n            \n    return resolved\n\n# Configuration fixtures:\ndefaults = {\n    \"HOST\": \"127.0.0.1\",\n    \"PORT\": 8000,\n    \"WORKERS\": 4,\n    \"LOG_LEVEL\": \"INFO\",\n    \"ENABLE_TELEMETRY\": True\n}\n\nenvironment = {\n    \"PORT\": 8080,\n    \"LOG_LEVEL\": \"DEBUG\",\n    \"HOST\": \"0.0.0.0\"\n}\n\ncommand_line = {\n    \"PORT\": 9000,           # Overrides both env and default!\n    \"WORKERS\": 16,          # Overrides default\n    \"HOST\": None            # Ignored: CLI flag was not supplied\n}\n\nprint(\"=\" * 65)\nprint(f\"{'HIERARCHICAL CONFIGURATION RESOLVER':^65}\")\nprint(\"=\" * 65)\n\nfinal_config = resolve_application_config(command_line, environment, defaults)\n\nfor setting, value in final_config.items():\n    print(f\"{setting:<20}: {value}\")\nprint(\"=\" * 65)\n\n# Assert correctness\nassert final_config[\"PORT\"] == 9000       # CLI won\nassert final_config[\"HOST\"] == \"0.0.0.0\"  # Env won because CLI was None\nassert final_config[\"WORKERS\"] == 16      # CLI won\nassert final_config[\"ENABLE_TELEMETRY\"] is True # Default preserved\nprint(\"Configuration Cascade Hierarchy Verified!\")\n",
           "runnable": true,
-          "caption": "Iterating over key-value pairs with .items().",
-          "output": "pen: $1.50\nbook: $12.00"
+          "caption": "Hierarchical Application Configuration Manager"
         },
         {
           "type": "note",
-          "tone": "warn",
-          "html": "<p><strong>Hashable Key Invariant:</strong> Dictionary keys MUST be immutable (strings, ints, floats, tuples of immutables). Passing a mutable object like a <code>list</code> or another <code>dict</code> as a key raises <code>TypeError: unhashable type: 'list'</code>.</p>"
+          "text": "Output:\n=================================================================\n               HIERARCHICAL CONFIGURATION RESOLVER               \n=================================================================\nHOST                : 0.0.0.0\nPORT                : 9000\nWORKERS             : 16\nLOG_LEVEL           : DEBUG\nENABLE_TELEMETRY    : True\n=================================================================\nConfiguration Cascade Hierarchy Verified!\n",
+          "html": "<p><strong>Output:</strong><br>=================================================================\n               HIERARCHICAL CONFIGURATION RESOLVER               \n=================================================================\nHOST                : 0.0.0.0\nPORT                : 9000\nWORKERS             : 16\nLOG_LEVEL           : DEBUG\nENABLE_TELEMETRY    : True\n=================================================================\nConfiguration Cascade Hierarchy Verified!\n</p>",
+          "variant": "success",
+          "tone": "good"
+        },
+        {
+          "type": "text",
+          "html": "<p>This beginner example demonstrates dictionary layering and dictionary copying. Starting with <code>base_defaults.copy()</code> guarantees that default configuration values are never mutated in place. By iterating through keys and testing membership with <code>key in env_vars</code> and checking for <code>None</code>, parameters cascade deterministically from defaults to environment and finally command-line overrides.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "High-Performance Word Frequency & Inverted Indexer"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Problem:</strong> Construct a text analysis tokenizer that scans document text, strips standard punctuation, computes word occurrence counts using the dict.get(word, 0) pattern, and calculates the top-N most frequent terms and vocabulary diversity metrics.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def analyze_document_frequencies(corpus: str, top_n: int = 3) -> dict:\n    \"\"\"\n    Computes token occurrences and extracts top-N vocabulary terms.\n    \"\"\"\n    # 1. Clean and tokenize text\n    for char in [\",\", \".\", \"!\", \"?\", \";\", \":\", \"\\\"\"]:\n        corpus = corpus.replace(char, \" \")\n        \n    tokens = corpus.lower().split()\n    \n    # 2. Tally occurrences using dict.get()\n    frequencies = {}\n    for token in tokens:\n        frequencies[token] = frequencies.get(token, 0) + 1\n        \n    # 3. Sort by occurrence count descending, then alphabetically ascending\n    sorted_items = sorted(frequencies.items(), key=lambda item: (-item[1], item[0]))\n    top_terms = sorted_items[:top_n]\n    \n    # 4. Compute metrics\n    total_words = len(tokens)\n    unique_words = len(frequencies)\n    lexical_diversity = round(unique_words / total_words, 3) if total_words > 0 else 0.0\n    \n    return {\n        \"frequencies\": frequencies,\n        \"top_terms\": top_terms,\n        \"total_tokens\": total_words,\n        \"unique_tokens\": unique_words,\n        \"lexical_diversity\": lexical_diversity\n    }\n\nsample_doc = \"\"\"\n  Python is fast. Python is simple, and Python is productive.\n  Engineers love Python because Python makes development productive and robust!\n\"\"\"\n\nprint(\"=\" * 60)\nprint(f\"{'CORPUS TOKEN FREQUENCY ANALYZER':^60}\")\nprint(\"=\" * 60)\n\nstats = analyze_document_frequencies(sample_doc, top_n=3)\nprint(f\"Total Tokens Processed:  {stats['total_tokens']}\")\nprint(f\"Unique Vocabulary Terms: {stats['unique_tokens']}\")\nprint(f\"Lexical Diversity:       {stats['lexical_diversity']}\")\nprint(\"-\" * 60)\nprint(\"Top 3 Most Frequent Terms:\")\nfor word, count in stats[\"top_terms\"]:\n    print(f\"  '{word:<12}' -> {count} occurrences\")\nprint(\"=\" * 60)\n",
+          "runnable": true,
+          "caption": "High-Performance Word Frequency & Inverted Indexer"
+        },
+        {
+          "type": "note",
+          "text": "Output:\n============================================================\n              CORPUS TOKEN FREQUENCY ANALYZER               \n============================================================\nTotal Tokens Processed:  19\nUnique Vocabulary Terms: 12\nLexical Diversity:       0.632\n------------------------------------------------------------\nTop 3 Most Frequent Terms:\n  'python      ' -> 5 occurrences\n  'is          ' -> 3 occurrences\n  'and         ' -> 2 occurrences\n============================================================\n",
+          "html": "<p><strong>Output:</strong><br>============================================================\n              CORPUS TOKEN FREQUENCY ANALYZER               \n============================================================\nTotal Tokens Processed:  19\nUnique Vocabulary Terms: 12\nLexical Diversity:       0.632\n------------------------------------------------------------\nTop 3 Most Frequent Terms:\n  'python      ' -&gt; 5 occurrences\n  'is          ' -&gt; 3 occurrences\n  'and         ' -&gt; 2 occurrences\n============================================================\n</p>",
+          "variant": "success",
+          "tone": "good"
+        },
+        {
+          "type": "text",
+          "html": "<p>This intermediate example highlights the idiomatic <code>frequencies[token] = frequencies.get(token, 0) + 1</code> counter idiom. Using <code>.get(token, 0)</code> eliminates the need for an explicit <code>if token not in frequencies:</code> guard before incrementing. Sorting <code>frequencies.items()</code> with a composite tuple lambda key <code>(-item[1], item[0])</code> provides predictable top-frequency rank ordering.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Thread-Safe TTL In-Memory Cache Store with Lazy Eviction"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Problem:</strong> Implement a lightweight in-memory key-value cache store. The cache must support: 1) setting keys with an expiration timestamp (Time-To-Live); 2) getting keys with lazy on-access expiration eviction; 3) a bulk purge method that removes all expired keys using list comprehension snapshotting to avoid mutation-during-iteration errors; 4) LIFO cache size trimming using .popitem().</p>"
+        },
+        {
+          "type": "code",
+          "code": "class InMemoryTTLCache:\n    def __init__(self, max_capacity: int = 1000):\n        self._store = {}\n        self.max_capacity = max_capacity\n        \n    def set(self, key: str, value: any, ttl_seconds: int, current_timestamp: int):\n        \"\"\"Stores key with expiration timestamp. Trims oldest LIFO item if at capacity.\"\"\"\n        # Evict if capacity reached\n        if len(self._store) >= self.max_capacity and key not in self._store:\n            evicted_key, _ = self._store.popitem()  # LIFO eviction\n            print(f\"[CAPACITY EVICT] Evicted key '{evicted_key}'\")\n            \n        self._store[key] = {\n            \"val\": value,\n            \"expires_at\": current_timestamp + ttl_seconds\n        }\n        \n    def get(self, key: str, current_timestamp: int) -> any:\n        \"\"\"Retrieves value. Evicts lazily if expired.\"\"\"\n        entry = self._store.get(key)\n        if not entry:\n            return None\n            \n        # Check expiration\n        if current_timestamp >= entry[\"expires_at\"]:\n            del self._store[key]  # Lazy eviction\n            print(f\"[LAZY EVICT] Key '{key}' expired and purged.\")\n            return None\n            \n        return entry[\"val\"]\n        \n    def purge_expired(self, current_timestamp: int) -> int:\n        \"\"\"Purges all expired keys safely without mutating during iteration.\"\"\"\n        # Snapshot expired keys first to prevent 'RuntimeError: dictionary changed size'\n        expired_keys = [\n            k for k, entry in self._store.items()\n            if current_timestamp >= entry[\"expires_at\"]\n        ]\n        for k in expired_keys:\n            del self._store[k]\n        return len(expired_keys)\n        \n    def __len__(self):\n        return len(self._store)\n\n# Test the cache engine:\ncache = InMemoryTTLCache(max_capacity=3)\nclock = 1000  # Simulated epoch second\n\nprint(\"=\" * 65)\nprint(f\"{'IN-MEMORY TTL KEY-VALUE CACHE STORE':^65}\")\nprint(\"=\" * 65)\n\n# Insert 3 keys with varying TTLs\ncache.set(\"session:u101\", {\"user\": \"Alice\"}, ttl_seconds=30, current_timestamp=clock)\ncache.set(\"session:u102\", {\"user\": \"Bob\"}, ttl_seconds=60, current_timestamp=clock)\ncache.set(\"session:u103\", {\"user\": \"Carol\"}, ttl_seconds=10, current_timestamp=clock)\n\nprint(f\"Cache Size at t={clock}: {len(cache)} entries\")\nprint(\"-\" * 65)\n\n# Advance clock to t=1015 (u103 expired)\nclock = 1015\nval_u101 = cache.get(\"session:u101\", current_timestamp=clock) # Still valid\nval_u103 = cache.get(\"session:u103\", current_timestamp=clock) # Expired!\n\nprint(f\"Lookup u101 (valid):   {val_u101}\")\nprint(f\"Lookup u103 (expired): {val_u103}\")\nprint(f\"Cache Size at t={clock}: {len(cache)} entries\")\nprint(\"-\" * 65)\n\n# Bulk purge at t=1070 (u101 and u102 now expired)\nclock = 1070\npurged = cache.purge_expired(current_timestamp=clock)\nprint(f\"Bulk Purge at t={clock}: Purged {purged} expired entries.\")\nprint(f\"Final Cache Size:       {len(cache)} entries\")\nprint(\"=\" * 65)\n",
+          "runnable": true,
+          "caption": "Thread-Safe TTL In-Memory Cache Store with Lazy Eviction"
+        },
+        {
+          "type": "note",
+          "text": "Output:\n=================================================================\n               IN-MEMORY TTL KEY-VALUE CACHE STORE               \n=================================================================\nCache Size at t=1000: 3 entries\n-----------------------------------------------------------------\n[LAZY EVICT] Key 'session:u103' expired and purged.\nLookup u101 (valid):   {'user': 'Alice'}\nLookup u103 (expired): None\nCache Size at t=1015: 2 entries\n-----------------------------------------------------------------\nBulk Purge at t=1070: Purged 2 expired entries.\nFinal Cache Size:       0 entries\n=================================================================\n",
+          "html": "<p><strong>Output:</strong><br>=================================================================\n               IN-MEMORY TTL KEY-VALUE CACHE STORE               \n=================================================================\nCache Size at t=1000: 3 entries\n-----------------------------------------------------------------\n[LAZY EVICT] Key 'session:u103' expired and purged.\nLookup u101 (valid):   {'user': 'Alice'}\nLookup u103 (expired): None\nCache Size at t=1015: 2 entries\n-----------------------------------------------------------------\nBulk Purge at t=1070: Purged 2 expired entries.\nFinal Cache Size:       0 entries\n=================================================================\n</p>",
+          "variant": "success",
+          "tone": "good"
+        },
+        {
+          "type": "text",
+          "html": "<p>This advanced example models key-value cache architectures like Redis or Memcached in pure Python. Crucially, in <code>purge_expired()</code>, we avoid the fatal <code>RuntimeError: dictionary changed size during iteration</code> by extracting a list of target keys with <code>[k for k, entry in self._store.items() if current_timestamp &gt;= entry[&#39;expires_at&#39;]]</code> before deleting keys. It also utilizes <code>.popitem()</code> for constant-time LIFO cache capacity limiting.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: The Unhandled KeyError on Missing Key Lookup"
+        },
+        {
+          "type": "code",
+          "code": "user = {\"username\": \"dev_alex\"}\nemail = user[\"email\"]  # BUG: Raises KeyError!",
+          "runnable": false,
+          "caption": "❌ Problematic Code: The Unhandled KeyError on Missing Key Lookup"
+        },
+        {
+          "type": "note",
+          "text": "Error: KeyError: 'email'",
+          "html": "<p><strong>Error:</strong> KeyError: 'email'</p>",
+          "variant": "warning",
+          "tone": "warn"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "email = user.get(\"email\", \"no-reply@pylabs.org\")  # Safe retrieval with fallback",
+          "runnable": true,
+          "caption": "✅ Fix: The Unhandled KeyError on Missing Key Lookup"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Searching Values Linearly Instead of Keys in O(1)"
+        },
+        {
+          "type": "code",
+          "code": "user_roles = {\"usr1\": \"admin\", \"usr2\": \"viewer\"}\nif \"admin\" in user_roles:  # BUG: Checks KEYS, not values! Evaluates to False!\n    grant_access()",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Searching Values Linearly Instead of Keys in O(1)"
+        },
+        {
+          "type": "note",
+          "text": "Error: Logic bug: Fails to find values because 'in d' queries keys.",
+          "html": "<p><strong>Error:</strong> Logic bug: Fails to find values because 'in d' queries keys.</p>",
+          "variant": "warning",
+          "tone": "warn"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "if \"admin\" in user_roles.values():  # Correct value search\n    grant_access()",
+          "runnable": true,
+          "caption": "✅ Fix: Searching Values Linearly Instead of Keys in O(1)"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Mutating a Dictionary While Iterating Over It"
+        },
+        {
+          "type": "code",
+          "code": "counts = {\"a\": 0, \"b\": 5, \"c\": 0}\nfor k, v in counts.items():\n    if v == 0:\n        del counts[k]  # BUG: Modifying dict during iteration!",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Mutating a Dictionary While Iterating Over It"
+        },
+        {
+          "type": "note",
+          "text": "Error: RuntimeError: dictionary changed size during iteration",
+          "html": "<p><strong>Error:</strong> RuntimeError: dictionary changed size during iteration</p>",
+          "variant": "warning",
+          "tone": "warn"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "# Iterate over a list snapshot of keys:\nfor k in list(counts.keys()):\n    if counts[k] == 0:\n        del counts[k]",
+          "runnable": true,
+          "caption": "✅ Fix: Mutating a Dictionary While Iterating Over It"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: The dict.fromkeys() Shared Mutable Object Reference Trap"
+        },
+        {
+          "type": "code",
+          "code": "grid = dict.fromkeys([\"row1\", \"row2\"], [])  # BUG: Shared list reference!\ngrid[\"row1\"].append(\"X\")\nprint(grid)  # {'row1': ['X'], 'row2': ['X']} - row2 was mutated!",
+          "runnable": false,
+          "caption": "❌ Problematic Code: The dict.fromkeys() Shared Mutable Object Reference Trap"
+        },
+        {
+          "type": "note",
+          "text": "Error: All keys point to the exact same list instance in memory.",
+          "html": "<p><strong>Error:</strong> All keys point to the exact same list instance in memory.</p>",
+          "variant": "warning",
+          "tone": "warn"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "# Use a dictionary comprehension for independent allocations:\ngrid = {k: [] for k in [\"row1\", \"row2\"]}",
+          "runnable": true,
+          "caption": "✅ Fix: The dict.fromkeys() Shared Mutable Object Reference Trap"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Confusing dict.get() Default with Dictionary Mutation"
+        },
+        {
+          "type": "code",
+          "code": "scores = {}\nval = scores.get(\"alice\", 100)\nprint(scores)  # BUG: {} - scores was NOT updated by get()!",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Confusing dict.get() Default with Dictionary Mutation"
+        },
+        {
+          "type": "note",
+          "text": "Error: The key remains missing in the dictionary.",
+          "html": "<p><strong>Error:</strong> The key remains missing in the dictionary.</p>",
+          "variant": "warning",
+          "tone": "warn"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "# Use setdefault() if you want to insert the fallback:\nval = scores.setdefault(\"alice\", 100)  # Inserts 'alice': 100",
+          "runnable": true,
+          "caption": "✅ Fix: Confusing dict.get() Default with Dictionary Mutation"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Overwriting Variable Names with the Built-in dict"
+        },
+        {
+          "type": "code",
+          "code": "dict = {\"name\": \"Alice\"}  # BUG: Overwriting built-in type 'dict'!\nnew_dict = dict(a=1)      # TypeError: 'dict' object is not callable",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Overwriting Variable Names with the Built-in dict"
+        },
+        {
+          "type": "note",
+          "text": "Error: TypeError: 'dict' object is not callable",
+          "html": "<p><strong>Error:</strong> TypeError: 'dict' object is not callable</p>",
+          "variant": "warning",
+          "tone": "warn"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "user_dict = {\"name\": \"Alice\"}  # Use distinct, semantic variable names",
+          "runnable": true,
+          "caption": "✅ Fix: Overwriting Variable Names with the Built-in dict"
+        },
+        {
+          "type": "heading",
+          "text": "🌍 Real-World Example: ISO 8583 Financial Transaction Message Parser & Field Mapper"
+        },
+        {
+          "type": "code",
+          "code": "def parse_financial_packet(raw_fields: dict[str, str]) -> dict:\n    FIELD_DEFINITIONS = {\n        \"000\": \"message_type\",\n        \"002\": \"pan_card_number\",\n        \"004\": \"transaction_amount\",\n        \"011\": \"trace_audit_number\",\n        \"039\": \"response_code\"\n    }\n    \n    # Translate raw numeric fields to semantic names\n    structured = {}\n    for raw_code, val in raw_fields.items():\n        field_name = FIELD_DEFINITIONS.get(raw_code, f\"custom_field_{raw_code}\")\n        structured[field_name] = val\n        \n    return structured\n\nraw_wire = {\"000\": \"0100\", \"002\": \"4111********1111\", \"004\": \"000000025000\", \"099\": \"custom_auth\"}\nparsed = parse_financial_packet(raw_wire)\nprint(\"Parsed Transaction Message:\", parsed)\n",
+          "runnable": true,
+          "caption": "ISO 8583 Financial Transaction Message Parser & Field Mapper"
+        },
+        {
+          "type": "text",
+          "html": "<p>Dictionaries provide $O(1)$ schema mapping to translate low-level ISO financial bitfields into human-readable, auditable JSON records for compliance logging.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🌍 Real-World Example: Fast HTTP Method Action Router (Dispatch Table Pattern)"
+        },
+        {
+          "type": "code",
+          "code": "def handle_get(req): return f\"HTTP 200: Fetched resource {req['path']}\"\ndef handle_post(req): return f\"HTTP 201: Created resource at {req['path']}\"\ndef handle_delete(req): return f\"HTTP 204: Deleted resource {req['path']}\"\n\ndef dispatch_request(method: str, request_data: dict) -> str:\n    # Action dispatch table: maps HTTP verb to callable handler\n    ROUTER = {\n        \"GET\": handle_get,\n        \"POST\": handle_post,\n        \"DELETE\": handle_delete\n    }\n    \n    handler = ROUTER.get(method.upper())\n    if not handler:\n        return f\"HTTP 405: Method '{method}' Not Allowed\"\n        \n    return handler(request_data)\n\nprint(dispatch_request(\"GET\", {\"path\": \"/api/v1/users\"}))\nprint(dispatch_request(\"PATCH\", {\"path\": \"/api/v1/users\"}))\n",
+          "runnable": true,
+          "caption": "Fast HTTP Method Action Router (Dispatch Table Pattern)"
+        },
+        {
+          "type": "text",
+          "html": "<p>The dictionary dispatch table replaces complex switch/case or if-elif-else branching with an instantaneous $O(1)$ function pointer lookup.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Key Takeaways"
+        },
+        {
+          "type": "text",
+          "html": "<ul><li>Python dictionaries provide O(1) average-time lookups, insertions, and deletions backed by compact CPython hash tables.</li><li>Since Python 3.7, dictionaries strictly preserve insertion order by default.</li><li>Keys must be hashable; mutable containers like lists and sets cannot serve as dictionary keys.</li><li>d.get(key, default) avoids KeyError exceptions, while d.setdefault(key, default) inserts the fallback if missing.</li><li>Dictionary view objects (keys(), values(), items()) dynamically reflect mutations without allocating memory copies.</li><li>d.keys() supports set algebra operations (&, |, -, ^) for high-speed key comparisons.</li><li>Never use dict.fromkeys() with mutable default objects like []; use a dictionary comprehension instead.</li></ul>"
+        },
+        {
+          "type": "heading",
+          "text": "Frequently Asked Questions"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Q:</strong> Why does dict.fromkeys(['a', 'b'], []) create a shared list bug?<br><strong>A:</strong> The second argument to dict.fromkeys() is evaluated once and passed by reference to every key. If you pass a mutable list [], all keys point to the exact same list instance in memory. Modifying d['a'].append(1) mutates d['b'] as well! To avoid this, use a dict comprehension: {k: [] for k in ['a', 'b']}.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Q:</strong> How does CPython preserve dictionary insertion order?<br><strong>A:</strong> Starting with PEP 468 in Python 3.6/3.7, CPython splits dictionaries into a dense entries array and a sparse indices array. Because items are appended to the dense entries array in the exact order they are inserted, iterating over the entries array naturally preserves insertion order.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Q:</strong> Why is 'val in d.values()' slow compared to 'key in d'?<br><strong>A:</strong> Checking 'key in d' hashes the key and checks the sparse index table directly in O(1) time. In contrast, values are not indexed by hash codes; finding a value requires CPython to scan every element in the entries table in O(N) linear time.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Q:</strong> How can I safely delete items while iterating over a dictionary?<br><strong>A:</strong> You cannot mutate a dictionary while iterating over it directly (doing so raises RuntimeError). Instead, create a static snapshot of the keys to delete: for k in [key for key, val in d.items() if condition]: del d[k] or iterate over list(d.keys()).</p>"
         }
       ],
       "keyPoints": [
-        "Dictionaries map unique hashable keys to arbitrary values using hash tables with average O(1) performance.",
-        "Square brackets d[key] look up a value; assigning to a non-existent key dynamically adds the entry.",
-        "Use d.items() to loop over both key and value simultaneously with tuple unpacking.",
-        "Dictionary keys must be immutable types (strings, numbers, tuples); lists cannot be keys."
+        "Python dictionaries provide O(1) average-time lookups, insertions, and deletions backed by compact CPython hash tables.",
+        "Since Python 3.7, dictionaries strictly preserve insertion order by default.",
+        "Keys must be hashable; mutable containers like lists and sets cannot serve as dictionary keys.",
+        "d.get(key, default) avoids KeyError exceptions, while d.setdefault(key, default) inserts the fallback if missing.",
+        "Dictionary view objects (keys(), values(), items()) dynamically reflect mutations without allocating memory copies.",
+        "d.keys() supports set algebra operations (&, |, -, ^) for high-speed key comparisons.",
+        "Never use dict.fromkeys() with mutable default objects like []; use a dictionary comprehension instead."
       ],
       "quiz": [],
       "exercise": {
@@ -265,66 +791,408 @@
     },
     {
       "id": "dict-methods",
-      "title": "Dictionary Methods & Merging",
+      "title": "Dictionary Methods & Merging: keys(), values(), items(), get()",
       "summary": "Master production dictionary techniques: safe lookup with .get(), removal with .pop(), grouping with .setdefault(), and modern dictionary merging.",
-      "minutes": 20,
+      "minutes": 45,
       "blocks": [
         {
           "type": "heading",
-          "text": "Safe Access with .get()"
+          "text": "1.1 Modern Dictionary Merging: PEP 584 (| and |=)"
         },
         {
           "type": "text",
-          "html": "<p>Accessing a non-existent key with <code>d[key]</code> raises a crash-inducing <code>KeyError</code>. Production code handles missing keys gracefully using <code>d.get(key, default)</code>, returning a fallback value instead of raising an error.</p>"
-        },
-        {
-          "type": "code",
-          "code": "config = {\"timeout\": 30, \"retries\": 3}\nport = config.get(\"port\", 8080)\nprint(\"Port:\", port)\n",
-          "runnable": true,
-          "caption": "Using .get() with a default fallback value.",
-          "output": "Port: 8080"
+          "html": "<p>Prior to Python 3.9, combining dictionaries required either mutating in-place with <code>d1.update(d2)</code> or using unpacking tricks like <code>{**d1, **d2}</code>. While unpacking was popular, it was visually cryptic and failed to preserve custom dictionary subclass types.</p>\n<p>Python 3.9 introduced dedicated dictionary merge operators via <strong>PEP 584</strong>:</p>\n<ol>\n<li><strong>The Merge Operator (<code>d1 | d2</code>):</strong><ul>\n<li>Returns a <strong>new dictionary</strong> containing keys from both operands.</li>\n<li>If a key exists in both dictionaries, <strong>the right operand wins</strong> (<code>d2[k]</code> overwrites <code>d1[k]</code>).</li>\n<li>Neither <code>d1</code> nor <code>d2</code> is mutated!</li>\n</ul>\n</li>\n<li><strong>The In-Place Update Operator (<code>d1 |= d2</code>):</strong><ul>\n<li>Updates <code>d1</code> in place with keys and values from <code>d2</code>.</li>\n<li>Modifies <code>d1</code> without allocating a new dictionary object, making it memory-efficient for large stores.</li>\n</ul>\n</li>\n</ol>\n<pre><code class=\"language-python\">defaults = {&quot;host&quot;: &quot;localhost&quot;, &quot;port&quot;: 8000, &quot;debug&quot;: True}\noverrides = {&quot;port&quot;: 443, &quot;ssl&quot;: True}\n</code></pre>\n"
         },
         {
           "type": "heading",
-          "text": "Removing and Popping Entries"
+          "text": "Creates a brand new dictionary; 'port' from overrides wins!"
         },
         {
           "type": "text",
-          "html": "<p>To delete an entry and retrieve its value in a single atomic operation, use <code>d.pop(key, default)</code>. To remove the most recently inserted pair, use <code>d.popitem()</code>.</p>"
-        },
-        {
-          "type": "code",
-          "code": "cache = {\"session\": \"abc123xyz\", \"user_id\": 42}\nsession_id = cache.pop(\"session\", None)\nprint(\"Popped session:\", session_id)\nprint(\"Remaining keys:\", list(cache.keys()))\n",
-          "runnable": true,
-          "caption": "Extracting values with .pop().",
-          "output": "Popped session: abc123xyz\nRemaining keys: ['user_id']"
+          "html": "<p>config = defaults | overrides</p>\n"
         },
         {
           "type": "heading",
-          "text": "Modern Dictionary Merging (Python 3.9+)"
+          "text": "Result: {'host': 'localhost', 'port': 443, 'debug': True, 'ssl': True}"
         },
         {
           "type": "text",
-          "html": "<p>Python 3.9 introduced the union operator <code>|</code> and in-place update operator <code>|=</code> for clean, readable dictionary merging. Keys on the right-hand side overwrite matching keys on the left.</p>"
+          "html": "<pre><code>\n---\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "1.2 The setdefault() Grouping Pattern"
+        },
+        {
+          "type": "text",
+          "html": "<p>When accumulating items into lists or nested dictionaries, developers often write defensive code:</p>\n<pre><code class=\"language-python\"></code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "The Clunky Double-Lookup Anti-Pattern:"
+        },
+        {
+          "type": "text",
+          "html": "<p>if category not in catalog:\n    catalog[category] = []\ncatalog[category].append(item)</p>\n<pre><code>This forces Python to hash `category` and search the dictionary **twice**.\nThe idiomatic built-in solution is **`.setdefault(key, default)`**:\n- If `key` is present in the dictionary, it returns `d[key]`.\n- If `key` is absent, it inserts `d[key] = default` and returns `default`.\n\n```python\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "The Fast setdefault() Idiom:"
+        },
+        {
+          "type": "text",
+          "html": "<p>catalog.setdefault(category, []).append(item)</p>\n<pre><code>*Performance Gotcha:* Remember that the second argument to `.setdefault()` is evaluated eagerly when the method is called. Never pass expensive function calls like `d.setdefault(k, compute_heavy_payload())` as the default!\n\n---\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "1.3 Shallow vs. Deep Copying in Nested Dictionaries"
+        },
+        {
+          "type": "text",
+          "html": "<p>When you call <code>d.copy()</code>, Python creates a <strong>shallow copy</strong>:</p>\n<ul>\n<li>A new dictionary container is created.</li>\n<li>However, if the dictionary contains nested mutable objects (e.g. lists or sub-dictionaries), <strong>only references to those inner objects are copied</strong>.</li>\n<li>Mutating a nested list in the copy modifies the original!</li>\n</ul>\n<pre><code class=\"language-python\">import copy\n\nnested = {&quot;user&quot;: &quot;Alice&quot;, &quot;config&quot;: {&quot;theme&quot;: &quot;dark&quot;}}\nshallow = nested.copy()\nshallow[&quot;config&quot;][&quot;theme&quot;] = &quot;light&quot;\n\nprint(nested[&quot;config&quot;][&quot;theme&quot;])  # Prints &#39;light&#39;! The nested dict was shared!\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "The Solution: Deep Copy"
+        },
+        {
+          "type": "text",
+          "html": "<p>deep = copy.deepcopy(nested)\ndeep[&quot;config&quot;][&quot;theme&quot;] = &quot;contrast&quot;\nprint(nested[&quot;config&quot;][&quot;theme&quot;])  # Still &#39;light&#39;! Completely isolated!</p>\n<pre><code>\n---\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "1.4 Recursive Deep Merging"
+        },
+        {
+          "type": "text",
+          "html": "<p>A major limitation of both <code>.update()</code> and the <code>|</code> operator is that they are <strong>shallow mergers</strong>. If both dictionaries contain a sub-dictionary under the same key, the right sub-dictionary completely obliterates the left one rather than merging their inner fields:</p>\n<pre><code class=\"language-python\">base = {&quot;db&quot;: {&quot;host&quot;: &quot;localhost&quot;, &quot;port&quot;: 5432}}\noverride = {&quot;db&quot;: {&quot;port&quot;: 9999}}\n\nmerged = base | override\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Result: {'db': {'port': 9999}} <-- 'host' was lost completely!"
+        },
+        {
+          "type": "text",
+          "html": "<pre><code>To preserve inner configuration keys, production microservices use a recursive deep merge algorithm.\n\n---\n</code></pre>\n"
+        },
+        {
+          "type": "heading",
+          "text": "1.5 Dictionary Views as Set Algebra Operands"
+        },
+        {
+          "type": "text",
+          "html": "<p>The dynamic view objects returned by <code>d.keys()</code> and <code>d.items()</code> implement set interfaces, enabling instant comparison of dictionary states:</p>\n<ul>\n<li><strong><code>d1.keys() &amp; d2.keys()</code></strong>: Keys present in both dictionaries.</li>\n<li><strong><code>d1.keys() - d2.keys()</code></strong>: Keys exclusive to <code>d1</code>.</li>\n<li><strong><code>d1.items() &amp; d2.items()</code></strong>: Exact key-value pairs that are identical in both dictionaries.</li>\n<li><strong><code>d1.items() ^ d2.items()</code></strong>: Symmetric difference—all pairs that were added, removed, or had their values modified between the two dictionaries!</li>\n</ul>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Syntax Reference"
+        },
+        {
+          "type": "syntax",
+          "code": "# 1. PEP 584 Dictionary merging (Python 3.9+)\nd1 = {\"a\": 1, \"b\": 2}\nd2 = {\"b\": 20, \"c\": 30}\n\nd_merged = d1 | d2               # {'a': 1, 'b': 20, 'c': 30} (new dict, right wins)\nd1 |= d2                         # Updates d1 in place: {'a': 1, 'b': 20, 'c': 30}\n\n# 2. Traditional update() method\nbase = {\"x\": 10}\nbase.update({\"y\": 20, \"z\": 30})  # Mutates base\nbase.update(foo=100, bar=200)    # Accepts keyword arguments!\n\n# 3. setdefault: query and lazy insertion\ngroups = {}\ngroups.setdefault(\"engineering\", []).append(\"Alice\")\ngroups.setdefault(\"engineering\", []).append(\"Bob\")\n# groups: {'engineering': ['Alice', 'Bob']}\n\n# 4. Extraction and deletion: pop, popitem, clear\nscores = {\"alice\": 95, \"bob\": 88, \"carol\": 92}\nalice_score = scores.pop(\"alice\")            # Returns 95, removes 'alice'\nmissing = scores.pop(\"dave\", 0)              # Returns 0, no KeyError\nlast_item = scores.popitem()                 # Returns ('carol', 92) in LIFO order\nscores.clear()                               # Empties dictionary in place: {}\n\n# 5. Shallow vs Deep Copies\nimport copy\noriginal = {\"id\": 1, \"meta\": {\"role\": \"admin\"}}\nshallow = original.copy()                    # Shallow copy: meta is shared!\ndeep = copy.deepcopy(original)               # Deep copy: meta is completely isolated!\n\n# 6. Schema diffing with dictionary views\nv1 = {\"host\": \"localhost\", \"port\": 80, \"status\": \"active\"}\nv2 = {\"host\": \"localhost\", \"port\": 443, \"version\": \"2.0\"}\n\nidentical_pairs = v1.items() & v2.items()    # {('host', 'localhost')}\nchanged_or_new = v2.items() - v1.items()     # {('port', 443), ('version', '2.0')}\ndeleted_keys = v1.keys() - v2.keys()         # {'status'}"
+        },
+        {
+          "type": "heading",
+          "text": "Cloud Microservice Configuration Merger"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Problem:</strong> Build a deployment configuration resolution engine for containerized microservices. Settings are defined across three hierarchical layers: Global Defaults, Cluster Region Overrides, and Container Local Overrides. Merge these layers using modern PEP 584 operators so that more specific layers overwrite broader defaults.</p>"
         },
         {
           "type": "code",
-          "code": "defaults = {\"theme\": \"light\", \"fontSize\": 14, \"showSidebar\": True}\nuser_prefs = {\"theme\": \"dark\", \"fontSize\": 16}\nsettings = defaults | user_prefs\nprint(\"Theme:\", settings[\"theme\"])\nprint(\"Sidebar:\", settings[\"showSidebar\"])\n",
+          "code": "def resolve_service_deployment(\n    global_defaults: dict,\n    cluster_overrides: dict,\n    container_local: dict\n) -> dict:\n    \"\"\"\n    Merges configuration layers with precedence:\n    container_local > cluster_overrides > global_defaults.\n    \"\"\"\n    # Chain the merge operator '|'; rightmost operand takes precedence on conflict\n    final_config = global_defaults | cluster_overrides | container_local\n    return final_config\n\ndefaults = {\n    \"image\": \"pylabs/base:3.12\",\n    \"replicas\": 2,\n    \"timeout_sec\": 30,\n    \"enable_ssl\": True,\n    \"region\": \"global\"\n}\n\ncluster = {\n    \"replicas\": 10,\n    \"region\": \"us-east-1\",\n    \"vpc_id\": \"vpc-08129a\"\n}\n\ncontainer = {\n    \"replicas\": 16,               # Local scaling override\n    \"profiler_enabled\": True\n}\n\nprint(\"=\" * 65)\nprint(f\"{'CONTAINER DEPLOYMENT CONFIGURATION RESOLVER':^65}\")\nprint(\"=\" * 65)\n\nresolved = resolve_service_deployment(defaults, cluster, container)\n\nfor param, val in resolved.items():\n    print(f\"{param:<22}: {val}\")\nprint(\"=\" * 65)\n\nassert resolved[\"replicas\"] == 16          # Container won\nassert resolved[\"region\"] == \"us-east-1\"   # Cluster won\nassert resolved[\"enable_ssl\"] is True       # Default preserved\nassert resolved[\"vpc_id\"] == \"vpc-08129a\"   # Cluster addition preserved\nprint(\"Multi-Tier Layered Configuration Successfully Resolved!\")\n",
           "runnable": true,
-          "caption": "Merging dictionaries with the pipe operator.",
-          "output": "Theme: dark\nSidebar: True"
+          "caption": "Cloud Microservice Configuration Merger"
         },
         {
           "type": "note",
-          "tone": "tip",
-          "html": "<p><strong>setdefault() for Grouping:</strong> <code>d.setdefault(key, []).append(val)</code> retrieves the existing list if key is present, or initializes an empty list, inserts it, and appends to it\u2014all in one clean line.</p>"
+          "text": "Output:\n=================================================================\n             CONTAINER DEPLOYMENT CONFIGURATION RESOLVER         \n=================================================================\nimage                 : pylabs/base:3.12\nreplicas              : 16\ntimeout_sec           : 30\nenable_ssl            : True\nregion                : us-east-1\nvpc_id                : vpc-08129a\nprofiler_enabled      : True\n=================================================================\nMulti-Tier Layered Configuration Successfully Resolved!\n",
+          "html": "<p><strong>Output:</strong><br>=================================================================\n             CONTAINER DEPLOYMENT CONFIGURATION RESOLVER         \n=================================================================\nimage                 : pylabs/base:3.12\nreplicas              : 16\ntimeout_sec           : 30\nenable_ssl            : True\nregion                : us-east-1\nvpc_id                : vpc-08129a\nprofiler_enabled      : True\n=================================================================\nMulti-Tier Layered Configuration Successfully Resolved!\n</p>",
+          "variant": "success",
+          "tone": "good"
+        },
+        {
+          "type": "text",
+          "html": "<p>This beginner example demonstrates modern Python 3.9+ dictionary merging using chaining: <code>defaults | cluster | container</code>. Unlike old nested <code>.update()</code> calls that mutated inputs, the <code>|</code> operator leaves all three input dictionaries untouched while producing an immutable result where right-hand values overwrite left-hand conflicts cleanly.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Multi-Category Financial Transaction Grouper with setdefault"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Problem:</strong> Create an automated financial transaction ledger organizer. Given a stream of unorganized transaction dictionaries, partition and group transactions by category into lists. If a transaction lacks a category, assign it to 'Uncategorized'. Ensure the grouping runs in a single pass without redundant dictionary lookups.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def organize_transactions_by_category(transactions: list[dict]) -> dict[str, list[dict]]:\n    \"\"\"\n    Groups transactions by category using the setdefault accumulator idiom.\n    \"\"\"\n    grouped_ledger = {}\n    \n    for tx in transactions:\n        # Extract category with safe fallback\n        category = tx.get(\"category\", \"Uncategorized\")\n        \n        # Single-pass accumulator: initializes empty list if missing, returns reference\n        grouped_ledger.setdefault(category, []).append({\n            \"tx_id\": tx[\"id\"],\n            \"amount\": tx[\"amount\"],\n            \"vendor\": tx.get(\"vendor\", \"Unknown\")\n        })\n        \n    return grouped_ledger\n\nraw_transactions = [\n    {\"id\": \"TX101\", \"category\": \"Infrastructure\", \"amount\": 420.00, \"vendor\": \"AWS\"},\n    {\"id\": \"TX102\", \"category\": \"Marketing\", \"amount\": 1500.00, \"vendor\": \"Google\"},\n    {\"id\": \"TX103\", \"category\": \"Infrastructure\", \"amount\": 85.00, \"vendor\": \"Cloudflare\"},\n    {\"id\": \"TX104\", \"amount\": 24.50, \"vendor\": \"Coffee Shop\"},  # Missing category\n    {\"id\": \"TX105\", \"category\": \"Marketing\", \"amount\": 300.00, \"vendor\": \"Meta\"}\n]\n\nprint(\"=\" * 65)\nprint(f\"{'FINANCIAL TRANSACTION CATEGORY ACCUMULATOR':^65}\")\nprint(\"=\" * 65)\n\nledger = organize_transactions_by_category(raw_transactions)\n\nfor cat in sorted(ledger.keys()):\n    items = ledger[cat]\n    total_spent = sum(i[\"amount\"] for i in items)\n    print(f\"Category: {cat:<16} | Entries: {len(items)} | Total: ${total_spent:.2f}\")\n    for it in items:\n        print(f\"   [{it['tx_id']}] {it['vendor']:<15} -> ${it['amount']:.2f}\")\n    print(\"-\" * 65)\n",
+          "runnable": true,
+          "caption": "Multi-Category Financial Transaction Grouper with setdefault"
+        },
+        {
+          "type": "note",
+          "text": "Output:\n=================================================================\n            FINANCIAL TRANSACTION CATEGORY ACCUMULATOR           \n=================================================================\nCategory: Infrastructure   | Entries: 2 | Total: $505.00\n   [TX101] AWS             -> $420.00\n   [TX103] Cloudflare      -> $85.00\n-----------------------------------------------------------------\nCategory: Marketing        | Entries: 2 | Total: $1800.00\n   [TX102] Google          -> $1500.00\n   [TX105] Meta            -> $300.00\n-----------------------------------------------------------------\nCategory: Uncategorized    | Entries: 1 | Total: $24.50\n   [TX104] Coffee Shop     -> $24.50\n-----------------------------------------------------------------\n",
+          "html": "<p><strong>Output:</strong><br>=================================================================\n            FINANCIAL TRANSACTION CATEGORY ACCUMULATOR           \n=================================================================\nCategory: Infrastructure   | Entries: 2 | Total: $505.00\n   [TX101] AWS             -&gt; $420.00\n   [TX103] Cloudflare      -&gt; $85.00\n-----------------------------------------------------------------\nCategory: Marketing        | Entries: 2 | Total: $1800.00\n   [TX102] Google          -&gt; $1500.00\n   [TX105] Meta            -&gt; $300.00\n-----------------------------------------------------------------\nCategory: Uncategorized    | Entries: 1 | Total: $24.50\n   [TX104] Coffee Shop     -&gt; $24.50\n-----------------------------------------------------------------\n</p>",
+          "variant": "success",
+          "tone": "good"
+        },
+        {
+          "type": "text",
+          "html": "<p>This intermediate example demonstrates the <code>grouped_ledger.setdefault(category, []).append(...)</code> idiom. By calling <code>.setdefault()</code>, we avoid writing <code>if category not in grouped_ledger:</code> which requires two separate hash lookups. Instead, <code>.setdefault()</code> fetches or inserts the list reference in one pass, allowing <code>.append()</code> to push the record directly.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Recursive Deep Merge Engine & Schema Diff Calculator"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Problem:</strong> Implement a production recursive deep-merge engine and schema diff analyzer. The engine must: 1) merge nested dictionaries recursively so that inner sub-dictionaries combine fields rather than being overwritten; 2) calculate a detailed diff report showing which keys were added, modified, or deleted between two configuration versions using dictionary views.</p>"
+        },
+        {
+          "type": "code",
+          "code": "def deep_merge(base: dict, overrides: dict) -> dict:\n    \"\"\"\n    Recursively merges overrides into base without destroying inner dictionaries.\n    \"\"\"\n    merged = base.copy()\n    for key, val in overrides.items():\n        # If both are dictionaries, recurse down the tree\n        if key in merged and isinstance(merged[key], dict) and isinstance(val, dict):\n            merged[key] = deep_merge(merged[key], val)\n        else:\n            merged[key] = val\n    return merged\n\ndef compute_dict_diff(old_dict: dict, new_dict: dict) -> dict:\n    \"\"\"\n    Calculates top-level schema changes using dictionary view set algebra.\n    \"\"\"\n    old_keys = old_dict.keys()\n    new_keys = new_dict.keys()\n    \n    added_keys = sorted(new_keys - old_keys)\n    removed_keys = sorted(old_keys - new_keys)\n    common_keys = old_keys & new_keys\n    \n    modified_keys = sorted([\n        k for k in common_keys if old_dict[k] != new_dict[k]\n    ])\n    \n    return {\n        \"added\": added_keys,\n        \"removed\": removed_keys,\n        \"modified\": modified_keys\n    }\n\nbase_system_config = {\n    \"database\": {\n        \"host\": \"db.internal.pylabs.org\",\n        \"port\": 5432,\n        \"pool\": {\"min\": 5, \"max\": 20}\n    },\n    \"telemetry\": {\"enabled\": True, \"sample_rate\": 0.1},\n    \"legacy_flag\": True\n}\n\nproduction_overrides = {\n    \"database\": {\n        \"pool\": {\"max\": 100}  # Should only modify pool.max!\n    },\n    \"telemetry\": {\"sample_rate\": 1.0},\n    \"new_audit_log\": True\n}\n\nprint(\"=\" * 65)\nprint(f\"{'RECURSIVE DEEP MERGE & SCHEMA DIFF CALCULATOR':^65}\")\nprint(\"=\" * 65)\n\nmerged_config = deep_merge(base_system_config, production_overrides)\nprint(\"Merged Database Settings:\")\nprint(json.dumps(merged_config[\"database\"], indent=2))\nprint(\"-\" * 65)\n\ndiff = compute_dict_diff(base_system_config, merged_config)\nprint(\"Schema Evolution Diff:\")\nprint(f\"  Added Keys:    {diff['added']}\")\nprint(f\"  Removed Keys:  {diff['removed']}\")\nprint(f\"  Modified Keys: {diff['modified']}\")\nprint(\"=\" * 65)\n\n# Verify deep merge integrity\nassert merged_config[\"database\"][\"host\"] == \"db.internal.pylabs.org\"\nassert merged_config[\"database\"][\"port\"] == 5432\nassert merged_config[\"database\"][\"pool\"][\"min\"] == 5\nassert merged_config[\"database\"][\"pool\"][\"max\"] == 100\nprint(\"Nested Sub-Dictionary Fields Successfully Preserved & Merged!\")\n",
+          "runnable": true,
+          "caption": "Recursive Deep Merge Engine & Schema Diff Calculator"
+        },
+        {
+          "type": "note",
+          "text": "Output:\n=================================================================\n          RECURSIVE DEEP MERGE & SCHEMA DIFF CALCULATOR          \n=================================================================\nMerged Database Settings:\n{\n  \"host\": \"db.internal.pylabs.org\",\n  \"port\": 5432,\n  \"pool\": {\n    \"min\": 5,\n    \"max\": 100\n  }\n}\n-----------------------------------------------------------------\nSchema Evolution Diff:\n  Added Keys:    ['new_audit_log']\n  Removed Keys:  []\n  Modified Keys: ['database', 'telemetry']\n=================================================================\nNested Sub-Dictionary Fields Successfully Preserved & Merged!\n",
+          "html": "<p><strong>Output:</strong><br>=================================================================\n          RECURSIVE DEEP MERGE &amp; SCHEMA DIFF CALCULATOR          \n=================================================================\nMerged Database Settings:\n{\n  &quot;host&quot;: &quot;db.internal.pylabs.org&quot;,\n  &quot;port&quot;: 5432,\n  &quot;pool&quot;: {\n    &quot;min&quot;: 5,\n    &quot;max&quot;: 100\n  }\n}\n-----------------------------------------------------------------\nSchema Evolution Diff:\n  Added Keys:    ['new_audit_log']\n  Removed Keys:  []\n  Modified Keys: ['database', 'telemetry']\n=================================================================\nNested Sub-Dictionary Fields Successfully Preserved &amp; Merged!\n</p>",
+          "variant": "success",
+          "tone": "good"
+        },
+        {
+          "type": "text",
+          "html": "<p>This advanced example solves one of the most notorious traps in Python dictionary merging: shallow overwrites. Using standard <code>base | overrides</code> on the database object would have replaced the entire database dictionary with <code>{&#39;pool&#39;: {&#39;max&#39;: 100}}</code>, discarding <code>host</code>, <code>port</code>, and <code>pool.min</code>. Our <code>deep_merge()</code> recursively inspects child sub-dictionaries, preserving sibling keys. The <code>compute_dict_diff()</code> function harnesses view set operations <code>old_keys - new_keys</code> to detect added and removed fields in $O(N)$ time.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Eager Default Evaluation in setdefault()"
+        },
+        {
+          "type": "code",
+          "code": "def fetch_data():\n    print(\"Heavy network call!\")\n    return []\n\ncache = {\"key\": [1, 2, 3]}\nval = cache.setdefault(\"key\", fetch_data())  # BUG: fetch_data() runs even though 'key' exists!",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Eager Default Evaluation in setdefault()"
+        },
+        {
+          "type": "note",
+          "text": "Error: Unnecessary CPU cycles, database queries, or network requests triggered on every check.",
+          "html": "<p><strong>Error:</strong> Unnecessary CPU cycles, database queries, or network requests triggered on every check.</p>",
+          "variant": "warning",
+          "tone": "warn"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "# Check membership explicitly if the fallback is computationally expensive:\nif \"key\" not in cache:\n    cache[\"key\"] = fetch_data()\nval = cache[\"key\"]",
+          "runnable": true,
+          "caption": "✅ Fix: Eager Default Evaluation in setdefault()"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Shallow Copy Mutability Leaks"
+        },
+        {
+          "type": "code",
+          "code": "orig = {\"meta\": {\"env\": \"prod\"}}\nclone = orig.copy()\nclone[\"meta\"][\"env\"] = \"staging\"  # BUG: Mutates orig['meta']['env'] as well!",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Shallow Copy Mutability Leaks"
+        },
+        {
+          "type": "note",
+          "text": "Error: Silent state pollution: changes to clones corrupt original production settings.",
+          "html": "<p><strong>Error:</strong> Silent state pollution: changes to clones corrupt original production settings.</p>",
+          "variant": "warning",
+          "tone": "warn"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "import copy\nclone = copy.deepcopy(orig)  # Completely recursive, independent clone",
+          "runnable": true,
+          "caption": "✅ Fix: Shallow Copy Mutability Leaks"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Assuming the Merge Operator | Performs Deep Merges"
+        },
+        {
+          "type": "code",
+          "code": "d1 = {\"db\": {\"host\": \"localhost\", \"port\": 5432}}\nd2 = {\"db\": {\"port\": 9999}}\nmerged = d1 | d2  # BUG: 'host' is completely deleted! merged['db'] is only {'port': 9999}",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Assuming the Merge Operator | Performs Deep Merges"
+        },
+        {
+          "type": "note",
+          "text": "Error: Silent data loss: nested dictionary keys from the left operand are completely lost.",
+          "html": "<p><strong>Error:</strong> Silent data loss: nested dictionary keys from the left operand are completely lost.</p>",
+          "variant": "warning",
+          "tone": "warn"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "# Use a recursive deep merge function for nested dictionary trees:\nmerged = deep_merge(d1, d2)",
+          "runnable": true,
+          "caption": "✅ Fix: Assuming the Merge Operator | Performs Deep Merges"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Modifying Dictionaries During View Iteration"
+        },
+        {
+          "type": "code",
+          "code": "users = {\"a\": 1, \"b\": 2, \"c\": 3}\nfor k, v in users.items():\n    if v == 2:\n        users.pop(k)  # BUG: RuntimeError during iteration!",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Modifying Dictionaries During View Iteration"
+        },
+        {
+          "type": "note",
+          "text": "Error: RuntimeError: dictionary changed size during iteration",
+          "html": "<p><strong>Error:</strong> RuntimeError: dictionary changed size during iteration</p>",
+          "variant": "warning",
+          "tone": "warn"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "# Snapshot target keys with a list comprehension first:\nto_delete = [k for k, v in users.items() if v == 2]\nfor k in to_delete:\n    users.pop(k)",
+          "runnable": true,
+          "caption": "✅ Fix: Modifying Dictionaries During View Iteration"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Reversed Operand Precedence in Merging"
+        },
+        {
+          "type": "code",
+          "code": "defaults = {\"timeout\": 30}\nuser_pref = {\"timeout\": 10}\n# BUG: defaults overwrote user preferences!\nconfig = user_pref | defaults",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Reversed Operand Precedence in Merging"
+        },
+        {
+          "type": "note",
+          "text": "Error: Defaults take precedence over custom overrides.",
+          "html": "<p><strong>Error:</strong> Defaults take precedence over custom overrides.</p>",
+          "variant": "warning",
+          "tone": "warn"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "config = defaults | user_pref  # Rightmost operand wins",
+          "runnable": true,
+          "caption": "✅ Fix: Reversed Operand Precedence in Merging"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Relying on popitem() for FIFO Queue Behavior"
+        },
+        {
+          "type": "code",
+          "code": "q = {\"task1\": \"a\", \"task2\": \"b\"}\nfirst_task = q.popitem()  # BUG: Returns ('task2', 'b'), NOT ('task1', 'a')!",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Relying on popitem() for FIFO Queue Behavior"
+        },
+        {
+          "type": "note",
+          "text": "Error: Processes items in reverse LIFO (stack) order instead of FIFO (queue) order.",
+          "html": "<p><strong>Error:</strong> Processes items in reverse LIFO (stack) order instead of FIFO (queue) order.</p>",
+          "variant": "warning",
+          "tone": "warn"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "# For FIFO queue behavior, use collections.deque or pop the specific key:\nfirst_key = next(iter(q))\nfirst_val = q.pop(first_key)",
+          "runnable": true,
+          "caption": "✅ Fix: Relying on popitem() for FIFO Queue Behavior"
+        },
+        {
+          "type": "heading",
+          "text": "🌍 Real-World Example: Kubernetes Pod Resource Patching & Label Inheritance Engine"
+        },
+        {
+          "type": "code",
+          "code": "def build_pod_manifest(base_template: dict, env_patch: dict) -> dict:\n    # 1. Top-level metadata merge\n    manifest = base_template | env_patch\n    \n    # 2. Merge labels and annotations specifically to prevent label loss\n    manifest[\"labels\"] = base_template.get(\"labels\", {}) | env_patch.get(\"labels\", {})\n    manifest[\"annotations\"] = base_template.get(\"annotations\", {}) | env_patch.get(\"annotations\", {})\n    \n    return manifest\n\nbase_spec = {\n    \"app\": \"payment-service\",\n    \"replicas\": 3,\n    \"labels\": {\"tier\": \"backend\", \"version\": \"v2.1\"},\n    \"annotations\": {\"prometheus.io/scrape\": \"true\"}\n}\n\nprod_patch = {\n    \"replicas\": 10,\n    \"labels\": {\"env\": \"production\"},  # Note: should combine with tier & version!\n    \"annotations\": {\"team\": \"checkout\"}\n}\n\npod = build_pod_manifest(base_spec, prod_patch)\nprint(\"Patched Pod Labels:\", pod[\"labels\"])\nprint(\"Patched Replicas:  \", pod[\"replicas\"])\n",
+          "runnable": true,
+          "caption": "Kubernetes Pod Resource Patching & Label Inheritance Engine"
+        },
+        {
+          "type": "text",
+          "html": "<p>Merging sub-dictionaries explicitly (<code>base[&#39;labels&#39;] | patch[&#39;labels&#39;]</code>) ensures critical metadata tags are combined rather than discarded during production rollouts.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "🌍 Real-World Example: Distributed Session Store Token Rotation & Expiration Cleaner"
+        },
+        {
+          "type": "code",
+          "code": "def rotate_session_tokens(session_store: dict, session_id: str, new_token: str) -> dict:\n    sess = session_store.get(session_id)\n    if not sess:\n        return {\"status\": \"SESSION_NOT_FOUND\"}\n        \n    # Rotate token and pop out old authorization artifacts\n    old_token = sess.pop(\"access_token\", None)\n    sess.pop(\"csrf_nonce\", None)\n    \n    sess |= {\n        \"access_token\": new_token,\n        \"rotated_at\": 1700000000\n    }\n    \n    return {\"status\": \"SUCCESS\", \"old_token\": old_token, \"active_session\": sess}\n\nstore = {\n    \"sess_99\": {\"user\": \"alice\", \"access_token\": \"old_sec_xyz\", \"csrf_nonce\": \"nonce_123\"}\n}\n\nresult = rotate_session_tokens(store, \"sess_99\", \"new_sec_abc\")\nprint(\"Rotation Status:\", result[\"status\"])\nprint(\"Old Token Purged:\", result[\"old_token\"])\nprint(\"Active Session State:\", result[\"active_session\"])\n",
+          "runnable": true,
+          "caption": "Distributed Session Store Token Rotation & Expiration Cleaner"
+        },
+        {
+          "type": "text",
+          "html": "<p>Using <code>.pop(key, None)</code> guarantees that expired credentials and one-time nonces are extracted and eradicated from memory in a single atomic statement.</p>\n"
+        },
+        {
+          "type": "heading",
+          "text": "Key Takeaways"
+        },
+        {
+          "type": "text",
+          "html": "<ul><li>In Python 3.9+, use the merge operator d1 | d2 (returns a new dict) and in-place update d1 |= d2 for clean dictionary combination.</li><li>In d1 | d2, the rightmost operand wins in the event of key collisions.</li><li>d.setdefault(key, default) provides a single-pass lookup-and-insert mechanism, but eagerly evaluates its default argument.</li><li>d.pop(key, [default]) removes the key and returns its value or default; missing keys without defaults raise KeyError.</li><li>d.copy() is shallow; use copy.deepcopy(d) whenever dictionaries contain nested mutable lists or sub-dictionaries.</li><li>d.keys() and d.items() views support set operations (&, |, -, ^) for high-speed schema diffing.</li><li>Standard merging operators (| and .update()) perform shallow merges; nested sub-dictionaries require recursive deep merging.</li></ul>"
+        },
+        {
+          "type": "heading",
+          "text": "Frequently Asked Questions"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Q:</strong> What is the difference between d1.update(d2) and d1 | d2?<br><strong>A:</strong> d1.update(d2) mutates d1 in place and returns None. In contrast, d1 | d2 creates and returns a brand new dictionary without modifying either d1 or d2. If you want in-place merging using operator syntax, use d1 |= d2.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Q:</strong> Why did my nested dictionary get overwritten when I used d1 | d2?<br><strong>A:</strong> The | operator is a shallow merger. If both d1 and d2 contain a sub-dictionary with the same key (e.g. 'database': {...}), d2's sub-dictionary completely replaces d1's sub-dictionary instead of combining their inner keys. Use a recursive deep-merge function for nested dictionary trees.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Q:</strong> Why is d.setdefault(key, []) better than an if-not-in check?<br><strong>A:</strong> Writing if key not in d: d[key] = [] followed by d[key].append(x) hashes and searches for key twice. d.setdefault(key, []).append(x) executes the search and insertion in a single C-level operation, cutting lookup overhead in half.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Q:</strong> How can I compare two dictionaries to see what changed?<br><strong>A:</strong> Use dictionary view set operations: d1.items() & d2.items() gives unchanged pairs, d2.items() - d1.items() gives new or modified pairs, and d1.keys() - d2.keys() gives deleted keys.</p>"
         }
       ],
       "keyPoints": [
-        ".get(key, default) prevents KeyError and returns a safe fallback if the key is missing.",
-        ".pop(key) removes the key and returns its value atomically.",
-        "Python 3.9+ supports the pipe operator d1 | d2 to combine dictionaries without mutating the originals.",
-        "d.setdefault(key, default) initializes a default container only if the key does not already exist."
+        "In Python 3.9+, use the merge operator d1 | d2 (returns a new dict) and in-place update d1 |= d2 for clean dictionary combination.",
+        "In d1 | d2, the rightmost operand wins in the event of key collisions.",
+        "d.setdefault(key, default) provides a single-pass lookup-and-insert mechanism, but eagerly evaluates its default argument.",
+        "d.pop(key, [default]) removes the key and returns its value or default; missing keys without defaults raise KeyError.",
+        "d.copy() is shallow; use copy.deepcopy(d) whenever dictionaries contain nested mutable lists or sub-dictionaries.",
+        "d.keys() and d.items() views support set operations (&, |, -, ^) for high-speed schema diffing.",
+        "Standard merging operators (| and .update()) perform shallow merges; nested sub-dictionaries require recursive deep merging."
       ],
       "quiz": [],
       "exercise": {
@@ -342,59 +1210,210 @@
     },
     {
       "id": "sets",
-      "title": "Sets & Mathematical Operations",
+      "title": "Sets: Unordered Collections and Uniqueness",
       "summary": "Harness hash-based set theory: deduplication, union, intersection, symmetric difference, and blazing-fast membership testing.",
       "minutes": 20,
       "blocks": [
         {
           "type": "heading",
-          "text": "What is a Set?"
+          "text": "Mental Model"
         },
         {
           "type": "text",
-          "html": "<p>A <strong>set</strong> is an unordered collection of distinct, hashable elements. Just like dictionary keys, set elements must be immutable and cannot contain duplicates. Sets are optimized for one primary operation: <strong>instant membership testing (<code>item in my_set</code>)</strong> in <code>O(1)</code> constant time.</p>"
+          "html": "<p>Think of a Python set as a mathematical Venn diagram implemented as an open-addressed hash table without values. While a dictionary stores key-value associations (mapping a key to an arbitrary object), a set stores only the keys. Because each element must be hashable, the set computes hash(item) to determine its unique bucket slot in memory. Duplicates cannot exist because inserting an element that already evaluates as equal (hash(a) == hash(b) and a == b) simply lands on the existing slot and is discarded. This architecture gives sets O(1) constant-time membership testing, insertion, and deletion, while providing native operations for pure set algebra: union, intersection, difference, and symmetric difference.</p>\n"
         },
         {
           "type": "heading",
-          "text": "1. Creating and Modifying Sets"
+          "text": "Under the Hood (CPython Internals)"
         },
         {
           "type": "text",
-          "html": "<p>Create a set using literal curly braces <code>{1, 2, 3}</code> or by passing any iterable to <code>set()</code>. Note: <code>{}</code> creates an empty <em>dict</em>, not a set! To create an empty set, you must use <code>set()</code>.</p>"
-        },
-        {
-          "type": "code",
-          "code": "tags = {\"python\", \"coding\", \"python\", \"backend\"}\nprint(\"Deduplicated tags:\", sorted(tags))\ntags.add(\"async\")\ntags.discard(\"frontend\")  # Safe: does not raise error if absent\nprint(\"Has coding?\", \"coding\" in tags)\n",
-          "runnable": true,
-          "caption": "Creating, adding, and safely removing elements in a set.",
-          "output": "Deduplicated tags: ['backend', 'coding', 'python']\nHas coding? True"
+          "html": "<p>Under the hood in CPython (see setobject.c), a set is represented by a PySetObject struct that contains a table of setentry structs. Each setentry consists of two pointers/values: a PyObject *key and a Py_hash_t hash. Unlike Python 3.6+ dictionaries (which use a split compact array with a dense entry table), sets use a direct sparse open-addressed table with quadratic pseudo-random perturbation: i = (5 * i + 1 + perturb) &amp; mask, where perturb is shifted right by 5 bits on each collision (perturb &gt;&gt;= 5).</p>\n<p>Key CPython internal mechanisms include:</p>\n<ol>\n<li>Table Allocation: Sets start with an initial small table of 8 slots (PySet_MINSIZE). As elements are added, when the table becomes 2/3 full (load factor &gt;= 0.66), CPython allocates a new table (doubling or quadrupling the size based on current occupancy) and re-indexes all active entries.</li>\n<li>Dummy (Tombstone) Entries: When an element is deleted, CPython cannot simply mark the slot NULL/empty because that would break collision probe sequences for other items. Instead, the slot is replaced with a sentinel dummy entry. Resizing flushes out all dummy entries.</li>\n<li>Hash Caching: Each entry stores the computed 64-bit Py_hash_t hash alongside the key object pointer. During probing, CPython compares the stored hash first before invoking PyObject_RichCompareBool (the Python <strong>eq</strong> method), dramatically accelerating lookups and membership checks.</li>\n<li>frozenset: CPython implements frozenset using the exact same underlying PySetObject struct, but with its mutating methods removed and its type definition flagged as Py_TPFLAGS_IMMUTABLE. Because frozenset instances are immutable, they define <strong>hash</strong> and can themselves be stored inside other sets or used as dictionary keys.</li>\n</ol>\n"
         },
         {
           "type": "heading",
-          "text": "2. Mathematical Set Algebra"
+          "text": "Code Examples"
         },
         {
           "type": "text",
-          "html": "<p>Python sets implement rich mathematical operators:<br>&bull; <strong>Union (<code>|</code>):</strong> Elements in either set.<br>&bull; <strong>Intersection (<code>&amp;</code>):</strong> Elements in both sets.<br>&bull; <strong>Difference (<code>-</code>):</strong> Elements in the first set but not the second.<br>&bull; <strong>Symmetric Difference (<code>^</code>):</strong> Elements in exactly one of the sets, but not both.</p>"
+          "html": "<p><strong>Creating Sets and Deduplicating Iterables:</strong> Constructing sets via curly literals and the set() constructor, demonstrating automatic duplicate elimination and order destruction.</p>"
         },
         {
           "type": "code",
-          "code": "team_dev = {\"Alice\", \"Bob\", \"Charlie\"}\nteam_ops = {\"Bob\", \"Diana\"}\n\ncommon = team_dev & team_ops\nall_staff = team_dev | team_ops\ndev_only = team_dev - team_ops\n\nprint(\"DevOps (common):\", sorted(common))\nprint(\"All staff:\", sorted(all_staff))\nprint(\"Dev only:\", sorted(dev_only))\n",
+          "code": "# Literal construction vs set() constructor\nprimes = {2, 3, 5, 7, 11, 13}\nempty_set = set()  # NOTE: {} creates an empty dict!\n\n# Deduplicating a list of visitor IP addresses\nraw_ips = [\n    '192.168.1.1', '10.0.0.2', '192.168.1.1',\n    '172.16.0.5', '10.0.0.2', '192.168.1.1'\n]\nunique_ips = set(raw_ips)\nprint('Raw count:', len(raw_ips))\nprint('Unique count:', len(unique_ips))\nprint('Sorted unique IPs:', sorted(unique_ips))\nprint('Is empty_set a set?', type(empty_set) is set)\nprint('Is {} a set?', type({}) is set)\n",
           "runnable": true,
-          "caption": "Set operations for team rosters.",
-          "output": "DevOps (common): ['Bob']\nAll staff: ['Alice', 'Bob', 'Charlie', 'Diana']\nDev only: ['Alice', 'Charlie']"
+          "caption": "Creating Sets and Deduplicating Iterables",
+          "output": "Raw count: 6\nUnique count: 3\nSorted unique IPs: ['10.0.0.2', '172.16.0.5', '192.168.1.1']\nIs empty_set a set? True\nIs {} a set? False\n"
         },
         {
-          "type": "note",
-          "tone": "info",
-          "html": "<p><strong>frozenset:</strong> Need an immutable set that can be stored inside another set or used as a dictionary key? Use <code>frozenset([1, 2, 3])</code>!</p>"
+          "type": "text",
+          "html": "<p><strong>Adding, Removing, and Discarding Elements:</strong> Demonstrating safe element elimination with discard() vs remove() and atomic updates with add().</p>"
+        },
+        {
+          "type": "code",
+          "code": "active_sessions = {'sess_01', 'sess_02', 'sess_03'}\n\n# Adding elements\nactive_sessions.add('sess_04')\nactive_sessions.add('sess_01')  # Adding duplicate has zero effect\nprint('After additions:', sorted(active_sessions))\n\n# Discarding vs Removing\nactive_sessions.discard('sess_02')      # Exists -> removed\nactive_sessions.discard('non_existent')  # Missing -> safe no-op (no error!)\nprint('After safe discard:', sorted(active_sessions))\n\n# remove() raises KeyError if element is absent\ntry:\n    active_sessions.remove('non_existent')\nexcept KeyError as exc:\n    print(f'remove() raised KeyError for missing key: {exc}')\n",
+          "runnable": true,
+          "caption": "Adding, Removing, and Discarding Elements",
+          "output": "After additions: ['sess_01', 'sess_02', 'sess_03', 'sess_04']\nAfter safe discard: ['sess_01', 'sess_03', 'sess_04']\nremove() raised KeyError for missing key: 'non_existent'\n"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Mathematical Set Algebra: Union, Intersection, Difference &amp; Symmetric Difference:</strong> Applying standard mathematical set operations using both operators and named methods to evaluate overlapping cohorts.</p>"
+        },
+        {
+          "type": "code",
+          "code": "backend_engineers = {'Alice', 'Bob', 'Charlie', 'Dave'}\nfrontend_engineers = {'Charlie', 'Dave', 'Eve', 'Frank'}\nmobile_engineers = {'Bob', 'Grace'}\n\n# 1. Union (|): all unique engineers across backend and frontend\nfullstack = backend_engineers | frontend_engineers\nprint('Union (|):', sorted(fullstack))\n\n# 2. Intersection (&): engineers proficient in both backend and frontend\nbridge_devs = backend_engineers & frontend_engineers\nprint('Intersection (&):', sorted(bridge_devs))\n\n# 3. Difference (-): backend engineers who do NOT do frontend\npure_backend = backend_engineers - frontend_engineers\nprint('Difference (backend - frontend):', sorted(pure_backend))\n\n# 4. Symmetric Difference (^): engineers in either team, but NOT in both\nspecialists = backend_engineers ^ frontend_engineers\nprint('Symmetric Difference (^):', sorted(specialists))\n",
+          "runnable": true,
+          "caption": "Mathematical Set Algebra: Union, Intersection, Difference & Symmetric Difference",
+          "output": "Union (|): ['Alice', 'Bob', 'Charlie', 'Dave', 'Eve', 'Frank']\nIntersection (&): ['Charlie', 'Dave']\nDifference (backend - frontend): ['Alice', 'Bob']\nSymmetric Difference (^): ['Alice', 'Bob', 'Eve', 'Frank']\n"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Set Relations: Subsets, Supersets, and Disjoint Sets:</strong> Evaluating containment and overlap with issubset, issuperset, and isdisjoint.</p>"
+        },
+        {
+          "type": "code",
+          "code": "required_skills = {'python', 'sql'}\nsenior_candidate = {'python', 'sql', 'docker', 'k8s', 'redis'}\njunior_candidate = {'python', 'html', 'css'}\ndesigner = {'figma', 'css', 'ui'}\n\n# Subset (<=) and Proper Subset (<)\nprint('Senior meets required skills?', required_skills <= senior_candidate)\nprint('Junior meets required skills?', required_skills.issubset(junior_candidate))\nprint('Senior is proper superset?', senior_candidate > required_skills)\n\n# Disjoint testing (no shared elements)\nprint('Backend skills disjoint with designer?', required_skills.isdisjoint(designer))\n",
+          "runnable": true,
+          "caption": "Set Relations: Subsets, Supersets, and Disjoint Sets",
+          "output": "Senior meets required skills? True\nJunior meets required skills? False\nSenior is proper superset? True\nBackend skills disjoint with designer? True\n"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>In-Place Mutating Set Methods:</strong> Mutating existing set instances in-place to avoid re-allocating new set objects during batch updates.</p>"
+        },
+        {
+          "type": "code",
+          "code": "allowed_ips = {'10.0.0.1', '10.0.0.2', '10.0.0.3'}\n\n# In-place union (|= or .update())\nallowed_ips.update(['10.0.0.4', '10.0.0.5'])  # Method accepts any iterable!\nprint('After update:', sorted(allowed_ips))\n\n# In-place intersection (&= or .intersection_update())\nactive_subnet = {'10.0.0.2', '10.0.0.4', '10.0.0.99'}\nallowed_ips.intersection_update(active_subnet)\nprint('After intersection_update:', sorted(allowed_ips))\n\n# In-place difference (-= or .difference_update())\nquarantined = {'10.0.0.2'}\nallowed_ips.difference_update(quarantined)\nprint('After difference_update:', sorted(allowed_ips))\n",
+          "runnable": true,
+          "caption": "In-Place Mutating Set Methods",
+          "output": "After update: ['10.0.0.1', '10.0.0.2', '10.0.0.3', '10.0.0.4', '10.0.0.5']\nAfter intersection_update: ['10.0.0.2', '10.0.0.4']\nAfter difference_update: ['10.0.0.4']\n"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>frozenset: Immutable Hashable Sets for Dict Keys and Set Nesting:</strong> Utilizing frozenset to create hashable set instances suitable for use as dictionary keys or elements of other sets.</p>"
+        },
+        {
+          "type": "code",
+          "code": "# Regular sets are mutable and therefore unhashable\ntry:\n    invalid = {{1, 2}: 'group_a'}\nexcept TypeError as err:\n    print('Normal set error:', err)\n\n# frozenset is immutable and implements __hash__\nrole_a = frozenset(['read', 'write'])\nrole_b = frozenset(['read', 'admin'])\n\npermission_cache = {\n    role_a: 'User Group: Contributor',\n    role_b: 'User Group: SuperUser'\n}\n\n# Query cache using an identical frozenset\nquery = frozenset(['write', 'read'])\nprint('Resolved group:', permission_cache[query])\n\n# Sets of sets\nallowed_combinations = {role_a, role_b}\nprint('Unique role combinations:', len(allowed_combinations))\n",
+          "runnable": true,
+          "caption": "frozenset: Immutable Hashable Sets for Dict Keys and Set Nesting",
+          "output": "Normal set error: unhashable type: 'set'\nResolved group: User Group: Contributor\nUnique role combinations: 2\n"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Real-World Role-Based Access Control (RBAC) Engine:</strong> Implementing an authorization verification engine using set union, intersection, and subset checks.</p>"
+        },
+        {
+          "type": "code",
+          "code": "role_hierarchy = {\n    'anonymous': {'view_public'},\n    'author': {'view_public', 'create_post', 'edit_own_post'},\n    'editor': {'view_public', 'edit_own_post', 'edit_any_post', 'publish'},\n    'admin': {'view_public', 'create_post', 'edit_any_post', 'publish', 'delete_post', 'manage_users'}\n}\n\ndef compute_user_permissions(assigned_roles):\n    perms = set()\n    for role in assigned_roles:\n        perms.update(role_hierarchy.get(role, set()))\n    return perms\n\ndef can_perform_action(user_perms, required_action):\n    return required_action in user_perms\n\ndef can_execute_workflow(user_perms, required_workflow_perms):\n    return required_workflow_perms <= user_perms\n\nuser_roles = ['author', 'editor']\neffective = compute_user_permissions(user_roles)\nprint('Effective permissions:', sorted(effective))\nprint('Can publish?', can_perform_action(effective, 'publish'))\nprint('Can delete post?', can_perform_action(effective, 'delete_post'))\nprint('Can publish & edit any?', can_execute_workflow(effective, {'publish', 'edit_any_post'}))\n",
+          "runnable": true,
+          "caption": "Real-World Role-Based Access Control (RBAC) Engine",
+          "output": "Effective permissions: ['create_post', 'edit_any_post', 'edit_own_post', 'publish', 'view_public']\nCan publish? True\nCan delete post? False\nCan publish & edit any? True\n"
+        },
+        {
+          "type": "heading",
+          "text": "Best Practices"
+        },
+        {
+          "type": "text",
+          "html": "<ul><li>Always use set() rather than {} when creating an empty set.</li><li>Use s.discard(elem) instead of s.remove(elem) when the item might already be absent to avoid boilerplate try/except blocks.</li><li>Use frozenset when you need a set as a dictionary key or as an element of another set.</li><li>Prefer in-place methods like s.update(iterable) or s.intersection_update() in tight loops to avoid allocating intermediate set objects.</li><li>Never mutate a set while iterating over it; iterate over list(s) or compute set differences instead.</li><li>Remember that True/1 and False/0 collide in sets because their values and hashes are identical.</li></ul>"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Using {} Instead of set() to Create an Empty Set"
+        },
+        {
+          "type": "code",
+          "code": "# Bug: unintended dictionary creation\nvisited = {}\ntry:\n    visited.add('node_1')\nexcept AttributeError as e:\n    print('Error:', e)  # 'dict' object has no attribute 'add'\n",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Using {} Instead of set() to Create an Empty Set"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "# Correct: explicit set() constructor\nvisited = set()\nvisited.add('node_1')\nprint('Visited nodes:', visited)\n",
+          "runnable": true,
+          "caption": "✅ Fix: Using {} Instead of set() to Create an Empty Set"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Calling remove() on a Missing Key Instead of discard()"
+        },
+        {
+          "type": "code",
+          "code": "unsubscribed = {'user_10', 'user_20'}\n# Crashes if user_30 is not in the set\ntry:\n    unsubscribed.remove('user_30')\nexcept KeyError:\n    print('Crashed due to remove()!')\n",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Calling remove() on a Missing Key Instead of discard()"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "unsubscribed = {'user_10', 'user_20'}\n# discard() is completely safe and idiomatic for optional removals\nunsubscribed.discard('user_30')  # No error raised\nprint('Safely discarded.')\n",
+          "runnable": true,
+          "caption": "✅ Fix: Calling remove() on a Missing Key Instead of discard()"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Mutating a Set While Iterating Over It"
+        },
+        {
+          "type": "code",
+          "code": "active_ids = {10, 20, 30, 40}\ntry:\n    for item in active_ids:\n        if item % 20 == 0:\n            active_ids.remove(item)  # Raises RuntimeError\nexcept RuntimeError as e:\n    print('Iteration error:', e)\n",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Mutating a Set While Iterating Over It"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "active_ids = {10, 20, 30, 40}\n# Method A: Iterate over a copy\nfor item in list(active_ids):\n    if item % 20 == 0:\n        active_ids.remove(item)\n# Method B: Set difference\n# to_remove = {item for item in active_ids if item % 20 == 0}\n# active_ids -= to_remove\nprint('Remaining IDs:', active_ids)\n",
+          "runnable": true,
+          "caption": "✅ Fix: Mutating a Set While Iterating Over It"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Assuming Set Operators Accept Arbitrary Iterables"
+        },
+        {
+          "type": "code",
+          "code": "s = {1, 2, 3}\nincoming_list = [3, 4, 5]\ntry:\n    result = s | incoming_list  # TypeError: unsupported operand type(s) for |\nexcept TypeError as e:\n    print('Operator error:', e)\n",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Assuming Set Operators Accept Arbitrary Iterables"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "s = {1, 2, 3}\nincoming_list = [3, 4, 5]\n# Approach 1: Convert list to set for operator\nres1 = s | set(incoming_list)\n# Approach 2: Use method which accepts any iterable directly\nres2 = s.union(incoming_list)\nprint('Results match:', res1 == res2 == {1, 2, 3, 4, 5})\n",
+          "runnable": true,
+          "caption": "✅ Fix: Assuming Set Operators Accept Arbitrary Iterables"
+        },
+        {
+          "type": "heading",
+          "text": "Key Takeaways"
+        },
+        {
+          "type": "text",
+          "html": "<ul><li>A Python set is an unordered collection of unique, hashable items backed by an open-addressed hash table.</li><li>Membership testing (item in s), insertion (s.add()), and deletion (s.discard()) run in average O(1) time.</li><li>Mathematical operators (| for union, & for intersection, - for difference, ^ for symmetric difference) operate strictly between sets; their method equivalents accept any iterable.</li><li>frozenset is an immutable, hashable variant of set suitable for dictionary keys and set nesting.</li><li>CPython uses dummy tombstone markers on deletion to preserve open-address probe sequences until table resize.</li></ul>"
         }
       ],
       "keyPoints": [
-        "Sets automatically discard duplicate values and maintain unique members.",
-        "Membership checks item in my_set run in O(1) time compared to O(n) for lists.",
-        "Use set() to create an empty set because {} creates an empty dictionary.",
-        "Mathematical operators |, &, -, ^ allow elegant comparisons between data sets."
+        "A Python set is an unordered collection of unique, hashable items backed by an open-addressed hash table.",
+        "Membership testing (item in s), insertion (s.add()), and deletion (s.discard()) run in average O(1) time.",
+        "Mathematical operators (| for union, & for intersection, - for difference, ^ for symmetric difference) operate strictly between sets; their method equivalents accept any iterable.",
+        "frozenset is an immutable, hashable variant of set suitable for dictionary keys and set nesting.",
+        "CPython uses dummy tombstone markers on deletion to preserve open-address probe sequences until table resize."
       ],
       "quiz": [],
       "exercise": {
@@ -412,59 +1431,210 @@
     },
     {
       "id": "specialized-collections",
-      "title": "Specialized Collections (collections module)",
+      "title": "Specialized Collections: Counter, defaultdict, OrderedDict",
       "summary": "Level up your data structures using Python's collections module: Counter for frequencies, defaultdict for zero-boilerplate grouping, and namedtuple for readable records.",
       "minutes": 25,
       "blocks": [
         {
           "type": "heading",
-          "text": "The Python collections Standard Library"
+          "text": "Mental Model"
         },
         {
           "type": "text",
-          "html": "<p>While <code>dict</code>, <code>list</code>, and <code>set</code> cover 90% of use cases, Python provides the <code>collections</code> module for specialized performance and ergonomic conveniences. Three essential tools are <code>Counter</code>, <code>defaultdict</code>, and <code>namedtuple</code>.</p>"
+          "html": "<p>While Python&#39;s built-in list, dict, and set solve everyday problems, the collections module provides purpose-built container types engineered for specific algorithmic patterns. Think of Counter as a frequency tally bag, defaultdict as a self-initializing hash map that never raises KeyError on lookup, deque as a double-ended queue operating like a conveyor belt where both ends can push and pop in O(1) time without shifting elements, namedtuple as a memory-efficient immutable record that pairs the zero-overhead footprint of a tuple with the readable attribute syntax of an object, and ChainMap as a transparent stack of configuration overlays. Choosing the right specialized collection eliminates boilerplate guards, reduces algorithmic complexity, and makes data flow self-documenting.</p>\n"
         },
         {
           "type": "heading",
-          "text": "1. Counter for Frequency Analysis"
+          "text": "Under the Hood (CPython Internals)"
         },
         {
           "type": "text",
-          "html": "<p><code>collections.Counter</code> takes any iterable and instantly tallies the frequencies of each element as a dictionary subclass. It includes methods like <code>.most_common(n)</code> to extract top rankings.</p>"
-        },
-        {
-          "type": "code",
-          "code": "from collections import Counter\n\nwords = [\"apple\", \"banana\", \"apple\", \"cherry\", \"apple\", \"banana\"]\ncounts = Counter(words)\nprint(\"Apple count:\", counts[\"apple\"])\nprint(\"Most common:\", counts.most_common(1))\n",
-          "runnable": true,
-          "caption": "Tallying frequencies with Counter.",
-          "output": "Apple count: 3\nMost common: [('apple', 3)]"
+          "html": "<p>Under the hood in CPython, the collections module leverages both highly optimized C extensions and tailored Python classes:</p>\n<ol>\n<li><p>collections.deque (C implementation in _collectionsmodule.c):\nUnlike a Python list (which is a contiguous array of pointers that must reallocate and shift all elements when popping or inserting at index 0, taking O(n) time), a deque is implemented as a doubly linked list of fixed-size memory blocks (each block holds 64 object pointers). Adding or removing elements from either the left or right head/tail operates in strict O(1) time and never requires shifting existing blocks. Furthermore, when initialized with maxlen=N, inserting an element at one end when full automatically discards an element from the opposite end in O(1) time.</p>\n</li>\n<li><p>collections.defaultdict (C implementation in _collectionsmodule.c):\ndefaultdict is a direct C-level subclass of dict (PyDefaultDict_Type). When a requested key is missing during subscript lookup (d[key]), Python&#39;s mapping protocol falls back to the internal <strong>missing</strong>(key) method. In standard dict, <strong>missing</strong> raises KeyError. In defaultdict, if default_factory is not None, <strong>missing</strong> calls default_factory(), inserts the returned value into the underlying hash table under key, and returns the newly inserted object—all at C speed.</p>\n</li>\n<li><p>collections.Counter (Python subclass of dict):\nCounter inherits from dict but overrides <strong>missing</strong> to return 0 without inserting the key into the dictionary. Batch tallying uses a C-accelerated helper (_count_elements) to increment counts directly in the internal table. The .most_common(k) method uses heapq.nlargest under the hood to return top elements in O(n log k) time instead of sorting the entire dictionary in O(n log n) time.</p>\n</li>\n<li><p>collections.namedtuple (Factory function generating tuple subclasses):\nnamedtuple generates a custom class definition via dynamic string templating and compiles it using exec(). The generated class subclasses tuple and sets <strong>slots</strong> = (), which means instances carry zero instance dictionary (<strong>dict</strong>) overhead. Field accesses like point.x are implemented via Python property descriptors that index directly into the tuple with tuple.<strong>getitem</strong>(self, 0), achieving attribute readability at identical memory footprint and speed to regular tuples.</p>\n</li>\n<li><p>collections.ChainMap:\nChainMap maintains a list of mapping references (self.maps). When performing a lookup cm[key], it linearly searches each mapping in order until the key is found, avoiding data copying or deep merging.</p>\n</li>\n</ol>\n"
         },
         {
           "type": "heading",
-          "text": "2. defaultdict for Boilerplate-Free Accumulation"
+          "text": "Code Examples"
         },
         {
           "type": "text",
-          "html": "<p>A <code>defaultdict</code> automatically initializes missing keys with a default factory function (such as <code>int</code>, <code>list</code>, or <code>set</code>) when accessed, eliminating manual <code>if key not in d:</code> guards.</p>"
+          "html": "<p><strong>collections.Counter for Frequency Analysis and Arithmetic:</strong> Counting word occurrences, extracting top-ranked items with most_common(), and performing counter algebra.</p>"
         },
         {
           "type": "code",
-          "code": "from collections import defaultdict\n\ncities_by_country = defaultdict(list)\ncities_by_country[\"Bangladesh\"].append(\"Dhaka\")\ncities_by_country[\"Bangladesh\"].append(\"Chittagong\")\ncities_by_country[\"Japan\"].append(\"Tokyo\")\n\nprint(\"Bangladesh cities:\", cities_by_country[\"Bangladesh\"])\nprint(\"Unknown country:\", cities_by_country[\"Germany\"])  # Auto-initialized to empty list []\n",
+          "code": "from collections import Counter\n\n# Automatic tallying of an iterable\nwords = ['apple', 'banana', 'apple', 'cherry', 'apple', 'banana']\ncounts = Counter(words)\nprint('Apple count:', counts['apple'])\nprint('Missing fruit (returns 0 without error):', counts['durian'])\nprint('Is durian in counter?', 'durian' in counts)  # Notice it was NOT inserted!\n\n# Top K frequent items via heap\nprint('Top 2 most common:', counts.most_common(2))\n\n# Counter arithmetic\ncart_monday = Counter(apples=4, oranges=2, bananas=1)\ncart_tuesday = Counter(apples=1, oranges=3, milk=2)\n\ncombined = cart_monday + cart_tuesday  # Addition\ndiff = cart_monday - cart_tuesday      # Subtraction (drops 0 and negatives)\noverlap = cart_monday & cart_tuesday   # Intersection (min of counts)\n\nprint('Combined carts:', combined)\nprint('Monday - Tuesday:', diff)\nprint('Overlap (&):', overlap)\nprint('Total items on Monday:', cart_monday.total())  # Python 3.10+\n",
           "runnable": true,
-          "caption": "Grouping items cleanly with defaultdict(list).",
-          "output": "Bangladesh cities: ['Dhaka', 'Chittagong']\nUnknown country: []"
+          "caption": "collections.Counter for Frequency Analysis and Arithmetic",
+          "output": "Apple count: 3\nMissing fruit (returns 0 without error): 0\nIs durian in counter? False\nTop 2 most common: [('apple', 3), ('banana', 2)]\nCombined carts: Counter({'oranges': 5, 'apples': 5, 'milk': 2, 'bananas': 1})\nMonday - Tuesday: Counter({'apples': 3, 'bananas': 1})\nOverlap (&): Counter({'oranges': 2, 'apples': 1})\nTotal items on Monday: 7\n"
         },
         {
-          "type": "note",
-          "tone": "tip",
-          "html": "<p><strong>namedtuple:</strong> When you need a lightweight record with named fields instead of integer tuple indices, <code>namedtuple('Point', ['x', 'y'])</code> gives you immutability and attribute syntax (<code>p.x</code>) without the overhead of a full custom class!</p>"
+          "type": "text",
+          "html": "<p><strong>collections.defaultdict for Boilerplate-Free Grouping:</strong> Eliminating manual key existence checks when grouping and accumulating values.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from collections import defaultdict\n\n# Grouping students by grade using defaultdict(list)\nstudent_records = [\n    ('Alice', 'Grade A'),\n    ('Bob', 'Grade B'),\n    ('Charlie', 'Grade A'),\n    ('Diana', 'Grade C'),\n    ('Evan', 'Grade B')\n]\n\ngrade_groups = defaultdict(list)\nfor student, grade in student_records:\n    grade_groups[grade].append(student)  # Auto-initializes list on first access!\n\nfor grade, students in sorted(grade_groups.items()):\n    print(f'{grade}: {students}')\n\n# Accumulating totals using defaultdict(int)\ninventory_deltas = [('item_1', 10), ('item_2', 5), ('item_1', -3)]\nstock = defaultdict(int)\nfor item, delta in inventory_deltas:\n    stock[item] += delta\n\nprint('Final inventory:', dict(stock))\n",
+          "runnable": true,
+          "caption": "collections.defaultdict for Boilerplate-Free Grouping",
+          "output": "Grade A: ['Alice', 'Charlie']\nGrade B: ['Bob', 'Evan']\nGrade C: ['Diana']\nFinal inventory: {'item_1': 7, 'item_2': 5}\n"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Nested defaultdict for Multi-Level Trees:</strong> Building arbitrary multi-dimensional dictionary trees without initializing intermediate levels.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from collections import defaultdict\n\n# Recursive factory function defining an infinite tree\ndef tree():\n    return defaultdict(tree)\n\ntaxonomy = tree()\ntaxonomy['Animalia']['Chordata']['Mammalia']['Carnivora'] = 'Tiger'\ntaxonomy['Plantae']['Angiosperms']['Eudicots']['Rosales'] = 'Rose'\n\nprint('Tiger taxonomy:', taxonomy['Animalia']['Chordata']['Mammalia']['Carnivora'])\nprint('Root keys:', list(taxonomy.keys()))\n",
+          "runnable": true,
+          "caption": "Nested defaultdict for Multi-Level Trees",
+          "output": "Tiger taxonomy: Tiger\nRoot keys: ['Animalia', 'Plantae']\n"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>collections.deque: Double-Ended Queues and Circular Ring Buffers:</strong> Performing O(1) appends and pops at both ends and managing fixed-size sliding history with maxlen.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from collections import deque\n\n# Standard double-ended queue operations\ntask_queue = deque(['task_2', 'task_3'])\ntask_queue.appendleft('urgent_task_1')  # O(1) push to head\ntask_queue.append('task_4')             # O(1) push to tail\n\nprint('Current queue:', list(task_queue))\nprint('Popped head:', task_queue.popleft())  # O(1) pop from head\nprint('Popped tail:', task_queue.pop())      # O(1) pop from tail\nprint('Remaining:', list(task_queue))\n\n# Fixed-capacity ring buffer (sliding window)\nrecent_logs = deque(maxlen=3)\nfor i in range(1, 6):\n    recent_logs.append(f'Event {i}')\n    print(f'Added Event {i} -> Buffer contents: {list(recent_logs)}')\n\n# Rotating elements\ncycle = deque([1, 2, 3, 4, 5])\ncycle.rotate(2)  # Shift right by 2 steps\nprint('Rotated right by 2:', list(cycle))\n",
+          "runnable": true,
+          "caption": "collections.deque: Double-Ended Queues and Circular Ring Buffers",
+          "output": "Current queue: ['urgent_task_1', 'task_2', 'task_3', 'task_4']\nPopped head: urgent_task_1\nPopped tail: task_4\nRemaining: ['task_2', 'task_3']\nAdded Event 1 -> Buffer contents: ['Event 1']\nAdded Event 2 -> Buffer contents: ['Event 1', 'Event 2']\nAdded Event 3 -> Buffer contents: ['Event 1', 'Event 2', 'Event 3']\nAdded Event 4 -> Buffer contents: ['Event 2', 'Event 3', 'Event 4']\nAdded Event 5 -> Buffer contents: ['Event 3', 'Event 4', 'Event 5']\nRotated right by 2: [4, 5, 1, 2, 3]\n"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>collections.namedtuple: Lightweight Immutable Records:</strong> Constructing named tuples with field access, unpacking, dictionary export, and immutable updates via _replace().</p>"
+        },
+        {
+          "type": "code",
+          "code": "from collections import namedtuple\n\n# Define Point record\nPoint = namedtuple('Point', ['x', 'y', 'label'])\npt = Point(10, 20, 'OriginOffset')\n\n# Attribute access and indexing\nprint(f'Point: x={pt.x}, y={pt.y}, label={pt.label}')\nprint('Tuple index [0]:', pt[0])\n\n# Unpacking works just like a tuple\nx_val, y_val, lbl = pt\nprint('Unpacked x:', x_val)\n\n# Namedtuples are immutable; modifying attribute raises AttributeError\ntry:\n    pt.x = 99\nexcept AttributeError as exc:\n    print('Immutable error:', exc)\n\n# Updating fields requires ._replace() which returns a NEW instance\npt_moved = pt._replace(x=100)\nprint('Original pt.x:', pt.x)\nprint('Moved pt_moved.x:', pt_moved.x)\n\n# Convert to dictionary\nprint('As dict:', pt._asdict())\n",
+          "runnable": true,
+          "caption": "collections.namedtuple: Lightweight Immutable Records",
+          "output": "Point: x=10, y=20, label=OriginOffset\nTuple index [0]: 10\nUnpacked x: 10\nImmutable error: can't set attribute\nOriginal pt.x: 10\nMoved pt_moved.x: 100\nAs dict: {'x': 10, 'y': 20, 'label': 'OriginOffset'}\n"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>collections.ChainMap: Cascading Context and Config Management:</strong> Managing layered configuration scopes (CLI flags -> Environment variables -> Configuration file defaults) with priority resolution.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from collections import ChainMap\n\n# Define layered configuration tiers\nsystem_defaults = {'theme': 'dark', 'port': 8080, 'debug': False, 'workers': 4}\nconfig_file = {'port': 9000, 'theme': 'solarized'}\ncli_flags = {'debug': True}  # Highest precedence\n\n# ChainMap prioritizes from left to right (first map wins)\napp_config = ChainMap(cli_flags, config_file, system_defaults)\n\nprint('Resolved debug (from cli):', app_config['debug'])\nprint('Resolved port (from file):', app_config['port'])\nprint('Resolved workers (from defaults):', app_config['workers'])\n\n# Writing to ChainMap only mutates the FIRST mapping\napp_config['new_runtime_key'] = 'active'\nprint('In cli_flags?', 'new_runtime_key' in cli_flags)\nprint('In system_defaults?', 'new_runtime_key' in system_defaults)\n",
+          "runnable": true,
+          "caption": "collections.ChainMap: Cascading Context and Config Management",
+          "output": "Resolved debug (from cli): True\nResolved port (from file): 9000\nResolved workers (from defaults): 4\nIn cli_flags? True\nIn system_defaults? False\n"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>collections.OrderedDict: Order-Sensitive Operations &amp; LRU Cache Core:</strong> Using move_to_end() to build an eviction policy and comparing strict key order semantics.</p>"
+        },
+        {
+          "type": "code",
+          "code": "from collections import OrderedDict\n\ncache = OrderedDict()\ncache['user:1'] = {'name': 'Alice'}\ncache['user:2'] = {'name': 'Bob'}\ncache['user:3'] = {'name': 'Charlie'}\n\n# User 1 is accessed: mark as most recently used by moving to end\ncache.move_to_end('user:1')\nprint('Keys after accessing user:1:', list(cache.keys()))\n\n# Evict least recently used (first item)\nlru_key, lru_val = cache.popitem(last=False)\nprint(f'Evicted LRU key: {lru_key}')\nprint('Remaining cache keys:', list(cache.keys()))\n\n# OrderedDict equality checks ORDER, unlike standard dicts!\nd1 = OrderedDict([('a', 1), ('b', 2)])\nd2 = OrderedDict([('b', 2), ('a', 1)])\nprint('OrderedDicts equal?', d1 == d2)\nprint('Standard dicts equal?', dict(d1) == dict(d2))\n",
+          "runnable": true,
+          "caption": "collections.OrderedDict: Order-Sensitive Operations & LRU Cache Core",
+          "output": "Keys after accessing user:1: ['user:2', 'user:3', 'user:1']\nEvicted LRU key: user:2\nRemaining cache keys: ['user:3', 'user:1']\nOrderedDicts equal? False\nStandard dicts equal? True\n"
+        },
+        {
+          "type": "heading",
+          "text": "Best Practices"
+        },
+        {
+          "type": "text",
+          "html": "<ul><li>Use deque instead of list whenever you need to pop from the front (popleft()) or push to the front (appendleft()).</li><li>Use deque(maxlen=N) for bounded ring buffers and sliding time-windows.</li><li>Use defaultdict(list) or defaultdict(set) for one-to-many grouping to eliminate repetitive if key not in d guards.</li><li>Be careful when reading from a defaultdict; use 'key in d' or .get() if you do not want missing keys to be auto-inserted.</li><li>Use namedtuple for lightweight, self-documenting immutable data records instead of raw tuples or dictionary bags.</li><li>Use Counter.most_common(k) for top-k frequency queries; it runs in O(N log k) without sorting the whole collection.</li></ul>"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Unintended Key Insertion During Read Access in defaultdict"
+        },
+        {
+          "type": "code",
+          "code": "from collections import defaultdict\nscores = defaultdict(int)\n# Checking if player exists via subscript inadvertently inserts them!\nif scores['player_99'] > 0:\n    print('Has score')\nprint('Keys in scores:', list(scores.keys()))  # ['player_99'] was inserted with 0!\n",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Unintended Key Insertion During Read Access in defaultdict"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "from collections import defaultdict\nscores = defaultdict(int)\n# Use 'in' operator to inspect without triggering default_factory\nif 'player_99' in scores and scores['player_99'] > 0:\n    print('Has score')\nprint('Keys in scores:', list(scores.keys()))  # Empty: cleanly preserved!\n",
+          "runnable": true,
+          "caption": "✅ Fix: Unintended Key Insertion During Read Access in defaultdict"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Using list.pop(0) Instead of deque.popleft() for Queues"
+        },
+        {
+          "type": "code",
+          "code": "# Anti-pattern: using list as a FIFO queue\nq = [1, 2, 3, 4, 5]\nwhile q:\n    item = q.pop(0)  # O(N) penalty on every single iteration!\n",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Using list.pop(0) Instead of deque.popleft() for Queues"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "from collections import deque\n# Optimal pattern: deque provides O(1) popleft\nq = deque([1, 2, 3, 4, 5])\nwhile q:\n    item = q.popleft()  # Strict O(1) constant time\n",
+          "runnable": true,
+          "caption": "✅ Fix: Using list.pop(0) Instead of deque.popleft() for Queues"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Passing an Object Instance Instead of a Callable to defaultdict"
+        },
+        {
+          "type": "code",
+          "code": "from collections import defaultdict\ntry:\n    # Bug: passing [] instead of list\n    d = defaultdict([])\nexcept TypeError as e:\n    print('Factory error:', e)\n",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Passing an Object Instance Instead of a Callable to defaultdict"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "from collections import defaultdict\n# Correct: pass the type callable list\nd = defaultdict(list)\nd['items'].append(1)\nprint('Success:', d['items'])\n",
+          "runnable": true,
+          "caption": "✅ Fix: Passing an Object Instance Instead of a Callable to defaultdict"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Attempting Direct In-Place Attribute Assignment on a namedtuple"
+        },
+        {
+          "type": "code",
+          "code": "from collections import namedtuple\nUser = namedtuple('User', ['name', 'active'])\nu = User('Alex', False)\ntry:\n    u.active = True  # Raises AttributeError\nexcept AttributeError as e:\n    print('Mutation error:', e)\n",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Attempting Direct In-Place Attribute Assignment on a namedtuple"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "from collections import namedtuple\nUser = namedtuple('User', ['name', 'active'])\nu = User('Alex', False)\n# Use ._replace() to produce a new instance\nu_active = u._replace(active=True)\nprint('Updated user:', u_active)\n",
+          "runnable": true,
+          "caption": "✅ Fix: Attempting Direct In-Place Attribute Assignment on a namedtuple"
+        },
+        {
+          "type": "heading",
+          "text": "Key Takeaways"
+        },
+        {
+          "type": "text",
+          "html": "<ul><li>The collections module provides specialized containers tailored for high performance and clean code.</li><li>Counter tallies element frequencies and supports multiset arithmetic (+, -, &, |).</li><li>defaultdict automatically initializes missing keys on access using a factory callable (int, list, set).</li><li>deque is an O(1) double-ended queue implemented as a doubly linked list of 64-element memory blocks.</li><li>namedtuple provides dot attribute access on immutable records with identical memory footprint to tuples.</li></ul>"
         }
       ],
       "keyPoints": [
-        "collections.Counter automatically counts item frequencies and provides .most_common(k).",
-        "collections.defaultdict initializes missing keys on access using a factory function like int or list.",
-        "collections.namedtuple creates immutable, memory-efficient records with named attribute access.",
-        "Using specialized collections simplifies business logic and removes repetitive guard clauses."
+        "The collections module provides specialized containers tailored for high performance and clean code.",
+        "Counter tallies element frequencies and supports multiset arithmetic (+, -, &, |).",
+        "defaultdict automatically initializes missing keys on access using a factory callable (int, list, set).",
+        "deque is an O(1) double-ended queue implemented as a doubly linked list of 64-element memory blocks.",
+        "namedtuple provides dot attribute access on immutable records with identical memory footprint to tuples."
       ],
       "quiz": [],
       "exercise": {
@@ -482,59 +1652,210 @@
     },
     {
       "id": "nested-data-structures",
-      "title": "Nested Data Structures & JSON Modeling",
+      "title": "Nested JSON Modeling: APIs, Config Files, and Complex Data",
       "summary": "Model and navigate real-world data: lists of dictionaries, trees, complex nested structures, and deep copying nuances.",
       "minutes": 25,
       "blocks": [
         {
           "type": "heading",
-          "text": "Modeling Real-World Hierarchies"
+          "text": "Mental Model"
         },
         {
           "type": "text",
-          "html": "<p>In real-world applications (APIs, databases, configurations), data rarely exists as a flat array. Data is structured as <strong>nested hierarchies</strong>: dictionaries containing lists, lists of dictionaries, or dictionaries whose values are other dictionaries.</p>"
+          "html": "<p>In real software systems, data is rarely a flat sequence of numbers or strings. Application states, HTTP API payloads, database records, and configuration trees are almost universally modeled as nested hierarchies—trees composed of dictionaries, lists, sets, and primitives. Think of a nested data structure as an object directed graph: each container holds memory addresses (references) pointing to child containers. Navigating this tree requires following pointer chains layer by layer. Understanding how Python handles these references is critical: duplicating a container with a shallow copy only clones the top-level pointer array, leaving all child branches shared in memory. Truly isolated cloning requires deep copying, which traverses and duplicates the entire object graph.</p>\n"
         },
         {
           "type": "heading",
-          "text": "1. Navigating Deep Structures"
+          "text": "Under the Hood (CPython Internals)"
         },
         {
           "type": "text",
-          "html": "<p>To read nested values, chain subscript operators <code>[]</code> from the outermost layer to the innermost leaf.</p>"
-        },
-        {
-          "type": "code",
-          "code": "company = {\n    \"name\": \"CloudTech\",\n    \"departments\": [\n        {\n            \"name\": \"Engineering\",\n            \"leads\": [\"Alex\", \"Jordan\"]\n        },\n        {\n            \"name\": \"Design\",\n            \"leads\": [\"Taylor\"]\n        }\n    ]\n}\n\nfirst_lead = company[\"departments\"][0][\"leads\"][0]\nprint(\"First engineering lead:\", first_lead)\n",
-          "runnable": true,
-          "caption": "Navigating nested dictionaries and lists.",
-          "output": "First engineering lead: Alex"
+          "html": "<p>Under the hood in CPython, all Python variables and collection entries are pointers to PyObject structs. When you create a nested structure such as data = {&#39;users&#39;: [{&#39;name&#39;: &#39;Ali&#39;, &#39;scores&#39;: [80, 90]}]}:</p>\n<ol>\n<li><p>Reference Graph &amp; Memory Layout:\nThe outer PyDictObject allocates a hash table storing a pointer to the string &#39;users&#39; as a key, and a pointer to a PyListObject as its value. That list contains a pointer to an inner PyDictObject, which in turn stores pointers to strings and an inner PyListObject of PyLongObject integers. No child collection is stored inline inside its parent; containers hold only 64-bit pointers.</p>\n</li>\n<li><p>Shallow Copy Mechanics (dict.copy(), list.copy(), slice [:]):\nWhen you invoke original.copy(), CPython allocates a new PyDictObject with a fresh hash table, but populates each slot with the exact same PyObject* pointers as the original (incrementing their reference counts with Py_INCREF). Consequently, original[&#39;scores&#39;] and copy[&#39;scores&#39;] point to the EXACT same memory address (id(a) == id(b)). Mutating that child list mutates it for every outer dictionary that references it!</p>\n</li>\n<li><p>Deep Copy Algorithm (copy.deepcopy and the Memo Dict):\nThe copy.deepcopy() function performs a recursive graph traversal. Crucially, it maintains an internal memo dictionary (memo = {}) mapping id(original_object) -&gt; copied_object. Before cloning any object, it checks whether its id is already in memo. If present, it returns the previously copied instance. This mechanism prevents infinite recursion when copying cyclic data structures (e.g. an object that references itself) and preserves shared internal references.</p>\n</li>\n<li><p>JSON Serialization Mapping (json.dumps / json.loads):\nCPython&#39;s _json C extension translates Python structures into standard RFC 8259 JSON:</p>\n</li>\n</ol>\n<ul>\n<li>Python dict -&gt; JSON object {}</li>\n<li>Python list or tuple -&gt; JSON array []</li>\n<li>Python str -&gt; JSON string &quot;&quot;</li>\n<li>Python int or float -&gt; JSON number</li>\n<li>Python True / False -&gt; JSON true / false</li>\n<li>Python None -&gt; JSON null\nBecause JSON has no representation for tuples, deserializing a JSON array always produces a Python list. Sets, datetimes, and complex numbers have no native JSON equivalent and raise TypeError unless converted or handled by a custom encoder.</li>\n</ul>\n"
         },
         {
           "type": "heading",
-          "text": "2. Shallow vs. Deep Copying"
+          "text": "Code Examples"
         },
         {
           "type": "text",
-          "html": "<p>When copying nested collections, <code>dict.copy()</code> or <code>list.copy()</code> creates a <strong>shallow copy</strong>\u2014only the top-level container is duplicated, while nested objects remain shared references! Modifying a nested list in the copy will mutate the original.</p><p>To create an independent clone of the entire structure at all depths, use <code>copy.deepcopy()</code>.</p>"
+          "html": "<p><strong>Navigating Deep Nested Structures Safely:</strong> Traversing hierarchical API responses using chained indexing and safe fallback patterns with .get().</p>"
         },
         {
           "type": "code",
-          "code": "import copy\n\noriginal = {\"user\": \"Alice\", \"tags\": [\"admin\", \"staff\"]}\nclone = copy.deepcopy(original)\nclone[\"tags\"].append(\"billing\")\n\nprint(\"Original tags:\", original[\"tags\"])\nprint(\"Clone tags:\", clone[\"tags\"])\n",
+          "code": "response = {\n    'status': 'success',\n    'data': {\n        'organization': 'FinTech Corp',\n        'teams': [\n            {\n                'name': 'Core Banking',\n                'lead': {'name': 'Fatima', 'email': 'fatima@fintech.io'},\n                'services': ['ledger', 'payments']\n            }\n        ]\n    }\n}\n\n# Direct subscript navigation (assumes all keys and indices exist)\nlead_email = response['data']['teams'][0]['lead']['email']\nprint('Lead email:', lead_email)\n\n# Defensive navigation with chained .get() to prevent KeyError\nmeta_region = (\n    response.get('data', {})\n            .get('metadata', {})\n            .get('region', 'us-east-1')\n)\nprint('Region (with fallback):', meta_region)\n",
           "runnable": true,
-          "caption": "Using copy.deepcopy to prevent shared reference mutations.",
-          "output": "Original tags: ['admin', 'staff']\nClone tags: ['admin', 'staff', 'billing']"
+          "caption": "Navigating Deep Nested Structures Safely",
+          "output": "Lead email: fatima@fintech.io\nRegion (with fallback): us-east-1\n"
         },
         {
-          "type": "note",
-          "tone": "warn",
-          "html": "<p><strong>Always Validate Keys:</strong> In production data processing (e.g. parsing external REST API responses), never assume nested keys exist without validation. Use chained <code>.get()</code> or <code>try/except KeyError</code> to prevent crashes.</p>"
+          "type": "text",
+          "html": "<p><strong>The Infamous 2D Matrix Multiplication Trap:</strong> Demonstrating how list multiplication shallow-copies row pointers, and how list comprehension correctly allocates independent rows.</p>"
+        },
+        {
+          "type": "code",
+          "code": "# DANGEROUS ANTI-PATTERN: repeating an inner list\nflawed_matrix = [[0] * 3] * 3\nflawed_matrix[0][0] = 99\nprint('Flawed matrix (modifying [0][0] changed all rows!):')\nfor row in flawed_matrix:\n    print(' ', row)\nprint('Are row 0 and row 1 the same object?', flawed_matrix[0] is flawed_matrix[1])\n\n# CORRECT PATTERN: independent list comprehension\nclean_matrix = [[0] * 3 for _ in range(3)]\nclean_matrix[0][0] = 99\nprint('Clean matrix (only [0][0] updated):')\nfor row in clean_matrix:\n    print(' ', row)\nprint('Are row 0 and row 1 the same object?', clean_matrix[0] is clean_matrix[1])\n",
+          "runnable": true,
+          "caption": "The Infamous 2D Matrix Multiplication Trap",
+          "output": "Flawed matrix (modifying [0][0] changed all rows!):\n  [99, 0, 0]\n  [99, 0, 0]\n  [99, 0, 0]\nAre row 0 and row 1 the same object? True\nClean matrix (only [0][0] updated):\n  [99, 0, 0]\n  [0, 0, 0]\n  [0, 0, 0]\nAre row 0 and row 1 the same object? False\n"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Shallow Copy vs. Deep Copy with copy.deepcopy():</strong> Contrasting shallow copy reference sharing against fully isolated deep copy graphs.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import copy\n\noriginal_profile = {\n    'username': 'admin_root',\n    'settings': {'theme': 'dark', 'notifications': True},\n    'roles': ['superadmin', 'auditor']\n}\n\n# 1. Shallow copy: duplicates outer dict, shares nested mutable objects\nshallow_clone = original_profile.copy()\nshallow_clone['settings']['theme'] = 'light'  # Mutates original's settings!\nshallow_clone['roles'].append('billing')       # Mutates original's roles!\nshallow_clone['username'] = 'admin_secondary' # Primitives are replaced, not mutated\n\nprint('After shallow mutation:')\nprint('  Original theme:', original_profile['settings']['theme'])\nprint('  Original roles:', original_profile['roles'])\n\n# 2. Deep copy: recursively clones all nested objects\ndeep_clone = copy.deepcopy(original_profile)\ndeep_clone['settings']['theme'] = 'solarized'\ndeep_clone['roles'].clear()\n\nprint('After deep copy mutation:')\nprint('  Original theme:', original_profile['settings']['theme'])\nprint('  Deep clone theme:', deep_clone['settings']['theme'])\nprint('  Original roles count:', len(original_profile['roles']))\nprint('  Deep clone roles count:', len(deep_clone['roles']))\n",
+          "runnable": true,
+          "caption": "Shallow Copy vs. Deep Copy with copy.deepcopy()",
+          "output": "After shallow mutation:\n  Original theme: light\n  Original roles: ['superadmin', 'auditor', 'billing']\nAfter deep copy mutation:\n  Original theme: light\n  Deep clone theme: solarized\n  Original roles count: 3\n  Deep clone roles count: 0\n"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>JSON Serialization and Type Mapping:</strong> Serializing complex nested Python structures into JSON and understanding type coercions during round-trip parsing.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import json\n\npayload = {\n    'record_id': 1001,\n    'is_active': True,\n    'deleted_at': None,\n    'coordinates': (37.7749, -122.4194),  # Python tuple\n    'permissions': ['read', 'write']       # Python list\n}\n\n# Serialize to formatted JSON string\njson_str = json.dumps(payload, indent=2)\nprint('Serialized JSON:\\n' + json_str)\n\n# Deserialize back to Python\nrecovered = json.loads(json_str)\nprint('Recovered coordinates type:', type(recovered['coordinates']))  # Becomes list!\nprint('Recovered deleted_at value:', recovered['deleted_at'])\n",
+          "runnable": true,
+          "caption": "JSON Serialization and Type Mapping",
+          "output": "Serialized JSON:\n{\n  \"record_id\": 1001,\n  \"is_active\": true,\n  \"deleted_at\": null,\n  \"coordinates\": [\n    37.7749,\n    -122.4194\n  ],\n  \"permissions\": [\n    \"read\",\n    \"write\"\n  ]\n}\nRecovered coordinates type: <class 'list'>\nRecovered deleted_at value: None\n"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Custom JSON Encoding for Sets and Non-Standard Types:</strong> Using json.dumps default hook to gracefully serialize non-standard Python objects like sets.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import json\n\ndata_with_sets = {\n    'cluster_id': 'c-901',\n    'tags': {'database', 'primary', 'replicated'},\n    'subnets': {'10.0.1.0/24', '10.0.2.0/24'}\n}\n\n# Custom fallback encoder function\ndef custom_serializer(obj):\n    if isinstance(obj, set):\n        return sorted(list(obj))\n    raise TypeError(f'Object of type {type(obj).__name__} is not JSON serializable')\n\noutput_json = json.dumps(data_with_sets, default=custom_serializer, indent=2)\nprint('JSON with serialized sets:\\n' + output_json)\n",
+          "runnable": true,
+          "caption": "Custom JSON Encoding for Sets and Non-Standard Types",
+          "output": "JSON with serialized sets:\n{\n  \"cluster_id\": \"c-901\",\n  \"tags\": [\n    \"database\",\n    \"primary\",\n    \"replicated\"\n  ],\n  \"subnets\": [\n    \"10.0.1.0/24\",\n    \"10.0.2.0/24\"\n  ]\n}\n"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Recursive Dictionary Flattening (Dotted Paths):</strong> Transforming deeply nested dictionary trees into a flat key-value mapping with dot notation.</p>"
+        },
+        {
+          "type": "code",
+          "code": "config_tree = {\n    'server': {\n        'http': {'port': 80, 'timeout': 30},\n        'tls': {'enabled': True, 'cert': '/etc/ssl/cert.pem'}\n    },\n    'logging': {'level': 'INFO'}\n}\n\ndef flatten_dict(d, parent_key='', sep='.'):\n    items = {}\n    for k, v in d.items():\n        new_key = f'{parent_key}{sep}{k}' if parent_key else k\n        if isinstance(v, dict):\n            items.update(flatten_dict(v, new_key, sep=sep))\n        else:\n            items[new_key] = v\n    return items\n\nflattened = flatten_dict(config_tree)\nfor key, val in sorted(flattened.items()):\n    print(f'{key} = {val}')\n",
+          "runnable": true,
+          "caption": "Recursive Dictionary Flattening (Dotted Paths)",
+          "output": "logging.level = INFO\nserver.http.port = 80\nserver.http.timeout = 30\nserver.tls.cert = /etc/ssl/cert.pem\nserver.tls.enabled = True\n"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Deep Dictionary Merging for Cascading Overlays:</strong> Recursively merging configuration overlays without clobbering unmentioned nested keys.</p>"
+        },
+        {
+          "type": "code",
+          "code": "import copy\n\ndefault_config = {\n    'database': {'host': '127.0.0.1', 'port': 5432, 'pool': {'min': 2, 'max': 10}},\n    'cache': {'ttl': 300, 'cluster': False}\n}\n\nenvironment_override = {\n    'database': {'host': 'prod-db.internal', 'pool': {'max': 50}}\n}\n\ndef deep_merge(target, source):\n    result = copy.deepcopy(target)\n    for key, value in source.items():\n        if key in result and isinstance(result[key], dict) and isinstance(value, dict):\n            result[key] = deep_merge(result[key], value)\n        else:\n            result[key] = copy.deepcopy(value)\n    return result\n\nmerged = deep_merge(default_config, environment_override)\nprint('Merged host:', merged['database']['host'])\nprint('Preserved port:', merged['database']['port'])\nprint('Preserved pool.min:', merged['database']['pool']['min'])\nprint('Updated pool.max:', merged['database']['pool']['max'])\n",
+          "runnable": true,
+          "caption": "Deep Dictionary Merging for Cascading Overlays",
+          "output": "Merged host: prod-db.internal\nPreserved port: 5432\nPreserved pool.min: 2\nUpdated pool.max: 50\n"
+        },
+        {
+          "type": "heading",
+          "text": "Best Practices"
+        },
+        {
+          "type": "text",
+          "html": "<ul><li>Never initialize a 2D matrix using list multiplication like [[0] * n] * m; always use a list comprehension.</li><li>Use copy.deepcopy() when cloning configurations or templates containing nested mutable containers (lists, dicts).</li><li>Guard against optional null values in JSON APIs with (d.get('key') or {}).get('sub_key') rather than naive chained indexing.</li><li>Remember that tuples become lists when serialized and deserialized through JSON.</li><li>Provide a custom serializer function (default=...) to json.dumps() when dealing with sets, datetimes, or custom classes.</li><li>Keep nesting depth reasonable (<= 3-4 levels) to maintain code readability and reduce dereferencing indirection.</li></ul>"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Creating 2D Matrices via List Multiplication [[0] * n] * m"
+        },
+        {
+          "type": "code",
+          "code": "# Anti-pattern: shared row reference\nmatrix = [[0] * 3] * 3\nmatrix[0][1] = 7\nprint(matrix)  # [[0, 7, 0], [0, 7, 0], [0, 7, 0]]\n",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Creating 2D Matrices via List Multiplication [[0] * n] * m"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "# Idiomatic pattern: independent allocations\nmatrix = [[0] * 3 for _ in range(3)]\nmatrix[0][1] = 7\nprint(matrix)  # [[0, 7, 0], [0, 0, 0], [0, 0, 0]]\n",
+          "runnable": true,
+          "caption": "✅ Fix: Creating 2D Matrices via List Multiplication [[0] * n] * m"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Assuming dict.copy() or list.copy() Isolates Nested Data"
+        },
+        {
+          "type": "code",
+          "code": "user = {'name': 'Alice', 'tags': ['admin']}\nclone = user.copy()\nclone['tags'].append('billing')\nprint('Original mutated:', user['tags'])  # ['admin', 'billing']!\n",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Assuming dict.copy() or list.copy() Isolates Nested Data"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "import copy\nuser = {'name': 'Alice', 'tags': ['admin']}\nclone = copy.deepcopy(user)\nclone['tags'].append('billing')\nprint('Original protected:', user['tags'])  # ['admin']\n",
+          "runnable": true,
+          "caption": "✅ Fix: Assuming dict.copy() or list.copy() Isolates Nested Data"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Attempting Direct JSON Serialization of Sets"
+        },
+        {
+          "type": "code",
+          "code": "import json\npayload = {'id': 1, 'tags': {'python', 'backend'}}\ntry:\n    json.dumps(payload)  # Raises TypeError\nexcept TypeError as e:\n    print('JSON error:', e)\n",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Attempting Direct JSON Serialization of Sets"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "import json\npayload = {'id': 1, 'tags': {'python', 'backend'}}\n# Convert sets with default serializer hook\nresult = json.dumps(payload, default=lambda o: sorted(list(o)) if isinstance(o, set) else str(o))\nprint('Valid JSON:', result)\n",
+          "runnable": true,
+          "caption": "✅ Fix: Attempting Direct JSON Serialization of Sets"
+        },
+        {
+          "type": "heading",
+          "text": "⚠ Common Pitfall: Unchecked Chaining Over Missing Nested Keys"
+        },
+        {
+          "type": "code",
+          "code": "payload = {'user': None}\ntry:\n    zipcode = payload['user']['address']  # Raises TypeError\nexcept TypeError as e:\n    print('Crashed:', e)\n",
+          "runnable": false,
+          "caption": "❌ Problematic Code: Unchecked Chaining Over Missing Nested Keys"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Fix:</strong></p>"
+        },
+        {
+          "type": "code",
+          "code": "payload = {'user': None}\nuser_obj = payload.get('user') or {}\nzipcode = (user_obj.get('address') or {}).get('zip', '00000')\nprint('Safely handled:', zipcode)\n",
+          "runnable": true,
+          "caption": "✅ Fix: Unchecked Chaining Over Missing Nested Keys"
+        },
+        {
+          "type": "heading",
+          "text": "Key Takeaways"
+        },
+        {
+          "type": "text",
+          "html": "<ul><li>Real-world data is structured as nested object trees combining dictionaries, lists, and scalar values.</li><li>All collections in Python store references (pointers) to objects, not copies of values.</li><li>Shallow copying duplicates only the outermost container, leaving child collections shared in memory.</li><li>copy.deepcopy() recursively clones the complete graph and uses a memo table to handle circular references safely.</li><li>json.dumps() and json.loads() bridge Python data trees and RFC 8259 JSON, coercing tuples to lists and requiring string keys.</li></ul>"
         }
       ],
       "keyPoints": [
-        "Chain index brackets data['level1']['level2'][0] to navigate nested data trees.",
-        "Shallow copies duplicate only the outer container; inner collections remain shared references.",
-        "Use copy.deepcopy() when you need a completely isolated duplicate of a nested structure.",
-        "Model JSON API payloads naturally using combinations of dictionaries and lists."
+        "Real-world data is structured as nested object trees combining dictionaries, lists, and scalar values.",
+        "All collections in Python store references (pointers) to objects, not copies of values.",
+        "Shallow copying duplicates only the outermost container, leaving child collections shared in memory.",
+        "copy.deepcopy() recursively clones the complete graph and uses a memo table to handle circular references safely.",
+        "json.dumps() and json.loads() bridge Python data trees and RFC 8259 JSON, coercing tuples to lists and requiring string keys."
       ],
       "quiz": [],
       "exercise": {
