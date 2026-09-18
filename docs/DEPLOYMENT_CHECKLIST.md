@@ -1,10 +1,10 @@
-# Deployment checklist — v1.7.7
+# Deployment checklist — v1.9.0
 
-This checklist is the operator's acceptance record for the P0/P1 security implementation, all 12 P2 engineering areas, and the v1.7.7 multi-device, legal, and operational enhancements. The repository does not provision your account, rotate live credentials, certify WCAG/legal conformance or establish 10,000-user capacity. Link each completed gate to actual evidence. Current measured results belong in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md).
+This checklist is the operator's acceptance record for the P0/P1 security implementation, all 12 P2 engineering areas, and the v1.9.0 multi-device, legal, and operational enhancements. The repository does not provision your account, rotate live credentials, certify WCAG/legal conformance or establish 10,000-user capacity. Link each completed gate to actual evidence. Current measured results belong in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md).
 
-The configured production Worker/domain/database retain the original `pylabs` / `mahadi.net` / `mahadi-labs` values. Confirm them against your account. Staging has deliberate placeholders; preflight must reject those until the separate resources and exact origins are provisioned. Apply **migrations through 0021 before starting the v1.7.7 app**. Both components retain **`pylabs-python-v3`** for continuing input. Deploy the runner and app in the same change window, then hard-reload clients; see [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md).
+The configured production Worker/domain/database retain the original `pylabs` / `mahadi.net` / `mahadi-labs` values. Confirm them against your account. Staging has deliberate placeholders; preflight must reject those until the separate resources and exact origins are provisioned. Apply **migrations through 0021 before starting the v1.9.0 app**. Both components retain **`pylabs-python-v3`** for continuing input. Deploy the runner and app in the same change window, then hard-reload clients; see [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md).
 
-## v1.7.7 accessibility, legal, feedback & notification acceptance
+## v1.9.0 accessibility, legal, feedback & notification acceptance
 
 - [ ] Apply migrations through **0021_clear_previous_notifications.sql** on target D1 database. Verify that `user_font_preferences` table exists and legacy test notifications have been purged.
 - [ ] Test font scaling controls across devices:

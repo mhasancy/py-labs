@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: PyLabs application HTTP API and Server Action catalog
-  version: 1.7.4
+  version: 1.9.0
   description: 'Actual Next route handlers only are listed under paths. Server Actions are compiled Next transport, not
     invented REST endpoints: their complete export catalog is x-next-server-actions with contracts in docs/API_REFERENCE.md.
     Cookie authorization uses the primary database; replicas/bookmarks never grant access. No API key for third-party

@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.9.0] - 2026-09-14
+
+- Scroll-safe viewport centering for sparse pages without clipping on short displays or high zoom; high-fidelity loading skeletons matching real screens.
+- Study timers gated strictly to authenticated learners; floating controls clear mobile gesture bars with 44px touch targets.
+- Server D1 and CPU optimization: memoized font preferences, throttled activity updates, client-side Python execution preserved.
+
+See [V1_9_0_UPDATE.md](docs/V1_9_0_UPDATE.md). No migration, dependency, secret, runner-protocol or data-contract change. Executed checks are recorded in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md).
+
+## [1.8.0] - 2026-09-13
+
+- Persistent multi-device sessions with active session management and sign-out controls.
+- Admin name moderation with urgent learner alerts and direct name assignment.
+- Balanced study times, calibrated quiz timers, full feedback screenshots and consistent timestamps.
+
+No migration, dependency, secret, runner-protocol or data-contract change. Executed checks are recorded in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md).
+
 ## [1.7.6] - 2026-09-12
 
 - Extend the design kit so every button resolves to a named variant and size: `primary`, `secondary`, `outline`, `ghost`, `warn`, `danger` and `danger-outline`, plus `xs` through `lg` and `icon`/`icon-sm`/`icon-lg`. Icon-only controls gain a 44px minimum hit area on coarse pointers.
@@ -113,7 +129,7 @@ Historical client-scored results cannot qualify for verified XP/certificates; ol
 
 ---
 
-> Entries below describe historical pre-hardening behavior. Their statements about browser-earned XP, privacy telemetry, public credentials, availability or compliance do not describe the current implementation. Current contracts are in [API_REFERENCE.md](docs/API_REFERENCE.md), the privacy/terms pages and the v1.7 release records.
+> Entries below describe historical pre-hardening behavior. Their statements about browser-earned XP, privacy telemetry, public credentials, availability or compliance do not describe the current implementation. Current contracts are in [API_REFERENCE.md](docs/API_REFERENCE.md), the privacy/terms pages and the v1.9 release records.
 
 ## [1.5.0] - 2026-09-07
 

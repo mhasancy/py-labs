@@ -1,6 +1,6 @@
-# PyLabs / PyLabs — v1.7.7
+# PyLabs / PyLabs — v1.9.0
 
-Complete source for the P0/P1 security fixes, P2 operations and performance improvements, and v1.7.7 accessibility, feedback telemetry, and multi-device enhancements. The app uses Next.js/OpenNext with native Cloudflare D1/R2. Learner Python executes in disposable browser workers on an independent origin.
+Complete source for the P0/P1 security fixes, P2 operations and performance improvements, and v1.9.0 accessibility, feedback telemetry, and multi-device enhancements. The app uses Next.js/OpenNext with native Cloudflare D1/R2. Learner Python executes in disposable browser workers on an independent origin.
 
 Code execution batches Python messages and screen updates across the Playground, lesson examples and practice exercises. Previous output remains visible, Run/Stop controls stay in place, and practice checks become available while progress saves separately. Long snippets render within a bounded editor viewport. Text zoom can be set globally or per-page with cross-device persistence. Feedback submissions preserve high-resolution screenshots and detailed client telemetry for administrator diagnosis. Read the comprehensive [Developer guide](docs/DEVELOPER_GUIDE.md) and [D1 read-quota measurements](docs/D1_READ_QUOTA_STATUS.md). Migrations extend through **0021_clear_previous_notifications.sql**; apply all outstanding migrations before starting the app.
 
@@ -34,7 +34,7 @@ pnpm runner:assets
 pnpm password:probe
 ```
 
-Start `pnpm runner:dev` in one terminal and `pnpm dev` in another. The runner command verifies or installs its pinned assets before building. When upgrading, preserve local configuration/data, apply missing migrations through **0017**, stop and restart **both** servers, and hard-reload open app tabs. v1.7.5 retains `pylabs-python-v3`; existing administrators do not need seeding again. The default app is `http://127.0.0.1:3000`; `NEXT_PUBLIC_PYTHON_RUNNER_URL` must be `http://127.0.0.1:8788/python-runner.html`, including that path. The runner root `/` is not the execution page. `localhost` and `127.0.0.1` are explicitly permitted development hosts; use one app hostname consistently.
+Start `pnpm runner:dev` in one terminal and `pnpm dev` in another. The runner command verifies or installs its pinned assets before building. When upgrading, preserve local configuration/data, apply missing migrations through **0017**, stop and restart **both** servers, and hard-reload open app tabs. v1.9.0 retains `pylabs-python-v3`; existing administrators do not need seeding again. The default app is `http://127.0.0.1:3000`; `NEXT_PUBLIC_PYTHON_RUNNER_URL` must be `http://127.0.0.1:8788/python-runner.html`, including that path. The runner root `/` is not the execution page. `localhost` and `127.0.0.1` are explicitly permitted development hosts; use one app hostname consistently.
 
 Live input uses an actual suspend/resume capability probe; the Playground always runs programs interactively and never restarts source with old answers. Browsers without live-input support cannot run Playground programs that read `input()` (no batch mode exists). Stop also works while waiting. Active execution has a five-second elapsed budget, each input wait allows 120 seconds, and the entire run has a 300-second lifetime; browser support and real device behavior require separate verification.
 
