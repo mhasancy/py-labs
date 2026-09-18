@@ -4,6 +4,8 @@ import { headers } from "next/headers";
 
 export const dynamic = "force-dynamic";
 import { Nav, Footer } from "@/components/nav";
+import { BackToTop } from "@/components/back-to-top";
+import { CanonicalUrl } from "@/components/canonical-url";
 import { NavigationProgress } from "@/components/navigation-progress";
 import { LearningRefresh } from "@/components/learning-refresh";
 import { FeedbackButton } from "@/components/feedback-button";
@@ -20,7 +22,7 @@ import { getTheme } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://pylabs.org"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://mahadi.net"),
   title: {
     default: "PyLabs | Learn Python by Writing It",
     template: "%s · PyLabs",
@@ -54,7 +56,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://pylabs.org",
+    url: "https://mahadi.net",
     siteName: "PyLabs",
     title: "PyLabs | Learn Python by Writing It",
     description:
@@ -92,8 +94,8 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://pylabs.org/#website",
-      "url": "https://pylabs.org",
+      "@id": "https://mahadi.net/#website",
+      "url": "https://mahadi.net",
       "name": "PyLabs",
       "description":
         "Learn Python by Writing It — 29 interactive lessons, 290+ quizzes, and instant in-browser code execution.",
@@ -105,14 +107,14 @@ const jsonLd = {
     },
     {
       "@type": "Course",
-      "@id": "https://pylabs.org/#course",
+      "@id": "https://mahadi.net/#course",
       "name": "Python from Scratch: Beginner to Confident Developer",
       "description":
         "Comprehensive interactive Python course covering fundamentals, data structures, control flow, functions, OOP, and real-world projects with in-browser execution.",
       "provider": {
         "@type": "EducationalOrganization",
         "name": "PyLabs",
-        "url": "https://pylabs.org",
+        "url": "https://mahadi.net",
       },
       "educationalLevel": "Beginner to Intermediate",
       "isAccessibleForFree": true,
@@ -194,6 +196,7 @@ export default async function RootLayout({
             Skip to navigation
           </a>
           <NavigationProgress />
+          <CanonicalUrl />
           <LearningRefresh />
           <Nav />
           <main
@@ -205,6 +208,7 @@ export default async function RootLayout({
           </main>
           <Footer />
           <FeedbackButton />
+          <BackToTop />
           <FontSizeControl variant="floating" />
           <XpToastContainer />
           {user ? <ActiveTimerBar /> : null}
