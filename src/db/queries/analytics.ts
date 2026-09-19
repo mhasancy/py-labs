@@ -20,12 +20,47 @@ export async function xpForUser(userId: number): Promise<number> {
 
 const progressSnapshotCached = cache(
   async (userId: number): Promise<ProgressSnapshot> => {
+    // Independent per-user reads issued together; merging below is
+    // synchronous and order-preserving, so the snapshot is identical.
+    const [lessonRows, practiceRows, exerciseRecords, quizBestRows, xp, streak] =
+      await Promise.all([
+        (await getDb())
+          .select()
+          .from(lessonProgress)
+          .where(eq(lessonProgress.userId, userId))
+          .all(),
+        getPracticeProgress(userId),
+        rawAll<{
+          exercise_id: string;
+          status: string;
+          xp_awarded: number;
+        }>(
+          `SELECT exercise_id, status, xp_awarded FROM user_exercise_records WHERE user_id = ?`,
+          userId,
+        ).catch((): {
+          exercise_id: string;
+          status: string;
+          xp_awarded: number;
+        }[] => []),
+        rawAll(
+          `SELECT scope,target_id AS targetId,best_score AS best,total,attempts
+           FROM learning_quiz_best WHERE user_id=?`,
+          userId,
+        ) as Promise<
+          {
+            scope: string;
+            targetId: string;
+            best: number;
+            total: number;
+            attempts: number;
+          }[]
+        >,
+        xpForUser(userId),
+        streakForUser(userId),
+      ]);
+
     const lessons: ProgressSnapshot["lessons"] = {};
-    for (const row of await (await getDb())
-      .select()
-      .from(lessonProgress)
-      .where(eq(lessonProgress.userId, userId))
-      .all()) {
+    for (const row of lessonRows) {
       lessons[row.lessonId] = {
         completed: row.completed === 1,
         viewedAt: row.viewedAt,
@@ -33,52 +68,30 @@ const progressSnapshotCached = cache(
     }
 
     const exercises: ProgressSnapshot["exercises"] = {};
-    for (const row of await getPracticeProgress(userId)) {
+    for (const row of practiceRows) {
       exercises[row.lessonId] = {
         passed: row.passed === 1,
         attempts: row.attempts,
       };
     }
 
-    try {
-      const exerciseRecords = await rawAll<{
-        exercise_id: string;
-        status: string;
-        xp_awarded: number;
-      }>(
-        `SELECT exercise_id, status, xp_awarded FROM user_exercise_records WHERE user_id = ?`,
-        userId,
-      );
-      for (const rec of exerciseRecords) {
-        if (exercises[rec.exercise_id]) {
-          exercises[rec.exercise_id].passed = rec.status === "solved" || exercises[rec.exercise_id].passed;
-          exercises[rec.exercise_id].xpEarned = rec.xp_awarded;
-          exercises[rec.exercise_id].status = rec.status;
-        } else {
-          exercises[rec.exercise_id] = {
-            passed: rec.status === "solved",
-            attempts: 1,
-            xpEarned: rec.xp_awarded,
-            status: rec.status,
-          };
-        }
+    for (const rec of exerciseRecords) {
+      if (exercises[rec.exercise_id]) {
+        exercises[rec.exercise_id].passed = rec.status === "solved" || exercises[rec.exercise_id].passed;
+        exercises[rec.exercise_id].xpEarned = rec.xp_awarded;
+        exercises[rec.exercise_id].status = rec.status;
+      } else {
+        exercises[rec.exercise_id] = {
+          passed: rec.status === "solved",
+          attempts: 1,
+          xpEarned: rec.xp_awarded,
+          status: rec.status,
+        };
       }
-    } catch {
-      // Table may be unpopulated in legacy tests
     }
 
     const quizzes: ProgressSnapshot["quizzes"] = {};
-    for (const row of (await rawAll(
-      `SELECT scope,target_id AS targetId,best_score AS best,total,attempts
-       FROM learning_quiz_best WHERE user_id=?`,
-      userId,
-    )) as {
-      scope: string;
-      targetId: string;
-      best: number;
-      total: number;
-      attempts: number;
-    }[]) {
+    for (const row of quizBestRows) {
       quizzes[`${row.scope}:${row.targetId}`] = {
         best: row.best,
         total: row.total,
@@ -90,9 +103,9 @@ const progressSnapshotCached = cache(
       lessons,
       exercises,
       quizzes,
-      xp: await xpForUser(userId),
+      xp,
       rank: null,
-      streak: await streakForUser(userId),
+      streak,
     };
   },
 );

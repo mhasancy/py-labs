@@ -279,6 +279,7 @@ export async function changePassword(
   formData: FormData,
 ): Promise<ActionResult> {
   const me = await requireUser();
+  await requireRecentAuthentication("/account");
   if (!await enforceRateLimit("credentials", String(me.id))) return { ok: false, message: "Please wait before trying again." };
   const parsed = passwordSchema.safeParse({
     current: formData.get("current"),
@@ -885,6 +886,7 @@ export async function confirmAdminRecovery(
 /** Explicit account control; ordinary Sign out still closes only this browser. */
 export async function signOutAllDevices(): Promise<void> {
   const me = await requireUser();
+  await requireRecentAuthentication("/account");
   await deleteSessionsForUser(me.id);
   await endSession();
   revalidatePath("/", "layout");

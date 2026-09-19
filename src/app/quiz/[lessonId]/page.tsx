@@ -64,7 +64,7 @@ export default async function LessonQuizPage({
         </p>
       </header>
       <QuizRunner
-        questions={user ? lesson.quiz.map(publicQuestion) : lesson.quiz}
+        questions={lesson.quiz.map(publicQuestion)}
         title={`${lesson.title} quiz`}
         mode="practice"
         scope="lesson"

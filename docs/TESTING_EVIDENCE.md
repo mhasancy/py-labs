@@ -1,5 +1,62 @@
 # v1.9.0 verification evidence
 
+## Addendum — Phase 3 remediation verification (executed 2026-09-19)
+
+Phase 3 (rate budgets on admin/files/playground/notifications/timer actions + upload/download routes; step-up re-auth on all admin writes, quarantine, feedback deletion, password change and sign-out-all; CF-Connecting-IP-only feedback telemetry; build-time lesson-HTML sanitizer with regenerated bundle; dead-script removal; docs rewrite to 0024/0025 and 12/72/1080 counts; CI Node 24/pnpm 12.4.1; stray postgres external removed). One new devDependency (`sanitize-html`, build-time only, never bundled). No migrations altered; no env/deploy/secret changes.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm test` | **770 tests in 101 files passed, 0 failed**, including new `rate-budgets` (exhaustion per budget), `recent-auth` (gate presence), `content-sanitizer` (no active content in bundle). Eight existing files gained budget/recency mocks; enforcement itself is covered by `rate-budgets`. |
+| `pnpm exec tsc --noEmit` | **Passed.** |
+| ESLint on touched files | **Passed** with 0 errors and 0 warnings (repo-wide `script/*.ts` pre-existing `any` findings unchanged). |
+| `pnpm build:cf` + `pnpm verify:bundle` | **Passed** (1696 files, no native addon/S3/R2-creds). |
+| `pnpm content` | Bundle regenerated deterministically (12 modules · 72 lessons · 1080 questions); sanitizer diff reviewed block-by-block (entity/void-element normalization only; diagram styling preserved). |
+
+## Addendum — Phase 4 local evidence: browser suites + operator procedure (executed 2026-09-19)
+
+Phase 4 (new `docs/POST_LAUNCH_VALIDATION.md` with gates A–H, owners, and sign-off table). Hosted items (staging deploy, probes, rehearsals, load, rotation) remain operator-side by rule. No application code changed.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm test:a11y` (local prod build + Chromium) | **6 passed, 4 failed** — all 4 failures are the dashboard axe specs, which never authenticate (guest `/dashboard` redirects to `/signin`, so `heatmap` is absent). Pre-existing harness gap, untouched by session work (both files last changed in older infra commits). |
+| `pnpm test:runner` (local Chromium) | **11 passed, 1 failed** — `isolation.spec.ts:207` stream-vs-result race fails consistently here (asserts streamed chunks arrive before `completed` flips on a 0.8s busy loop); spec untouched by session work. Recorded, not loosened. |
+| E2E harness note | `script/e2e-server.mjs` exits 1 silently when child processes cannot resolve `pnpm` (`spawnSync` ENOENT; error swallowed). Worked around via manual harness + `E2E_BASE_URL`. Documented in the procedure doc. |
+| `pnpm test` (full unit suite) | Re-verified green during Phase 4 window (no code changes in this phase). |
+
+## Addendum — Phase 2 remediation verification (executed 2026-09-19)
+
+Phase 2 (R-05 bounded file listings with paginated admin deletion; R-06 set-based notification XP marking with identical totals; R-07 bounded username probes + parallel snapshot reads; R-08 additive index-only migration 0025 with rollback companion, validated forward+backward in-memory with EXPLAIN plans; R-09 failure-injection/binding-matrix tests; R-10 refreshed D1 row-read evidence). One new additive migration (0025); no env/deploy/secret changes; applied migrations untouched.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm test` | **763 tests in 98 files passed, 0 failed**, including new `r2-failure` (3), `db-failure` (2), `binding-matrix` (5). |
+| `pnpm exec tsc --noEmit` | **Passed.** |
+| ESLint on all touched source/test files | **Passed** with 0 errors and 0 warnings. |
+| `pnpm benchmark:d1:reads` | **Passed**; `docs/evidence/d1-row-reads.json` refreshed on current schema (leaderboard 15/15, practice/quizzes 11/10, playground 1/1, feed 94/20). |
+| 0025 forward/backward validation | All 25 migrations apply in order in-memory; 6 indexes created; rank query uses `learning_stats_rank`, files uses covering index; rollback drops all 6, tables intact. |
+
+## Addendum — Phase 1 remediation verification (executed 2026-09-19)
+
+Phase 1 (R-01 answer-key stripping on 3 pages; R-02 timer badge copy to 3 min; R-03 sitemap exam URLs; R-04 dead quiz links; R-00 reconcile). No migrations, env, deploy, or secret changes. Note: the quiz economy has since moved to first-attempt-only +2/−2/+10 under migration 0024, and timer budgets are consistently 180s client+server; the Phase 1 timer work therefore corrected labels, not budgets.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm test` | **753 tests in 95 files passed, 0 failed** (link-integrity green after R-04). |
+| `tsc --noEmit` + `tsc -p tsconfig.worker.json` | **Passed** (exit 0 both). |
+| ESLint on all Phase 1 touched files | **Passed** with 0 errors and 0 warnings. |
+| `pnpm build:cf` + `pnpm verify:bundle` | **Passed** (Worker saved; 1696 files verified, no native addon/S3/R2-creds). |
+| Secret scan | Still BLOCKED (pinned scanner binaries absent; network install refused). |
+
+## Addendum — v3 view-mode toggle selection clarity (executed 2026-09-19)
+
+The Interactive Focus / Full Comparison Table toggle used a transparent unselected state, so the unselected option read as plain text; the Interactive Stepper / Complete 4-Stage Flow toggle was weaker still (raised card vs subtle container). All four options are now always bordered (filled primary when selected, outlined card when not) with no layout shift on toggle; `aria-pressed` was already present.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm test` | **750 tests in 94 files passed**, including `lesson-v3-toggle` (3) covering both toggles. |
+| `pnpm exec tsc --noEmit` | **Passed.** |
+| ESLint on touched files | **Passed** with 0 errors and 0 warnings. |
+
 ## Addendum — P2+P3 follow-up: quiz economy copy, countdown clamp, failing-example framing, runner/app CSP, auto-complete timers, name normalization, q7 reword, lock card (executed 2026-09-19)
 
 All ten approved items implemented, no migration/dependency/secret/runner-protocol change except an additive runner `style-src` (no test pins the exact CSP). Quiz UI/docs/XP page now state the real rules (+5 per improved answer, +15 first perfect, 0 for wrong/retakes, 30s/question, no +50 exam bonus, +1 worked examples); the dead +2/−2/+10 calculator, its type and constants were removed. The countdown clamps into the issued budget against device-clock skew; failing runs are labeled as earning no XP; lesson timers auto-complete and hold at 100%; display names normalize per word (incl. hyphen/apostrophe segments) in self-service and admin paths; strings-q7 asks which line throws its result away (content bundle regenerated); locked quizzes explain the prerequisite path. bf-cache diagnosis: all 3 Lighthouse failure reasons are the global `private, no-store` policy (HTML + flight payloads) — required for authenticated content, so no change; documented as a deliberate privacy trade-off.

@@ -6,7 +6,10 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["localhost", "127.0.0.1"],
   // Stable Next 16 option. Compiler diagnostics are enforced by React Hooks ESLint.
   reactCompiler: { compilationMode: "infer" },
-  serverExternalPackages: ["postgres"],
+  // No postgres dependency exists, and better-sqlite3 must stay out of the
+  // Worker bundle (opaque runtime import). The key stays explicit so the
+  // next-config guard test pins the approved list instead of undefined.
+  serverExternalPackages: [],
   images: {
     unoptimized: true,
   },

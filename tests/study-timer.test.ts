@@ -15,4 +15,17 @@ describe("study timer completion", () => {
   it("disables the study timer on a completed lesson so it cannot fight the quiz timer", () => {
     expect(lesson).toContain("enabled: signedIn && !done");
   });
+  it("keeps client budgets and server requirement in agreement (180s)", () => {
+    const service = readFileSync(new URL("../src/lib/xp/service.ts", import.meta.url), "utf8");
+    const cheatsheet = readFileSync(
+      new URL("../src/components/cheatsheet-timer.tsx", import.meta.url),
+      "utf8",
+    );
+    const docs = readFileSync(new URL("../src/components/docs-client.tsx", import.meta.url), "utf8");
+    expect(service).toContain("Math.min(baseSeconds, 180)");
+    expect(cheatsheet).toContain("requiredSeconds: 180");
+    expect(docs).toContain("requiredSeconds: 180");
+    expect(cheatsheet).toContain("3 min active study");
+    expect(docs).toContain("Documentation Study (3 min)");
+  });
 });

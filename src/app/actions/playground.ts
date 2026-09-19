@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { canDownloadFile, findUserFileByName, getFile, listUserCodeFiles } from "@/db/queries/files";
 import { currentUser } from "@/lib/session";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { MAX_FILE_BYTES, readObject, readTextBounded, sanitizeName } from "@/lib/storage";
 import { recordStorageRead, storageErrorMessage, writeFileWithReservation } from "@/lib/storage-accounting";
 
@@ -17,6 +18,9 @@ export async function savePlaygroundFile(input: {
 }): Promise<SavePlaygroundFileResult> {
  const user = await currentUser();
  if (!user) return { ok: false, signedIn: false, message: "Sign in to save files to your PyLabs Drive." };
+ if (!await enforceRateLimit("playground", String(user.id))) {
+  return { ok: false, message: "Too many playground saves. Please try again later." };
+ }
  const parsed = saveSchema.safeParse(input);
  if (!parsed.success) return { ok: false, message: "Invalid file name, size, or version." };
  let name = sanitizeName(parsed.data.filename.trim() || "main.py");
@@ -50,6 +54,9 @@ export async function loadPlaygroundFile(fileId: number): Promise<
 > {
  const user=await currentUser();
  if (!user) return {ok:false,message:"Sign in to load files."};
+ if (!await enforceRateLimit("playground", String(user.id))) {
+  return {ok:false,message:"Too many playground loads. Please try again later."};
+ }
  if (!Number.isSafeInteger(fileId) || fileId<1) return {ok:false,message:"File not found or access denied."};
  try {
   const file=await getFile(fileId);
@@ -63,5 +70,6 @@ export async function loadPlaygroundFile(fileId: number): Promise<
 
 export async function listPlaygroundFiles(): Promise<{id:number;name:string;size:number;createdAt:number}[]> {
  const user=await currentUser(); if (!user) return [];
+ if (!await enforceRateLimit("playground", String(user.id))) return [];
  return (await listUserCodeFiles(user.id)).filter(file=>!file.quarantined && file.name.toLowerCase().endsWith(".py")).map(file=>({id:file.id,name:file.name,size:file.size,createdAt:file.createdAt}));
 }

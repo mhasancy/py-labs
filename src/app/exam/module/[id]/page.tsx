@@ -69,7 +69,7 @@ export default async function ModuleExamPage({
     } else if (incompleteQuizzes.length > 0) {
       locked = true;
       lockedReason = `This module exam is locked. You must complete all lesson quizzes in ${courseModule.title} before taking the module exam (${courseModule.lessons.length - incompleteQuizzes.length}/${courseModule.lessons.length} completed).`;
-      lockedActionHref = `/lesson/${incompleteQuizzes[0].id}/quiz`;
+      lockedActionHref = `/quiz/${incompleteQuizzes[0].id}`;
       lockedActionLabel = `Take quiz for: ${incompleteQuizzes[0].title}`;
     } else if (incompleteExercises.length > 0) {
       locked = true;
@@ -109,7 +109,7 @@ export default async function ModuleExamPage({
         </p>
       </header>
       <QuizRunner
-        questions={user ? questions.map(publicQuestion) : questions}
+        questions={questions.map(publicQuestion)}
         title={`${courseModule.title} exam`}
         mode="exam"
         scope="module"

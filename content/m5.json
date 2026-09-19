@@ -21,7 +21,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A function is like a vending machine: you insert coins (inputs), it runs internal machinery, and dispenses a snack (output).</p>\n<p>Master modular programming: define reusable functions, understand parameters vs arguments, return values vs printing, and docstrings.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>A function is like a vending machine: you insert coins (inputs), it runs internal machinery, and dispenses a snack (output).</p>\n<p>Master modular programming: define reusable functions, understand parameters vs arguments, return values vs printing, and docstrings.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -29,7 +29,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">def greet(name: str) -&gt; str:\n    return f&quot;Hello, {name}!&quot;\n\nmessage = greet(&quot;Priya&quot;)\nprint(message)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">def greet(name: str) -&gt; str:\n    return f\"Hello, {name}!\"\n\nmessage = greet(\"Priya\")\nprint(message)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -41,7 +41,7 @@
         },
         {
           "type": "text",
-          "html": "<p>sage\nt syntax blocks—they are first-class living objects. You can inspect them, store them in dictionaries, pass them into other functions as callbacks, and return them as results.</p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>sage\nt syntax blocks—they are first-class living objects. You can inspect them, store them in dictionaries, pass them into other functions as callbacks, and return them as results.</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -49,7 +49,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">def greet(name: str) -&gt; str:\n    return f&quot;Hello, {name}!&quot;\n\nmessage = greet(&quot;Priya&quot;)\nprint(message)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">def greet(name: str) -&gt; str:\n    return f\"Hello, {name}!\"\n\nmessage = greet(\"Priya\")\nprint(message)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -101,7 +101,7 @@
         },
         {
           "type": "text",
-          "html": "<p>eation and stack-frame management process:</p>\n<ol>\n<li><p>Function Definition &amp; Bytecode Compilation:\nWhen Python executes the &#39;def&#39; statement, it does NOT execute the body. Instead, CPython&#39;s compiler has already translated the body into an immutable code object (PyCodeObject) containing bytecode instructions, constant pools (co_consts), and variable names (co_varnames). At runtime, Python executes the MAKE_FUNCTION opcode, which creates a new PyFunctionObject on the heap, binds the code object, attaches default arguments and annotations, and points to the enclosing module&#39;s <strong>dict</strong> (its globals). Finally, STORE_NAME binds the function object to its identifier in the local namespace.</p>\n</li>\n<li><p>Function Invocation &amp; Frame Allocation:\nWhen you invoke a function (e.g., greet(&#39;Alice&#39;)), CPython evaluates the callable and arguments, then issues a CALL opcode. In Python 3.12, the interpreter optimizes this using an adaptive specialized call inline cache. CPython allocates an execution frame (_PyInterpreterFrame) on the call stack. This frame contains:</p>\n</li>\n</ol>\n<ul>\n<li>A pointer to the function&#39;s code object and globals dict.</li>\n<li>The fastlocals array: a contiguous block of C pointers storing all local variables and parameters. Local variable lookups use LOAD_FAST and STORE_FAST, which index directly into this array in O(1) time without dictionary hashing.</li>\n<li>An evaluation value stack for intermediate expression calculations.</li>\n</ul>\n<ol start=\"3\">\n<li>Return Mechanics:\nWhen CPython encounters the &#39;return expr&#39; statement, it evaluates expr, places the resulting PyObject pointer on top of the value stack, and executes RETURN_VALUE. CPython tears down the active _PyInterpreterFrame, decrements reference counts of all local variables (potentially triggering garbage collection), restores the caller&#39;s frame as active, and places the returned object onto the caller&#39;s evaluation stack. If a function finishes without reaching a return statement, CPython implicitly executes LOAD_CONST (None) followed by RETURN_VALUE.</li>\n</ol>\n"
+          "html": "<p>eation and stack-frame management process:</p>\n<ol>\n<li><p>Function Definition &amp; Bytecode Compilation:\nWhen Python executes the 'def' statement, it does NOT execute the body. Instead, CPython's compiler has already translated the body into an immutable code object (PyCodeObject) containing bytecode instructions, constant pools (co_consts), and variable names (co_varnames). At runtime, Python executes the MAKE_FUNCTION opcode, which creates a new PyFunctionObject on the heap, binds the code object, attaches default arguments and annotations, and points to the enclosing module's <strong>dict</strong> (its globals). Finally, STORE_NAME binds the function object to its identifier in the local namespace.</p>\n</li>\n<li><p>Function Invocation &amp; Frame Allocation:\nWhen you invoke a function (e.g., greet('Alice')), CPython evaluates the callable and arguments, then issues a CALL opcode. In Python 3.12, the interpreter optimizes this using an adaptive specialized call inline cache. CPython allocates an execution frame (_PyInterpreterFrame) on the call stack. This frame contains:</p>\n</li>\n</ol>\n<ul>\n<li>A pointer to the function's code object and globals dict.</li>\n<li>The fastlocals array: a contiguous block of C pointers storing all local variables and parameters. Local variable lookups use LOAD_FAST and STORE_FAST, which index directly into this array in O(1) time without dictionary hashing.</li>\n<li>An evaluation value stack for intermediate expression calculations.</li>\n</ul>\n<ol>\n<li>Return Mechanics:\nWhen CPython encounters the 'return expr' statement, it evaluates expr, places the resulting PyObject pointer on top of the value stack, and executes RETURN_VALUE. CPython tears down the active _PyInterpreterFrame, decrements reference counts of all local variables (potentially triggering garbage collection), restores the caller's frame as active, and places the returned object onto the caller's evaluation stack. If a function finishes without reaching a return statement, CPython implicitly executes LOAD_CONST (None) followed by RETURN_VALUE.</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -144,7 +144,7 @@
         {
           "type": "note",
           "text": "Output:\nFinal price: 108.0\nDocstring summary: Calculate total price including sales tax.\n",
-          "html": "<p><strong>Output:</strong><br>Final price: 108.0\nDocstring summary: Calculate total price including sales tax.\n</p>",
+          "html": "<p><strong>Output:</strong><br />Final price: 108.0\nDocstring summary: Calculate total price including sales tax.\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -169,7 +169,7 @@
         {
           "type": "note",
           "text": "Output:\n--- Calling display_discount ---\nDiscounted: $40.00\nValue captured from display_discount: None\n--- Calling compute_discount ---\nValue captured from compute_discount: 40\nWith service charge: 42.0\n",
-          "html": "<p><strong>Output:</strong><br>--- Calling display_discount ---\nDiscounted: $40.00\nValue captured from display_discount: None\n--- Calling compute_discount ---\nValue captured from compute_discount: 40\nWith service charge: 42.0\n</p>",
+          "html": "<p><strong>Output:</strong><br />--- Calling display_discount ---\nDiscounted: $40.00\nValue captured from display_discount: None\n--- Calling compute_discount ---\nValue captured from compute_discount: 40\nWith service charge: 42.0\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -194,7 +194,7 @@
         {
           "type": "note",
           "text": "Output:\nExecution: PyPyPy\nAnnotations dictionary: {'text': <class 'str'>, 'times': <class 'int'>, 'return': <class 'str'>}\nParameter times default: (2,)\n",
-          "html": "<p><strong>Output:</strong><br>Execution: PyPyPy\nAnnotations dictionary: {'text': &lt;class 'str'&gt;, 'times': &lt;class 'int'&gt;, 'return': &lt;class 'str'&gt;}\nParameter times default: (2,)\n</p>",
+          "html": "<p><strong>Output:</strong><br />Execution: PyPyPy\nAnnotations dictionary: {'text': &lt;class 'str'&gt;, 'times': &lt;class 'int'&gt;, 'return': &lt;class 'str'&gt;}\nParameter times default: (2,)\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -404,7 +404,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Parameters are the designated label slots on an order form; arguments are the specific values you write in those slots when submitting.</p>\n<p>Master flexible parameters: positional and keyword arguments, default parameters, the mutable default trap, *args, and **kwargs.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>Parameters are the designated label slots on an order form; arguments are the specific values you write in those slots when submitting.</p>\n<p>Master flexible parameters: positional and keyword arguments, default parameters, the mutable default trap, *args, and **kwargs.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -412,7 +412,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">def create_profile(username, plan=&quot;free&quot;):\n    return f&quot;User {username} on {plan} plan&quot;\n\nprint(create_profile(&quot;codemaster&quot;))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">def create_profile(username, plan=\"free\"):\n    return f\"User {username} on {plan} plan\"\n\nprint(create_profile(\"codemaster\"))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -424,7 +424,7 @@
         },
         {
           "type": "text",
-          "html": "<p>ge\nd packages into an ordered tuple, and **kwargs acts like an overflow box capturing all unexpected labeled gifts into a dictionary. Mastering these mechanisms gives you complete control over flexible API design and data pipelines.</p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>ge\nd packages into an ordered tuple, and **kwargs acts like an overflow box capturing all unexpected labeled gifts into a dictionary. Mastering these mechanisms gives you complete control over flexible API design and data pipelines.</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -432,7 +432,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">def create_profile(username, plan=&quot;free&quot;):\n    return f&quot;User {username} on {plan} plan&quot;\n\nprint(create_profile(&quot;codemaster&quot;))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">def create_profile(username, plan=\"free\"):\n    return f\"User {username} on {plan} plan\"\n\nprint(create_profile(\"codemaster\"))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -484,7 +484,7 @@
         },
         {
           "type": "text",
-          "html": "<p>CPython, argument passing and binding are handled by low-level evaluation routines in Objects/call.c and Python/ceval.c:</p>\n<ol>\n<li>Argument Binding Protocol:\nWhen a function is called, CPython inspects the function&#39;s code object attributes: co_argcount (number of positional parameters), co_posonlyargcount (positional-only parameters before /), co_kwonlyargcount (keyword-only parameters after *), and co_flags (which flags CO_VARARGS for *args and CO_VARKEYWORDS for **kwargs). CPython attempts to map arguments directly into the allocated frame&#39;s fastlocals array:</li>\n</ol>\n<ul>\n<li>Positional arguments are placed sequentially into fastlocals[0 .. N-1].</li>\n<li>Keyword arguments are matched against names in co_varnames. If a parameter was already filled by a positional argument, CPython raises TypeError: got multiple values for argument.</li>\n<li>Missing parameters are filled from the function&#39;s <strong>defaults</strong> tuple (for positional/standard defaults) and <strong>kwdefaults</strong> dict (for keyword-only defaults).</li>\n<li>Any surplus positional arguments are packaged into a newly allocated PyTupleObject bound to *args.</li>\n<li>Any surplus keyword arguments are packaged into a newly allocated PyDictObject bound to **kwargs.</li>\n</ul>\n<ol start=\"2\">\n<li>Why Mutable Defaults are Shared (The Trap Explained):\nWhen CPython compiles a def statement, it executes the default expressions ONCE at definition time. The resulting objects are stored in the PyFunctionObject&#39;s <strong>defaults</strong> attribute tuple on the heap. When you call the function without providing that argument, fastlocals receives a pointer to the EXACT same object residing in <strong>defaults</strong>. If that object is mutable (like a list [] or dict {}), calling items.append() mutates the object inside <strong>defaults</strong>, permanently altering the default for all future invocations across the entire program.</li>\n</ol>\n"
+          "html": "<p>CPython, argument passing and binding are handled by low-level evaluation routines in Objects/call.c and Python/ceval.c:</p>\n<ol>\n<li>Argument Binding Protocol:\nWhen a function is called, CPython inspects the function's code object attributes: co_argcount (number of positional parameters), co_posonlyargcount (positional-only parameters before /), co_kwonlyargcount (keyword-only parameters after *), and co_flags (which flags CO_VARARGS for *args and CO_VARKEYWORDS for **kwargs). CPython attempts to map arguments directly into the allocated frame's fastlocals array:</li>\n</ol>\n<ul>\n<li>Positional arguments are placed sequentially into fastlocals[0 .. N-1].</li>\n<li>Keyword arguments are matched against names in co_varnames. If a parameter was already filled by a positional argument, CPython raises TypeError: got multiple values for argument.</li>\n<li>Missing parameters are filled from the function's <strong>defaults</strong> tuple (for positional/standard defaults) and <strong>kwdefaults</strong> dict (for keyword-only defaults).</li>\n<li>Any surplus positional arguments are packaged into a newly allocated PyTupleObject bound to *args.</li>\n<li>Any surplus keyword arguments are packaged into a newly allocated PyDictObject bound to **kwargs.</li>\n</ul>\n<ol>\n<li>Why Mutable Defaults are Shared (The Trap Explained):\nWhen CPython compiles a def statement, it executes the default expressions ONCE at definition time. The resulting objects are stored in the PyFunctionObject's <strong>defaults</strong> attribute tuple on the heap. When you call the function without providing that argument, fastlocals receives a pointer to the EXACT same object residing in <strong>defaults</strong>. If that object is mutable (like a list [] or dict {}), calling items.append() mutates the object inside <strong>defaults</strong>, permanently altering the default for all future invocations across the entire program.</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -527,13 +527,13 @@
         {
           "type": "note",
           "text": "Output:\nPositional: Connecting to 10.0.0.1:8080 (SSL: True, Timeout: 30s)\nKeyword: Connecting to api.service.io:443 (SSL: True, Timeout: 60s)\nMixed: Connecting to 127.0.0.1:3000 (SSL: False, Timeout: 30s)\n",
-          "html": "<p><strong>Output:</strong><br>Positional: Connecting to 10.0.0.1:8080 (SSL: True, Timeout: 30s)\nKeyword: Connecting to api.service.io:443 (SSL: True, Timeout: 60s)\nMixed: Connecting to 127.0.0.1:3000 (SSL: False, Timeout: 30s)\n</p>",
+          "html": "<p><strong>Output:</strong><br />Positional: Connecting to 10.0.0.1:8080 (SSL: True, Timeout: 30s)\nKeyword: Connecting to api.service.io:443 (SSL: True, Timeout: 60s)\nMixed: Connecting to 127.0.0.1:3000 (SSL: False, Timeout: 30s)\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>Calling functions using positional ordering, named keywords, and adhering to Python&#39;s ordering constraints.</p>\n"
+          "html": "<p>Calling functions using positional ordering, named keywords, and adhering to Python's ordering constraints.</p>\n"
         },
         {
           "type": "heading",
@@ -552,7 +552,7 @@
         {
           "type": "note",
           "text": "Output:\nUser 1 (defaults applied): {'user': 'alice', 'role': 'member', 'status': 'active'}\nUser 2 (override defaults): {'user': 'bob', 'role': 'admin', 'status': 'active'}\nFunction __defaults__: ('member', 'active')\n",
-          "html": "<p><strong>Output:</strong><br>User 1 (defaults applied): {'user': 'alice', 'role': 'member', 'status': 'active'}\nUser 2 (override defaults): {'user': 'bob', 'role': 'admin', 'status': 'active'}\nFunction __defaults__: ('member', 'active')\n</p>",
+          "html": "<p><strong>Output:</strong><br />User 1 (defaults applied): {'user': 'alice', 'role': 'member', 'status': 'active'}\nUser 2 (override defaults): {'user': 'bob', 'role': 'admin', 'status': 'active'}\nFunction __defaults__: ('member', 'active')\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -577,7 +577,7 @@
         {
           "type": "note",
           "text": "Output:\nConnection config: https://auth.internal:8443 [retries=5, tls=True]\nSignature error: secure_connect() takes from 1 to 2 positional arguments but 3 were given\n",
-          "html": "<p><strong>Output:</strong><br>Connection config: https://auth.internal:8443 [retries=5, tls=True]\nSignature error: secure_connect() takes from 1 to 2 positional arguments but 3 were given\n</p>",
+          "html": "<p><strong>Output:</strong><br />Connection config: https://auth.internal:8443 [retries=5, tls=True]\nSignature error: secure_connect() takes from 1 to 2 positional arguments but 3 were given\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -787,7 +787,7 @@
         },
         {
           "type": "text",
-          "html": "<p>*args is like an open luggage bag that accepts any number of items; **kwargs is a labeled drawer that accepts any named properties.</p>\n<p>Master flexible function signatures in Python: variadic arguments, keyword dictionaries, keyword-only parameters, and argument unpacking.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>*args is like an open luggage bag that accepts any number of items; **kwargs is a labeled drawer that accepts any named properties.</p>\n<p>Master flexible function signatures in Python: variadic arguments, keyword dictionaries, keyword-only parameters, and argument unpacking.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -795,7 +795,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">def calculate_sum(*numbers):\n    return sum(numbers)\n\nprint(&quot;Sum:&quot;, calculate_sum(10, 20, 30, 40))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">def calculate_sum(*numbers):\n    return sum(numbers)\n\nprint(\"Sum:\", calculate_sum(10, 20, 30, 40))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -807,7 +807,7 @@
         },
         {
           "type": "text",
-          "html": "<p>age\ncall sites: the asterisk acts as an unpacking lever, cracking open a list or tuple (*items) to scatter its contents across individual positional slots, or cracking open a dictionary (**options) to broadcast its key-value pairs as named arguments.</p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>age\ncall sites: the asterisk acts as an unpacking lever, cracking open a list or tuple (*items) to scatter its contents across individual positional slots, or cracking open a dictionary (**options) to broadcast its key-value pairs as named arguments.</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -815,7 +815,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">def calculate_sum(*numbers):\n    return sum(numbers)\n\nprint(&quot;Sum:&quot;, calculate_sum(10, 20, 30, 40))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">def calculate_sum(*numbers):\n    return sum(numbers)\n\nprint(\"Sum:\", calculate_sum(10, 20, 30, 40))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -863,7 +863,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Internals &amp; Virtual Machine\nUnder the hood in CPython, variadic parameters and call-site unpacking interact directly with low-level vectorcall and frame execution machinery in Objects/call.c and Python/ceval.c:</p>\n<ol>\n<li><p>Bytecode &amp; Code Object Flags (co_flags):\nWhen a function defines *args, CPython sets the CO_VARARGS flag (bit mask 0x0004) in func.<strong>code</strong>.co_flags. When it defines **kwargs, it sets CO_VARKEYWORDS (bit mask 0x0008). These flags instruct the CPython call evaluator to activate dynamic packaging routines rather than requiring a rigid 1-to-1 argument match.</p>\n</li>\n<li><p>Dynamic Tuple and Dictionary Allocation:\nDuring function entry:</p>\n</li>\n</ol>\n<ul>\n<li>If CO_VARARGS is active, CPython inspects the evaluation stack beyond co_argcount. It allocates a new PyTupleObject on the heap, copies the remaining argument pointers into the tuple, and binds the tuple pointer to the fastlocals slot designated for args.</li>\n<li>If CO_VARKEYWORDS is active, CPython scans keyword arguments whose names do not match any explicit parameters in co_varnames. It allocates a fresh PyDictObject, populates it with those excess key-value pairs, and binds it to the fastlocals slot designated for kwargs.</li>\n</ul>\n<ol start=\"3\">\n<li>Call-Site Unpacking (* and **):\nWhen calling f(*sequence, **mapping), CPython cannot pre-determine stack layout at compile time. It evaluates the iterable and mapping, unpacks elements onto the C-level argument array (in Python 3.12&#39;s vectorcall protocol), and invokes the callable. If mapping contains keys that are not valid strings, CPython aborts with TypeError: keywords must be strings.</li>\n</ol>\n"
+          "html": "<p>Internals &amp; Virtual Machine\nUnder the hood in CPython, variadic parameters and call-site unpacking interact directly with low-level vectorcall and frame execution machinery in Objects/call.c and Python/ceval.c:</p>\n<ol>\n<li><p>Bytecode &amp; Code Object Flags (co_flags):\nWhen a function defines *args, CPython sets the CO_VARARGS flag (bit mask 0x0004) in func.<strong>code</strong>.co_flags. When it defines **kwargs, it sets CO_VARKEYWORDS (bit mask 0x0008). These flags instruct the CPython call evaluator to activate dynamic packaging routines rather than requiring a rigid 1-to-1 argument match.</p>\n</li>\n<li><p>Dynamic Tuple and Dictionary Allocation:\nDuring function entry:</p>\n</li>\n</ol>\n<ul>\n<li>If CO_VARARGS is active, CPython inspects the evaluation stack beyond co_argcount. It allocates a new PyTupleObject on the heap, copies the remaining argument pointers into the tuple, and binds the tuple pointer to the fastlocals slot designated for args.</li>\n<li>If CO_VARKEYWORDS is active, CPython scans keyword arguments whose names do not match any explicit parameters in co_varnames. It allocates a fresh PyDictObject, populates it with those excess key-value pairs, and binds it to the fastlocals slot designated for kwargs.</li>\n</ul>\n<ol>\n<li>Call-Site Unpacking (* and **):\nWhen calling f(*sequence, **mapping), CPython cannot pre-determine stack layout at compile time. It evaluates the iterable and mapping, unpacks elements onto the C-level argument array (in Python 3.12's vectorcall protocol), and invokes the callable. If mapping contains keys that are not valid strings, CPython aborts with TypeError: keywords must be strings.</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -906,7 +906,7 @@
         {
           "type": "note",
           "text": "Output:\nargs type: <class 'tuple'> length: 3\nProduct of 3: 24\nargs type: <class 'tuple'> length: 5\nProduct of 5: 120\nargs type: <class 'tuple'> length: 0\nProduct of 0 args: 1\n",
-          "html": "<p><strong>Output:</strong><br>args type: &lt;class 'tuple'&gt; length: 3\nProduct of 3: 24\nargs type: &lt;class 'tuple'&gt; length: 5\nProduct of 5: 120\nargs type: &lt;class 'tuple'&gt; length: 0\nProduct of 0 args: 1\n</p>",
+          "html": "<p><strong>Output:</strong><br />args type: &lt;class 'tuple'&gt; length: 3\nProduct of 3: 24\nargs type: &lt;class 'tuple'&gt; length: 5\nProduct of 5: 120\nargs type: &lt;class 'tuple'&gt; length: 0\nProduct of 0 args: 1\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -931,7 +931,7 @@
         {
           "type": "note",
           "text": "Output:\nUser 1: {'id': 101, 'username': 'alex99', 'role': 'admin', 'email': 'alex@corp.io'}\nUser 2 attributes count: 5\n",
-          "html": "<p><strong>Output:</strong><br>User 1: {'id': 101, 'username': 'alex99', 'role': 'admin', 'email': 'alex@corp.io'}\nUser 2 attributes count: 5\n</p>",
+          "html": "<p><strong>Output:</strong><br />User 1: {'id': 101, 'username': 'alex99', 'role': 'admin', 'email': 'alex@corp.io'}\nUser 2 attributes count: 5\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -956,7 +956,7 @@
         {
           "type": "note",
           "text": "Output:\nMerged request config: {'method': 'POST', 'url': 'https://api.pylabs.io/v1/deploy', 'headers': {'Authorization': 'Bearer secret'}, 'timeout': 60, 'options': {'verify': False, 'debug': True, 'region': 'ap-southeast-1'}}\n",
-          "html": "<p><strong>Output:</strong><br>Merged request config: {'method': 'POST', 'url': 'https://api.pylabs.io/v1/deploy', 'headers': {'Authorization': 'Bearer secret'}, 'timeout': 60, 'options': {'verify': False, 'debug': True, 'region': 'ap-southeast-1'}}\n</p>",
+          "html": "<p><strong>Output:</strong><br />Merged request config: {'method': 'POST', 'url': 'https://api.pylabs.io/v1/deploy', 'headers': {'Authorization': 'Bearer secret'}, 'timeout': 60, 'options': {'verify': False, 'debug': True, 'region': 'ap-southeast-1'}}\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1132,7 +1132,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Scope is like your privacy zones: items in your bedroom (local) are invisible to the street (global), but you can see the street outside.</p>\n<p>Master variable visibility across local and global scopes, the global keyword, and solve complex problems with clean recursion.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>Scope is like your privacy zones: items in your bedroom (local) are invisible to the street (global), but you can see the street outside.</p>\n<p>Master variable visibility across local and global scopes, the global keyword, and solve complex problems with clean recursion.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1140,7 +1140,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">tax_rate = 0.05  # Global scope\n\ndef compute_tax(amount):\n    return amount * tax_rate  # Reads enclosing global\n\nprint(&quot;Tax:&quot;, compute_tax(100))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">tax_rate = 0.05  # Global scope\n\ndef compute_tax(amount):\n    return amount * tax_rate  # Reads enclosing global\n\nprint(\"Tax:\", compute_tax(100))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1156,7 +1156,7 @@
         },
         {
           "type": "text",
-          "html": "<p>ter scopes, but you cannot reach through to change what an outer label points to without an explicit permit: the global keyword for module level, or the nonlocal keyword for enclosing functions. Recursion builds a tower of identical local domes on top of one another—each with its own private copies of variables—until the top dome reaches the base case and sends results rippling back down through the stack.</p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>ter scopes, but you cannot reach through to change what an outer label points to without an explicit permit: the global keyword for module level, or the nonlocal keyword for enclosing functions. Recursion builds a tower of identical local domes on top of one another—each with its own private copies of variables—until the top dome reaches the base case and sends results rippling back down through the stack.</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1164,7 +1164,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">tax_rate = 0.05  # Global scope\n\ndef compute_tax(amount):\n    return amount * tax_rate  # Reads enclosing global\n\nprint(&quot;Tax:&quot;, compute_tax(100))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">tax_rate = 0.05  # Global scope\n\ndef compute_tax(amount):\n    return amount * tax_rate  # Reads enclosing global\n\nprint(\"Tax:\", compute_tax(100))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1216,7 +1216,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Under the hood in CPython, scope resolution and recursion are governed by compiler symbol tables, closure cell objects, and interpreter stack frames:</p>\n<ol>\n<li>The LEGB Name Resolution Rule:\nWhen resolving an identifier name, CPython follows the strict LEGB sequence:</li>\n</ol>\n<ul>\n<li>L (Local): Fastlocals array within the current _PyInterpreterFrame. Evaluated in O(1) time via LOAD_FAST.</li>\n<li>E (Enclosing): Closure cells in outer function scopes. Accessed via LOAD_DEREF.</li>\n<li>G (Global): The module&#39;s <strong>dict</strong> namespace. Accessed via LOAD_GLOBAL.</li>\n<li>B (Built-in): The builtins module <strong>dict</strong>. Evaluated as a fallback if not found in globals.</li>\n</ul>\n<ol start=\"2\">\n<li><p>Static Symbol Table Determination &amp; UnboundLocalError:\nCPython&#39;s compiler analyzes every function body BEFORE runtime. If any assignment statement (e.g. x = 10, x += 1) appears anywhere inside the function for a variable name, CPython statically flags x as a LOCAL variable for that entire function, unless explicitly declared with &#39;global x&#39; or &#39;nonlocal x&#39;. If you attempt to read x before that assignment executes, CPython emits LOAD_FAST for an uninitialized slot, raising UnboundLocalError: cannot access local variable &#39;x&#39; where it is not associated with a value.</p>\n</li>\n<li><p>Closures and Cell Objects (cellobject.c):\nWhen an inner function references a variable from an enclosing outer function, CPython cannot store that variable in the outer function&#39;s temporary stack frame because the outer frame is destroyed when it returns. Instead, CPython allocates a PyCellObject on the heap. Both the enclosing function and the nested closure hold pointers to this cell object, allowing the inner function to access and rebind (via nonlocal) the variable even after the outer function has finished.</p>\n</li>\n<li><p>Recursion and Frame Stacks:\nEach recursive call allocates an entirely new _PyInterpreterFrame containing independent fastlocals slots. Python does NOT implement Tail Call Optimization (TCO)—Guido van Rossum deliberately rejected TCO to ensure full, accurate stack traces for debugging. To protect system memory from C-level stack overflow, CPython enforces a recursion depth watchdog (sys.getrecursionlimit(), default 1000). Exceeding this limit immediately raises RecursionError: maximum recursion depth exceeded.</p>\n</li>\n</ol>\n"
+          "html": "<p>Under the hood in CPython, scope resolution and recursion are governed by compiler symbol tables, closure cell objects, and interpreter stack frames:</p>\n<ol>\n<li>The LEGB Name Resolution Rule:\nWhen resolving an identifier name, CPython follows the strict LEGB sequence:</li>\n</ol>\n<ul>\n<li>L (Local): Fastlocals array within the current _PyInterpreterFrame. Evaluated in O(1) time via LOAD_FAST.</li>\n<li>E (Enclosing): Closure cells in outer function scopes. Accessed via LOAD_DEREF.</li>\n<li>G (Global): The module's <strong>dict</strong> namespace. Accessed via LOAD_GLOBAL.</li>\n<li>B (Built-in): The builtins module <strong>dict</strong>. Evaluated as a fallback if not found in globals.</li>\n</ul>\n<ol>\n<li><p>Static Symbol Table Determination &amp; UnboundLocalError:\nCPython's compiler analyzes every function body BEFORE runtime. If any assignment statement (e.g. x = 10, x += 1) appears anywhere inside the function for a variable name, CPython statically flags x as a LOCAL variable for that entire function, unless explicitly declared with 'global x' or 'nonlocal x'. If you attempt to read x before that assignment executes, CPython emits LOAD_FAST for an uninitialized slot, raising UnboundLocalError: cannot access local variable 'x' where it is not associated with a value.</p>\n</li>\n<li><p>Closures and Cell Objects (cellobject.c):\nWhen an inner function references a variable from an enclosing outer function, CPython cannot store that variable in the outer function's temporary stack frame because the outer frame is destroyed when it returns. Instead, CPython allocates a PyCellObject on the heap. Both the enclosing function and the nested closure hold pointers to this cell object, allowing the inner function to access and rebind (via nonlocal) the variable even after the outer function has finished.</p>\n</li>\n<li><p>Recursion and Frame Stacks:\nEach recursive call allocates an entirely new _PyInterpreterFrame containing independent fastlocals slots. Python does NOT implement Tail Call Optimization (TCO)—Guido van Rossum deliberately rejected TCO to ensure full, accurate stack traces for debugging. To protect system memory from C-level stack overflow, CPython enforces a recursion depth watchdog (sys.getrecursionlimit(), default 1000). Exceeding this limit immediately raises RecursionError: maximum recursion depth exceeded.</p>\n</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -1259,7 +1259,7 @@
         {
           "type": "note",
           "text": "Output:\nInner resolution (Local wins): LOCAL\nFallback to enclosing: ENCLOSING\nModule level global unchanged: GLOBAL\n",
-          "html": "<p><strong>Output:</strong><br>Inner resolution (Local wins): LOCAL\nFallback to enclosing: ENCLOSING\nModule level global unchanged: GLOBAL\n</p>",
+          "html": "<p><strong>Output:</strong><br />Inner resolution (Local wins): LOCAL\nFallback to enclosing: ENCLOSING\nModule level global unchanged: GLOBAL\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1284,7 +1284,7 @@
         {
           "type": "note",
           "text": "Output:\nInside shadow_status(): RUNNING\nGlobal app_status after shadow_status(): STARTING\nGlobal app_status after update_global_status(): ONLINE\nGlobal request_count: 1\n",
-          "html": "<p><strong>Output:</strong><br>Inside shadow_status(): RUNNING\nGlobal app_status after shadow_status(): STARTING\nGlobal app_status after update_global_status(): ONLINE\nGlobal request_count: 1\n</p>",
+          "html": "<p><strong>Output:</strong><br />Inside shadow_status(): RUNNING\nGlobal app_status after shadow_status(): STARTING\nGlobal app_status after update_global_status(): ONLINE\nGlobal request_count: 1\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1309,7 +1309,7 @@
         {
           "type": "note",
           "text": "Output:\nDefault Python recursion limit: 1000\nCaught safeguard error: maximum recursion depth exceeded\n",
-          "html": "<p><strong>Output:</strong><br>Default Python recursion limit: 1000\nCaught safeguard error: maximum recursion depth exceeded\n</p>",
+          "html": "<p><strong>Output:</strong><br />Default Python recursion limit: 1000\nCaught safeguard error: maximum recursion depth exceeded\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1519,7 +1519,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Recursion is like Russian nesting dolls (Matryoshka): you open each doll until you reach the tiny solid doll in the center (base case).</p>\n<p>Master recursive problem solving: base cases, recursive decomposition, the runtime call stack, stack limits, and divide-and-conquer algorithms.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>Recursion is like Russian nesting dolls (Matryoshka): you open each doll until you reach the tiny solid doll in the center (base case).</p>\n<p>Master recursive problem solving: base cases, recursive decomposition, the runtime call stack, stack limits, and divide-and-conquer algorithms.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1527,7 +1527,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">def countdown(n):\n    if n &lt;= 0:  # Base case\n        print(&quot;Lift off!&quot;)\n        return\n    print(n)\n    countdown(n - 1)  # Recursive case\n\ncountdown(3)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">def countdown(n):\n    if n &lt;= 0:  # Base case\n        print(\"Lift off!\")\n        return\n    print(n)\n    countdown(n - 1)  # Recursive case\n\ncountdown(3)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1547,7 +1547,7 @@
         },
         {
           "type": "text",
-          "html": "<p>base case), where there is nothing left to delegate. The ground floor detective reports their finding back up to the 1st floor detective, who combines it and reports to the 2nd, and so on, until the final answer bubbles all the way back to the original caller. The call stack is the physical paper trail recording every pending sub-detective waiting for their report.</p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>base case), where there is nothing left to delegate. The ground floor detective reports their finding back up to the 1st floor detective, who combines it and reports to the 2nd, and so on, until the final answer bubbles all the way back to the original caller. The call stack is the physical paper trail recording every pending sub-detective waiting for their report.</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1555,7 +1555,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">def countdown(n):\n    if n &lt;= 0:  # Base case\n        print(&quot;Lift off!&quot;)\n        return\n    print(n)\n    countdown(n - 1)  # Recursive case\n\ncountdown(3)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">def countdown(n):\n    if n &lt;= 0:  # Base case\n        print(\"Lift off!\")\n        return\n    print(n)\n    countdown(n - 1)  # Recursive case\n\ncountdown(3)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1607,7 +1607,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Under the hood in CPython, recursion is executed via linked call frames on the interpreter stack:</p>\n<ol>\n<li><p>Frame Allocation and Winding Phase:\nWhenever a function calls itself, CPython&#39;s CALL opcode allocates a new execution frame (_PyInterpreterFrame). This frame contains its own private fastlocals array (storing local variables and parameter copies for this invocation), an evaluation stack, and a pointer linking back to the calling frame (frame-&gt;previous). During the winding phase, each recursive invocation pauses execution of the caller at the call site, keeping its frame alive in memory.</p>\n</li>\n<li><p>The Unwinding Phase:\nWhen execution reaches the base case, it issues a RETURN_VALUE opcode. CPython evaluates the return expression, pops the active frame, frees its fastlocals references, restores the caller&#39;s frame as active, and resumes execution of the caller. The returned value is pushed onto the caller&#39;s evaluation stack to complete pending arithmetic or assignments.</p>\n</li>\n<li><p>Stack Limits and sys.getrecursionlimit():\nBecause each frame consumes memory, uncontrolled recursion would exhaust operating system C stack memory and trigger a hard segmentation fault crash. CPython includes a built-in safety watchdog: if the number of nested frames exceeds sys.getrecursionlimit() (default is 1,000 frames), CPython raises RecursionError: maximum recursion depth exceeded. Python deliberately does NOT implement Tail Call Optimization (TCO), ensuring that every call site is accurately preserved in tracebacks for debugging.</p>\n</li>\n<li><p>Tree Recursion vs. Memoization:\nIn algorithms with multiple recursive branches (such as naive fib(n) = fib(n-1) + fib(n-2)), the call graph branches exponentially into a binary tree of O(2^N) calls, repeatedly computing identical subproblems. Caching intermediate results via functools.lru_cache (memoization) collapses the recursion tree into a linear chain of O(N) calls.</p>\n</li>\n</ol>\n"
+          "html": "<p>Under the hood in CPython, recursion is executed via linked call frames on the interpreter stack:</p>\n<ol>\n<li><p>Frame Allocation and Winding Phase:\nWhenever a function calls itself, CPython's CALL opcode allocates a new execution frame (_PyInterpreterFrame). This frame contains its own private fastlocals array (storing local variables and parameter copies for this invocation), an evaluation stack, and a pointer linking back to the calling frame (frame-&gt;previous). During the winding phase, each recursive invocation pauses execution of the caller at the call site, keeping its frame alive in memory.</p>\n</li>\n<li><p>The Unwinding Phase:\nWhen execution reaches the base case, it issues a RETURN_VALUE opcode. CPython evaluates the return expression, pops the active frame, frees its fastlocals references, restores the caller's frame as active, and resumes execution of the caller. The returned value is pushed onto the caller's evaluation stack to complete pending arithmetic or assignments.</p>\n</li>\n<li><p>Stack Limits and sys.getrecursionlimit():\nBecause each frame consumes memory, uncontrolled recursion would exhaust operating system C stack memory and trigger a hard segmentation fault crash. CPython includes a built-in safety watchdog: if the number of nested frames exceeds sys.getrecursionlimit() (default is 1,000 frames), CPython raises RecursionError: maximum recursion depth exceeded. Python deliberately does NOT implement Tail Call Optimization (TCO), ensuring that every call site is accurately preserved in tracebacks for debugging.</p>\n</li>\n<li><p>Tree Recursion vs. Memoization:\nIn algorithms with multiple recursive branches (such as naive fib(n) = fib(n-1) + fib(n-2)), the call graph branches exponentially into a binary tree of O(2^N) calls, repeatedly computing identical subproblems. Caching intermediate results via functools.lru_cache (memoization) collapses the recursion tree into a linear chain of O(N) calls.</p>\n</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -1650,7 +1650,7 @@
         {
           "type": "note",
           "text": "Output:\n--> Entering factorial(4)\n  --> Entering factorial(3)\n    --> Entering factorial(2)\n      --> Entering factorial(1)\n      <-- Base case reached at n=1: returning 1\n    <-- Unwinding: 2 * 1 = 2\n  <-- Unwinding: 3 * 2 = 6\n<-- Unwinding: 4 * 6 = 24\nFinal Result: 24\n",
-          "html": "<p><strong>Output:</strong><br>--&gt; Entering factorial(4)\n  --&gt; Entering factorial(3)\n    --&gt; Entering factorial(2)\n      --&gt; Entering factorial(1)\n      &lt;-- Base case reached at n=1: returning 1\n    &lt;-- Unwinding: 2 * 1 = 2\n  &lt;-- Unwinding: 3 * 2 = 6\n&lt;-- Unwinding: 4 * 6 = 24\nFinal Result: 24\n</p>",
+          "html": "<p><strong>Output:</strong><br />--&gt; Entering factorial(4)\n  --&gt; Entering factorial(3)\n    --&gt; Entering factorial(2)\n      --&gt; Entering factorial(1)\n      &lt;-- Base case reached at n=1: returning 1\n    &lt;-- Unwinding: 2 * 1 = 2\n  &lt;-- Unwinding: 3 * 2 = 6\n&lt;-- Unwinding: 4 * 6 = 24\nFinal Result: 24\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1675,7 +1675,7 @@
         {
           "type": "note",
           "text": "Output:\nsum_digits(456): 15\nsum_digits(9): 9\nsum_digits(1024): 7\n",
-          "html": "<p><strong>Output:</strong><br>sum_digits(456): 15\nsum_digits(9): 9\nsum_digits(1024): 7\n</p>",
+          "html": "<p><strong>Output:</strong><br />sum_digits(456): 15\nsum_digits(9): 9\nsum_digits(1024): 7\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1700,7 +1700,7 @@
         {
           "type": "note",
           "text": "Output:\nIterative stack sum: 100\n",
-          "html": "<p><strong>Output:</strong><br>Iterative stack sum: 100\n</p>",
+          "html": "<p><strong>Output:</strong><br />Iterative stack sum: 100\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1876,7 +1876,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Introspection is like inspecting a car engine with a diagnostic scanner: querying its specifications while it is actively running.</p>\n<p>Inspect Python code at runtime: examining <strong>name</strong>, <strong>doc</strong>, <strong>annotations</strong>, using callable() and isinstance(), and writing self-documenting code.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>Introspection is like inspecting a car engine with a diagnostic scanner: querying its specifications while it is actively running.</p>\n<p>Inspect Python code at runtime: examining <strong>name</strong>, <strong>doc</strong>, <strong>annotations</strong>, using callable() and isinstance(), and writing self-documenting code.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1884,7 +1884,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">def add(x: int, y: int) -&gt; int:\n    &quot;&quot;&quot;Return the sum of two integers.&quot;&quot;&quot;\n    return x + y\n\nprint(&quot;Docstring:&quot;, add.__doc__)\nprint(&quot;Type hints:&quot;, add.__annotations__)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">def add(x: int, y: int) -&gt; int:\n    \"\"\"Return the sum of two integers.\"\"\"\n    return x + y\n\nprint(\"Docstring:\", add.__doc__)\nprint(\"Type hints:\", add.__annotations__)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1904,7 +1904,7 @@
         },
         {
           "type": "text",
-          "html": "<p>s the superpower that allows programs to examine their own components at runtime, dynamically discover capabilities, validate schemas, and build extensible plugin architectures.</p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>s the superpower that allows programs to examine their own components at runtime, dynamically discover capabilities, validate schemas, and build extensible plugin architectures.</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1912,7 +1912,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">def add(x: int, y: int) -&gt; int:\n    &quot;&quot;&quot;Return the sum of two integers.&quot;&quot;&quot;\n    return x + y\n\nprint(&quot;Docstring:&quot;, add.__doc__)\nprint(&quot;Type hints:&quot;, add.__annotations__)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">def add(x: int, y: int) -&gt; int:\n    \"\"\"Return the sum of two integers.\"\"\"\n    return x + y\n\nprint(\"Docstring:\", add.__doc__)\nprint(\"Type hints:\", add.__annotations__)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1928,7 +1928,7 @@
         },
         {
           "type": "text",
-          "html": "<ul>\n<li>Always prefer isinstance(obj, Class) over type(obj) == Class to support subclassing and inheritance.</li>\n<li>Always provide a fallback value when using getattr() on optional attributes: getattr(obj, &#39;attr&#39;, default).</li>\n<li>Use callable(obj) before attempting dynamic invocation on attributes retrieved via getattr().</li>\n<li>Add type hints to function parameters and returns; they provide self-documenting code and enable static analysis with mypy.</li>\n<li>Use inspect.signature() for building frameworks and tools, but avoid calling it repeatedly inside performance-critical hot loops.</li>\n<li>Use <strong>doc</strong> and help() to document public APIs following PEP 257 conventions.</li>\n</ul>\n"
+          "html": "<ul>\n<li>Always prefer isinstance(obj, Class) over type(obj) == Class to support subclassing and inheritance.</li>\n<li>Always provide a fallback value when using getattr() on optional attributes: getattr(obj, 'attr', default).</li>\n<li>Use callable(obj) before attempting dynamic invocation on attributes retrieved via getattr().</li>\n<li>Add type hints to function parameters and returns; they provide self-documenting code and enable static analysis with mypy.</li>\n<li>Use inspect.signature() for building frameworks and tools, but avoid calling it repeatedly inside performance-critical hot loops.</li>\n<li>Use <strong>doc</strong> and help() to document public APIs following PEP 257 conventions.</li>\n</ul>\n"
         },
         {
           "type": "heading",
@@ -1960,7 +1960,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Machine\nUnder the hood in CPython, introspection relies on the uniform PyObject C structure and type descriptors:</p>\n<ol>\n<li><p>Object Header and Type Pointers:\nEvery Python object in memory starts with a PyObject header containing ob_refcnt (reference count) and ob_type (a pointer to its PyTypeObject struct). Calling type(obj) simply returns the Python object pointed to by ob_type. Calling isinstance(obj, Class) traverses the object&#39;s class Method Resolution Order (obj.<strong>class</strong>.<strong>mro</strong>) to determine whether Class or any of its parent types match.</p>\n</li>\n<li><p>Attribute Lookup Mechanics (hasattr, getattr, setattr):\nDynamic attribute functions delegate to the C-level PyObject_GetAttr function:</p>\n</li>\n</ol>\n<ul>\n<li>It first checks the object&#39;s class dictionary for descriptors (properties, methods).</li>\n<li>Next, it inspects the instance&#39;s own <strong>dict</strong> hash table.</li>\n<li>If not found, it invokes <strong>getattr</strong> if defined on the class.</li>\n<li>getattr(obj, name, default) catches the resulting AttributeError and returns default instead of raising.</li>\n</ul>\n<ol start=\"3\">\n<li>Function Introspection Attributes:\nWhen a function is instantiated, CPython binds several read-only and mutable descriptor attributes:</li>\n</ol>\n<ul>\n<li><strong>name</strong> and <strong>qualname</strong>: Stored strings indicating function identifier and nested lexical path.</li>\n<li><strong>doc</strong>: The raw string extracted from the first AST Expr statement in the function body.</li>\n<li><strong>annotations</strong>: A dictionary mapping parameter names and &#39;return&#39; to type objects.</li>\n<li><strong>code</strong>: A pointer to the underlying PyCodeObject, exposing co_argcount, co_varnames, co_names, and co_flags.</li>\n</ul>\n<ol start=\"4\">\n<li>The inspect Module and Signature Binding:\nThe inspect.signature() function analyzes the code object&#39;s parameter counts and <strong>annotations</strong> to build a Signature object composed of Parameter objects. This allows runtime dependency injection systems (like FastAPI) to introspect function parameters and bind incoming HTTP query arguments automatically.</li>\n</ol>\n"
+          "html": "<p>Machine\nUnder the hood in CPython, introspection relies on the uniform PyObject C structure and type descriptors:</p>\n<ol>\n<li><p>Object Header and Type Pointers:\nEvery Python object in memory starts with a PyObject header containing ob_refcnt (reference count) and ob_type (a pointer to its PyTypeObject struct). Calling type(obj) simply returns the Python object pointed to by ob_type. Calling isinstance(obj, Class) traverses the object's class Method Resolution Order (obj.<strong>class</strong>.<strong>mro</strong>) to determine whether Class or any of its parent types match.</p>\n</li>\n<li><p>Attribute Lookup Mechanics (hasattr, getattr, setattr):\nDynamic attribute functions delegate to the C-level PyObject_GetAttr function:</p>\n</li>\n</ol>\n<ul>\n<li>It first checks the object's class dictionary for descriptors (properties, methods).</li>\n<li>Next, it inspects the instance's own <strong>dict</strong> hash table.</li>\n<li>If not found, it invokes <strong>getattr</strong> if defined on the class.</li>\n<li>getattr(obj, name, default) catches the resulting AttributeError and returns default instead of raising.</li>\n</ul>\n<ol>\n<li>Function Introspection Attributes:\nWhen a function is instantiated, CPython binds several read-only and mutable descriptor attributes:</li>\n</ol>\n<ul>\n<li><strong>name</strong> and <strong>qualname</strong>: Stored strings indicating function identifier and nested lexical path.</li>\n<li><strong>doc</strong>: The raw string extracted from the first AST Expr statement in the function body.</li>\n<li><strong>annotations</strong>: A dictionary mapping parameter names and 'return' to type objects.</li>\n<li><strong>code</strong>: A pointer to the underlying PyCodeObject, exposing co_argcount, co_varnames, co_names, and co_flags.</li>\n</ul>\n<ol>\n<li>The inspect Module and Signature Binding:\nThe inspect.signature() function analyzes the code object's parameter counts and <strong>annotations</strong> to build a Signature object composed of Parameter objects. This allows runtime dependency injection systems (like FastAPI) to introspect function parameters and bind incoming HTTP query arguments automatically.</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -2003,7 +2003,7 @@
         {
           "type": "note",
           "text": "Output:\ntype(auth) is AuthService? True\ntype(auth) is Service? False\nisinstance(auth, Service)? True\nisinstance(auth, (int, Service))? True\nIs auth callable? False\nIs auth.run callable? True\nIs AuthService class callable? True\n",
-          "html": "<p><strong>Output:</strong><br>type(auth) is AuthService? True\ntype(auth) is Service? False\nisinstance(auth, Service)? True\nisinstance(auth, (int, Service))? True\nIs auth callable? False\nIs auth.run callable? True\nIs AuthService class callable? True\n</p>",
+          "html": "<p><strong>Output:</strong><br />type(auth) is AuthService? True\ntype(auth) is Service? False\nisinstance(auth, Service)? True\nisinstance(auth, (int, Service))? True\nIs auth callable? False\nIs auth.run callable? True\nIs AuthService class callable? True\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -2028,7 +2028,7 @@
         {
           "type": "note",
           "text": "Output:\nHas host? True\nHas timeout? False\nResolved timeout: 30\nDynamically set environment: production\nStill has environment? False\n",
-          "html": "<p><strong>Output:</strong><br>Has host? True\nHas timeout? False\nResolved timeout: 30\nDynamically set environment: production\nStill has environment? False\n</p>",
+          "html": "<p><strong>Output:</strong><br />Has host? True\nHas timeout? False\nResolved timeout: 30\nDynamically set environment: production\nStill has environment? False\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -2053,7 +2053,7 @@
         {
           "type": "note",
           "text": "Output:\n[500] Disk space low\nType validation failed: Argument \"code\" must be int, got str\n",
-          "html": "<p><strong>Output:</strong><br>[500] Disk space low\nType validation failed: Argument &quot;code&quot; must be int, got str\n</p>",
+          "html": "<p><strong>Output:</strong><br />[500] Disk space low\nType validation failed: Argument \"code\" must be int, got str\n</p>",
           "variant": "success",
           "tone": "good"
         },

@@ -22,7 +22,16 @@ import {
   USERNAME_MAX,
   normalizeUsername,
 } from "@/lib/scoring";
-import { requireAdmin } from "@/lib/session";
+import { requireAdmin, requireRecentAuthentication } from "@/lib/session";
+import { enforceRateLimit } from "@/lib/rate-limit";
+
+/** Distributed burst budget shared by every admin mutation below. */
+async function adminBudget(meId: number): Promise<{ ok: false; message: string } | null> {
+  if (!await enforceRateLimit("admin", String(meId))) {
+    return { ok: false, message: "Too many admin updates. Please try again later." };
+  }
+  return null;
+}
 import { ADMIN_APPROVAL_TTL_MS, placeholderEmail } from "@/lib/recovery";
 
 /** Admins may not lock themselves out of their own console. */
@@ -39,6 +48,9 @@ export async function updateRole(
   role: "learner" | "admin",
 ): Promise<ActionResult> {
   const me = await requireAdmin();
+  await requireRecentAuthentication();
+  const limited = await adminBudget(me.id);
+  if (limited) return limited;
   const blocked = guardSelf(me.id, userId, "change the role of");
   if (blocked) return { ok: false, message: blocked };
   if (!await getUserById(userId))
@@ -55,6 +67,9 @@ export async function updateActive(
   active: boolean,
 ): Promise<ActionResult> {
   const me = await requireAdmin();
+  await requireRecentAuthentication();
+  const limited = await adminBudget(me.id);
+  if (limited) return limited;
   const blocked = guardSelf(me.id, userId, "disable");
   if (blocked) return { ok: false, message: blocked };
   if (!await getUserById(userId))
@@ -74,6 +89,9 @@ export async function updateActive(
 
 export async function removeUser(userId: number): Promise<ActionResult> {
   const me = await requireAdmin();
+  await requireRecentAuthentication();
+  const limited = await adminBudget(me.id);
+  if (limited) return limited;
   const blocked = guardSelf(me.id, userId, "delete");
   if (blocked) return { ok: false, message: blocked };
   if (!await getUserById(userId))
@@ -82,7 +100,14 @@ export async function removeUser(userId: number): Promise<ActionResult> {
   // ON DELETE CASCADE clears sessions, progress, attempts, notes, saves, review
   // cards, achievements and file rows. What it cannot do is reach the bytes on
   // disk. Migration 0010 queues every object before cascades; maintenance retries deletion.
-  const orphanKeys = (await listFiles(userId)).map((file) => file.storageKey);
+  // listFiles is bounded per call, so page through every key: missing one would
+  // leak its bytes permanently.
+  const orphanKeys: string[] = [];
+  for (let offset = 0; ; offset += 1000) {
+    const page = await listFiles(userId, { limit: 1000, offset });
+    for (const file of page) orphanKeys.push(file.storageKey);
+    if (page.length < 1000) break;
+  }
   await deleteUser(userId);
   await logActivity(
     me.id,
@@ -102,6 +127,9 @@ export async function removeUser(userId: number): Promise<ActionResult> {
  */
 export async function adminDeleteFile(fileId: number): Promise<ActionResult> {
   const me = await requireAdmin();
+  await requireRecentAuthentication();
+  const limited = await adminBudget(me.id);
+  if (limited) return limited;
   const file = await getFile(fileId);
   if (!file || !await fileIsSharedWithAdmin(fileId)) {
     return { ok: false, message: "That file is not available to administrators." };
@@ -120,6 +148,9 @@ export async function adminDeleteFile(fileId: number): Promise<ActionResult> {
  */
 export async function adminDeleteFileCompletely(fileId: number): Promise<ActionResult> {
   const me = await requireAdmin();
+  await requireRecentAuthentication();
+  const limited = await adminBudget(me.id);
+  if (limited) return limited;
   const file = await getFile(fileId);
   if (!file) {
     return { ok: false, message: "File not found." };
@@ -142,6 +173,9 @@ export async function adminDeleteFileCompletely(fileId: number): Promise<ActionR
  */
 export async function adminLiftQuarantine(fileId: number): Promise<ActionResult> {
   const me = await requireAdmin();
+  await requireRecentAuthentication();
+  const limited = await adminBudget(me.id);
+  if (limited) return limited;
   const file = await getFile(fileId);
   if (!file) {
     return { ok: false, message: "File not found." };
@@ -162,6 +196,9 @@ export async function adminLiftQuarantine(fileId: number): Promise<ActionResult>
  */
 export async function revokeSessions(userId: number): Promise<ActionResult> {
   const me = await requireAdmin();
+  await requireRecentAuthentication();
+  const limited = await adminBudget(me.id);
+  if (limited) return limited;
   const blocked = guardSelf(me.id, userId, "sign out every session for");
   if (blocked) return { ok: false, message: blocked };
   if (!await getUserById(userId))
@@ -186,6 +223,9 @@ export async function approveRecovery(
   requestId: number,
 ): Promise<AdminRecoveryDecision> {
   const me = await requireAdmin();
+  await requireRecentAuthentication();
+  const limited = await adminBudget(me.id);
+  if (limited) return limited;
   const approved = await approveAdminRecoveryRequest(
     requestId,
     me.id,
@@ -211,6 +251,9 @@ export async function rejectRecovery(
   requestId: number,
 ): Promise<AdminRecoveryDecision> {
   const me = await requireAdmin();
+  await requireRecentAuthentication();
+  const limited = await adminBudget(me.id);
+  if (limited) return limited;
   const rejected = await rejectAdminRecoveryRequest(requestId, me.id);
   if (!rejected) {
     return {
@@ -303,6 +346,9 @@ export async function updateUserUsername(
   newUsername: string,
 ): Promise<{ ok: boolean; message?: string; username?: string }> {
   const me = await requireAdmin();
+  await requireRecentAuthentication();
+  const limited = await adminBudget(me.id);
+  if (limited) return limited;
 
   const target = await getUserById(userId);
   if (!target) {
@@ -361,6 +407,9 @@ export async function toggleLeaderboardVisibility(
   included: boolean,
 ): Promise<{ ok: boolean; message?: string; included: boolean }> {
   const me = await requireAdmin();
+  await requireRecentAuthentication();
+  const limited = await adminBudget(me.id);
+  if (limited) return { ...limited, included };
   const target = await getUserById(userId);
   if (!target) {
     return { ok: false, message: "That user no longer exists.", included: !included };
@@ -396,6 +445,9 @@ export async function adminUpdateUserName(
   lastName: string,
 ): Promise<{ ok: boolean; message: string; name?: string }> {
   const me = await requireAdmin();
+  await requireRecentAuthentication();
+  const limited = await adminBudget(me.id);
+  if (limited) return limited;
   const target = await getUserById(userId);
   if (!target) {
     return { ok: false, message: "That user no longer exists." };
@@ -440,6 +492,9 @@ export async function adminToggleForceNameChange(
   force: boolean,
 ): Promise<{ ok: boolean; message: string; forced: boolean }> {
   const me = await requireAdmin();
+  await requireRecentAuthentication();
+  const limited = await adminBudget(me.id);
+  if (limited) return { ...limited, forced: !force };
   const target = await getUserById(userId);
   if (!target) {
     return { ok: false, message: "That user no longer exists.", forced: !force };

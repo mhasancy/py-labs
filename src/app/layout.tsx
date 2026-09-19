@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     template: "%s · PyLabs",
   },
   description:
-    "A complete beginner-to-advanced Python course: 72 lessons across 12 modules, 720 interactive quiz questions, 120 graded coding exercises and a full method reference, running real CPython in your browser.",
+    "A complete beginner-to-advanced Python course: 72 lessons across 12 modules, 1080 interactive quiz questions, 120 graded coding exercises and a full method reference, running real CPython in your browser.",
   applicationName: "PyLabs",
   keywords: [
     "Python",
@@ -60,13 +60,13 @@ export const metadata: Metadata = {
     siteName: "PyLabs",
     title: "PyLabs | Learn Python by Writing It",
     description:
-      "Interactive in-browser Python course with 72 lessons across 12 modules, 720 quizzes, 120 graded coding exercises, and instant execution.",
+      "Interactive in-browser Python course with 72 lessons across 12 modules, 1080 quizzes, 120 graded coding exercises, and instant execution.",
   },
   twitter: {
     card: "summary_large_image",
     title: "PyLabs | Learn Python by Writing It",
     description:
-      "Interactive in-browser Python course with 72 lessons across 12 modules, 720 quizzes, 120 graded coding exercises, and instant execution.",
+      "Interactive in-browser Python course with 72 lessons across 12 modules, 1080 quizzes, 120 graded coding exercises, and instant execution.",
     creator: "@MahadiHasan",
   },
   robots: {
@@ -98,7 +98,7 @@ const jsonLd = {
       "url": "https://mahadi.net",
       "name": "PyLabs",
       "description":
-        "Learn Python by Writing It — 29 interactive lessons, 290+ quizzes, and instant in-browser code execution.",
+        "Learn Python by Writing It — 72 interactive lessons, 1080 quizzes, and instant in-browser code execution.",
       "publisher": {
         "@type": "Person",
         "name": "Mahadi Hasan",

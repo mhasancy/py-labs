@@ -29,6 +29,49 @@ import { fileURLToPath } from 'url';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import { marked } from 'marked';
+import sanitizeHtml from 'sanitize-html';
+
+/**
+ * Allowlist for lesson HTML: exactly the tags/attributes the block renderers
+ * need (prose, code, tables, styled callouts, one inline SVG diagram, mailto
+ * links). Everything else — scripts, event handlers, javascript:/data: URLs,
+ * forms, iframes — is stripped at build time so the bundle that ships (and is
+ * rendered via dangerouslySetInnerHTML) cannot carry active content, no matter
+ * what lands in the enriched sources.
+ */
+const LESSON_HTML_CONFIG: sanitizeHtml.IOptions = {
+  allowedTags: [
+    'h1', 'h2', 'h3', 'h4', 'p', 'ul', 'ol', 'li', 'blockquote', 'pre', 'code',
+    'strong', 'em', 'hr', 'br', 'table', 'thead', 'tbody', 'tr', 'th', 'td',
+    'a', 'div', 'span', 'svg', 'g', 'rect', 'circle', 'text', 'line', 'path',
+    'marker', 'defs', 'linearGradient', 'stop',
+  ],
+  allowedAttributes: {
+    '*': ['class'],
+    a: ['href', 'title'],
+    svg: ['viewBox', 'width', 'height', 'xmlns'],
+    rect: ['x', 'y', 'width', 'height', 'rx', 'fill', 'stroke', 'stroke-width', 'opacity', 'fill-opacity', 'stroke-opacity'],
+    circle: ['cx', 'cy', 'r', 'fill', 'stroke', 'stroke-width', 'opacity', 'fill-opacity', 'stroke-opacity'],
+    text: ['x', 'y', 'fill', 'font-size', 'font-weight', 'font-family', 'text-anchor', 'opacity'],
+    line: ['x1', 'y1', 'x2', 'y2', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-opacity', 'opacity', 'marker-end', 'marker-start'],
+    path: ['d', 'fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-opacity', 'fill-opacity', 'opacity'],
+    marker: ['id', 'viewBox', 'markerWidth', 'markerHeight', 'refX', 'refY', 'orient'],
+    // Authored table readability (stripping these would recenter headers).
+    th: ['align'],
+    td: ['align'],
+    linearGradient: ['id', 'x1', 'y1', 'x2', 'y2'],
+    stop: ['offset', 'stop-color', 'stop-opacity'],
+    g: ['fill', 'stroke', 'transform'],
+  },
+  allowedSchemes: ['http', 'https', 'mailto'],
+  allowVulnerableTags: false,
+};
+
+/** Single choke point: every block HTML string passes through here before it is written. */
+export function sanitizeLessonHtml(html: string): string {
+  if (!html) return '';
+  return sanitizeHtml(html, LESSON_HTML_CONFIG);
+}
 
 const execAsync = promisify(exec);
 
@@ -638,7 +681,9 @@ class BlockConverter {
           moduleData.lessons[lessonIndex] = {
             ...existingLesson,
             title: convertedLesson.title || existingLesson.title,
-            blocks: convertedLesson.blocks,
+            blocks: convertedLesson.blocks.map((block: Block) =>
+              typeof block.html === 'string' ? { ...block, html: sanitizeLessonHtml(block.html) } : block,
+            ),
             minutes: convertedLesson.minutes || existingLesson.minutes,
             keyPoints: convertedLesson.keyPoints || existingLesson.keyPoints
           };
@@ -756,9 +801,13 @@ ${this.stats.warnings.length > 0 ? this.stats.warnings.map(w => `- ${w}`).join('
   }
 }
 
-// Main execution
-const converter = new BlockConverter();
-converter.run().catch((err) => {
-  console.error('\n❌ Fatal error running converter:', err);
-  process.exit(1);
-});
+// Main execution only when run directly (importing this module for
+// sanitizeLessonHtml must not regenerate content as a side effect).
+import { pathToFileURL } from 'url';
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const converter = new BlockConverter();
+  converter.run().catch((err) => {
+    console.error('\nFatal error running converter:', err);
+    process.exit(1);
+  });
+}

@@ -16,6 +16,11 @@ vi.mock("server-only", () => ({}));
 const adminUser = { id: 999, name: "Admin Test", email: "admin@example.com", role: "admin" };
 vi.mock("@/lib/session", () => ({
   requireAdmin: vi.fn(async () => adminUser),
+  requireRecentAuthentication: vi.fn(async () => {}),
+}));
+
+vi.mock("@/lib/rate-limit", () => ({
+  enforceRateLimit: vi.fn(async () => true),
 }));
 
 // Mock next/cache

@@ -84,7 +84,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const examRoutes: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/exam/final`, lastModified, changeFrequency: "monthly", priority: 0.75 },
     ...MODULES.map((mod) => ({
-      url: `${baseUrl}/exam/${mod.id}`,
+      url: `${baseUrl}/exam/module/${mod.id}`,
       lastModified,
       changeFrequency: "monthly" as const,
       priority: 0.7,

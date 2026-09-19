@@ -21,7 +21,7 @@
         },
         {
           "type": "text",
-          "html": "<p>An exception is like an emergency brake on a train: rather than derailing the entire system, it safely pauses execution so you can respond.</p>\n<p>Master error handling mechanics and the exception object model in Python. Learn the distinction between compile-time syntax errors and runtime exceptions, examine the standard exception hierarchy (BaseException, Exception, LookupError, ArithmeticError), inspect types with isinstance() and issubclass(), orchestrate try/except/else/finally control flow, and author custom domain exceptions.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>An exception is like an emergency brake on a train: rather than derailing the entire system, it safely pauses execution so you can respond.</p>\n<p>Master error handling mechanics and the exception object model in Python. Learn the distinction between compile-time syntax errors and runtime exceptions, examine the standard exception hierarchy (BaseException, Exception, LookupError, ArithmeticError), inspect types with isinstance() and issubclass(), orchestrate try/except/else/finally control flow, and author custom domain exceptions.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -29,7 +29,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">try:\n    result = 10 / 2\n    print(&quot;Result:&quot;, result)\nexcept ZeroDivisionError:\n    print(&quot;Cannot divide by zero!&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">try:\n    result = 10 / 2\n    print(\"Result:\", result)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -41,7 +41,7 @@
         },
         {
           "type": "text",
-          "html": "<p>ard step-by-step.&quot;*</p>\n"
+          "html": "<p>ard step-by-step.\"*</p>\n"
         },
         {
           "type": "heading",
@@ -49,7 +49,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">try:\n    result = 10 / 2\n    print(&quot;Result:&quot;, result)\nexcept ZeroDivisionError:\n    print(&quot;Cannot divide by zero!&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">try:\n    result = 10 / 2\n    print(\"Result:\", result)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -61,7 +61,7 @@
         },
         {
           "type": "text",
-          "html": "<p>mary stages: <strong>parsing/compilation</strong> and <strong>bytecode evaluation</strong>:</p><ul><li><strong>Syntax Errors (Compile-Time):</strong> Occur when Python&#39;s parser cannot tokenize or parse your source code according to the language grammar (e.g. missing colons, unbalanced brackets, invalid indentation). Python refuses to execute any part of the file, halting immediately with a <code>SyntaxError</code> or <code>IndentationError</code>.</li><li><strong>Exceptions (Runtime):</strong> Occur when syntactically valid code encounters an illegal state during execution (such as dividing by zero, accessing an out-of-bounds list index, or looking up a missing dictionary key). If unhandled, Python halts execution and unwinds the call stack, printing a traceback.</li></ul></p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>mary stages: <strong>parsing/compilation</strong> and <strong>bytecode evaluation</strong>:</p><ul><li><strong>Syntax Errors (Compile-Time):</strong> Occur when Python's parser cannot tokenize or parse your source code according to the language grammar (e.g. missing colons, unbalanced brackets, invalid indentation). Python refuses to execute any part of the file, halting immediately with a <code>SyntaxError</code> or <code>IndentationError</code>.</li><li><strong>Exceptions (Runtime):</strong> Occur when syntactically valid code encounters an illegal state during execution (such as dividing by zero, accessing an out-of-bounds list index, or looking up a missing dictionary key). If unhandled, Python halts execution and unwinds the call stack, printing a traceback.</li></ul><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -69,7 +69,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">try:\n    result = 10 / 2\n    print(&quot;Result:&quot;, result)\nexcept ZeroDivisionError:\n    print(&quot;Cannot divide by zero!&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">try:\n    result = 10 / 2\n    print(\"Result:\", result)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -81,7 +81,7 @@
         },
         {
           "type": "text",
-          "html": "<p>In P"
+          "html": "<p>In P</p>"
         },
         {
           "type": "heading",
@@ -93,7 +93,7 @@
         },
         {
           "type": "text",
-          "html": "<p>ython, exceptions are standard classes arranged in a strict single-inheritance tree rooted at <strong><code>BaseException</code></strong>. Understanding this hierarchy is the key to writing precise exception handlers:</p><pre><code>BaseException\n ├── BaseExceptionGroup</p>\n"
+          "html": "<p>ython, exceptions are standard classes arranged in a strict single-inheritance tree rooted at <strong><code>BaseException</code></strong>. Understanding this hierarchy is the key to writing precise exception handlers:</p><pre><code>BaseException\n ├── BaseExceptionGroup<p></p>\n</code></pre>"
         },
         {
           "type": "heading",
@@ -105,7 +105,7 @@
         },
         {
           "type": "text",
-          "html": "<p>├── GeneratorExit\n ├── KeyboardInterrupt (Ctrl+C)\n ├── SystemExit (sys.exit())\n └── Exception (User and application errors)\n      ├── ArithmeticError\n      │    ├── FloatingPointError\n      │    ├── OverflowError\n      │    └── ZeroDivisionError\n      ├── LookupError\n      │    ├── IndexError\n      │    └── KeyError\n      ├── ValueError\n      ├── TypeError\n      └── OSError\n           ├── FileNotFoundError\n           └── PermissionError</code></pre><h4>How Exception Matching Works:</h4><p>When an <code>except TargetClass:</code> clause executes, Python tests whether the raised exception instance satisfies <code>isinstance(raised_exception, TargetClass)</code> (or equivalently, whether <code>issubclass(type(raised_exception), TargetClass)</code>). For example, catching <code>LookupError</code> matches both <code>IndexError</code> and <code>KeyError</code>.</p></p>\n"
+          "html": "<p>├── GeneratorExit\n ├── KeyboardInterrupt (Ctrl+C)\n ├── SystemExit (sys.exit())\n └── Exception (User and application errors)\n      ├── ArithmeticError\n      │    ├── FloatingPointError\n      │    ├── OverflowError\n      │    └── ZeroDivisionError\n      ├── LookupError\n      │    ├── IndexError\n      │    └── KeyError\n      ├── ValueError\n      ├── TypeError\n      └── OSError\n           ├── FileNotFoundError\n           └── PermissionError</p><h4>How Exception Matching Works:</h4><p>When an <code>except TargetClass:</code> clause executes, Python tests whether the raised exception instance satisfies <code>isinstance(raised_exception, TargetClass)</code> (or equivalently, whether <code>issubclass(type(raised_exception), TargetClass)</code>). For example, catching <code>LookupError</code> matches both <code>IndexError</code> and <code>KeyError</code>.</p><p></p>\n"
         },
         {
           "type": "heading",
@@ -168,7 +168,7 @@
         {
           "type": "note",
           "text": "Output:\nRuntime exception caught: division by zero\nException class name: ZeroDivisionError\nIs it an ArithmeticError? True",
-          "html": "<p><strong>Output:</strong><br>Runtime exception caught: division by zero\nException class name: ZeroDivisionError\nIs it an ArithmeticError? True</p>",
+          "html": "<p><strong>Output:</strong><br />Runtime exception caught: division by zero\nException class name: ZeroDivisionError\nIs it an ArithmeticError? True</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -193,7 +193,7 @@
         {
           "type": "note",
           "text": "Output:\nZeroDivisionError -> ArithmeticError? True\nKeyError -> LookupError? True\nIndexError -> LookupError? True\nLookup failed: IndexError\nLookup failed: KeyError",
-          "html": "<p><strong>Output:</strong><br>ZeroDivisionError -&gt; ArithmeticError? True\nKeyError -&gt; LookupError? True\nIndexError -&gt; LookupError? True\nLookup failed: IndexError\nLookup failed: KeyError</p>",
+          "html": "<p><strong>Output:</strong><br />ZeroDivisionError -&gt; ArithmeticError? True\nKeyError -&gt; LookupError? True\nIndexError -&gt; LookupError? True\nLookup failed: IndexError\nLookup failed: KeyError</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -218,7 +218,7 @@
         {
           "type": "note",
           "text": "Output:\nResult of dangerous call: SILENT_MASK",
-          "html": "<p><strong>Output:</strong><br>Result of dangerous call: SILENT_MASK</p>",
+          "html": "<p><strong>Output:</strong><br />Result of dangerous call: SILENT_MASK</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -431,7 +431,7 @@
         },
         {
           "type": "text",
-          "html": "<p>The try-except-else-finally block is like a legal trial: try the case, handle exceptions, run &quot;else&quot; if innocent, and &quot;finally&quot; close court.</p>\n<p>Master advanced exception control flow in Python. Deep-dive into the four-clause architecture (try, except, else, finally), narrow try scoping, multi-exception tuple handling, error re-raising with bare raise, truth value testing of exceptions with bool(), exception shadowing prevention, and guaranteed resource cleanup.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>The try-except-else-finally block is like a legal trial: try the case, handle exceptions, run \"else\" if innocent, and \"finally\" close court.</p>\n<p>Master advanced exception control flow in Python. Deep-dive into the four-clause architecture (try, except, else, finally), narrow try scoping, multi-exception tuple handling, error re-raising with bare raise, truth value testing of exceptions with bool(), exception shadowing prevention, and guaranteed resource cleanup.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -439,7 +439,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">try:\n    val = int(&quot;42&quot;)\nexcept ValueError:\n    print(&quot;Invalid number!&quot;)\nelse:\n    print(&quot;Success! Number is:&quot;, val)\nfinally:\n    print(&quot;Cleanup step executed.&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">try:\n    val = int(\"42\")\nexcept ValueError:\n    print(\"Invalid number!\")\nelse:\n    print(\"Success! Number is:\", val)\nfinally:\n    print(\"Cleanup step executed.\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -451,7 +451,7 @@
         },
         {
           "type": "text",
-          "html": "<p>ython\ntry:\n    val = int(&quot;42&quot;)\nexcept ValueError:\n    print(&quot;Invalid number!&quot;)\nelse:\n    print(&quot;Success! Number is:&quot;, val)\nfinally:\n    print(&quot;Cleanup step executed.&quot;)</p>\n<pre><code></code></pre>\n"
+          "html": "<p>ython\ntry:\n    val = int(\"42\")\nexcept ValueError:\n    print(\"Invalid number!\")\nelse:\n    print(\"Success! Number is:\", val)\nfinally:\n    print(\"Cleanup step executed.\")</p>\n<pre><code></code></pre>\n"
         },
         {
           "type": "heading",
@@ -463,7 +463,7 @@
         },
         {
           "type": "text",
-          "html": "<p>s two additional, highly specialized clauses: <strong><code>else</code></strong> and <strong><code>finally</code></strong>. Mastering all four clauses creates clean, defensive, and self-documenting code.</p><h4>Execution Matrix:</h4><table><thead><tr><th>Clause</th><th>When It Executes</th><th>Primary Responsibility</th></tr></thead><tbody><tr><td><strong><code>try</code></strong></td><td>Always entered first</td><td>Execute the minimal code block that could fail.</td></tr><tr><td><strong><code>except</code></strong></td><td>Only when a matching exception is raised in <code>try</code></td><td>Handle errors, log diagnostics, or compute fallbacks.</td></tr><tr><td><strong><code>else</code></strong></td><td><strong>Only if <code>try</code> succeeded</strong> without exceptions</td><td>Execute logic dependent on success without widening the <code>try</code> scope.</td></tr><tr><td><strong><code>finally</code></strong></td><td><strong>Unconditionally</strong> under all execution paths</td><td>Reclaim resources, close handles, and reset locks.</td></tr></tbody></table></p>\n<blockquote>\n<p>*&quot;You can do this! Take it step-by-step from beginner to advan</p>\n</blockquote>\n"
+          "html": "<p>s two additional, highly specialized clauses: <strong><code>else</code></strong> and <strong><code>finally</code></strong>. Mastering all four clauses creates clean, defensive, and self-documenting code.</p><h4>Execution Matrix:</h4><table><thead><tr><th>Clause</th><th>When It Executes</th><th>Primary Responsibility</th></tr></thead><tbody><tr><td><strong><code>try</code></strong></td><td>Always entered first</td><td>Execute the minimal code block that could fail.</td></tr><tr><td><strong><code>except</code></strong></td><td>Only when a matching exception is raised in <code>try</code></td><td>Handle errors, log diagnostics, or compute fallbacks.</td></tr><tr><td><strong><code>else</code></strong></td><td><strong>Only if <code>try</code> succeeded</strong> without exceptions</td><td>Execute logic dependent on success without widening the <code>try</code> scope.</td></tr><tr><td><strong><code>finally</code></strong></td><td><strong>Unconditionally</strong> under all execution paths</td><td>Reclaim resources, close handles, and reset locks.</td></tr></tbody></table><p></p>\n<blockquote>\n<p>*\"You can do this! Take it step-by-step from beginner to advan</p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -475,7 +475,7 @@
         },
         {
           "type": "text",
-          "html": "<p>ced.&quot;*</p>\n"
+          "html": "<p>ced.\"*</p>\n"
         },
         {
           "type": "heading",
@@ -483,7 +483,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">try:\n    val = int(&quot;42&quot;)\nexcept ValueError:\n    print(&quot;Invalid number!&quot;)\nelse:\n    print(&quot;Success! Number is:&quot;, val)\nfinally:\n    print(&quot;Cleanup step executed.&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">try:\n    val = int(\"42\")\nexcept ValueError:\n    print(\"Invalid number!\")\nelse:\n    print(\"Success! Number is:\", val)\nfinally:\n    print(\"Cleanup step executed.\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -570,7 +570,7 @@
         {
           "type": "note",
           "text": "Output:\nSuccess path: try -> else -> finally\nFailure path: try -> except(Non-positive amount) -> finally",
-          "html": "<p><strong>Output:</strong><br>Success path: try -&gt; else -&gt; finally\nFailure path: try -&gt; except(Non-positive amount) -&gt; finally</p>",
+          "html": "<p><strong>Output:</strong><br />Success path: try -&gt; else -&gt; finally\nFailure path: try -&gt; except(Non-positive amount) -&gt; finally</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -595,7 +595,7 @@
         {
           "type": "note",
           "text": "Output:\nUser 1042 recorded successfully.\nInvalid user ID format",
-          "html": "<p><strong>Output:</strong><br>User 1042 recorded successfully.\nInvalid user ID format</p>",
+          "html": "<p><strong>Output:</strong><br />User 1042 recorded successfully.\nInvalid user ID format</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -620,7 +620,7 @@
         {
           "type": "note",
           "text": "Output:\nException with message is truthy? True\nException without message is truthy? False\nerr_with_msg.args: ('Invalid username format',)\nerr_empty.args: ()",
-          "html": "<p><strong>Output:</strong><br>Exception with message is truthy? True\nException without message is truthy? False\nerr_with_msg.args: ('Invalid username format',)\nerr_empty.args: ()</p>",
+          "html": "<p><strong>Output:</strong><br />Exception with message is truthy? True\nException without message is truthy? False\nerr_with_msg.args: ('Invalid username format',)\nerr_empty.args: ()</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -799,7 +799,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Custom exceptions are like specific alarms in a hospital: a distinct siren for fire versus equipment failure tells doctors exactly how to react.</p>\n<p>Architect robust, self-documenting domain exception hierarchies in Python. Learn how to subclass Exception, encapsulate structured failure metadata with custom <strong>init</strong>, link causal chains using PEP 3134 exception chaining (raise from and raise from None), and introspect error hierarchies programmatically with issubclass() and isinstance().</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>Custom exceptions are like specific alarms in a hospital: a distinct siren for fire versus equipment failure tells doctors exactly how to react.</p>\n<p>Architect robust, self-documenting domain exception hierarchies in Python. Learn how to subclass Exception, encapsulate structured failure metadata with custom <strong>init</strong>, link causal chains using PEP 3134 exception chaining (raise from and raise from None), and introspect error hierarchies programmatically with issubclass() and isinstance().</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -807,7 +807,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">class InsufficientFundsError(Exception):\n    pass\n\ndef withdraw(balance, amount):\n    if amount &gt; balance:\n        raise InsufficientFundsError(&quot;Withdrawal exceeds balance!&quot;)\n    return balance - amount\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">class InsufficientFundsError(Exception):\n    pass\n\ndef withdraw(balance, amount):\n    if amount &gt; balance:\n        raise InsufficientFundsError(\"Withdrawal exceeds balance!\")\n    return balance - amount\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -819,7 +819,7 @@
         },
         {
           "type": "text",
-          "html": "<p>ndation Example:</p>\n<pre><code class=\"language-python\">class InsufficientFundsError(Exception):\n    pass\n\ndef withdraw(balance, amount):\n    if amount &gt; balance:\n        raise InsufficientFundsError(&quot;Withdrawal exceeds balance!&quot;)\n    return balance - amount\n</code></pre>\n"
+          "html": "<p>ndation Example:</p>\n<pre><code class=\"language-python\">class InsufficientFundsError(Exception):\n    pass\n\ndef withdraw(balance, amount):\n    if amount &gt; balance:\n        raise InsufficientFundsError(\"Withdrawal exceeds balance!\")\n    return balance - amount\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -831,7 +831,7 @@
         },
         {
           "type": "text",
-          "html": "<p>de&gt; are often too generic to communicate specific business logic failures. Building <strong>custom domain exceptions</strong> allows callers to catch domain-specific errors without catching unrelated system failures.</p><h4>Why Subclass <code>Exception</code>, Never <code>BaseException</code>?</h4><p>Python&#39;s exception hierarchy roots at <code>BaseException</code>. Direct subclasses of <code>BaseException</code> include critical system events such as <code>KeyboardInterrupt</code>, <code>SystemExit</code>, and <code>GeneratorExit</code>. User-defined domain errors must always inherit from <code>Exception</code>. If you inherit from <code>BaseException</code>, standard <code>except Exception:</code> blocks will fail to catch your errors, and unintended catches could block process termination signals.</p><h4>The Domain Root Pattern:</h4><p>When creating a library or service, always define a single root exception (e.g. <code>AppError</code> or <code>DatabaseError</code>). All specific errors in that subsystem should inherit from this root. This gives consumers the choic</p>\n"
+          "html": "<p>de&gt; are often too generic to communicate specific business logic failures. Building <strong>custom domain exceptions</strong> allows callers to catch domain-specific errors without catching unrelated system failures.</p><h4>Why Subclass <code>Exception</code>, Never <code>BaseException</code>?</h4><p>Python's exception hierarchy roots at <code>BaseException</code>. Direct subclasses of <code>BaseException</code> include critical system events such as <code>KeyboardInterrupt</code>, <code>SystemExit</code>, and <code>GeneratorExit</code>. User-defined domain errors must always inherit from <code>Exception</code>. If you inherit from <code>BaseException</code>, standard <code>except Exception:</code> blocks will fail to catch your errors, and unintended catches could block process termination signals.</p><h4>The Domain Root Pattern:</h4><p>When creating a library or service, always define a single root exception (e.g. <code>AppError</code> or <code>DatabaseError</code>). All specific errors in that subsystem should inherit from this root. This gives consumers the choic</p>\n"
         },
         {
           "type": "heading",
@@ -843,7 +843,7 @@
         },
         {
           "type": "text",
-          "html": "<p>e to catch the entire category with one handler or catch specific children individually.</p></p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>e to catch the entire category with one handler or catch specific children individually.</p><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -863,7 +863,7 @@
         },
         {
           "type": "text",
-          "html": "<p>raise InsufficientFundsError(&quot;Withdrawal exceeds balance!&quot;)\n    return balance - amount</p>\n<pre><code></code></pre>\n"
+          "html": "<p>raise InsufficientFundsError(\"Withdrawal exceeds balance!\")\n    return balance - amount</p>\n<pre><code></code></pre>\n"
         },
         {
           "type": "heading",
@@ -938,7 +938,7 @@
         {
           "type": "note",
           "text": "Output:\nSpecific handler: SKU BOOK-404 needs 5, but only 2 available",
-          "html": "<p><strong>Output:</strong><br>Specific handler: SKU BOOK-404 needs 5, but only 2 available</p>",
+          "html": "<p><strong>Output:</strong><br />Specific handler: SKU BOOK-404 needs 5, but only 2 available</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -963,7 +963,7 @@
         {
           "type": "note",
           "text": "Output:\nHTTP Status: 422\nJSON Response: {'error': 'VALIDATION_FAILED', 'message': 'Validation failed for payload', 'status': 422, 'details': {'missing_fields': ['email']}}",
-          "html": "<p><strong>Output:</strong><br>HTTP Status: 422\nJSON Response: {'error': 'VALIDATION_FAILED', 'message': 'Validation failed for payload', 'status': 422, 'details': {'missing_fields': ['email']}}</p>",
+          "html": "<p><strong>Output:</strong><br />HTTP Status: 422\nJSON Response: {'error': 'VALIDATION_FAILED', 'message': 'Validation failed for payload', 'status': 422, 'details': {'missing_fields': ['email']}}</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -988,7 +988,7 @@
         {
           "type": "note",
           "text": "Output:\nTimeout is transient: True\nTimeout is network error: True\nTransient is timeout: False\nDispatch RateLimit: SCHEDULE_RETRY\nDispatch BadCredentials: ALERT_OPERATOR",
-          "html": "<p><strong>Output:</strong><br>Timeout is transient: True\nTimeout is network error: True\nTransient is timeout: False\nDispatch RateLimit: SCHEDULE_RETRY\nDispatch BadCredentials: ALERT_OPERATOR</p>",
+          "html": "<p><strong>Output:</strong><br />Timeout is transient: True\nTimeout is network error: True\nTransient is timeout: False\nDispatch RateLimit: SCHEDULE_RETRY\nDispatch BadCredentials: ALERT_OPERATOR</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1166,7 +1166,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Assertions are like seatbelts and airbags: they should never trigger during normal driving, but protect you during catastrophic software crashes.</p>\n<p>Master defensive programming paradigms in Python. Understand the internal semantics of the assert statement, the fatal security vulnerabilities of using assertions for input validation, the notorious &#39;tuple trap&#39; antipattern, Design by Contract (preconditions, postconditions, and class invariants), and the role of bool() truth value testing in invariant verification.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>Assertions are like seatbelts and airbags: they should never trigger during normal driving, but protect you during catastrophic software crashes.</p>\n<p>Master defensive programming paradigms in Python. Understand the internal semantics of the assert statement, the fatal security vulnerabilities of using assertions for input validation, the notorious 'tuple trap' antipattern, Design by Contract (preconditions, postconditions, and class invariants), and the role of bool() truth value testing in invariant verification.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1174,7 +1174,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">def apply_discount(price, discount_pct):\n    assert 0 &lt;= discount_pct &lt;= 100, &quot;Discount must be between 0 and 100&quot;\n    return price * (1 - discount_pct / 100)\n\nprint(&quot;Discounted:&quot;, apply_discount(100, 20))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">def apply_discount(price, discount_pct):\n    assert 0 &lt;= discount_pct &lt;= 100, \"Discount must be between 0 and 100\"\n    return price * (1 - discount_pct / 100)\n\nprint(\"Discounted:\", apply_discount(100, 20))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1186,7 +1186,7 @@
         },
         {
           "type": "text",
-          "html": "<p>ep-by-step.&quot;*</p>\n"
+          "html": "<p>ep-by-step.\"*</p>\n"
         },
         {
           "type": "heading",
@@ -1194,7 +1194,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">def apply_discount(price, discount_pct):\n    assert 0 &lt;= discount_pct &lt;= 100, &quot;Discount must be between 0 and 100&quot;\n    return price * (1 - discount_pct / 100)\n\nprint(&quot;Discounted:&quot;, apply_discount(100, 20))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">def apply_discount(price, discount_pct):\n    assert 0 &lt;= discount_pct &lt;= 100, \"Discount must be between 0 and 100\"\n    return price * (1 - discount_pct / 100)\n\nprint(\"Discounted:\", apply_discount(100, 20))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1206,7 +1206,7 @@
         },
         {
           "type": "text",
-          "html": "<p>tive tool for sanity-checking internal program state. It allows developers to state assumptions that should mathematically always hold true unless there is a bug in the code.</p><h4>CPython Syntax &amp; Semantics:</h4><pre><code>assert test, message</code></pre><p>At the interpreter level, this statement is translated directly into:</p><pre><code>if <strong>debug</strong>:\n    if not test:\n        raise AssertionError(message)</code></pre><h4>The <code><strong>debug</strong></code> Flag and <code>-O</code> Optimization:</h4><p>Python provides a built-in constant <strong><code><strong>debug</strong></code></strong>, which defaults to <code>True</code>. However, when CPython is invoked with optimization flags like <code>python -O</code> or <code>python -OO</code>, <code><strong>debug</strong></code> is permanently set to <code>False</code>. During compilation to bytecode, <strong>all assert statements are completely eliminated</strong> from the <code>.pyc</code> files. This optimization makes assertions zero-cost in stripped builds, but carries massive architectural implications.</p></p>\n<blockquote>\n<ul>\n<li></li>\n</ul>\n</blockquote>\n"
+          "html": "<p>tive tool for sanity-checking internal program state. It allows developers to state assumptions that should mathematically always hold true unless there is a bug in the code.</p><h4>CPython Syntax &amp; Semantics:</h4><pre><code>assert test, message</code></pre><p>At the interpreter level, this statement is translated directly into:</p><pre><code>if <strong>debug</strong>:\n    if not test:\n        raise AssertionError(message)</code></pre><h4>The <code><strong>debug</strong></code> Flag and <code>-O</code> Optimization:</h4><p>Python provides a built-in constant <strong><code><strong>debug</strong></code></strong>, which defaults to <code>True</code>. However, when CPython is invoked with optimization flags like <code>python -O</code> or <code>python -OO</code>, <code><strong>debug</strong></code> is permanently set to <code>False</code>. During compilation to bytecode, <strong>all assert statements are completely eliminated</strong> from the <code>.pyc</code> files. This optimization makes assertions zero-cost in stripped builds, but carries massive architectural implications.</p><p></p>\n<blockquote>\n<ul>\n<li></li>\n</ul>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1218,7 +1218,7 @@
         },
         {
           "type": "text",
-          "html": "<p>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;*</p>\n"
+          "html": "<p>\"You can do this! Take it step-by-step from beginner to advanced.\"*</p>\n"
         },
         {
           "type": "heading",
@@ -1226,7 +1226,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">def apply_discount(price, discount_pct):\n    assert 0 &lt;= discount_pct &lt;= 100, &quot;Discount must be between 0 and 100&quot;\n    return price * (1 - discount_pct / 100)\n\nprint(&quot;Discounted:&quot;, apply_discount(100, 20))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">def apply_discount(price, discount_pct):\n    assert 0 &lt;= discount_pct &lt;= 100, \"Discount must be between 0 and 100\"\n    return price * (1 - discount_pct / 100)\n\nprint(\"Discounted:\", apply_discount(100, 20))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1258,7 +1258,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Two common pitfalls trap developers working with assertions:</p><h4>1. The Tuple Trap Antipattern:</h4><p>In many programming languages, function calls take parentheses like <code>assert(x > 0, \"error\")</code>. In Python, <code>assert</code> is a statement, not a function! Writing parentheses around both arguments creates a 2-tuple: <code>assert (condition, \"message\")</code>.</p><p>Because any non-empty tuple evaluates to truthy (<code>bool((False, \"msg\")) is True</code>), <strong>the assertion will always pass</strong>, even if the condition is blatantly False! Modern Python compilers issue a <code>SyntaxWarning</code>, but existing codebases may harbor this silent bug.</p><h4>2. The Mutation / Side-Effect Hazard:</h4><p>An assertion condition must NEVER mutate state. For example: <code>assert queue.pop() == \"item\"</code>. If optimization is enabled, <code>pop()</code> is never called, leaving the item in the queue and corrupting internal state.</p>"
+          "html": "<p>Two common pitfalls trap developers working with assertions:</p><h4>1. The Tuple Trap Antipattern:</h4><p>In many programming languages, function calls take parentheses like <code>assert(x &gt; 0, \"error\")</code>. In Python, <code>assert</code> is a statement, not a function! Writing parentheses around both arguments creates a 2-tuple: <code>assert (condition, \"message\")</code>.</p><p>Because any non-empty tuple evaluates to truthy (<code>bool((False, \"msg\")) is True</code>), <strong>the assertion will always pass</strong>, even if the condition is blatantly False! Modern Python compilers issue a <code>SyntaxWarning</code>, but existing codebases may harbor this silent bug.</p><h4>2. The Mutation / Side-Effect Hazard:</h4><p>An assertion condition must NEVER mutate state. For example: <code>assert queue.pop() == \"item\"</code>. If optimization is enabled, <code>pop()</code> is never called, leaving the item in the queue and corrupting internal state.</p>"
         },
         {
           "type": "heading",
@@ -1313,7 +1313,7 @@
         {
           "type": "note",
           "text": "Output:\nBatches: [[1, 2], [3, 4], [5]]\nAssertion caught: Expected positive batch_size, got 0",
-          "html": "<p><strong>Output:</strong><br>Batches: [[1, 2], [3, 4], [5]]\nAssertion caught: Expected positive batch_size, got 0</p>",
+          "html": "<p><strong>Output:</strong><br />Batches: [[1, 2], [3, 4], [5]]\nAssertion caught: Expected positive batch_size, got 0</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1338,7 +1338,7 @@
         {
           "type": "note",
           "text": "Output:\nSafe validation: Cannot withdraw $100; balance is $50",
-          "html": "<p><strong>Output:</strong><br>Safe validation: Cannot withdraw $100; balance is $50</p>",
+          "html": "<p><strong>Output:</strong><br />Safe validation: Cannot withdraw $100; balance is $50</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1363,7 +1363,7 @@
         {
           "type": "note",
           "text": "Output:\nSearch 30: 2\nSearch 99: -1",
-          "html": "<p><strong>Output:</strong><br>Search 30: 2\nSearch 99: -1</p>",
+          "html": "<p><strong>Output:</strong><br />Search 30: 2\nSearch 99: -1</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1541,7 +1541,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Pattern matching is like a high-tech shape-sorter: it inspects an object’s type, attributes, and internal values in one unified syntax.</p>\n<p>Master Python 3.10+ structural pattern matching (PEP 634/635/636). Move far beyond C-style switch statements into declarative structural destructuring, sequence and mapping patterns, guard expressions, class patterns with <strong>match_args</strong>, and runtime type discrimination with type().</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>Pattern matching is like a high-tech shape-sorter: it inspects an object’s type, attributes, and internal values in one unified syntax.</p>\n<p>Master Python 3.10+ structural pattern matching (PEP 634/635/636). Move far beyond C-style switch statements into declarative structural destructuring, sequence and mapping patterns, guard expressions, class patterns with <strong>match_args</strong>, and runtime type discrimination with type().</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1549,7 +1549,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">command = &quot;QUIT&quot;\nmatch command:\n    case &quot;START&quot;:\n        print(&quot;Starting service...&quot;)\n    case &quot;QUIT&quot;:\n        print(&quot;Shutting down cleanly.&quot;)\n    case _:\n        print(&quot;Unknown command.&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">command = \"QUIT\"\nmatch command:\n    case \"START\":\n        print(\"Starting service...\")\n    case \"QUIT\":\n        print(\"Shutting down cleanly.\")\n    case _:\n        print(\"Unknown command.\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1561,7 +1561,7 @@
         },
         {
           "type": "text",
-          "html": "<p>&quot;\nmatch command:\n    case &quot;START&quot;:\n        print(&quot;Starting service...&quot;)\n    case &quot;QUIT&quot;:\n        print(&quot;Shutting down cleanly.&quot;)\n    case _:\n        print(&quot;Unknown command.&quot;)</p>\n<pre><code></code></pre>\n"
+          "html": "<p>\"\nmatch command:\n    case \"START\":\n        print(\"Starting service...\")\n    case \"QUIT\":\n        print(\"Shutting down cleanly.\")\n    case _:\n        print(\"Unknown command.\")</p>\n<pre><code></code></pre>\n"
         },
         {
           "type": "heading",
@@ -1573,7 +1573,7 @@
         },
         {
           "type": "text",
-          "html": "<p>-elif-else</code> chains or a switch-case statement. It is a powerful paradigm combining <strong>shape matching</strong>, <strong>data destructuring</strong>, and <strong>conditional variable binding</strong> into a single declarative construct.</p><h4>Execution Mechanics:</h4><ul><li>Python evaluates the expression after <code>match</code>.</li><li>It checks each <code>case</code> pattern sequentially from top to bottom.</li><li>The first matching pattern executes its associated code block.</li><li>Once a matching branch executes, control leaves the <code>match</code> block (there is <strong>no fall-through</strong> like in C/Java switch statements).</li><li>If no pattern matches, execution continues without error unless an unhandled case is explicitly guarded.</li></ul></p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>-elif-else chains or a switch-case statement. It is a powerful paradigm combining <strong>shape matching</strong>, <strong>data destructuring</strong>, and <strong>conditional variable binding</strong> into a single declarative construct.</p><h4>Execution Mechanics:</h4><ul><li>Python evaluates the expression after <code>match</code>.</li><li>It checks each <code>case</code> pattern sequentially from top to bottom.</li><li>The first matching pattern executes its associated code block.</li><li>Once a matching branch executes, control leaves the <code>match</code> block (there is <strong>no fall-through</strong> like in C/Java switch statements).</li><li>If no pattern matches, execution continues without error unless an unhandled case is explicitly guarded.</li></ul><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1581,7 +1581,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">command = &quot;QUIT&quot;\nmatch command:\n    case &quot;START&quot;:\n        print(&quot;Starting service...&quot;)\n    case &quot;QUIT&quot;:\n        print(&quot;Shutting down cleanly.&quot;)\n    case _:\n        print(&quot;Unknown command.&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">command = \"QUIT\"\nmatch command:\n    case \"START\":\n        print(\"Starting service...\")\n    case \"QUIT\":\n        print(\"Shutting down cleanly.\")\n    case _:\n        print(\"Unknown command.\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1605,7 +1605,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Where pattern matching truly shines is destructuring complex nested data structures like lists, tuples, and JSON dictionaries without tedious manual indexing and length checks.</p><h4>Sequence Patterns:</"
+          "html": "<p>Where pattern matching truly shines is destructuring complex nested data structures like lists, tuples, and JSON dictionaries without tedious manual indexing and length checks.</p><h4>Sequence Patterns:&lt;/</h4>"
         },
         {
           "type": "heading",
@@ -1617,7 +1617,7 @@
         },
         {
           "type": "text",
-          "html": "<p>h4&gt;<p>You can match exact lengths (<code>case [x, y]:</code>), unpack head and tail slices (<code>case [first, *rest]:</code>), or bind sub-patterns using <code>as</code> (<code>case [('left' | 'right') as direction, distance]:</code>).</p><h4>Mapping Patterns (Dictionaries):</h4><p>Mapping patterns match dictionary keys. Crucially, <strong>mapping patterns perform partial matching</strong>: they succeed if the specified keys exist and match, automatically ignoring any extraneous keys in the dictionary unless explicitly matched with <code>**rest</code>.</p></p>\n"
+          "html": "<p>h4&gt;</p><p>You can match exact lengths (<code>case [x, y]:</code>), unpack head and tail slices (<code>case [first, *rest]:</code>), or bind sub-patterns using <code>as</code> (<code>case [('left' | 'right') as direction, distance]:</code>).</p><h4>Mapping Patterns (Dictionaries):</h4><p>Mapping patterns match dictionary keys. Crucially, <strong>mapping patterns perform partial matching</strong>: they succeed if the specified keys exist and match, automatically ignoring any extraneous keys in the dictionary unless explicitly matched with <code>**rest</code>.</p><p></p>\n"
         },
         {
           "type": "heading",
@@ -1637,7 +1637,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Class patterns allow pattern matching to inspect object types and extract attributes directly. Class patterns support both built-in types (like <code>int()</code>, <code>float()</code>, <code>str()</code>) and custom user-defined classes.</p><h4>Matching Built-in Types:</h4><p>Using <code>case int(val):</code> checks if the subject is an instance of <code>int</code> and binds it to <code>val</code>.</p><h4>Custom Classes & <code>__match_args__</code>:</h4><p>By default, custom classes require keyword matching: <code>case User(name=n, role=\"admin\"):</code>. To enable positional matching like <code>case User(n, \"admin\"):</code>, define the class attribute <strong><code>__match_args__ = ('name', 'role')</code></strong>. Python matches positional arguments against the attributes in that tuple in order.</p>"
+          "html": "<p>Class patterns allow pattern matching to inspect object types and extract attributes directly. Class patterns support both built-in types (like <code>int()</code>, <code>float()</code>, <code>str()</code>) and custom user-defined classes.</p><h4>Matching Built-in Types:</h4><p>Using <code>case int(val):</code> checks if the subject is an instance of <code>int</code> and binds it to <code>val</code>.</p><h4>Custom Classes &amp; <code>__match_args__</code>:</h4><p>By default, custom classes require keyword matching: <code>case User(name=n, role=\"admin\"):</code>. To enable positional matching like <code>case User(n, \"admin\"):</code>, define the class attribute <strong><code>__match_args__ = ('name', 'role')</code></strong>. Python matches positional arguments against the attributes in that tuple in order.</p>"
         },
         {
           "type": "heading",
@@ -1680,7 +1680,7 @@
         {
           "type": "note",
           "text": "Output:\n200: SUCCESS\n404: CLIENT_ERROR\n999: UNKNOWN_STATUS",
-          "html": "<p><strong>Output:</strong><br>200: SUCCESS\n404: CLIENT_ERROR\n999: UNKNOWN_STATUS</p>",
+          "html": "<p><strong>Output:</strong><br />200: SUCCESS\n404: CLIENT_ERROR\n999: UNKNOWN_STATUS</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1705,13 +1705,13 @@
         {
           "type": "note",
           "text": "Output:\nNavigate to https://pylabs.dev with 2 options\nClick on submit_btn at (120, 340)",
-          "html": "<p><strong>Output:</strong><br>Navigate to https://pylabs.dev with 2 options\nClick on submit_btn at (120, 340)</p>",
+          "html": "<p><strong>Output:</strong><br />Navigate to https://pylabs.dev with 2 options\nClick on submit_btn at (120, 340)</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>Mapping patterns match the required &#39;type&#39;, &#39;target&#39;, &#39;x&#39;, and &#39;y&#39; keys while gracefully ignoring the extra &#39;timestamp&#39; key.</p>\n"
+          "html": "<p>Mapping patterns match the required 'type', 'target', 'x', and 'y' keys while gracefully ignoring the extra 'timestamp' key.</p>\n"
         },
         {
           "type": "heading",
@@ -1730,7 +1730,7 @@
         {
           "type": "note",
           "text": "Output:\nHigh-value Order #101: $1500 - Requires Approval\nOrder #102 cancelled (Voided $50)\nStandard Order #103: $75 [shipped]\nInvalid entity type: str",
-          "html": "<p><strong>Output:</strong><br>High-value Order #101: $1500 - Requires Approval\nOrder #102 cancelled (Voided $50)\nStandard Order #103: $75 [shipped]\nInvalid entity type: str</p>",
+          "html": "<p><strong>Output:</strong><br />High-value Order #101: $1500 - Requires Approval\nOrder #102 cancelled (Voided $50)\nStandard Order #103: $75 [shipped]\nInvalid entity type: str</p>",
           "variant": "success",
           "tone": "good"
         },

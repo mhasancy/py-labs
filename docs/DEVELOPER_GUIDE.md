@@ -36,7 +36,7 @@ A comprehensive architectural, operational, and development guide for PyLabs —
 | Cloudflare D1 Database             |  | Cloudflare R2 Storage                     |
 |                                    |  |                                           |
 | - Primary SQLite DB Binding        |  | - Private Bucket for Cloud Drive files    |
-| - Migrations 0001–0021             |  | - 10 MiB per file / 100 MiB per user cap  |
+| - Migrations 0001–0025             |  | - 10 MiB per file / 100 MiB per user cap  |
 | - Read Sessions Replication        |  | - 56 Approved File Extensions             |
 | - Indexed XP & Spaced Review State |  | - Authenticated Range & Download Handlers |
 +------------------------------------+  +-------------------------------------------+
@@ -118,6 +118,10 @@ The database layer runs on Cloudflare D1 in production and `better-sqlite3` in l
 | `0019` | `quiz_indexes_and_rewards.sql` | Quiz performance acceleration and reward tracking |
 | `0020` | `user_font_preferences.sql` | Learner text scale preferences (global & per-page) |
 | `0021` | `clear_previous_notifications.sql` | Purges legacy test notifications for clean learner on-boarding |
+| `0022` | `backup_and_reset_progress.sql` | Backs up then zeroes learning progress/XP (destructive; see rollback runbook) |
+| `0023` | `force_name_change.sql` | Adds the `users.force_name_change` moderation flag |
+| `0024` | `first_attempt_quiz_xp.sql` | Quiz XP from first-attempt receipts (+2/−2 floored 0, +10 first perfect) |
+| `0025` | `performance_indexes_2.sql` | Covering indexes for admin directory, leaderboard rank, file listings |
 
 ---
 

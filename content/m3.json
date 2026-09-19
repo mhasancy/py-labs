@@ -37,7 +37,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A list is like a dynamic shopping list: ordered, flexible, and you can add, remove, or rearrange items at any time.</p>\n<p>In Python, a <strong>list</strong> is an ordered, mutable sequence of arbitrary object references. Unlike primitive arrays in languages like C or Java—which require a fixed capa</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>A list is like a dynamic shopping list: ordered, flexible, and you can add, remove, or rearrange items at any time.</p>\n<p>In Python, a <strong>list</strong> is an ordered, mutable sequence of arbitrary object references. Unlike primitive arrays in languages like C or Java—which require a fixed capa</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -45,7 +45,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">tasks = [&quot;Review PR&quot;, &quot;Run tests&quot;, &quot;Deploy&quot;]\ntasks.append(&quot;Monitor logs&quot;)\nprint(&quot;Current tasks:&quot;, tasks)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">tasks = [\"Review PR\", \"Run tests\", \"Deploy\"]\ntasks.append(\"Monitor logs\")\nprint(\"Current tasks:\", tasks)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -57,7 +57,7 @@
         },
         {
           "type": "text",
-          "html": "<p>city and homogeneous data types—Python lists can dynamically grow or shrink at runtime and hold any combination of data types: integers, strings, floats, booleans, functions, and even other nested lists.</p>\n<p>Lists are defined syntactically using comma-separated elements enclosed in square brackets <code>[...]</code> or by invoking</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>city and homogeneous data types—Python lists can dynamically grow or shrink at runtime and hold any combination of data types: integers, strings, floats, booleans, functions, and even other nested lists.</p>\n<p>Lists are defined syntactically using comma-separated elements enclosed in square brackets <code>[...]</code> or by invoking</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -65,7 +65,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">tasks = [&quot;Review PR&quot;, &quot;Run tests&quot;, &quot;Deploy&quot;]\ntasks.append(&quot;Monitor logs&quot;)\nprint(&quot;Current tasks:&quot;, tasks)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">tasks = [\"Review PR\", \"Run tests\", \"Deploy\"]\ntasks.append(\"Monitor logs\")\nprint(\"Current tasks:\", tasks)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -77,7 +77,7 @@
         },
         {
           "type": "text",
-          "html": "<p>the built-in <code>list()</code> constructor on an iterable.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>the built-in <code>list()</code> constructor on an iterable.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -85,7 +85,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">tasks = [&quot;Review PR&quot;, &quot;Run tests&quot;, &quot;Deploy&quot;]\ntasks.append(&quot;Monitor logs&quot;)\nprint(&quot;Current tasks:&quot;, tasks)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">tasks = [\"Review PR\", \"Run tests\", \"Deploy\"]\ntasks.append(\"Monitor logs\")\nprint(\"Current tasks:\", tasks)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -109,7 +109,7 @@
         },
         {
           "type": "text",
-          "html": "<ul>\n<li><code>ob_size</code>: The current number of elements logically in the list (<code>len(lst)</code>).<ul>\n<li><code>ob_item</code>: A double pointer (<code>PyObject**</code>) pointing to a contiguous block of memory addresses (pointers).</li>\n<li><code>allocated</code>: The total number of element slots currently allocated in memory.</li>\n</ul>\n</li>\n</ul>\n<ol start=\"2\">\n<li><strong>Contiguous Array of Pointers (Not Inline Objects):</strong>\nPython lists do <strong>not</strong> store data values inline. Instead, <code>ob_item</code> points to a contiguous array of 8-byte memory addresses (on 64-bit systems). Each address points to a distinct <code>PyObject</code> elsewhere in heap memory. Because the pointer array itself is contiguous in physical memory, indexing <code>lst[i]</code> is an i</li>\n</ol>\n"
+          "html": "<ul>\n<li><code>ob_size</code>: The current number of elements logically in the list (<code>len(lst)</code>).<ul>\n<li><code>ob_item</code>: A double pointer (<code>PyObject**</code>) pointing to a contiguous block of memory addresses (pointers).</li>\n<li><code>allocated</code>: The total number of element slots currently allocated in memory.</li>\n</ul>\n</li>\n</ul>\n<ol>\n<li><strong>Contiguous Array of Pointers (Not Inline Objects):</strong>\nPython lists do <strong>not</strong> store data values inline. Instead, <code>ob_item</code> points to a contiguous array of 8-byte memory addresses (on 64-bit systems). Each address points to a distinct <code>PyObject</code> elsewhere in heap memory. Because the pointer array itself is contiguous in physical memory, indexing <code>lst[i]</code> is an i</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -121,7 +121,7 @@
         },
         {
           "type": "text",
-          "html": "<p>nstantaneous $O(1)$ arithmetic pointer calculation: <code>*(ob_item + i)</code>.</p>\n<ol start=\"3\">\n<li><p><strong>Amortized $O(1)$ Dynamic Over-Allocation:</strong>\nWhen you call <code>.append()</code> and the current size reaches <code>allocated</code>, CPython does not allocate space for just one additional item (which would require an expensive $O(n)$ memory reallocation on every append). Instead, CPython over-allocates memory using the growth formula:\n$$\\text{new_allocated} = \\text{new_size} + (\\text{new_size} \\gg 3) + (\\text{new_size} &lt; 9 ? 3 : 6)$$\nThis produces the allocation sequence: $0 \\to 4 \\to 8 \\to 16 \\to 24 \\to 32 \\to 40 \\to 52 \\to 64 \\dots$\nBecause memory reallocations become exponentially less frequent as the list expands, the cost of copying elements during resize is spread out, giving <code>.append()</code> an <strong>amortized $O(1)$</strong> time complexity.</p>\n</li>\n<li><p><strong>Algorithmic Time Complexities:</strong></p>\n<ul>\n<li>Indexing (<code>lst[i]</code>) &amp; Index Assignment (<code>lst[i] = x</code>): $O(1)$</li>\n<li>Append (<code>lst.append(x)</code>): $O(1)$ amortized</li>\n<li>Pop from end (<code>lst.pop()</code>): $O(1)$</li>\n<li>Pop from front or arbitrary index (<code>lst.pop(0)</code> or <code>del lst[i]</code>): $O(n)$ (requires memory-shifting all trailing pointers leftward via <code>memmove</code>)</li>\n<li>Insert at arbitrary index (<code>lst.insert(0, x)</code>): $O(n)$ (requires shifting all elements rightward)</li>\n<li>Search (<code>x in lst</code> or <code>lst.index(x)</code>): $O(n)$ linear scan</li>\n<li>Slicing (<code>lst[a:b]</code>): $O(k)$ where $k = b - a$</li>\n</ul>\n</li>\n</ol>\n"
+          "html": "<p>nstantaneous $O(1)$ arithmetic pointer calculation: <code>*(ob_item + i)</code>.</p>\n<ol>\n<li><p><strong>Amortized $O(1)$ Dynamic Over-Allocation:</strong>\nWhen you call <code>.append()</code> and the current size reaches <code>allocated</code>, CPython does not allocate space for just one additional item (which would require an expensive $O(n)$ memory reallocation on every append). Instead, CPython over-allocates memory using the growth formula:\n$$\\text{new_allocated} = \\text{new_size} + (\\text{new_size} \\gg 3) + (\\text{new_size} &lt; 9 ? 3 : 6)$$\nThis produces the allocation sequence: $0 \\to 4 \\to 8 \\to 16 \\to 24 \\to 32 \\to 40 \\to 52 \\to 64 \\dots$\nBecause memory reallocations become exponentially less frequent as the list expands, the cost of copying elements during resize is spread out, giving <code>.append()</code> an <strong>amortized $O(1)$</strong> time complexity.</p>\n</li>\n<li><p><strong>Algorithmic Time Complexities:</strong></p>\n<ul>\n<li>Indexing (<code>lst[i]</code>) &amp; Index Assignment (<code>lst[i] = x</code>): $O(1)$</li>\n<li>Append (<code>lst.append(x)</code>): $O(1)$ amortized</li>\n<li>Pop from end (<code>lst.pop()</code>): $O(1)$</li>\n<li>Pop from front or arbitrary index (<code>lst.pop(0)</code> or <code>del lst[i]</code>): $O(n)$ (requires memory-shifting all trailing pointers leftward via <code>memmove</code>)</li>\n<li>Insert at arbitrary index (<code>lst.insert(0, x)</code>): $O(n)$ (requires shifting all elements rightward)</li>\n<li>Search (<code>x in lst</code> or <code>lst.index(x)</code>): $O(n)$ linear scan</li>\n<li>Slicing (<code>lst[a:b]</code>): $O(k)$ where $k = b - a$</li>\n</ul>\n</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -137,7 +137,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code>CPython PyListObject Memory Layout:\n\n   Variable &#39;numbers&#39;\n   +----------------+\n   | PyListObject   |\n   |  ob_refcnt: 1  |\n   |  ob_size: 3    |\n   |  allocated: 4  |\n   |  ob_item -----&gt; [ Pointer 0 ] [ Pointer 1 ] [ Pointer 2 ] [ Unused Slot ]\n   +----------------+      |             |             |               |\n                           |             |             |              None\n                           v             v             v\n                     +-----------+ +-----------+ +-----------+\n                     | PyLong: 10| | PyLong: 20| | PyLong: 30|\n                     +-----------+ +-----------+ +-----------+\n\nAliasing vs. Shallow Copying:\n\n   Original: a = [1, 2, [99]]\n\n   Alias: b = a\n   b --------&gt; [ Same PyListObject as &#39;a&#39; ] (Mutations through b mutate a!)\n\n   Shallow Copy: c = a.copy()\n   c --------&gt; [ New PyListObject ]\n                   |      |      |\n                   |      |      +-----&gt; [ Shared Child PyList: [99] ] &lt;----+ Shared!\n                   |      |                                                |\n                   v      v                                                |\n                  [1]    [2]                                               |\n   a ------------&gt; [ PyListObject ] ---------------------------------------+\n</code></pre>\n"
+          "html": "<pre><code>CPython PyListObject Memory Layout:\n\n   Variable 'numbers'\n   +----------------+\n   | PyListObject   |\n   |  ob_refcnt: 1  |\n   |  ob_size: 3    |\n   |  allocated: 4  |\n   |  ob_item -----&gt; [ Pointer 0 ] [ Pointer 1 ] [ Pointer 2 ] [ Unused Slot ]\n   +----------------+      |             |             |               |\n                           |             |             |              None\n                           v             v             v\n                     +-----------+ +-----------+ +-----------+\n                     | PyLong: 10| | PyLong: 20| | PyLong: 30|\n                     +-----------+ +-----------+ +-----------+\n\nAliasing vs. Shallow Copying:\n\n   Original: a = [1, 2, [99]]\n\n   Alias: b = a\n   b --------&gt; [ Same PyListObject as 'a' ] (Mutations through b mutate a!)\n\n   Shallow Copy: c = a.copy()\n   c --------&gt; [ New PyListObject ]\n                   |      |      |\n                   |      |      +-----&gt; [ Shared Child PyList: [99] ] &lt;----+ Shared!\n                   |      |                                                |\n                   v      v                                                |\n                  [1]    [2]                                               |\n   a ------------&gt; [ PyListObject ] ---------------------------------------+\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -200,7 +200,7 @@
         {
           "type": "note",
           "text": "Output:\n============================================\n       PYLABS E-COMMERCE CART AUDITOR       \n============================================\n[REMOVED] mouse (-$29.99)\n[ADDED] webcam (+$59.99)\n--------------------------------------------\nItemized Cart:\n  1. laptop               $  999.99\n  2. keyboard             $   79.99\n  3. monitor              $  249.99\n  4. webcam               $   59.99\n--------------------------------------------\nSubtotal (4 items):           $ 1389.96\nEstimated Tax (8%):           $  111.20\nFinal Order Total:            $ 1501.16\n============================================\n",
-          "html": "<p><strong>Output:</strong><br>============================================\n       PYLABS E-COMMERCE CART AUDITOR       \n============================================\n[REMOVED] mouse (-$29.99)\n[ADDED] webcam (+$59.99)\n--------------------------------------------\nItemized Cart:\n  1. laptop               $  999.99\n  2. keyboard             $   79.99\n  3. monitor              $  249.99\n  4. webcam               $   59.99\n--------------------------------------------\nSubtotal (4 items):           $ 1389.96\nEstimated Tax (8%):           $  111.20\nFinal Order Total:            $ 1501.16\n============================================\n</p>",
+          "html": "<p><strong>Output:</strong><br />============================================\n       PYLABS E-COMMERCE CART AUDITOR       \n============================================\n[REMOVED] mouse (-$29.99)\n[ADDED] webcam (+$59.99)\n--------------------------------------------\nItemized Cart:\n  1. laptop               $  999.99\n  2. keyboard             $   79.99\n  3. monitor              $  249.99\n  4. webcam               $   59.99\n--------------------------------------------\nSubtotal (4 items):           $ 1389.96\nEstimated Tax (8%):           $  111.20\nFinal Order Total:            $ 1501.16\n============================================\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -225,7 +225,7 @@
         {
           "type": "note",
           "text": "Output:\nInitial Market Spread: $0.50\n\n[ORDER] Placing aggressive bid at $103.25...\n[TRADE EXECUTED] Matched Bid $103.25 with Ask $103.00 -> Cleared at $103.12\n\nPost-Trade Order Book Snapshot:\n  Top Bids: [102.5, 101.75, 101.0]\n  Top Asks: [103.5, 104.25]\n  New Spread: $1.00\n\nSnapshot isolation verified: External mutation did not affect internal book state.\n",
-          "html": "<p><strong>Output:</strong><br>Initial Market Spread: $0.50\n\n[ORDER] Placing aggressive bid at $103.25...\n[TRADE EXECUTED] Matched Bid $103.25 with Ask $103.00 -&gt; Cleared at $103.12\n\nPost-Trade Order Book Snapshot:\n  Top Bids: [102.5, 101.75, 101.0]\n  Top Asks: [103.5, 104.25]\n  New Spread: $1.00\n\nSnapshot isolation verified: External mutation did not affect internal book state.\n</p>",
+          "html": "<p><strong>Output:</strong><br />Initial Market Spread: $0.50\n\n[ORDER] Placing aggressive bid at $103.25...\n[TRADE EXECUTED] Matched Bid $103.25 with Ask $103.00 -&gt; Cleared at $103.12\n\nPost-Trade Order Book Snapshot:\n  Top Bids: [102.5, 101.75, 101.0]\n  Top Asks: [103.5, 104.25]\n  New Spread: $1.00\n\nSnapshot isolation verified: External mutation did not affect internal book state.\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -250,7 +250,7 @@
         {
           "type": "note",
           "text": "Output:\n========================================================\n     STREAMING TELEMETRY RING BUFFER (CAPACITY: 4)      \n========================================================\nSample #1:  45.0% | Window: [45.0]\n  -> Min: 45.0% | Max: 45.0% | Avg: 45.0% | Median: 45.0%\nSample #2:  52.0% | Window: [45.0, 52.0]\n  -> Min: 45.0% | Max: 52.0% | Avg: 48.5% | Median: 48.5%\nSample #3:  48.0% | Window: [45.0, 52.0, 48.0]\n  -> Min: 45.0% | Max: 52.0% | Avg: 48.33% | Median: 48.0%\nSample #4:  60.0% | Window: [45.0, 52.0, 48.0, 60.0]\n  -> Min: 45.0% | Max: 60.0% | Avg: 51.25% | Median: 50.0%\nSample #5:  55.0% | Window: [52.0, 48.0, 60.0, 55.0]\n  -> Min: 48.0% | Max: 60.0% | Avg: 53.75% | Median: 53.5%\nSample #6:  72.0% | Window: [48.0, 60.0, 55.0, 72.0]\n  -> Min: 48.0% | Max: 72.0% | Avg: 58.75% | Median: 57.5%\n========================================================\n",
-          "html": "<p><strong>Output:</strong><br>========================================================\n     STREAMING TELEMETRY RING BUFFER (CAPACITY: 4)      \n========================================================\nSample #1:  45.0% | Window: [45.0]\n  -&gt; Min: 45.0% | Max: 45.0% | Avg: 45.0% | Median: 45.0%\nSample #2:  52.0% | Window: [45.0, 52.0]\n  -&gt; Min: 45.0% | Max: 52.0% | Avg: 48.5% | Median: 48.5%\nSample #3:  48.0% | Window: [45.0, 52.0, 48.0]\n  -&gt; Min: 45.0% | Max: 52.0% | Avg: 48.33% | Median: 48.0%\nSample #4:  60.0% | Window: [45.0, 52.0, 48.0, 60.0]\n  -&gt; Min: 45.0% | Max: 60.0% | Avg: 51.25% | Median: 50.0%\nSample #5:  55.0% | Window: [52.0, 48.0, 60.0, 55.0]\n  -&gt; Min: 48.0% | Max: 60.0% | Avg: 53.75% | Median: 53.5%\nSample #6:  72.0% | Window: [48.0, 60.0, 55.0, 72.0]\n  -&gt; Min: 48.0% | Max: 72.0% | Avg: 58.75% | Median: 57.5%\n========================================================\n</p>",
+          "html": "<p><strong>Output:</strong><br />========================================================\n     STREAMING TELEMETRY RING BUFFER (CAPACITY: 4)      \n========================================================\nSample #1:  45.0% | Window: [45.0]\n  -&gt; Min: 45.0% | Max: 45.0% | Avg: 45.0% | Median: 45.0%\nSample #2:  52.0% | Window: [45.0, 52.0]\n  -&gt; Min: 45.0% | Max: 52.0% | Avg: 48.5% | Median: 48.5%\nSample #3:  48.0% | Window: [45.0, 52.0, 48.0]\n  -&gt; Min: 45.0% | Max: 52.0% | Avg: 48.33% | Median: 48.0%\nSample #4:  60.0% | Window: [45.0, 52.0, 48.0, 60.0]\n  -&gt; Min: 45.0% | Max: 60.0% | Avg: 51.25% | Median: 50.0%\nSample #5:  55.0% | Window: [52.0, 48.0, 60.0, 55.0]\n  -&gt; Min: 48.0% | Max: 60.0% | Avg: 53.75% | Median: 53.5%\nSample #6:  72.0% | Window: [48.0, 60.0, 55.0, 72.0]\n  -&gt; Min: 48.0% | Max: 72.0% | Avg: 58.75% | Median: 57.5%\n========================================================\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -479,7 +479,7 @@
         {
           "type": "note",
           "text": "## Industry Case Study: Netflix\n\nNetflix's home page recommendation engine generates personalized rows ('Because you watched...', 'Top 10 Today') composed of video entities.\n\nMicroservices ingest candidate recommendation lists from machine learning ranking models. In memory, candidate video lists undergo fast sequence operations:\n1. **Deduplication and Filtering:** Titles already watched are filtered out.\n2. **Shelf Chunking via Slicing:** The ranked candidate pool is sliced into device-specific display batches (e.g., `candidates[:10]` for mobile screens, `candidates[:25]` for 4K Smart TVs).\n3. **Defensive Shallow Copying:** Shallow copies of recommendation shelves are isolated before applying localized A/B testing permutations (such as personalized thumbnail artwork selection).\n\nBecause CPython lists store contiguous arrays of 64-bit pointers, sequential traversal and slicing of video IDs leverage modern CPU L1/L2 data cache prefetching, achieving sub-millisecond layout generation before serialization to gRPC/JSON.",
-          "html": "<h2>Industry Case Study: Netflix</h2>\n<p>Netflix&#39;s home page recommendation engine generates personalized rows (&#39;Because you watched...&#39;, &#39;Top 10 Today&#39;) composed of video entities.</p>\n<p>Microservices ingest candidate recommendation lists from machine learning ranking models. In memory, candidate video lists undergo fast sequence operations:</p>\n<ol>\n<li><strong>Deduplication and Filtering:</strong> Titles already watched are filtered out.</li>\n<li><strong>Shelf Chunking via Slicing:</strong> The ranked candidate pool is sliced into device-specific display batches (e.g., <code>candidates[:10]</code> for mobile screens, <code>candidates[:25]</code> for 4K Smart TVs).</li>\n<li><strong>Defensive Shallow Copying:</strong> Shallow copies of recommendation shelves are isolated before applying localized A/B testing permutations (such as personalized thumbnail artwork selection).</li>\n</ol>\n<p>Because CPython lists store contiguous arrays of 64-bit pointers, sequential traversal and slicing of video IDs leverage modern CPU L1/L2 data cache prefetching, achieving sub-millisecond layout generation before serialization to gRPC/JSON.</p>\n",
+          "html": "<h2>Industry Case Study: Netflix</h2>\n<p>Netflix's home page recommendation engine generates personalized rows ('Because you watched...', 'Top 10 Today') composed of video entities.</p>\n<p>Microservices ingest candidate recommendation lists from machine learning ranking models. In memory, candidate video lists undergo fast sequence operations:</p>\n<ol>\n<li><strong>Deduplication and Filtering:</strong> Titles already watched are filtered out.</li>\n<li><strong>Shelf Chunking via Slicing:</strong> The ranked candidate pool is sliced into device-specific display batches (e.g., <code>candidates[:10]</code> for mobile screens, <code>candidates[:25]</code> for 4K Smart TVs).</li>\n<li><strong>Defensive Shallow Copying:</strong> Shallow copies of recommendation shelves are isolated before applying localized A/B testing permutations (such as personalized thumbnail artwork selection).</li>\n</ol>\n<p>Because CPython lists store contiguous arrays of 64-bit pointers, sequential traversal and slicing of video IDs leverage modern CPU L1/L2 data cache prefetching, achieving sub-millisecond layout generation before serialization to gRPC/JSON.</p>\n",
           "variant": "callout"
         },
         {
@@ -502,19 +502,19 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why does list.sort() return None instead of the sorted list?<br><strong>A:</strong> This is a deliberate Python design convention: methods that mutate an object in place return None to signal that the operation modified the existing object rather than allocating a new one. If you want a new sorted list, use the built-in sorted(lst) function.</p>"
+          "html": "<p><strong>Q:</strong> Why does list.sort() return None instead of the sorted list?<br /><strong>A:</strong> This is a deliberate Python design convention: methods that mutate an object in place return None to signal that the operation modified the existing object rather than allocating a new one. If you want a new sorted list, use the built-in sorted(lst) function.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> How does CPython make .append() run in O(1) time if arrays have fixed size?<br><strong>A:</strong> CPython uses dynamic over-allocation. When the allocated buffer fills up, it requests a larger memory block (about 12% to 15% larger, rounded to multiples of 4) and copies existing pointers. Because resizing happens infrequently, the average cost of append across N operations is O(1) amortized.</p>"
+          "html": "<p><strong>Q:</strong> How does CPython make .append() run in O(1) time if arrays have fixed size?<br /><strong>A:</strong> CPython uses dynamic over-allocation. When the allocated buffer fills up, it requests a larger memory block (about 12% to 15% larger, rounded to multiples of 4) and copies existing pointers. Because resizing happens infrequently, the average cost of append across N operations is O(1) amortized.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why does modifying one row in [[0]*3]*3 change all rows?<br><strong>A:</strong> The multiplication operator * repeats object references. Writing [[0]*3]*3 evaluates [0]*3 to create a single inner list, then creates an outer list containing 3 references to that same inner list. Use [[0]*3 for _ in range(3)] to create 3 distinct list objects.</p>"
+          "html": "<p><strong>Q:</strong> Why does modifying one row in [[0]*3]*3 change all rows?<br /><strong>A:</strong> The multiplication operator * repeats object references. Writing [[0]*3]*3 evaluates [0]*3 to create a single inner list, then creates an outer list containing 3 references to that same inner list. Use [[0]*3 for _ in range(3)] to create 3 distinct list objects.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> When should I use collections.deque instead of a list?<br><strong>A:</strong> Use collections.deque (double-ended queue) when you need to frequently append or pop elements from the front of the sequence (e.g. FIFO queues). In a list, pop(0) and insert(0, x) are O(n) because all trailing elements must shift in memory, whereas in a deque they are O(1).</p>"
+          "html": "<p><strong>Q:</strong> When should I use collections.deque instead of a list?<br /><strong>A:</strong> Use collections.deque (double-ended queue) when you need to frequently append or pop elements from the front of the sequence (e.g. FIFO queues). In a list, pop(0) and insert(0, x) are O(n) because all trailing elements must shift in memory, whereas in a deque they are O(1).</p>"
         },
         {
           "type": "heading",
@@ -526,7 +526,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Create a shopping cart price processing pipeline. Given items = [(&#39;Laptop&#39;, 1200.0), (&#39;Book&#39;, 25.0), (&#39;Monitor&#39;, 300.0), (&#39;Pen&#39;, 4.0)], apply a 10% discount to any item whose price exceeds $50.0. Calculate the discounted subtotal, add 8% sales tax, and print an itemized invoice.</p>\n"
+          "html": "<p>Create a shopping cart price processing pipeline. Given items = [('Laptop', 1200.0), ('Book', 25.0), ('Monitor', 300.0), ('Pen', 4.0)], apply a 10% discount to any item whose price exceeds $50.0. Calculate the discounted subtotal, add 8% sales tax, and print an itemized invoice.</p>\n"
         },
         {
           "type": "code",
@@ -534,7 +534,7 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Requirements:</strong></p><ul><li>Input items: [('Laptop', 1200.0), ('Book', 25.0), ('Monitor', 300.0), ('Pen', 4.0)].</li><li>Apply 10% discount (price * 0.9) to items with price > 50.0.</li><li>Store discounted tuples in a list named discounted.</li><li>Calculate subtotal = sum of discounted prices, tax = round(subtotal * 0.08, 2), final_total = round(subtotal + tax, 2).</li><li>Print subtotal and final total.</li></ul>"
+          "html": "<p><strong>Requirements:</strong></p><ul><li>Input items: [('Laptop', 1200.0), ('Book', 25.0), ('Monitor', 300.0), ('Pen', 4.0)].</li><li>Apply 10% discount (price * 0.9) to items with price &gt; 50.0.</li><li>Store discounted tuples in a list named discounted.</li><li>Calculate subtotal = sum of discounted prices, tax = round(subtotal * 0.08, 2), final_total = round(subtotal + tax, 2).</li><li>Print subtotal and final total.</li></ul>"
         },
         {
           "type": "heading",
@@ -550,7 +550,7 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Requirements:</strong></p><ul><li>Capacity = 3, operations = ['user_1', 'user_2', 'user_3', 'user_1', 'user_4'].</li><li>If key in cache_keys: remove it from current position and append to end.</li><li>Else if len(cache_keys) >= capacity: pop(0) to evict oldest, then append new key.</li><li>Print final state of cache_keys (expected: ['user_3', 'user_1', 'user_4']).</li></ul>"
+          "html": "<p><strong>Requirements:</strong></p><ul><li>Capacity = 3, operations = ['user_1', 'user_2', 'user_3', 'user_1', 'user_4'].</li><li>If key in cache_keys: remove it from current position and append to end.</li><li>Else if len(cache_keys) &gt;= capacity: pop(0) to evict oldest, then append new key.</li><li>Print final state of cache_keys (expected: ['user_3', 'user_1', 'user_4']).</li></ul>"
         }
       ],
       "keyPoints": [
@@ -642,7 +642,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Sorting a list is like organizing a library shelf: putting titles in order lets readers find any book in seconds instead of hours.</p>\n<p>Python provides two distinct, highly optimized tools for sorting collections, each serving a specific architectural purpose:</p>\n<ol>\n<li>**`list.sort(*, key=None, reverse=F</li>\n</ol>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>Sorting a list is like organizing a library shelf: putting titles in order lets readers find any book in seconds instead of hours.</p>\n<p>Python provides two distinct, highly optimized tools for sorting collections, each serving a specific architectural purpose:</p>\n<ol>\n<li>**`list.sort(*, key=None, reverse=F</li>\n</ol>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -650,7 +650,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">scores = [92, 75, 88, 99]\nscores.sort()\nprint(&quot;Sorted scores:&quot;, scores)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">scores = [92, 75, 88, 99]\nscores.sort()\nprint(\"Sorted scores:\", scores)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -662,7 +662,7 @@
         },
         {
           "type": "text",
-          "html": "<p>alse)` (In-Place Mutation):**</p>\n<ul>\n<li>Exists exclusively as a method on mutable <code>list</code> objects.</li>\n<li>Rearranges the existing pointer array <strong>in place</strong> and returns <code>None</code>.</li>\n<li>Allocates zero new <code>PyListObject</code> headers (requiring only temporary scratch space for merge runs).</li>\n<li>Use when you own the original list and w</li>\n</ul>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>alse)` (In-Place Mutation):**</p>\n<ul>\n<li>Exists exclusively as a method on mutable <code>list</code> objects.</li>\n<li>Rearranges the existing pointer array <strong>in place</strong> and returns <code>None</code>.</li>\n<li>Allocates zero new <code>PyListObject</code> headers (requiring only temporary scratch space for merge runs).</li>\n<li>Use when you own the original list and w</li>\n</ul>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -670,7 +670,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">scores = [92, 75, 88, 99]\nscores.sort()\nprint(&quot;Sorted scores:&quot;, scores)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">scores = [92, 75, 88, 99]\nscores.sort()\nprint(\"Sorted scores:\", scores)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -682,7 +682,7 @@
         },
         {
           "type": "text",
-          "html": "<p>ant to avoid memory allocation overhead on large datasets.</p>\n<ol start=\"2\">\n<li><strong><code>sorted(iterable, /, *, key=None, reverse=False)</code> (Pure Functional Projection):</strong><ul>\n<li>Built-in function accepting <em>any iterable</em> (lists, tuples, sets, dictionaries, generators, strings).</li>\n<li>Leaves the original iterable completely untouched.</li>\n<li>Constructs and returns a <strong>brand-new sorted <code>list</code></strong>.</li>\n<li>Use when working with immutable sequences (like tuples), when preserving the original input order is mandatory, or when processing streaming generators.</li>\n</ul>\n</li>\n</ol>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>ant to avoid memory allocation overhead on large datasets.</p>\n<ol>\n<li><strong><code>sorted(iterable, /, *, key=None, reverse=False)</code> (Pure Functional Projection):</strong><ul>\n<li>Built-in function accepting <em>any iterable</em> (lists, tuples, sets, dictionaries, generators, strings).</li>\n<li>Leaves the original iterable completely untouched.</li>\n<li>Constructs and returns a <strong>brand-new sorted <code>list</code></strong>.</li>\n<li>Use when working with immutable sequences (like tuples), when preserving the original input order is mandatory, or when processing streaming generators.</li>\n</ul>\n</li>\n</ol>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -690,7 +690,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">scores = [92, 75, 88, 99]\nscores.sort()\nprint(&quot;Sorted scores:&quot;, scores)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">scores = [92, 75, 88, 99]\nscores.sort()\nprint(\"Sorted scores:\", scores)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -714,7 +714,7 @@
         },
         {
           "type": "text",
-          "html": "<p>CPython does not use Quicksort or pure Merge Sort. Since Python 2.3, CPython has used <strong>Timsort</strong>, an adaptive, stable hybrid sorting algorithm created by Tim Peters that is specifically engineered for real-world data patterns:</p>\n<ol>\n<li><strong>Natural Runs:</strong> Real-world datasets rarely contain completely random noise; they frequently contain existing ascending or strictly descending sub-sequences (&#39;natural runs&#39;). Timsort scans the array to identify these runs. Strictly descending runs are inverted in place with an $O(k)$ pointer swap.</li>\n<li><strong>Minrun &amp; Binary Insertion Sort:</strong> Timsort</li>\n</ol>\n"
+          "html": "<p>CPython does not use Quicksort or pure Merge Sort. Since Python 2.3, CPython has used <strong>Timsort</strong>, an adaptive, stable hybrid sorting algorithm created by Tim Peters that is specifically engineered for real-world data patterns:</p>\n<ol>\n<li><strong>Natural Runs:</strong> Real-world datasets rarely contain completely random noise; they frequently contain existing ascending or strictly descending sub-sequences ('natural runs'). Timsort scans the array to identify these runs. Strictly descending runs are inverted in place with an $O(k)$ pointer swap.</li>\n<li><strong>Minrun &amp; Binary Insertion Sort:</strong> Timsort</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -794,7 +794,7 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Problem:</strong> Build an academic grade management system for a university department. The system ingests a roster of student dictionaries containing their name, GPA, and major. It must rank all students by GPA descending (breaking ties alphabetically by student name), filter students qualifying for the Honor Roll (GPA >= 3.75), calculate the class average, and identify the class valedictorian using max() with a key function.</p>"
+          "html": "<p><strong>Problem:</strong> Build an academic grade management system for a university department. The system ingests a roster of student dictionaries containing their name, GPA, and major. It must rank all students by GPA descending (breaking ties alphabetically by student name), filter students qualifying for the Honor Roll (GPA &gt;= 3.75), calculate the class average, and identify the class valedictorian using max() with a key function.</p>"
         },
         {
           "type": "code",
@@ -805,13 +805,13 @@
         {
           "type": "note",
           "text": "Output:\n==================================================\n     DEPARTMENT ACADEMIC RANKING & HONOR ROLL     \n==================================================\nOfficial Class Ranking:\n  #1 Alex       GPA: 3.92 (EE)\n  #2 Maya       GPA: 3.85 (CS)\n  #3 Sara       GPA: 3.85 (CS)\n  #4 Liam       GPA: 3.65 (Math)\n  #5 Noah       GPA: 3.40 (Physics)\n--------------------------------------------------\nHonor Roll Recipients (3 students):\n  * Alex (GPA: 3.92)\n  * Maya (GPA: 3.85)\n  * Sara (GPA: 3.85)\n--------------------------------------------------\nValedictorian: Alex (Highest GPA: 3.92)\nClass Average GPA: 3.73\n==================================================\n",
-          "html": "<p><strong>Output:</strong><br>==================================================\n     DEPARTMENT ACADEMIC RANKING &amp; HONOR ROLL     \n==================================================\nOfficial Class Ranking:\n  #1 Alex       GPA: 3.92 (EE)\n  #2 Maya       GPA: 3.85 (CS)\n  #3 Sara       GPA: 3.85 (CS)\n  #4 Liam       GPA: 3.65 (Math)\n  #5 Noah       GPA: 3.40 (Physics)\n--------------------------------------------------\nHonor Roll Recipients (3 students):\n  * Alex (GPA: 3.92)\n  * Maya (GPA: 3.85)\n  * Sara (GPA: 3.85)\n--------------------------------------------------\nValedictorian: Alex (Highest GPA: 3.92)\nClass Average GPA: 3.73\n==================================================\n</p>",
+          "html": "<p><strong>Output:</strong><br />==================================================\n     DEPARTMENT ACADEMIC RANKING &amp; HONOR ROLL     \n==================================================\nOfficial Class Ranking:\n  #1 Alex       GPA: 3.92 (EE)\n  #2 Maya       GPA: 3.85 (CS)\n  #3 Sara       GPA: 3.85 (CS)\n  #4 Liam       GPA: 3.65 (Math)\n  #5 Noah       GPA: 3.40 (Physics)\n--------------------------------------------------\nHonor Roll Recipients (3 students):\n  * Alex (GPA: 3.92)\n  * Maya (GPA: 3.85)\n  * Sara (GPA: 3.85)\n--------------------------------------------------\nValedictorian: Alex (Highest GPA: 3.92)\nClass Average GPA: 3.73\n==================================================\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>This beginner example demonstrates composite sorting keys and non-destructive list transformations.</p>\n<p>In the lambda <code>key=lambda s: (-s[&quot;gpa&quot;], s[&quot;name&quot;])</code>, Python compares the returned tuple element by element. Inverting the floating-point GPA (<code>-s[&quot;gpa&quot;]</code>) orders students with higher GPAs first. When two students share identical GPAs (both Maya and Sara have 3.85), Python compares the second tuple element: <code>&#39;Maya&#39; &lt; &#39;Sara&#39;</code> resolves alphabetically, placing Maya at rank #2 and Sara at rank #3.</p>\n<p>Because we utilized <code>sorted()</code> instead of <code>roster.sort()</code>, the original <code>roster</code> collection remained completely unchanged, allowing downstream components to access the original database record order safely.</p>\n"
+          "html": "<p>This beginner example demonstrates composite sorting keys and non-destructive list transformations.</p>\n<p>In the lambda <code>key=lambda s: (-s[\"gpa\"], s[\"name\"])</code>, Python compares the returned tuple element by element. Inverting the floating-point GPA (<code>-s[\"gpa\"]</code>) orders students with higher GPAs first. When two students share identical GPAs (both Maya and Sara have 3.85), Python compares the second tuple element: <code>'Maya' &lt; 'Sara'</code> resolves alphabetically, placing Maya at rank #2 and Sara at rank #3.</p>\n<p>Because we utilized <code>sorted()</code> instead of <code>roster.sort()</code>, the original <code>roster</code> collection remained completely unchanged, allowing downstream components to access the original database record order safely.</p>\n"
         },
         {
           "type": "heading",
@@ -830,13 +830,13 @@
         {
           "type": "note",
           "text": "Output:\n====================================================================\n                MULTI-TIERED CATALOG SEARCH RESULTS                 \n====================================================================\nName                   Category       Stock    Rating      Price\n--------------------------------------------------------------------\nUSB-C Hub              Accessories    IN STOCK 4.8       $  39.99\nWireless Mouse         Accessories    IN STOCK 4.5       $  29.99\nGaming Monitor         Displays       IN STOCK 4.7       $ 249.99\n4K Ultra Monitor       Displays       IN STOCK 4.7       $ 399.99\nMechanical Keyboard    Accessories    OUT      4.8       $  89.99\n====================================================================\n",
-          "html": "<p><strong>Output:</strong><br>====================================================================\n                MULTI-TIERED CATALOG SEARCH RESULTS                 \n====================================================================\nName                   Category       Stock    Rating      Price\n--------------------------------------------------------------------\nUSB-C Hub              Accessories    IN STOCK 4.8       $  39.99\nWireless Mouse         Accessories    IN STOCK 4.5       $  29.99\nGaming Monitor         Displays       IN STOCK 4.7       $ 249.99\n4K Ultra Monitor       Displays       IN STOCK 4.7       $ 399.99\nMechanical Keyboard    Accessories    OUT      4.8       $  89.99\n====================================================================\n</p>",
+          "html": "<p><strong>Output:</strong><br />====================================================================\n                MULTI-TIERED CATALOG SEARCH RESULTS                 \n====================================================================\nName                   Category       Stock    Rating      Price\n--------------------------------------------------------------------\nUSB-C Hub              Accessories    IN STOCK 4.8       $  39.99\nWireless Mouse         Accessories    IN STOCK 4.5       $  29.99\nGaming Monitor         Displays       IN STOCK 4.7       $ 249.99\n4K Ultra Monitor       Displays       IN STOCK 4.7       $ 399.99\nMechanical Keyboard    Accessories    OUT      4.8       $  89.99\n====================================================================\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>This intermediate example models realistic production sorting logic found in online storefronts like Amazon or Shopify.</p>\n<p>Notice the boolean sorting trick: in Python, <code>False</code> is numerically equal to <code>0</code> and <code>True</code> is equal to <code>1</code>. Because we want in-stock items (<code>in_stock == True</code>) to appear first, we pass <code>not item[&#39;in_stock&#39;]</code>. For in-stock items, <code>not True</code> evaluates to <code>False</code> (0); for out-of-stock items, <code>not False</code> evaluates to <code>True</code> (1). Since <code>0 &lt; 1</code>, all in-stock products naturally float to the top of the catalog.</p>\n<p>Within in-stock Displays, both &#39;Gaming Monitor&#39; and &#39;4K Ultra Monitor&#39; have an identical rating of 4.7. Rule 4 breaks the tie by sorting price ascending, correctly placing the $249.99 Gaming Monitor above the $399.99 4K display.</p>\n"
+          "html": "<p>This intermediate example models realistic production sorting logic found in online storefronts like Amazon or Shopify.</p>\n<p>Notice the boolean sorting trick: in Python, <code>False</code> is numerically equal to <code>0</code> and <code>True</code> is equal to <code>1</code>. Because we want in-stock items (<code>in_stock == True</code>) to appear first, we pass <code>not item['in_stock']</code>. For in-stock items, <code>not True</code> evaluates to <code>False</code> (0); for out-of-stock items, <code>not False</code> evaluates to <code>True</code> (1). Since <code>0 &lt; 1</code>, all in-stock products naturally float to the top of the catalog.</p>\n<p>Within in-stock Displays, both 'Gaming Monitor' and '4K Ultra Monitor' have an identical rating of 4.7. Rule 4 breaks the tie by sorting price ascending, correctly placing the $249.99 Gaming Monitor above the $399.99 4K display.</p>\n"
         },
         {
           "type": "heading",
@@ -855,13 +855,13 @@
         {
           "type": "note",
           "text": "Output:\n==============================================================\n              RECONCILED CHRONOLOGICAL TIMELINE               \n==============================================================\n[1001ms] gateway  -> HTTP GET /api/v1/user\n[1001ms] waf      -> DDoS rule passed\n[1003ms] db       -> SELECT * FROM users\n[1004ms] auth     -> JWT token issued\n[1005ms] gateway  -> HTTP 200 OK sent\n--------------------------------------------------------------\nQueried Window [1002ms - 1004ms] (2 events found):\n  [1003ms] db       -> SELECT * FROM users\n  [1004ms] auth     -> JWT token issued\n==============================================================\n",
-          "html": "<p><strong>Output:</strong><br>==============================================================\n              RECONCILED CHRONOLOGICAL TIMELINE               \n==============================================================\n[1001ms] gateway  -&gt; HTTP GET /api/v1/user\n[1001ms] waf      -&gt; DDoS rule passed\n[1003ms] db       -&gt; SELECT * FROM users\n[1004ms] auth     -&gt; JWT token issued\n[1005ms] gateway  -&gt; HTTP 200 OK sent\n--------------------------------------------------------------\nQueried Window [1002ms - 1004ms] (2 events found):\n  [1003ms] db       -&gt; SELECT * FROM users\n  [1004ms] auth     -&gt; JWT token issued\n==============================================================\n</p>",
+          "html": "<p><strong>Output:</strong><br />==============================================================\n              RECONCILED CHRONOLOGICAL TIMELINE               \n==============================================================\n[1001ms] gateway  -&gt; HTTP GET /api/v1/user\n[1001ms] waf      -&gt; DDoS rule passed\n[1003ms] db       -&gt; SELECT * FROM users\n[1004ms] auth     -&gt; JWT token issued\n[1005ms] gateway  -&gt; HTTP 200 OK sent\n--------------------------------------------------------------\nQueried Window [1002ms - 1004ms] (2 events found):\n  [1003ms] db       -&gt; SELECT * FROM users\n  [1004ms] auth     -&gt; JWT token issued\n==============================================================\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>This advanced example showcases two cornerstone techniques in cloud telemetry: Timsort stability and binary search window slicing.</p>\n<p>Notice the two events occurring at timestamp 1001ms: &#39;gateway&#39; and &#39;waf&#39;. In the raw input batch, &#39;gateway&#39; was ingested before &#39;waf&#39;. Because Timsort is <strong>stable</strong>, it preserves the original relative order of equal keys. &#39;gateway&#39; is guaranteed to remain ahead of &#39;waf&#39; in the output.</p>\n<p>Furthermore, searching for events in a time window across millions of sorted logs with a linear scan ($O(N)$) would be prohibitively slow. By applying <code>bisect.bisect_left</code> and <code>bisect.bisect_right</code>, we locate the exact boundary indices in $O(\\log N)$ comparisons, slicing the window instantaneously.</p>\n"
+          "html": "<p>This advanced example showcases two cornerstone techniques in cloud telemetry: Timsort stability and binary search window slicing.</p>\n<p>Notice the two events occurring at timestamp 1001ms: 'gateway' and 'waf'. In the raw input batch, 'gateway' was ingested before 'waf'. Because Timsort is <strong>stable</strong>, it preserves the original relative order of equal keys. 'gateway' is guaranteed to remain ahead of 'waf' in the output.</p>\n<p>Furthermore, searching for events in a time window across millions of sorted logs with a linear scan ($O(N)$) would be prohibitively slow. By applying <code>bisect.bisect_left</code> and <code>bisect.bisect_right</code>, we locate the exact boundary indices in $O(\\log N)$ comparisons, slicing the window instantaneously.</p>\n"
         },
         {
           "type": "heading",
@@ -1084,7 +1084,7 @@
         {
           "type": "note",
           "text": "## Industry Case Study: Spotify\n\nWhen a subscriber requests an algorithmic playlist (such as Discover Weekly or Blend), backend microservices retrieve candidate tracks scored by acoustic machine learning vectors (danceability, acousticness, tempo, energy).\n\nTo construct seamless listening journeys, candidate tracks undergo multi-pass sorting:\n1. **Track Clustering by Acoustic Coherence:** Tracks are sorted by energy and key compatibility.\n2. **Timsort Stability Preservation:** In playlist curation, when two tracks have identical acoustic affinity scores, Timsort's mathematical stability ensures their original curator sequence or album track order remains perfectly preserved.\n3. **In-Place Sorting for Memory Footprint:** For vast user libraries containing tens of thousands of songs, calling `library.sort()` in place eliminates hundreds of megabytes of garbage-collection allocation overhead per user session compared to allocating duplicate lists via `sorted()`.",
-          "html": "<h2>Industry Case Study: Spotify</h2>\n<p>When a subscriber requests an algorithmic playlist (such as Discover Weekly or Blend), backend microservices retrieve candidate tracks scored by acoustic machine learning vectors (danceability, acousticness, tempo, energy).</p>\n<p>To construct seamless listening journeys, candidate tracks undergo multi-pass sorting:</p>\n<ol>\n<li><strong>Track Clustering by Acoustic Coherence:</strong> Tracks are sorted by energy and key compatibility.</li>\n<li><strong>Timsort Stability Preservation:</strong> In playlist curation, when two tracks have identical acoustic affinity scores, Timsort&#39;s mathematical stability ensures their original curator sequence or album track order remains perfectly preserved.</li>\n<li><strong>In-Place Sorting for Memory Footprint:</strong> For vast user libraries containing tens of thousands of songs, calling <code>library.sort()</code> in place eliminates hundreds of megabytes of garbage-collection allocation overhead per user session compared to allocating duplicate lists via <code>sorted()</code>.</li>\n</ol>\n",
+          "html": "<h2>Industry Case Study: Spotify</h2>\n<p>When a subscriber requests an algorithmic playlist (such as Discover Weekly or Blend), backend microservices retrieve candidate tracks scored by acoustic machine learning vectors (danceability, acousticness, tempo, energy).</p>\n<p>To construct seamless listening journeys, candidate tracks undergo multi-pass sorting:</p>\n<ol>\n<li><strong>Track Clustering by Acoustic Coherence:</strong> Tracks are sorted by energy and key compatibility.</li>\n<li><strong>Timsort Stability Preservation:</strong> In playlist curation, when two tracks have identical acoustic affinity scores, Timsort's mathematical stability ensures their original curator sequence or album track order remains perfectly preserved.</li>\n<li><strong>In-Place Sorting for Memory Footprint:</strong> For vast user libraries containing tens of thousands of songs, calling <code>library.sort()</code> in place eliminates hundreds of megabytes of garbage-collection allocation overhead per user session compared to allocating duplicate lists via <code>sorted()</code>.</li>\n</ol>\n",
           "variant": "callout"
         },
         {
@@ -1099,7 +1099,7 @@
         },
         {
           "type": "text",
-          "html": "<ul><li>Use list.sort() to rearrange an existing list in-place with zero memory allocation; use sorted(iterable) to return a new sorted list from any collection.</li><li>The key= parameter evaluates its callable exactly once per item (Schwartzian transform) and caches keys for comparison.</li><li>Composite tuple keys (e.g. (x.category, -x.price)) allow multi-tier sorting with mixed ascending and descending criteria.</li><li>Timsort is mathematically stable: items with identical keys are guaranteed to maintain their original relative order.</li><li>Linear containment search ('x in lst') is O(n); on pre-sorted lists, the bisect module achieves O(log n) logarithmic search.</li><li>Shallow copying (.copy(), list(), [:]) duplicates outer pointers but shares nested mutable objects. Use copy.deepcopy() for complete isolation.</li><li>In Python 3, heterogeneous comparisons (e.g. 1 < '2') raise TypeError; normalize comparison keys using key=int or key=str.</li></ul>"
+          "html": "<ul><li>Use list.sort() to rearrange an existing list in-place with zero memory allocation; use sorted(iterable) to return a new sorted list from any collection.</li><li>The key= parameter evaluates its callable exactly once per item (Schwartzian transform) and caches keys for comparison.</li><li>Composite tuple keys (e.g. (x.category, -x.price)) allow multi-tier sorting with mixed ascending and descending criteria.</li><li>Timsort is mathematically stable: items with identical keys are guaranteed to maintain their original relative order.</li><li>Linear containment search ('x in lst') is O(n); on pre-sorted lists, the bisect module achieves O(log n) logarithmic search.</li><li>Shallow copying (.copy(), list(), [:]) duplicates outer pointers but shares nested mutable objects. Use copy.deepcopy() for complete isolation.</li><li>In Python 3, heterogeneous comparisons (e.g. 1 &lt; '2') raise TypeError; normalize comparison keys using key=int or key=str.</li></ul>"
         },
         {
           "type": "heading",
@@ -1107,19 +1107,19 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why did my list become None after running lst = lst.sort()?<br><strong>A:</strong> list.sort() is an in-place mutating method that intentionally returns None. When you write lst = lst.sort(), you overwrite your list variable with None. To sort in place, simply write lst.sort() without assignment. To assign a new sorted list, use lst = sorted(lst).</p>"
+          "html": "<p><strong>Q:</strong> Why did my list become None after running lst = lst.sort()?<br /><strong>A:</strong> list.sort() is an in-place mutating method that intentionally returns None. When you write lst = lst.sort(), you overwrite your list variable with None. To sort in place, simply write lst.sort() without assignment. To assign a new sorted list, use lst = sorted(lst).</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> How can I sort descending by one attribute and ascending by another?<br><strong>A:</strong> Return a composite tuple from your key function: key=lambda item: (item['dept'], -item['salary']). For numeric values, prefixing with a minus sign (-) inverts the comparison direction. For strings where negation is impossible, perform two stable sort passes (first on the secondary key, then on the primary key).</p>"
+          "html": "<p><strong>Q:</strong> How can I sort descending by one attribute and ascending by another?<br /><strong>A:</strong> Return a composite tuple from your key function: key=lambda item: (item['dept'], -item['salary']). For numeric values, prefixing with a minus sign (-) inverts the comparison direction. For strings where negation is impossible, perform two stable sort passes (first on the secondary key, then on the primary key).</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> What is the difference between shallow copy and deep copy?<br><strong>A:</strong> A shallow copy (.copy(), list(), [:]) creates a new outer list, but the elements inside are references to the original child objects. If an element is mutable (like a nested list or dict), changes made inside it will reflect in both lists. A deep copy (copy.deepcopy()) recursively duplicates all nested objects, providing total memory isolation.</p>"
+          "html": "<p><strong>Q:</strong> What is the difference between shallow copy and deep copy?<br /><strong>A:</strong> A shallow copy (.copy(), list(), [:]) creates a new outer list, but the elements inside are references to the original child objects. If an element is mutable (like a nested list or dict), changes made inside it will reflect in both lists. A deep copy (copy.deepcopy()) recursively duplicates all nested objects, providing total memory isolation.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> What makes Timsort faster than standard QuickSort on real-world data?<br><strong>A:</strong> Real-world data is rarely completely random; it contains existing ordered segments ('natural runs'). Timsort detects these runs and merges them with O(n) best-case time. Furthermore, for small runs (under 64 items), it uses binary insertion sort, which has minimal overhead and takes full advantage of modern CPU memory caches.</p>"
+          "html": "<p><strong>Q:</strong> What makes Timsort faster than standard QuickSort on real-world data?<br /><strong>A:</strong> Real-world data is rarely completely random; it contains existing ordered segments ('natural runs'). Timsort detects these runs and merges them with O(n) best-case time. Furthermore, for small runs (under 64 items), it uses binary insertion sort, which has minimal overhead and takes full advantage of modern CPU memory caches.</p>"
         },
         {
           "type": "heading",
@@ -1212,7 +1212,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A tuple is like a sealed envelope containing a contract: once created, its contents can never be altered or replaced.</p>\n<p>In Python, a <strong>tuple</strong> is an ordered, immutable sequence of heterogeneous objects. Like lists, tuples maintain element order and support positive/negative indexing, slicing, and length queries. Ho</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>A tuple is like a sealed envelope containing a contract: once created, its contents can never be altered or replaced.</p>\n<p>In Python, a <strong>tuple</strong> is an ordered, immutable sequence of heterogeneous objects. Like lists, tuples maintain element order and support positive/negative indexing, slicing, and length queries. Ho</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1220,7 +1220,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">server_address = (&quot;192.168.1.1&quot;, 8080)\nprint(&quot;Host:&quot;, server_address[0], &quot;Port:&quot;, server_address[1])\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">server_address = (\"192.168.1.1\", 8080)\nprint(\"Host:\", server_address[0], \"Port:\", server_address[1])\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1232,7 +1232,7 @@
         },
         {
           "type": "text",
-          "html": "<p>wever, unlike lists, <strong>tuples cannot be modified after instantiation</strong>: elements cannot be appended, inserted, overwritten, or deleted.</p>\n<p>Tuples are defined syntactically using comma-separated expressions, typically enclosed in parentheses <code>(...)</code>. Crucially, in Python&#39;s grammar, it is the <strong>comma</strong> th</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>wever, unlike lists, <strong>tuples cannot be modified after instantiation</strong>: elements cannot be appended, inserted, overwritten, or deleted.</p>\n<p>Tuples are defined syntactically using comma-separated expressions, typically enclosed in parentheses <code>(...)</code>. Crucially, in Python's grammar, it is the <strong>comma</strong> th</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1240,7 +1240,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">server_address = (&quot;192.168.1.1&quot;, 8080)\nprint(&quot;Host:&quot;, server_address[0], &quot;Port:&quot;, server_address[1])\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">server_address = (\"192.168.1.1\", 8080)\nprint(\"Host:\", server_address[0], \"Port:\", server_address[1])\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1252,7 +1252,7 @@
         },
         {
           "type": "text",
-          "html": "<p>at creates a tuple, not the parentheses (except for the empty tuple <code>()</code>).</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>at creates a tuple, not the parentheses (except for the empty tuple <code>()</code>).</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1260,7 +1260,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">server_address = (&quot;192.168.1.1&quot;, 8080)\nprint(&quot;Host:&quot;, server_address[0], &quot;Port:&quot;, server_address[1])\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">server_address = (\"192.168.1.1\", 8080)\nprint(\"Host:\", server_address[0], \"Port:\", server_address[1])\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1272,7 +1272,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A notorious trap for developers new to Python is creating a single-element tuple:</p>\n<ul>\n<li><code>x = (42)</code> evaluates to an integer inside mathematical parentheses: <code>type(x)</code> is <code>int</code>.</li>\n<li><code>x = (42,)</code> contains a trailing comma, signaling to Python&#39;s compiler that this is a 1-element tuple: <code>type(x)</code> is <code>tuple</code>.</li>\n<li><code>x = 42,</code> is also a valid 1-element tuple due to the comma.</li>\n</ul>\n"
+          "html": "<p>A notorious trap for developers new to Python is creating a single-element tuple:</p>\n<ul>\n<li><code>x = (42)</code> evaluates to an integer inside mathematical parentheses: <code>type(x)</code> is <code>int</code>.</li>\n<li><code>x = (42,)</code> contains a trailing comma, signaling to Python's compiler that this is a 1-element tuple: <code>type(x)</code> is <code>tuple</code>.</li>\n<li><code>x = 42,</code> is also a valid 1-element tuple due to the comma.</li>\n</ul>\n"
         },
         {
           "type": "heading",
@@ -1288,7 +1288,7 @@
         },
         {
           "type": "text",
-          "html": "<p>al Applications &amp; When to Use It\nUnderstanding CPython&#39;s low-level implementation of <code>PyTupleObject</code> reveals why tuples are preferred for fixed data:</p>\n<ol>\n<li><strong>Fixed Memory Layout (<code>PyTupleObject</code>):</strong>\nIn CPython, a tuple is defined by the C struct <code>PyTupleObject</code>. It contains standard header fields (<code>ob_refcnt</code>, <code>ob_type</code>, <code>ob_size</code>), immediately followed by an inline array of pointers <code>ob_item[1]</code>.\nNotice what is missing compared to <code>PyListObject</code>: there is <strong>no <code>allocated</code> capacity field</strong> and no secondary pointer indirection! Because a tuple&#39;s length is immutable, CPython allocates exactly the required number of po</li>\n</ol>\n"
+          "html": "<p>al Applications &amp; When to Use It\nUnderstanding CPython's low-level implementation of <code>PyTupleObject</code> reveals why tuples are preferred for fixed data:</p>\n<ol>\n<li><strong>Fixed Memory Layout (<code>PyTupleObject</code>):</strong>\nIn CPython, a tuple is defined by the C struct <code>PyTupleObject</code>. It contains standard header fields (<code>ob_refcnt</code>, <code>ob_type</code>, <code>ob_size</code>), immediately followed by an inline array of pointers <code>ob_item[1]</code>.\nNotice what is missing compared to <code>PyListObject</code>: there is <strong>no <code>allocated</code> capacity field</strong> and no secondary pointer indirection! Because a tuple's length is immutable, CPython allocates exactly the required number of po</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -1300,7 +1300,7 @@
         },
         {
           "type": "text",
-          "html": "<p>inter slots in a single contiguous memory block.\n2. <strong>Memory Footprint &amp; Allocation Overhead:</strong>\n   Because tuples do not over-allocate extra slots for future growth, a tuple consumes significantly less memory than a list containing the same elements. For example, on a 64-bit platform, an empty tuple consumes 40 bytes (or 48 bytes depending on debug build), whereas an empty list consumes 56 bytes. As elements are added, lists over-allocate by 12% to 50%, whereas tuples remain tightly packed.\n3. <strong>CPython&#39;s Tuple Free List:</strong>\n   To optimize the high volume of tuples created and destroyed during function calls and return statements, CPython maintains an internal free list array (<code>free_list[PyTuple_MAXSAVESIZE]</code>, caching tuples up to 20 elements). When a small tuple is deallocated, its memory block is held in the free list rather than returned to the OS kernel. Future tuple allocations reuse these pre-allocated blocks instantly without triggering <code>malloc()</code> system calls!</p>\n"
+          "html": "<p>inter slots in a single contiguous memory block.\n2. <strong>Memory Footprint &amp; Allocation Overhead:</strong>\n   Because tuples do not over-allocate extra slots for future growth, a tuple consumes significantly less memory than a list containing the same elements. For example, on a 64-bit platform, an empty tuple consumes 40 bytes (or 48 bytes depending on debug build), whereas an empty list consumes 56 bytes. As elements are added, lists over-allocate by 12% to 50%, whereas tuples remain tightly packed.\n3. <strong>CPython's Tuple Free List:</strong>\n   To optimize the high volume of tuples created and destroyed during function calls and return statements, CPython maintains an internal free list array (<code>free_list[PyTuple_MAXSAVESIZE]</code>, caching tuples up to 20 elements). When a small tuple is deallocated, its memory block is held in the free list rather than returned to the OS kernel. Future tuple allocations reuse these pre-allocated blocks instantly without triggering <code>malloc()</code> system calls!</p>\n"
         },
         {
           "type": "heading",
@@ -1308,7 +1308,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code>Python provides expressive tuple packing and unpacking mechanics:\n- **Parallel Unpacking:** Assigning a tuple directly to a comma-separated variable list: `lat, lon = (37.77, -122.41)`.\n- **Starred Unpacking (`*rest`):** Using the asterisk operator to capture excess elements into a Python list: `first, *middle, last = (1, 2, 3, 4, 5)`. Here `middle` is assigned `[2, 3, 4]`.\n- **Discarding Values (`_`):** By convention, unused values are assigned to `_`: `host, port, _ = (&quot;localhost&quot;, 8080, &quot;v1&quot;)`.\n- **Variable Swapping Without Temp Variables:** `a, b = b, a` creates a temporary 2-tuple on the right-hand side and unpacks it into the left-hand variables in a single bytecode sequence (`ROT_TWO` in older Python or `SWAP` in Python 3.11+).\n</code></pre>\n"
+          "html": "<pre><code>Python provides expressive tuple packing and unpacking mechanics:\n- **Parallel Unpacking:** Assigning a tuple directly to a comma-separated variable list: `lat, lon = (37.77, -122.41)`.\n- **Starred Unpacking (`*rest`):** Using the asterisk operator to capture excess elements into a Python list: `first, *middle, last = (1, 2, 3, 4, 5)`. Here `middle` is assigned `[2, 3, 4]`.\n- **Discarding Values (`_`):** By convention, unused values are assigned to `_`: `host, port, _ = (\"localhost\", 8080, \"v1\")`.\n- **Variable Swapping Without Temp Variables:** `a, b = b, a` creates a temporary 2-tuple on the right-hand side and unpacks it into the left-hand variables in a single bytecode sequence (`ROT_TWO` in older Python or `SWAP` in Python 3.11+).\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1320,7 +1320,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A common misconception is that tuples guarantee deep immutability. In reality, a tuple&#39;s immutability is <strong>shallow</strong>: it strictly guarantees that its internal array of memory pointers cannot change. However, if one of those pointers references a mutable object (like a list):</p>\n<pre><code class=\"language-python\">t = (1, [2, 3])\nt[1].append(4)  # Perfectly valid! t is now (1, [2, 3, 4])\n</code></pre>\n<p>The tuple&#39;s pointer to the list never changed; only the contents of the target heap object changed.</p>\n<p><strong>Hashability for Dictionary Keys:</strong>\nA Python dictionary requires its keys to be hashable (implementing <code>__hash__</code> and immutable hash values). A tuple is hashable <strong>if and only if all of its constituent items are hashable</strong>:</p>\n<ul>\n<li><code>hash((1, 2, &quot;abc&quot;))</code> -&gt; Valid hash integer (can be used as a dictionary key or set element).</li>\n<li><code>hash((1, [2, 3]))</code> -&gt; Raises <code>TypeError: unhashable type: &#39;list&#39;</code> (cannot be used as a dictionary key).</li>\n</ul>\n"
+          "html": "<p>A common misconception is that tuples guarantee deep immutability. In reality, a tuple's immutability is <strong>shallow</strong>: it strictly guarantees that its internal array of memory pointers cannot change. However, if one of those pointers references a mutable object (like a list):</p>\n<pre><code class=\"language-python\">t = (1, [2, 3])\nt[1].append(4)  # Perfectly valid! t is now (1, [2, 3, 4])\n</code></pre>\n<p>The tuple's pointer to the list never changed; only the contents of the target heap object changed.</p>\n<p><strong>Hashability for Dictionary Keys:</strong>\nA Python dictionary requires its keys to be hashable (implementing <code>__hash__</code> and immutable hash values). A tuple is hashable <strong>if and only if all of its constituent items are hashable</strong>:</p>\n<ul>\n<li><code>hash((1, 2, \"abc\"))</code> -&gt; Valid hash integer (can be used as a dictionary key or set element).</li>\n<li><code>hash((1, [2, 3]))</code> -&gt; Raises <code>TypeError: unhashable type: 'list'</code> (cannot be used as a dictionary key).</li>\n</ul>\n"
         },
         {
           "type": "heading",
@@ -1371,7 +1371,7 @@
         {
           "type": "note",
           "text": "Output:\n====================================================\n          GPS WAYPOINT TELEMETRY NAVIGATOR          \n====================================================\nOrigin: San Francisco (37.7749°N, 122.4194°W)\n----------------------------------------------------\nNorthernmost Destination: Seattle (Lat: 47.6062°N)\n----------------------------------------------------\nLegs from Origin:\n  -> Destination: Los Angeles     Distance Index:   5.5898\n  -> Destination: Seattle         Distance Index:   9.8315\n  -> Destination: Denver          Distance Index:  17.5458\n====================================================\n",
-          "html": "<p><strong>Output:</strong><br>====================================================\n          GPS WAYPOINT TELEMETRY NAVIGATOR          \n====================================================\nOrigin: San Francisco (37.7749°N, 122.4194°W)\n----------------------------------------------------\nNorthernmost Destination: Seattle (Lat: 47.6062°N)\n----------------------------------------------------\nLegs from Origin:\n  -&gt; Destination: Los Angeles     Distance Index:   5.5898\n  -&gt; Destination: Seattle         Distance Index:   9.8315\n  -&gt; Destination: Denver          Distance Index:  17.5458\n====================================================\n</p>",
+          "html": "<p><strong>Output:</strong><br />====================================================\n          GPS WAYPOINT TELEMETRY NAVIGATOR          \n====================================================\nOrigin: San Francisco (37.7749°N, 122.4194°W)\n----------------------------------------------------\nNorthernmost Destination: Seattle (Lat: 47.6062°N)\n----------------------------------------------------\nLegs from Origin:\n  -&gt; Destination: Los Angeles     Distance Index:   5.5898\n  -&gt; Destination: Seattle         Distance Index:   9.8315\n  -&gt; Destination: Denver          Distance Index:  17.5458\n====================================================\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1396,13 +1396,13 @@
         {
           "type": "note",
           "text": "Output:\nConnection Pool Routing:\n  Master DB: PG_PRIMARY_ACTIVE\n  Replica:   PG_REPLICA_READONLY\n  Unknown:   ERROR_HOST_NOT_FOUND\n\nProcessing Database Cursor Records:\n  User #101: alice      [administrator] Source: 10.0.0.15:44322\n  User #102: bob        [developer    ] Source: 10.0.0.28:51230\n  User #103: charlie    [contractor   ] Source: 192.168.1.100:60102\n\nSecurity Invariant Verified: Mutating tuple raised TypeError!\n",
-          "html": "<p><strong>Output:</strong><br>Connection Pool Routing:\n  Master DB: PG_PRIMARY_ACTIVE\n  Replica:   PG_REPLICA_READONLY\n  Unknown:   ERROR_HOST_NOT_FOUND\n\nProcessing Database Cursor Records:\n  User #101: alice      [administrator] Source: 10.0.0.15:44322\n  User #102: bob        [developer    ] Source: 10.0.0.28:51230\n  User #103: charlie    [contractor   ] Source: 192.168.1.100:60102\n\nSecurity Invariant Verified: Mutating tuple raised TypeError!\n</p>",
+          "html": "<p><strong>Output:</strong><br />Connection Pool Routing:\n  Master DB: PG_PRIMARY_ACTIVE\n  Replica:   PG_REPLICA_READONLY\n  Unknown:   ERROR_HOST_NOT_FOUND\n\nProcessing Database Cursor Records:\n  User #101: alice      [administrator] Source: 10.0.0.15:44322\n  User #102: bob        [developer    ] Source: 10.0.0.28:51230\n  User #103: charlie    [contractor   ] Source: 192.168.1.100:60102\n\nSecurity Invariant Verified: Mutating tuple raised TypeError!\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>In production backend infrastructure, tuples solve two critical engineering problems:</p>\n<ol>\n<li><strong>Composite Hash Keys:</strong> A list cannot be a dictionary key because it is mutable (its hash could change while stored in the hash table, destroying the hash invariant). Tuples containing strings and integers are immutable and hashable, making <code>(host, port)</code> an ideal composite key.</li>\n<li><strong>Defensive Database Contracts:</strong> Database drivers (like Psycopg or asyncpg) return query rows as tuples. If rows were returned as lists, any consumer function could accidentally mutate a user&#39;s role (<code>row[2] = &#39;superuser&#39;</code>), polluting shared application caches. Tuples guarantee that database records remain strictly read-only.</li>\n</ol>\n"
+          "html": "<p>In production backend infrastructure, tuples solve two critical engineering problems:</p>\n<ol>\n<li><strong>Composite Hash Keys:</strong> A list cannot be a dictionary key because it is mutable (its hash could change while stored in the hash table, destroying the hash invariant). Tuples containing strings and integers are immutable and hashable, making <code>(host, port)</code> an ideal composite key.</li>\n<li><strong>Defensive Database Contracts:</strong> Database drivers (like Psycopg or asyncpg) return query rows as tuples. If rows were returned as lists, any consumer function could accidentally mutate a user's role (<code>row[2] = 'superuser'</code>), polluting shared application caches. Tuples guarantee that database records remain strictly read-only.</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -1421,7 +1421,7 @@
         {
           "type": "note",
           "text": "Output:\n==================================================================\n                    SEALED AUDIT LEDGER BLOCK                     \n==================================================================\nBlock Index: 0\nParent Hash: 0000000000000000...0000000000000000\nTimestamp:   1773680000000ms\nBlock Hash:  d4f3b7937452d3a2a68fbdb8bf5cb9e43685fa500e2a275dddb10d297ffda7a9\n------------------------------------------------------------------\nSealed Transactions (3 records):\n  * corp_treasury    -> vendor_aws           : $  14250.00\n  * corp_treasury    -> vendor_cloudflare    : $   3200.50\n  * client_alpha     -> corp_treasury        : $  50000.00\n==================================================================\n",
-          "html": "<p><strong>Output:</strong><br>==================================================================\n                    SEALED AUDIT LEDGER BLOCK                     \n==================================================================\nBlock Index: 0\nParent Hash: 0000000000000000...0000000000000000\nTimestamp:   1773680000000ms\nBlock Hash:  d4f3b7937452d3a2a68fbdb8bf5cb9e43685fa500e2a275dddb10d297ffda7a9\n------------------------------------------------------------------\nSealed Transactions (3 records):\n  * corp_treasury    -&gt; vendor_aws           : $  14250.00\n  * corp_treasury    -&gt; vendor_cloudflare    : $   3200.50\n  * client_alpha     -&gt; corp_treasury        : $  50000.00\n==================================================================\n</p>",
+          "html": "<p><strong>Output:</strong><br />==================================================================\n                    SEALED AUDIT LEDGER BLOCK                     \n==================================================================\nBlock Index: 0\nParent Hash: 0000000000000000...0000000000000000\nTimestamp:   1773680000000ms\nBlock Hash:  d4f3b7937452d3a2a68fbdb8bf5cb9e43685fa500e2a275dddb10d297ffda7a9\n------------------------------------------------------------------\nSealed Transactions (3 records):\n  * corp_treasury    -&gt; vendor_aws           : $  14250.00\n  * corp_treasury    -&gt; vendor_cloudflare    : $   3200.50\n  * client_alpha     -&gt; corp_treasury        : $  50000.00\n==================================================================\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1603,7 +1603,7 @@
         },
         {
           "type": "text",
-          "html": "<p>In POSIX socket programming, IP address and port are coupled into a single immutable unit. Python&#39;s standard <code>socket.bind()</code> method requires a 2-tuple <code>(host, port)</code>.</p>\n"
+          "html": "<p>In POSIX socket programming, IP address and port are coupled into a single immutable unit. Python's standard <code>socket.bind()</code> method requires a 2-tuple <code>(host, port)</code>.</p>\n"
         },
         {
           "type": "heading",
@@ -1650,7 +1650,7 @@
         {
           "type": "note",
           "text": "## Industry Case Study: PostgreSQL / Psycopg Driver Architecture\n\nPsycopg (the canonical PostgreSQL adapter for Python) and Python's built-in `sqlite3` module return row records as tuples from cursor query executions.\n\nWhen a backend query runs (`cursor.execute('SELECT id, email, role FROM users')`), the C-extension driver parses PostgreSQL binary wire protocol packets directly into CPython `PyTupleObject` structures:\n1. **Zero Over-Allocation Waste:** When loading a 500,000-row analytical dataset, using tuples saves ~24 bytes per row over lists, conserving dozens of megabytes of RAM.\n2. **Garbage Collection Optimization:** Python's tuple free list caches recently deallocated row tuples, eliminating kernel memory allocation overhead across repetitive query cycles.\n3. **Data Integrity:** Preventing application code from accidentally altering retrieved database fields in-memory before writing to caches or audit logs.",
-          "html": "<h2>Industry Case Study: PostgreSQL / Psycopg Driver Architecture</h2>\n<p>Psycopg (the canonical PostgreSQL adapter for Python) and Python&#39;s built-in <code>sqlite3</code> module return row records as tuples from cursor query executions.</p>\n<p>When a backend query runs (<code>cursor.execute(&#39;SELECT id, email, role FROM users&#39;)</code>), the C-extension driver parses PostgreSQL binary wire protocol packets directly into CPython <code>PyTupleObject</code> structures:</p>\n<ol>\n<li><strong>Zero Over-Allocation Waste:</strong> When loading a 500,000-row analytical dataset, using tuples saves ~24 bytes per row over lists, conserving dozens of megabytes of RAM.</li>\n<li><strong>Garbage Collection Optimization:</strong> Python&#39;s tuple free list caches recently deallocated row tuples, eliminating kernel memory allocation overhead across repetitive query cycles.</li>\n<li><strong>Data Integrity:</strong> Preventing application code from accidentally altering retrieved database fields in-memory before writing to caches or audit logs.</li>\n</ol>\n",
+          "html": "<h2>Industry Case Study: PostgreSQL / Psycopg Driver Architecture</h2>\n<p>Psycopg (the canonical PostgreSQL adapter for Python) and Python's built-in <code>sqlite3</code> module return row records as tuples from cursor query executions.</p>\n<p>When a backend query runs (<code>cursor.execute('SELECT id, email, role FROM users')</code>), the C-extension driver parses PostgreSQL binary wire protocol packets directly into CPython <code>PyTupleObject</code> structures:</p>\n<ol>\n<li><strong>Zero Over-Allocation Waste:</strong> When loading a 500,000-row analytical dataset, using tuples saves ~24 bytes per row over lists, conserving dozens of megabytes of RAM.</li>\n<li><strong>Garbage Collection Optimization:</strong> Python's tuple free list caches recently deallocated row tuples, eliminating kernel memory allocation overhead across repetitive query cycles.</li>\n<li><strong>Data Integrity:</strong> Preventing application code from accidentally altering retrieved database fields in-memory before writing to caches or audit logs.</li>\n</ol>\n",
           "variant": "callout"
         },
         {
@@ -1673,19 +1673,19 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why does Python require a trailing comma for a single-item tuple?<br><strong>A:</strong> In Python grammar, parentheses are overloaded for mathematical expression grouping (e.g. (2 + 3) * 4). Without a trailing comma, Python cannot distinguish between an integer surrounded by parentheses (42) and a 1-element tuple containing 42. The trailing comma (42,) unambiguously signals a tuple to the parser.</p>"
+          "html": "<p><strong>Q:</strong> Why does Python require a trailing comma for a single-item tuple?<br /><strong>A:</strong> In Python grammar, parentheses are overloaded for mathematical expression grouping (e.g. (2 + 3) * 4). Without a trailing comma, Python cannot distinguish between an integer surrounded by parentheses (42) and a 1-element tuple containing 42. The trailing comma (42,) unambiguously signals a tuple to the parser.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Are tuples completely immutable?<br><strong>A:</strong> A tuple's pointer array is strictly immutable: you cannot add, remove, or reassign elements. However, if a tuple contains a reference to a mutable object (such as a list), the contents of that child list can still be modified in place. For true deep immutability, ensure all nested children are also tuples.</p>"
+          "html": "<p><strong>Q:</strong> Are tuples completely immutable?<br /><strong>A:</strong> A tuple's pointer array is strictly immutable: you cannot add, remove, or reassign elements. However, if a tuple contains a reference to a mutable object (such as a list), the contents of that child list can still be modified in place. For true deep immutability, ensure all nested children are also tuples.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why does starred unpacking (*rest) create a list instead of a tuple?<br><strong>A:</strong> Python's designers chose to make the captured *rest variable a standard list because gathered elements are commonly filtered, sorted, or appended to in subsequent processing steps. If you require a tuple, simply wrap it: tuple(rest).</p>"
+          "html": "<p><strong>Q:</strong> Why does starred unpacking (*rest) create a list instead of a tuple?<br /><strong>A:</strong> Python's designers chose to make the captured *rest variable a standard list because gathered elements are commonly filtered, sorted, or appended to in subsequent processing steps. If you require a tuple, simply wrap it: tuple(rest).</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> When should I choose a tuple over a list?<br><strong>A:</strong> Choose a tuple when: 1) data is fixed and should not be modified (coordinates, database records, RGB values); 2) you need composite dictionary keys or set elements; 3) you want to optimize memory and execution speed in high-frequency function returns.</p>"
+          "html": "<p><strong>Q:</strong> When should I choose a tuple over a list?<br /><strong>A:</strong> Choose a tuple when: 1) data is fixed and should not be modified (coordinates, database records, RGB values); 2) you need composite dictionary keys or set elements; 3) you want to optimize memory and execution speed in high-frequency function returns.</p>"
         },
         {
           "type": "heading",
@@ -1697,7 +1697,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Maintain active client socket connections in a dictionary. Clients arrive as a list of (ip, port) tuples. Store each connection with a status of &#39;CONNECTED&#39;, verify lookups, and report total connections.</p>\n"
+          "html": "<p>Maintain active client socket connections in a dictionary. Clients arrive as a list of (ip, port) tuples. Store each connection with a status of 'CONNECTED', verify lookups, and report total connections.</p>\n"
         },
         {
           "type": "code",
@@ -1813,7 +1813,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A string is a pearl necklace where every pearl is an immutable character with a specific position number (index).</p>\n<p>In Python 3, a <strong>string</strong> (<code>str</code>) is an ordered, immutable sequence of Unicode characters. Unlike C strings—which are null-terminated ASCII byte buffers—Pyt</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>A string is a pearl necklace where every pearl is an immutable character with a specific position number (index).</p>\n<p>In Python 3, a <strong>string</strong> (<code>str</code>) is an ordered, immutable sequence of Unicode characters. Unlike C strings—which are null-terminated ASCII byte buffers—Pyt</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1821,7 +1821,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">greeting = &quot;Hello, Python!&quot;\nprint(&quot;Length:&quot;, len(greeting))\nprint(&quot;First character:&quot;, greeting[0])\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">greeting = \"Hello, Python!\"\nprint(\"Length:\", len(greeting))\nprint(\"First character:\", greeting[0])\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1833,7 +1833,7 @@
         },
         {
           "type": "text",
-          "html": "<p>hon strings store their length explicitly, can contain embedded null bytes (<code>\\x00</code>), and natively represent all human writing systems, symbols, and emojis through Unicode standards.</p>\n<p>Strings can be instantiated using single quotes (<code>&#39;...&#39;</code>), double quotes (<code>&quot;...&quot;</code>), or triple quotes (<code>&#39;&#39;&#39;...&#39;&#39;&#39;</code> or <code>&quot;&quot;&quot;...&quot;&quot;&quot;</code> for multi-</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>hon strings store their length explicitly, can contain embedded null bytes (<code>\\x00</code>), and natively represent all human writing systems, symbols, and emojis through Unicode standards.</p>\n<p>Strings can be instantiated using single quotes (<code>'...'</code>), double quotes (<code>\"...\"</code>), or triple quotes (<code>'''...'''</code> or <code>\"\"\"...\"\"\"</code> for multi-</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1841,7 +1841,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">greeting = &quot;Hello, Python!&quot;\nprint(&quot;Length:&quot;, len(greeting))\nprint(&quot;First character:&quot;, greeting[0])\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">greeting = \"Hello, Python!\"\nprint(\"Length:\", len(greeting))\nprint(\"First character:\", greeting[0])\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1853,7 +1853,7 @@
         },
         {
           "type": "text",
-          "html": "<p>line blocks and docstrings). Raw string literals (<code>r&quot;...&quot;</code>) disable backslash escape sequences, making them ideal for regular expressions and filesystem paths.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>line blocks and docstrings). Raw string literals (<code>r\"...\"</code>) disable backslash escape sequences, making them ideal for regular expressions and filesystem paths.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1861,7 +1861,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">greeting = &quot;Hello, Python!&quot;\nprint(&quot;Length:&quot;, len(greeting))\nprint(&quot;First character:&quot;, greeting[0])\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">greeting = \"Hello, Python!\"\nprint(\"Length:\", len(greeting))\nprint(\"First character:\", greeting[0])\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1897,7 +1897,7 @@
         },
         {
           "type": "text",
-          "html": "<p>ic scripts, and mathematical symbols).\n   Because all characters in a given string have the exact same byte width, indexing <code>s[i]</code> remains an instantaneous $O(1)$ memory offset calculation: <code>base_ptr + i * char_width</code>!</p>\n<ol start=\"2\">\n<li><strong>String Interning Optimization:</strong>\nCPython automatically interns string constants that look like Python identifiers (alphanumeric characters and underscores), single characters, and empty strings. Interned strings share the exact same physical memory address. As a result, comparing interned strings (<code>a == b</code>) executes in $O(1)$ time via pointer identity (<code>a is b</code>) before falling back to character-by-character comparison.</li>\n</ol>\n"
+          "html": "<p>ic scripts, and mathematical symbols).\n   Because all characters in a given string have the exact same byte width, indexing <code>s[i]</code> remains an instantaneous $O(1)$ memory offset calculation: <code>base_ptr + i * char_width</code>!</p>\n<ol>\n<li><strong>String Interning Optimization:</strong>\nCPython automatically interns string constants that look like Python identifiers (alphanumeric characters and underscores), single characters, and empty strings. Interned strings share the exact same physical memory address. As a result, comparing interned strings (<code>a == b</code>) executes in $O(1)$ time via pointer identity (<code>a is b</code>) before falling back to character-by-character comparison.</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -1905,7 +1905,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Because strings are immutable, you cannot overwrite individual characters in place (<code>s[0] = &#39;H&#39;</code> raises <code>TypeError: &#39;str&#39; object does not support item assignment</code>).</p>\n<p><strong>The $O(N^2)$ <code>+=</code> Concatenation Bottleneck:</strong>\nWhen you append strings inside a loop using <code>result += chunk</code>, CPython must allocate a new string buffer and copy all previously accumulated characters into the new buffer on each iteration. For $N$ characters, the total operations scale quadratically: $1 + 2 + 3 + \\dots + N = O(N^2)$.</p>\n<p><strong>The Production Solution:</strong> Accumulate string segments in a mutable <code>list</code> and call <code>&#39;&#39;.join(pieces)</code> once at the end. List appending runs in amortized $O(1)$, and <code>.join()</code> pre-calculates the exact total buffer size needed, allocating memory once and copying characters in linear $O(N)$ time.</p>\n"
+          "html": "<p>Because strings are immutable, you cannot overwrite individual characters in place (<code>s[0] = 'H'</code> raises <code>TypeError: 'str' object does not support item assignment</code>).</p>\n<p><strong>The $O(N^2)$ <code>+=</code> Concatenation Bottleneck:</strong>\nWhen you append strings inside a loop using <code>result += chunk</code>, CPython must allocate a new string buffer and copy all previously accumulated characters into the new buffer on each iteration. For $N$ characters, the total operations scale quadratically: $1 + 2 + 3 + \\dots + N = O(N^2)$.</p>\n<p><strong>The Production Solution:</strong> Accumulate string segments in a mutable <code>list</code> and call <code>''.join(pieces)</code> once at the end. List appending runs in amortized $O(1)$, and <code>.join()</code> pre-calculates the exact total buffer size needed, allocating memory once and copying characters in linear $O(N)$ time.</p>\n"
         },
         {
           "type": "heading",
@@ -1913,7 +1913,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code>CPython PEP 393 Memory Layout:\n\n ASCII / Latin-1 String: &quot;PyLabs&quot; (Max Code Point: 121 &lt; 256)\n +-------------------+------------------------------------------+\n | PyASCIIObject     | 1 byte per char: [&#39;P&#39;][&#39;y&#39;][&#39;L&#39;][&#39;a&#39;][&#39;b&#39;][&#39;s&#39;] |\n | (compact header)  | Total bytes: Header (48B) + 6 * 1B + 1B null    |\n +-------------------+------------------------------------------+\n\n Unicode Emoji String: &quot;Rocket 🚀&quot; (Max Code Point: 128640 &gt;= 65536)\n +-------------------+------------------------------------------+\n | PyCompactUnicode  | 4 bytes per char: [&#39;R&#39;][&#39;o&#39;][&#39;c&#39;][&#39;k&#39;][&#39;e&#39;][&#39;t&#39;][&#39; &#39;][&#39;🚀&#39;] |\n | (extended header) | All chars promote to 4 bytes to guarantee O(1) index! |\n +-------------------+------------------------------------------+\n\nConcatenation Performance Comparison:\n\n Bad: s += char in loop (Quadratic O(N^2))\n [a] -&gt; [a,b] -&gt; [a,b,c] -&gt; [a,b,c,d] (Copied 1+2+3+4 = 10 elements!)\n\n Good: chunks.append(char); &quot;&quot;.join(chunks) (Linear O(N))\n [a, b, c, d] in list (O(1) appends) ===[ Single malloc ]===&gt; &quot;abcd&quot; (O(N))\n</code></pre>\n"
+          "html": "<pre><code>CPython PEP 393 Memory Layout:\n\n ASCII / Latin-1 String: \"PyLabs\" (Max Code Point: 121 &lt; 256)\n +-------------------+------------------------------------------+\n | PyASCIIObject     | 1 byte per char: ['P']['y']['L']['a']['b']['s'] |\n | (compact header)  | Total bytes: Header (48B) + 6 * 1B + 1B null    |\n +-------------------+------------------------------------------+\n\n Unicode Emoji String: \"Rocket 🚀\" (Max Code Point: 128640 &gt;= 65536)\n +-------------------+------------------------------------------+\n | PyCompactUnicode  | 4 bytes per char: ['R']['o']['c']['k']['e']['t'][' ']['🚀'] |\n | (extended header) | All chars promote to 4 bytes to guarantee O(1) index! |\n +-------------------+------------------------------------------+\n\nConcatenation Performance Comparison:\n\n Bad: s += char in loop (Quadratic O(N^2))\n [a] -&gt; [a,b] -&gt; [a,b,c] -&gt; [a,b,c,d] (Copied 1+2+3+4 = 10 elements!)\n\n Good: chunks.append(char); \"\".join(chunks) (Linear O(N))\n [a, b, c, d] in list (O(1) appends) ===[ Single malloc ]===&gt; \"abcd\" (O(N))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1925,7 +1925,7 @@
         },
         {
           "type": "text",
-          "html": "<ul>\n<li><strong>Whitespace Stripping:</strong> <code>.strip()</code> trims leading and trailing whitespace (<code>\\s</code>, <code>\\t</code>, <code>\\n</code>, <code>\\r</code>). Optional arguments specify character sets: <code>&quot;&gt;&gt;val&lt;&lt;&quot;.strip(&quot;&lt;&gt;&quot;)</code> yields <code>&#39;val&#39;</code>.</li>\n<li><strong>Case Normalization:</strong> <code>.lower()</code> and <code>.upper()</code> normalize user inputs. <code>.title()</code> capitalizes each word, and <code>.capitalize()</code> capitalizes only the first letter.</li>\n<li><strong>Search &amp; Verification:</strong> <code>sub in s</code> checks containment. <code>.startswith(prefix)</code> and <code>.endswith(suffix)</code> test boundaries (and accept tuples of options, e.g. <code>s.endswith((&#39;.png&#39;, &#39;.jpg&#39;))</code>). <code>.find(sub)</code> returns the first matching index or <code>-1</code> if absent (never raises an error).</li>\n<li><strong>Replacement &amp; Delimiting:</strong> <code>.replace(old, new, [count])</code> substitutes occurrences. <code>.split(sep, [maxsplit])</code> partitions text into a list. <code>.join(iterable)</code> combines sequence items using the caller string as a glue delimiter.</li>\n</ul>\n"
+          "html": "<ul>\n<li><strong>Whitespace Stripping:</strong> <code>.strip()</code> trims leading and trailing whitespace (<code>\\s</code>, <code>\\t</code>, <code>\\n</code>, <code>\\r</code>). Optional arguments specify character sets: <code>\"&gt;&gt;val&lt;&lt;\".strip(\"&lt;&gt;\")</code> yields <code>'val'</code>.</li>\n<li><strong>Case Normalization:</strong> <code>.lower()</code> and <code>.upper()</code> normalize user inputs. <code>.title()</code> capitalizes each word, and <code>.capitalize()</code> capitalizes only the first letter.</li>\n<li><strong>Search &amp; Verification:</strong> <code>sub in s</code> checks containment. <code>.startswith(prefix)</code> and <code>.endswith(suffix)</code> test boundaries (and accept tuples of options, e.g. <code>s.endswith(('.png', '.jpg'))</code>). <code>.find(sub)</code> returns the first matching index or <code>-1</code> if absent (never raises an error).</li>\n<li><strong>Replacement &amp; Delimiting:</strong> <code>.replace(old, new, [count])</code> substitutes occurrences. <code>.split(sep, [maxsplit])</code> partitions text into a list. <code>.join(iterable)</code> combines sequence items using the caller string as a glue delimiter.</li>\n</ul>\n"
         },
         {
           "type": "heading",
@@ -1976,13 +1976,13 @@
         {
           "type": "note",
           "text": "Output:\n================================================\n       USER REGISTRATION EMAIL SANITIZER        \n================================================\nRaw Input:      '   Learner.Dev@PyLabs.ORG   \\n'\nSanitized:      'learner.dev@pylabs.org'\nUsername:       learner.dev\nDomain:         pylabs.org\nValidation:     ACCEPTED\n================================================\n================================================\n       USER REGISTRATION EMAIL SANITIZER        \n================================================\nRaw Input:      'bad@@domain.com'\nSanitized:      'bad@@domain.com'\nValidation:     REJECTED (Malformed format or invalid TLD)\n================================================\n",
-          "html": "<p><strong>Output:</strong><br>================================================\n       USER REGISTRATION EMAIL SANITIZER        \n================================================\nRaw Input:      '   Learner.Dev@PyLabs.ORG   \\n'\nSanitized:      'learner.dev@pylabs.org'\nUsername:       learner.dev\nDomain:         pylabs.org\nValidation:     ACCEPTED\n================================================\n================================================\n       USER REGISTRATION EMAIL SANITIZER        \n================================================\nRaw Input:      'bad@@domain.com'\nSanitized:      'bad@@domain.com'\nValidation:     REJECTED (Malformed format or invalid TLD)\n================================================\n</p>",
+          "html": "<p><strong>Output:</strong><br />================================================\n       USER REGISTRATION EMAIL SANITIZER        \n================================================\nRaw Input:      '   Learner.Dev@PyLabs.ORG   \\n'\nSanitized:      'learner.dev@pylabs.org'\nUsername:       learner.dev\nDomain:         pylabs.org\nValidation:     ACCEPTED\n================================================\n================================================\n       USER REGISTRATION EMAIL SANITIZER        \n================================================\nRaw Input:      'bad@@domain.com'\nSanitized:      'bad@@domain.com'\nValidation:     REJECTED (Malformed format or invalid TLD)\n================================================\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>This beginner example showcases standard data cleansing operations in web backends.</p>\n<p>First, <code>.strip()</code> trims outer whitespace (including newline <code>\\n</code>), and <code>.lower()</code> ensures case-insensitive uniqueness in database lookups. Because strings are immutable, chaining <code>raw_input.strip().lower()</code> creates intermediate strings without altering <code>raw_input</code>.</p>\n<p>Next, <code>.count(&#39;@&#39;) == 1</code> prevents injection attacks involving multiple <code>@</code> characters, and <code>.endswith((&#39;.com&#39;, &#39;.org&#39;, &#39;.net&#39;))</code> passes a tuple of valid suffixes to check domain legitimacy. Finally, <code>.split(&#39;@&#39;)</code> separates the local part from the domain name in a single expressive statement.</p>\n"
+          "html": "<p>This beginner example showcases standard data cleansing operations in web backends.</p>\n<p>First, <code>.strip()</code> trims outer whitespace (including newline <code>\\n</code>), and <code>.lower()</code> ensures case-insensitive uniqueness in database lookups. Because strings are immutable, chaining <code>raw_input.strip().lower()</code> creates intermediate strings without altering <code>raw_input</code>.</p>\n<p>Next, <code>.count('@') == 1</code> prevents injection attacks involving multiple <code>@</code> characters, and <code>.endswith(('.com', '.org', '.net'))</code> passes a tuple of valid suffixes to check domain legitimacy. Finally, <code>.split('@')</code> separates the local part from the domain name in a single expressive statement.</p>\n"
         },
         {
           "type": "heading",
@@ -2001,13 +2001,13 @@
         {
           "type": "note",
           "text": "Output:\n| ID    | Name         | Department   | Salary   |\n|:------|:-------------|:-------------|:---------|\n| 101   | Alice Smith  | ENGINEERING  | $125000  |\n| 102   | Bob Jones    | MARKETING    | $95000   |\n| 103   | Carol White  | ENGINEERING  | $110000  |\n",
-          "html": "<p><strong>Output:</strong><br>| ID    | Name         | Department   | Salary   |\n|:------|:-------------|:-------------|:---------|\n| 101   | Alice Smith  | ENGINEERING  | $125000  |\n| 102   | Bob Jones    | MARKETING    | $95000   |\n| 103   | Carol White  | ENGINEERING  | $110000  |\n</p>",
+          "html": "<p><strong>Output:</strong><br />| ID    | Name         | Department   | Salary   |\n|:------|:-------------|:-------------|:---------|\n| 101   | Alice Smith  | ENGINEERING  | $125000  |\n| 102   | Bob Jones    | MARKETING    | $95000   |\n| 103   | Carol White  | ENGINEERING  | $110000  |\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>This intermediate example models a typical ETL (Extract, Transform, Load) text processing pipeline.</p>\n<p>Notice how empty lines and comments are filtered: <code>line.strip().startswith(&#39;#&#39;)</code>. Calling <code>c.strip()</code> across all elements generated by <code>.split(&#39;,&#39;)</code> cleans surrounding spaces without modifying internal name spaces (preserving &#39;Alice Smith&#39;).</p>\n<p>Crucially, instead of concatenating rows with <code>table_str += formatted_row + &#39;\\n&#39;</code> inside the loop (which would cause quadratic $O(N^2)$ memory reallocation on millions of lines), each row is appended to a list <code>output_rows</code>, and assembled in a single pass with <code>&#39;\\n&#39;.join(output_rows)</code> in linear $O(N)$ time.</p>\n"
+          "html": "<p>This intermediate example models a typical ETL (Extract, Transform, Load) text processing pipeline.</p>\n<p>Notice how empty lines and comments are filtered: <code>line.strip().startswith('#')</code>. Calling <code>c.strip()</code> across all elements generated by <code>.split(',')</code> cleans surrounding spaces without modifying internal name spaces (preserving 'Alice Smith').</p>\n<p>Crucially, instead of concatenating rows with <code>table_str += formatted_row + '\\n'</code> inside the loop (which would cause quadratic $O(N^2)$ memory reallocation on millions of lines), each row is appended to a list <code>output_rows</code>, and assembled in a single pass with <code>'\\n'.join(output_rows)</code> in linear $O(N)$ time.</p>\n"
         },
         {
           "type": "heading",
@@ -2015,7 +2015,7 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Problem:</strong> Construct a high-performance web cache proxy normalizer. Due to arbitrary client query orders and percent-encoded spacing (e.g. '+' vs '%20'), web cache hits fail on identical requests. The engine must: 1) partition the URL into path and query string; 2) parse all key-value parameter pairs, unescaping '+' characters into spaces; 3) sort parameters alphabetically by key; 4) re-serialize the canonical URL with normalized query parameters joined by '&'.</p>"
+          "html": "<p><strong>Problem:</strong> Construct a high-performance web cache proxy normalizer. Due to arbitrary client query orders and percent-encoded spacing (e.g. '+' vs '%20'), web cache hits fail on identical requests. The engine must: 1) partition the URL into path and query string; 2) parse all key-value parameter pairs, unescaping '+' characters into spaces; 3) sort parameters alphabetically by key; 4) re-serialize the canonical URL with normalized query parameters joined by '&amp;'.</p>"
         },
         {
           "type": "code",
@@ -2026,13 +2026,13 @@
         {
           "type": "note",
           "text": "Output:\n======================================================================\n             CANONICAL URL REVERSE PROXY CACHE NORMALIZER             \n======================================================================\nClient #1 Raw:        /api/v1/search?sort=desc&query=python+lists&limit=25&page=1\nClient #1 Canonical:  /api/v1/search?limit=25&page=1&query=python+lists&sort=desc\n----------------------------------------------------------------------\nClient #2 Raw:        /api/v1/search?page=1&query=python+lists&sort=desc&limit=25\nClient #2 Canonical:  /api/v1/search?limit=25&page=1&query=python+lists&sort=desc\n----------------------------------------------------------------------\nClient #3 Raw:        /api/v1/search?limit=25&sort=desc&page=1&query=python+lists\nClient #3 Canonical:  /api/v1/search?limit=25&page=1&query=python+lists&sort=desc\n----------------------------------------------------------------------\nCache Convergence Verified: All client variants resolve to 1 identical key!\n======================================================================\n",
-          "html": "<p><strong>Output:</strong><br>======================================================================\n             CANONICAL URL REVERSE PROXY CACHE NORMALIZER             \n======================================================================\nClient #1 Raw:        /api/v1/search?sort=desc&amp;query=python+lists&amp;limit=25&amp;page=1\nClient #1 Canonical:  /api/v1/search?limit=25&amp;page=1&amp;query=python+lists&amp;sort=desc\n----------------------------------------------------------------------\nClient #2 Raw:        /api/v1/search?page=1&amp;query=python+lists&amp;sort=desc&amp;limit=25\nClient #2 Canonical:  /api/v1/search?limit=25&amp;page=1&amp;query=python+lists&amp;sort=desc\n----------------------------------------------------------------------\nClient #3 Raw:        /api/v1/search?limit=25&amp;sort=desc&amp;page=1&amp;query=python+lists\nClient #3 Canonical:  /api/v1/search?limit=25&amp;page=1&amp;query=python+lists&amp;sort=desc\n----------------------------------------------------------------------\nCache Convergence Verified: All client variants resolve to 1 identical key!\n======================================================================\n</p>",
+          "html": "<p><strong>Output:</strong><br />======================================================================\n             CANONICAL URL REVERSE PROXY CACHE NORMALIZER             \n======================================================================\nClient #1 Raw:        /api/v1/search?sort=desc&amp;query=python+lists&amp;limit=25&amp;page=1\nClient #1 Canonical:  /api/v1/search?limit=25&amp;page=1&amp;query=python+lists&amp;sort=desc\n----------------------------------------------------------------------\nClient #2 Raw:        /api/v1/search?page=1&amp;query=python+lists&amp;sort=desc&amp;limit=25\nClient #2 Canonical:  /api/v1/search?limit=25&amp;page=1&amp;query=python+lists&amp;sort=desc\n----------------------------------------------------------------------\nClient #3 Raw:        /api/v1/search?limit=25&amp;sort=desc&amp;page=1&amp;query=python+lists\nClient #3 Canonical:  /api/v1/search?limit=25&amp;page=1&amp;query=python+lists&amp;sort=desc\n----------------------------------------------------------------------\nCache Convergence Verified: All client variants resolve to 1 identical key!\n======================================================================\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>This advanced example illustrates URL normalization in edge computing proxies (such as Cloudflare Workers, Fastly, or Varnish).</p>\n<p>When API clients send queries with varying parameter orders (<code>page=1&amp;sort=desc</code> vs <code>sort=desc&amp;page=1</code>), naive edge caches treat them as distinct cache misses, hammering backend database clusters.</p>\n<p>This pipeline deconstructs the URL using <code>.split(&#39;?&#39;, 1)</code>, iterates across parameter pairs using <code>.split(&#39;&amp;&#39;)</code>, cleans values with <code>.replace(&#39;+&#39;, &#39; &#39;)</code>, and reassembles them using <code>sorted(param_dict.keys())</code> and <code>&#39;&amp;&#39;.join(...)</code>. Notice that all three distinct raw URLs converge onto the exact same canonical string: <code>/api/v1/search?limit=25&amp;page=1&amp;query=python+lists&amp;sort=desc</code>, achieving a 100% cache hit rate.</p>\n"
+          "html": "<p>This advanced example illustrates URL normalization in edge computing proxies (such as Cloudflare Workers, Fastly, or Varnish).</p>\n<p>When API clients send queries with varying parameter orders (<code>page=1&amp;sort=desc</code> vs <code>sort=desc&amp;page=1</code>), naive edge caches treat them as distinct cache misses, hammering backend database clusters.</p>\n<p>This pipeline deconstructs the URL using <code>.split('?', 1)</code>, iterates across parameter pairs using <code>.split('&amp;')</code>, cleans values with <code>.replace('+', ' ')</code>, and reassembles them using <code>sorted(param_dict.keys())</code> and <code>'&amp;'.join(...)</code>. Notice that all three distinct raw URLs converge onto the exact same canonical string: <code>/api/v1/search?limit=25&amp;page=1&amp;query=python+lists&amp;sort=desc</code>, achieving a 100% cache hit rate.</p>\n"
         },
         {
           "type": "heading",
@@ -2255,7 +2255,7 @@
         {
           "type": "note",
           "text": "## Industry Case Study: GitHub\n\nGitHub's background workers ingest git commit messages and PR bodies to detect issue references (e.g. `Fixes #1042`, `Closes #409`).\n\nWhen a commit arrives:\n1. **Thread-Safe Parsing via Immutability:** Because Python strings are immutable, commit text can be passed across dozens of concurrent background worker threads without synchronization locks.\n2. **Fast Slice & Token Matching:** Slicing headers (`commit_msg.splitlines()[0]`) isolates commit titles. Checking `.startswith(('feat:', 'fix:', 'chore:'))` automates semantic version tagging.\n3. **Efficient Diff Reconstruction:** When synthesizing pull request diff views, GitHub joins thousands of line segments using `'\\n'.join(lines)` to prevent heap fragmentation in backend memory.",
-          "html": "<h2>Industry Case Study: GitHub</h2>\n<p>GitHub&#39;s background workers ingest git commit messages and PR bodies to detect issue references (e.g. <code>Fixes #1042</code>, <code>Closes #409</code>).</p>\n<p>When a commit arrives:</p>\n<ol>\n<li><strong>Thread-Safe Parsing via Immutability:</strong> Because Python strings are immutable, commit text can be passed across dozens of concurrent background worker threads without synchronization locks.</li>\n<li><strong>Fast Slice &amp; Token Matching:</strong> Slicing headers (<code>commit_msg.splitlines()[0]</code>) isolates commit titles. Checking <code>.startswith((&#39;feat:&#39;, &#39;fix:&#39;, &#39;chore:&#39;))</code> automates semantic version tagging.</li>\n<li><strong>Efficient Diff Reconstruction:</strong> When synthesizing pull request diff views, GitHub joins thousands of line segments using <code>&#39;\\n&#39;.join(lines)</code> to prevent heap fragmentation in backend memory.</li>\n</ol>\n",
+          "html": "<h2>Industry Case Study: GitHub</h2>\n<p>GitHub's background workers ingest git commit messages and PR bodies to detect issue references (e.g. <code>Fixes #1042</code>, <code>Closes #409</code>).</p>\n<p>When a commit arrives:</p>\n<ol>\n<li><strong>Thread-Safe Parsing via Immutability:</strong> Because Python strings are immutable, commit text can be passed across dozens of concurrent background worker threads without synchronization locks.</li>\n<li><strong>Fast Slice &amp; Token Matching:</strong> Slicing headers (<code>commit_msg.splitlines()[0]</code>) isolates commit titles. Checking <code>.startswith(('feat:', 'fix:', 'chore:'))</code> automates semantic version tagging.</li>\n<li><strong>Efficient Diff Reconstruction:</strong> When synthesizing pull request diff views, GitHub joins thousands of line segments using <code>'\\n'.join(lines)</code> to prevent heap fragmentation in backend memory.</li>\n</ol>\n",
           "variant": "callout"
         },
         {
@@ -2278,19 +2278,19 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why does s.strip() not change my original string?<br><strong>A:</strong> Strings in Python are completely immutable. No string method can alter an existing string in place. Methods like .strip(), .lower(), and .replace() allocate and return a brand new string with the requested transformation. You must reassign the result: s = s.strip().</p>"
+          "html": "<p><strong>Q:</strong> Why does s.strip() not change my original string?<br /><strong>A:</strong> Strings in Python are completely immutable. No string method can alter an existing string in place. Methods like .strip(), .lower(), and .replace() allocate and return a brand new string with the requested transformation. You must reassign the result: s = s.strip().</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> How do I split a string into a list of individual characters?<br><strong>A:</strong> Do not use s.split(''), which raises ValueError: empty separator. Instead, call the built-in list constructor: list('hello') produces ['h', 'e', 'l', 'l', 'o'].</p>"
+          "html": "<p><strong>Q:</strong> How do I split a string into a list of individual characters?<br /><strong>A:</strong> Do not use s.split(''), which raises ValueError: empty separator. Instead, call the built-in list constructor: list('hello') produces ['h', 'e', 'l', 'l', 'o'].</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why is += slow for building large strings in a loop?<br><strong>A:</strong> Because strings are immutable, writing s += chunk inside a loop forces CPython to allocate a brand-new string and copy all existing characters into it on every iteration. This turns an N-item loop into an O(N^2) quadratic operation. Use chunks.append(chunk) and ''.join(chunks) for linear O(N) performance.</p>"
+          "html": "<p><strong>Q:</strong> Why is += slow for building large strings in a loop?<br /><strong>A:</strong> Because strings are immutable, writing s += chunk inside a loop forces CPython to allocate a brand-new string and copy all existing characters into it on every iteration. This turns an N-item loop into an O(N^2) quadratic operation. Use chunks.append(chunk) and ''.join(chunks) for linear O(N) performance.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> What is the difference between str.find() and str.index()?<br><strong>A:</strong> Both methods search for a substring and return its first index. However, if the substring is absent, str.find() returns -1, whereas str.index() raises a ValueError. Note: because -1 evaluates to True in boolean contexts, never write if s.find('x'): — write if 'x' in s: instead.</p>"
+          "html": "<p><strong>Q:</strong> What is the difference between str.find() and str.index()?<br /><strong>A:</strong> Both methods search for a substring and return its first index. However, if the substring is absent, str.find() returns -1, whereas str.index() raises a ValueError. Note: because -1 evaluates to True in boolean contexts, never write if s.find('x'): — write if 'x' in s: instead.</p>"
         },
         {
           "type": "heading",
@@ -2302,7 +2302,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Given a query string q = &#39;tag=python&amp;sort=desc&amp;page=1&#39;, split the parameters by &#39;&amp;&#39;, sort the parameter strings alphabetically, and join them back with &#39;&amp;&#39;. Print the normalized query string.</p>\n"
+          "html": "<p>Given a query string q = 'tag=python&amp;sort=desc&amp;page=1', split the parameters by '&amp;', sort the parameter strings alphabetically, and join them back with '&amp;'. Print the normalized query string.</p>\n"
         },
         {
           "type": "code",
@@ -2310,7 +2310,7 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Requirements:</strong></p><ul><li>Input: q = 'tag=python&sort=desc&page=1'.</li><li>Split parameters into a list using .split('&').</li><li>Sort the list in-place or via sorted().</li><li>Recombine with '&'.join(parts) into normalized_q.</li><li>Expected result: 'page=1&sort=desc&tag=python'.</li></ul>"
+          "html": "<p><strong>Requirements:</strong></p><ul><li>Input: q = 'tag=python&amp;sort=desc&amp;page=1'.</li><li>Split parameters into a list using .split('&amp;').</li><li>Sort the list in-place or via sorted().</li><li>Recombine with '&amp;'.join(parts) into normalized_q.</li><li>Expected result: 'page=1&amp;sort=desc&amp;tag=python'.</li></ul>"
         },
         {
           "type": "heading",
@@ -2418,7 +2418,7 @@
         },
         {
           "type": "text",
-          "html": "<p>String methods are like a Swiss Army knife for text: they trim, capitalize, split, and reassemble sentences with a single command.</p>\n<p>In Python, strings (<code>str</code>) are first-class immutable sequence objects equipped with dozens of built-in methods. Because strings cannot be mutated in place, ever</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>String methods are like a Swiss Army knife for text: they trim, capitalize, split, and reassemble sentences with a single command.</p>\n<p>In Python, strings (<code>str</code>) are first-class immutable sequence objects equipped with dozens of built-in methods. Because strings cannot be mutated in place, ever</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -2426,7 +2426,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">raw_email = &quot;  USER@EXAMPLE.COM  &quot;\nclean_email = raw_email.strip().lower()\nprint(&quot;Cleaned:&quot;, clean_email)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">raw_email = \"  USER@EXAMPLE.COM  \"\nclean_email = raw_email.strip().lower()\nprint(\"Cleaned:\", clean_email)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -2438,7 +2438,7 @@
         },
         {
           "type": "text",
-          "html": "<p>y transformation method constructs and returns a new string object (or a tuple/list of strings). These methods fall into five major operational categories:</p>\n<ol>\n<li><strong>Inspection Predicates:</strong> Testing character properties (<code>.isdigit()</code>, <code>.isalpha()</code>, <code>.isspace()</code>, etc.).</li>\n<li><strong>Case Normalization:</strong> Adjusting casing across ASC</li>\n</ol>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>y transformation method constructs and returns a new string object (or a tuple/list of strings). These methods fall into five major operational categories:</p>\n<ol>\n<li><strong>Inspection Predicates:</strong> Testing character properties (<code>.isdigit()</code>, <code>.isalpha()</code>, <code>.isspace()</code>, etc.).</li>\n<li><strong>Case Normalization:</strong> Adjusting casing across ASC</li>\n</ol>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -2446,7 +2446,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">raw_email = &quot;  USER@EXAMPLE.COM  &quot;\nclean_email = raw_email.strip().lower()\nprint(&quot;Cleaned:&quot;, clean_email)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">raw_email = \"  USER@EXAMPLE.COM  \"\nclean_email = raw_email.strip().lower()\nprint(\"Cleaned:\", clean_email)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -2458,7 +2458,7 @@
         },
         {
           "type": "text",
-          "html": "<p>II and Unicode standards (<code>.lower()</code>, <code>.upper()</code>, <code>.casefold()</code>).\n3. <strong>Trimming &amp; Boundary Editing:</strong> Stripping unwanted characters or removing specific affixes (<code>.strip()</code>, <code>.removeprefix()</code>, <code>.removesuffix()</code>).\n4. <strong>Partitioning &amp; Splitting:</strong> Dividing strings into tokens or fixed segments (<code>.split()</code>, <code>.rsplit()</code>, <code>.partition()</code>, <code>.rpartition()</code>).\n5. <strong>Formatting, Padding &amp; Translation:</strong> Aligned presentation and character translation (<code>.ljust()</code>, <code>.rjust()</code>, <code>.zfill()</code>, <code>.translate()</code>).</p>\n<hr>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>II and Unicode standards (<code>.lower()</code>, <code>.upper()</code>, <code>.casefold()</code>).\n3. <strong>Trimming &amp; Boundary Editing:</strong> Stripping unwanted characters or removing specific affixes (<code>.strip()</code>, <code>.removeprefix()</code>, <code>.removesuffix()</code>).\n4. <strong>Partitioning &amp; Splitting:</strong> Dividing strings into tokens or fixed segments (<code>.split()</code>, <code>.rsplit()</code>, <code>.partition()</code>, <code>.rpartition()</code>).\n5. <strong>Formatting, Padding &amp; Translation:</strong> Aligned presentation and character translation (<code>.ljust()</code>, <code>.rjust()</code>, <code>.zfill()</code>, <code>.translate()</code>).</p>\n<hr />\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -2466,7 +2466,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">raw_email = &quot;  USER@EXAMPLE.COM  &quot;\nclean_email = raw_email.strip().lower()\nprint(&quot;Cleaned:&quot;, clean_email)\n</code></pre>\n<h2></h2>\n"
+          "html": "<pre><code class=\"language-python\">raw_email = \"  USER@EXAMPLE.COM  \"\nclean_email = raw_email.strip().lower()\nprint(\"Cleaned:\", clean_email)\n</code></pre>\n<h2></h2>\n"
         },
         {
           "type": "heading",
@@ -2486,7 +2486,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Python provides specialized boolean queries to examine the character makeup of strings:</p>\n<ul>\n<li><code>.isdigit()</code>: Returns <code>True</code> if all characters are digits. In Unicode, this includes compatibility superscript digits (<code>&#39;²&#39;</code>) and circled digits (<code>&#39;①&#39;</code>).</li>\n<li><code>.isdecimal()</code>: Strictly checks for decimal radix-10 characters (<code>0-9</code> and non-Latin decimal numerals like Arabic-Indic <code>٣</code>). If you need to safely pass a string to <code>int()</code>, <code>.isdecimal()</code> is the most reliable check.</li>\n<li><code>.isnumeric()</code>: The broadest numeric check; includes fractions (<code>&#39;½&#39;</code>) and Roman numerals (<code>&#39;Ⅳ&#39;</code>).</li>\n<li>`.i</li>\n</ul>\n"
+          "html": "<p>Python provides specialized boolean queries to examine the character makeup of strings:</p>\n<ul>\n<li><code>.isdigit()</code>: Returns <code>True</code> if all characters are digits. In Unicode, this includes compatibility superscript digits (<code>'²'</code>) and circled digits (<code>'①'</code>).</li>\n<li><code>.isdecimal()</code>: Strictly checks for decimal radix-10 characters (<code>0-9</code> and non-Latin decimal numerals like Arabic-Indic <code>٣</code>). If you need to safely pass a string to <code>int()</code>, <code>.isdecimal()</code> is the most reliable check.</li>\n<li><code>.isnumeric()</code>: The broadest numeric check; includes fractions (<code>'½'</code>) and Roman numerals (<code>'Ⅳ'</code>).</li>\n<li>`.i</li>\n</ul>\n"
         },
         {
           "type": "heading",
@@ -2498,7 +2498,7 @@
         },
         {
           "type": "text",
-          "html": "<p>salpha()<code>: Returns </code>True` if all characters are alphabetic letters (including accented and non-Latin alphabets).</p>\n<ul>\n<li><code>.isalnum()</code>: Returns <code>True</code> if characters are alphanumeric (letters or numbers, no punctuation or whitespace).</li>\n<li><code>.isspace()</code>: Returns <code>True</code> if characters are whitespace (<code>&#39; &#39;</code>, <code>&#39;\\t&#39;</code>, <code>&#39;\\n&#39;</code>, <code>&#39;\\r&#39;</code>, <code>&#39;\\v&#39;</code>, <code>&#39;\\f&#39;</code>).</li>\n<li><code>.startswith(prefix, [start, [end]])</code> and <code>.endswith(suffix, [start, [end]])</code>: Fast prefix and suffix tests. Both accept a tuple of candidates: <code>filename.endswith((&#39;.jpg&#39;, &#39;.png&#39;, &#39;.webp&#39;))</code>.</li>\n</ul>\n<hr>\n"
+          "html": "<p>salpha()<code>: Returns </code>True` if all characters are alphabetic letters (including accented and non-Latin alphabets).</p>\n<ul>\n<li><code>.isalnum()</code>: Returns <code>True</code> if characters are alphanumeric (letters or numbers, no punctuation or whitespace).</li>\n<li><code>.isspace()</code>: Returns <code>True</code> if characters are whitespace (<code>' '</code>, <code>'\\t'</code>, <code>'\\n'</code>, <code>'\\r'</code>, <code>'\\v'</code>, <code>'\\f'</code>).</li>\n<li><code>.startswith(prefix, [start, [end]])</code> and <code>.endswith(suffix, [start, [end]])</code>: Fast prefix and suffix tests. Both accept a tuple of candidates: <code>filename.endswith(('.jpg', '.png', '.webp'))</code>.</li>\n</ul>\n<hr />\n"
         },
         {
           "type": "heading",
@@ -2506,7 +2506,7 @@
         },
         {
           "type": "text",
-          "html": "<p>While <code>.lower()</code> and <code>.upper()</code> handle standard ASCII and basic Unicode transformations, modern internationalized applications must use <strong><code>.casefold()</code></strong> for caseless string comparisons:</p>\n<ul>\n<li>In German, the lowercase letter <code>&#39;ß&#39;</code> (Eszett) has no direct single uppercase ASCII letter; <code>&#39;ß&#39;.upper()</code> produces <code>&#39;SS&#39;</code>.</li>\n<li><code>&#39;ß&#39;.lower()</code> remains <code>&#39;ß&#39;</code>.</li>\n<li>However, <code>&#39;ß&#39;.casefold()</code> expands to <code>&#39;ss&#39;</code>, matching standard German orthographic equivalence!</li>\n<li><strong>Rule of Thumb:</strong> Use <code>.lower()</code> when displaying formatted text to users; use <code>.casefold()</code> when comparing strings for case-insensitive equality or searching.</li>\n</ul>\n<hr>\n"
+          "html": "<p>While <code>.lower()</code> and <code>.upper()</code> handle standard ASCII and basic Unicode transformations, modern internationalized applications must use <strong><code>.casefold()</code></strong> for caseless string comparisons:</p>\n<ul>\n<li>In German, the lowercase letter <code>'ß'</code> (Eszett) has no direct single uppercase ASCII letter; <code>'ß'.upper()</code> produces <code>'SS'</code>.</li>\n<li><code>'ß'.lower()</code> remains <code>'ß'</code>.</li>\n<li>However, <code>'ß'.casefold()</code> expands to <code>'ss'</code>, matching standard German orthographic equivalence!</li>\n<li><strong>Rule of Thumb:</strong> Use <code>.lower()</code> when displaying formatted text to users; use <code>.casefold()</code> when comparing strings for case-insensitive equality or searching.</li>\n</ul>\n<hr />\n"
         },
         {
           "type": "heading",
@@ -2514,7 +2514,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code>One of the most frequent subtle bugs in Python text parsing is passing a literal space `&#39; &#39;` to `.split()`:\n- **`s.split()` (no argument or `None`):** Splits on contiguous runs of *any* whitespace characters (spaces, tabs, newlines), discarding leading and trailing whitespace automatically.\n  - `&#39;  hello   world  \\n&#39;.split()` -&gt; `[&#39;hello&#39;, &#39;world&#39;]`\n- **`s.split(&#39; &#39;)` (explicit space delimiter):** Splits on *every individual single space*, preserving empty strings!\n  - `&#39;  hello   world  &#39;.split(&#39; &#39;)` -&gt; `[&#39;&#39;, &#39;&#39;, &#39;hello&#39;, &#39;&#39;, &#39;&#39;, &#39;world&#39;, &#39;&#39;, &#39;&#39;]`\n- **Rule:** Never use `.split(&#39; &#39;)` when parsing user input or CLI arguments unless empty space columns represent explicit null values in a delimited protocol.\n\n---\n</code></pre>\n"
+          "html": "<pre><code>One of the most frequent subtle bugs in Python text parsing is passing a literal space `' '` to `.split()`:\n- **`s.split()` (no argument or `None`):** Splits on contiguous runs of *any* whitespace characters (spaces, tabs, newlines), discarding leading and trailing whitespace automatically.\n  - `'  hello   world  \\n'.split()` -&gt; `['hello', 'world']`\n- **`s.split(' ')` (explicit space delimiter):** Splits on *every individual single space*, preserving empty strings!\n  - `'  hello   world  '.split(' ')` -&gt; `['', '', 'hello', '', '', 'world', '', '']`\n- **Rule:** Never use `.split(' ')` when parsing user input or CLI arguments unless empty space columns represent explicit null values in a delimited protocol.\n\n---\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -2526,7 +2526,7 @@
         },
         {
           "type": "text",
-          "html": "<p>When parsing key-value pairs (like HTTP headers <code>Host: api.pylabs.org</code> or env vars <code>DB_PORT=5432</code>), developers often use <code>.split(&#39;:&#39;, 1)</code> or <code>.split(&#39;=&#39;, 1)</code>. However, <code>.partition()</code> is vastly superior for binary delimiters:</p>\n<ol>\n<li><strong><code>.partition(sep)</code></strong>: Always returns a <strong>3-tuple</strong> <code>(head, sep, tail)</code>.<ul>\n<li>If <code>sep</code> is found: <code>head</code> is everything before, <code>sep</code> is the delimiter, and <code>tail</code> is everything after.</li>\n<li>If <code>sep</code> is <strong>not</strong> found: <code>head</code> is the entire string, and <code>sep</code> and <code>tail</code> are empty strings <code>(&#39;&#39;, &#39;&#39;)</code>.</li>\n<li>It <strong>never</strong> raises <code>ValueError</code> from unpack mismatches!</li>\n</ul>\n</li>\n<li><strong><code>.rpartition(sep)</code></strong>: Partitions starting from the rightmost occurrence of <code>sep</code>. Ideal for splitting filenames from extensions (<code>&#39;archive.tar.gz&#39;.rpartition(&#39;.&#39;)</code> -&gt; <code>(&#39;archive.tar&#39;, &#39;.&#39;, &#39;gz&#39;)</code>).</li>\n</ol>\n<pre><code>Visual Comparison: partition() vs split(sep, 1)\n\nInput: &quot;Host: localhost:8080&quot;\n-------------------------------------------------------------------------\nline.partition(&quot;: &quot;)\n   =&gt; (&#39;Host&#39;, &#39;: &#39;, &#39;localhost:8080&#39;)      # Guaranteed 3-tuple! Safe unpacking!\n\nline.split(&quot;: &quot;, 1)\n   =&gt; [&#39;Host&#39;, &#39;localhost:8080&#39;]            # 2-element list.\n\nInput without delimiter: &quot;MalformedHeaderWithoutColon&quot;\n-------------------------------------------------------------------------\nline.partition(&quot;: &quot;)\n   =&gt; (&#39;MalformedHeaderWithoutColon&#39;, &#39;&#39;, &#39;&#39;)  # No crash! Unpacking always succeeds!\n\na, b = line.split(&quot;: &quot;, 1)\n   =&gt; ValueError: not enough values to unpack (expected 2, got 1)  # CRASH!\n</code></pre>\n<hr>\n"
+          "html": "<p>When parsing key-value pairs (like HTTP headers <code>Host: api.pylabs.org</code> or env vars <code>DB_PORT=5432</code>), developers often use <code>.split(':', 1)</code> or <code>.split('=', 1)</code>. However, <code>.partition()</code> is vastly superior for binary delimiters:</p>\n<ol>\n<li><strong><code>.partition(sep)</code></strong>: Always returns a <strong>3-tuple</strong> <code>(head, sep, tail)</code>.<ul>\n<li>If <code>sep</code> is found: <code>head</code> is everything before, <code>sep</code> is the delimiter, and <code>tail</code> is everything after.</li>\n<li>If <code>sep</code> is <strong>not</strong> found: <code>head</code> is the entire string, and <code>sep</code> and <code>tail</code> are empty strings <code>('', '')</code>.</li>\n<li>It <strong>never</strong> raises <code>ValueError</code> from unpack mismatches!</li>\n</ul>\n</li>\n<li><strong><code>.rpartition(sep)</code></strong>: Partitions starting from the rightmost occurrence of <code>sep</code>. Ideal for splitting filenames from extensions (<code>'archive.tar.gz'.rpartition('.')</code> -&gt; <code>('archive.tar', '.', 'gz')</code>).</li>\n</ol>\n<pre><code>Visual Comparison: partition() vs split(sep, 1)\n\nInput: \"Host: localhost:8080\"\n-------------------------------------------------------------------------\nline.partition(\": \")\n   =&gt; ('Host', ': ', 'localhost:8080')      # Guaranteed 3-tuple! Safe unpacking!\n\nline.split(\": \", 1)\n   =&gt; ['Host', 'localhost:8080']            # 2-element list.\n\nInput without delimiter: \"MalformedHeaderWithoutColon\"\n-------------------------------------------------------------------------\nline.partition(\": \")\n   =&gt; ('MalformedHeaderWithoutColon', '', '')  # No crash! Unpacking always succeeds!\n\na, b = line.split(\": \", 1)\n   =&gt; ValueError: not enough values to unpack (expected 2, got 1)  # CRASH!\n</code></pre>\n<hr />\n"
         },
         {
           "type": "heading",
@@ -2577,13 +2577,13 @@
         {
           "type": "note",
           "text": "Output:\n=================================================================\n                    STRUCTURED SERVER LOG PARSER                 \n=================================================================\n[INFO ] Service: auth_service   | Latency: 14ms  \n       Message: User 1042 authenticated successfully\n-----------------------------------------------------------------\n[WARN ] Service: rate_limiter   | Latency: Nonems\n       Message: IP 198.51.100.4 exceeded threshold\n-----------------------------------------------------------------\n[ERROR] Rejected malformed log entry: 'Malformed entry without brackets'\n-----------------------------------------------------------------\n",
-          "html": "<p><strong>Output:</strong><br>=================================================================\n                    STRUCTURED SERVER LOG PARSER                 \n=================================================================\n[INFO ] Service: auth_service   | Latency: 14ms  \n       Message: User 1042 authenticated successfully\n-----------------------------------------------------------------\n[WARN ] Service: rate_limiter   | Latency: Nonems\n       Message: IP 198.51.100.4 exceeded threshold\n-----------------------------------------------------------------\n[ERROR] Rejected malformed log entry: 'Malformed entry without brackets'\n-----------------------------------------------------------------\n</p>",
+          "html": "<p><strong>Output:</strong><br />=================================================================\n                    STRUCTURED SERVER LOG PARSER                 \n=================================================================\n[INFO ] Service: auth_service   | Latency: 14ms  \n       Message: User 1042 authenticated successfully\n-----------------------------------------------------------------\n[WARN ] Service: rate_limiter   | Latency: Nonems\n       Message: IP 198.51.100.4 exceeded threshold\n-----------------------------------------------------------------\n[ERROR] Rejected malformed log entry: 'Malformed entry without brackets'\n-----------------------------------------------------------------\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>This beginner example demonstrates the power of .partition() and .rpartition(). Instead of fragile regexes or error-prone index slicing, .partition(&#39; [&#39;) divides the line into timestamp and the rest. Using .removesuffix(&#39;ms)&#39;) from Python 3.9 cleanly extracts the numeric latency without slicing risks, and .isdigit() guarantees int() coercion will not raise an unhandled exception.</p>\n"
+          "html": "<p>This beginner example demonstrates the power of .partition() and .rpartition(). Instead of fragile regexes or error-prone index slicing, .partition(' [') divides the line into timestamp and the rest. Using .removesuffix('ms)') from Python 3.9 cleanly extracts the numeric latency without slicing risks, and .isdigit() guarantees int() coercion will not raise an unhandled exception.</p>\n"
         },
         {
           "type": "heading",
@@ -2602,13 +2602,13 @@
         {
           "type": "note",
           "text": "Output:\n============================================================\n                HIGH-SPEED NLP TEXT SANITIZER               \n============================================================\nRaw Input Document:\nPyLabs Cloud-DB (v2.4): It's FAST, reliable, & resilient!\n  Cost: $0.00 / month. Über-große Speichergröße inklusive!\n------------------------------------------------------------\nExtracted Clean Tokens (13 items):\n['pylabs', 'clouddb', 'v24', 'its', 'fast', 'reliable', 'resilient', 'cost', '000', 'month', 'übergroße', 'speichergrösse', 'inklusive']\n============================================================\nCorpus Normalization & German Casefold Verified!\n",
-          "html": "<p><strong>Output:</strong><br>============================================================\n                HIGH-SPEED NLP TEXT SANITIZER               \n============================================================\nRaw Input Document:\nPyLabs Cloud-DB (v2.4): It's FAST, reliable, &amp; resilient!\n  Cost: $0.00 / month. Über-große Speichergröße inklusive!\n------------------------------------------------------------\nExtracted Clean Tokens (13 items):\n['pylabs', 'clouddb', 'v24', 'its', 'fast', 'reliable', 'resilient', 'cost', '000', 'month', 'übergroße', 'speichergrösse', 'inklusive']\n============================================================\nCorpus Normalization &amp; German Casefold Verified!\n</p>",
+          "html": "<p><strong>Output:</strong><br />============================================================\n                HIGH-SPEED NLP TEXT SANITIZER               \n============================================================\nRaw Input Document:\nPyLabs Cloud-DB (v2.4): It's FAST, reliable, &amp; resilient!\n  Cost: $0.00 / month. Über-große Speichergröße inklusive!\n------------------------------------------------------------\nExtracted Clean Tokens (13 items):\n['pylabs', 'clouddb', 'v24', 'its', 'fast', 'reliable', 'resilient', 'cost', '000', 'month', 'übergroße', 'speichergrösse', 'inklusive']\n============================================================\nCorpus Normalization &amp; German Casefold Verified!\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>This intermediate example highlights how Python&#39;s built-in string methods can outperform heavy third-party regexes. Calling .casefold() correctly normalizes the German word &#39;Speichergröße&#39; to &#39;speichergrösse&#39;. Compiling a translation table with str.maketrans(&#39;&#39;, &#39;&#39;, string.punctuation) strips all 32 ASCII punctuation characters in a single fast C loop. Finally, .split() collapses all tabs, newlines, and multi-spaces into clean word tokens.</p>\n"
+          "html": "<p>This intermediate example highlights how Python's built-in string methods can outperform heavy third-party regexes. Calling .casefold() correctly normalizes the German word 'Speichergröße' to 'speichergrösse'. Compiling a translation table with str.maketrans('', '', string.punctuation) strips all 32 ASCII punctuation characters in a single fast C loop. Finally, .split() collapses all tabs, newlines, and multi-spaces into clean word tokens.</p>\n"
         },
         {
           "type": "heading",
@@ -2627,13 +2627,13 @@
         {
           "type": "note",
           "text": "Output:\n| PARAMETER                | TYPE         | VALUE                      |\n|:------------------------:|:------------:|:--------------------------:|\n| AUTO_SCALE               | bool         | True                       |\n| CLUSTER_NAME             | str          | pylabs-prod-eu             |\n| MAINTENANCE_MODE         | bool         | False                      |\n| MAX_WORKERS              | int          | 64                         |\n| NODE_COUNT               | int          | 16                         |\n| SSL_STRICT               | bool         | True                       |\n| TELEMETRY_ENDPOINT       | str          | https://telemetry.pylabs.org/v1 |\n",
-          "html": "<p><strong>Output:</strong><br>| PARAMETER                | TYPE         | VALUE                      |\n|:------------------------:|:------------:|:--------------------------:|\n| AUTO_SCALE               | bool         | True                       |\n| CLUSTER_NAME             | str          | pylabs-prod-eu             |\n| MAINTENANCE_MODE         | bool         | False                      |\n| MAX_WORKERS              | int          | 64                         |\n| NODE_COUNT               | int          | 16                         |\n| SSL_STRICT               | bool         | True                       |\n| TELEMETRY_ENDPOINT       | str          | https://telemetry.pylabs.org/v1 |\n</p>",
+          "html": "<p><strong>Output:</strong><br />| PARAMETER                | TYPE         | VALUE                      |\n|:------------------------:|:------------:|:--------------------------:|\n| AUTO_SCALE               | bool         | True                       |\n| CLUSTER_NAME             | str          | pylabs-prod-eu             |\n| MAINTENANCE_MODE         | bool         | False                      |\n| MAX_WORKERS              | int          | 64                         |\n| NODE_COUNT               | int          | 16                         |\n| SSL_STRICT               | bool         | True                       |\n| TELEMETRY_ENDPOINT       | str          | https://telemetry.pylabs.org/v1 |\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>This advanced example illustrates the synergy between string parsing and string presentation. First, .splitlines() cleanly handles cross-platform newlines (\\r\\n and \\n). The combination of .partition(&#39;=&#39;), .strip(), and .strip(&quot;&#39;&quot;) strips formatting noise in constant time. Finally, .ljust() creates precise, fixed-width textual tables without requiring external third-party formatting libraries.</p>\n"
+          "html": "<p>This advanced example illustrates the synergy between string parsing and string presentation. First, .splitlines() cleanly handles cross-platform newlines (\\r\\n and \\n). The combination of .partition('='), .strip(), and .strip(\"'\") strips formatting noise in constant time. Finally, .ljust() creates precise, fixed-width textual tables without requiring external third-party formatting libraries.</p>\n"
         },
         {
           "type": "heading",
@@ -2853,19 +2853,19 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why did 'https://shop.com'.strip('https://') delete the letter 's' from 'shop'?<br><strong>A:</strong> .strip(chars) takes a set of individual characters to remove from either end, NOT a substring or prefix! The characters 'h', 't', 'p', 's', ':', '/' are stripped. Because 's' in 'shop' is in that set, it gets deleted too! To remove a prefix safely, use .removeprefix('https://') introduced in Python 3.9.</p>"
+          "html": "<p><strong>Q:</strong> Why did 'https://shop.com'.strip('https://') delete the letter 's' from 'shop'?<br /><strong>A:</strong> .strip(chars) takes a set of individual characters to remove from either end, NOT a substring or prefix! The characters 'h', 't', 'p', 's', ':', '/' are stripped. Because 's' in 'shop' is in that set, it gets deleted too! To remove a prefix safely, use .removeprefix('https://') introduced in Python 3.9.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> When should I use .partition() instead of .split(sep, 1)?<br><strong>A:</strong> Whenever you expect a binary division (such as key-value pairs or headers) and want to unpack into variables. .partition() guarantees a 3-tuple (head, sep, tail). If the delimiter is missing, it returns (original, '', '') instead of throwing a ValueError: not enough values to unpack like .split().</p>"
+          "html": "<p><strong>Q:</strong> When should I use .partition() instead of .split(sep, 1)?<br /><strong>A:</strong> Whenever you expect a binary division (such as key-value pairs or headers) and want to unpack into variables. .partition() guarantees a 3-tuple (head, sep, tail). If the delimiter is missing, it returns (original, '', '') instead of throwing a ValueError: not enough values to unpack like .split().</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> What is the difference between .isdigit(), .isdecimal(), and .isnumeric()?<br><strong>A:</strong> .isdecimal() is the strictest, matching only base-10 digits (0-9 and non-Latin decimal numerals). .isdigit() includes compatibility digits like superscripts ('²') which crash int(). .isnumeric() is the broadest, including Unicode fractions ('½') and Roman numerals.</p>"
+          "html": "<p><strong>Q:</strong> What is the difference between .isdigit(), .isdecimal(), and .isnumeric()?<br /><strong>A:</strong> .isdecimal() is the strictest, matching only base-10 digits (0-9 and non-Latin decimal numerals). .isdigit() includes compatibility digits like superscripts ('²') which crash int(). .isnumeric() is the broadest, including Unicode fractions ('½') and Roman numerals.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why is .translate() faster than chaining multiple .replace() calls?<br><strong>A:</strong> Every .replace() call scans the string and allocates a brand-new intermediate string in memory. Chaining 5 .replace() calls creates 5 intermediate string copies. .translate() compiles a lookup table in C and performs all character substitutions and deletions in a single pass over the original string buffer.</p>"
+          "html": "<p><strong>Q:</strong> Why is .translate() faster than chaining multiple .replace() calls?<br /><strong>A:</strong> Every .replace() call scans the string and allocates a brand-new intermediate string in memory. Chaining 5 .replace() calls creates 5 intermediate string copies. .translate() compiles a lookup table in C and performs all character substitutions and deletions in a single pass over the original string buffer.</p>"
         }
       ],
       "keyPoints": [
@@ -2923,7 +2923,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A list comprehension is like a recipe card: instead of building a bowl ingredient by ingredient, you state the formula in one elegant sentence.</p>\n<p>A comprehension is a concise syntactic construct derived from mathematical set-builder notation ($S = {x^2 \\mid x \\in \\math</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>A list comprehension is like a recipe card: instead of building a bowl ingredient by ingredient, you state the formula in one elegant sentence.</p>\n<p>A comprehension is a concise syntactic construct derived from mathematical set-builder notation ($S = {x^2 \\mid x \\in \\math</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -2931,7 +2931,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">numbers = [1, 2, 3, 4, 5]\nsquares = [n * n for n in numbers]\nprint(&quot;Squares:&quot;, squares)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">numbers = [1, 2, 3, 4, 5]\nsquares = [n * n for n in numbers]\nprint(\"Squares:\", squares)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -2943,7 +2943,7 @@
         },
         {
           "type": "text",
-          "html": "<p>bb{N}, x &lt; 10}$). It combines iteration, optional filtering, and expression mapping into a single readable line.</p>\n<p>The fundamental anatomy consists of three parts:</p>\n<pre><code>[ output_expression   FOR item IN iterable   IF filter_condition ]\n  ^ Transform/Map       ^ Iteration            ^ Filtering (Optional)\n</code></pre>\n<ol>\n<li>**The Iteration Clause (`f</li>\n</ol>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>bb{N}, x &lt; 10}$). It combines iteration, optional filtering, and expression mapping into a single readable line.</p>\n<p>The fundamental anatomy consists of three parts:</p>\n<pre><code>[ output_expression   FOR item IN iterable   IF filter_condition ]\n  ^ Transform/Map       ^ Iteration            ^ Filtering (Optional)\n</code></pre>\n<ol>\n<li>**The Iteration Clause (`f</li>\n</ol>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -2951,7 +2951,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">numbers = [1, 2, 3, 4, 5]\nsquares = [n * n for n in numbers]\nprint(&quot;Squares:&quot;, squares)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">numbers = [1, 2, 3, 4, 5]\nsquares = [n * n for n in numbers]\nprint(\"Squares:\", squares)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -2963,7 +2963,7 @@
         },
         {
           "type": "text",
-          "html": "<p>or item in iterable<code>):** Traverses the collection just like a standard </code>for<code> loop. 2. **The Filter Clause (</code>if condition<code>):** Evaluates a boolean expression per item. If </code>False<code>, the item is discarded before reaching the output expression. 3. **The Output Expression (</code>output_expression`):** The final value computed and placed into the resulting collection.</p>\n<hr>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>or item in iterable<code>):** Traverses the collection just like a standard </code>for<code> loop. 2. **The Filter Clause (</code>if condition<code>):** Evaluates a boolean expression per item. If </code>False<code>, the item is discarded before reaching the output expression. 3. **The Output Expression (</code>output_expression`):** The final value computed and placed into the resulting collection.</p>\n<hr />\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -2971,7 +2971,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">numbers = [1, 2, 3, 4, 5]\nsquares = [n * n for n in numbers]\nprint(&quot;Squares:&quot;, squares)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">numbers = [1, 2, 3, 4, 5]\nsquares = [n * n for n in numbers]\nprint(\"Squares:\", squares)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -3015,7 +3015,7 @@
         },
         {
           "type": "text",
-          "html": "<p>lly deduplicate elements:</p>\n<pre><code class=\"language-python\">emails = [&quot;alice@pylabs.org&quot;, &quot;bob@pylabs.org&quot;, &quot;alice@pylabs.org&quot;]\nunique_domains = {e.split(&quot;@&quot;)[1] for e in emails}\n</code></pre>\n"
+          "html": "<p>lly deduplicate elements:</p>\n<pre><code class=\"language-python\">emails = [\"alice@pylabs.org\", \"bob@pylabs.org\", \"alice@pylabs.org\"]\nunique_domains = {e.split(\"@\")[1] for e in emails}\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -3031,7 +3031,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Dict comprehensions use curly braces with a key-value colon pair <code>key_expr: value_expr</code>:</p>\n<pre><code class=\"language-python\">stock = {&quot;apple&quot;: 15, &quot;banana&quot;: 0, &quot;cherry&quot;: 42}\nin_stock = {item: count for item, count in stock.items() if count &gt; 0}\n</code></pre>\n"
+          "html": "<p>Dict comprehensions use curly braces with a key-value colon pair <code>key_expr: value_expr</code>:</p>\n<pre><code class=\"language-python\">stock = {\"apple\": 15, \"banana\": 0, \"cherry\": 42}\nin_stock = {item: count for item, count in stock.items() if count &gt; 0}\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -3047,7 +3047,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A major source of confusion is where to place <code>if</code> statements:</p>\n<ol>\n<li><strong>Filtering (discarding items):</strong> The <code>if</code> goes at the <strong>END</strong>.<pre><code class=\"language-python\">evens = [x for x in range(10) if x % 2 == 0]  # [0, 2, 4, 6, 8]\n</code></pre>\n</li>\n<li><strong>Value Transformation (ternary <code>a if cond else b</code>):</strong> The expression goes at the <strong>BEGINNING</strong>.<pre><code class=\"language-python\">labels = [&quot;even&quot; if x % 2 == 0 else &quot;odd&quot; for x in range(5)]\n# [&#39;even&#39;, &#39;odd&#39;, &#39;even&#39;, &#39;odd&#39;, &#39;even&#39;]\n</code></pre>\n</li>\n<li><strong>Combining Both:</strong> You can transform values AND filter items simultaneously:<pre><code class=\"language-python\"># Filter positive numbers, then label them:\nresults = [&quot;high&quot; if x &gt; 50 else &quot;low&quot; for x in data if x &gt; 0]\n</code></pre>\n</li>\n</ol>\n<hr>\n"
+          "html": "<p>A major source of confusion is where to place <code>if</code> statements:</p>\n<ol>\n<li><strong>Filtering (discarding items):</strong> The <code>if</code> goes at the <strong>END</strong>.<pre><code class=\"language-python\">evens = [x for x in range(10) if x % 2 == 0]  # [0, 2, 4, 6, 8]\n</code></pre>\n</li>\n<li><strong>Value Transformation (ternary <code>a if cond else b</code>):</strong> The expression goes at the <strong>BEGINNING</strong>.<pre><code class=\"language-python\">labels = [\"even\" if x % 2 == 0 else \"odd\" for x in range(5)]\n# ['even', 'odd', 'even', 'odd', 'even']\n</code></pre>\n</li>\n<li><strong>Combining Both:</strong> You can transform values AND filter items simultaneously:<pre><code class=\"language-python\"># Filter positive numbers, then label them:\nresults = [\"high\" if x &gt; 50 else \"low\" for x in data if x &gt; 0]\n</code></pre>\n</li>\n</ol>\n<hr />\n"
         },
         {
           "type": "heading",
@@ -3150,13 +3150,13 @@
         {
           "type": "note",
           "text": "Output:\n============================================================\n              PROMOTIONAL ELECTRONICS MARKDOWN              \n============================================================\n[P101] Wireless Mouse            -> Sale: $26.99\n[P105] 4K Monitor                -> Sale: $288.00\n------------------------------------------------------------\nStock Inventory Lookup Dictionary:\n{'P101': 14, 'P102': 0, 'P103': 5, 'P104': 0, 'P105': 8}\n============================================================\n",
-          "html": "<p><strong>Output:</strong><br>============================================================\n              PROMOTIONAL ELECTRONICS MARKDOWN              \n============================================================\n[P101] Wireless Mouse            -&gt; Sale: $26.99\n[P105] 4K Monitor                -&gt; Sale: $288.00\n------------------------------------------------------------\nStock Inventory Lookup Dictionary:\n{'P101': 14, 'P102': 0, 'P103': 5, 'P104': 0, 'P105': 8}\n============================================================\n</p>",
+          "html": "<p><strong>Output:</strong><br />============================================================\n              PROMOTIONAL ELECTRONICS MARKDOWN              \n============================================================\n[P101] Wireless Mouse            -&gt; Sale: $26.99\n[P105] 4K Monitor                -&gt; Sale: $288.00\n------------------------------------------------------------\nStock Inventory Lookup Dictionary:\n{'P101': 14, 'P102': 0, 'P103': 5, 'P104': 0, 'P105': 8}\n============================================================\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>This beginner example demonstrates real-world data filtering and projection. The list comprehension filters elements using the compound condition <code>if p[&#39;category&#39;] == &#39;Electronics&#39; and p[&#39;stock&#39;] &gt; 0</code>, transforming the matching items into lightweight summary dictionaries. The second step uses a dict comprehension <code>{p[&#39;id&#39;]: p[&#39;stock&#39;] for p in inventory}</code> to create an $O(1)$ constant-time inventory lookup table in a single clean statement.</p>\n"
+          "html": "<p>This beginner example demonstrates real-world data filtering and projection. The list comprehension filters elements using the compound condition <code>if p['category'] == 'Electronics' and p['stock'] &gt; 0</code>, transforming the matching items into lightweight summary dictionaries. The second step uses a dict comprehension <code>{p['id']: p['stock'] for p in inventory}</code> to create an $O(1)$ constant-time inventory lookup table in a single clean statement.</p>\n"
         },
         {
           "type": "heading",
@@ -3175,7 +3175,7 @@
         {
           "type": "note",
           "text": "Output:\n=================================================================\n                   SEARCH ENGINE INVERTED INDEX                  \n=================================================================\nTotal Unique Keywords Indexed: 14\n-----------------------------------------------------------------\nKeyword 'python    ' appears in documents: ['doc1', 'doc2', 'doc3']\nKeyword 'fast      ' appears in documents: ['doc1', 'doc2', 'doc3']\nKeyword 'data      ' appears in documents: ['doc2']\nKeyword 'speed     ' appears in documents: ['doc3']\nKeyword 'rust      ' appears in documents: ['doc3']\n=================================================================\n",
-          "html": "<p><strong>Output:</strong><br>=================================================================\n                   SEARCH ENGINE INVERTED INDEX                  \n=================================================================\nTotal Unique Keywords Indexed: 14\n-----------------------------------------------------------------\nKeyword 'python    ' appears in documents: ['doc1', 'doc2', 'doc3']\nKeyword 'fast      ' appears in documents: ['doc1', 'doc2', 'doc3']\nKeyword 'data      ' appears in documents: ['doc2']\nKeyword 'speed     ' appears in documents: ['doc3']\nKeyword 'rust      ' appears in documents: ['doc3']\n=================================================================\n</p>",
+          "html": "<p><strong>Output:</strong><br />=================================================================\n                   SEARCH ENGINE INVERTED INDEX                  \n=================================================================\nTotal Unique Keywords Indexed: 14\n-----------------------------------------------------------------\nKeyword 'python    ' appears in documents: ['doc1', 'doc2', 'doc3']\nKeyword 'fast      ' appears in documents: ['doc1', 'doc2', 'doc3']\nKeyword 'data      ' appears in documents: ['doc2']\nKeyword 'speed     ' appears in documents: ['doc3']\nKeyword 'rust      ' appears in documents: ['doc3']\n=================================================================\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -3200,13 +3200,13 @@
         {
           "type": "note",
           "text": "Output:\n=================================================================\n          RELATIONAL JOIN & MATRIX TRANSPOSITION ENGINE          \n=================================================================\nJoined Order Records:\nOrder #501 | Buyer: Alice    (Admin ) | Total: $125.50\nOrder #502 | Buyer: Bob      (Editor) | Total: $45.00\nOrder #503 | Buyer: Alice    (Admin ) | Total: $300.00\n-----------------------------------------------------------------\nOriginal Matrix (3x4):\n  [1, 2, 3, 4]\n  [5, 6, 7, 8]\n  [9, 10, 11, 12]\nTransposed Matrix (4x3):\n  [1, 5, 9]\n  [2, 6, 10]\n  [3, 7, 11]\n  [4, 8, 12]\n=================================================================\n",
-          "html": "<p><strong>Output:</strong><br>=================================================================\n          RELATIONAL JOIN &amp; MATRIX TRANSPOSITION ENGINE          \n=================================================================\nJoined Order Records:\nOrder #501 | Buyer: Alice    (Admin ) | Total: $125.50\nOrder #502 | Buyer: Bob      (Editor) | Total: $45.00\nOrder #503 | Buyer: Alice    (Admin ) | Total: $300.00\n-----------------------------------------------------------------\nOriginal Matrix (3x4):\n  [1, 2, 3, 4]\n  [5, 6, 7, 8]\n  [9, 10, 11, 12]\nTransposed Matrix (4x3):\n  [1, 5, 9]\n  [2, 6, 10]\n  [3, 7, 11]\n  [4, 8, 12]\n=================================================================\n</p>",
+          "html": "<p><strong>Output:</strong><br />=================================================================\n          RELATIONAL JOIN &amp; MATRIX TRANSPOSITION ENGINE          \n=================================================================\nJoined Order Records:\nOrder #501 | Buyer: Alice    (Admin ) | Total: $125.50\nOrder #502 | Buyer: Bob      (Editor) | Total: $45.00\nOrder #503 | Buyer: Alice    (Admin ) | Total: $300.00\n-----------------------------------------------------------------\nOriginal Matrix (3x4):\n  [1, 2, 3, 4]\n  [5, 6, 7, 8]\n  [9, 10, 11, 12]\nTransposed Matrix (4x3):\n  [1, 5, 9]\n  [2, 6, 10]\n  [3, 7, 11]\n  [4, 8, 12]\n=================================================================\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>This advanced example showcases relational data modeling and linear algebra transformations. The inner join performs a fast $O(1)$ dictionary lookup <code>user_index[o[&#39;user_id&#39;]]</code> while filtering orphan records (<code>if o[&#39;user_id&#39;] in user_index</code>) in a single pass. For matrix transposition, the nested list comprehension swaps dimensions: the outer loop runs across column indices <code>0..3</code>, while the inner comprehension constructs each new row by sampling <code>row[col_idx]</code> across all source rows.</p>\n"
+          "html": "<p>This advanced example showcases relational data modeling and linear algebra transformations. The inner join performs a fast $O(1)$ dictionary lookup <code>user_index[o['user_id']]</code> while filtering orphan records (<code>if o['user_id'] in user_index</code>) in a single pass. For matrix transposition, the nested list comprehension swaps dimensions: the outer loop runs across column indices <code>0..3</code>, while the inner comprehension constructs each new row by sampling <code>row[col_idx]</code> across all source rows.</p>\n"
         },
         {
           "type": "heading",
@@ -3426,19 +3426,19 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why does [x if x > 0 for x in nums] raise a SyntaxError?<br><strong>A:</strong> When an 'if' appears before the 'for' keyword, Python expects an inline conditional expression (ternary operator) which strictly requires an 'else' clause: [x if x > 0 else 0 for x in nums]. If you want to filter out items without providing a replacement value, the 'if' must be placed after the 'for' clause: [x for x in nums if x > 0].</p>"
+          "html": "<p><strong>Q:</strong> Why does [x if x &gt; 0 for x in nums] raise a SyntaxError?<br /><strong>A:</strong> When an 'if' appears before the 'for' keyword, Python expects an inline conditional expression (ternary operator) which strictly requires an 'else' clause: [x if x &gt; 0 else 0 for x in nums]. If you want to filter out items without providing a replacement value, the 'if' must be placed after the 'for' clause: [x for x in nums if x &gt; 0].</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> When should I use a generator expression instead of a list comprehension?<br><strong>A:</strong> Use a generator expression when you only need to iterate over the items once (e.g. passing to sum(), min(), max(), or inside a for loop) or when working with very large datasets. List comprehensions allocate the entire list in RAM at once (O(N) memory), while generator expressions yield items on demand (O(1) memory).</p>"
+          "html": "<p><strong>Q:</strong> When should I use a generator expression instead of a list comprehension?<br /><strong>A:</strong> Use a generator expression when you only need to iterate over the items once (e.g. passing to sum(), min(), max(), or inside a for loop) or when working with very large datasets. List comprehensions allocate the entire list in RAM at once (O(N) memory), while generator expressions yield items on demand (O(1) memory).</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why is grid = [[0] * 3] * 3 considered a dangerous bug?<br><strong>A:</strong> List multiplication on nested lists duplicates references to the single inner list object. If you modify grid[0][0] = 1, every row reflects the change because grid[0], grid[1], and grid[2] point to the exact same list in memory. Use [[0 for _ in range(3)] for _ in range(3)] to create separate, independent row lists.</p>"
+          "html": "<p><strong>Q:</strong> Why is grid = [[0] * 3] * 3 considered a dangerous bug?<br /><strong>A:</strong> List multiplication on nested lists duplicates references to the single inner list object. If you modify grid[0][0] = 1, every row reflects the change because grid[0], grid[1], and grid[2] point to the exact same list in memory. Use [[0 for _ in range(3)] for _ in range(3)] to create separate, independent row lists.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Are comprehensions faster than traditional for loops with .append()?<br><strong>A:</strong> Yes. Comprehensions avoid the overhead of repeated attribute lookups (.append) on each iteration. Furthermore, CPython pre-allocates list capacity and runs the loop in optimized C bytecode. In Python 3.12 (PEP 709), comprehensions are inlined directly into bytecode frames, eliminating function call overhead.</p>"
+          "html": "<p><strong>Q:</strong> Are comprehensions faster than traditional for loops with .append()?<br /><strong>A:</strong> Yes. Comprehensions avoid the overhead of repeated attribute lookups (.append) on each iteration. Furthermore, CPython pre-allocates list capacity and runs the loop in optimized C bytecode. In Python 3.12 (PEP 709), comprehensions are inlined directly into bytecode frames, eliminating function call overhead.</p>"
         }
       ],
       "keyPoints": [
