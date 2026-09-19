@@ -91,7 +91,7 @@ export default async function LessonPage({
 
   if (isV3) {
     return (
-      <article className="mx-auto max-w-5xl">
+      <article className="mx-auto max-w-[960px]">
         <Crumbs
           items={[
             { label: "Course", href: "/course" },

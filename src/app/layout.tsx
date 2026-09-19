@@ -151,6 +151,15 @@ export default async function RootLayout({
       data-scroll-behavior="smooth"
     >
       <head>
+        <script
+          type="application/ld+json"
+          nonce={nonce}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </head>
+      <body
+        className="flex min-h-dvh flex-col antialiased dot-grid-bg"
+      >
         <Script
           id="pylabs-font-preferences"
           strategy="beforeInteractive"
@@ -170,15 +179,6 @@ export default async function RootLayout({
 }catch(e){}})();`,
           }}
         />
-        <script
-          type="application/ld+json"
-          nonce={nonce}
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-      </head>
-      <body
-        className="flex min-h-dvh flex-col antialiased dot-grid-bg"
-      >
         <FontSizeProvider
           initialScale={initialScale}
           accountPreferences={accountPreferences}
