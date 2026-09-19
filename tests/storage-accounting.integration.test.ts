@@ -7,6 +7,7 @@ import {applyLocalMigrations} from "../script/migrations";
 
 vi.mock("server-only",()=>({}));
 vi.mock("@/lib/session",()=>({currentUser:async()=>({id:userId,role:"learner"})}));
+vi.mock("@/lib/rate-limit",()=>({enforceRateLimit:async()=>true}));
 const state=vi.hoisted(()=>({bucket:undefined as unknown}));
 vi.mock("@opennextjs/cloudflare",()=>({getCloudflareContext:()=>({env:{BUCKET:state.bucket}})}));
 

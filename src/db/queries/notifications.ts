@@ -3,7 +3,8 @@ import "server-only";
 import { cache } from "react";
 import { rawAll, rawGet, rawBatch, rawRun, getDb } from "@/db/client";
 import { notifications } from "@/db/schema";
-import { recordNotificationView } from "@/lib/xp/service";
+import { recordNotificationView, recordXpEvent } from "@/lib/xp/service";
+import { XP_VALUES } from "@/lib/xp/contracts";
 
 /* ----------------------------------------------------------- notifications */
 
@@ -239,18 +240,7 @@ export async function markNotificationAsRead(
  * Marks all notifications currently visible to the user as read.
  */
 export async function markAllNotificationsAsRead(userId: number): Promise<void> {
-  const unreadRows = await rawAll<{ id: number }>(
-    `SELECT n.id
-     FROM notifications n
-     WHERE (n.user_id IS NULL OR n.user_id = ?)
-       AND NOT EXISTS (
-         SELECT 1 FROM notification_reads nr
-         WHERE nr.notification_id = n.id AND nr.user_id = ?
-       )`,
-    userId,
-    userId,
-  );
-
+  const stamp = Date.now();
   await rawRun(
     `INSERT INTO notification_reads (notification_id, user_id, read_at)
      SELECT n.id, ?, ?
@@ -261,13 +251,36 @@ export async function markAllNotificationsAsRead(userId: number): Promise<void> 
          WHERE nr.notification_id = n.id AND nr.user_id = ?
        )`,
     userId,
-    Date.now(),
+    stamp,
     userId,
     userId,
   );
 
-  for (const row of unreadRows) {
-    await recordNotificationView(userId, row.id);
+  // One set-based XP claim instead of one write per notification. Only
+  // never-claimed notifications insert, so totals match the old loop exactly
+  // while repeat calls award nothing. Single reads keep per-row XP events.
+  const claimed = await rawRun(
+    `INSERT INTO user_notification_xp (user_id, notification_id, xp_awarded, created_at)
+     SELECT ?, n.id, ?, ?
+     FROM notifications n
+     WHERE (n.user_id IS NULL OR n.user_id = ?)
+       AND NOT EXISTS (
+         SELECT 1 FROM user_notification_xp x
+         WHERE x.notification_id = n.id AND x.user_id = ?
+       )`,
+    userId,
+    XP_VALUES.NOTIFICATION_VIEW,
+    stamp,
+    userId,
+    userId,
+  );
+  if (claimed > 0) {
+    await recordXpEvent(userId, {
+      amount: claimed * XP_VALUES.NOTIFICATION_VIEW,
+      source: "notification",
+      targetId: null,
+      detail: `Marked ${claimed} notification${claimed === 1 ? "" : "s"} as read`,
+    });
   }
 }
 

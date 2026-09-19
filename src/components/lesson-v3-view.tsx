@@ -811,10 +811,10 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
               type="button"
               aria-pressed={tableMode === "cards"}
               onClick={() => setTableMode("cards")}
-              className={`px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${focusRing} ${
+              className={`px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border ${focusRing} ${
                 tableMode === "cards"
-                  ? "bg-card text-foreground shadow-xs border border-border/80 font-bold"
-                  : "text-muted-fg hover:text-foreground hover:bg-card/50"
+                  ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
+                  : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
               }`}
             >
               Interactive Focus
@@ -823,10 +823,10 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
               type="button"
               aria-pressed={tableMode === "table"}
               onClick={() => setTableMode("table")}
-              className={`px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${focusRing} ${
+              className={`px-3.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border ${focusRing} ${
                 tableMode === "table"
-                  ? "bg-card text-foreground shadow-xs border border-border/80 font-bold"
-                  : "text-muted-fg hover:text-foreground hover:bg-card/50"
+                  ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
+                  : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
               }`}
             >
               Full Comparison Table
@@ -1064,10 +1064,10 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
                 type="button"
                 aria-pressed={cpythonMode === "stepper"}
                 onClick={() => setCpythonMode("stepper")}
-                className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${focusRing} ${
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border ${focusRing} ${
                   cpythonMode === "stepper"
-                    ? "bg-card text-foreground shadow-xs font-bold"
-                    : "text-muted-fg hover:text-foreground"
+                    ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
+                    : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
                 }`}
               >
                 Interactive Stepper
@@ -1076,10 +1076,10 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
                 type="button"
                 aria-pressed={cpythonMode === "flow"}
                 onClick={() => setCpythonMode("flow")}
-                className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${focusRing} ${
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border ${focusRing} ${
                   cpythonMode === "flow"
-                    ? "bg-card text-foreground shadow-xs font-bold"
-                    : "text-muted-fg hover:text-foreground"
+                    ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
+                    : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
                 }`}
               >
                 Complete 4-Stage Flow

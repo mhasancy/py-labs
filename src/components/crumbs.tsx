@@ -1,12 +1,16 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { ChevronRight } from "lucide-react";
 import { canonicalUrl } from "@/lib/seo";
 
-export function Crumbs({
+export async function Crumbs({
   items,
 }: {
   items: { label: string; href?: string }[];
 }) {
+  // Middleware mints a per-response CSP nonce; without it this script is
+  // blocked in production and the rich result silently disappears.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   // Mirrors the visible trail as BreadcrumbList structured data so every
   // content page using Crumbs (lessons, modules, reference, cheatsheets,
   // practice) carries crawler-readable hierarchy with zero per-page edits.
@@ -25,6 +29,7 @@ export function Crumbs({
     <>
     <script
       type="application/ld+json"
+      nonce={nonce}
       dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
     />
     <nav

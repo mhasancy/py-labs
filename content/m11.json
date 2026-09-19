@@ -21,7 +21,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A regular expression is like a fingerprint scanner: you define a template, and it instantly searches millions of pages for matching prints.</p>\n<p>Master the fundamentals of text pattern matching using Python&#39;s built-in re module. Learn raw string notation (r&#39;...&#39;), core search primitives (re.search, re.match, re.fullmatch), character classes, greedy vs non-greedy quantifiers, pattern precompilation via re.compile(), and the Match object API.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>A regular expression is like a fingerprint scanner: you define a template, and it instantly searches millions of pages for matching prints.</p>\n<p>Master the fundamentals of text pattern matching using Python's built-in re module. Learn raw string notation (r'...'), core search primitives (re.search, re.match, re.fullmatch), character classes, greedy vs non-greedy quantifiers, pattern precompilation via re.compile(), and the Match object API.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -29,7 +29,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">import re\ntext = &quot;Order ID: 98452 confirmed&quot;\nmatch = re.search(r&quot;\\d+&quot;, text)\nif match:\n    print(&quot;Found ID:&quot;, match.group())\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">import re\ntext = \"Order ID: 98452 confirmed\"\nmatch = re.search(r\"\\d+\", text)\nif match:\n    print(\"Found ID:\", match.group())\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -41,7 +41,7 @@
         },
         {
           "type": "text",
-          "html": "<p>provided by the standard library <strong><code>re</code></strong> module.</p><h4>Why Raw Strings (<code>r\"...\"</code>) Are Mandatory:</h4><p>Python strings process escape sequences like <code>\\n</code> (newline) and <code>\\t</code> (tab). In regex, backslashes denote special character classes like <code>\\d</code> (digit) and <code>\\b</code> (word boundary). Without raw string notation, you would have to write <code>\\d</code> to escape the backslash for the Python string parser before the regex engine sees it. <strong>Always use raw strings <code>r\"...\"</code> for regular expressions</strong>.</p><h4>The Three Primary Search Functions:</h4><table><thead><tr><th>Function</th><th>Matching Scope</th><th>Return Value</th></tr></thead><tbody><tr><td><strong><code>re.search(pat, s)</code></strong></td><td>Scans entire string for the <strong>first</strong> occurrence.</td><td><code>Match</code> object or <code>None</code></td></tr><tr><td><strong><code>re.match(pat, s)</code></strong></td><td>Checks <strong>only at index 0</strong> (start of string).</td><td><code>Match</code> object or <code>None</code></td></tr><tr><td><strong><code>re.fullmatch(pat, s)</code></strong></td><td>Requires the <strong>entire string</strong> to match.</td><td><code>Match</code> object or <code>None</code></td></tr></tbody></table></p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n<h1></h1>\n"
+          "html": "<p>provided by the standard library <strong><code>re</code></strong> module.</p><h4>Why Raw Strings (<code>r\"...\"</code>) Are Mandatory:</h4><p>Python strings process escape sequences like <code>\\n</code> (newline) and <code>\\t</code> (tab). In regex, backslashes denote special character classes like <code>\\d</code> (digit) and <code>\\b</code> (word boundary). Without raw string notation, you would have to write <code>\\d</code> to escape the backslash for the Python string parser before the regex engine sees it. <strong>Always use raw strings <code>r\"...\"</code> for regular expressions</strong>.</p><h4>The Three Primary Search Functions:</h4><table><thead><tr><th>Function</th><th>Matching Scope</th><th>Return Value</th></tr></thead><tbody><tr><td><strong><code>re.search(pat, s)</code></strong></td><td>Scans entire string for the <strong>first</strong> occurrence.</td><td><code>Match</code> object or <code>None</code></td></tr><tr><td><strong><code>re.match(pat, s)</code></strong></td><td>Checks <strong>only at index 0</strong> (start of string).</td><td><code>Match</code> object or <code>None</code></td></tr><tr><td><strong><code>re.fullmatch(pat, s)</code></strong></td><td>Requires the <strong>entire string</strong> to match.</td><td><code>Match</code> object or <code>None</code></td></tr></tbody></table><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n<h1></h1>\n"
         },
         {
           "type": "heading",
@@ -57,7 +57,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">import re\ntext = &quot;Order ID: 98452 confirmed&quot;\nmatch = re.search(r&quot;\\d+&quot;, text)\nif match:\n    print(&quot;Found ID:&quot;, match.group())\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">import re\ntext = \"Order ID: 98452 confirmed\"\nmatch = re.search(r\"\\d+\", text)\nif match:\n    print(\"Found ID:\", match.group())\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -124,7 +124,7 @@
         {
           "type": "note",
           "text": "Output:\nSearch found: ERROR\nMatch at start (ERROR): None\nMatch at start (date): True\nFullmatch 94103: True\nFullmatch 94103-ext: False",
-          "html": "<p><strong>Output:</strong><br>Search found: ERROR\nMatch at start (ERROR): None\nMatch at start (date): True\nFullmatch 94103: True\nFullmatch 94103-ext: False</p>",
+          "html": "<p><strong>Output:</strong><br />Search found: ERROR\nMatch at start (ERROR): None\nMatch at start (date): True\nFullmatch 94103: True\nFullmatch 94103-ext: False</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -149,7 +149,7 @@
         {
           "type": "note",
           "text": "Output:\nUsername: ada_lovelace\nIP Address: 192.168.1.50\nTimestamp: 08:30",
-          "html": "<p><strong>Output:</strong><br>Username: ada_lovelace\nIP Address: 192.168.1.50\nTimestamp: 08:30</p>",
+          "html": "<p><strong>Output:</strong><br />Username: ada_lovelace\nIP Address: 192.168.1.50\nTimestamp: 08:30</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -174,7 +174,7 @@
         {
           "type": "note",
           "text": "Output:\nValid UUIDs: ['123e4567-e89b-12d3-a456-426614174000', 'c9bf9e57-1685-4c89-bafb-ff5af830be8a']\nFound '200' at span (17, 20) in 'Status: OK (HTTP 200)'\nVerified slice: text[17:20] -> '200' ",
-          "html": "<p><strong>Output:</strong><br>Valid UUIDs: ['123e4567-e89b-12d3-a456-426614174000', 'c9bf9e57-1685-4c89-bafb-ff5af830be8a']\nFound '200' at span (17, 20) in 'Status: OK (HTTP 200)'\nVerified slice: text[17:20] -&gt; '200' </p>",
+          "html": "<p><strong>Output:</strong><br />Valid UUIDs: ['123e4567-e89b-12d3-a456-426614174000', 'c9bf9e57-1685-4c89-bafb-ff5af830be8a']\nFound '200' at span (17, 20) in 'Status: OK (HTTP 200)'\nVerified slice: text[17:20] -&gt; '200' </p>",
           "variant": "success",
           "tone": "good"
         },
@@ -352,7 +352,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Lookarounds are like a sniper scope: targeting text only when it is immediately preceded or followed by a specific security code.</p>\n<p>Master advanced text parsing and transformation with Python&#39;s re module. Explore capturing and non-capturing groups, named groups (?P<name>...), stream extraction with finditer(), dynamic substitutions with re.sub() callables and backreferences, and self-documenting verbose regex with re.VERBOSE.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>Lookarounds are like a sniper scope: targeting text only when it is immediately preceded or followed by a specific security code.</p>\n<p>Master advanced text parsing and transformation with Python's re module. Explore capturing and non-capturing groups, named groups (?P...), stream extraction with finditer(), dynamic substitutions with re.sub() callables and backreferences, and self-documenting verbose regex with re.VERBOSE.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -368,7 +368,7 @@
         },
         {
           "type": "text",
-          "html": "<p>card_info = &quot;Account: 4532-8899-1234-5678&quot;\nredacted = re.sub(r&quot;\\d{4}-\\d{4}-\\d{4}-&quot;, &quot;XXXX-XXXX-XXXX-&quot;, card_info)\nprint(&quot;Redacted:&quot;, redacted)</p>\n<pre><code></code></pre>\n"
+          "html": "<p>card_info = \"Account: 4532-8899-1234-5678\"\nredacted = re.sub(r\"\\d{4}-\\d{4}-\\d{4}-\", \"XXXX-XXXX-XXXX-\", card_info)\nprint(\"Redacted:\", redacted)</p>\n<pre><code></code></pre>\n"
         },
         {
           "type": "heading",
@@ -380,7 +380,7 @@
         },
         {
           "type": "text",
-          "html": "<p>..)</code> define capturing groups that can be accessed by numerical index via <code>match.group(n)</code>.</p><h4>Named Capture Groups:</h4><p>Relying on numerical indices (like <code>match.group(3)</code>) is brittle when regex patterns evolve. Python provides <strong>named capture groups</strong> using the syntax <code>(?P&lt;name&gt;...)</code>. You can retrieve named groups via <code>match.group('name')</code> or convert all captures into a Python dictionary with <strong><code>match.groupdict()</code></strong>.</p></p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>..) define capturing groups that can be accessed by numerical index via <code>match.group(n)</code>.</p><h4>Named Capture Groups:</h4><p>Relying on numerical indices (like <code>match.group(3)</code>) is brittle when regex patterns evolve. Python provides <strong>named capture groups</strong> using the syntax <code>(?P&lt;name&gt;...)</code>. You can retrieve named groups via <code>match.group('name')</code> or convert all captures into a Python dictionary with <strong><code>match.groupdict()</code></strong>.</p><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -396,7 +396,7 @@
         },
         {
           "type": "text",
-          "html": "<p>card_info = &quot;Account: 4532-8899-1234-5678&quot;\nredacted = re.sub(r&quot;\\d{4}-\\d{4}-\\d{4}-&quot;, &quot;XXXX-XXXX-XXXX-&quot;, card_info)\nprint(&quot;Redacted:&quot;, redacted)</p>\n<pre><code></code></pre>\n"
+          "html": "<p>card_info = \"Account: 4532-8899-1234-5678\"\nredacted = re.sub(r\"\\d{4}-\\d{4}-\\d{4}-\", \"XXXX-XXXX-XXXX-\", card_info)\nprint(\"Redacted:\", redacted)</p>\n<pre><code></code></pre>\n"
         },
         {
           "type": "heading",
@@ -408,7 +408,7 @@
         },
         {
           "type": "text",
-          "html": "<p>When scanning text containing multiple occurrences of a pattern, Python provides two tools:</p><ul><li><strong><code>re.findall(pat, string)</code>:</strong> Scans the string and returns a <strong>list of strings</strong> (or tuples of strings if groups are present). It materializes the entire list in memory.</li><li><strong><code>re.finditer(pat, string)</code>:</strong> Returns an <strong>iterator of Match objects</strong>. Each Match object retains it"
+          "html": "<p>When scanning text containing multiple occurrences of a pattern, Python provides two tools:</p><ul><li><strong><code>re.findall(pat, string)</code>:</strong> Scans the string and returns a <strong>list of strings</strong> (or tuples of strings if groups are present). It materializes the entire list in memory.</li><li><strong><code>re.finditer(pat, string)</code>:</strong> Returns an <strong>iterator of Match objects</strong>. Each Match object retains it</li></ul>"
         },
         {
           "type": "heading",
@@ -420,7 +420,7 @@
         },
         {
           "type": "text",
-          "html": "<p>s slice indices (<code>start()</code>, <code>end()</code>, <code>span()</code>) and capture group metadata, evaluated lazily.</li></ul></p>\n"
+          "html": "<p>s slice indices (<code>start()</code>, <code>end()</code>, <code>span()</code>) and capture group metadata, evaluated lazily.</p>\n"
         },
         {
           "type": "heading",
@@ -475,7 +475,7 @@
         {
           "type": "note",
           "text": "Output:\nParsed Dictionary: {'date': '2026-09-17', 'time': '14:32:01', 'ip': '10.0.0.15', 'status': '500', 'message': 'DB_TIMEOUT'}\nExtracted IP: 10.0.0.15\nStatus Code: 500",
-          "html": "<p><strong>Output:</strong><br>Parsed Dictionary: {'date': '2026-09-17', 'time': '14:32:01', 'ip': '10.0.0.15', 'status': '500', 'message': 'DB_TIMEOUT'}\nExtracted IP: 10.0.0.15\nStatus Code: 500</p>",
+          "html": "<p><strong>Output:</strong><br />Parsed Dictionary: {'date': '2026-09-17', 'time': '14:32:01', 'ip': '10.0.0.15', 'status': '500', 'message': 'DB_TIMEOUT'}\nExtracted IP: 10.0.0.15\nStatus Code: 500</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -500,7 +500,7 @@
         {
           "type": "note",
           "text": "Output:\nCPU Readings (value, span): [(45.2, (0, 9)), (89.0, (20, 29))]",
-          "html": "<p><strong>Output:</strong><br>CPU Readings (value, span): [(45.2, (0, 9)), (89.0, (20, 29))]</p>",
+          "html": "<p><strong>Output:</strong><br />CPU Readings (value, span): [(45.2, (0, 9)), (89.0, (20, 29))]</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -525,7 +525,7 @@
         {
           "type": "note",
           "text": "Output:\nUser: engineer.lead\nDomain: pylabs\nTLD: dev",
-          "html": "<p><strong>Output:</strong><br>User: engineer.lead\nDomain: pylabs\nTLD: dev</p>",
+          "html": "<p><strong>Output:</strong><br />User: engineer.lead\nDomain: pylabs\nTLD: dev</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -662,7 +662,7 @@
         },
         {
           "type": "text",
-          "html": "<ul><li>Named capture groups (?P<name>...) decouple group extraction from fragile numerical indices.</li><li>match.groupdict() converts all named capture groups into a standard Python dictionary.</li><li>re.finditer() streams Match objects lazily, saving memory when processing massive files.</li><li>re.sub() accepts a callable function to compute dynamic, programmatic replacements.</li><li>Non-capturing groups (?:...) enforce grouping precedence without polluting group indices.</li><li>re.VERBOSE (re.X) enables multi-line, formatted, and commented regular expressions.</li></ul>"
+          "html": "<ul><li>Named capture groups (?P...) decouple group extraction from fragile numerical indices.</li><li>match.groupdict() converts all named capture groups into a standard Python dictionary.</li><li>re.finditer() streams Match objects lazily, saving memory when processing massive files.</li><li>re.sub() accepts a callable function to compute dynamic, programmatic replacements.</li><li>Non-capturing groups (?:...) enforce grouping precedence without polluting group indices.</li><li>re.VERBOSE (re.X) enables multi-line, formatted, and commented regular expressions.</li></ul>"
         }
       ],
       "keyPoints": [
@@ -702,7 +702,7 @@
         },
         {
           "type": "text",
-          "html": "<p>datetime is the universal clock tower: synchronizing global timestamps across UTC to prevent scheduling chaos between continents.</p>\n<p>Master date and time manipulation in Python using the datetime module. Understand the object hierarchy (date, time, datetime, timedelta), duration arithmetic, POSIX timestamps, naive versus timezone-aware datetimes, ISO 8601 formatting, and calendar calculations.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>datetime is the universal clock tower: synchronizing global timestamps across UTC to prevent scheduling chaos between continents.</p>\n<p>Master date and time manipulation in Python using the datetime module. Understand the object hierarchy (date, time, datetime, timedelta), duration arithmetic, POSIX timestamps, naive versus timezone-aware datetimes, ISO 8601 formatting, and calendar calculations.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -710,7 +710,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">from datetime import datetime, timezone\nnow_utc = datetime.now(timezone.utc)\nprint(&quot;Current UTC Year:&quot;, now_utc.year)\nprint(&quot;Current UTC Month:&quot;, now_utc.month)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">from datetime import datetime, timezone\nnow_utc = datetime.now(timezone.utc)\nprint(\"Current UTC Year:\", now_utc.year)\nprint(\"Current UTC Month:\", now_utc.month)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -722,7 +722,7 @@
         },
         {
           "type": "text",
-          "html": "<p>/th&gt;<th>Key Attributes</th><th>Constructor Example</th></tr></thead><tbody><tr><td><strong><code>date</code></strong></td><td>An idealized calendar date (independent of time)</td><td><code>year</code>, <code>month</code>, <code>day</code></td><td><code>date(2026, 9, 17)</code></td></tr><tr><td><strong><code>time</code></strong></td><td>An idealized time of day (independent of date)</td><td><code>hour</code>, <code>minute</code>, <code>second</code>, <code>microsecond</code></td><td><code>time(14, 30, 0)</code></td></tr><tr><td><strong><code>datetime</code></strong></td><td>A specific point in time combining date and time</td><td>Combined attributes + <code>tzinfo</code></td><td><code>datetime(2026, 9, 17, 14, 30)</code></td></tr><tr><td><strong><code>timedelta</code></strong></td><td>A duration representing the difference between two points</td><td><code>days</code>, <code>seconds</code>, <code>microseconds</code></td><td><code>timedelta(days=7, hours=2)</code></td></tr></tbody></table></p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>/th&gt;<th>Key Attributes</th><th>Constructor Example</th><tbody><tr><td><strong><code>date</code></strong></td><td>An idealized calendar date (independent of time)</td><td><code>year</code>, <code>month</code>, <code>day</code></td><td><code>date(2026, 9, 17)</code></td></tr><tr><td><strong><code>time</code></strong></td><td>An idealized time of day (independent of date)</td><td><code>hour</code>, <code>minute</code>, <code>second</code>, <code>microsecond</code></td><td><code>time(14, 30, 0)</code></td></tr><tr><td><strong><code>datetime</code></strong></td><td>A specific point in time combining date and time</td><td>Combined attributes + <code>tzinfo</code></td><td><code>datetime(2026, 9, 17, 14, 30)</code></td></tr><tr><td><strong><code>timedelta</code></strong></td><td>A duration representing the difference between two points</td><td><code>days</code>, <code>seconds</code>, <code>microseconds</code></td><td><code>timedelta(days=7, hours=2)</code></td></tr></tbody></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -730,7 +730,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">from datetime import datetime, timezone\nnow_utc = datetime.now(timezone.utc)\nprint(&quot;Current UTC Year:&quot;, now_utc.year)\nprint(&quot;Current UTC Month:&quot;, now_utc.month)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">from datetime import datetime, timezone\nnow_utc = datetime.now(timezone.utc)\nprint(\"Current UTC Year:\", now_utc.year)\nprint(\"Current UTC Month:\", now_utc.month)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -742,7 +742,7 @@
         },
         {
           "type": "text",
-          "html": "<p>You"
+          "html": "<p>You</p>"
         },
         {
           "type": "heading",
@@ -754,7 +754,7 @@
         },
         {
           "type": "text",
-          "html": "<p>cannot simply add two dates together (what would May 4 + July 10 even mean?), but you can add a <strong>duration</strong> to a date, or subtract two dates to compute the elapsed duration.</p><h4>Mathematical Operations:</h4><ul><li><code>date + timedelta -> date</code> (Future date offset)</li><li><code>date - timedelta -> date</code> (Past date offset)</li><li><code>date2 - date1 -> timedelta</code> (Elapsed duration)</li></ul><p>Use <strong><code>delta.total_seconds()</code></strong> to compute the total duration as a floating-point number, converting composite days, seconds, and microseconds into a single metric.</p></p>\n"
+          "html": "<p>cannot simply add two dates together (what would May 4 + July 10 even mean?), but you can add a <strong>duration</strong> to a date, or subtract two dates to compute the elapsed duration.</p><h4>Mathematical Operations:</h4><ul><li><code>date + timedelta -&gt; date</code> (Future date offset)</li><li><code>date - timedelta -&gt; date</code> (Past date offset)</li><li><code>date2 - date1 -&gt; timedelta</code> (Elapsed duration)</li></ul><p>Use <strong><code>delta.total_seconds()</code></strong> to compute the total duration as a floating-point number, converting composite days, seconds, and microseconds into a single metric.</p><p></p>\n"
         },
         {
           "type": "heading",
@@ -809,7 +809,7 @@
         {
           "type": "note",
           "text": "Output:\nDate: 2026-09-17\nTime: 08:45:00\nCombined DateTime: 2026-09-17 08:45:00\nYear: 2026, Month: 9, Hour: 8",
-          "html": "<p><strong>Output:</strong><br>Date: 2026-09-17\nTime: 08:45:00\nCombined DateTime: 2026-09-17 08:45:00\nYear: 2026, Month: 9, Hour: 8</p>",
+          "html": "<p><strong>Output:</strong><br />Date: 2026-09-17\nTime: 08:45:00\nCombined DateTime: 2026-09-17 08:45:00\nYear: 2026, Month: 9, Hour: 8</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -834,7 +834,7 @@
         {
           "type": "note",
           "text": "Output:\nTrial ends on: 2026-04-01\nTotal project duration: 165 days\nTotal project duration in seconds: 14256000.0",
-          "html": "<p><strong>Output:</strong><br>Trial ends on: 2026-04-01\nTotal project duration: 165 days\nTotal project duration in seconds: 14256000.0</p>",
+          "html": "<p><strong>Output:</strong><br />Trial ends on: 2026-04-01\nTotal project duration: 165 days\nTotal project duration in seconds: 14256000.0</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -859,7 +859,7 @@
         {
           "type": "note",
           "text": "Output:\nISO 8601: 2026-09-17\nCustom formatted: Thursday, September 17, 2026\nPython weekday (0=Mon, 6=Sun): 3\nISO weekday (1=Mon, 7=Sun): 4\nDay name: Thursday",
-          "html": "<p><strong>Output:</strong><br>ISO 8601: 2026-09-17\nCustom formatted: Thursday, September 17, 2026\nPython weekday (0=Mon, 6=Sun): 3\nISO weekday (1=Mon, 7=Sun): 4\nDay name: Thursday</p>",
+          "html": "<p><strong>Output:</strong><br />ISO 8601: 2026-09-17\nCustom formatted: Thursday, September 17, 2026\nPython weekday (0=Mon, 6=Sun): 3\nISO weekday (1=Mon, 7=Sun): 4\nDay name: Thursday</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1036,7 +1036,7 @@
         },
         {
           "type": "text",
-          "html": "<p>strptime is a translation dictionary for time: converting human date strings into computer timestamps, and vice-versa.</p>\n<p>Master bi-directional date string conversion in Python. Learn strftime (object to string formatting), strptime (string to object parsing), all directive codes (%Y, %m, %d, %H, %M, %S, %z), robust exception handling for malformed temporal data, and rapid parsing with datetime.fromisoformat().</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>strptime is a translation dictionary for time: converting human date strings into computer timestamps, and vice-versa.</p>\n<p>Master bi-directional date string conversion in Python. Learn strftime (object to string formatting), strptime (string to object parsing), all directive codes (%Y, %m, %d, %H, %M, %S, %z), robust exception handling for malformed temporal data, and rapid parsing with datetime.fromisoformat().</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1044,7 +1044,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">from datetime import datetime\ndate_str = &quot;2026-09-18&quot;\nparsed_date = datetime.strptime(date_str, &quot;%Y-%m-%d&quot;)\nprint(&quot;Formatted:&quot;, parsed_date.strftime(&quot;%B %d, %Y&quot;))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">from datetime import datetime\ndate_str = \"2026-09-18\"\nparsed_date = datetime.strptime(date_str, \"%Y-%m-%d\")\nprint(\"Formatted:\", parsed_date.strftime(\"%B %d, %Y\"))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1056,7 +1056,7 @@
         },
         {
           "type": "text",
-          "html": "<p>d strings requires two complementary functions:</p><ul><li><strong><code>strftime(format)</code> (String Format Time):</strong> Converts a <code>datetime</code> or <code>date</code> object into a human-readable formatted string.</li><li><strong><code>strptime(date_string, format)</code> (String Parse Time):</strong> Parses an incoming text string into a structured <code>datetime</code> object based on a matching format specification.</li></ul></p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>d strings requires two complementary functions:</p><ul><li><strong><code>strftime(format)</code> (String Format Time):</strong> Converts a <code>datetime</code> or <code>date</code> object into a human-readable formatted string.</li><li><strong><code>strptime(date_string, format)</code> (String Parse Time):</strong> Parses an incoming text string into a structured <code>datetime</code> object based on a matching format specification.</li></ul><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1064,7 +1064,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">from datetime import datetime\ndate_str = &quot;2026-09-18&quot;\nparsed_date = datetime.strptime(date_str, &quot;%Y-%m-%d&quot;)\nprint(&quot;Formatted:&quot;, parsed_date.strftime(&quot;%B %d, %Y&quot;))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">from datetime import datetime\ndate_str = \"2026-09-18\"\nparsed_date = datetime.strptime(date_str, \"%Y-%m-%d\")\nprint(\"Formatted:\", parsed_date.strftime(\"%B %d, %Y\"))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1076,7 +1076,7 @@
         },
         {
           "type": "text",
-          "html": "<p>The format string uses percent-letter directives to identify components:</p><table><thead><tr><th>Directive</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td><code>%Y</code></td><td>4-digit year</td><td><code>2026</code></td></tr><tr><td><code>%y</code></td><td>2-digit year (zero-padded)</td><td><code>26</code></td></tr><tr><td><code>%m</code></td><td>Month as 2-digit zero-padded number</td><td><code>09</code></td></tr><tr><td><code>%B</code> / <code>%b</code></td><td>Full month name / Abbreviated month name</td><td><code>September</code> / <code>Sep"
+          "html": "<p>The format string uses percent-letter directives to identify components:</p><table><thead><tr><th>Directive</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td><code>%Y</code></td><td>4-digit year</td><td><code>2026</code></td></tr><tr><td><code>%y</code></td><td>2-digit year (zero-padded)</td><td><code>26</code></td></tr><tr><td><code>%m</code></td><td>Month as 2-digit zero-padded number</td><td><code>09</code></td></tr><tr><td><code>%B</code> / <code>%b</code></td><td>Full month name / Abbreviated month name</td><td><code>September</code> / <code>Sep</code></td></tr></tbody></table>"
         },
         {
           "type": "heading",
@@ -1088,7 +1088,7 @@
         },
         {
           "type": "text",
-          "html": "<p></code></td></tr><tr><td><code>%d</code></td><td>Day of the month (01-31)</td><td><code>17</code></td></tr><tr><td><code>%H</code> / <code>%I</code></td><td>24-hour hour (00-23) / 12-hour hour (01-12)</td><td><code>18</code> / <code>06</code></td></tr><tr><td><code>%p</code></td><td>AM or PM locale indicator</td><td><code>PM</code></td></tr><tr><td><code>%M</code> / <code>%S</code></td><td>Minute (00-59) / Second (00-59)</td><td><code>45</code> / <code>00</code></td></tr><tr><td><code>%f</code></td><td>Microsecond (000000-999999)</td><td><code>123456</code></td></tr><tr><td><code>%z</code></td><td>UTC offset (+HHMM or -HHMM)</td><td><code>+0000</code></td></tr></tbody></table></p>\n"
+          "html": "<p><tr><td><code>%d</code></td><td>Day of the month (01-31)</td><td><code>17</code></td></tr><tr><td><code>%H</code> / <code>%I</code></td><td>24-hour hour (00-23) / 12-hour hour (01-12)</td><td><code>18</code> / <code>06</code></td></tr><tr><td><code>%p</code></td><td>AM or PM locale indicator</td><td><code>PM</code></td></tr><tr><td><code>%M</code> / <code>%S</code></td><td>Minute (00-59) / Second (00-59)</td><td><code>45</code> / <code>00</code></td></tr><tr><td><code>%f</code></td><td>Microsecond (000000-999999)</td><td><code>123456</code></td></tr><tr><td><code>%z</code></td><td>UTC offset (+HHMM or -HHMM)</td><td><code>+0000</code></td></tr></p>\n"
         },
         {
           "type": "heading",
@@ -1143,7 +1143,7 @@
         {
           "type": "note",
           "text": "Output:\nParsed datetime object: 2026-09-17 18:45:00\nComponents: Year=2026, Month=9, Day=17, Hour=18\nFormatted for display: Thursday, September 17, 2026 at 06:45 PM",
-          "html": "<p><strong>Output:</strong><br>Parsed datetime object: 2026-09-17 18:45:00\nComponents: Year=2026, Month=9, Day=17, Hour=18\nFormatted for display: Thursday, September 17, 2026 at 06:45 PM</p>",
+          "html": "<p><strong>Output:</strong><br />Parsed datetime object: 2026-09-17 18:45:00\nComponents: Year=2026, Month=9, Day=17, Hour=18\nFormatted for display: Thursday, September 17, 2026 at 06:45 PM</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1168,13 +1168,13 @@
         {
           "type": "note",
           "text": "Output:\nParsed Log Time: 2026-09-17 14:32:10+00:00\nTimezone Offset: UTC",
-          "html": "<p><strong>Output:</strong><br>Parsed Log Time: 2026-09-17 14:32:10+00:00\nTimezone Offset: UTC</p>",
+          "html": "<p><strong>Output:</strong><br />Parsed Log Time: 2026-09-17 14:32:10+00:00\nTimezone Offset: UTC</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>%b parsed &#39;Sep&#39; and %z parsed &#39;+0000&#39;, resulting in a fully timezone-aware UTC datetime object.</p>\n"
+          "html": "<p>%b parsed 'Sep' and %z parsed '+0000', resulting in a fully timezone-aware UTC datetime object.</p>\n"
         },
         {
           "type": "heading",
@@ -1193,7 +1193,7 @@
         {
           "type": "note",
           "text": "Output:\nParsed '2026-09-17' -> 2026-09-17\nParsed '09/17/2026' -> 2026-09-17\nParsed '17-Sep-2026' -> 2026-09-17\nParsed 'September 17, 2026' -> 2026-09-17",
-          "html": "<p><strong>Output:</strong><br>Parsed '2026-09-17' -&gt; 2026-09-17\nParsed '09/17/2026' -&gt; 2026-09-17\nParsed '17-Sep-2026' -&gt; 2026-09-17\nParsed 'September 17, 2026' -&gt; 2026-09-17</p>",
+          "html": "<p><strong>Output:</strong><br />Parsed '2026-09-17' -&gt; 2026-09-17\nParsed '09/17/2026' -&gt; 2026-09-17\nParsed '17-Sep-2026' -&gt; 2026-09-17\nParsed 'September 17, 2026' -&gt; 2026-09-17</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1371,7 +1371,7 @@
         },
         {
           "type": "text",
-          "html": "<p>random is rolling plastic dice for a board game; secrets is drawing a cryptographic security key inside a fortified bank vault.</p>\n<p>Master randomness and entropy in Python. Differentiate between pseudorandom simulations (random module, Mersenne Twister, seed reproducibility) and cryptographically secure generation (secrets module, OS entropy). Explore uniform distributions, weighted sampling, shuffles, and timing attack defenses with compare_digest.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>random is rolling plastic dice for a board game; secrets is drawing a cryptographic security key inside a fortified bank vault.</p>\n<p>Master randomness and entropy in Python. Differentiate between pseudorandom simulations (random module, Mersenne Twister, seed reproducibility) and cryptographically secure generation (secrets module, OS entropy). Explore uniform distributions, weighted sampling, shuffles, and timing attack defenses with compare_digest.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1379,7 +1379,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">import secrets\nsecure_token = secrets.token_hex(8)\nprint(&quot;Cryptographically secure session token:&quot;, secure_token)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">import secrets\nsecure_token = secrets.token_hex(8)\nprint(\"Cryptographically secure session token:\", secure_token)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1391,7 +1391,7 @@
         },
         {
           "type": "text",
-          "html": "<p>tinct standard library modules with completely different threat models and use cases:</p><table><thead><tr><th>Dimension</th><th><code>random</code> Module</th><th><code>secrets</code> Module (PEP 506)</th></tr></thead><tbody><tr><td><strong>Algorithm</strong></td><td>Mersenne Twister (MT19937)</td><td>OS CSPRNG (<code>/dev/urandom</code>, <code>CryptGenRandom</code>)</td></tr><tr><td><strong>Cryptographically Secure?</strong></td><td><strong>NO</strong> (Predictable after 624 values)</td><td><strong>YES</strong> (Cryptographically unguessable)</td></tr><tr><td><strong>Reproducible via Seed?</strong></td><td><strong>Yes</strong> (via <code>random.seed()</code>)</td><td><strong>No</strong> (Seeds cannot be set)</td></tr><tr><td><strong>Primary Use Cases</strong></td><td>Simulations, games, Monte Carlo, ML shuffling</td><td>Passwords, API keys, session tokens, OTPs</td></tr></tbody></table><p><strong>Security Invariant:</strong> Never use the <code>random</code> module for security tokens, passwords, or encryption keys.</p></p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>tinct standard library modules with completely different threat models and use cases:</p><table><thead><tr><th>Dimension</th><th><code>random</code> Module</th><th><code>secrets</code> Module (PEP 506)</th></tr></thead><tbody><tr><td><strong>Algorithm</strong></td><td>Mersenne Twister (MT19937)</td><td>OS CSPRNG (<code>/dev/urandom</code>, <code>CryptGenRandom</code>)</td></tr><tr><td><strong>Cryptographically Secure?</strong></td><td><strong>NO</strong> (Predictable after 624 values)</td><td><strong>YES</strong> (Cryptographically unguessable)</td></tr><tr><td><strong>Reproducible via Seed?</strong></td><td><strong>Yes</strong> (via <code>random.seed()</code>)</td><td><strong>No</strong> (Seeds cannot be set)</td></tr><tr><td><strong>Primary Use Cases</strong></td><td>Simulations, games, Monte Carlo, ML shuffling</td><td>Passwords, API keys, session tokens, OTPs</td></tr></tbody></table><p><strong>Security Invariant:</strong> Never use the <code>random</code> module for security tokens, passwords, or encryption keys.</p><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1399,7 +1399,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">import secrets\nsecure_token = secrets.token_hex(8)\nprint(&quot;Cryptographically secure session token:&quot;, secure_token)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">import secrets\nsecure_token = secrets.token_hex(8)\nprint(\"Cryptographically secure session token:\", secure_token)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1411,7 +1411,7 @@
         },
         {
           "type": "text",
-          "html": "<p>In data"
+          "html": "<p>In data</p>"
         },
         {
           "type": "heading",
@@ -1423,7 +1423,7 @@
         },
         {
           "type": "text",
-          "html": "<p>science, game development, and algorithmic benchmarking, non-deterministic randomness makes automated testing impossible. By providing an explicit seed via <strong><code>random.seed(value)</code></strong>, you initialize the PRNG state deterministically.</p><h4>Deterministic Guarantee:</h4><p>Given the same seed and Python version, the sequence of pseudo-random numbers produced by <code>random</code> is 100% identical and reproducible across platforms.</p></p>\n"
+          "html": "<p>science, game development, and algorithmic benchmarking, non-deterministic randomness makes automated testing impossible. By providing an explicit seed via <strong><code>random.seed(value)</code></strong>, you initialize the PRNG state deterministically.</p><h4>Deterministic Guarantee:</h4><p>Given the same seed and Python version, the sequence of pseudo-random numbers produced by <code>random</code> is 100% identical and reproducible across platforms.</p><p></p>\n"
         },
         {
           "type": "heading",
@@ -1478,7 +1478,7 @@
         {
           "type": "note",
           "text": "Output:\nDeterministic dice roll (seed=42): 6\nSecure API Token: ...\nSecure Session ID: ...",
-          "html": "<p><strong>Output:</strong><br>Deterministic dice roll (seed=42): 6\nSecure API Token: ...\nSecure Session ID: ...</p>",
+          "html": "<p><strong>Output:</strong><br />Deterministic dice roll (seed=42): 6\nSecure API Token: ...\nSecure Session ID: ...</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1503,7 +1503,7 @@
         {
           "type": "note",
           "text": "Output:\nRun 1 estimate: 3.128\nRun 2 estimate: 3.128\nDeterministic equality: True",
-          "html": "<p><strong>Output:</strong><br>Run 1 estimate: 3.128\nRun 2 estimate: 3.128\nDeterministic equality: True</p>",
+          "html": "<p><strong>Output:</strong><br />Run 1 estimate: 3.128\nRun 2 estimate: 3.128\nDeterministic equality: True</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1528,7 +1528,7 @@
         {
           "type": "note",
           "text": "Output:\nGenerated Token: ...\nToken verification passed securely!",
-          "html": "<p><strong>Output:</strong><br>Generated Token: ...\nToken verification passed securely!</p>",
+          "html": "<p><strong>Output:</strong><br />Generated Token: ...\nToken verification passed securely!</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1706,7 +1706,7 @@
         },
         {
           "type": "text",
-          "html": "<p>The statistics module is an automated accountant: finding averages, medians, and variance across numbers in a single call.</p>\n<p>Master numerical computation, floating-point precision, and descriptive statistics in Python. Explore IEEE 754 precision pitfalls, safe float equality with math.isclose(), exact financial accounting with decimal.Decimal, mathematical primitives (gcd, lcm, comb, trig, logs), and statistical distributions with the statistics module.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>The statistics module is an automated accountant: finding averages, medians, and variance across numbers in a single call.</p>\n<p>Master numerical computation, floating-point precision, and descriptive statistics in Python. Explore IEEE 754 precision pitfalls, safe float equality with math.isclose(), exact financial accounting with decimal.Decimal, mathematical primitives (gcd, lcm, comb, trig, logs), and statistical distributions with the statistics module.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1714,7 +1714,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">import statistics\nlatency_ms = [45, 52, 48, 120, 50, 47]\nprint(&quot;Median latency:&quot;, statistics.median(latency_ms))\nprint(&quot;Mean latency:&quot;, round(statistics.mean(latency_ms), 1))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">import statistics\nlatency_ms = [45, 52, 48, 120, 50, 47]\nprint(\"Median latency:\", statistics.median(latency_ms))\nprint(\"Mean latency:\", round(statistics.mean(latency_ms), 1))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1726,7 +1726,7 @@
         },
         {
           "type": "text",
-          "html": "<p>decimal digits (<code>0.3333...</code>), fractions like <code>1/10</code> (0.1) cannot be represented in finite binary digits (<code>0.000110011...</code>).</p><h4>The Direct Comparison Antipattern:</h4><pre><code>print(0.1 + 0.2 == 0.3)  # False! (0.30000000000000004)</code></pre><p>Comparing floating-point values with <code>==</code> is a critical bug. Always use <strong><code>math.isclose(a, b, rel_tol=1e-9)</code></strong> to check whether two floating-point numbers are equal within a specified numerical tolerance.</p></p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>decimal digits (<code>0.3333...</code>), fractions like <code>1/10</code> (0.1) cannot be represented in finite binary digits (<code>0.000110011...</code>).</p><h4>The Direct Comparison Antipattern:</h4><pre><code>print(0.1 + 0.2 == 0.3)  # False! (0.30000000000000004)</code></pre><p>Comparing floating-point values with <code>==</code> is a critical bug. Always use <strong><code>math.isclose(a, b, rel_tol=1e-9)</code></strong> to check whether two floating-point numbers are equal within a specified numerical tolerance.</p><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1734,7 +1734,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">import statistics\nlatency_ms = [45, 52, 48, 120, 50, 47]\nprint(&quot;Median latency:&quot;, statistics.median(latency_ms))\nprint(&quot;Mean latency:&quot;, round(statistics.mean(latency_ms), 1))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">import statistics\nlatency_ms = [45, 52, 48, 120, 50, 47]\nprint(\"Median latency:\", statistics.median(latency_ms))\nprint(\"Mean latency:\", round(statistics.mean(latency_ms), 1))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1746,7 +1746,7 @@
         },
         {
           "type": "text",
-          "html": "<p>For banking, tax calculations, and e-commerce checkout systems, floating-point rounding errors are unacceptable. Python provides the <strong><code>decimal</code></strong> module, implementing fixed-point and floating-point base-10 arithmetic.</p><h4>Constructing Decimals Correctly:</h4><p>Always pass strings to the <code>Decimal</code> constructor (e.g. <code>Decimal(\"0.10\")</code>). Passing a raw float (e.g. <code>Decimal(0.1)</code>) copies the float's binary r"
+          "html": "<p>For banking, tax calculations, and e-commerce checkout systems, floating-point rounding errors are unacceptable. Python provides the <strong><code>decimal</code></strong> module, implementing fixed-point and floating-point base-10 arithmetic.</p><h4>Constructing Decimals Correctly:</h4><p>Always pass strings to the <code>Decimal</code> constructor (e.g. <code>Decimal(\"0.10\")</code>). Passing a raw float (e.g. <code>Decimal(0.1)</code>) copies the float's binary r</p>"
         },
         {
           "type": "heading",
@@ -1758,7 +1758,7 @@
         },
         {
           "type": "text",
-          "html": "<p>epresentation error directly into the Decimal object!</p></p>\n"
+          "html": "<p>epresentation error directly into the Decimal object!</p><p></p>\n"
         },
         {
           "type": "heading",
@@ -1813,7 +1813,7 @@
         {
           "type": "note",
           "text": "Output:\nDirect equality (a == b): False\nActual evaluated value of a: 0.30000000000000004\nSafe comparison with math.isclose: True\nWithin 1 cent? True",
-          "html": "<p><strong>Output:</strong><br>Direct equality (a == b): False\nActual evaluated value of a: 0.30000000000000004\nSafe comparison with math.isclose: True\nWithin 1 cent? True</p>",
+          "html": "<p><strong>Output:</strong><br />Direct equality (a == b): False\nActual evaluated value of a: 0.30000000000000004\nSafe comparison with math.isclose: True\nWithin 1 cent? True</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1838,7 +1838,7 @@
         {
           "type": "note",
           "text": "Output:\nExact calculated tax: 1.649175\nRounded Tax: 1.65\nTotal Invoice: 21.64",
-          "html": "<p><strong>Output:</strong><br>Exact calculated tax: 1.649175\nRounded Tax: 1.65\nTotal Invoice: 21.64</p>",
+          "html": "<p><strong>Output:</strong><br />Exact calculated tax: 1.649175\nRounded Tax: 1.65\nTotal Invoice: 21.64</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1863,7 +1863,7 @@
         {
           "type": "note",
           "text": "Output:\nAverage Latency: 57.0 ms\nMedian Latency:  50.5 ms\nStandard Dev:    22.38 ms\nQuartiles (Q1, Q2, Q3): [48.0, 50.5, 52.8]",
-          "html": "<p><strong>Output:</strong><br>Average Latency: 57.0 ms\nMedian Latency:  50.5 ms\nStandard Dev:    22.38 ms\nQuartiles (Q1, Q2, Q3): [48.0, 50.5, 52.8]</p>",
+          "html": "<p><strong>Output:</strong><br />Average Latency: 57.0 ms\nMedian Latency:  50.5 ms\nStandard Dev:    22.38 ms\nQuartiles (Q1, Q2, Q3): [48.0, 50.5, 52.8]</p>",
           "variant": "success",
           "tone": "good"
         },

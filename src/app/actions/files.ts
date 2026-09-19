@@ -5,6 +5,15 @@ import { getUserByUsername } from "@/db/queries/users";
 import { getFile, revokeFileShare, renameFile, shareFileWithAdmin, shareFileWithUser } from "@/db/queries/files";
 import { deleteFileWithReconciliation, writeFileWithReservation, storageErrorMessage } from "@/lib/storage-accounting";
 import { requireUser } from "@/lib/session";
+import { enforceRateLimit } from "@/lib/rate-limit";
+
+/** Distributed burst budget shared by every file mutation below (quotas cap volume; this caps rate). */
+async function filesBudget(userId: number): Promise<{ ok: false; message: string } | null> {
+  if (!await enforceRateLimit("files", String(userId))) {
+    return { ok: false, message: "Too many file updates. Please try again later." };
+  }
+  return null;
+}
 import { boundedUploadStream } from "@/lib/upload-stream";
 import { normalizeUsername, USERNAME_PATTERN } from "@/lib/scoring";
 import {
@@ -56,6 +65,8 @@ export async function uploadFile(
 
   const policy = uploadPolicy(name);
   if (!policy.allowed) return { ok: false, message: policy.reason };
+  const uploadLimited = await filesBudget(user.id);
+  if (uploadLimited) return uploadLimited;
   try {
     await writeFileWithReservation({ userId: user.id, name, mimeType: described.mime, size: entry.size, kind: described.kind, body: () => boundedUploadStream(entry.stream(), entry.size) });
     try {
@@ -72,6 +83,8 @@ export async function uploadFile(
 /** Atomically remove access and queue physical deletion; retain capacity until confirmed cleanup. */
 export async function removeFile(fileId: number): Promise<ActionResult> {
   const user = await requireUser();
+  const limited = await filesBudget(user.id);
+  if (limited) return limited;
   const file = await getFile(fileId);
   // Same response whether the file is missing or owned by someone else, so the
   // endpoint cannot be used to probe which ids exist.
@@ -90,6 +103,8 @@ export async function renameOwnFile(
   rawName: string,
 ): Promise<ActionResult> {
   const user = await requireUser();
+  const limited = await filesBudget(user.id);
+  if (limited) return limited;
   if (typeof rawName !== "string" || !rawName.trim()) return { ok: false, message: "Enter a name." };
   const file = await getFile(fileId);
   if (!file || file.userId !== user.id) {
@@ -113,6 +128,8 @@ export async function shareOwnFileWithAdmin(
   fileId: number,
 ): Promise<ActionResult> {
   const user = await requireUser();
+  const limited = await filesBudget(user.id);
+  if (limited) return limited;
   const file = await getFile(fileId);
   if (!file || file.userId !== user.id || file.quarantined) {
     return { ok: false, message: "That file is not available." };
@@ -131,6 +148,8 @@ export async function shareOwnFileWithUser(
   rawUsername: string,
 ): Promise<ActionResult> {
   const user = await requireUser();
+  const limited = await filesBudget(user.id);
+  if (limited) return limited;
   const file = await getFile(fileId);
   if (!file || file.userId !== user.id || file.quarantined) {
     return { ok: false, message: "That file is not available." };
@@ -169,6 +188,8 @@ export async function revokeOwnFileShare(
   shareKey: string,
 ): Promise<ActionResult> {
   const user = await requireUser();
+  const limited = await filesBudget(user.id);
+  if (limited) return limited;
   const file = await getFile(fileId);
   if (!file || file.userId !== user.id) {
     return { ok: false, message: "That file is not available." };
@@ -189,6 +210,8 @@ export async function revokeOwnFileShare(
 /** A report can be filed only by an owner or a current recipient, never by guessing IDs. */
 export async function reportFile(fileId: number, reason: string): Promise<ActionResult> {
   const user = await requireUser();
+  const limited = await filesBudget(user.id);
+  if (limited) return limited;
   if (!Number.isSafeInteger(fileId) || typeof reason !== "string" || reason.trim().length < 10 || reason.length > 500) return {ok:false,message:"Describe the concern in 10–500 characters."};
   const { canDownloadFile } = await import("@/db/queries/files");
   const { rawRun } = await import("@/db/client");
@@ -203,8 +226,12 @@ export async function reportFile(fileId: number, reason: string): Promise<Action
 
 /** Moderation changes access without exposing unshared contents to administrators. */
 export async function setFileQuarantine(fileId: number, quarantined: boolean): Promise<ActionResult> {
-  const { requireAdmin } = await import("@/lib/session");
+  const { requireAdmin, requireRecentAuthentication } = await import("@/lib/session");
   const admin = await requireAdmin();
+  await requireRecentAuthentication();
+  if (!await enforceRateLimit("admin", String(admin.id))) {
+    return {ok:false,message:"Too many admin updates. Please try again later."};
+  }
   if (!Number.isSafeInteger(fileId) || typeof quarantined !== "boolean") return {ok:false,message:"Invalid file."};
   const { rawRun } = await import("@/db/client");
   try {

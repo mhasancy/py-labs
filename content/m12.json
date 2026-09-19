@@ -21,7 +21,7 @@
         },
         {
           "type": "text",
-          "html": "<p>This project is a classic carnival game: testing feedback loops, user input, condition comparisons, and loop termination in action.</p>\n<p>Construct a complete, production-grade Number Guessing Game project. Synthesize core language fundamentals: while loops, deterministic test fixtures, stateful attempt tracking, binary search optimization algorithms (O(log n)), input sanitization with try/except, and modular architecture.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>This project is a classic carnival game: testing feedback loops, user input, condition comparisons, and loop termination in action.</p>\n<p>Construct a complete, production-grade Number Guessing Game project. Synthesize core language fundamentals: while loops, deterministic test fixtures, stateful attempt tracking, binary search optimization algorithms (O(log n)), input sanitization with try/except, and modular architecture.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -29,7 +29,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">import random\nsecret = random.randint(1, 10)\nprint(&quot;Secret number generated between 1 and 10.&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">import random\nsecret = random.randint(1, 10)\nprint(\"Secret number generated between 1 and 10.\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -41,7 +41,7 @@
         },
         {
           "type": "text",
-          "html": "<p>, and loop control flow.</p><h4>Architectural Flow:</h4><ol><li><strong>Initialization:</strong> Establish the target secret number (randomly generated or injected for testing), set attempt boundaries, and initialize counters.</li><li><strong>Input &amp; Validation:</strong> Prompt the player for input, convert to integer, and validate that the guess falls within valid numerical bounds.</li><li><strong>Feedback &amp; Evaluation:</strong> Compare the guess against the secret: provide &#39;Too High&#39; or &#39;Too Low&#39; hints.</li><li><strong>Termination:</strong> Break the loop when the secret is discovered or maximum attempts are reached.</li></ol></p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>, and loop control flow.</p><h4>Architectural Flow:</h4><ol><li><strong>Initialization:</strong> Establish the target secret number (randomly generated or injected for testing), set attempt boundaries, and initialize counters.</li><li><strong>Input &amp; Validation:</strong> Prompt the player for input, convert to integer, and validate that the guess falls within valid numerical bounds.</li><li><strong>Feedback &amp; Evaluation:</strong> Compare the guess against the secret: provide 'Too High' or 'Too Low' hints.</li><li><strong>Termination:</strong> Break the loop when the secret is discovered or maximum attempts are reached.</li></ol><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -49,7 +49,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">import random\nsecret = random.randint(1, 10)\nprint(&quot;Secret number generated between 1 and 10.&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">import random\nsecret = random.randint(1, 10)\nprint(\"Secret number generated between 1 and 10.\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -61,7 +61,7 @@
         },
         {
           "type": "text",
-          "html": "<p>When taking input from human users via <code>input()</code>, errors are inevitable. A user might type 'forty', leave the prompt blank, or enter negative numbers. Crashing with an unhandled <code>ValueError</code> ruins the user experience.</p><h4>Defensive Input Pattern:</h4><p>Wrap <code>int(raw_input)</code> in a <code>try/except ValueError</code> block. If conversion fails, display a helpful error message and <code>continue</code> to"
+          "html": "<p>When taking input from human users via <code>input()</code>, errors are inevitable. A user might type 'forty', leave the prompt blank, or enter negative numbers. Crashing with an unhandled <code>ValueError</code> ruins the user experience.</p><h4>Defensive Input Pattern:</h4><p>Wrap <code>int(raw_input)</code> in a <code>try/except ValueError</code> block. If conversion fails, display a helpful error message and <code>continue</code> to</p>"
         },
         {
           "type": "heading",
@@ -73,7 +73,7 @@
         },
         {
           "type": "text",
-          "html": "<p>the next iteration without consuming the player&#39;s attempt count.</p></p>\n"
+          "html": "<p>the next iteration without consuming the player's attempt count.</p><p></p>\n"
         },
         {
           "type": "heading",
@@ -81,7 +81,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A naive linear search guessing 1, 2, 3... requires up to 100 guesses in the worst case (<strong>O(n)</strong>). By contrast, an optimal player uses <strong>binary search</strong> (<strong>O(log n)</strong>):</p><ul><li>Always guess the midpoint: <code>mid = (low + high) // 2</code>.</li><li>If the hint says 'Higher', update <code>low = mid + 1</code>.</li><li>If the hint says 'Lower', update <code>high = mid - 1</code>.</li></ul><p>For any secret between 1 and 100, binary search is mathematically guaranteed to find the number in <strong>at most 7 guesses</strong> (<code>2^7 = 128 > 100</code>).</p>"
+          "html": "<p>A naive linear search guessing 1, 2, 3... requires up to 100 guesses in the worst case (<strong>O(n)</strong>). By contrast, an optimal player uses <strong>binary search</strong> (<strong>O(log n)</strong>):</p><ul><li>Always guess the midpoint: <code>mid = (low + high) // 2</code>.</li><li>If the hint says 'Higher', update <code>low = mid + 1</code>.</li><li>If the hint says 'Lower', update <code>high = mid - 1</code>.</li></ul><p>For any secret between 1 and 100, binary search is mathematically guaranteed to find the number in <strong>at most 7 guesses</strong> (<code>2^7 = 128 &gt; 100</code>).</p>"
         },
         {
           "type": "heading",
@@ -128,7 +128,7 @@
         {
           "type": "note",
           "text": "Output:\nProcessing guess: 20\nHint: Higher!\nProcessing guess: 50\nHint: Lower!\nProcessing guess: 40\nHint: Higher!\nProcessing guess: 42\nCorrect! You found the secret in 4 attempt(s).\nOutcome: success=True, total_attempts=4",
-          "html": "<p><strong>Output:</strong><br>Processing guess: 20\nHint: Higher!\nProcessing guess: 50\nHint: Lower!\nProcessing guess: 40\nHint: Higher!\nProcessing guess: 42\nCorrect! You found the secret in 4 attempt(s).\nOutcome: success=True, total_attempts=4</p>",
+          "html": "<p><strong>Output:</strong><br />Processing guess: 20\nHint: Higher!\nProcessing guess: 50\nHint: Lower!\nProcessing guess: 40\nHint: Higher!\nProcessing guess: 42\nCorrect! You found the secret in 4 attempt(s).\nOutcome: success=True, total_attempts=4</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -153,7 +153,7 @@
         {
           "type": "note",
           "text": "Output:\nInput '42' -> Validated guess: 42\nInput '  85  ' -> Validated guess: 85\nInput 'abc' -> Rejected: Invalid input: Please enter a whole number.\nInput '-5' -> Rejected: Out of bounds: Guess must be between 1 and 100.\nInput '150' -> Rejected: Out of bounds: Guess must be between 1 and 100.",
-          "html": "<p><strong>Output:</strong><br>Input '42' -&gt; Validated guess: 42\nInput '  85  ' -&gt; Validated guess: 85\nInput 'abc' -&gt; Rejected: Invalid input: Please enter a whole number.\nInput '-5' -&gt; Rejected: Out of bounds: Guess must be between 1 and 100.\nInput '150' -&gt; Rejected: Out of bounds: Guess must be between 1 and 100.</p>",
+          "html": "<p><strong>Output:</strong><br />Input '42' -&gt; Validated guess: 42\nInput '  85  ' -&gt; Validated guess: 85\nInput 'abc' -&gt; Rejected: Invalid input: Please enter a whole number.\nInput '-5' -&gt; Rejected: Out of bounds: Guess must be between 1 and 100.\nInput '150' -&gt; Rejected: Out of bounds: Guess must be between 1 and 100.</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -178,7 +178,7 @@
         {
           "type": "note",
           "text": "Output:\nGame state unit tests passed successfully!",
-          "html": "<p><strong>Output:</strong><br>Game state unit tests passed successfully!</p>",
+          "html": "<p><strong>Output:</strong><br />Game state unit tests passed successfully!</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -390,7 +390,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A restaurant bill calculator: computing percentages, splitting totals fairly among diners, and formatting clean currency output.</p>\n<p>Build an audit-grade Tip and Bill Splitter project. Master financial arithmetic in Python, float precision constraints, currency formatting with f-strings, defensive input validation (zero-division protection), and solving the classic penny-rounding discrepancy through remainder distribution.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>A restaurant bill calculator: computing percentages, splitting totals fairly among diners, and formatting clean currency output.</p>\n<p>Build an audit-grade Tip and Bill Splitter project. Master financial arithmetic in Python, float precision constraints, currency formatting with f-strings, defensive input validation (zero-division protection), and solving the classic penny-rounding discrepancy through remainder distribution.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -398,7 +398,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">bill = 120.0\ntip_pct = 15\ntotal = bill * (1 + tip_pct / 100)\nprint(f&quot;Total with tip: ${total:.2f}&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">bill = 120.0\ntip_pct = 15\ntotal = bill * (1 + tip_pct / 100)\nprint(f\"Total with tip: ${total:.2f}\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -410,7 +410,7 @@
         },
         {
           "type": "text",
-          "html": "<p>lation:</strong> <code>tip_amount = round(bill * tip_rate, 2)</code></li><li><strong>Total Bill:</strong> <code>total_amount = round(bill + tip_amount, 2)</code></li><li><strong>Per-Person Share:</strong> <code>share = round(total_amount / party_size, 2)</code></li></ol><h4>Currency Formatting Protocol:</h4><p>Floating-point numbers print with variable precision (e.g. <code>13.8</code> instead of <code>13.80</code>). Using <strong><code>f\"${amount:.2f}\"</code></strong> forces exactly two decimal digits, ensuring proper currency display.</p></p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>lation: <code>tip_amount = round(bill * tip_rate, 2)</code><li><strong>Total Bill:</strong> <code>total_amount = round(bill + tip_amount, 2)</code></li><li><strong>Per-Person Share:</strong> <code>share = round(total_amount / party_size, 2)</code></li></p><h4>Currency Formatting Protocol:</h4><p>Floating-point numbers print with variable precision (e.g. <code>13.8</code> instead of <code>13.80</code>). Using <strong><code>f\"${amount:.2f}\"</code></strong> forces exactly two decimal digits, ensuring proper currency display.</p><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -418,7 +418,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">bill = 120.0\ntip_pct = 15\ntotal = bill * (1 + tip_pct / 100)\nprint(f&quot;Total with tip: ${total:.2f}&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">bill = 120.0\ntip_pct = 15\ntotal = bill * (1 + tip_pct / 100)\nprint(f\"Total with tip: ${total:.2f}\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -430,7 +430,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A classic bug in financial software occurs when an amount does not divide evenly among payers:</p><pre><code>total = 100.00\npeople = 3\nshare = round(100.00 / 3, 2)  # $33.33"
+          "html": "<p>A classic bug in financial software occurs when an amount does not divide evenly among payers:</p><pre><code>total = 100.00\npeople = 3\nshare = round(100.00 / 3, 2)  # $33.33</code></pre>"
         },
         {
           "type": "heading",
@@ -446,7 +446,7 @@
         },
         {
           "type": "text",
-          "html": "<p>yers, ensuring the exact total is reconciled.</p></p>\n"
+          "html": "<p>yers, ensuring the exact total is reconciled.</p><p></p>\n"
         },
         {
           "type": "heading",
@@ -501,7 +501,7 @@
         {
           "type": "note",
           "text": "Output:\nSubtotal:        $36.00\nTip (15%):       $5.40\nTotal:           $41.40\nEach person pays: $13.80",
-          "html": "<p><strong>Output:</strong><br>Subtotal:        $36.00\nTip (15%):       $5.40\nTotal:           $41.40\nEach person pays: $13.80</p>",
+          "html": "<p><strong>Output:</strong><br />Subtotal:        $36.00\nTip (15%):       $5.40\nTotal:           $41.40\nEach person pays: $13.80</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -526,7 +526,7 @@
         {
           "type": "note",
           "text": "Output:\nAllocated shares: [33.34, 33.33, 33.33]\nReconciled sum: 100.0",
-          "html": "<p><strong>Output:</strong><br>Allocated shares: [33.34, 33.33, 33.33]\nReconciled sum: 100.0</p>",
+          "html": "<p><strong>Output:</strong><br />Allocated shares: [33.34, 33.33, 33.33]\nReconciled sum: 100.0</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -551,7 +551,7 @@
         {
           "type": "note",
           "text": "Output:\n====================================\n       PYLABS BISTRO INVOICE        \n====================================\nArtisan Pizza            $   24.50\nTruffle Pasta            $   28.00\nSparkling Water          $    8.50\n------------------------------------\nSubtotal:                $   61.00\nTip (20%):               $   12.20\nTotal:                   $   73.20\nPer Person (2):          $   36.60\n====================================",
-          "html": "<p><strong>Output:</strong><br>====================================\n       PYLABS BISTRO INVOICE        \n====================================\nArtisan Pizza            $   24.50\nTruffle Pasta            $   28.00\nSparkling Water          $    8.50\n------------------------------------\nSubtotal:                $   61.00\nTip (20%):               $   12.20\nTotal:                   $   73.20\nPer Person (2):          $   36.60\n====================================</p>",
+          "html": "<p><strong>Output:</strong><br />====================================\n       PYLABS BISTRO INVOICE        \n====================================\nArtisan Pizza            $   24.50\nTruffle Pasta            $   28.00\nSparkling Water          $    8.50\n------------------------------------\nSubtotal:                $   61.00\nTip (20%):               $   12.20\nTotal:                   $   73.20\nPer Person (2):          $   36.60\n====================================</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -688,7 +688,7 @@
         },
         {
           "type": "text",
-          "html": "<ul><li>Use round(amount, 2) to prevent binary floating point drift in financial math.</li><li>Format currency outputs with f'${val:.2f}' to guarantee two decimal places.</li><li>Resolve penny rounding loss by working in integer cents and distributing remainder pennies.</li><li>Guard against zero division (people <= 0) and negative input amounts defensively.</li><li>Use comma formatting {val:,.2f} for numbers exceeding $1,000.</li><li>Separate computation logic from display rendering for testable financial systems.</li></ul>"
+          "html": "<ul><li>Use round(amount, 2) to prevent binary floating point drift in financial math.</li><li>Format currency outputs with f'${val:.2f}' to guarantee two decimal places.</li><li>Resolve penny rounding loss by working in integer cents and distributing remainder pennies.</li><li>Guard against zero division (people &lt;= 0) and negative input amounts defensively.</li><li>Use comma formatting {val:,.2f} for numbers exceeding $1,000.</li><li>Separate computation logic from display rendering for testable financial systems.</li></ul>"
         }
       ],
       "keyPoints": [
@@ -763,7 +763,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A task management board: tracking tasks through pending, in-progress, and completed states with full CRUD operations.</p>\n<p>Build a small task manager with classes that add, complete, remove, and report tasks.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>A task management board: tracking tasks through pending, in-progress, and completed states with full CRUD operations.</p>\n<p>Build a small task manager with classes that add, complete, remove, and report tasks.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -771,7 +771,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">todos = []\ntodos.append({&quot;task&quot;: &quot;Write unit tests&quot;, &quot;done&quot;: False})\nprint(&quot;Tasks in queue:&quot;, len(todos))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">todos = []\ntodos.append({\"task\": \"Write unit tests\", \"done\": False})\nprint(\"Tasks in queue:\", len(todos))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -783,7 +783,7 @@
         },
         {
           "type": "text",
-          "html": "<p>es through the sleeve, asking each card to present its summary.</p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>es through the sleeve, asking each card to present its summary.</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -791,7 +791,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">todos = []\ntodos.append({&quot;task&quot;: &quot;Write unit tests&quot;, &quot;done&quot;: False})\nprint(&quot;Tasks in queue:&quot;, len(todos))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">todos = []\ntodos.append({\"task\": \"Write unit tests\", \"done\": False})\nprint(\"Tasks in queue:\", len(todos))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -868,7 +868,7 @@
         {
           "type": "note",
           "text": "Output:\nProcessed successfully.",
-          "html": "<p><strong>Output:</strong><br>Processed successfully.</p>",
+          "html": "<p><strong>Output:</strong><br />Processed successfully.</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1095,7 +1095,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A linguistic analyst tool: measuring vocabulary richness, token frequency, and sentence lengths across documents.</p>\n<p>Build a text tool that counts lines and words, finds a longest word, and ranks frequencies.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>A linguistic analyst tool: measuring vocabulary richness, token frequency, and sentence lengths across documents.</p>\n<p>Build a text tool that counts lines and words, finds a longest word, and ranks frequencies.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1103,7 +1103,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">text = &quot;Python is fast Python is clean&quot;\nwords = text.lower().split()\nprint(&quot;Total words:&quot;, len(words))\nprint(&quot;Unique words:&quot;, len(set(words)))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">text = \"Python is fast Python is clean\"\nwords = text.lower().split()\nprint(\"Total words:\", len(words))\nprint(\"Unique words:\", len(set(words)))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1115,7 +1115,7 @@
         },
         {
           "type": "text",
-          "html": "<p>sorts the cubby totals: highest stacks first; if two cities have identical mail volume, they are placed in alphabetical order.</p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>sorts the cubby totals: highest stacks first; if two cities have identical mail volume, they are placed in alphabetical order.</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1123,7 +1123,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">text = &quot;Python is fast Python is clean&quot;\nwords = text.lower().split()\nprint(&quot;Total words:&quot;, len(words))\nprint(&quot;Unique words:&quot;, len(set(words)))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">text = \"Python is fast Python is clean\"\nwords = text.lower().split()\nprint(\"Total words:\", len(words))\nprint(\"Unique words:\", len(set(words)))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1200,7 +1200,7 @@
         {
           "type": "note",
           "text": "Output:\nProcessed successfully.",
-          "html": "<p><strong>Output:</strong><br>Processed successfully.</p>",
+          "html": "<p><strong>Output:</strong><br />Processed successfully.</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1427,7 +1427,7 @@
         },
         {
           "type": "text",
-          "html": "<p>The ancient Roman code wheel: rotating every letter forward by a fixed key number so only the sender and receiver can read the message.</p>\n<p>Build a classic cryptographic encryption and decryption engine using modular arithmetic, ASCII manipulation with ord and chr, and case preservation.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>The ancient Roman code wheel: rotating every letter forward by a fixed key number so only the sender and receiver can read the message.</p>\n<p>Build a classic cryptographic encryption and decryption engine using modular arithmetic, ASCII manipulation with ord and chr, and case preservation.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1435,7 +1435,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">letter = &quot;A&quot;\nshifted = chr(ord(letter) + 3)\nprint(f&quot;Encrypted {letter} -&gt; {shifted}&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">letter = \"A\"\nshifted = chr(ord(letter) + 3)\nprint(f\"Encrypted {letter} -&gt; {shifted}\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1447,7 +1447,7 @@
         },
         {
           "type": "text",
-          "html": "<p>You can do this! Take it step-by-step from beginner to advanced.&quot;*</p>\n"
+          "html": "<p>You can do this! Take it step-by-step from beginner to advanced.\"*</p>\n"
         },
         {
           "type": "heading",
@@ -1455,7 +1455,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">letter = &quot;A&quot;\nshifted = chr(ord(letter) + 3)\nprint(f&quot;Encrypted {letter} -&gt; {shifted}&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">letter = \"A\"\nshifted = chr(ord(letter) + 3)\nprint(f\"Encrypted {letter} -&gt; {shifted}\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1532,7 +1532,7 @@
         {
           "type": "note",
           "text": "Output:\nProcessed successfully.",
-          "html": "<p><strong>Output:</strong><br>Processed successfully.</p>",
+          "html": "<p><strong>Output:</strong><br />Processed successfully.</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1725,7 +1725,7 @@
         },
         {
           "type": "text",
-          "html": "<p>The Luhn algorithm checksum: a mathematical fingerprint built into every card number to instantly catch mistyped digits.</p>\n<p>Build an authentic financial checksum validator using the Luhn Algorithm: string cleaning, digit doubling, modular checksum verification, and issuer identification.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>The Luhn algorithm checksum: a mathematical fingerprint built into every card number to instantly catch mistyped digits.</p>\n<p>Build an authentic financial checksum validator using the Luhn Algorithm: string cleaning, digit doubling, modular checksum verification, and issuer identification.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1733,7 +1733,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">def luhn_checksum(digits):\n    return sum(int(d) for d in digits) % 10 == 0\nprint(&quot;Quick check:&quot;, luhn_checksum(&quot;1234&quot;))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">def luhn_checksum(digits):\n    return sum(int(d) for d in digits) % 10 == 0\nprint(\"Quick check:\", luhn_checksum(\"1234\"))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1745,7 +1745,7 @@
         },
         {
           "type": "text",
-          "html": "<p>ends with a zero, the invoice passed inspection without transcription typos.</p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>ends with a zero, the invoice passed inspection without transcription typos.</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1753,7 +1753,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">def luhn_checksum(digits):\n    return sum(int(d) for d in digits) % 10 == 0\nprint(&quot;Quick check:&quot;, luhn_checksum(&quot;1234&quot;))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">def luhn_checksum(digits):\n    return sum(int(d) for d in digits) % 10 == 0\nprint(\"Quick check:\", luhn_checksum(\"1234\"))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1830,7 +1830,7 @@
         {
           "type": "note",
           "text": "Output:\nProcessed successfully.",
-          "html": "<p><strong>Output:</strong><br>Processed successfully.</p>",
+          "html": "<p><strong>Output:</strong><br />Processed successfully.</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -2023,7 +2023,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A digital bank branch: opening accounts, depositing funds, validating overdraft protection, and maintaining an immutable transaction ledger.</p>\n<p>Architect a production banking domain model: account encapsulation, transaction ledger auditing, withdrawal validation, and interest calculation.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>A digital bank branch: opening accounts, depositing funds, validating overdraft protection, and maintaining an immutable transaction ledger.</p>\n<p>Architect a production banking domain model: account encapsulation, transaction ledger auditing, withdrawal validation, and interest calculation.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -2031,7 +2031,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">class Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\nacc = Account(&quot;Elena&quot;, 500)\nprint(f&quot;{acc.owner} balance: ${acc.balance}&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">class Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\nacc = Account(\"Elena\", 500)\nprint(f\"{acc.owner} balance: ${acc.balance}\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -2043,7 +2043,7 @@
         },
         {
           "type": "text",
-          "html": "<p>the drawer, and simultaneously write an indelible entry in the bank&#39;s physical audit ledger (<code>transactions</code>).</p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>the drawer, and simultaneously write an indelible entry in the bank's physical audit ledger (<code>transactions</code>).</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -2051,7 +2051,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">class Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\nacc = Account(&quot;Elena&quot;, 500)\nprint(f&quot;{acc.owner} balance: ${acc.balance}&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">class Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\nacc = Account(\"Elena\", 500)\nprint(f\"{acc.owner} balance: ${acc.balance}\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -2128,7 +2128,7 @@
         {
           "type": "note",
           "text": "Output:\nProcessed successfully.",
-          "html": "<p><strong>Output:</strong><br>Processed successfully.</p>",
+          "html": "<p><strong>Output:</strong><br />Processed successfully.</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -2321,7 +2321,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A security guard inspecting building entry badges: parsing visitor logs, tallying error codes, and flagging suspicious behavior.</p>\n<p>Build a command-line server log processor: parsing Nginx/Apache access logs with regex, computing HTTP error rates, and identifying top client IPs.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>A security guard inspecting building entry badges: parsing visitor logs, tallying error codes, and flagging suspicious behavior.</p>\n<p>Build a command-line server log processor: parsing Nginx/Apache access logs with regex, computing HTTP error rates, and identifying top client IPs.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -2329,7 +2329,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">log_line = &#39;192.168.1.1 - - [18/Sep/2026:08:00:00] &quot;GET /api/health&quot; 200&#39;\nstatus_code = log_line.split()[-1]\nprint(&quot;Response status:&quot;, status_code)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">log_line = '192.168.1.1 - - [18/Sep/2026:08:00:00] \"GET /api/health\" 200'\nstatus_code = log_line.split()[-1]\nprint(\"Response status:\", status_code)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -2341,7 +2341,7 @@
         },
         {
           "type": "text",
-          "html": "<p>mpiled regex<code>) aligns with the fields, extracts the numeric status and IP, ticks a tally sheet (</code>Counter`), and lets the slip fall into the recycling bin.</p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>mpiled regex<code>) aligns with the fields, extracts the numeric status and IP, ticks a tally sheet (</code>Counter`), and lets the slip fall into the recycling bin.</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -2349,7 +2349,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">log_line = &#39;192.168.1.1 - - [18/Sep/2026:08:00:00] &quot;GET /api/health&quot; 200&#39;\nstatus_code = log_line.split()[-1]\nprint(&quot;Response status:&quot;, status_code)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">log_line = '192.168.1.1 - - [18/Sep/2026:08:00:00] \"GET /api/health\" 200'\nstatus_code = log_line.split()[-1]\nprint(\"Response status:\", status_code)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -2426,7 +2426,7 @@
         {
           "type": "note",
           "text": "Output:\nProcessed successfully.",
-          "html": "<p><strong>Output:</strong><br>Processed successfully.</p>",
+          "html": "<p><strong>Output:</strong><br />Processed successfully.</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -2619,7 +2619,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A master locksmith forging an unbreakable combination: mixing uppercase, lowercase, numbers, and symbols into unpredictable keys.</p>\n<p>Build a secure credential generator: character pools (letters, digits, symbols), using the secrets module for cryptographic randomness, and entropy verification.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>A master locksmith forging an unbreakable combination: mixing uppercase, lowercase, numbers, and symbols into unpredictable keys.</p>\n<p>Build a secure credential generator: character pools (letters, digits, symbols), using the secrets module for cryptographic randomness, and entropy verification.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -2627,7 +2627,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">import secrets, string\nchars = string.ascii_letters + string.digits\npassword = &quot;&quot;.join(secrets.choice(chars) for _ in range(12))\nprint(&quot;Generated secure password:&quot;, password)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">import secrets, string\nchars = string.ascii_letters + string.digits\npassword = \"\".join(secrets.choice(chars) for _ in range(12))\nprint(\"Generated secure password:\", password)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -2639,7 +2639,7 @@
         },
         {
           "type": "text",
-          "html": "<p>positions aren&#39;t predictable, you blindfold a trusted inspector who thoroughly scrambles the positions of all 16 balls on the tray before reading them off.</p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>positions aren't predictable, you blindfold a trusted inspector who thoroughly scrambles the positions of all 16 balls on the tray before reading them off.</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -2647,7 +2647,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">import secrets, string\nchars = string.ascii_letters + string.digits\npassword = &quot;&quot;.join(secrets.choice(chars) for _ in range(12))\nprint(&quot;Generated secure password:&quot;, password)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">import secrets, string\nchars = string.ascii_letters + string.digits\npassword = \"\".join(secrets.choice(chars) for _ in range(12))\nprint(\"Generated secure password:\", password)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -2724,7 +2724,7 @@
         {
           "type": "note",
           "text": "Output:\nProcessed successfully.",
-          "html": "<p><strong>Output:</strong><br>Processed successfully.</p>",
+          "html": "<p><strong>Output:</strong><br />Processed successfully.</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -2917,7 +2917,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A personal financial dashboard: recording category receipts, generating monthly expenditure breakdowns, and persisting data to disk.</p>\n<p>Build a modular personal finance manager: category classification, expense records, running budgets, category summaries, and formatted expense reports.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>A personal financial dashboard: recording category receipts, generating monthly expenditure breakdowns, and persisting data to disk.</p>\n<p>Build a modular personal finance manager: category classification, expense records, running budgets, category summaries, and formatted expense reports.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -2925,7 +2925,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">expenses = [{&quot;category&quot;: &quot;Food&quot;, &quot;amount&quot;: 42.50}]\ntotal = sum(item[&quot;amount&quot;] for item in expenses)\nprint(f&quot;Total spent: ${total:.2f}&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">expenses = [{\"category\": \"Food\", \"amount\": 42.50}]\ntotal = sum(item[\"amount\"] for item in expenses)\nprint(f\"Total spent: ${total:.2f}\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -2937,7 +2937,7 @@
         },
         {
           "type": "text",
-          "html": "<p>a clean ledger sheet, and compare the total expenditures against your monthly income envelope (<code>budget</code>).</p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>a clean ledger sheet, and compare the total expenditures against your monthly income envelope (<code>budget</code>).</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -2945,7 +2945,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">expenses = [{&quot;category&quot;: &quot;Food&quot;, &quot;amount&quot;: 42.50}]\ntotal = sum(item[&quot;amount&quot;] for item in expenses)\nprint(f&quot;Total spent: ${total:.2f}&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">expenses = [{\"category\": \"Food\", \"amount\": 42.50}]\ntotal = sum(item[\"amount\"] for item in expenses)\nprint(f\"Total spent: ${total:.2f}\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -3022,7 +3022,7 @@
         {
           "type": "note",
           "text": "Output:\nProcessed successfully.",
-          "html": "<p><strong>Output:</strong><br>Processed successfully.</p>",
+          "html": "<p><strong>Output:</strong><br />Processed successfully.</p>",
           "variant": "success",
           "tone": "good"
         },

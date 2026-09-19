@@ -8,11 +8,24 @@ import { now } from "./shared";
 
 /* ----------------------------------------------------------------- files */
 
-export async function listFiles(userId: number) {
+/** Optional bounds for file listings; bounded by default so no caller can page full history. */
+export type FileListOptions = { limit?: number; offset?: number };
+const DEFAULT_LIST_LIMIT = 100;
+const MAX_LIST_LIMIT = 1000;
+function listBounds(options?: FileListOptions): { limit: number; offset: number } {
+  const limit = Math.min(MAX_LIST_LIMIT, Math.max(1, Math.trunc(options?.limit ?? DEFAULT_LIST_LIMIT)));
+  const offset = Math.max(0, Math.trunc(options?.offset ?? 0));
+  return { limit, offset };
+}
+
+export async function listFiles(userId: number, options?: FileListOptions) {
+  const { limit, offset } = listBounds(options);
   return await (await getDb()).select()
     .from(files)
     .where(eq(files.userId, userId))
     .orderBy(desc(files.createdAt))
+    .limit(limit)
+    .offset(offset)
     .all();
 }
 
@@ -74,7 +87,8 @@ export async function updateFileContent(
 }
 
 /** Lists code files (.py or kind = 'code') owned by a user for the playground file browser. */
-export async function listUserCodeFiles(userId: number) {
+export async function listUserCodeFiles(userId: number, options?: FileListOptions) {
+  const { limit, offset } = listBounds(options);
   return await (await getDb())
     .select()
     .from(files)
@@ -85,6 +99,8 @@ export async function listUserCodeFiles(userId: number) {
       ),
     )
     .orderBy(desc(files.createdAt))
+    .limit(limit)
+    .offset(offset)
     .all();
 }
 
@@ -97,17 +113,19 @@ export type FileShareView = {
 };
 
 /** Every explicit grant on files owned by one learner. */
-export async function listFileSharesForOwner(userId: number): Promise<FileShareView[]> {
+export async function listFileSharesForOwner(userId: number, options?: FileListOptions): Promise<FileShareView[]> {
+  const { limit, offset } = listBounds(options);
   return await rawAll(`SELECT fs.file_id AS fileId,
-              fs.share_key AS shareKey,
-              fs.recipient_user_id AS recipientUserId,
-              u.username AS recipientUsername,
-              u.name AS recipientName
+               fs.share_key AS shareKey,
+               fs.recipient_user_id AS recipientUserId,
+               u.username AS recipientUsername,
+               u.name AS recipientName
          FROM file_shares fs
          INNER JOIN files f ON f.id = fs.file_id
          LEFT JOIN users u ON u.id = fs.recipient_user_id
         WHERE f.user_id = ?
-        ORDER BY fs.created_at ASC`, userId) as FileShareView[];
+        ORDER BY fs.created_at ASC
+        LIMIT ? OFFSET ?`, userId, limit, offset) as FileShareView[];
 }
 
 export async function shareFileWithAdmin(fileId: number): Promise<void> {
@@ -194,7 +212,9 @@ export async function canDownloadFile(
 export async function listFilesSharedWithUser(
   userId: number,
   role: "learner" | "admin" = "learner",
+  options?: FileListOptions,
 ) {
+  const { limit, offset } = listBounds(options);
   if (role === "admin") {
     return await rawAll(`SELECT DISTINCT
                 f.id,
@@ -211,7 +231,8 @@ export async function listFilesSharedWithUser(
            INNER JOIN users u ON u.id = f.user_id
           WHERE (fs.recipient_user_id = ? OR fs.share_key = 'admin')
             AND f.user_id <> ?
-          ORDER BY f.created_at DESC`, userId, userId) as Array<{
+          ORDER BY f.created_at DESC
+          LIMIT ? OFFSET ?`, userId, userId, limit, offset) as Array<{
       id: number;
       name: string;
       mimeType: string;
@@ -238,7 +259,8 @@ export async function listFilesSharedWithUser(
          INNER JOIN files f ON f.id = fs.file_id
          INNER JOIN users u ON u.id = f.user_id
         WHERE fs.recipient_user_id = ? AND f.user_id <> ?
-        ORDER BY f.created_at DESC`, userId, userId) as Array<{
+        ORDER BY f.created_at DESC
+        LIMIT ? OFFSET ?`, userId, userId, limit, offset) as Array<{
     id: number;
     name: string;
     mimeType: string;
@@ -340,7 +362,8 @@ export type QuarantinedFileInfo = {
 };
 
 /** List all files currently quarantined in the system for admin inspection and moderation. */
-export async function listQuarantinedFiles(): Promise<QuarantinedFileInfo[]> {
+export async function listQuarantinedFiles(options?: FileListOptions): Promise<QuarantinedFileInfo[]> {
+  const { limit, offset } = listBounds(options);
   return await rawAll<QuarantinedFileInfo>(
     `SELECT
        f.id,
@@ -356,7 +379,10 @@ export async function listQuarantinedFiles(): Promise<QuarantinedFileInfo[]> {
      FROM files f
      JOIN users u ON u.id = f.user_id
      WHERE f.quarantined = 1
-     ORDER BY f.created_at DESC`,
+     ORDER BY f.created_at DESC
+     LIMIT ? OFFSET ?`,
+    limit,
+    offset,
   );
 }
 

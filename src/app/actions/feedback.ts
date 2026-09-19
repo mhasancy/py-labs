@@ -2,7 +2,7 @@
 
 import { getDb } from "@/db/client";
 import { feedback } from "@/db/schema";
-import { currentUser, requireAdmin } from "@/lib/session";
+import { currentUser, requireAdmin, requireRecentAuthentication } from "@/lib/session";
 import { deleteFeedbackItem } from "@/db/queries/admin";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { feedbackTelemetry, normalizeFeedbackMessage, sanitizeFeedbackScreenshot, type FeedbackClientMeta } from "@/lib/feedback-validation";
@@ -19,7 +19,10 @@ export async function submitFeedback(message: string, screenshot?: string, clien
     const text = normalizeFeedbackMessage(message);
     const image = sanitizeFeedbackScreenshot(screenshot);
     const h = await headers();
-    const clientIp = h.get("cf-connecting-ip") || h.get("x-real-ip") || h.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
+    // Cloudflare overwrites this header at its edge. Forwarded-IP headers are
+    // client-controlled and must never enter stored telemetry.
+    const clientIp = h.get("cf-connecting-ip")
+      ?? (process.env.NODE_ENV === "production" ? "missing-edge-address" : "local");
     const telemetry = feedbackTelemetry(h.get("user-agent"), clientMeta, clientIp);
     const storedMessage = `${text}\n\n<!--CLIENT_META-->\n${JSON.stringify(telemetry)}\n<!--/CLIENT_META-->${image ? `\n\n<!--SCREENSHOT-->\n${image}` : ""}`;
     // The migration adds atomic daily count/byte guards. Deleted feedback does
@@ -34,7 +37,9 @@ export async function submitFeedback(message: string, screenshot?: string, clien
 
 export async function removeFeedback(id: number): Promise<{ ok: boolean }> {
   try {
-    await requireAdmin();
+    const admin = await requireAdmin();
+    await requireRecentAuthentication();
+    if (!await enforceRateLimit("admin", String(admin.id))) return { ok: false };
     if (!Number.isSafeInteger(id) || id <= 0) return { ok: false };
     await deleteFeedbackItem(id);
     revalidatePath("/admin");

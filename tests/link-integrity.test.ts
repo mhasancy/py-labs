@@ -36,8 +36,22 @@ function collectRoutes(): string[] {
 /** Static in-app link targets from href/action/redirect attributes. */
 function collectLinks(): { file: string; href: string }[] {
   const found: { file: string; href: string }[] = [];
-  const pattern =
-    /(?:href|action)=["'](\/[^"'${}]*?)["']|(?:redirect|permanentRedirect)\(\s*["'](\/[^"'${}]*?)["']/g;
+  const normalize = (raw: string) => {
+    const segs = raw
+      .split(/[?#]/)[0]
+      .replace(/\/+$/, "")
+      .replace(/\$\{[^}]*\}/g, ":param")
+      .split("/")
+      .filter(Boolean)
+      .map((seg) => (seg.startsWith(":") || seg.startsWith("[") ? ":param" : seg));
+    return `/${segs.join("/")}`;
+  };
+  const patterns = [
+    /(?:href|action)=["'](\/[^"'${}]*?)["']/g,
+    /(?:redirect|permanentRedirect)\(\s*["'](\/[^"'${}]*?)["']/g,
+    // Dynamic template literals: /lesson/${id}/quiz -> /lesson/:param/quiz.
+    /(?:href|action)=\{`(\/[^`]*?)`\}/g,
+  ];
   const walk = (dir: string) => {
     for (const entry of readdirSync(dir)) {
       const full = join(dir, entry);
@@ -49,9 +63,12 @@ function collectLinks(): { file: string; href: string }[] {
       }
       if (!/\.(tsx?|mdx?)$/.test(entry)) continue;
       const text = readFileSync(full, "utf8");
-      for (const match of text.matchAll(pattern)) {
-        const href = (match[1] ?? match[2]).split(/[?#]/)[0].replace(/\/+$/, "") || "/";
-        found.push({ file: relative(ROOT, full).split(sep).join("/"), href });
+      for (const pattern of patterns) {
+        for (const match of text.matchAll(pattern)) {
+          const raw = match[1];
+          if (!raw) continue;
+          found.push({ file: relative(ROOT, full).split(sep).join("/"), href: normalize(raw) });
+        }
       }
     }
   };

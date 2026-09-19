@@ -104,7 +104,7 @@ export default async function FinalExamPage() {
         </div>
       </header>
       <QuizRunner
-        questions={user ? questions.map(publicQuestion) : questions}
+        questions={questions.map(publicQuestion)}
         title="Final exam"
         mode="exam"
         scope="final"

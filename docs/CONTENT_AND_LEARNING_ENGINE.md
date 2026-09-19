@@ -1,6 +1,6 @@
 # Content and learning engine
 
-The source of curriculum truth is `content/`; `pnpm content` compiles it to `src/content/bundle.json` and typed accessors. Current inventory is 6 modules, 29 lessons, 290 questions and 53 coding exercises. Treat `STATS` in the compiled bundle as authoritative when content changes.
+The source of curriculum truth is `content/`; `pnpm content` compiles it to `src/content/bundle.json` and typed accessors. Current inventory is 12 modules, 72 lessons, 1080 questions and 120 exercises. Treat `STATS` in the compiled bundle as authoritative when content changes.
 
 ## Assessments
 

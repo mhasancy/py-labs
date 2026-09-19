@@ -170,7 +170,7 @@ export default async function PracticeModulePage({
                 Next lesson: {incompleteLessons[0].title}
               </ButtonLink>
             ) : incompleteQuizzes.length > 0 ? (
-              <ButtonLink href={`/lesson/${incompleteQuizzes[0].id}/quiz`}>
+              <ButtonLink href={`/quiz/${incompleteQuizzes[0].id}`}>
                 Next quiz: {incompleteQuizzes[0].title}
               </ButtonLink>
             ) : null}

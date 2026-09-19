@@ -5,7 +5,7 @@ import { rawGet, rawRun } from "@/db/client";
 
 export type RateLimitConfig = { windowMs: number; maxAttempts: number; keyPrefix: string };
 export type RateLimitResult = { allowed: boolean; remaining: number; resetAt: number };
-export type RateLimitAction = "login" | "signup" | "recovery" | "reset" | "sms" | "oauth" | "feedback" | "credentials" | "telemetry" | "learning" | "playground";
+export type RateLimitAction = "login" | "signup" | "recovery" | "reset" | "sms" | "oauth" | "feedback" | "credentials" | "telemetry" | "learning" | "playground" | "admin" | "files" | "notifications" | "timer";
 const policies: Record<RateLimitAction, { ip: number; account: number; windowMs: number }> = {
   learning: { ip: 6000, account: 600, windowMs: 3_600_000 },
   playground: { ip: 6000, account: 120, windowMs: 3_600_000 },
@@ -18,6 +18,10 @@ const policies: Record<RateLimitAction, { ip: number; account: number; windowMs:
   feedback: { ip: 10, account: 5, windowMs: 3_600_000 },
   credentials: { ip: 30, account: 10, windowMs: 900_000 },
   telemetry: { ip: 20, account: 20, windowMs: 3_600_000 },
+  admin: { ip: 300, account: 120, windowMs: 900_000 },
+  files: { ip: 2000, account: 300, windowMs: 3_600_000 },
+  notifications: { ip: 600, account: 120, windowMs: 3_600_000 },
+  timer: { ip: 300, account: 60, windowMs: 3_600_000 },
 };
 function keyFor(identifier: string, prefix: string): string {
   const secret = process.env.RATE_LIMIT_SECRET;
