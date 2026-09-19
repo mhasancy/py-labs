@@ -526,7 +526,7 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span className="text-muted-fg">Traditional Languages (Java / C++)</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-card border border-border text-muted-fg">5 Lines of Setup</span>
+                  <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-card border border-border text-muted-fg">5 Lines of Setup</span>
                 </div>
                 <div className="rounded-xl border border-border bg-card p-3.5 font-mono text-xs text-muted-fg leading-relaxed overflow-x-auto">
                   <div className="text-muted-fg/60">{"// Requires class, method & types"}</div>
@@ -547,7 +547,7 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span className="text-emerald-600 dark:text-emerald-400">The Python Way</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400">1 Line · Pure Thought</span>
+                  <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400">1 Line · Pure Thought</span>
                 </div>
                 <div className="rounded-xl border border-emerald-500/20 bg-card p-3.5 font-mono text-xs text-foreground leading-relaxed">
                   <div className="text-emerald-600 dark:text-emerald-400">{"// Instant execution"}</div>
@@ -785,7 +785,7 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
               </p>
               <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/40 text-xs text-muted-fg">
                 <span>— <strong>The Zen of Python</strong> (PEP 20) by Tim Peters</span>
-                <span className="font-mono bg-bg-subtle px-2 py-0.5 rounded border border-border text-[11px]">
+                <span className="font-mono bg-bg-subtle px-2.5 py-0.5 rounded-full border border-border text-[11px]">
                   Run <code className="text-primary font-semibold">import this</code> in Python
                 </span>
               </div>
@@ -1167,36 +1167,51 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
 
           {cpythonMode === "stepper" ? (
             <div className="space-y-6">
-              {/* Stepper Buttons (Accurately Color-Coded to Python 2 Colors) */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-                {cpythonStages.map((st) => {
+              {/* Stepper Buttons with Flow Arrows */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                {cpythonStages.map((st, idx) => {
                   const isActive = activeStage === st.step;
                   return (
-                    <button
-                      key={st.step}
-                      type="button"
-                      aria-pressed={isActive}
-                      onClick={() => setActiveStage(st.step)}
-                      className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${focusRing} ${
-                        isActive ? st.btnActive : st.btnInactive
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span
-                          className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold font-mono ${
-                            isActive ? st.numActive : st.numInactive
-                          }`}
-                        >
-                          {st.step}
-                        </span>
-                        <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${st.badgeClass}`}>
-                          {st.badge}
-                        </span>
-                      </div>
-                      <div className="mt-2 text-xs sm:text-sm font-bold text-foreground truncate">
-                        {st.title}
-                      </div>
-                    </button>
+                    <React.Fragment key={st.step}>
+                      <button
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => setActiveStage(st.step)}
+                        className={`flex-1 p-3 sm:p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${focusRing} ${
+                          isActive ? st.btnActive : st.btnInactive
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span
+                            className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold font-mono shrink-0 ${
+                              isActive ? st.numActive : st.numInactive
+                            }`}
+                          >
+                            {st.step}
+                          </span>
+                          <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full truncate ${st.badgeClass}`}>
+                            {st.badge}
+                          </span>
+                        </div>
+                        <div className="mt-2 text-xs sm:text-sm font-bold text-foreground truncate">
+                          {st.title}
+                        </div>
+                      </button>
+
+                      {/* Flow Arrow Between Stages */}
+                      {idx < cpythonStages.length - 1 && (
+                        <div className="flex items-center justify-center shrink-0 text-muted-fg/70 py-1 sm:py-0">
+                          {/* Horizontal Arrow on Desktop / Tablet */}
+                          <div className="hidden sm:flex items-center justify-center w-5 h-5 rounded-full bg-bg-subtle/80 border border-border/80 shadow-2xs">
+                            <ArrowRight size={12} className="text-primary/70 shrink-0" />
+                          </div>
+                          {/* Vertical Arrow on Mobile */}
+                          <div className="flex sm:hidden items-center justify-center w-5 h-5 rounded-full bg-bg-subtle/80 border border-border/80 shadow-2xs">
+                            <ArrowDown size={12} className="text-primary/70 shrink-0" />
+                          </div>
+                        </div>
+                      )}
+                    </React.Fragment>
                   );
                 })}
               </div>
