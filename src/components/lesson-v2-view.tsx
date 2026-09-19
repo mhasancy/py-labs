@@ -1680,7 +1680,7 @@ export function LessonV2View({ lesson }: { lesson: Lesson }) {
             </a>
             <span className="text-muted-fg/40 text-xs">·</span>
             <a
-              href="https://devguide.python.org/internals/exploring-cpython/"
+              href="https://devguide.python.org/internals/"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
