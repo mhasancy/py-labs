@@ -26,6 +26,10 @@ vi.mock("@/lib/session", () => ({
   currentUser: async () => currentUserValue,
 }));
 
+vi.mock("@/lib/rate-limit", () => ({
+  enforceRateLimit: async () => true,
+}));
+
 vi.mock("@/db/queries/users", () => ({
   setUserFontPreferences: async (userId: number, prefs: { globalScale: number; localScales: Record<string, number> }) => {
     fontPrefsDb.set(userId, prefs);

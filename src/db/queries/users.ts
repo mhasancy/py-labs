@@ -65,13 +65,24 @@ export async function getUserByIdentity(identity: string): Promise<User | undefi
 /** First free variant of a desired username: `ada`, `ada2`, `ada3`, … */
 export async function uniqueUsername(desired: string): Promise<string> {
   const base = normalizeUsername(desired).slice(0, USERNAME_MAX) || "user";
-  let candidate = base;
-  let n = 2;
-  while (await getUserByUsername(candidate)) {
-    const suffix = String(n++);
-    candidate = `${base.slice(0, USERNAME_MAX - suffix.length)}${suffix}`;
+  // Bounded probes: sequential first, then random suffixes so concurrent
+  // signups cannot serialize on per-collision checks. The UNIQUE constraint
+  // on usernames remains the final backstop against any residual race.
+  for (let n = 1; n <= 10; n++) {
+    const suffix = n === 1 ? "" : String(n);
+    const candidate = `${base.slice(0, USERNAME_MAX - suffix.length)}${suffix}`;
+    if (!(await getUserByUsername(candidate))) return candidate;
   }
-  return candidate;
+  for (let n = 0; n < 20; n++) {
+    const suffix = String(Math.floor(Math.random() * 9000) + 1000);
+    const candidate = `${base.slice(0, USERNAME_MAX - suffix.length)}${suffix}`;
+    if (!(await getUserByUsername(candidate))) return candidate;
+  }
+  const fallback = `${base.slice(0, USERNAME_MAX - 8)}${Math.floor(Math.random() * 0xffffffff)
+    .toString(16)
+    .padStart(8, "0")}`;
+  if (!(await getUserByUsername(fallback))) return fallback;
+  return `${base.slice(0, USERNAME_MAX - 8)}${Date.now().toString(36).slice(-8)}`;
 }
 
 export async function createUser(input: {

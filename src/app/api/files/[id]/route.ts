@@ -5,10 +5,12 @@ import { canDownloadFile, getFile } from "@/db/queries/files";
 import { currentUser } from "@/lib/session";
 import { readObject, type ObjectRange } from "@/lib/storage";
 import { recordStorageRead } from "@/lib/storage-accounting";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 const handleGET = async function GET(request: Request, {params}: {params:Promise<{id:string}>}) {
  const user=await currentUser();
  if(!user) return new NextResponse("Sign in to download files.",{status:401});
+ if(!await enforceRateLimit("files",String(user.id))) return new NextResponse("Too many downloads. Please try again later.",{status:429});
  const {id}=await params; const fileId=Number(id);
  if(!Number.isSafeInteger(fileId)||fileId<1) return new NextResponse("Not found",{status:404});
  const file=await getFile(fileId);

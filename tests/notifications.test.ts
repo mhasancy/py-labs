@@ -20,6 +20,11 @@ const adminUser = { id: 1, name: "Admin Test", email: "admin@mahadi.net", role: 
 vi.mock("@/lib/session", () => ({
   currentUser: vi.fn(async () => testUser),
   requireAdmin: vi.fn(async () => adminUser),
+  requireRecentAuthentication: vi.fn(async () => {}),
+}));
+
+vi.mock("@/lib/rate-limit", () => ({
+  enforceRateLimit: vi.fn(async () => true),
 }));
 
 vi.mock("next/cache", () => ({

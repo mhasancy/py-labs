@@ -37,7 +37,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Operators are the mathematical and logical verbs of your code: they combine, transform, and compare nouns (values).</p>\n<p>In computer programming, an <strong>operator</strong> is a specialized symbol or keyword that instructs the interpreter to perform a specific mathematical, relatio</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>Operators are the mathematical and logical verbs of your code: they combine, transform, and compare nouns (values).</p>\n<p>In computer programming, an <strong>operator</strong> is a specialized symbol or keyword that instructs the interpreter to perform a specific mathematical, relatio</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -45,7 +45,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">subtotal = 50\ntax = subtotal * 0.08\ntotal = subtotal + tax\nprint(&quot;Total:&quot;, total)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">subtotal = 50\ntax = subtotal * 0.08\ntotal = subtotal + tax\nprint(\"Total:\", total)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -57,7 +57,7 @@
         },
         {
           "type": "text",
-          "html": "<p>nal, or logical computation upon one or more inputs. The data inputs passed to an operator are called <strong>operands</strong>.</p>\n<p>Python organizes operators into distinct semantic families:</p>\n<ol>\n<li><strong>Arithmetic Operators:</strong> Perform mathematical calculations (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>//</code>, <code>%</code>, <code>**</code>).</li>\n<li><strong>Assignment &amp; Augmented Operators:</strong> Assig</li>\n</ol>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>nal, or logical computation upon one or more inputs. The data inputs passed to an operator are called <strong>operands</strong>.</p>\n<p>Python organizes operators into distinct semantic families:</p>\n<ol>\n<li><strong>Arithmetic Operators:</strong> Perform mathematical calculations (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>//</code>, <code>%</code>, <code>**</code>).</li>\n<li><strong>Assignment &amp; Augmented Operators:</strong> Assig</li>\n</ol>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -65,7 +65,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">subtotal = 50\ntax = subtotal * 0.08\ntotal = subtotal + tax\nprint(&quot;Total:&quot;, total)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">subtotal = 50\ntax = subtotal * 0.08\ntotal = subtotal + tax\nprint(\"Total:\", total)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -77,7 +77,7 @@
         },
         {
           "type": "text",
-          "html": "<p>n and update variable bindings in place (<code>=</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, etc.).\n3. <strong>Comparison Operators:</strong> Test relational boundaries between values, evaluating strictly to <code>True</code> or <code>False</code> (<code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>).\n4. <strong>Logical Operators:</strong> Combine multiple conditional propositions with short-circuiting logic (<code>and</code>, <code>or</code>, <code>not</code>).\n5. <strong>Identity Operators:</strong> Check whether two references point to the exact same physical memory location (<code>is</code>, <code>is not</code>).\n6. <strong>Membership Operators:</strong> Test whether an element exists within an iterable container (<code>in</code>, <code>not in</code>).</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>n and update variable bindings in place (<code>=</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, etc.).\n3. <strong>Comparison Operators:</strong> Test relational boundaries between values, evaluating strictly to <code>True</code> or <code>False</code> (<code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>).\n4. <strong>Logical Operators:</strong> Combine multiple conditional propositions with short-circuiting logic (<code>and</code>, <code>or</code>, <code>not</code>).\n5. <strong>Identity Operators:</strong> Check whether two references point to the exact same physical memory location (<code>is</code>, <code>is not</code>).\n6. <strong>Membership Operators:</strong> Test whether an element exists within an iterable container (<code>in</code>, <code>not in</code>).</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -97,7 +97,7 @@
         },
         {
           "type": "text",
-          "html": "<p>&quot;Total:&quot;, total)</p>\n<pre><code></code></pre>\n"
+          "html": "<p>\"Total:\", total)</p>\n<pre><code></code></pre>\n"
         },
         {
           "type": "heading",
@@ -109,7 +109,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Python&#39;s object-oriented architecture implements operators through a mechanism called <strong>special method dispatch</strong> (often called <em>dunder</em> or <em>magic</em> methods):</p>\n<ol>\n<li><strong>Operator Overloading Protocol:</strong> When you write <code>a + b</code>, CPython does not hard-code integer addition at the parser level. Instead, the runtime evaluates <code>type(a).__add__(a, b)</code>. If <code>a</code> does not implement <code>__add__</code> for <code>b</code>&#39;s type (returning <code>NotImplemented</code>), CPython flips the operands and tries <code>type(b).__radd__(b, a)</code>. If neither operand knows how to add the</li>\n</ol>\n"
+          "html": "<p>Python's object-oriented architecture implements operators through a mechanism called <strong>special method dispatch</strong> (often called <em>dunder</em> or <em>magic</em> methods):</p>\n<ol>\n<li><strong>Operator Overloading Protocol:</strong> When you write <code>a + b</code>, CPython does not hard-code integer addition at the parser level. Instead, the runtime evaluates <code>type(a).__add__(a, b)</code>. If <code>a</code> does not implement <code>__add__</code> for <code>b</code>'s type (returning <code>NotImplemented</code>), CPython flips the operands and tries <code>type(b).__radd__(b, a)</code>. If neither operand knows how to add the</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -121,7 +121,7 @@
         },
         {
           "type": "text",
-          "html": "<p>two types, Python raises a <code>TypeError</code>.\n2. <strong>Floor Division &amp; Modulo Floor Rule:</strong> In Python, integer floor division (<code>//</code>) and modulus (<code>%</code>) follow <strong>Knuth&#39;s floored division rule</strong>, rounding towards negative infinity ($-\\infty$), rather than truncating towards zero as in C or Java. The fundamental invariant is always preserved: <code>a == (a // b) * b + (a % b)</code>. This is why <code>-7 // 2</code> evaluates to <code>-4</code> (since $-4 \\times 2 = -8$, with a positive remainder of <code>1</code>), ensuring that <code>a % b</code> always has the same sign as the divisor <code>b</code>.\n3. <strong>Short-Circuit Evaluation Bytecode:</strong> Logical operators <code>and</code> and <code>or</code> do not invoke dunder methods; they are compiled directly into conditional jump bytecodes: <code>JUMP_IF_FALSE_OR_POP</code> and <code>JUMP_IF_TRUE_OR_POP</code>. If the left operand of an <code>or</code> is truthy, CPython immediately returns that operand without evaluating the right operand at all! This is why <code>val = cache_data or fetch_from_db()</code> works as an idiomatic fallback.\n4. <strong>Chained Comparisons:</strong> When you write <code>0 &lt; x &lt; 100</code>, Python translates the expression into <code>(0 &lt; x) and (x &lt; 100)</code>, with one crucial guarantee: the middle operand <code>x</code> is evaluated <strong>only once</strong>.</p>\n"
+          "html": "<p>two types, Python raises a <code>TypeError</code>.\n2. <strong>Floor Division &amp; Modulo Floor Rule:</strong> In Python, integer floor division (<code>//</code>) and modulus (<code>%</code>) follow <strong>Knuth's floored division rule</strong>, rounding towards negative infinity ($-\\infty$), rather than truncating towards zero as in C or Java. The fundamental invariant is always preserved: <code>a == (a // b) * b + (a % b)</code>. This is why <code>-7 // 2</code> evaluates to <code>-4</code> (since $-4 \\times 2 = -8$, with a positive remainder of <code>1</code>), ensuring that <code>a % b</code> always has the same sign as the divisor <code>b</code>.\n3. <strong>Short-Circuit Evaluation Bytecode:</strong> Logical operators <code>and</code> and <code>or</code> do not invoke dunder methods; they are compiled directly into conditional jump bytecodes: <code>JUMP_IF_FALSE_OR_POP</code> and <code>JUMP_IF_TRUE_OR_POP</code>. If the left operand of an <code>or</code> is truthy, CPython immediately returns that operand without evaluating the right operand at all! This is why <code>val = cache_data or fetch_from_db()</code> works as an idiomatic fallback.\n4. <strong>Chained Comparisons:</strong> When you write <code>0 &lt; x &lt; 100</code>, Python translates the expression into <code>(0 &lt; x) and (x &lt; 100)</code>, with one crucial guarantee: the middle operand <code>x</code> is evaluated <strong>only once</strong>.</p>\n"
         },
         {
           "type": "heading",
@@ -137,7 +137,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code>Arithmetic Dispatch Mechanism:\nUser Code: x + y\n       |\n       v\n+-------------------------------------------------------------+\n| 1. Try: type(x).__add__(x, y)                               |\n|    Returns value? -&gt; Done!                                  |\n|    Returns NotImplemented? -&gt; Fall through to step 2        |\n+-------------------------------------------------------------+\n       |\n       v\n+-------------------------------------------------------------+\n| 2. Try: type(y).__radd__(y, x)                              |\n|    Returns value? -&gt; Done!                                  |\n|    Returns NotImplemented? -&gt; Raise TypeError               |\n+-------------------------------------------------------------+\n\nShort-Circuit Bytecode Execution (a or b):\n[ Evaluate Expression &#39;a&#39; ]\n            |\n     Is &#39;a&#39; Truthy?\n     /          \\\n   YES           NO\n   /              \\\n[ Return &#39;a&#39; ]   [ Evaluate and Return &#39;b&#39; ]\n(b is NEVER run) \n</code></pre>\n"
+          "html": "<pre><code>Arithmetic Dispatch Mechanism:\nUser Code: x + y\n       |\n       v\n+-------------------------------------------------------------+\n| 1. Try: type(x).__add__(x, y)                               |\n|    Returns value? -&gt; Done!                                  |\n|    Returns NotImplemented? -&gt; Fall through to step 2        |\n+-------------------------------------------------------------+\n       |\n       v\n+-------------------------------------------------------------+\n| 2. Try: type(y).__radd__(y, x)                              |\n|    Returns value? -&gt; Done!                                  |\n|    Returns NotImplemented? -&gt; Raise TypeError               |\n+-------------------------------------------------------------+\n\nShort-Circuit Bytecode Execution (a or b):\n[ Evaluate Expression 'a' ]\n            |\n     Is 'a' Truthy?\n     /          \\\n   YES           NO\n   /              \\\n[ Return 'a' ]   [ Evaluate and Return 'b' ]\n(b is NEVER run) \n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -149,7 +149,7 @@
         },
         {
           "type": "text",
-          "html": "<ul>\n<li><strong>Never Use == to Compare with None:</strong> Always write <code>if x is None:</code>, never <code>if x == None:</code>. Custom classes can override <code>__eq__</code> to return false positives, but <code>is</code> checks physical object identity.</li>\n<li><strong>Never Use == to Compare Floating-Point Numbers:</strong> Because of binary floating-point representation, expressions like <code>0.1 + 0.2 == 0.3</code> evaluate to <code>False</code>. Use <code>math.isclose()</code> instead.</li>\n<li><strong>Avoid Confusing &#39;is&#39; with &#39;==&#39;:</strong> Never write <code>if name is &quot;admin&quot;:</code> or <code>if count is 1000:</code>. While small integers and interned strings may happen to share IDs, <code>is</code> checks memory address, not value equality.</li>\n</ul>\n"
+          "html": "<ul>\n<li><strong>Never Use == to Compare with None:</strong> Always write <code>if x is None:</code>, never <code>if x == None:</code>. Custom classes can override <code>__eq__</code> to return false positives, but <code>is</code> checks physical object identity.</li>\n<li><strong>Never Use == to Compare Floating-Point Numbers:</strong> Because of binary floating-point representation, expressions like <code>0.1 + 0.2 == 0.3</code> evaluate to <code>False</code>. Use <code>math.isclose()</code> instead.</li>\n<li><strong>Avoid Confusing 'is' with '==':</strong> Never write <code>if name is \"admin\":</code> or <code>if count is 1000:</code>. While small integers and interned strings may happen to share IDs, <code>is</code> checks memory address, not value equality.</li>\n</ul>\n"
         },
         {
           "type": "heading",
@@ -200,7 +200,7 @@
         {
           "type": "note",
           "text": "Output:\nTotal Items in Catalog: 53\nFull Pages: 5\nRemainder Items on Last Page: 3\nTotal Pages to Render: 6\n",
-          "html": "<p><strong>Output:</strong><br>Total Items in Catalog: 53\nFull Pages: 5\nRemainder Items on Last Page: 3\nTotal Pages to Render: 6\n</p>",
+          "html": "<p><strong>Output:</strong><br />Total Items in Catalog: 53\nFull Pages: 5\nRemainder Items on Last Page: 3\nTotal Pages to Render: 6\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -225,7 +225,7 @@
         {
           "type": "note",
           "text": "Output:\nApplicant 1 Approved: True\nApplicant 2 Approved (Underage): False\nApplicant 3 Approved (Low Credit): False\n",
-          "html": "<p><strong>Output:</strong><br>Applicant 1 Approved: True\nApplicant 2 Approved (Underage): False\nApplicant 3 Approved (Low Credit): False\n</p>",
+          "html": "<p><strong>Output:</strong><br />Applicant 1 Approved: True\nApplicant 2 Approved (Underage): False\nApplicant 3 Approved (Low Credit): False\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -250,13 +250,13 @@
         {
           "type": "note",
           "text": "Output:\nResolved Payload: Redis Cached Payload: User #4912\nCache Tier Source: L2\n",
-          "html": "<p><strong>Output:</strong><br>Resolved Payload: Redis Cached Payload: User #4912\nCache Tier Source: L2\n</p>",
+          "html": "<p><strong>Output:</strong><br />Resolved Payload: Redis Cached Payload: User #4912\nCache Tier Source: L2\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>Advanced backend architectures rely on tiered caching. The expression <code>l1_cache or l2_cache or database_fallback</code> leverages Python&#39;s short-circuit return semantics: rather than returning a raw boolean <code>True</code>, <code>or</code> returns the actual operand that satisfied truthiness.</p>\n<p>Because <code>l1_cache</code> is <code>None</code> (falsy), CPython advances to <code>l2_cache</code>. Since <code>l2_cache</code> is a non-empty string (truthy), the evaluation immediately terminates and binds <code>resolved_payload</code> to the Redis string, completely skipping the expensive <code>database_fallback</code>.</p>\n<p>Notice the strict use of <code>is not None</code> when inspecting cache tiers. This guarantees that valid empty payloads (such as an empty list <code>[]</code> or zero <code>0</code>) are not mistakenly treated as cache misses.</p>\n"
+          "html": "<p>Advanced backend architectures rely on tiered caching. The expression <code>l1_cache or l2_cache or database_fallback</code> leverages Python's short-circuit return semantics: rather than returning a raw boolean <code>True</code>, <code>or</code> returns the actual operand that satisfied truthiness.</p>\n<p>Because <code>l1_cache</code> is <code>None</code> (falsy), CPython advances to <code>l2_cache</code>. Since <code>l2_cache</code> is a non-empty string (truthy), the evaluation immediately terminates and binds <code>resolved_payload</code> to the Redis string, completely skipping the expensive <code>database_fallback</code>.</p>\n<p>Notice the strict use of <code>is not None</code> when inspecting cache tiers. This guarantees that valid empty payloads (such as an empty list <code>[]</code> or zero <code>0</code>) are not mistakenly treated as cache misses.</p>\n"
         },
         {
           "type": "heading",
@@ -460,7 +460,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Because Python&#39;s modulus operator <code>%</code> strictly follows the sign of the divisor (<code>100</code>), negative coordinates wrap around smoothly: <code>-3 % 100</code> evaluates directly to <code>97</code>. This enables seamless boundary wrapping without requiring complex conditional if/else blocks.</p>\n"
+          "html": "<p>Because Python's modulus operator <code>%</code> strictly follows the sign of the divisor (<code>100</code>), negative coordinates wrap around smoothly: <code>-3 % 100</code> evaluates directly to <code>97</code>. This enables seamless boundary wrapping without requiring complex conditional if/else blocks.</p>\n"
         },
         {
           "type": "heading",
@@ -479,7 +479,7 @@
         {
           "type": "note",
           "text": "## Industry Case Study: Uber\n\nUber's dispatch and pricing infrastructure uses Python extensively for marketplace balancing and surge calculation. When matching available drivers to rider pickup requests, spatial partitioning algorithms divide cities into hexagonal geographic cells using Uber's H3 spatial index.\n\nTo balance computational loads across distributed Redis clusters, Uber uses hash modulus operators (`hash(driver_id) % CLUSTER_NODES`) for consistent worker routing. Furthermore, driver matching filters apply chained comparisons to assert that driver distances fall within acceptable arrival radii (`0.5 <= eta_minutes <= 8.0`) while checking driver vehicle classification (`vehicle_type in requested_tiers`).",
-          "html": "<h2>Industry Case Study: Uber</h2>\n<p>Uber&#39;s dispatch and pricing infrastructure uses Python extensively for marketplace balancing and surge calculation. When matching available drivers to rider pickup requests, spatial partitioning algorithms divide cities into hexagonal geographic cells using Uber&#39;s H3 spatial index.</p>\n<p>To balance computational loads across distributed Redis clusters, Uber uses hash modulus operators (<code>hash(driver_id) % CLUSTER_NODES</code>) for consistent worker routing. Furthermore, driver matching filters apply chained comparisons to assert that driver distances fall within acceptable arrival radii (<code>0.5 &lt;= eta_minutes &lt;= 8.0</code>) while checking driver vehicle classification (<code>vehicle_type in requested_tiers</code>).</p>\n",
+          "html": "<h2>Industry Case Study: Uber</h2>\n<p>Uber's dispatch and pricing infrastructure uses Python extensively for marketplace balancing and surge calculation. When matching available drivers to rider pickup requests, spatial partitioning algorithms divide cities into hexagonal geographic cells using Uber's H3 spatial index.</p>\n<p>To balance computational loads across distributed Redis clusters, Uber uses hash modulus operators (<code>hash(driver_id) % CLUSTER_NODES</code>) for consistent worker routing. Furthermore, driver matching filters apply chained comparisons to assert that driver distances fall within acceptable arrival radii (<code>0.5 &lt;= eta_minutes &lt;= 8.0</code>) while checking driver vehicle classification (<code>vehicle_type in requested_tiers</code>).</p>\n",
           "variant": "callout"
         },
         {
@@ -494,7 +494,7 @@
         },
         {
           "type": "text",
-          "html": "<ul><li>Python provides 7 arithmetic operators; true division '/' always produces a float, while floor division '//' truncates towards negative infinity.</li><li>The modulus operator '%' computes the division remainder and always shares the sign of the divisor.</li><li>Augmented assignment operators (+=, -=, *=, //=) update variables cleanly in place via in-place dunder methods (__iadd__).</li><li>Python supports mathematical chained comparisons (e.g. 0 <= x <= 100), evaluating intermediate expressions only once.</li><li>Logical operators (and, or, not) execute short-circuit evaluation, returning the actual satisfying operand rather than just a boolean.</li><li>Always use 'is' and 'is not' for singleton identity comparisons like None; reserve '==' for value equality checks.</li><li>The 'in' operator performs membership testing across strings (substrings), lists, sets, and dictionary keys.</li></ul>"
+          "html": "<ul><li>Python provides 7 arithmetic operators; true division '/' always produces a float, while floor division '//' truncates towards negative infinity.</li><li>The modulus operator '%' computes the division remainder and always shares the sign of the divisor.</li><li>Augmented assignment operators (+=, -=, *=, //=) update variables cleanly in place via in-place dunder methods (__iadd__).</li><li>Python supports mathematical chained comparisons (e.g. 0 &lt;= x &lt;= 100), evaluating intermediate expressions only once.</li><li>Logical operators (and, or, not) execute short-circuit evaluation, returning the actual satisfying operand rather than just a boolean.</li><li>Always use 'is' and 'is not' for singleton identity comparisons like None; reserve '==' for value equality checks.</li><li>The 'in' operator performs membership testing across strings (substrings), lists, sets, and dictionary keys.</li></ul>"
         },
         {
           "type": "heading",
@@ -502,19 +502,19 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why does -7 // 2 evaluate to -4 instead of -3 in Python?<br><strong>A:</strong> Python uses Knuth's floored division, which rounds down towards negative infinity. -3.5 rounded down towards negative infinity is -4. This design ensures that the modulus operation a % b always produces a result with the same sign as the divisor b.</p>"
+          "html": "<p><strong>Q:</strong> Why does -7 // 2 evaluate to -4 instead of -3 in Python?<br /><strong>A:</strong> Python uses Knuth's floored division, which rounds down towards negative infinity. -3.5 rounded down towards negative infinity is -4. This design ensures that the modulus operation a % b always produces a result with the same sign as the divisor b.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> What is the difference between '==' and 'is'?<br><strong>A:</strong> '==' checks for value equality by invoking the object's __eq__() method. 'is' checks for object identity—whether both variables point to the exact same physical memory address (id). Always use 'is' for None, and '==' for data values.</p>"
+          "html": "<p><strong>Q:</strong> What is the difference between '==' and 'is'?<br /><strong>A:</strong> '==' checks for value equality by invoking the object's __eq__() method. 'is' checks for object identity—whether both variables point to the exact same physical memory address (id). Always use 'is' for None, and '==' for data values.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why does 'hello' or 'world' return 'hello' instead of True?<br><strong>A:</strong> Python's logical operators (and, or) perform short-circuiting and return the actual operand that determined the outcome, rather than coercing the result to a boolean. Since 'hello' is non-empty (truthy), 'or' returns it immediately.</p>"
+          "html": "<p><strong>Q:</strong> Why does 'hello' or 'world' return 'hello' instead of True?<br /><strong>A:</strong> Python's logical operators (and, or) perform short-circuiting and return the actual operand that determined the outcome, rather than coercing the result to a boolean. Since 'hello' is non-empty (truthy), 'or' returns it immediately.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Can I use 'in' to check if a value exists inside a Python dictionary?<br><strong>A:</strong> By default, 'val in dict' checks whether val is a KEY in the dictionary. To check whether a value exists among the dictionary's values, use 'val in dict.values()'.</p>"
+          "html": "<p><strong>Q:</strong> Can I use 'in' to check if a value exists inside a Python dictionary?<br /><strong>A:</strong> By default, 'val in dict' checks whether val is a KEY in the dictionary. To check whether a value exists among the dictionary's values, use 'val in dict.values()'.</p>"
         },
         {
           "type": "heading",
@@ -550,7 +550,7 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Requirements:</strong></p><ul><li>FLAGGED_COUNTRIES = ['XX', 'YY', 'ZZ'].</li><li>amount = 450.00, country_code = 'YY', is_first_time_buyer = True.</li><li>is_suspicious evaluates to True if amount > 500.0 OR (country_code in FLAGGED_COUNTRIES and is_first_time_buyer).</li><li>Print 'TRANSACTION_HOLD: Review required' if is_suspicious is True.</li></ul>"
+          "html": "<p><strong>Requirements:</strong></p><ul><li>FLAGGED_COUNTRIES = ['XX', 'YY', 'ZZ'].</li><li>amount = 450.00, country_code = 'YY', is_first_time_buyer = True.</li><li>is_suspicious evaluates to True if amount &gt; 500.0 OR (country_code in FLAGGED_COUNTRIES and is_first_time_buyer).</li><li>Print 'TRANSACTION_HOLD: Review required' if is_suspicious is True.</li></ul>"
         }
       ],
       "keyPoints": [
@@ -642,7 +642,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Precedence is the traffic rules of math: parentheses are traffic lights that always have right-of-way over multiplication and addition.</p>\n<p>When an expression contains multiple operators (such as <code>total = 10 + 5 * 2 ** 3</code>), the computer must follow a deterministic set of rules </p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>Precedence is the traffic rules of math: parentheses are traffic lights that always have right-of-way over multiplication and addition.</p>\n<p>When an expression contains multiple operators (such as <code>total = 10 + 5 * 2 ** 3</code>), the computer must follow a deterministic set of rules </p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -650,7 +650,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">result = (10 + 5) * 2  # Parentheses first: 15 * 2 = 30\nprint(&quot;Calculated:&quot;, result)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">result = (10 + 5) * 2  # Parentheses first: 15 * 2 = 30\nprint(\"Calculated:\", result)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -662,7 +662,7 @@
         },
         {
           "type": "text",
-          "html": "<p>to decide which operation executes first. This ranking is known as <strong>operator precedence</strong>.</p>\n<p>Just as elementary arithmetic teaches PEMDAS (Parentheses, Exponents, Multiplication, Division, Addition, Subtraction), Python implements a strict formal precedence hierarchy across all of its arithmetic, bitwise, comparison, and logical </p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>to decide which operation executes first. This ranking is known as <strong>operator precedence</strong>.</p>\n<p>Just as elementary arithmetic teaches PEMDAS (Parentheses, Exponents, Multiplication, Division, Addition, Subtraction), Python implements a strict formal precedence hierarchy across all of its arithmetic, bitwise, comparison, and logical </p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -670,7 +670,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">result = (10 + 5) * 2  # Parentheses first: 15 * 2 = 30\nprint(&quot;Calculated:&quot;, result)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">result = (10 + 5) * 2  # Parentheses first: 15 * 2 = 30\nprint(\"Calculated:\", result)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -682,7 +682,7 @@
         },
         {
           "type": "text",
-          "html": "<p>operators. If two operators share the exact same precedence tier (such as addition <code>+</code> and subtraction <code>-</code>), Python resolves them using <strong>associativity</strong> (almost always left-to-right, with the notable exception of exponentiation <code>**</code>, which binds right-to-left).</p>\n<p>Alongside precedence sits <strong>truthiness</strong>: Python&#39;s universal evaluation rule for treating any object as a boolean (<code>True</code> or <code>False</code>) inside conditional expressions. In Python, an object is not required to be a literal <code>bool</code> to control conditional branches; empty collections, zero numbers, and <code>None</code> are considered <strong>falsy</strong>, while populated objects and non-zero numbers are <strong>truthy</strong>.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>operators. If two operators share the exact same precedence tier (such as addition <code>+</code> and subtraction <code>-</code>), Python resolves them using <strong>associativity</strong> (almost always left-to-right, with the notable exception of exponentiation <code>**</code>, which binds right-to-left).</p>\n<p>Alongside precedence sits <strong>truthiness</strong>: Python's universal evaluation rule for treating any object as a boolean (<code>True</code> or <code>False</code>) inside conditional expressions. In Python, an object is not required to be a literal <code>bool</code> to control conditional branches; empty collections, zero numbers, and <code>None</code> are considered <strong>falsy</strong>, while populated objects and non-zero numbers are <strong>truthy</strong>.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -698,7 +698,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Foundation Example:</p>\n<pre><code class=\"language-python\">result = (10 + 5) * 2  # Parentheses first: 15 * 2 = 30\nprint(&quot;Calculated:&quot;, result)\n</code></pre>\n"
+          "html": "<p>Foundation Example:</p>\n<pre><code class=\"language-python\">result = (10 + 5) * 2  # Parentheses first: 15 * 2 = 30\nprint(\"Calculated:\", result)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -710,7 +710,7 @@
         },
         {
           "type": "text",
-          "html": "<p>To understand operator precedence at an architectural depth, examine CPython&#39;s parsing and execution pipeline:</p>\n<ol>\n<li><strong>The PEG Parser &amp; Abstract Syntax Tree (AST):</strong> Since Python 3.9, CPython uses a Parsing Expression Grammar (PEG) parser defined in <code>Grammar/python.gram</code>. When the compiler encounters an expression, it constructs an AST tree where operations with higher precedence are placed deeper in the tree branch (as child nodes). T</li>\n</ol>\n"
+          "html": "<p>To understand operator precedence at an architectural depth, examine CPython's parsing and execution pipeline:</p>\n<ol>\n<li><strong>The PEG Parser &amp; Abstract Syntax Tree (AST):</strong> Since Python 3.9, CPython uses a Parsing Expression Grammar (PEG) parser defined in <code>Grammar/python.gram</code>. When the compiler encounters an expression, it constructs an AST tree where operations with higher precedence are placed deeper in the tree branch (as child nodes). T</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -722,7 +722,7 @@
         },
         {
           "type": "text",
-          "html": "<p>he Python Virtual Machine evaluates children before parents, guaranteeing that <code>5 * 2</code> is computed before <code>10 + (...)</code>.\n2. <strong>Right-to-Left Exponentiation:</strong> The grammar rule for exponentiation explicitly defines right-associativity: <code>power: await_primary &#39;**&#39; factor | await_primary</code>. This means <code>2 ** 3 ** 2</code> is grouped as <code>2 ** (3 ** 2)</code> (yielding <code>512</code>), rather than <code>(2 ** 3) ** 2</code> (which would yield <code>64</code>).\n3. <strong>Logical Operator Hierarchy:</strong> The logical operators follow strict stratification in the grammar:</p>\n<ul>\n<li><code>not</code> has highest logical precedence.</li>\n<li><code>and</code> has intermediate precedence.</li>\n<li><code>or</code> has lowest precedence.\n   Therefore, <code>A or B and C</code> is parsed strictly as <code>A or (B and C)</code>.</li>\n</ul>\n<ol start=\"4\">\n<li><strong>Truth Value Protocol (<code>PyObject_IsTrue</code>):</strong> When CPython evaluates the truthiness of an object in <code>ceval.c</code>, it invokes the C API function <code>PyObject_IsTrue()</code>. This function checks:<ul>\n<li>If the object is <code>True</code>, it returns 1; if <code>False</code> or <code>None</code>, it returns 0.</li>\n<li>If the object&#39;s type defines the slot <code>nb_bool</code> (the <code>__bool__()</code> method), it calls it. The return value must be a boolean.</li>\n<li>If <code>nb_bool</code> is not defined, it checks <code>sq_length</code> or <code>mp_length</code> (the <code>__len__()</code> method). If the length is <code>0</code>, it returns 0 (falsy); if greater than <code>0</code>, it returns 1 (truthy).</li>\n<li>If neither slot exists, the object defaults to <code>True</code>.</li>\n</ul>\n</li>\n</ol>\n"
+          "html": "<p>he Python Virtual Machine evaluates children before parents, guaranteeing that <code>5 * 2</code> is computed before <code>10 + (...)</code>.\n2. <strong>Right-to-Left Exponentiation:</strong> The grammar rule for exponentiation explicitly defines right-associativity: <code>power: await_primary '**' factor | await_primary</code>. This means <code>2 ** 3 ** 2</code> is grouped as <code>2 ** (3 ** 2)</code> (yielding <code>512</code>), rather than <code>(2 ** 3) ** 2</code> (which would yield <code>64</code>).\n3. <strong>Logical Operator Hierarchy:</strong> The logical operators follow strict stratification in the grammar:</p>\n<ul>\n<li><code>not</code> has highest logical precedence.</li>\n<li><code>and</code> has intermediate precedence.</li>\n<li><code>or</code> has lowest precedence.\n   Therefore, <code>A or B and C</code> is parsed strictly as <code>A or (B and C)</code>.</li>\n</ul>\n<ol>\n<li><strong>Truth Value Protocol (<code>PyObject_IsTrue</code>):</strong> When CPython evaluates the truthiness of an object in <code>ceval.c</code>, it invokes the C API function <code>PyObject_IsTrue()</code>. This function checks:<ul>\n<li>If the object is <code>True</code>, it returns 1; if <code>False</code> or <code>None</code>, it returns 0.</li>\n<li>If the object's type defines the slot <code>nb_bool</code> (the <code>__bool__()</code> method), it calls it. The return value must be a boolean.</li>\n<li>If <code>nb_bool</code> is not defined, it checks <code>sq_length</code> or <code>mp_length</code> (the <code>__len__()</code> method). If the length is <code>0</code>, it returns 0 (falsy); if greater than <code>0</code>, it returns 1 (truthy).</li>\n<li>If neither slot exists, the object defaults to <code>True</code>.</li>\n</ul>\n</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -750,7 +750,7 @@
         },
         {
           "type": "text",
-          "html": "<ul>\n<li><strong>Never Write Complex Unparenthesized Boolean Chains:</strong> Writing <code>if a or b and c not in d == e:</code> is a severe code smell. It creates immense cognitive strain for reviewers and frequently hides security vulnerabilities.</li>\n<li><strong>Avoid Using &#39;or&#39; for Numerical Defaults When Zero Is Valid:</strong> If a user passes <code>0</code> as an argument (e.g. <code>timeout = user_timeout or 30</code>), Python treats <code>0</code> as falsy and overwrites it with <code>30</code>. Check for <code>None</code> explicitly: <code>timeout = user_timeout if user_timeout is not None else 30</code>.</li>\n<li><strong>Do Not Rely on Bitwise vs Comparison Precedence Without Parens:</strong> Comparison operators (<code>==</code>, <code>&lt;</code>) have HIGHER precedence than bitwise operators (<code>&amp;</code>, <code>|</code>). Writing <code>if flags &amp; MASK == MASK:</code> actually evaluates as <code>flags &amp; (MASK == MASK)</code>. Always write <code>(flags &amp; MASK) == MASK</code>.</li>\n</ul>\n"
+          "html": "<ul>\n<li><strong>Never Write Complex Unparenthesized Boolean Chains:</strong> Writing <code>if a or b and c not in d == e:</code> is a severe code smell. It creates immense cognitive strain for reviewers and frequently hides security vulnerabilities.</li>\n<li><strong>Avoid Using 'or' for Numerical Defaults When Zero Is Valid:</strong> If a user passes <code>0</code> as an argument (e.g. <code>timeout = user_timeout or 30</code>), Python treats <code>0</code> as falsy and overwrites it with <code>30</code>. Check for <code>None</code> explicitly: <code>timeout = user_timeout if user_timeout is not None else 30</code>.</li>\n<li><strong>Do Not Rely on Bitwise vs Comparison Precedence Without Parens:</strong> Comparison operators (<code>==</code>, <code>&lt;</code>) have HIGHER precedence than bitwise operators (<code>&amp;</code>, <code>|</code>). Writing <code>if flags &amp; MASK == MASK:</code> actually evaluates as <code>flags &amp; (MASK == MASK)</code>. Always write <code>(flags &amp; MASK) == MASK</code>.</li>\n</ul>\n"
         },
         {
           "type": "heading",
@@ -801,7 +801,7 @@
         {
           "type": "note",
           "text": "Output:\nBase Price: 120.0\nDiscounted Price: 102.0\nFinal Invoice Total: 112.32\n",
-          "html": "<p><strong>Output:</strong><br>Base Price: 120.0\nDiscounted Price: 102.0\nFinal Invoice Total: 112.32\n</p>",
+          "html": "<p><strong>Output:</strong><br />Base Price: 120.0\nDiscounted Price: 102.0\nFinal Invoice Total: 112.32\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -826,7 +826,7 @@
         {
           "type": "note",
           "text": "Output:\nEmployee with VPN Access: True\nEmployee without VPN Access: False\nAdmin with Blocked IP Access: False\n",
-          "html": "<p><strong>Output:</strong><br>Employee with VPN Access: True\nEmployee without VPN Access: False\nAdmin with Blocked IP Access: False\n</p>",
+          "html": "<p><strong>Output:</strong><br />Employee with VPN Access: True\nEmployee without VPN Access: False\nAdmin with Blocked IP Access: False\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -851,13 +851,13 @@
         {
           "type": "note",
           "text": "Output:\nNormal Sensor: NORMAL_OPERATION\nOverheat Sensor: ANOMALY_DETECTED\nOffline Sensor: TELEMETRY_UNAVAILABLE\n",
-          "html": "<p><strong>Output:</strong><br>Normal Sensor: NORMAL_OPERATION\nOverheat Sensor: ANOMALY_DETECTED\nOffline Sensor: TELEMETRY_UNAVAILABLE\n</p>",
+          "html": "<p><strong>Output:</strong><br />Normal Sensor: NORMAL_OPERATION\nOverheat Sensor: ANOMALY_DETECTED\nOffline Sensor: TELEMETRY_UNAVAILABLE\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>In production stream processing, packets may arrive as <code>None</code> or corrupt payloads. The first line <code>if not reading_dict or reading_dict.get(&quot;status&quot;) != &quot;ONLINE&quot;:</code> relies on short-circuit evaluation. If <code>reading_dict</code> is <code>None</code> (falsy), <code>not reading_dict</code> evaluates to <code>True</code>, terminating the <code>or</code> condition immediately. This completely avoids executing <code>reading_dict.get(...)</code> on <code>None</code>, which would otherwise raise an <code>AttributeError</code>.</p>\n<p>In the anomaly calculation, grouping <code>(temp &gt; 85.0 or voltage &lt; 3.0)</code> inside parentheses guarantees that the calibration flag <code>is_calibrated</code> acts as a mandatory prerequisite gate across both sensor threshold tests.</p>\n<p>This pattern demonstrates how precedence rules and short-circuit evaluation combine to build safe, defensive ingestion pipelines in distributed telemetry architectures.</p>\n"
+          "html": "<p>In production stream processing, packets may arrive as <code>None</code> or corrupt payloads. The first line <code>if not reading_dict or reading_dict.get(\"status\") != \"ONLINE\":</code> relies on short-circuit evaluation. If <code>reading_dict</code> is <code>None</code> (falsy), <code>not reading_dict</code> evaluates to <code>True</code>, terminating the <code>or</code> condition immediately. This completely avoids executing <code>reading_dict.get(...)</code> on <code>None</code>, which would otherwise raise an <code>AttributeError</code>.</p>\n<p>In the anomaly calculation, grouping <code>(temp &gt; 85.0 or voltage &lt; 3.0)</code> inside parentheses guarantees that the calibration flag <code>is_calibrated</code> acts as a mandatory prerequisite gate across both sensor threshold tests.</p>\n<p>This pattern demonstrates how precedence rules and short-circuit evaluation combine to build safe, defensive ingestion pipelines in distributed telemetry architectures.</p>\n"
         },
         {
           "type": "heading",
@@ -1080,7 +1080,7 @@
         {
           "type": "note",
           "text": "## Industry Case Study: Cloudflare\n\nCloudflare's Web Application Firewall (WAF) evaluates complex compound rules to block malicious traffic, bots, and DDoS attacks. Security rules written by customers combine HTTP headers, URI paths, IP threat scores, and request methods using boolean expressions (e.g. `(http.request.uri.path contains \"/admin\" and not ip.src in $trusted_ips) or cf.threat_score > 50`).\n\nBecause the edge engine processes millions of rules every millisecond, Cloudflare compiles rules into optimized Abstract Syntax Trees with strict precedence hierarchies. Fast, cheap scalar checks (like checking if an IP is in a subnet) are evaluated first, allowing short-circuit evaluation to reject 99% of benign requests without evaluating expensive regular expression or payload scanning branches.",
-          "html": "<h2>Industry Case Study: Cloudflare</h2>\n<p>Cloudflare&#39;s Web Application Firewall (WAF) evaluates complex compound rules to block malicious traffic, bots, and DDoS attacks. Security rules written by customers combine HTTP headers, URI paths, IP threat scores, and request methods using boolean expressions (e.g. <code>(http.request.uri.path contains &quot;/admin&quot; and not ip.src in $trusted_ips) or cf.threat_score &gt; 50</code>).</p>\n<p>Because the edge engine processes millions of rules every millisecond, Cloudflare compiles rules into optimized Abstract Syntax Trees with strict precedence hierarchies. Fast, cheap scalar checks (like checking if an IP is in a subnet) are evaluated first, allowing short-circuit evaluation to reject 99% of benign requests without evaluating expensive regular expression or payload scanning branches.</p>\n",
+          "html": "<h2>Industry Case Study: Cloudflare</h2>\n<p>Cloudflare's Web Application Firewall (WAF) evaluates complex compound rules to block malicious traffic, bots, and DDoS attacks. Security rules written by customers combine HTTP headers, URI paths, IP threat scores, and request methods using boolean expressions (e.g. <code>(http.request.uri.path contains \"/admin\" and not ip.src in $trusted_ips) or cf.threat_score &gt; 50</code>).</p>\n<p>Because the edge engine processes millions of rules every millisecond, Cloudflare compiles rules into optimized Abstract Syntax Trees with strict precedence hierarchies. Fast, cheap scalar checks (like checking if an IP is in a subnet) are evaluated first, allowing short-circuit evaluation to reject 99% of benign requests without evaluating expensive regular expression or payload scanning branches.</p>\n",
           "variant": "callout"
         },
         {
@@ -1095,7 +1095,7 @@
         },
         {
           "type": "text",
-          "html": "<ul><li>Python follows a deterministic operator precedence hierarchy: parentheses > exponentiation > multiplication/division > addition/subtraction > comparisons > not > and > or.</li><li>Exponentiation (**) is right-associative (2 ** 3 ** 2 evaluates as 2 ** (3 ** 2) = 512).</li><li>Unary negation has lower precedence than exponentiation (-5 ** 2 is -25, while (-5) ** 2 is 25).</li><li>In logical expressions, 'not' evaluates first, 'and' evaluates second, and 'or' evaluates last.</li><li>Relational comparisons (==, <, >) bind tighter than bitwise operators (&, |); always parenthesize bitmask checks.</li><li>Falsy values include None, False, 0, 0.0, and empty collections ('', [], {}, set()); all other objects are truthy.</li><li>Always use parentheses explicitly to communicate intent clearly and eliminate operator precedence ambiguity.</li></ul>"
+          "html": "<ul><li>Python follows a deterministic operator precedence hierarchy: parentheses &gt; exponentiation &gt; multiplication/division &gt; addition/subtraction &gt; comparisons &gt; not &gt; and &gt; or.</li><li>Exponentiation (**) is right-associative (2 ** 3 ** 2 evaluates as 2 ** (3 ** 2) = 512).</li><li>Unary negation has lower precedence than exponentiation (-5 ** 2 is -25, while (-5) ** 2 is 25).</li><li>In logical expressions, 'not' evaluates first, 'and' evaluates second, and 'or' evaluates last.</li><li>Relational comparisons (==, &lt;, &gt;) bind tighter than bitwise operators (&amp;, |); always parenthesize bitmask checks.</li><li>Falsy values include None, False, 0, 0.0, and empty collections ('', [], {}, set()); all other objects are truthy.</li><li>Always use parentheses explicitly to communicate intent clearly and eliminate operator precedence ambiguity.</li></ul>"
         },
         {
           "type": "heading",
@@ -1103,19 +1103,19 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why does 2 ** 3 ** 2 equal 512 instead of 64?<br><strong>A:</strong> In Python, exponentiation is right-associative (matching standard mathematical conventions for power towers). The rightmost power is evaluated first: 3 ** 2 = 9, followed by 2 ** 9 = 512. If you want (2 ** 3) squared, use explicit parentheses: (2 ** 3) ** 2 = 64.</p>"
+          "html": "<p><strong>Q:</strong> Why does 2 ** 3 ** 2 equal 512 instead of 64?<br /><strong>A:</strong> In Python, exponentiation is right-associative (matching standard mathematical conventions for power towers). The rightmost power is evaluated first: 3 ** 2 = 9, followed by 2 ** 9 = 512. If you want (2 ** 3) squared, use explicit parentheses: (2 ** 3) ** 2 = 64.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Does 'and' have higher precedence than 'or' in Python?<br><strong>A:</strong> Yes. Python evaluates 'not' first, followed by 'and', and finally 'or'. For example, 'True or False and False' evaluates 'False and False' first (False), and then 'True or False' (True). Always use parentheses to make complex boolean logic unambiguous.</p>"
+          "html": "<p><strong>Q:</strong> Does 'and' have higher precedence than 'or' in Python?<br /><strong>A:</strong> Yes. Python evaluates 'not' first, followed by 'and', and finally 'or'. For example, 'True or False and False' evaluates 'False and False' first (False), and then 'True or False' (True). Always use parentheses to make complex boolean logic unambiguous.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why is 'not x in y' valid, and is it different from 'x not in y'?<br><strong>A:</strong> Both evaluate to the exact same boolean result. However, 'x not in y' is Python's dedicated comparison operator, which reads like natural English and is strongly recommended by PEP 8 over 'not x in y'.</p>"
+          "html": "<p><strong>Q:</strong> Why is 'not x in y' valid, and is it different from 'x not in y'?<br /><strong>A:</strong> Both evaluate to the exact same boolean result. However, 'x not in y' is Python's dedicated comparison operator, which reads like natural English and is strongly recommended by PEP 8 over 'not x in y'.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> What is the difference between an empty string \"\" and the string \"0\" in truthiness?<br><strong>A:</strong> An empty string \"\" has a length of 0, so it evaluates to False (falsy). The string \"0\" contains one character (length 1), so it evaluates to True (truthy). Any non-empty string in Python is truthy.</p>"
+          "html": "<p><strong>Q:</strong> What is the difference between an empty string \"\" and the string \"0\" in truthiness?<br /><strong>A:</strong> An empty string \"\" has a length of 0, so it evaluates to False (falsy). The string \"0\" contains one character (length 1), so it evaluates to True (truthy). Any non-empty string in Python is truthy.</p>"
         },
         {
           "type": "heading",
@@ -1143,7 +1143,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Develop an order qualification engine that evaluates whether an e-commerce shopping cart qualifies for VIP Free Shipping. An order qualifies if (cart total &gt;= $100 AND customer is a member) OR (cart total &gt;= $150) OR (coupon code == &#39;FREESHIP&#39; AND cart total &gt;= $50).</p>\n"
+          "html": "<p>Develop an order qualification engine that evaluates whether an e-commerce shopping cart qualifies for VIP Free Shipping. An order qualifies if (cart total &gt;= $100 AND customer is a member) OR (cart total &gt;= $150) OR (coupon code == 'FREESHIP' AND cart total &gt;= $50).</p>\n"
         },
         {
           "type": "code",
@@ -1209,7 +1209,7 @@
         },
         {
           "type": "text",
-          "html": "<p>I/O is the conversation between computer and human: print() speaks to the user, and input() listens to their answer.</p>\n<p>In computing, every operating system process is initialized with three standard POSIX I/O streams:</p>\n<ol>\n<li><strong>Standard Input (<code>sys.stdin</code>):</strong> The stream from which the progra</li>\n</ol>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>I/O is the conversation between computer and human: print() speaks to the user, and input() listens to their answer.</p>\n<p>In computing, every operating system process is initialized with three standard POSIX I/O streams:</p>\n<ol>\n<li><strong>Standard Input (<code>sys.stdin</code>):</strong> The stream from which the progra</li>\n</ol>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1217,7 +1217,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">city = &quot;Tokyo&quot;\nprint(f&quot;Connected to regional server: {city}&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">city = \"Tokyo\"\nprint(f\"Connected to regional server: {city}\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1229,7 +1229,7 @@
         },
         {
           "type": "text",
-          "html": "<p>m reads input text (typically from the user&#39;s keyboard or piped from another process).\n2. <strong>Standard Output (<code>sys.stdout</code>):</strong> The primary stream where the program writes text intended for display or downstream piping.\n3. <strong>Standard Error (<code>sys.stderr</code>):</strong> The unbuffered stream reserved for diagnostic errors, alerts</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>m reads input text (typically from the user's keyboard or piped from another process).\n2. <strong>Standard Output (<code>sys.stdout</code>):</strong> The primary stream where the program writes text intended for display or downstream piping.\n3. <strong>Standard Error (<code>sys.stderr</code>):</strong> The unbuffered stream reserved for diagnostic errors, alerts</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1237,7 +1237,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">city = &quot;Tokyo&quot;\nprint(f&quot;Connected to regional server: {city}&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">city = \"Tokyo\"\nprint(f\"Connected to regional server: {city}\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1249,7 +1249,7 @@
         },
         {
           "type": "text",
-          "html": "<p>, and operational stack traces.</p>\n<p>In Python, standard output is managed through the built-in <code>print()</code> function, while standard input is captured via <code>input()</code>. As applications process data, they frequently need to merge variables, calculations, and text into cohesive messages. Over its history, Python developed three generations of string formatting:</p>\n<ul>\n<li><strong>Old Style (printf-style <code>%</code> formatting):</strong> <code>&quot;Total: %0.2f&quot; % price</code> (inherited from C, error-prone with tuples).</li>\n<li><strong>New Style (<code>str.format()</code>):</strong> <code>&quot;Total: {:.2f}&quot;.format(price)</code> (introduced in Python 2.6 / 3.0, flexible but verbose).</li>\n<li><strong>Modern Formatted String Literals (f-strings):</strong> <code>f&quot;Total: {price:.2f}&quot;</code> (introduced in Python 3.6 via PEP 498, evaluated at runtime, concise, and blistering fast).</li>\n</ul>\n<blockquote>\n<p>*&quot;You can do this! Everyone starts</p>\n</blockquote>\n"
+          "html": "<p>, and operational stack traces.</p>\n<p>In Python, standard output is managed through the built-in <code>print()</code> function, while standard input is captured via <code>input()</code>. As applications process data, they frequently need to merge variables, calculations, and text into cohesive messages. Over its history, Python developed three generations of string formatting:</p>\n<ul>\n<li><strong>Old Style (printf-style <code>%</code> formatting):</strong> <code>\"Total: %0.2f\" % price</code> (inherited from C, error-prone with tuples).</li>\n<li><strong>New Style (<code>str.format()</code>):</strong> <code>\"Total: {:.2f}\".format(price)</code> (introduced in Python 2.6 / 3.0, flexible but verbose).</li>\n<li><strong>Modern Formatted String Literals (f-strings):</strong> <code>f\"Total: {price:.2f}\"</code> (introduced in Python 3.6 via PEP 498, evaluated at runtime, concise, and blistering fast).</li>\n</ul>\n<blockquote>\n<p>*\"You can do this! Everyone starts</p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1261,7 +1261,7 @@
         },
         {
           "type": "text",
-          "html": "<p>at the foundation and builds upward step-by-step.&quot;*</p>\n"
+          "html": "<p>at the foundation and builds upward step-by-step.\"*</p>\n"
         },
         {
           "type": "heading",
@@ -1269,7 +1269,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">city = &quot;Tokyo&quot;\nprint(f&quot;Connected to regional server: {city}&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">city = \"Tokyo\"\nprint(f\"Connected to regional server: {city}\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1281,7 +1281,7 @@
         },
         {
           "type": "text",
-          "html": "<p>To write robust, performant Python applications, developers must understand what happens under the surface of <code>print()</code>, <code>input()</code>, and f-strings:</p>\n<ol>\n<li><strong>The <code>print()</code> Mechanics &amp; Buffering:</strong>\nThe full signature of <code>print()</code> is:\n<code>print(*objects, sep=&#39; &#39;, end=&#39;\\n&#39;, file=None, flush=False)</code><ul>\n<li><code>*objects</code>: Any number of positional arguments. Python</li>\n</ul>\n</li>\n</ol>\n"
+          "html": "<p>To write robust, performant Python applications, developers must understand what happens under the surface of <code>print()</code>, <code>input()</code>, and f-strings:</p>\n<ol>\n<li><strong>The <code>print()</code> Mechanics &amp; Buffering:</strong>\nThe full signature of <code>print()</code> is:\n<code>print(*objects, sep=' ', end='\\n', file=None, flush=False)</code><ul>\n<li><code>*objects</code>: Any number of positional arguments. Python</li>\n</ul>\n</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -1293,7 +1293,7 @@
         },
         {
           "type": "text",
-          "html": "<p>calls <code>str(obj)</code> on each item.</p>\n<ul>\n<li><code>sep</code>: String inserted between objects (defaults to a single space <code>&#39; &#39;</code>).</li>\n<li><code>end</code>: String appended after the last object (defaults to a newline <code>&#39;\\n&#39;</code>).</li>\n<li><code>file</code>: An object with a <code>.write(string)</code> method (defaults to <code>sys.stdout</code>).</li>\n<li><code>flush</code>: When <code>False</code> (the default), the runtime relies on operating system stream buffering (line-buffered for interactive terminals, block-buffered for pipes/redirects). When <code>True</code>, Python immediately forces C runtime <code>fflush(stdout)</code>, ensuring text appears instantly even without a trailing newline.</li>\n</ul>\n<ol start=\"2\">\n<li><p><strong>The <code>input()</code> Mechanics:</strong>\nWhen <code>input(prompt)</code> executes, Python prints the prompt string to <code>sys.stdout</code> (flushing the stream immediately), pauses the current execution thread, and reads bytes from <code>sys.stdin</code> until it encounters a newline character (<code>\\n</code> or <code>\\r\\n</code>). It strips the trailing newline and <strong>always returns a <code>str</code> object</strong>. Even if the user types <code>12345</code>, the returned object is <code>&quot;12345&quot;</code>. Attempting mathematical operations directly on this value without casting causes type errors or unexpected string concatenations.</p>\n</li>\n<li><p><strong>f-String Bytecode Compilation:</strong>\nUnlike <code>str.format()</code>—which parses the template string at runtime and looks up method dictionaries—f-strings are parsed during the Python compiler&#39;s tokenization and AST generation phase (generating <code>JoinedStr</code> and <code>FormattedValue</code> AST nodes). At execution time, CPython runs dedicated bytecode instructions: <code>FORMAT_VALUE</code> and <code>BUILD_STRING</code>. Because the Python Virtual Machine optimizes these directly in C, f-strings are significantly faster than either <code>%</code> formatting or <code>str.format()</code>.</p>\n</li>\n<li><p><strong>The Format Specification Mini-Language:</strong>\nInside an f-string expression <code>{value:spec}</code>, the part after the colon <code>:</code> follows Python&#39;s formal format specification mini-language:\n<code>[[fill]align][sign][#][0][width][grouping_option][.precision][type]</code></p>\n<ul>\n<li><strong>Fill and Alignment:</strong> <code>&lt;</code> (left-align), <code>&gt;</code> (right-align), <code>^</code> (center-align). Preceding it with a character (e.g. <code>*^20</code>) fills empty space with that character.</li>\n<li><strong>Width:</strong> Minimum field width allocated for the value.</li>\n<li><strong>Grouping:</strong> <code>,</code> (comma for thousands: <code>1,000,000</code>) or <code>_</code> (underscore: <code>1_000_000</code>).</li>\n<li><strong>Precision:</strong> <code>.[digits]f</code> (controls decimal places for floats).</li>\n<li><strong>Type:</strong> <code>s</code> (string), <code>d</code> (integer), <code>f</code> (fixed-point float), <code>%</code> (percentage, multiplying by 100 and appending <code>%</code>), <code>e</code> (scientific notation), <code>b</code> (binary), <code>x</code> (hexadecimal).</li>\n</ul>\n</li>\n</ol>\n"
+          "html": "<p>calls <code>str(obj)</code> on each item.</p>\n<ul>\n<li><code>sep</code>: String inserted between objects (defaults to a single space <code>' '</code>).</li>\n<li><code>end</code>: String appended after the last object (defaults to a newline <code>'\\n'</code>).</li>\n<li><code>file</code>: An object with a <code>.write(string)</code> method (defaults to <code>sys.stdout</code>).</li>\n<li><code>flush</code>: When <code>False</code> (the default), the runtime relies on operating system stream buffering (line-buffered for interactive terminals, block-buffered for pipes/redirects). When <code>True</code>, Python immediately forces C runtime <code>fflush(stdout)</code>, ensuring text appears instantly even without a trailing newline.</li>\n</ul>\n<ol>\n<li><p><strong>The <code>input()</code> Mechanics:</strong>\nWhen <code>input(prompt)</code> executes, Python prints the prompt string to <code>sys.stdout</code> (flushing the stream immediately), pauses the current execution thread, and reads bytes from <code>sys.stdin</code> until it encounters a newline character (<code>\\n</code> or <code>\\r\\n</code>). It strips the trailing newline and <strong>always returns a <code>str</code> object</strong>. Even if the user types <code>12345</code>, the returned object is <code>\"12345\"</code>. Attempting mathematical operations directly on this value without casting causes type errors or unexpected string concatenations.</p>\n</li>\n<li><p><strong>f-String Bytecode Compilation:</strong>\nUnlike <code>str.format()</code>—which parses the template string at runtime and looks up method dictionaries—f-strings are parsed during the Python compiler's tokenization and AST generation phase (generating <code>JoinedStr</code> and <code>FormattedValue</code> AST nodes). At execution time, CPython runs dedicated bytecode instructions: <code>FORMAT_VALUE</code> and <code>BUILD_STRING</code>. Because the Python Virtual Machine optimizes these directly in C, f-strings are significantly faster than either <code>%</code> formatting or <code>str.format()</code>.</p>\n</li>\n<li><p><strong>The Format Specification Mini-Language:</strong>\nInside an f-string expression <code>{value:spec}</code>, the part after the colon <code>:</code> follows Python's formal format specification mini-language:\n<code>[[fill]align][sign][#][0][width][grouping_option][.precision][type]</code></p>\n<ul>\n<li><strong>Fill and Alignment:</strong> <code>&lt;</code> (left-align), <code>&gt;</code> (right-align), <code>^</code> (center-align). Preceding it with a character (e.g. <code>*^20</code>) fills empty space with that character.</li>\n<li><strong>Width:</strong> Minimum field width allocated for the value.</li>\n<li><strong>Grouping:</strong> <code>,</code> (comma for thousands: <code>1,000,000</code>) or <code>_</code> (underscore: <code>1_000_000</code>).</li>\n<li><strong>Precision:</strong> <code>.[digits]f</code> (controls decimal places for floats).</li>\n<li><strong>Type:</strong> <code>s</code> (string), <code>d</code> (integer), <code>f</code> (fixed-point float), <code>%</code> (percentage, multiplying by 100 and appending <code>%</code>), <code>e</code> (scientific notation), <code>b</code> (binary), <code>x</code> (hexadecimal).</li>\n</ul>\n</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -1301,7 +1301,7 @@
         },
         {
           "type": "text",
-          "html": "<ul>\n<li>Use <code>print(..., sep=&#39;...&#39;, end=&#39;...&#39;)</code> when printing structured CSV rows, log prefixes, or real-time CLI progress counters.</li>\n<li>Use f-strings for all modern string composition, UI text rendering, terminal table generation, and data reporting.</li>\n<li>Use f-string specifiers (<code>:.2f</code>, <code>:,</code>, <code>:&gt;12</code>) whenever presenting numerical, financial, or statistical data to end-users.</li>\n<li>Use self-documenting f-strings (<code>f&quot;{var=}&quot;</code>) during local testing, interactive debugging, and lightweight operational logging.</li>\n</ul>\n"
+          "html": "<ul>\n<li>Use <code>print(..., sep='...', end='...')</code> when printing structured CSV rows, log prefixes, or real-time CLI progress counters.</li>\n<li>Use f-strings for all modern string composition, UI text rendering, terminal table generation, and data reporting.</li>\n<li>Use f-string specifiers (<code>:.2f</code>, <code>:,</code>, <code>:&gt;12</code>) whenever presenting numerical, financial, or statistical data to end-users.</li>\n<li>Use self-documenting f-strings (<code>f\"{var=}\"</code>) during local testing, interactive debugging, and lightweight operational logging.</li>\n</ul>\n"
         },
         {
           "type": "heading",
@@ -1309,7 +1309,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code>CPython Standard I/O &amp; Formatting Architecture:\n\n   User / Keyboard / Pipe                  Terminal Display / Pipe\n          |                                         ^\n          v                                         |\n  +---------------+                         +---------------+ \n  |   sys.stdin   |                         |  sys.stdout   | (Buffered)\n  +---------------+                         +---------------+ \n          |                                         ^\n          | (blocks until \\n)                       | (line/block flush)\n          v                                         |\n  +---------------+   Python VM Execution   +---------------+ \n  |    input()    | ---------------------&gt;  |    print()    | \n  +---------------+                         +---------------+ \n          |                                         ^\n          | raw &#39;str&#39;                               | formatted &#39;str&#39;\n          v                                         |\n     Casting: int() / float() ----------&gt;  f-strings: JoinedStr\n                                             FORMAT_VALUE + BUILD_STRING\n\nFormat Specifier Anatomy:  {value : &gt; 12 . 2 f}\n                            |     | |  |  |  |\n             Variable/Expr -+     | |  |  |  +-- Conversion type (float)\n                       Colon -----+ |  |  +----- Precision (2 decimals)\n                      Right Align --+  +-------- Minimum field width (12 chars)\n</code></pre>\n"
+          "html": "<pre><code>CPython Standard I/O &amp; Formatting Architecture:\n\n   User / Keyboard / Pipe                  Terminal Display / Pipe\n          |                                         ^\n          v                                         |\n  +---------------+                         +---------------+ \n  |   sys.stdin   |                         |  sys.stdout   | (Buffered)\n  +---------------+                         +---------------+ \n          |                                         ^\n          | (blocks until \\n)                       | (line/block flush)\n          v                                         |\n  +---------------+   Python VM Execution   +---------------+ \n  |    input()    | ---------------------&gt;  |    print()    | \n  +---------------+                         +---------------+ \n          |                                         ^\n          | raw 'str'                               | formatted 'str'\n          v                                         |\n     Casting: int() / float() ----------&gt;  f-strings: JoinedStr\n                                             FORMAT_VALUE + BUILD_STRING\n\nFormat Specifier Anatomy:  {value : &gt; 12 . 2 f}\n                            |     | |  |  |  |\n             Variable/Expr -+     | |  |  |  +-- Conversion type (float)\n                       Colon -----+ |  |  +----- Precision (2 decimals)\n                      Right Align --+  +-------- Minimum field width (12 chars)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1321,7 +1321,7 @@
         },
         {
           "type": "text",
-          "html": "<ul>\n<li><strong>Never Use f-strings to Construct SQL Queries:</strong> Concatenating user inputs into raw SQL strings (<code>f&quot;SELECT * FROM users WHERE name = &#39;{user_input}&#39;&quot;</code>) creates devastating SQL Injection vulnerabilities. Always pass parameters via database driver bindings.</li>\n<li><strong>Do Not Use <code>print()</code> as a Production Logging System:</strong> Production web servers, background workers, and microservices should use Python&#39;s standard <code>logging</code> module or structured loggers (<code>structlog</code>) to emit timestamped, leveled (INFO/WARN/ERROR), and JSON-serialized log records.</li>\n<li><strong>Avoid <code>input()</code> in Automated Backend Scripts:</strong> Production background daemons and cloud pipelines run non-interactively without an attached TTY. Use command-line arguments (<code>argparse</code>, <code>sys.argv</code>), config files, or environment variables (<code>os.environ</code>) instead.</li>\n</ul>\n"
+          "html": "<ul>\n<li><strong>Never Use f-strings to Construct SQL Queries:</strong> Concatenating user inputs into raw SQL strings (<code>f\"SELECT * FROM users WHERE name = '{user_input}'\"</code>) creates devastating SQL Injection vulnerabilities. Always pass parameters via database driver bindings.</li>\n<li><strong>Do Not Use <code>print()</code> as a Production Logging System:</strong> Production web servers, background workers, and microservices should use Python's standard <code>logging</code> module or structured loggers (<code>structlog</code>) to emit timestamped, leveled (INFO/WARN/ERROR), and JSON-serialized log records.</li>\n<li><strong>Avoid <code>input()</code> in Automated Backend Scripts:</strong> Production background daemons and cloud pipelines run non-interactively without an attached TTY. Use command-line arguments (<code>argparse</code>, <code>sys.argv</code>), config files, or environment variables (<code>os.environ</code>) instead.</li>\n</ul>\n"
         },
         {
           "type": "heading",
@@ -1372,13 +1372,13 @@
         {
           "type": "note",
           "text": "Output:\n============================================\n            ACME HARDWARE STORE             \n           TAX INVOICE / RECEIPT            \n============================================\nItem                   Qty    Price    Total\n--------------------------------------------\nMechanical Keyboard      1   129.50   129.50\nUSB-C Cable              2    14.25    28.50\n--------------------------------------------\nSubtotal:                           $ 158.00\nSales Tax (8.25%):                  $  13.04\nGrand Total:                        $ 171.03\n============================================\n",
-          "html": "<p><strong>Output:</strong><br>============================================\n            ACME HARDWARE STORE             \n           TAX INVOICE / RECEIPT            \n============================================\nItem                   Qty    Price    Total\n--------------------------------------------\nMechanical Keyboard      1   129.50   129.50\nUSB-C Cable              2    14.25    28.50\n--------------------------------------------\nSubtotal:                           $ 158.00\nSales Tax (8.25%):                  $  13.04\nGrand Total:                        $ 171.03\n============================================\n</p>",
+          "html": "<p><strong>Output:</strong><br />============================================\n            ACME HARDWARE STORE             \n           TAX INVOICE / RECEIPT            \n============================================\nItem                   Qty    Price    Total\n--------------------------------------------\nMechanical Keyboard      1   129.50   129.50\nUSB-C Cable              2    14.25    28.50\n--------------------------------------------\nSubtotal:                           $ 158.00\nSales Tax (8.25%):                  $  13.04\nGrand Total:                        $ 171.03\n============================================\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>This example shows how alignment and width specifiers create professional monospace terminal reports. In the receipt header, <code>{&#39;ACME HARDWARE STORE&#39;:^44}</code> centers the text within a 44-character line width.</p>\n<p>In the item lines, <code>item1_name:&lt;22</code> left-aligns the name across 22 characters, ensuring names of different lengths don&#39;t push subsequent columns out of alignment. <code>item1_qty:&gt;4</code> right-aligns quantities, and <code>{item1_price:&gt;8.2f}</code> guarantees all monetary amounts are aligned to two decimal places.</p>\n<p>The summary lines format currency symbols alongside right-aligned decimal figures (<code>${grand_total:&gt;7.2f}</code>), matching the conventions of enterprise billing engines.</p>\n"
+          "html": "<p>This example shows how alignment and width specifiers create professional monospace terminal reports. In the receipt header, <code>{'ACME HARDWARE STORE':^44}</code> centers the text within a 44-character line width.</p>\n<p>In the item lines, <code>item1_name:&lt;22</code> left-aligns the name across 22 characters, ensuring names of different lengths don't push subsequent columns out of alignment. <code>item1_qty:&gt;4</code> right-aligns quantities, and <code>{item1_price:&gt;8.2f}</code> guarantees all monetary amounts are aligned to two decimal places.</p>\n<p>The summary lines format currency symbols alongside right-aligned decimal figures (<code>${grand_total:&gt;7.2f}</code>), matching the conventions of enterprise billing engines.</p>\n"
         },
         {
           "type": "heading",
@@ -1397,7 +1397,7 @@
         {
           "type": "note",
           "text": "Output:\n               GLOBAL FX CLEARING LEDGER                \n                  BASE SETTLEMENT: USD                  \n--------------------------------------------------------\nBeneficiary       FX     Orig Amount    RateSettled (USD)\n--------------------------------------------------------\nNusrat Khan       EUR       1,500.00  1.0800    1,620.00\nLiam O'Connor     GBP         850.50  1.2800    1,088.64\nTaro Tanaka       JPY     250,000.00  0.0067    1,675.00\nAmina Diallo      CAD       3,200.00  0.7400    2,368.00\n========================================================\nTotal Settled Portfolio (USD):                  6,751.64\n",
-          "html": "<p><strong>Output:</strong><br>               GLOBAL FX CLEARING LEDGER                \n                  BASE SETTLEMENT: USD                  \n--------------------------------------------------------\nBeneficiary       FX     Orig Amount    RateSettled (USD)\n--------------------------------------------------------\nNusrat Khan       EUR       1,500.00  1.0800    1,620.00\nLiam O'Connor     GBP         850.50  1.2800    1,088.64\nTaro Tanaka       JPY     250,000.00  0.0067    1,675.00\nAmina Diallo      CAD       3,200.00  0.7400    2,368.00\n========================================================\nTotal Settled Portfolio (USD):                  6,751.64\n</p>",
+          "html": "<p><strong>Output:</strong><br />               GLOBAL FX CLEARING LEDGER                \n                  BASE SETTLEMENT: USD                  \n--------------------------------------------------------\nBeneficiary       FX     Orig Amount    RateSettled (USD)\n--------------------------------------------------------\nNusrat Khan       EUR       1,500.00  1.0800    1,620.00\nLiam O'Connor     GBP         850.50  1.2800    1,088.64\nTaro Tanaka       JPY     250,000.00  0.0067    1,675.00\nAmina Diallo      CAD       3,200.00  0.7400    2,368.00\n========================================================\nTotal Settled Portfolio (USD):                  6,751.64\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1422,13 +1422,13 @@
         {
           "type": "note",
           "text": "Output:\n+----------------------------------------------+\n|      NODE METRICS: aws-us-east-prod-04       |\n+----------------------------------------------+\n| Uptime             :     1420.5 hours       |\n| CPU Utilization    :      74.2%             |\n| Memory Usage       : 12,480 / 16,384 MB (76.2%) |\n| Bandwidth          :     485.68 Mbps        |\n| Active Connections :     14,250             |\n+----------------------------------------------+\n",
-          "html": "<p><strong>Output:</strong><br>+----------------------------------------------+\n|      NODE METRICS: aws-us-east-prod-04       |\n+----------------------------------------------+\n| Uptime             :     1420.5 hours       |\n| CPU Utilization    :      74.2%             |\n| Memory Usage       : 12,480 / 16,384 MB (76.2%) |\n| Bandwidth          :     485.68 Mbps        |\n| Active Connections :     14,250             |\n+----------------------------------------------+\n</p>",
+          "html": "<p><strong>Output:</strong><br />+----------------------------------------------+\n|      NODE METRICS: aws-us-east-prod-04       |\n+----------------------------------------------+\n| Uptime             :     1420.5 hours       |\n| CPU Utilization    :      74.2%             |\n| Memory Usage       : 12,480 / 16,384 MB (76.2%) |\n| Bandwidth          :     485.68 Mbps        |\n| Active Connections :     14,250             |\n+----------------------------------------------+\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>This advanced example combines multiple f-string specifiers within strict character boundaries. Notice the nested f-string in the header: <code>f&quot;| {f&#39;NODE METRICS: {server_name}&#39;:^44} |&quot;</code>. Python allows expressions—including other f-strings—inside curly braces, enabling dynamic centering of variable-length server hostnames.</p>\n<p>In the memory usage line, <code>,d</code> formats whole integer values with thousands commas (<code>12,480</code>), while <code>mem_ratio:.1%</code> calculates and formats the memory saturation percentage (<code>76.2%</code>) inline.</p>\n<p>All labels share a uniform width <code>{&#39;Uptime&#39;:&lt;18}</code>, aligning the colon <code>:</code> separators into a clean vertical guideline that makes live dashboards glanceable for on-call site reliability engineers.</p>\n"
+          "html": "<p>This advanced example combines multiple f-string specifiers within strict character boundaries. Notice the nested f-string in the header: <code>f\"| {f'NODE METRICS: {server_name}':^44} |\"</code>. Python allows expressions—including other f-strings—inside curly braces, enabling dynamic centering of variable-length server hostnames.</p>\n<p>In the memory usage line, <code>,d</code> formats whole integer values with thousands commas (<code>12,480</code>), while <code>mem_ratio:.1%</code> calculates and formats the memory saturation percentage (<code>76.2%</code>) inline.</p>\n<p>All labels share a uniform width <code>{'Uptime':&lt;18}</code>, aligning the colon <code>:</code> separators into a clean vertical guideline that makes live dashboards glanceable for on-call site reliability engineers.</p>\n"
         },
         {
           "type": "heading",
@@ -1651,7 +1651,7 @@
         {
           "type": "note",
           "text": "## Industry Case Study: Bloomberg L.P.\n\nThe Bloomberg Terminal is renowned for its high-density, real-time monochrome and ANSI color terminal interfaces. Traders, risk officers, and portfolio managers monitor bond yields, equity spreads, and currency derivatives where numbers update multiple times per second.\n\nPython plays a major role across Bloomberg's analytics services. When generating financial tables, numbers must never shift columns as values expand from thousands to millions, and currency decimal points must align vertically. Bloomberg engineers use Python's format specification mini-language extensively inside microservices that stream formatted data directly to terminal clients. By precompiling f-string templates and enforcing strict alignment specifiers (`:>12,.2f`), their systems render millions of market figures without incurring client-side layout recalculation overhead.",
-          "html": "<h2>Industry Case Study: Bloomberg L.P.</h2>\n<p>The Bloomberg Terminal is renowned for its high-density, real-time monochrome and ANSI color terminal interfaces. Traders, risk officers, and portfolio managers monitor bond yields, equity spreads, and currency derivatives where numbers update multiple times per second.</p>\n<p>Python plays a major role across Bloomberg&#39;s analytics services. When generating financial tables, numbers must never shift columns as values expand from thousands to millions, and currency decimal points must align vertically. Bloomberg engineers use Python&#39;s format specification mini-language extensively inside microservices that stream formatted data directly to terminal clients. By precompiling f-string templates and enforcing strict alignment specifiers (<code>:&gt;12,.2f</code>), their systems render millions of market figures without incurring client-side layout recalculation overhead.</p>\n",
+          "html": "<h2>Industry Case Study: Bloomberg L.P.</h2>\n<p>The Bloomberg Terminal is renowned for its high-density, real-time monochrome and ANSI color terminal interfaces. Traders, risk officers, and portfolio managers monitor bond yields, equity spreads, and currency derivatives where numbers update multiple times per second.</p>\n<p>Python plays a major role across Bloomberg's analytics services. When generating financial tables, numbers must never shift columns as values expand from thousands to millions, and currency decimal points must align vertically. Bloomberg engineers use Python's format specification mini-language extensively inside microservices that stream formatted data directly to terminal clients. By precompiling f-string templates and enforcing strict alignment specifiers (<code>:&gt;12,.2f</code>), their systems render millions of market figures without incurring client-side layout recalculation overhead.</p>\n",
           "variant": "callout"
         },
         {
@@ -1666,7 +1666,7 @@
         },
         {
           "type": "text",
-          "html": "<ul><li>The print() function provides full output control via sep (defaults to ' '), end (defaults to '\\n'), and flush (forces immediate buffer write).</li><li>The input() function pauses program execution and ALWAYS returns a string (str); you must explicitly convert it with int() or float() to perform arithmetic.</li><li>f-strings (f'...') are the modern, idiomatic, and fastest way to compose strings in Python, compiled directly into specialized bytecode instructions.</li><li>Use :.2f to format floating-point numbers to fixed decimal places, and :, or :_ to insert readable thousands separators.</li><li>Use :.1% to automatically multiply ratios by 100 and display formatted percentages.</li><li>Control terminal alignment and tabular layout using :< (left), :> (right), and :^ (center), and pad numbers using :0Nd.</li><li>Leverage self-documenting f-strings (f'{x=}') for fast, clean debugging during software development.</li></ul>"
+          "html": "<ul><li>The print() function provides full output control via sep (defaults to ' '), end (defaults to '\\n'), and flush (forces immediate buffer write).</li><li>The input() function pauses program execution and ALWAYS returns a string (str); you must explicitly convert it with int() or float() to perform arithmetic.</li><li>f-strings (f'...') are the modern, idiomatic, and fastest way to compose strings in Python, compiled directly into specialized bytecode instructions.</li><li>Use :.2f to format floating-point numbers to fixed decimal places, and :, or :_ to insert readable thousands separators.</li><li>Use :.1% to automatically multiply ratios by 100 and display formatted percentages.</li><li>Control terminal alignment and tabular layout using :&lt; (left), :&gt; (right), and :^ (center), and pad numbers using :0Nd.</li><li>Leverage self-documenting f-strings (f'{x=}') for fast, clean debugging during software development.</li></ul>"
         },
         {
           "type": "heading",
@@ -1674,19 +1674,19 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why does input() always return a string instead of automatically detecting numbers?<br><strong>A:</strong> Predictability and type safety. Automatic type coercion can lead to disastrous bugs—for example, if a user enters a ZIP code like '01234' or a credit card number, converting it to an integer would strip leading zeroes or introduce precision issues. By always returning str, Python puts developers in explicit control of validation and type casting.</p>"
+          "html": "<p><strong>Q:</strong> Why does input() always return a string instead of automatically detecting numbers?<br /><strong>A:</strong> Predictability and type safety. Automatic type coercion can lead to disastrous bugs—for example, if a user enters a ZIP code like '01234' or a credit card number, converting it to an integer would strip leading zeroes or introduce precision issues. By always returning str, Python puts developers in explicit control of validation and type casting.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Are f-strings faster than str.format() and % formatting?<br><strong>A:</strong> Yes, significantly faster. % formatting and str.format() parse the format string at runtime on every execution. f-strings are parsed once at compile time into specialized AST nodes and executed by optimized CPython bytecode instructions (FORMAT_VALUE and BUILD_STRING), making them 2x to 3x faster.</p>"
+          "html": "<p><strong>Q:</strong> Are f-strings faster than str.format() and % formatting?<br /><strong>A:</strong> Yes, significantly faster. % formatting and str.format() parse the format string at runtime on every execution. f-strings are parsed once at compile time into specialized AST nodes and executed by optimized CPython bytecode instructions (FORMAT_VALUE and BUILD_STRING), making them 2x to 3x faster.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> When should I use flush=True in print()?<br><strong>A:</strong> Use flush=True when writing real-time console progress bars, countdown timers, CLI spinners, or writing to log files that must be immediately flushed to disk before an impending system shutdown or crash. Without flush=True, output may remain buffered in memory until the buffer fills or a newline is emitted.</p>"
+          "html": "<p><strong>Q:</strong> When should I use flush=True in print()?<br /><strong>A:</strong> Use flush=True when writing real-time console progress bars, countdown timers, CLI spinners, or writing to log files that must be immediately flushed to disk before an impending system shutdown or crash. Without flush=True, output may remain buffered in memory until the buffer fills or a newline is emitted.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> How do I include literal curly braces '{' and '}' inside an f-string?<br><strong>A:</strong> Double the curly braces: '{{' produces a literal '{' and '}}' produces a literal '}'. For example, f'{{id: {job_id}}}' outputs '{id: 42}'.</p>"
+          "html": "<p><strong>Q:</strong> How do I include literal curly braces '{' and '}' inside an f-string?<br /><strong>A:</strong> Double the curly braces: '{{' produces a literal '{' and '}}' produces a literal '}'. For example, f'{{id: {job_id}}}' outputs '{id: 42}'.</p>"
         },
         {
           "type": "heading",
@@ -1814,7 +1814,7 @@
         },
         {
           "type": "text",
-          "html": "<p>An if statement is like a fork in the road: you check a map condition, and take the left road or the right road accordingly.</p>\n<p>At its core, a computer program is a sequence of instructions executed by the CPU. In pure linear execution, every line runs from top to bottom. However, real-world sof</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>An if statement is like a fork in the road: you check a map condition, and take the left road or the right road accordingly.</p>\n<p>At its core, a computer program is a sequence of instructions executed by the CPU. In pure linear execution, every line runs from top to bottom. However, real-world sof</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1822,7 +1822,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">temperature = 28\nif temperature &gt; 25:\n    print(&quot;Warm weather - wear light clothes!&quot;)\nelse:\n    print(&quot;Cool weather - bring a jacket!&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">temperature = 28\nif temperature &gt; 25:\n    print(\"Warm weather - wear light clothes!\")\nelse:\n    print(\"Cool weather - bring a jacket!\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1834,7 +1834,7 @@
         },
         {
           "type": "text",
-          "html": "<p>tware must adapt dynamically to changing states: granting access only if a token is valid, applying a discount only when a cart qualifies, or escalating an alert when sensor temperatures exceed critical thresholds. This selective execution of code blocks based on boolean truth values is called **conditional branchi</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>tware must adapt dynamically to changing states: granting access only if a token is valid, applying a discount only when a cart qualifies, or escalating an alert when sensor temperatures exceed critical thresholds. This selective execution of code blocks based on boolean truth values is called **conditional branchi</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1842,7 +1842,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">temperature = 28\nif temperature &gt; 25:\n    print(&quot;Warm weather - wear light clothes!&quot;)\nelse:\n    print(&quot;Cool weather - bring a jacket!&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">temperature = 28\nif temperature &gt; 25:\n    print(\"Warm weather - wear light clothes!\")\nelse:\n    print(\"Cool weather - bring a jacket!\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1866,7 +1866,7 @@
         },
         {
           "type": "text",
-          "html": "<p>attern matching against literals, sequences, mappings, and class instances, serving as a powerful alternative to deeply nested conditional chains.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>attern matching against literals, sequences, mappings, and class instances, serving as a powerful alternative to deeply nested conditional chains.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1874,7 +1874,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">temperature = 28\nif temperature &gt; 25:\n    print(&quot;Warm weather - wear light clothes!&quot;)\nelse:\n    print(&quot;Cool weather - bring a jacket!&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">temperature = 28\nif temperature &gt; 25:\n    print(\"Warm weather - wear light clothes!\")\nelse:\n    print(\"Cool weather - bring a jacket!\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1926,7 +1926,7 @@
         },
         {
           "type": "text",
-          "html": "<ul>\n<li><strong>Avoid the &#39;Arrow Anti-Pattern&#39; (Pyramid of Doom):</strong> Deeply nesting <code>if</code> statements inside <code>if</code> statements creates code that drifts rightwards across the screen, making logic difficult to follow. Invert conditions and use early-return guard clauses instead.</li>\n<li><strong>Do Not Compare Explicitly to <code>True</code> or <code>False</code>:</strong> Writing <code>if is_active == True:</code> is unidiomatic and fragile. Write <code>if is_active:</code> or <code>if not is_active:</code>. Python evaluates truthiness directly.</li>\n<li><strong>Do Not Use <code>len(container) == 0</code> for Emptiness:</strong> Python collections have built-in truthiness protocols (<code>__bool__</code> and <code>__len__</code>). An empty list <code>[]</code>, dict <code>{}</code>, or string <code>&quot;&quot;</code> evaluates directly to <code>False</code>. Write <code>if not items:</code>, which is both faster and idiomatic.</li>\n<li><strong>Avoid Giant 50-Branch <code>if-elif</code> Chains for Lookups:</strong> If an <code>if-elif</code> chain simply maps static keys to values, replace it with a Python dictionary lookup table (<code>dict.get(key, default)</code>) or a <code>match-case</code> block.</li>\n</ul>\n"
+          "html": "<ul>\n<li><strong>Avoid the 'Arrow Anti-Pattern' (Pyramid of Doom):</strong> Deeply nesting <code>if</code> statements inside <code>if</code> statements creates code that drifts rightwards across the screen, making logic difficult to follow. Invert conditions and use early-return guard clauses instead.</li>\n<li><strong>Do Not Compare Explicitly to <code>True</code> or <code>False</code>:</strong> Writing <code>if is_active == True:</code> is unidiomatic and fragile. Write <code>if is_active:</code> or <code>if not is_active:</code>. Python evaluates truthiness directly.</li>\n<li><strong>Do Not Use <code>len(container) == 0</code> for Emptiness:</strong> Python collections have built-in truthiness protocols (<code>__bool__</code> and <code>__len__</code>). An empty list <code>[]</code>, dict <code>{}</code>, or string <code>\"\"</code> evaluates directly to <code>False</code>. Write <code>if not items:</code>, which is both faster and idiomatic.</li>\n<li><strong>Avoid Giant 50-Branch <code>if-elif</code> Chains for Lookups:</strong> If an <code>if-elif</code> chain simply maps static keys to values, replace it with a Python dictionary lookup table (<code>dict.get(key, default)</code>) or a <code>match-case</code> block.</li>\n</ul>\n"
         },
         {
           "type": "heading",
@@ -1966,7 +1966,7 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Problem:</strong> Construct a university grading and Latin honors distinction classifier. The program accepts an exam score (0.0 to 100.0), validates that the score is within mathematical boundaries, assigns a letter grade (A+, A, B, C, F), and determines honors distinctions (Summa Cum Laude for scores >= 98.0, Magna Cum Laude for >= 95.0, Cum Laude for >= 90.0, Dean's List for >= 80.0, Satisfactory for >= 70.0, Passing for >= 60.0, and Academic Probation for failing scores).</p>"
+          "html": "<p><strong>Problem:</strong> Construct a university grading and Latin honors distinction classifier. The program accepts an exam score (0.0 to 100.0), validates that the score is within mathematical boundaries, assigns a letter grade (A+, A, B, C, F), and determines honors distinctions (Summa Cum Laude for scores &gt;= 98.0, Magna Cum Laude for &gt;= 95.0, Cum Laude for &gt;= 90.0, Dean's List for &gt;= 80.0, Satisfactory for &gt;= 70.0, Passing for &gt;= 60.0, and Academic Probation for failing scores).</p>"
         },
         {
           "type": "code",
@@ -1977,13 +1977,13 @@
         {
           "type": "note",
           "text": "Output:\nScore:  96.5 -> Grade: A+      | Distinction: Magna Cum Laude\nScore:  82.0 -> Grade: A       | Distinction: Dean's List\nScore:  55.0 -> Grade: F       | Distinction: Academic Probation\nScore: 105.0 -> Grade: Invalid | Distinction: Score out of bounds (0-100)\n",
-          "html": "<p><strong>Output:</strong><br>Score:  96.5 -&gt; Grade: A+      | Distinction: Magna Cum Laude\nScore:  82.0 -&gt; Grade: A       | Distinction: Dean's List\nScore:  55.0 -&gt; Grade: F       | Distinction: Academic Probation\nScore: 105.0 -&gt; Grade: Invalid | Distinction: Score out of bounds (0-100)\n</p>",
+          "html": "<p><strong>Output:</strong><br />Score:  96.5 -&gt; Grade: A+      | Distinction: Magna Cum Laude\nScore:  82.0 -&gt; Grade: A       | Distinction: Dean's List\nScore:  55.0 -&gt; Grade: F       | Distinction: Academic Probation\nScore: 105.0 -&gt; Grade: Invalid | Distinction: Score out of bounds (0-100)\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>This example shows the power of structured branching. The function begins with a defensive guard clause: <code>if not (0.0 &lt;= score &lt;= 100.0):</code>. If an invalid score arrives (such as 105.0 or -5.0), the function exits immediately, preventing corrupted data from entering the grading logic.</p>\n<p>The <code>if...elif...else</code> ladder evaluates scores in strictly descending order (<code>&gt;= 90.0</code>, <code>&gt;= 80.0</code>, <code>&gt;= 70.0</code>, etc.). Because Python evaluates branches from top to bottom and stops at the first true condition, an 82.0 score does not match the first branch, matches the second branch (<code>&gt;= 80.0</code>), assigns <code>&quot;A&quot;</code>, and cleanly skips all lower branches.</p>\n<p>Within the <code>A+</code> branch, nested conditionals stratify Latin honors without cluttering the primary outer grading ladder.</p>\n"
+          "html": "<p>This example shows the power of structured branching. The function begins with a defensive guard clause: <code>if not (0.0 &lt;= score &lt;= 100.0):</code>. If an invalid score arrives (such as 105.0 or -5.0), the function exits immediately, preventing corrupted data from entering the grading logic.</p>\n<p>The <code>if...elif...else</code> ladder evaluates scores in strictly descending order (<code>&gt;= 90.0</code>, <code>&gt;= 80.0</code>, <code>&gt;= 70.0</code>, etc.). Because Python evaluates branches from top to bottom and stops at the first true condition, an 82.0 score does not match the first branch, matches the second branch (<code>&gt;= 80.0</code>), assigns <code>\"A\"</code>, and cleanly skips all lower branches.</p>\n<p>Within the <code>A+</code> branch, nested conditionals stratify Latin honors without cluttering the primary outer grading ladder.</p>\n"
         },
         {
           "type": "heading",
@@ -1991,7 +1991,7 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Problem:</strong> Implement an e-commerce checkout engine that calculates order discounts and shipping fees based on customer membership tiers ('Wholesale', 'VIP', 'Member', 'Standard'), cart subtotal, domestic vs. international destination, and express delivery options. Wholesale accounts receive 20% discounts; VIP receives 15% on orders >= $100 (10% otherwise); Members receive 5%. Domestic orders over $150 qualify for free standard shipping; international shipping carries flat and express surcharges.</p>"
+          "html": "<p><strong>Problem:</strong> Implement an e-commerce checkout engine that calculates order discounts and shipping fees based on customer membership tiers ('Wholesale', 'VIP', 'Member', 'Standard'), cart subtotal, domestic vs. international destination, and express delivery options. Wholesale accounts receive 20% discounts; VIP receives 15% on orders &gt;= $100 (10% otherwise); Members receive 5%. Domestic orders over $150 qualify for free standard shipping; international shipping carries flat and express surcharges.</p>"
         },
         {
           "type": "code",
@@ -2002,7 +2002,7 @@
         {
           "type": "note",
           "text": "Output:\nVIP Customer    | Sub: $200.00 | Disc: -$30.00 | Ship: +$ 0.00 | Total: $170.00\nMember Express  | Sub: $ 80.00 | Disc: -$ 4.00 | Ship: +$15.00 | Total: $ 91.00\nIntl Standard   | Sub: $120.00 | Disc: -$ 0.00 | Ship: +$35.00 | Total: $155.00\n",
-          "html": "<p><strong>Output:</strong><br>VIP Customer    | Sub: $200.00 | Disc: -$30.00 | Ship: +$ 0.00 | Total: $170.00\nMember Express  | Sub: $ 80.00 | Disc: -$ 4.00 | Ship: +$15.00 | Total: $ 91.00\nIntl Standard   | Sub: $120.00 | Disc: -$ 0.00 | Ship: +$35.00 | Total: $155.00\n</p>",
+          "html": "<p><strong>Output:</strong><br />VIP Customer    | Sub: $200.00 | Disc: -$30.00 | Ship: +$ 0.00 | Total: $170.00\nMember Express  | Sub: $ 80.00 | Disc: -$ 4.00 | Ship: +$15.00 | Total: $ 91.00\nIntl Standard   | Sub: $120.00 | Disc: -$ 0.00 | Ship: +$35.00 | Total: $155.00\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -2027,13 +2027,13 @@
         {
           "type": "note",
           "text": "Output:\nIP: 198.51.100.4 | Status: 403 -> Forbidden: IP Address Blacklisted\nIP: 12.34.56.78  | Status: 401 -> Unauthorized: API Key Header Required\nIP: 12.34.56.78  | Status: 401 -> Unauthorized: Malformed API Key Prefix\nIP: 12.34.56.78  | Status: 429 -> Too Many Requests: Quota limit of 60 RPM exceeded\nIP: 12.34.56.78  | Status: 200 -> OK: Request Authorized (Enterprise Tier)\n",
-          "html": "<p><strong>Output:</strong><br>IP: 198.51.100.4 | Status: 403 -&gt; Forbidden: IP Address Blacklisted\nIP: 12.34.56.78  | Status: 401 -&gt; Unauthorized: API Key Header Required\nIP: 12.34.56.78  | Status: 401 -&gt; Unauthorized: Malformed API Key Prefix\nIP: 12.34.56.78  | Status: 429 -&gt; Too Many Requests: Quota limit of 60 RPM exceeded\nIP: 12.34.56.78  | Status: 200 -&gt; OK: Request Authorized (Enterprise Tier)\n</p>",
+          "html": "<p><strong>Output:</strong><br />IP: 198.51.100.4 | Status: 403 -&gt; Forbidden: IP Address Blacklisted\nIP: 12.34.56.78  | Status: 401 -&gt; Unauthorized: API Key Header Required\nIP: 12.34.56.78  | Status: 401 -&gt; Unauthorized: Malformed API Key Prefix\nIP: 12.34.56.78  | Status: 429 -&gt; Too Many Requests: Quota limit of 60 RPM exceeded\nIP: 12.34.56.78  | Status: 200 -&gt; OK: Request Authorized (Enterprise Tier)\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>This advanced example illustrates the industry-standard &#39;Guard Clause&#39; pattern (also known as the Bouncer Pattern or Early Exit Pattern). Instead of writing deeply nested conditionals where successful execution is buried inside four levels of indentation, each security check acts as an independent gate.</p>\n<p>If any guard fails (blacklisted IP, missing key, invalid prefix, quota exceeded), the function terminates immediately with a specific HTTP error code. The happy path (<code>return (200, ...)</code> sits cleanly at the bottom of the function at zero indentation.</p>\n<p>This architecture is both computationally efficient (terminating invalid or malicious traffic before expensive database quota checks) and exceptionally easy to audit during security compliance reviews.</p>\n"
+          "html": "<p>This advanced example illustrates the industry-standard 'Guard Clause' pattern (also known as the Bouncer Pattern or Early Exit Pattern). Instead of writing deeply nested conditionals where successful execution is buried inside four levels of indentation, each security check acts as an independent gate.</p>\n<p>If any guard fails (blacklisted IP, missing key, invalid prefix, quota exceeded), the function terminates immediately with a specific HTTP error code. The happy path (<code>return (200, ...)</code> sits cleanly at the bottom of the function at zero indentation.</p>\n<p>This architecture is both computationally efficient (terminating invalid or malicious traffic before expensive database quota checks) and exceptionally easy to audit during security compliance reviews.</p>\n"
         },
         {
           "type": "heading",
@@ -2223,7 +2223,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Cloud auto-scalers must avoid rapid oscillation (&#39;thrashing&#39;). Multi-way branching with hysteresis thresholds (&gt;80% for scale-up vs &lt;30% for scale-down) ensures stability under varying cloud traffic loads.</p>\n"
+          "html": "<p>Cloud auto-scalers must avoid rapid oscillation ('thrashing'). Multi-way branching with hysteresis thresholds (&gt;80% for scale-up vs &lt;30% for scale-down) ensures stability under varying cloud traffic loads.</p>\n"
         },
         {
           "type": "heading",
@@ -2256,7 +2256,7 @@
         {
           "type": "note",
           "text": "## Industry Case Study: Stripe\n\nStripe Radar is an advanced machine learning and rule-based fraud detection engine built directly into Stripe's payment gateway. In addition to global AI models, Stripe allows merchants to define custom business rules, such as: 'Block if risk_score > 75 and :card_country: != :ip_country:' or 'Request 3D Secure if amount_in_usd > 1000 and not :is_authorized_device:'.\n\nBecause payment authorizations must complete within 100 milliseconds, Stripe compiles merchant rules into optimized conditional trees. Lightweight, fast-evaluating checks (like comparing two country codes or checking an IP blacklist set) are positioned first as short-circuit guard clauses. If a transaction fails an initial security constraint, the gateway rejects it immediately without incurring the computational expense of deep behavioral feature calculations.",
-          "html": "<h2>Industry Case Study: Stripe</h2>\n<p>Stripe Radar is an advanced machine learning and rule-based fraud detection engine built directly into Stripe&#39;s payment gateway. In addition to global AI models, Stripe allows merchants to define custom business rules, such as: &#39;Block if risk_score &gt; 75 and :card_country: != :ip_country:&#39; or &#39;Request 3D Secure if amount_in_usd &gt; 1000 and not :is_authorized_device:&#39;.</p>\n<p>Because payment authorizations must complete within 100 milliseconds, Stripe compiles merchant rules into optimized conditional trees. Lightweight, fast-evaluating checks (like comparing two country codes or checking an IP blacklist set) are positioned first as short-circuit guard clauses. If a transaction fails an initial security constraint, the gateway rejects it immediately without incurring the computational expense of deep behavioral feature calculations.</p>\n",
+          "html": "<h2>Industry Case Study: Stripe</h2>\n<p>Stripe Radar is an advanced machine learning and rule-based fraud detection engine built directly into Stripe's payment gateway. In addition to global AI models, Stripe allows merchants to define custom business rules, such as: 'Block if risk_score &gt; 75 and :card_country: != :ip_country:' or 'Request 3D Secure if amount_in_usd &gt; 1000 and not :is_authorized_device:'.</p>\n<p>Because payment authorizations must complete within 100 milliseconds, Stripe compiles merchant rules into optimized conditional trees. Lightweight, fast-evaluating checks (like comparing two country codes or checking an IP blacklist set) are positioned first as short-circuit guard clauses. If a transaction fails an initial security constraint, the gateway rejects it immediately without incurring the computational expense of deep behavioral feature calculations.</p>\n",
           "variant": "callout"
         },
         {
@@ -2271,7 +2271,7 @@
         },
         {
           "type": "text",
-          "html": "<ul><li>Use if...elif...else ladders to evaluate multi-condition decisions; Python executes the first truthy branch and skips all remaining branches.</li><li>Chained comparisons (e.g. 10 <= x <= 50) provide clean mathematical interval validation and evaluate the middle operand only once.</li><li>Leverage Python's built-in truthiness: empty containers ([], {}, set()), numerical zeros (0, 0.0), '', and None are falsy; write 'if not items:' instead of 'if len(items) == 0:'.</li><li>Use ternary conditional expressions ('a if condition else b') for concise inline variable assignments.</li><li>Adopt the Guard Clause (Early Exit) pattern to avoid the deeply nested 'Arrow Anti-Pattern' and keep the happy path flat.</li><li>Never compare booleans with '== True' or '== False'; evaluate booleans directly ('if is_valid:').</li><li>Structural pattern matching (match...case) offers clean, declarative multi-value matching with wildcard ('case _:') fallbacks.</li></ul>"
+          "html": "<ul><li>Use if...elif...else ladders to evaluate multi-condition decisions; Python executes the first truthy branch and skips all remaining branches.</li><li>Chained comparisons (e.g. 10 &lt;= x &lt;= 50) provide clean mathematical interval validation and evaluate the middle operand only once.</li><li>Leverage Python's built-in truthiness: empty containers ([], {}, set()), numerical zeros (0, 0.0), '', and None are falsy; write 'if not items:' instead of 'if len(items) == 0:'.</li><li>Use ternary conditional expressions ('a if condition else b') for concise inline variable assignments.</li><li>Adopt the Guard Clause (Early Exit) pattern to avoid the deeply nested 'Arrow Anti-Pattern' and keep the happy path flat.</li><li>Never compare booleans with '== True' or '== False'; evaluate booleans directly ('if is_valid:').</li><li>Structural pattern matching (match...case) offers clean, declarative multi-value matching with wildcard ('case _:') fallbacks.</li></ul>"
         },
         {
           "type": "heading",
@@ -2279,19 +2279,19 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> What is the difference between multiple 'if' statements and an 'if...elif' ladder?<br><strong>A:</strong> Multiple independent 'if' statements evaluate every single condition sequentially, meaning multiple blocks can execute if multiple conditions are True. In an 'if...elif...else' ladder, Python evaluates conditions from top to bottom and stops as soon as the first True branch is found, guaranteeing that at most one branch runs.</p>"
+          "html": "<p><strong>Q:</strong> What is the difference between multiple 'if' statements and an 'if...elif' ladder?<br /><strong>A:</strong> Multiple independent 'if' statements evaluate every single condition sequentially, meaning multiple blocks can execute if multiple conditions are True. In an 'if...elif...else' ladder, Python evaluates conditions from top to bottom and stops as soon as the first True branch is found, guaranteeing that at most one branch runs.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why should I avoid writing 'if x == True:'?<br><strong>A:</strong> Comparing against '== True' is unidiomatic and dangerous. First, 'if x:' already checks if x evaluates to True. Second, '== True' checks strict equality with the boolean True, which fails on other truthy values (such as non-empty lists or strings like 'admin'), breaking Python's truth value protocol.</p>"
+          "html": "<p><strong>Q:</strong> Why should I avoid writing 'if x == True:'?<br /><strong>A:</strong> Comparing against '== True' is unidiomatic and dangerous. First, 'if x:' already checks if x evaluates to True. Second, '== True' checks strict equality with the boolean True, which fails on other truthy values (such as non-empty lists or strings like 'admin'), breaking Python's truth value protocol.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> What is the 'Arrow Anti-Pattern' and how do guard clauses fix it?<br><strong>A:</strong> The Arrow Anti-Pattern (or Pyramid of Doom) occurs when nested 'if' statements cause code to indent deeper and deeper (resembling an arrowhead '>'). Guard clauses fix this by checking for error or exit conditions at the top of the function and returning immediately ('if not valid: return None'), keeping the primary logic unnested at the baseline indentation level.</p>"
+          "html": "<p><strong>Q:</strong> What is the 'Arrow Anti-Pattern' and how do guard clauses fix it?<br /><strong>A:</strong> The Arrow Anti-Pattern (or Pyramid of Doom) occurs when nested 'if' statements cause code to indent deeper and deeper (resembling an arrowhead '&gt;'). Guard clauses fix this by checking for error or exit conditions at the top of the function and returning immediately ('if not valid: return None'), keeping the primary logic unnested at the baseline indentation level.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> When should I use 'match...case' instead of 'if...elif...else'?<br><strong>A:</strong> Use 'match...case' when comparing a variable against specific discrete literal values, enums, command strings, HTTP status codes, or when destructuring sequences and dictionaries. Use 'if...elif...else' when testing complex boolean logic or continuous numeric ranges (e.g. score >= 80).</p>"
+          "html": "<p><strong>Q:</strong> When should I use 'match...case' instead of 'if...elif...else'?<br /><strong>A:</strong> Use 'match...case' when comparing a variable against specific discrete literal values, enums, command strings, HTTP status codes, or when destructuring sequences and dictionaries. Use 'if...elif...else' when testing complex boolean logic or continuous numeric ranges (e.g. score &gt;= 80).</p>"
         },
         {
           "type": "heading",
@@ -2303,7 +2303,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Develop an automated logistics package rating calculator. Given a package&#39;s weight in kilograms and destination zone (&#39;Local&#39;, &#39;Regional&#39;, &#39;National&#39;, &#39;International&#39;), compute base shipping, apply overweight surcharges for parcels exceeding 10 kg ($2.50 per kg over 10 kg), and add an optional fuel surcharge for national and international zones.</p>\n"
+          "html": "<p>Develop an automated logistics package rating calculator. Given a package's weight in kilograms and destination zone ('Local', 'Regional', 'National', 'International'), compute base shipping, apply overweight surcharges for parcels exceeding 10 kg ($2.50 per kg over 10 kg), and add an optional fuel surcharge for national and international zones.</p>\n"
         },
         {
           "type": "code",
@@ -2311,7 +2311,7 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Requirements:</strong></p><ul><li>Variables: weight_kg = 14.0, zone = 'National', has_fuel_surcharge = True.</li><li>Base rates: 'Local' -> $5.00, 'Regional' -> $10.00, 'National' -> $18.00, 'International' -> $45.00.</li><li>If weight_kg > 10.0, compute overweight_fee = (weight_kg - 10.0) * 2.50.</li><li>If has_fuel_surcharge is True and zone in ('National', 'International'), add $4.50.</li><li>Calculate total and print: 'Zone: National | Weight: 14.0 kg | Surcharges: $14.50 | Total: $32.50'.</li></ul>"
+          "html": "<p><strong>Requirements:</strong></p><ul><li>Variables: weight_kg = 14.0, zone = 'National', has_fuel_surcharge = True.</li><li>Base rates: 'Local' -&gt; $5.00, 'Regional' -&gt; $10.00, 'National' -&gt; $18.00, 'International' -&gt; $45.00.</li><li>If weight_kg &gt; 10.0, compute overweight_fee = (weight_kg - 10.0) * 2.50.</li><li>If has_fuel_surcharge is True and zone in ('National', 'International'), add $4.50.</li><li>Calculate total and print: 'Zone: National | Weight: 14.0 kg | Surcharges: $14.50 | Total: $32.50'.</li></ul>"
         },
         {
           "type": "heading",
@@ -2327,7 +2327,7 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Requirements:</strong></p><ul><li>Variables: hours_worked = 48.0, hourly_rate = 25.0.</li><li>Calculate regular pay (up to 40 hours) and overtime pay (hours over 40 * rate * 1.5).</li><li>Calculate gross pay = regular_pay + overtime_pay.</li><li>Tax brackets: gross <= $500 -> 10% tax; $500 < gross <= $1000 -> $50 + 15% of amount over $500; gross > $1000 -> $125 + 20% of amount over $1000.</li><li>Calculate net_pay = gross - tax.</li><li>Print: 'Hours: 48.0 | Gross: $1300.00 | Tax: $185.00 | Net: $1115.00'.</li></ul>"
+          "html": "<p><strong>Requirements:</strong></p><ul><li>Variables: hours_worked = 48.0, hourly_rate = 25.0.</li><li>Calculate regular pay (up to 40 hours) and overtime pay (hours over 40 * rate * 1.5).</li><li>Calculate gross pay = regular_pay + overtime_pay.</li><li>Tax brackets: gross &lt;= $500 -&gt; 10% tax; $500 &lt; gross &lt;= $1000 -&gt; $50 + 15% of amount over $500; gross &gt; $1000 -&gt; $125 + 20% of amount over $1000.</li><li>Calculate net_pay = gross - tax.</li><li>Print: 'Hours: 48.0 | Gross: $1300.00 | Tax: $185.00 | Net: $1115.00'.</li></ul>"
         }
       ],
       "keyPoints": [
@@ -2419,7 +2419,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A for loop is like a conveyor belt: each item on the belt arrives in turn, you process it, and it moves to the next.</p>\n<p>In computer programming, iteration refers to repeating a block of code multiple times. Iteration falls into two fundamental categories:</p>\n<ol>\n<li><strong>Indefinite Iteration:</strong> The code block repeats fo</li>\n</ol>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>A for loop is like a conveyor belt: each item on the belt arrives in turn, you process it, and it moves to the next.</p>\n<p>In computer programming, iteration refers to repeating a block of code multiple times. Iteration falls into two fundamental categories:</p>\n<ol>\n<li><strong>Indefinite Iteration:</strong> The code block repeats fo</li>\n</ol>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -2427,7 +2427,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">fruits = [&quot;apple&quot;, &quot;banana&quot;, &quot;cherry&quot;]\nfor fruit in fruits:\n    print(&quot;Item:&quot;, fruit)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">fruits = [\"apple\", \"banana\", \"cherry\"]\nfor fruit in fruits:\n    print(\"Item:\", fruit)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -2439,7 +2439,7 @@
         },
         {
           "type": "text",
-          "html": "<p>r an unpredictable number of iterations until a dynamic condition changes (managed in Python via <code>while</code> loops).\n2. <strong>Definite Iteration:</strong> The code block repeats a predetermined, finite number of times, visiting each member of an existing collection or sequence (managed in Python via <code>for</code> loops).</p>\n<p>Unli</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>r an unpredictable number of iterations until a dynamic condition changes (managed in Python via <code>while</code> loops).\n2. <strong>Definite Iteration:</strong> The code block repeats a predetermined, finite number of times, visiting each member of an existing collection or sequence (managed in Python via <code>for</code> loops).</p>\n<p>Unli</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -2447,7 +2447,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">fruits = [&quot;apple&quot;, &quot;banana&quot;, &quot;cherry&quot;]\nfor fruit in fruits:\n    print(&quot;Item:&quot;, fruit)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">fruits = [\"apple\", \"banana\", \"cherry\"]\nfor fruit in fruits:\n    print(\"Item:\", fruit)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -2459,7 +2459,7 @@
         },
         {
           "type": "text",
-          "html": "<p>ke traditional C-style for loops (<code>for (int i=0; i&lt;N; i++)</code>), Python&#39;s <code>for</code> loop is fundamentally a <strong>for-each loop</strong>. It does not increment an index counter under the hood; instead, it draws elements directly from any <strong>iterable</strong> object (such as a <code>list</code>, <code>str</code>, <code>tuple</code>, <code>dict</code>, <code>set</code>, or <code>range</code>).</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>ke traditional C-style for loops (<code>for (int i=0; i&lt;N; i++)</code>), Python's <code>for</code> loop is fundamentally a <strong>for-each loop</strong>. It does not increment an index counter under the hood; instead, it draws elements directly from any <strong>iterable</strong> object (such as a <code>list</code>, <code>str</code>, <code>tuple</code>, <code>dict</code>, <code>set</code>, or <code>range</code>).</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -2467,7 +2467,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">fruits = [&quot;apple&quot;, &quot;banana&quot;, &quot;cherry&quot;]\nfor fruit in fruits:\n    print(&quot;Item:&quot;, fruit)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">fruits = [\"apple\", \"banana\", \"cherry\"]\nfor fruit in fruits:\n    print(\"Item:\", fruit)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -2479,7 +2479,7 @@
         },
         {
           "type": "text",
-          "html": "<p>To write high-efficiency, production-grade Python loops, developers must understand CPython&#39;s Iterator Protocol:</p>\n<ol>\n<li><strong>The Iterator Protocol (<code>GET_ITER</code> &amp; <code>FOR_ITER</code>):</strong></li>\n</ol>\n"
+          "html": "<p>To write high-efficiency, production-grade Python loops, developers must understand CPython's Iterator Protocol:</p>\n<ol>\n<li><strong>The Iterator Protocol (<code>GET_ITER</code> &amp; <code>FOR_ITER</code>):</strong></li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -2491,7 +2491,7 @@
         },
         {
           "type": "text",
-          "html": "<p>When CPython compiles <code>for item in sequence:</code>, it emits two core bytecode instructions:</p>\n<ul>\n<li><code>GET_ITER</code>: Invokes the built-in <code>iter(sequence)</code> (which calls the object&#39;s C-level <code>tp_iter</code> slot or <code>__iter__()</code> method). This returns an <strong>iterator</strong> object equipped with a <code>__next__()</code> method and internal state tracking.</li>\n<li><code>FOR_ITER</code>: Repeatedly invokes the iterator&#39;s <code>__next__()</code> method (<code>tp_iternext</code> in C). If a value is returned, it is pushed onto the stack and bound to the loop variable (<code>item</code>). When the collection is exhausted, the iterator raises <code>StopIteration</code>. <code>FOR_ITER</code> intercepts <code>StopIteration</code> i</li>\n</ul>\n"
+          "html": "<p>When CPython compiles <code>for item in sequence:</code>, it emits two core bytecode instructions:</p>\n<ul>\n<li><code>GET_ITER</code>: Invokes the built-in <code>iter(sequence)</code> (which calls the object's C-level <code>tp_iter</code> slot or <code>__iter__()</code> method). This returns an <strong>iterator</strong> object equipped with a <code>__next__()</code> method and internal state tracking.</li>\n<li><code>FOR_ITER</code>: Repeatedly invokes the iterator's <code>__next__()</code> method (<code>tp_iternext</code> in C). If a value is returned, it is pushed onto the stack and bound to the loop variable (<code>item</code>). When the collection is exhausted, the iterator raises <code>StopIteration</code>. <code>FOR_ITER</code> intercepts <code>StopIteration</code> i</li>\n</ul>\n"
         },
         {
           "type": "heading",
@@ -2503,7 +2503,7 @@
         },
         {
           "type": "text",
-          "html": "<p>nternally, cleans up the stack, and cleanly jumps execution to the code following the loop block without raising an unhandled exception.</p>\n<ol start=\"2\">\n<li><p><strong>The Memory Architecture of <code>range()</code>:</strong>\nIn Python 2, <code>range(1_000_000)</code> allocated a physical list of one million integer objects in RAM (~8 megabytes). In modern Python 3, <code>range</code> is an immutable sequence type, NOT a generator and NOT a list! A <code>range(1_000_000_000)</code> object occupies only <strong>48 bytes of memory</strong> regardless of its size because it stores only three integer attributes: <code>start</code>, <code>stop</code>, and <code>step</code>. It computes numbers on-demand using arithmetic ($start + step \\times i$), allowing $O(1)$ constant-time membership testing (<code>x in r</code>), $O(1)$ length queries (<code>len(r)</code>), and $O(1)$ slice indexing (<code>r[50]</code>).</p>\n</li>\n<li><p><strong><code>enumerate()</code> and <code>zip()</code> Coordination:</strong></p>\n<ul>\n<li><code>enumerate(iterable, start=0)</code> wraps an iterator to yield <code>(index, item)</code> tuples on each pass, eliminating manual index counters (<code>i += 1</code>).</li>\n<li><code>zip(*iterables)</code> steps through multiple iterators in lockstep. By default, it terminates when the shortest collection ends. In Python 3.10+, passing <code>strict=True</code> raises a <code>ValueError</code> if the iterables differ in length, preventing silent data truncation bugs.</li>\n</ul>\n</li>\n</ol>\n"
+          "html": "<p>nternally, cleans up the stack, and cleanly jumps execution to the code following the loop block without raising an unhandled exception.</p>\n<ol>\n<li><p><strong>The Memory Architecture of <code>range()</code>:</strong>\nIn Python 2, <code>range(1_000_000)</code> allocated a physical list of one million integer objects in RAM (~8 megabytes). In modern Python 3, <code>range</code> is an immutable sequence type, NOT a generator and NOT a list! A <code>range(1_000_000_000)</code> object occupies only <strong>48 bytes of memory</strong> regardless of its size because it stores only three integer attributes: <code>start</code>, <code>stop</code>, and <code>step</code>. It computes numbers on-demand using arithmetic ($start + step \\times i$), allowing $O(1)$ constant-time membership testing (<code>x in r</code>), $O(1)$ length queries (<code>len(r)</code>), and $O(1)$ slice indexing (<code>r[50]</code>).</p>\n</li>\n<li><p><strong><code>enumerate()</code> and <code>zip()</code> Coordination:</strong></p>\n<ul>\n<li><code>enumerate(iterable, start=0)</code> wraps an iterator to yield <code>(index, item)</code> tuples on each pass, eliminating manual index counters (<code>i += 1</code>).</li>\n<li><code>zip(*iterables)</code> steps through multiple iterators in lockstep. By default, it terminates when the shortest collection ends. In Python 3.10+, passing <code>strict=True</code> raises a <code>ValueError</code> if the iterables differ in length, preventing silent data truncation bugs.</li>\n</ul>\n</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -2519,7 +2519,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code>CPython Iterator Protocol Flow:\n\n [ Iterable: [&quot;apple&quot;, &quot;banana&quot;, &quot;cherry&quot;] ]\n                     |\n                     v (GET_ITER)\n          [ List-Iterator Object ] (Index pointer = 0)\n                     |\n        +------------+&lt;-------------------+\n        |                                 |\n        v (FOR_ITER / tp_iternext)        |\n  &lt; Has Next Item? &gt;                      |\n      /          \\\n(Yes)/            \\ (No: raises StopIteration)\n    v              v\n[ Item: &quot;apple&quot; ] [ Intercept StopIteration ]\n    |                      |\n    v (Execute Loop Body)  v\nprint(fruit)        [ Jump Past Loop Block ]\n    |                      |\n    +----------------------+ (Clean Exit)\n\nMemory Footprint: list vs range(1,000,000,000)\n+-------------------------------------------------------------+\n| list(range(1_000_000_000)) -&gt; ~8.0 Gigabytes of RAM         |\n| range(1_000_000_000)       -&gt; 48 Bytes (start, stop, step)  |\n+-------------------------------------------------------------+\n</code></pre>\n"
+          "html": "<pre><code>CPython Iterator Protocol Flow:\n\n [ Iterable: [\"apple\", \"banana\", \"cherry\"] ]\n                     |\n                     v (GET_ITER)\n          [ List-Iterator Object ] (Index pointer = 0)\n                     |\n        +------------+&lt;-------------------+\n        |                                 |\n        v (FOR_ITER / tp_iternext)        |\n  &lt; Has Next Item? &gt;                      |\n      /          \\\n(Yes)/            \\ (No: raises StopIteration)\n    v              v\n[ Item: \"apple\" ] [ Intercept StopIteration ]\n    |                      |\n    v (Execute Loop Body)  v\nprint(fruit)        [ Jump Past Loop Block ]\n    |                      |\n    +----------------------+ (Clean Exit)\n\nMemory Footprint: list vs range(1,000,000,000)\n+-------------------------------------------------------------+\n| list(range(1_000_000_000)) -&gt; ~8.0 Gigabytes of RAM         |\n| range(1_000_000_000)       -&gt; 48 Bytes (start, stop, step)  |\n+-------------------------------------------------------------+\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -2582,13 +2582,13 @@
         {
           "type": "note",
           "text": "Output:\n========================================\n       RETAIL PERFORMANCE DIGEST        \n========================================\nTotal Transactions       :            7\nGross Revenue            : $    1341.40\nAverage Ticket           : $     191.63\nPeak Transaction         : $     520.00\nTarget Met (>= $100)     :            4\n========================================\n",
-          "html": "<p><strong>Output:</strong><br>========================================\n       RETAIL PERFORMANCE DIGEST        \n========================================\nTotal Transactions       :            7\nGross Revenue            : $    1341.40\nAverage Ticket           : $     191.63\nPeak Transaction         : $     520.00\nTarget Met (&gt;= $100)     :            4\n========================================\n</p>",
+          "html": "<p><strong>Output:</strong><br />========================================\n       RETAIL PERFORMANCE DIGEST        \n========================================\nTotal Transactions       :            7\nGross Revenue            : $    1341.40\nAverage Ticket           : $     191.63\nPeak Transaction         : $     520.00\nTarget Met (&gt;= $100)     :            4\n========================================\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>This example illustrates the classic &#39;Accumulator Pattern&#39;. Before entering the loop, variables <code>total_revenue</code>, <code>count_target</code>, and <code>max_sale</code> are initialized to zero baseline states.</p>\n<p>During each iteration, the loop variable <code>sale</code> takes on the next float value. Rather than making multiple passes over the list (calling <code>sum()</code>, then a filter, then <code>max()</code>), this single-pass loop computes all four statistical metrics simultaneously in $O(N)$ linear time.</p>\n<p>Formatting specifiers (<code>${total_revenue:&gt;11.2f}</code>) align the currency figures cleanly, generating a professional terminal summary report.</p>\n"
+          "html": "<p>This example illustrates the classic 'Accumulator Pattern'. Before entering the loop, variables <code>total_revenue</code>, <code>count_target</code>, and <code>max_sale</code> are initialized to zero baseline states.</p>\n<p>During each iteration, the loop variable <code>sale</code> takes on the next float value. Rather than making multiple passes over the list (calling <code>sum()</code>, then a filter, then <code>max()</code>), this single-pass loop computes all four statistical metrics simultaneously in $O(N)$ linear time.</p>\n<p>Formatting specifiers (<code>${total_revenue:&gt;11.2f}</code>) align the currency figures cleanly, generating a professional terminal summary report.</p>\n"
         },
         {
           "type": "heading",
@@ -2596,7 +2596,7 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Problem:</strong> Build an inventory management auditing tool. Given parallel lists representing item SKUs, product names, current stock levels, and unit replacement costs, pair them using zip(), number them using enumerate(), calculate individual item valuations and total warehouse equity, and flag critical low-stock items (< 10 units) for replenishment.</p>"
+          "html": "<p><strong>Problem:</strong> Build an inventory management auditing tool. Given parallel lists representing item SKUs, product names, current stock levels, and unit replacement costs, pair them using zip(), number them using enumerate(), calculate individual item valuations and total warehouse equity, and flag critical low-stock items (&lt; 10 units) for replenishment.</p>"
         },
         {
           "type": "code",
@@ -2607,7 +2607,7 @@
         {
           "type": "note",
           "text": "Output:\n#  SKU       Product          Qty    Cost     Value  Status\n------------------------------------------------------------\n1  SKU-101   Wireless Mouse    45 $ 24.50 $ 1102.50  NOMINAL\n2  SKU-102   USB Hub            8 $ 18.00 $  144.00  REORDER REQUIRED\n3  SKU-103   HDMI Cable         3 $  9.50 $   28.50  REORDER REQUIRED\n4  SKU-104   Desk Pad          22 $ 15.00 $  330.00  NOMINAL\n============================================================\nTotal Inventory Valuation                 : $  1605.00\nItems Flagged for Reorder                 :          2\n",
-          "html": "<p><strong>Output:</strong><br>#  SKU       Product          Qty    Cost     Value  Status\n------------------------------------------------------------\n1  SKU-101   Wireless Mouse    45 $ 24.50 $ 1102.50  NOMINAL\n2  SKU-102   USB Hub            8 $ 18.00 $  144.00  REORDER REQUIRED\n3  SKU-103   HDMI Cable         3 $  9.50 $   28.50  REORDER REQUIRED\n4  SKU-104   Desk Pad          22 $ 15.00 $  330.00  NOMINAL\n============================================================\nTotal Inventory Valuation                 : $  1605.00\nItems Flagged for Reorder                 :          2\n</p>",
+          "html": "<p><strong>Output:</strong><br />#  SKU       Product          Qty    Cost     Value  Status\n------------------------------------------------------------\n1  SKU-101   Wireless Mouse    45 $ 24.50 $ 1102.50  NOMINAL\n2  SKU-102   USB Hub            8 $ 18.00 $  144.00  REORDER REQUIRED\n3  SKU-103   HDMI Cable         3 $  9.50 $   28.50  REORDER REQUIRED\n4  SKU-104   Desk Pad          22 $ 15.00 $  330.00  NOMINAL\n============================================================\nTotal Inventory Valuation                 : $  1605.00\nItems Flagged for Reorder                 :          2\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -2632,7 +2632,7 @@
         {
           "type": "note",
           "text": "Output:\nOriginal 4x4 Matrix:\n 10  20  30  40\n 20  50  60  30\n 30  60  70  20\n 40  30  20  10\n\nBlurred Interior 2x2 Kernel Output:\n 38.9  42.2\n 42.2  38.9\n",
-          "html": "<p><strong>Output:</strong><br>Original 4x4 Matrix:\n 10  20  30  40\n 20  50  60  30\n 30  60  70  20\n 40  30  20  10\n\nBlurred Interior 2x2 Kernel Output:\n 38.9  42.2\n 42.2  38.9\n</p>",
+          "html": "<p><strong>Output:</strong><br />Original 4x4 Matrix:\n 10  20  30  40\n 20  50  60  30\n 30  60  70  20\n 40  30  20  10\n\nBlurred Interior 2x2 Kernel Output:\n 38.9  42.2\n 42.2  38.9\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -2861,7 +2861,7 @@
         {
           "type": "note",
           "text": "## Industry Case Study: NASA Jet Propulsion Laboratory (JPL)\n\nThe Perseverance Rover transmits binary telemetry packets back to Earth via the Deep Space Network (DSN). Each downlink contains multiplexed frames composed of timestamped sensor readings: wheel motor torque, battery cell voltages, and atmospheric pressure from the MEDA weather instrument.\n\nGround data systems at JPL use Python pipelines to unpack these byte frames. Using `for` loops with `range()` step increments, the decoder steps across fixed-width binary packet boundaries. `enumerate()` tracks frame sequence counts to detect missing space packets, while nested loops decode multidimensional sensor calibration matrices. Because memory efficiency is critical when processing long planetary mission logs, Python's lazy `range()` and iterators process telemetry streams without exhausting flight computer ground station memory.",
-          "html": "<h2>Industry Case Study: NASA Jet Propulsion Laboratory (JPL)</h2>\n<p>The Perseverance Rover transmits binary telemetry packets back to Earth via the Deep Space Network (DSN). Each downlink contains multiplexed frames composed of timestamped sensor readings: wheel motor torque, battery cell voltages, and atmospheric pressure from the MEDA weather instrument.</p>\n<p>Ground data systems at JPL use Python pipelines to unpack these byte frames. Using <code>for</code> loops with <code>range()</code> step increments, the decoder steps across fixed-width binary packet boundaries. <code>enumerate()</code> tracks frame sequence counts to detect missing space packets, while nested loops decode multidimensional sensor calibration matrices. Because memory efficiency is critical when processing long planetary mission logs, Python&#39;s lazy <code>range()</code> and iterators process telemetry streams without exhausting flight computer ground station memory.</p>\n",
+          "html": "<h2>Industry Case Study: NASA Jet Propulsion Laboratory (JPL)</h2>\n<p>The Perseverance Rover transmits binary telemetry packets back to Earth via the Deep Space Network (DSN). Each downlink contains multiplexed frames composed of timestamped sensor readings: wheel motor torque, battery cell voltages, and atmospheric pressure from the MEDA weather instrument.</p>\n<p>Ground data systems at JPL use Python pipelines to unpack these byte frames. Using <code>for</code> loops with <code>range()</code> step increments, the decoder steps across fixed-width binary packet boundaries. <code>enumerate()</code> tracks frame sequence counts to detect missing space packets, while nested loops decode multidimensional sensor calibration matrices. Because memory efficiency is critical when processing long planetary mission logs, Python's lazy <code>range()</code> and iterators process telemetry streams without exhausting flight computer ground station memory.</p>\n",
           "variant": "callout"
         },
         {
@@ -2884,19 +2884,19 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why is 'for item in items:' better than 'for i in range(len(items)):'?<br><strong>A:</strong> Iterating directly over items is cleaner, more readable, and faster. It avoids redundant list indexing operations (items[i]) and eliminates potential off-by-one errors or IndexErrors. If an index is needed, use enumerate(items).</p>"
+          "html": "<p><strong>Q:</strong> Why is 'for item in items:' better than 'for i in range(len(items)):'?<br /><strong>A:</strong> Iterating directly over items is cleaner, more readable, and faster. It avoids redundant list indexing operations (items[i]) and eliminates potential off-by-one errors or IndexErrors. If an index is needed, use enumerate(items).</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Does range(1_000_000) create a list of one million numbers in memory?<br><strong>A:</strong> No. In Python 3, range() returns a lazy sequence object that takes only 48 bytes of memory. It computes each number on-the-fly using arithmetic when requested by the loop.</p>"
+          "html": "<p><strong>Q:</strong> Does range(1_000_000) create a list of one million numbers in memory?<br /><strong>A:</strong> No. In Python 3, range() returns a lazy sequence object that takes only 48 bytes of memory. It computes each number on-the-fly using arithmetic when requested by the loop.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> What happens if I use zip() on two lists of different lengths?<br><strong>A:</strong> By default, zip() silently terminates when the shorter list runs out of items, ignoring any remaining items in the longer list. To prevent silent data loss in Python 3.10+, pass strict=True, which raises a ValueError if lengths do not match.</p>"
+          "html": "<p><strong>Q:</strong> What happens if I use zip() on two lists of different lengths?<br /><strong>A:</strong> By default, zip() silently terminates when the shorter list runs out of items, ignoring any remaining items in the longer list. To prevent silent data loss in Python 3.10+, pass strict=True, which raises a ValueError if lengths do not match.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why does a for loop have an 'else' clause and when does it run?<br><strong>A:</strong> A for loop's else clause runs when the loop finishes all its iterations naturally. If the loop is terminated prematurely by a break statement, the else block is skipped. This is useful for search algorithms (e.g. searching for an item and executing else only if not found).</p>"
+          "html": "<p><strong>Q:</strong> Why does a for loop have an 'else' clause and when does it run?<br /><strong>A:</strong> A for loop's else clause runs when the loop finishes all its iterations naturally. If the loop is terminated prematurely by a break statement, the else block is skipped. This is useful for search algorithms (e.g. searching for an item and executing else only if not found).</p>"
         },
         {
           "type": "heading",
@@ -3024,7 +3024,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A while loop is like a thermostat: it keeps running as long as the temperature is below the target setting, stopping once satisfied.</p>\n<p>In computer science, <strong>indefinite iteration</strong> describes a loop whose repetition count is not known beforehand. Unlike a <code>for</code> loop—which ste</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>A while loop is like a thermostat: it keeps running as long as the temperature is below the target setting, stopping once satisfied.</p>\n<p>In computer science, <strong>indefinite iteration</strong> describes a loop whose repetition count is not known beforehand. Unlike a <code>for</code> loop—which ste</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -3032,7 +3032,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">countdown = 3\nwhile countdown &gt; 0:\n    print(countdown)\n    countdown -= 1\nprint(&quot;Blast off!&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">countdown = 3\nwhile countdown &gt; 0:\n    print(countdown)\n    countdown -= 1\nprint(\"Blast off!\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -3044,7 +3044,7 @@
         },
         {
           "type": "text",
-          "html": "<p>ps across a finite sequence or range—a <code>while</code> loop continues executing as long as a boolean proposition evaluates to <code>True</code>.</p>\n<p>A properly constructed <code>while</code> loop consists of three structural pillars:</p>\n<ol>\n<li><strong>Initialization:</strong> Setting up state variables before the loop begins.</li>\n<li><strong>Condition:</strong> A boolean expression evaluated before</li>\n</ol>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>ps across a finite sequence or range—a <code>while</code> loop continues executing as long as a boolean proposition evaluates to <code>True</code>.</p>\n<p>A properly constructed <code>while</code> loop consists of three structural pillars:</p>\n<ol>\n<li><strong>Initialization:</strong> Setting up state variables before the loop begins.</li>\n<li><strong>Condition:</strong> A boolean expression evaluated before</li>\n</ol>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -3052,7 +3052,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">countdown = 3\nwhile countdown &gt; 0:\n    print(countdown)\n    countdown -= 1\nprint(&quot;Blast off!&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">countdown = 3\nwhile countdown &gt; 0:\n    print(countdown)\n    countdown -= 1\nprint(\"Blast off!\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -3064,7 +3064,7 @@
         },
         {
           "type": "text",
-          "html": "<p>each iteration.\n3. <strong>State Mutation:</strong> Modifying the loop variables inside the loop body so that the condition eventually evaluates to <code>False</code>.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>each iteration.\n3. <strong>State Mutation:</strong> Modifying the loop variables inside the loop body so that the condition eventually evaluates to <code>False</code>.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -3072,7 +3072,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">countdown = 3\nwhile countdown &gt; 0:\n    print(countdown)\n    countdown -= 1\nprint(&quot;Blast off!&quot;)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">countdown = 3\nwhile countdown &gt; 0:\n    print(countdown)\n    countdown -= 1\nprint(\"Blast off!\")\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -3084,7 +3084,7 @@
         },
         {
           "type": "text",
-          "html": "<p>To write rock-solid, production-grade Python services, developers must understand CPython&#39;s bytecode mechanics for <code>while</code>, <code>break</code>, <code>continue</code>, and <code>else</code>:</p>\n<ol>\n<li><strong>Bytecode Jump Mechanics (<code>POP_JUMP_FORWARD_IF_FALSE</code> &amp; <code>JUMP_BACKWARD</code>):</strong>\nWhen CPython compiles <code>while condition:</code>, it p</li>\n</ol>\n"
+          "html": "<p>To write rock-solid, production-grade Python services, developers must understand CPython's bytecode mechanics for <code>while</code>, <code>break</code>, <code>continue</code>, and <code>else</code>:</p>\n<ol>\n<li><strong>Bytecode Jump Mechanics (<code>POP_JUMP_FORWARD_IF_FALSE</code> &amp; <code>JUMP_BACKWARD</code>):</strong>\nWhen CPython compiles <code>while condition:</code>, it p</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -3096,7 +3096,7 @@
         },
         {
           "type": "text",
-          "html": "<p>laces the condition evaluation at the start of the loop block. It emits a conditional branch instruction (<code>POP_JUMP_FORWARD_IF_FALSE</code> in Python 3.11+). If the condition is falsy, the virtual machine jumps past the entire loop body. At the end of the loop body, CPython emits an unconditional backward jump (<code>JUMP_BACKWARD</code>) back to the condition evaluation. In Python 3.12, these jumps are optimized by the Adaptive Specializing Interpreter (PEP 659).</p>\n<ol start=\"2\">\n<li><strong>The <code>break</code> Statement (Unconditional Forward Jump):</strong>\nWhen <code>break</code> executes, CPython emits an unconditional forward jump (<code>JUMP_FORWARD</code>) targeting the instruction immediately following th</li>\n</ol>\n"
+          "html": "<p>laces the condition evaluation at the start of the loop block. It emits a conditional branch instruction (<code>POP_JUMP_FORWARD_IF_FALSE</code> in Python 3.11+). If the condition is falsy, the virtual machine jumps past the entire loop body. At the end of the loop body, CPython emits an unconditional backward jump (<code>JUMP_BACKWARD</code>) back to the condition evaluation. In Python 3.12, these jumps are optimized by the Adaptive Specializing Interpreter (PEP 659).</p>\n<ol>\n<li><strong>The <code>break</code> Statement (Unconditional Forward Jump):</strong>\nWhen <code>break</code> executes, CPython emits an unconditional forward jump (<code>JUMP_FORWARD</code>) targeting the instruction immediately following th</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -3108,7 +3108,7 @@
         },
         {
           "type": "text",
-          "html": "<p>e loop <strong>and its <code>else</code> block</strong>. The loop terminates instantly, abandoning any remaining statements in the current iteration.</p>\n<ol start=\"3\">\n<li><p><strong>The <code>continue</code> Statement (Backward Jump):</strong>\nWhen <code>continue</code> executes, CPython immediately jumps backward to the condition evaluation (or loop header). Any statements remaining in the current iteration are skipped.</p>\n</li>\n<li><p><strong>The Loop <code>else</code> Clause Mechanics:</strong>\nA unique feature of Python is the loop <code>else</code> block. The <code>else</code> block executes <strong>if and only if the loop terminates naturally</strong> (i.e. because the condition evaluated to <code>False</code> or the sequence was exhausted). If the loop was terminated prematurely by a <code>break</code> statement, the <code>else</code> block is completely bypassed. This provides an elegant built-in search pattern: search for an item, break when found, and use <code>else</code> for the &#39;not found&#39; fallback.</p>\n</li>\n<li><p><strong>The <code>pass</code> Statement:</strong>\n<code>pass</code> is a null operation (NOP). During bytecode compilation, CPython&#39;s peephole optimizer eliminates <code>pass</code> statements entirely, emitting zero bytecode instructions. It exists purely to satisfy Python&#39;s grammar where an indented block is syntactically required.</p>\n</li>\n</ol>\n"
+          "html": "<p>e loop <strong>and its <code>else</code> block</strong>. The loop terminates instantly, abandoning any remaining statements in the current iteration.</p>\n<ol>\n<li><p><strong>The <code>continue</code> Statement (Backward Jump):</strong>\nWhen <code>continue</code> executes, CPython immediately jumps backward to the condition evaluation (or loop header). Any statements remaining in the current iteration are skipped.</p>\n</li>\n<li><p><strong>The Loop <code>else</code> Clause Mechanics:</strong>\nA unique feature of Python is the loop <code>else</code> block. The <code>else</code> block executes <strong>if and only if the loop terminates naturally</strong> (i.e. because the condition evaluated to <code>False</code> or the sequence was exhausted). If the loop was terminated prematurely by a <code>break</code> statement, the <code>else</code> block is completely bypassed. This provides an elegant built-in search pattern: search for an item, break when found, and use <code>else</code> for the 'not found' fallback.</p>\n</li>\n<li><p><strong>The <code>pass</code> Statement:</strong>\n<code>pass</code> is a null operation (NOP). During bytecode compilation, CPython's peephole optimizer eliminates <code>pass</code> statements entirely, emitting zero bytecode instructions. It exists purely to satisfy Python's grammar where an indented block is syntactically required.</p>\n</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -3187,13 +3187,13 @@
         {
           "type": "note",
           "text": "Output:\n========================================\n       SECURE ATM TERMINAL ACCESS       \n========================================\nAttempt 1: INCORRECT PIN (2 remaining)\nAttempt 2: PIN ACCEPTED\n========================================\nSUCCESS: Authenticated on attempt 2\n\n========================================\n       SECURE ATM TERMINAL ACCESS       \n========================================\nAttempt 1: INCORRECT PIN (2 remaining)\nAttempt 2: INCORRECT PIN (1 remaining)\nAttempt 3: INCORRECT PIN (0 remaining)\n========================================\nSECURITY ALERT: Maximum attempts exceeded!\nAccount card retained. Terminal locked.\n========================================\nLOCKED: 3 failed attempts\n",
-          "html": "<p><strong>Output:</strong><br>========================================\n       SECURE ATM TERMINAL ACCESS       \n========================================\nAttempt 1: INCORRECT PIN (2 remaining)\nAttempt 2: PIN ACCEPTED\n========================================\nSUCCESS: Authenticated on attempt 2\n\n========================================\n       SECURE ATM TERMINAL ACCESS       \n========================================\nAttempt 1: INCORRECT PIN (2 remaining)\nAttempt 2: INCORRECT PIN (1 remaining)\nAttempt 3: INCORRECT PIN (0 remaining)\n========================================\nSECURITY ALERT: Maximum attempts exceeded!\nAccount card retained. Terminal locked.\n========================================\nLOCKED: 3 failed attempts\n</p>",
+          "html": "<p><strong>Output:</strong><br />========================================\n       SECURE ATM TERMINAL ACCESS       \n========================================\nAttempt 1: INCORRECT PIN (2 remaining)\nAttempt 2: PIN ACCEPTED\n========================================\nSUCCESS: Authenticated on attempt 2\n\n========================================\n       SECURE ATM TERMINAL ACCESS       \n========================================\nAttempt 1: INCORRECT PIN (2 remaining)\nAttempt 2: INCORRECT PIN (1 remaining)\nAttempt 3: INCORRECT PIN (0 remaining)\n========================================\nSECURITY ALERT: Maximum attempts exceeded!\nAccount card retained. Terminal locked.\n========================================\nLOCKED: 3 failed attempts\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>This example highlights the power of Python&#39;s unique <code>while...else</code> architecture. The condition <code>while attempt_num &lt; max_attempts:</code> bounds the execution to at most 3 passes.</p>\n<p>When the correct PIN is provided, the function prints the success message and returns, terminating early. Crucially, because the loop terminates early, the <code>else</code> block is completely skipped.</p>\n<p>However, when all 3 attempts fail, the <code>while</code> condition naturally evaluates to <code>False</code> (<code>3 &lt; 3</code> is <code>False</code>). Execution falls directly into the <code>else</code> block, triggering the security lockout. This eliminates the need for messy auxiliary boolean flags like <code>is_locked = True</code>.</p>\n"
+          "html": "<p>This example highlights the power of Python's unique <code>while...else</code> architecture. The condition <code>while attempt_num &lt; max_attempts:</code> bounds the execution to at most 3 passes.</p>\n<p>When the correct PIN is provided, the function prints the success message and returns, terminating early. Crucially, because the loop terminates early, the <code>else</code> block is completely skipped.</p>\n<p>However, when all 3 attempts fail, the <code>while</code> condition naturally evaluates to <code>False</code> (<code>3 &lt; 3</code> is <code>False</code>). Execution falls directly into the <code>else</code> block, triggering the security lockout. This eliminates the need for messy auxiliary boolean flags like <code>is_locked = True</code>.</p>\n"
         },
         {
           "type": "heading",
@@ -3212,13 +3212,13 @@
         {
           "type": "note",
           "text": "Output:\nInitiating API call to https://api.payments.internal/charge (Max retries: 4)\n----------------------------------------------------\nAttempt #1: HTTP 503 Unavailable -> Backing off 1.0s\nAttempt #2: HTTP 503 Unavailable -> Backing off 2.0s\nAttempt #3: HTTP 200 OK (Connection Succeeded)\n----------------------------------------------------\nResult: {'status': 'SUCCESS', 'attempts': 3, 'delays': [1.0, 2.0]}\n\nInitiating API call to https://api.payments.internal/charge (Max retries: 4)\n----------------------------------------------------\nAttempt #1: HTTP 503 Unavailable -> Backing off 1.0s\nAttempt #2: HTTP 503 Unavailable -> Backing off 2.0s\nAttempt #3: HTTP 503 Unavailable -> Backing off 4.0s\nAttempt #4: HTTP 503 Unavailable -> Backing off 8.0s\n----------------------------------------------------\nCRITICAL: Failed to reach https://api.payments.internal/charge after 4 retries!\nResult: {'status': 'FAILED', 'attempts': 4, 'delays': [1.0, 2.0, 4.0, 8.0]}\n",
-          "html": "<p><strong>Output:</strong><br>Initiating API call to https://api.payments.internal/charge (Max retries: 4)\n----------------------------------------------------\nAttempt #1: HTTP 503 Unavailable -&gt; Backing off 1.0s\nAttempt #2: HTTP 503 Unavailable -&gt; Backing off 2.0s\nAttempt #3: HTTP 200 OK (Connection Succeeded)\n----------------------------------------------------\nResult: {'status': 'SUCCESS', 'attempts': 3, 'delays': [1.0, 2.0]}\n\nInitiating API call to https://api.payments.internal/charge (Max retries: 4)\n----------------------------------------------------\nAttempt #1: HTTP 503 Unavailable -&gt; Backing off 1.0s\nAttempt #2: HTTP 503 Unavailable -&gt; Backing off 2.0s\nAttempt #3: HTTP 503 Unavailable -&gt; Backing off 4.0s\nAttempt #4: HTTP 503 Unavailable -&gt; Backing off 8.0s\n----------------------------------------------------\nCRITICAL: Failed to reach https://api.payments.internal/charge after 4 retries!\nResult: {'status': 'FAILED', 'attempts': 4, 'delays': [1.0, 2.0, 4.0, 8.0]}\n</p>",
+          "html": "<p><strong>Output:</strong><br />Initiating API call to https://api.payments.internal/charge (Max retries: 4)\n----------------------------------------------------\nAttempt #1: HTTP 503 Unavailable -&gt; Backing off 1.0s\nAttempt #2: HTTP 503 Unavailable -&gt; Backing off 2.0s\nAttempt #3: HTTP 200 OK (Connection Succeeded)\n----------------------------------------------------\nResult: {'status': 'SUCCESS', 'attempts': 3, 'delays': [1.0, 2.0]}\n\nInitiating API call to https://api.payments.internal/charge (Max retries: 4)\n----------------------------------------------------\nAttempt #1: HTTP 503 Unavailable -&gt; Backing off 1.0s\nAttempt #2: HTTP 503 Unavailable -&gt; Backing off 2.0s\nAttempt #3: HTTP 503 Unavailable -&gt; Backing off 4.0s\nAttempt #4: HTTP 503 Unavailable -&gt; Backing off 8.0s\n----------------------------------------------------\nCRITICAL: Failed to reach https://api.payments.internal/charge after 4 retries!\nResult: {'status': 'FAILED', 'attempts': 4, 'delays': [1.0, 2.0, 4.0, 8.0]}\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>In cloud architecture, downstream microservices experience temporary network partitions or traffic spikes. Hammering an unavailable service with tight loops triggers a self-inflicted Denial of Service (&#39;thundering herd problem&#39;).</p>\n<p>This implementation uses exponential backoff: each delay doubles ($1.0s \\to 2.0s \\to 4.0s \\to 8.0s$), giving the remote service breathing room to recover.</p>\n<p>The bounded loop invariant <code>attempt &lt; max_retries</code> guarantees that the background worker never hangs indefinitely. If the remote service does not recover within the retry budget, the loop <code>else</code> block catches the permanent failure and raises an alert.</p>\n"
+          "html": "<p>In cloud architecture, downstream microservices experience temporary network partitions or traffic spikes. Hammering an unavailable service with tight loops triggers a self-inflicted Denial of Service ('thundering herd problem').</p>\n<p>This implementation uses exponential backoff: each delay doubles ($1.0s \\to 2.0s \\to 4.0s \\to 8.0s$), giving the remote service breathing room to recover.</p>\n<p>The bounded loop invariant <code>attempt &lt; max_retries</code> guarantees that the background worker never hangs indefinitely. If the remote service does not recover within the retry budget, the loop <code>else</code> block catches the permanent failure and raises an alert.</p>\n"
         },
         {
           "type": "heading",
@@ -3237,13 +3237,13 @@
         {
           "type": "note",
           "text": "Output:\nText: 'A man, a plan, a canal: Panama'\nResult: Palindrome = True (Verified in 10 character comparisons)\n\nText: 'Was it a car or a cat I saw?'\nResult: Palindrome = True (Verified in 10 character comparisons)\n\nText: 'No 'x' in Nixon'\nResult: Palindrome = True (Verified in 4 character comparisons)\n\nText: 'OpenNext on Cloudflare Workers'\nResult: Palindrome = False (Verified in 1 character comparisons)\n",
-          "html": "<p><strong>Output:</strong><br>Text: 'A man, a plan, a canal: Panama'\nResult: Palindrome = True (Verified in 10 character comparisons)\n\nText: 'Was it a car or a cat I saw?'\nResult: Palindrome = True (Verified in 10 character comparisons)\n\nText: 'No 'x' in Nixon'\nResult: Palindrome = True (Verified in 4 character comparisons)\n\nText: 'OpenNext on Cloudflare Workers'\nResult: Palindrome = False (Verified in 1 character comparisons)\n</p>",
+          "html": "<p><strong>Output:</strong><br />Text: 'A man, a plan, a canal: Panama'\nResult: Palindrome = True (Verified in 10 character comparisons)\n\nText: 'Was it a car or a cat I saw?'\nResult: Palindrome = True (Verified in 10 character comparisons)\n\nText: 'No 'x' in Nixon'\nResult: Palindrome = True (Verified in 4 character comparisons)\n\nText: 'OpenNext on Cloudflare Workers'\nResult: Palindrome = False (Verified in 1 character comparisons)\n</p>",
           "variant": "success",
           "tone": "good"
         },
         {
           "type": "text",
-          "html": "<p>This advanced example demonstrates the classic &#39;Two-Pointer Technique&#39; used extensively in high-performance string parsing and low-latency algorithmic systems.</p>\n<p>A naive approach would filter the string (<code>clean = [c.lower() for c in s if c.isalnum()]</code>) and compare it to its reverse (<code>clean == clean[::-1]</code>). However, that allocates multiple intermediate string and list objects in RAM, triggering garbage collection overhead on multi-megabyte text payloads.</p>\n<p>Instead, this algorithm uses <code>while left &lt; right:</code> with two integer pointers. When <code>not raw_text[left].isalnum()</code> is detected, <code>left += 1</code> advances the pointer and <code>continue</code> immediately jumps back to the loop header. The same logic applies to <code>right -= 1</code>. Characters are compared in-place with zero memory allocation, terminating on the first mismatch (notice that &#39;OpenNext on Cloudflare Workers&#39; fails on comparison #1!).</p>\n"
+          "html": "<p>This advanced example demonstrates the classic 'Two-Pointer Technique' used extensively in high-performance string parsing and low-latency algorithmic systems.</p>\n<p>A naive approach would filter the string (<code>clean = [c.lower() for c in s if c.isalnum()]</code>) and compare it to its reverse (<code>clean == clean[::-1]</code>). However, that allocates multiple intermediate string and list objects in RAM, triggering garbage collection overhead on multi-megabyte text payloads.</p>\n<p>Instead, this algorithm uses <code>while left &lt; right:</code> with two integer pointers. When <code>not raw_text[left].isalnum()</code> is detected, <code>left += 1</code> advances the pointer and <code>continue</code> immediately jumps back to the loop header. The same logic applies to <code>right -= 1</code>. Characters are compared in-place with zero memory allocation, terminating on the first mismatch (notice that 'OpenNext on Cloudflare Workers' fails on comparison #1!).</p>\n"
         },
         {
           "type": "heading",
@@ -3466,7 +3466,7 @@
         {
           "type": "note",
           "text": "## Industry Case Study: Amazon Web Services (AWS) & Cloudflare\n\nWhen cloud applications invoke remote APIs (such as AWS S3, DynamoDB, or Cloudflare KV/D1 endpoints), network calls can fail due to transient factors like rate-limit throttling (HTTP 429) or temporary gateway unavailability (HTTP 503).\n\nThe AWS SDK (Boto3) implements a canonical truncated exponential backoff algorithm wrapped in an indefinite `while` loop. If an API call fails with a retryable error, the SDK calculates a backoff duration that grows exponentially with each attempt ($t = \\min(t_{\\max}, t_{\\text{base}} \\times 2^{\\text{attempt}})$) and injects pseudo-random 'Full Jitter' to prevent thousands of competing client instances from retrying simultaneously at the exact same millisecond. If the service succeeds, `break` returns the result; if all retries expire, the loop `else` block raises a `MaxRetriesExceededError`.",
-          "html": "<h2>Industry Case Study: Amazon Web Services (AWS) &amp; Cloudflare</h2>\n<p>When cloud applications invoke remote APIs (such as AWS S3, DynamoDB, or Cloudflare KV/D1 endpoints), network calls can fail due to transient factors like rate-limit throttling (HTTP 429) or temporary gateway unavailability (HTTP 503).</p>\n<p>The AWS SDK (Boto3) implements a canonical truncated exponential backoff algorithm wrapped in an indefinite <code>while</code> loop. If an API call fails with a retryable error, the SDK calculates a backoff duration that grows exponentially with each attempt ($t = \\min(t_{\\max}, t_{\\text{base}} \\times 2^{\\text{attempt}})$) and injects pseudo-random &#39;Full Jitter&#39; to prevent thousands of competing client instances from retrying simultaneously at the exact same millisecond. If the service succeeds, <code>break</code> returns the result; if all retries expire, the loop <code>else</code> block raises a <code>MaxRetriesExceededError</code>.</p>\n",
+          "html": "<h2>Industry Case Study: Amazon Web Services (AWS) &amp; Cloudflare</h2>\n<p>When cloud applications invoke remote APIs (such as AWS S3, DynamoDB, or Cloudflare KV/D1 endpoints), network calls can fail due to transient factors like rate-limit throttling (HTTP 429) or temporary gateway unavailability (HTTP 503).</p>\n<p>The AWS SDK (Boto3) implements a canonical truncated exponential backoff algorithm wrapped in an indefinite <code>while</code> loop. If an API call fails with a retryable error, the SDK calculates a backoff duration that grows exponentially with each attempt ($t = \\min(t_{\\max}, t_{\\text{base}} \\times 2^{\\text{attempt}})$) and injects pseudo-random 'Full Jitter' to prevent thousands of competing client instances from retrying simultaneously at the exact same millisecond. If the service succeeds, <code>break</code> returns the result; if all retries expire, the loop <code>else</code> block raises a <code>MaxRetriesExceededError</code>.</p>\n",
           "variant": "callout"
         },
         {
@@ -3489,19 +3489,19 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> When should I choose a while loop over a for loop?<br><strong>A:</strong> Choose a for loop when you have a known sequence, collection, or range of items to visit. Choose a while loop when repetition depends on an external condition that changes dynamically (such as waiting for user input, polling network sockets, waiting for a file lock, or retrying failed operations).</p>"
+          "html": "<p><strong>Q:</strong> When should I choose a while loop over a for loop?<br /><strong>A:</strong> Choose a for loop when you have a known sequence, collection, or range of items to visit. Choose a while loop when repetition depends on an external condition that changes dynamically (such as waiting for user input, polling network sockets, waiting for a file lock, or retrying failed operations).</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why does my while loop freeze the computer?<br><strong>A:</strong> A freezing while loop is caused by an infinite loop: either the condition variable is never modified inside the loop body, or the condition can never mathematically evaluate to False. In Python, an infinite loop spins on the CPU at 100% capacity. Always verify your loop's termination invariant.</p>"
+          "html": "<p><strong>Q:</strong> Why does my while loop freeze the computer?<br /><strong>A:</strong> A freezing while loop is caused by an infinite loop: either the condition variable is never modified inside the loop body, or the condition can never mathematically evaluate to False. In Python, an infinite loop spins on the CPU at 100% capacity. Always verify your loop's termination invariant.</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Can a break statement exit multiple nested loops at once?<br><strong>A:</strong> No. In Python, break only terminates the single innermost loop in which it is placed. If you need to exit multiple nested loops simultaneously, either encapsulate the loops in a function and use return, or use a boolean flag (e.g. exit_all = True).</p>"
+          "html": "<p><strong>Q:</strong> Can a break statement exit multiple nested loops at once?<br /><strong>A:</strong> No. In Python, break only terminates the single innermost loop in which it is placed. If you need to exit multiple nested loops simultaneously, either encapsulate the loops in a function and use return, or use a boolean flag (e.g. exit_all = True).</p>"
         },
         {
           "type": "text",
-          "html": "<p><strong>Q:</strong> Why does Python have an 'else' block on while loops?<br><strong>A:</strong> The loop else block runs when the while condition becomes False naturally. If the loop was interrupted by a break statement, the else block is skipped. This provides a clean way to implement search-and-fallback logic without needing separate flag variables.</p>"
+          "html": "<p><strong>Q:</strong> Why does Python have an 'else' block on while loops?<br /><strong>A:</strong> The loop else block runs when the while condition becomes False naturally. If the loop was interrupted by a break statement, the else block is skipped. This provides a clean way to implement search-and-fallback logic without needing separate flag variables.</p>"
         },
         {
           "type": "heading",
@@ -3521,7 +3521,7 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Requirements:</strong></p><ul><li>Variables: current_balance = 2000.0, monthly_deposit = 150.0, monthly_interest = 0.005, target = 5000.0.</li><li>Use a while loop that continues while current_balance < target.</li><li>In each month: add monthly_deposit, apply monthly_interest (balance *= 1 + monthly_interest), increment month counter.</li><li>Print 'Goal achieved in 18 months! Final balance: $5178.69'.</li></ul>"
+          "html": "<p><strong>Requirements:</strong></p><ul><li>Variables: current_balance = 2000.0, monthly_deposit = 150.0, monthly_interest = 0.005, target = 5000.0.</li><li>Use a while loop that continues while current_balance &lt; target.</li><li>In each month: add monthly_deposit, apply monthly_interest (balance *= 1 + monthly_interest), increment month counter.</li><li>Print 'Goal achieved in 18 months! Final balance: $5178.69'.</li></ul>"
         },
         {
           "type": "heading",
@@ -3537,7 +3537,7 @@
         },
         {
           "type": "text",
-          "html": "<p><strong>Requirements:</strong></p><ul><li>Bucket capacity = 10, refill_rate = 2 tokens/sec, request_cost = 3 tokens.</li><li>Initial tokens = 10, total_seconds = 6.</li><li>In each second: add 2 tokens (capped at 10); attempt to service a request. If tokens >= 3: consume 3 and count as accepted; else: count as throttled.</li><li>Print second-by-second status and summary: 'Accepted: 4 | Throttled: 2'.</li></ul>"
+          "html": "<p><strong>Requirements:</strong></p><ul><li>Bucket capacity = 10, refill_rate = 2 tokens/sec, request_cost = 3 tokens.</li><li>Initial tokens = 10, total_seconds = 6.</li><li>In each second: add 2 tokens (capped at 10); attempt to service a request. If tokens &gt;= 3: consume 3 and count as accepted; else: count as throttled.</li><li>Print second-by-second status and summary: 'Accepted: 4 | Throttled: 2'.</li></ul>"
         }
       ],
       "keyPoints": [

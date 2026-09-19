@@ -21,7 +21,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A lambda is like a disposable sticky note: a quick, one-line instruction used once and discarded without cluttering your desk.</p>\n<p>Master concise anonymous lambda functions and high-powered Python built-ins: map, filter, sorted, min/max, any/all, and zip.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>A lambda is like a disposable sticky note: a quick, one-line instruction used once and discarded without cluttering your desk.</p>\n<p>Master concise anonymous lambda functions and high-powered Python built-ins: map, filter, sorted, min/max, any/all, and zip.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -29,7 +29,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">double = lambda x: x * 2\nprint(&quot;Double 7:&quot;, double(7))\n\nnumbers = [5, 2, 9, 1]\nprint(&quot;Sorted:&quot;, sorted(numbers, key=lambda n: n))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">double = lambda x: x * 2\nprint(\"Double 7:\", double(7))\n\nnumbers = [5, 2, 9, 1]\nprint(\"Sorted:\", sorted(numbers, key=lambda n: n))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -41,7 +41,7 @@
         },
         {
           "type": "text",
-          "html": "<p>ge\ncriteria for filter(). Combined with universal built-ins like zip, any, and all, lambdas allow you to express complex data transformations declaratively without writing verbose loop scaffolding.</p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>ge\ncriteria for filter(). Combined with universal built-ins like zip, any, and all, lambdas allow you to express complex data transformations declaratively without writing verbose loop scaffolding.</p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -49,7 +49,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">double = lambda x: x * 2\nprint(&quot;Double 7:&quot;, double(7))\n\nnumbers = [5, 2, 9, 1]\nprint(&quot;Sorted:&quot;, sorted(numbers, key=lambda n: n))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">double = lambda x: x * 2\nprint(\"Double 7:\", double(7))\n\nnumbers = [5, 2, 9, 1]\nprint(\"Sorted:\", sorted(numbers, key=lambda n: n))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -101,7 +101,7 @@
         },
         {
           "type": "text",
-          "html": "<p>l built-ins operate through optimized C execution paths:</p>\n<ol>\n<li><p>Compilation of Lambda Expressions:\nA lambda expression is compiled by CPython&#39;s bytecode generator using the exact same MAKE_FUNCTION opcode as a def statement. The resulting object is a genuine instance of types.FunctionType, but with its <strong>name</strong> and <strong>qualname</strong> set to &#39;<lambda>&#39;. Because the grammar rule requires an expression (test), statements like &#39;return&#39;, &#39;pass&#39;, &#39;raise&#39;, or variable assignments are syntactically forbidden. The single evaluated expression is implicitly emitted as the operand for RETURN_VALUE.</p>\n</li>\n<li><p>TimSort and the Key Function Pattern:\nWhen you invoke sorted(iterable, key=lambda x: ...) or list.sort(key=...), CPython uses TimSort (an adaptive, stable natural merge sort). Under the Schwartzian transform optimization, CPython evaluates the key function exactly ONCE per element into an internal temporary array of (key_value, original_item) pairs. All subsequent O(N log N) sorting comparisons compare the precomputed key values directly at native C speed without repeatedly invoking the Python lambda.</p>\n</li>\n<li><p>Lazy Iterators in map() and filter():\nNeither map() nor filter() produce a list in memory. In CPython, map is implemented by PyMap_Type and filter by PyFilter_Type. Both are lightweight iterator objects holding pointers to the function and source sequence. They yield transformed or filtered elements one at a time on demand via their <strong>next</strong>() slots, consuming O(1) auxiliary memory.</p>\n</li>\n<li><p>Short-Circuiting in any() and all():\nThe built-in all(iterable) function stops iterating immediately upon encountering the first falsy element and returns False. Conversely, any(iterable) halts immediately upon encountering the first truthy element and returns True. When paired with generator expressions, this guarantees minimal computation.</p>\n</li>\n</ol>\n"
+          "html": "<p>l built-ins operate through optimized C execution paths:</p>\n<ol>\n<li><p>Compilation of Lambda Expressions:\nA lambda expression is compiled by CPython's bytecode generator using the exact same MAKE_FUNCTION opcode as a def statement. The resulting object is a genuine instance of types.FunctionType, but with its <strong>name</strong> and <strong>qualname</strong> set to ''. Because the grammar rule requires an expression (test), statements like 'return', 'pass', 'raise', or variable assignments are syntactically forbidden. The single evaluated expression is implicitly emitted as the operand for RETURN_VALUE.</p>\n</li>\n<li><p>TimSort and the Key Function Pattern:\nWhen you invoke sorted(iterable, key=lambda x: ...) or list.sort(key=...), CPython uses TimSort (an adaptive, stable natural merge sort). Under the Schwartzian transform optimization, CPython evaluates the key function exactly ONCE per element into an internal temporary array of (key_value, original_item) pairs. All subsequent O(N log N) sorting comparisons compare the precomputed key values directly at native C speed without repeatedly invoking the Python lambda.</p>\n</li>\n<li><p>Lazy Iterators in map() and filter():\nNeither map() nor filter() produce a list in memory. In CPython, map is implemented by PyMap_Type and filter by PyFilter_Type. Both are lightweight iterator objects holding pointers to the function and source sequence. They yield transformed or filtered elements one at a time on demand via their <strong>next</strong>() slots, consuming O(1) auxiliary memory.</p>\n</li>\n<li><p>Short-Circuiting in any() and all():\nThe built-in all(iterable) function stops iterating immediately upon encountering the first falsy element and returns False. Conversely, any(iterable) halts immediately upon encountering the first truthy element and returns True. When paired with generator expressions, this guarantees minimal computation.</p>\n</li>\n</ol>\n"
         },
         {
           "type": "heading",
@@ -144,7 +144,7 @@
         {
           "type": "note",
           "text": "Output:\nSquare of 6: 36\nHypotenuse (3, 4): 5.0\nLambda internal name: <lambda>\nIs square callable? True\n",
-          "html": "<p><strong>Output:</strong><br>Square of 6: 36\nHypotenuse (3, 4): 5.0\nLambda internal name: &lt;lambda&gt;\nIs square callable? True\n</p>",
+          "html": "<p><strong>Output:</strong><br />Square of 6: 36\nHypotenuse (3, 4): 5.0\nLambda internal name: &lt;lambda&gt;\nIs square callable? True\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -169,7 +169,7 @@
         {
           "type": "note",
           "text": "Output:\nRanked candidates:\n  Diana    | Exp: 8y | Score: 95\n  Alice    | Exp: 8y | Score: 88\n  Bob      | Exp: 5y | Score: 96\n  Charlie  | Exp: 5y | Score: 92\n",
-          "html": "<p><strong>Output:</strong><br>Ranked candidates:\n  Diana    | Exp: 8y | Score: 95\n  Alice    | Exp: 8y | Score: 88\n  Bob      | Exp: 5y | Score: 96\n  Charlie  | Exp: 5y | Score: 92\n</p>",
+          "html": "<p><strong>Output:</strong><br />Ranked candidates:\n  Diana    | Exp: 8y | Score: 95\n  Alice    | Exp: 8y | Score: 88\n  Bob      | Exp: 5y | Score: 96\n  Charlie  | Exp: 5y | Score: 92\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -194,7 +194,7 @@
         {
           "type": "note",
           "text": "Output:\nConstructed user dict: {'id': 1001, 'username': 'mhasan', 'role': 'architect', 'status': 'active'}\nCaught strict length mismatch: zip() argument 2 is longer than argument 1\n",
-          "html": "<p><strong>Output:</strong><br>Constructed user dict: {'id': 1001, 'username': 'mhasan', 'role': 'architect', 'status': 'active'}\nCaught strict length mismatch: zip() argument 2 is longer than argument 1\n</p>",
+          "html": "<p><strong>Output:</strong><br />Constructed user dict: {'id': 1001, 'username': 'mhasan', 'role': 'architect', 'status': 'active'}\nCaught strict length mismatch: zip() argument 2 is longer than argument 1\n</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -404,7 +404,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Filter is a coffee sieve that catches grounds, while map is a painter that coats every passing car with a new color.</p>\n<p>Deep-dive into functional data transformation pipelines in Python. Master lazy evaluation mechanics in map() and filter(), multi-iterable mapping, predicate truthy filtering, cumulative folding with functools.reduce, avoiding iterator exhaustion, and evaluating performance tradeoffs against comprehensions.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>Filter is a coffee sieve that catches grounds, while map is a painter that coats every passing car with a new color.</p>\n<p>Deep-dive into functional data transformation pipelines in Python. Master lazy evaluation mechanics in map() and filter(), multi-iterable mapping, predicate truthy filtering, cumulative folding with functools.reduce, avoiding iterator exhaustion, and evaluating performance tradeoffs against comprehensions.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -412,7 +412,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">numbers = [1, 2, 3, 4, 5, 6]\nevens = list(filter(lambda x: x % 2 == 0, numbers))\nprint(&quot;Evens:&quot;, evens)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">numbers = [1, 2, 3, 4, 5, 6]\nevens = list(filter(lambda x: x % 2 == 0, numbers))\nprint(\"Evens:\", evens)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -424,7 +424,7 @@
         },
         {
           "type": "text",
-          "html": "<p>5, 6]\nevens = list(filter(lambda x: x % 2 == 0, numbers))\nprint(&quot;Evens:&quot;, evens)</p>\n<pre><code></code></pre>\n"
+          "html": "<p>5, 6]\nevens = list(filter(lambda x: x % 2 == 0, numbers))\nprint(\"Evens:\", evens)</p>\n<pre><code></code></pre>\n"
         },
         {
           "type": "heading",
@@ -436,7 +436,7 @@
         },
         {
           "type": "text",
-          "html": "<p>e effects. A function is considered <strong>pure</strong> if it satisfies two core criteria: it always yields the exact same output for the same input arguments (<em>referential transparency</em>), and it causes no observable side effects (such as mutating external objects, writing to disks, or altering global state).</p><p>Python is not a purely functional language like Haskell or Clojure; it is a multi-paradigm language that incorporates strong functional primitives. In Python, functions are <strong>first-class citizens</strong>: they can be assigned to variables, passed as arguments to other functions, stored in data structures, and returned from other functions. A function that accepts another function as an argument or returns a function is termed a <strong>higher-order function</strong>. The trio of <code>map()</code>, <code>filter()</code>, and <code>reduce()</code> represents the classic foundation of higher-order data transformation across modern computer science.</p></p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>e effects. A function is considered <strong>pure</strong> if it satisfies two core criteria: it always yields the exact same output for the same input arguments (<em>referential transparency</em>), and it causes no observable side effects (such as mutating external objects, writing to disks, or altering global state).</p><p>Python is not a purely functional language like Haskell or Clojure; it is a multi-paradigm language that incorporates strong functional primitives. In Python, functions are <strong>first-class citizens</strong>: they can be assigned to variables, passed as arguments to other functions, stored in data structures, and returned from other functions. A function that accepts another function as an argument or returns a function is termed a <strong>higher-order function</strong>. The trio of <code>map()</code>, <code>filter()</code>, and <code>reduce()</code> represents the classic foundation of higher-order data transformation across modern computer science.</p><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -444,7 +444,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">numbers = [1, 2, 3, 4, 5, 6]\nevens = list(filter(lambda x: x % 2 == 0, numbers))\nprint(&quot;Evens:&quot;, evens)\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">numbers = [1, 2, 3, 4, 5, 6]\nevens = list(filter(lambda x: x % 2 == 0, numbers))\nprint(\"Evens:\", evens)\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -468,7 +468,7 @@
         },
         {
           "type": "text",
-          "html": "<p>The built-in function <code>map(func, *iterables)</code> transforms elements by applyin"
+          "html": "<p>The built-in function <code>map(func, *iterables)</code> transforms elements by applyin</p>"
         },
         {
           "type": "heading",
@@ -480,7 +480,7 @@
         },
         {
           "type": "text",
-          "html": "<p>g a callable <code>func</code> to each item from one or more iterables. In Python 2, <code>map()</code> eagerly returned a populated list. In Python 3, <code>map()</code> returns a memory-efficient <strong>lazy iterator</strong>.</p><h4>Key Mechanics of map():</h4><ul><li><strong>Zero Upfront Allocation:</strong> The iterator does not compute or store transformed elements until explicitly consumed via <code>next()</code>, a <code>for</code> loop, or a collection constructor like <code>list()</code> or <code>set()</code>.</li><li><strong>Multiple Iterables:</strong> When supplied with <em>N</em> iterables, <code>func</code> must accept <em>N</em> positional arguments. Elements are consumed in parallel, equivalent to <code>(func(x1, x2, ...) for x1, x2, ... in zip(*iterables))</code>.</li><li><strong>Shortest Termination:</strong> If iterables of unequal length are supplied, <code>map()</code> silently stops as soon as the shortest iterable is exhausted.</li></ul></p>\n"
+          "html": "<p>g a callable <code>func</code> to each item from one or more iterables. In Python 2, <code>map()</code> eagerly returned a populated list. In Python 3, <code>map()</code> returns a memory-efficient <strong>lazy iterator</strong>.</p><h4>Key Mechanics of map():</h4><ul><li><strong>Zero Upfront Allocation:</strong> The iterator does not compute or store transformed elements until explicitly consumed via <code>next()</code>, a <code>for</code> loop, or a collection constructor like <code>list()</code> or <code>set()</code>.</li><li><strong>Multiple Iterables:</strong> When supplied with <em>N</em> iterables, <code>func</code> must accept <em>N</em> positional arguments. Elements are consumed in parallel, equivalent to <code>(func(x1, x2, ...) for x1, x2, ... in zip(*iterables))</code>.</li><li><strong>Shortest Termination:</strong> If iterables of unequal length are supplied, <code>map()</code> silently stops as soon as the shortest iterable is exhausted.</li></ul><p></p>\n"
         },
         {
           "type": "heading",
@@ -543,7 +543,7 @@
         {
           "type": "note",
           "text": "Output:\nPure function result 1: 30\nPure function result 2: 30",
-          "html": "<p><strong>Output:</strong><br>Pure function result 1: 30\nPure function result 2: 30</p>",
+          "html": "<p><strong>Output:</strong><br />Pure function result 1: 30\nPure function result 2: 30</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -568,7 +568,7 @@
         {
           "type": "note",
           "text": "Output:\nFahrenheit: [32.0, 68.0, 95.0, 212.0]\nPowers: [8, 9, 25, 10000]\nShortest stop: ['1:x', '2:y']",
-          "html": "<p><strong>Output:</strong><br>Fahrenheit: [32.0, 68.0, 95.0, 212.0]\nPowers: [8, 9, 25, 10000]\nShortest stop: ['1:x', '2:y']</p>",
+          "html": "<p><strong>Output:</strong><br />Fahrenheit: [32.0, 68.0, 95.0, 212.0]\nPowers: [8, 9, 25, 10000]\nShortest stop: ['1:x', '2:y']</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -593,7 +593,7 @@
         {
           "type": "note",
           "text": "Output:\nFirst pass: [20, 40, 60]\nSecond pass (exhausted): []\nAre they identical? False",
-          "html": "<p><strong>Output:</strong><br>First pass: [20, 40, 60]\nSecond pass (exhausted): []\nAre they identical? False</p>",
+          "html": "<p><strong>Output:</strong><br />First pass: [20, 40, 60]\nSecond pass (exhausted): []\nAre they identical? False</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -772,7 +772,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Modules are like books in a library: instead of writing everything in one giant parchment, you group related topics into neat volumes.</p>\n<p>Master modular architecture and namespace management in Python. Deep-dive into the Python import system, sys.modules caching, module introspection with dir(), vars(), and help(), package hierarchy with <strong>init</strong>.py, <strong>all</strong> export control, circular import resolution, and the if <strong>name</strong> == &#39;<strong>main</strong>&#39; execution guard.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>Modules are like books in a library: instead of writing everything in one giant parchment, you group related topics into neat volumes.</p>\n<p>Master modular architecture and namespace management in Python. Deep-dive into the Python import system, sys.modules caching, module introspection with dir(), vars(), and help(), package hierarchy with <strong>init</strong>.py, <strong>all</strong> export control, circular import resolution, and the if <strong>name</strong> == '<strong>main</strong>' execution guard.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -780,7 +780,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">import math\nprint(&quot;Pi value:&quot;, math.pi)\nprint(&quot;Square root of 25:&quot;, math.sqrt(25))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">import math\nprint(\"Pi value:\", math.pi)\nprint(\"Square root of 25:\", math.sqrt(25))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -792,7 +792,7 @@
         },
         {
           "type": "text",
-          "html": "<p>n\nimport math\nprint(&quot;Pi value:&quot;, math.pi)\nprint(&quot;Square root of 25:&quot;, math.sqrt(25))</p>\n<pre><code></code></pre>\n"
+          "html": "<p>n\nimport math\nprint(\"Pi value:\", math.pi)\nprint(\"Square root of 25:\", math.sqrt(25))</p>\n<pre><code></code></pre>\n"
         },
         {
           "type": "heading",
@@ -804,7 +804,7 @@
         },
         {
           "type": "text",
-          "html": "<p>es, functions, and classes within their own isolated global namespace, preventing name collisions across large applications. Python&#39;s &quot;batteries included&quot; philosophy provides a vast collection of production-grade modules in the <strong>Python Standard Library</strong>.</p><h4>What Happens During an <code>import</code> Statement?</h4><ol><li><strong>Cache Lookup:</strong> Python inspects <code>sys.modules</code>, a dictionary mapping module names to loaded module objects. If the module has already been imported, Python immediately returns the cached instance (cost: <code>O(1)</code>).</li><li><strong>Search Path (<code>sys.path</code>):</strong> If not cached, Python searches the directories listed in <code>sys.path</code> in order: the directory containing the input script, standard library paths, and installed third-party <code>site-packages</code>.</li><li><strong>Bytecode Compilation:</strong> Python parses the source file and compiles it into CPython bytecode (cached in <code><strong>pycache</strong>/*.pyc</code>).</li><li><strong>Execution &amp; Binding:</strong> Python creates a new module object, allocates a local namespace dictionary (<code><strong>dict</strong></code>), executes the module&#39;s top-level code from start to finish wi</p>\n"
+          "html": "<p>es, functions, and classes within their own isolated global namespace, preventing name collisions across large applications. Python's \"batteries included\" philosophy provides a vast collection of production-grade modules in the <strong>Python Standard Library</strong>.</p><h4>What Happens During an <code>import</code> Statement?</h4><ol><li><strong>Cache Lookup:</strong> Python inspects <code>sys.modules</code>, a dictionary mapping module names to loaded module objects. If the module has already been imported, Python immediately returns the cached instance (cost: <code>O(1)</code>).</li><li><strong>Search Path (<code>sys.path</code>):</strong> If not cached, Python searches the directories listed in <code>sys.path</code> in order: the directory containing the input script, standard library paths, and installed third-party <code>site-packages</code>.</li><li><strong>Bytecode Compilation:</strong> Python parses the source file and compiles it into CPython bytecode (cached in <code><strong>pycache</strong>/*.pyc</code>).</li><li><strong>Execution &amp; Binding:</strong> Python creates a new module object, allocates a local namespace dictionary (<code><strong>dict</strong></code>), executes the module's top-level code from start to finish wi<p></p>\n</li></ol>"
         },
         {
           "type": "heading",
@@ -816,7 +816,7 @@
         },
         {
           "type": "text",
-          "html": "<p>thin that namespace, caches it in <code>sys.modules</code>, and binds the name into the importing scope.</li></ol></p>\n<blockquote>\n<p>*&quot;You can do this! Take it step-by-step from beginner</p>\n</blockquote>\n"
+          "html": "<p>thin that namespace, caches it in <code>sys.modules</code>, and binds the name into the importing scope.</p>\n<blockquote>\n<p>*\"You can do this! Take it step-by-step from beginner</p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -828,7 +828,7 @@
         },
         {
           "type": "text",
-          "html": "<p>to advanced.&quot;*</p>\n"
+          "html": "<p>to advanced.\"*</p>\n"
         },
         {
           "type": "heading",
@@ -836,7 +836,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">import math\nprint(&quot;Pi value:&quot;, math.pi)\nprint(&quot;Square root of 25:&quot;, math.sqrt(25))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">import math\nprint(\"Pi value:\", math.pi)\nprint(\"Square root of 25:\", math.sqrt(25))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -911,7 +911,7 @@
         {
           "type": "note",
           "text": "Output:\nIs math cached? True\nCached object identity matches: True\nTotal loaded modules in runtime: 78",
-          "html": "<p><strong>Output:</strong><br>Is math cached? True\nCached object identity matches: True\nTotal loaded modules in runtime: 78</p>",
+          "html": "<p><strong>Output:</strong><br />Is math cached? True\nCached object identity matches: True\nTotal loaded modules in runtime: 78</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -936,7 +936,7 @@
         {
           "type": "note",
           "text": "Output:\nSquare root of 81: 9.0\nPi constant: 3.1416\nCeiling with alias: 5\nFloor with alias: 6",
-          "html": "<p><strong>Output:</strong><br>Square root of 81: 9.0\nPi constant: 3.1416\nCeiling with alias: 5\nFloor with alias: 6</p>",
+          "html": "<p><strong>Output:</strong><br />Square root of 81: 9.0\nPi constant: 3.1416\nCeiling with alias: 5\nFloor with alias: 6</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -961,7 +961,7 @@
         {
           "type": "note",
           "text": "Output:\n{\"processed\": 3}",
-          "html": "<p><strong>Output:</strong><br>{&quot;processed&quot;: 3}</p>",
+          "html": "<p><strong>Output:</strong><br />{\"processed\": 3}</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1174,7 +1174,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A decorator is like gift wrapping a box: it adds beautiful packaging (extra behavior) around the gift without changing the item inside.</p>\n<p>Master metaprogramming and dynamic function wrapping in Python. Understand lexical closures, first-class function mechanics, the @ syntax desugaring, signature-agnostic wrapping with *args and **kwargs, metadata preservation with functools.wraps, decorator stacking order, parameterized decorator factories, and class-based decorators.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>A decorator is like gift wrapping a box: it adds beautiful packaging (extra behavior) around the gift without changing the item inside.</p>\n<p>Master metaprogramming and dynamic function wrapping in Python. Understand lexical closures, first-class function mechanics, the @ syntax desugaring, signature-agnostic wrapping with *args and **kwargs, metadata preservation with functools.wraps, decorator stacking order, parameterized decorator factories, and class-based decorators.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1182,7 +1182,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">def log_call(func):\n    def wrapper(*args, **kwargs):\n        print(f&quot;Calling: {func.__name__}&quot;)\n        return func(*args, **kwargs)\n    return wrapper\n\n@log_call\ndef say_hi():\n    print(&quot;Hi!&quot;)\n\nsay_hi()\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">def log_call(func):\n    def wrapper(*args, **kwargs):\n        print(f\"Calling: {func.__name__}\")\n        return func(*args, **kwargs)\n    return wrapper\n\n@log_call\ndef say_hi():\n    print(\"Hi!\")\n\nsay_hi()\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1194,7 +1194,7 @@
         },
         {
           "type": "text",
-          "html": "<p>tion Example:</p>\n<pre><code class=\"language-python\">def log_call(func):\n    def wrapper(*args, **kwargs):\n        print(f&quot;Calling: {func.__name__}&quot;)\n        return func(*args, **kwargs)\n    return wrapper\n\n@log_call\ndef say_hi():\n    print(&quot;Hi!&quot;)\n\nsay_hi()\n</code></pre>\n"
+          "html": "<p>tion Example:</p>\n<pre><code class=\"language-python\">def log_call(func):\n    def wrapper(*args, **kwargs):\n        print(f\"Calling: {func.__name__}\")\n        return func(*args, **kwargs)\n    return wrapper\n\n@log_call\ndef say_hi():\n    print(\"Hi!\")\n\nsay_hi()\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1206,7 +1206,7 @@
         },
         {
           "type": "text",
-          "html": "<p>, defined dynamically inside other functions, and returned from function calls. A <strong>closure</strong> is an inner function that retains access to variables from its enclosing lexical scope even after the outer function has completed execution.</p><p>A <strong>decorator</strong> is simply a higher-order function that takes a callable as an argument, wraps or extends its behavior, and returns a new callable. The <code>@decorator</code> syntax is pure syntactic sugar:</p><pre><code>@announce\ndef task():\n    pass</p>\n"
+          "html": "<p>, defined dynamically inside other functions, and returned from function calls. A <strong>closure</strong> is an inner function that retains access to variables from its enclosing lexical scope even after the outer function has completed execution.</p><p>A <strong>decorator</strong> is simply a higher-order function that takes a callable as an argument, wraps or extends its behavior, and returns a new callable. The <code>@decorator</code> syntax is pure syntactic sugar:</p><pre><code>@announce\ndef task():\n    pass<p></p>\n</code></pre>"
         },
         {
           "type": "heading",
@@ -1214,7 +1214,7 @@
         },
         {
           "type": "text",
-          "html": "<p>def task():\n    pass\ntask = announce(task)</code></pre><p>Decorators allow developers to adhere strictly to the <strong>Don&#39;t Repeat Yourself (DRY)</strong> and <strong>Single Responsibility</strong> principles by separating cross-cutting concerns (such as logging, timing, authentication, rate limiting, and caching) from core domain business logic.</p></p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>def task():\n    pass\ntask = announce(task)</p><p>Decorators allow developers to adhere strictly to the <strong>Don't Repeat Yourself (DRY)</strong> and <strong>Single Responsibility</strong> principles by separating cross-cutting concerns (such as logging, timing, authentication, rate limiting, and caching) from core domain business logic.</p><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1234,7 +1234,7 @@
         },
         {
           "type": "text",
-          "html": "<p>**kwargs):\n        print(f&quot;Calling: {func.<strong>name</strong>}&quot;)\n        return func(*args, **kwargs)\n    return wrapper</p>\n<p>@log_call\ndef say_hi():\n    print(&quot;Hi!&quot;)</p>\n<p>say_hi()</p>\n<pre><code></code></pre>\n"
+          "html": "<p>**kwargs):\n        print(f\"Calling: {func.<strong>name</strong>}\")\n        return func(*args, **kwargs)\n    return wrapper</p>\n<p>@log_call\ndef say_hi():\n    print(\"Hi!\")</p>\n<p>say_hi()</p>\n<pre><code></code></pre>\n"
         },
         {
           "type": "heading",
@@ -1246,7 +1246,7 @@
         },
         {
           "type": "text",
-          "html": "<p>Real-world decorators must be capable of wrap"
+          "html": "<p>Real-world decorators must be capable of wrap</p>"
         },
         {
           "type": "heading",
@@ -1258,7 +1258,7 @@
         },
         {
           "type": "text",
-          "html": "<p>ping any function regardless of its signature. To achieve this, wrappers must accept <code>*args</code> and <code>**kwargs</code> and forward them directly to the wrapped target.</p><h4>The Metadata Erasure Problem:</h4><p>When a function is wrapped, the outer variable now points to <code>wrapper</code>. Without intervention, critical introspection attributes (such as <code><strong>name</strong></code>, <code><strong>doc</strong></code>, <code><strong>module</strong></code>, and <code><strong>annotations</strong></code>) reflect the inner <code>wrapper</code> function rather than the original target, breaking documentation generators, debuggers, and frameworks.</p><h4>Preserving Identity with @functools.wraps:</h4><p>Python&#39;s <code>functools.wraps</code> is a decorator applied directly to the inner wrapper. It copies metadata from the original function to the wrapper and adds a <code><strong>wrapped</strong></code> attribute pointing back to the underlying function, enabling programmatic unwrapping for unit testing.</p></p>\n"
+          "html": "<p>ping any function regardless of its signature. To achieve this, wrappers must accept <code>*args</code> and <code>**kwargs</code> and forward them directly to the wrapped target.</p><h4>The Metadata Erasure Problem:</h4><p>When a function is wrapped, the outer variable now points to <code>wrapper</code>. Without intervention, critical introspection attributes (such as <code><strong>name</strong></code>, <code><strong>doc</strong></code>, <code><strong>module</strong></code>, and <code><strong>annotations</strong></code>) reflect the inner <code>wrapper</code> function rather than the original target, breaking documentation generators, debuggers, and frameworks.</p><h4>Preserving Identity with @functools.wraps:</h4><p>Python's <code>functools.wraps</code> is a decorator applied directly to the inner wrapper. It copies metadata from the original function to the wrapper and adds a <code><strong>wrapped</strong></code> attribute pointing back to the underlying function, enabling programmatic unwrapping for unit testing.</p><p></p>\n"
         },
         {
           "type": "heading",
@@ -1321,7 +1321,7 @@
         {
           "type": "note",
           "text": "Output:\n>> [PRE] Execution started\nProcessing batch records...\n>> [POST] Execution completed\nFinal status: SUCCESS",
-          "html": "<p><strong>Output:</strong><br>&gt;&gt; [PRE] Execution started\nProcessing batch records...\n&gt;&gt; [POST] Execution completed\nFinal status: SUCCESS</p>",
+          "html": "<p><strong>Output:</strong><br />&gt;&gt; [PRE] Execution started\nProcessing batch records...\n&gt;&gt; [POST] Execution completed\nFinal status: SUCCESS</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1346,7 +1346,7 @@
         {
           "type": "note",
           "text": "Output:\n[LOG] Calling calculate_discount with args=(100.0,), kwargs={'discount_pct': 0.15}\n[LOG] calculate_discount returned 85.0\nFinal price: 85.0\nFunction name preserved: calculate_discount\nDocstring preserved: Compute discounted price rounded to 2 decimals.\nOriginal unwrapped function exists: True",
-          "html": "<p><strong>Output:</strong><br>[LOG] Calling calculate_discount with args=(100.0,), kwargs={'discount_pct': 0.15}\n[LOG] calculate_discount returned 85.0\nFinal price: 85.0\nFunction name preserved: calculate_discount\nDocstring preserved: Compute discounted price rounded to 2 decimals.\nOriginal unwrapped function exists: True</p>",
+          "html": "<p><strong>Output:</strong><br />[LOG] Calling calculate_discount with args=(100.0,), kwargs={'discount_pct': 0.15}\n[LOG] calculate_discount returned 85.0\nFinal price: 85.0\nFunction name preserved: calculate_discount\nDocstring preserved: Compute discounted price rounded to 2 decimals.\nOriginal unwrapped function exists: True</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1371,7 +1371,7 @@
         {
           "type": "note",
           "text": "Output:\nIs lambda callable? True\nIs Action instance callable? True\nIs list callable? False",
-          "html": "<p><strong>Output:</strong><br>Is lambda callable? True\nIs Action instance callable? True\nIs list callable? False</p>",
+          "html": "<p><strong>Output:</strong><br />Is lambda callable? True\nIs Action instance callable? True\nIs list callable? False</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1508,7 +1508,7 @@
         },
         {
           "type": "text",
-          "html": "<ul><li>A decorator wraps a callable, returning a new function with extended behavior (func = dec(func)).</li><li>Always decorate inner wrappers with @functools.wraps(func) to preserve __name__, __doc__, and attach __wrapped__.</li><li>Wrappers must accept (*args, **kwargs) and return the output of func(*args, **kwargs) to preserve signatures and return values.</li><li>Stacked decorators evaluate bottom-up at definition time and execute top-down at runtime.</li><li>Parameterized decorators require a three-level closure: factory(args) -> decorator(func) -> wrapper(*args, **kwargs).</li><li>Classes implementing the __call__ dunder method can serve as stateful decorators.</li><li>The built-in callable(obj) tests whether any Python object can be invoked.</li></ul>"
+          "html": "<ul><li>A decorator wraps a callable, returning a new function with extended behavior (func = dec(func)).</li><li>Always decorate inner wrappers with @functools.wraps(func) to preserve __name__, __doc__, and attach __wrapped__.</li><li>Wrappers must accept (*args, **kwargs) and return the output of func(*args, **kwargs) to preserve signatures and return values.</li><li>Stacked decorators evaluate bottom-up at definition time and execute top-down at runtime.</li><li>Parameterized decorators require a three-level closure: factory(args) -&gt; decorator(func) -&gt; wrapper(*args, **kwargs).</li><li>Classes implementing the __call__ dunder method can serve as stateful decorators.</li><li>The built-in callable(obj) tests whether any Python object can be invoked.</li></ul>"
         }
       ],
       "keyPoints": [
@@ -1550,7 +1550,7 @@
         },
         {
           "type": "text",
-          "html": "<p>A generator is like a water tap: it dispenses one fresh drop when you turn the handle, rather than flooding the kitchen with a swimming pool.</p>\n<p>Master memory-efficient stream processing with generator expressions in Python. Deep-dive into lazy evaluation mechanics, memory footprint benchmarking against list comprehensions, the iterator protocol (<strong>iter</strong>, <strong>next</strong>), the iter() and next() built-ins, safe consumption with fallback defaults, pipeline chaining across multi-stage ETL tasks, and navigating generator exhaustion.</p>\n<blockquote>\n<p><em>&quot;You can do this! Everyone starts at the foundation and builds upward step-by-step.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>A generator is like a water tap: it dispenses one fresh drop when you turn the handle, rather than flooding the kitchen with a swimming pool.</p>\n<p>Master memory-efficient stream processing with generator expressions in Python. Deep-dive into lazy evaluation mechanics, memory footprint benchmarking against list comprehensions, the iterator protocol (<strong>iter</strong>, <strong>next</strong>), the iter() and next() built-ins, safe consumption with fallback defaults, pipeline chaining across multi-stage ETL tasks, and navigating generator exhaustion.</p>\n<blockquote>\n<p><em>\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1558,7 +1558,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">gen = (x * 2 for x in range(5))\nprint(&quot;First item:&quot;, next(gen))\nprint(&quot;Second item:&quot;, next(gen))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">gen = (x * 2 for x in range(5))\nprint(\"First item:\", next(gen))\nprint(\"Second item:\", next(gen))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1570,7 +1570,7 @@
         },
         {
           "type": "text",
-          "html": "<p>lds upward step-by-step.&quot;*</p>\n"
+          "html": "<p>lds upward step-by-step.\"*</p>\n"
         },
         {
           "type": "heading",
@@ -1578,7 +1578,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">gen = (x * 2 for x in range(5))\nprint(&quot;First item:&quot;, next(gen))\nprint(&quot;Second item:&quot;, next(gen))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">gen = (x * 2 for x in range(5))\nprint(\"First item:\", next(gen))\nprint(\"Second item:\", next(gen))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1590,7 +1590,7 @@
         },
         {
           "type": "text",
-          "html": "<p>ams, building complete intermediate lists in memory with list comprehensions (e.g., <code>[transform(x) for x in data]</code>) forces Python to allocate contiguous arrays in RAM for every single element upfront. When scaling to millions of rows or multi-gigabyte log dumps, this causes severe memory bloat, thrashing, and process termination via operating system Out-Of-Memory (OOM) killers.</p><p>A <strong>generator expression</strong> uses rounded parentheses instead of square brackets: <code>(transform(x) for x in data)</code>. Syntactically almost identical to a list comprehension, its runtime behavior is fundamentally different: it evaluates <strong>lazily</strong> on demand, computing elements one by one as requested. A generator expression requires <code>O(1)</code> constant memory regardless of whether it processes 10 items or 10 billion items.</p></p>\n<blockquote>\n<p><em>&quot;You can do this! Take it step-by-step from beginner to advanced.&quot;</em></p>\n</blockquote>\n"
+          "html": "<p>ams, building complete intermediate lists in memory with list comprehensions (e.g., <code>[transform(x) for x in data]</code>) forces Python to allocate contiguous arrays in RAM for every single element upfront. When scaling to millions of rows or multi-gigabyte log dumps, this causes severe memory bloat, thrashing, and process termination via operating system Out-Of-Memory (OOM) killers.</p><p>A <strong>generator expression</strong> uses rounded parentheses instead of square brackets: <code>(transform(x) for x in data)</code>. Syntactically almost identical to a list comprehension, its runtime behavior is fundamentally different: it evaluates <strong>lazily</strong> on demand, computing elements one by one as requested. A generator expression requires <code>O(1)</code> constant memory regardless of whether it processes 10 items or 10 billion items.</p><p></p>\n<blockquote>\n<p><em>\"You can do this! Take it step-by-step from beginner to advanced.\"</em></p>\n</blockquote>\n"
         },
         {
           "type": "heading",
@@ -1598,7 +1598,7 @@
         },
         {
           "type": "text",
-          "html": "<pre><code class=\"language-python\">gen = (x * 2 for x in range(5))\nprint(&quot;First item:&quot;, next(gen))\nprint(&quot;Second item:&quot;, next(gen))\n</code></pre>\n"
+          "html": "<pre><code class=\"language-python\">gen = (x * 2 for x in range(5))\nprint(\"First item:\", next(gen))\nprint(\"Second item:\", next(gen))\n</code></pre>\n"
         },
         {
           "type": "heading",
@@ -1618,7 +1618,7 @@
         },
         {
           "type": "text",
-          "html": "<p>e Iterator Protocol &amp; Built-in Functions: iter() and next()</p>\n<p>Generator expressions return first-class generator objects (<code>&lt;class 'generator'&gt;</code>) that implement Python's formal <strong>Iterator Protocol</strong>:</p><ol><li><code>__iter__()"
+          "html": "<p>e Iterator Protocol &amp; Built-in Functions: iter() and next()</p>\n<p>Generator expressions return first-class generator objects (<code>&lt;class 'generator'&gt;</code>) that implement Python's formal <strong>Iterator Protocol</strong>:</p><ol><li><code>__iter__()</code></li></ol>"
         },
         {
           "type": "heading",
@@ -1630,7 +1630,7 @@
         },
         {
           "type": "text",
-          "html": "<p></code>: Returns the iterator object itself. Thus, <code>iter(gen) is gen</code> evaluates to <code>True</code>.</li><li><code><strong>next</strong>()</code>: Returns the next produced value from the generator. When the sequence ends, it raises the <code>StopIteration</code> exception.</li></ol><h4>Safe Consumption with the <code>next()</code> Built-in:</h4><p>Calling <code>next(gen)</code> retrieves the subsequent item. If the generator is exhausted, a raw <code>next(gen)</code> call terminates execution with a <code>StopIteration</code> error. To guard against this, Python&#39;s <code>next(iterator, default)</code> accepts an optional second argument that is safely returned when the iterator is exhausted without raising an exception.</p></p>\n"
+          "html": "<p>: Returns the iterator object itself. Thus, <code>iter(gen) is gen</code> evaluates to <code>True</code>.<li><code><strong>next</strong>()</code>: Returns the next produced value from the generator. When the sequence ends, it raises the <code>StopIteration</code> exception.</li></p><h4>Safe Consumption with the <code>next()</code> Built-in:</h4><p>Calling <code>next(gen)</code> retrieves the subsequent item. If the generator is exhausted, a raw <code>next(gen)</code> call terminates execution with a <code>StopIteration</code> error. To guard against this, Python's <code>next(iterator, default)</code> accepts an optional second argument that is safely returned when the iterator is exhausted without raising an exception.</p><p></p>\n"
         },
         {
           "type": "heading",
@@ -1693,7 +1693,7 @@
         {
           "type": "note",
           "text": "Output:\nList comprehension memory: 800,984 bytes\nGenerator expression memory: 200 bytes\nMemory ratio: 4004x reduction",
-          "html": "<p><strong>Output:</strong><br>List comprehension memory: 800,984 bytes\nGenerator expression memory: 200 bytes\nMemory ratio: 4004x reduction</p>",
+          "html": "<p><strong>Output:</strong><br />List comprehension memory: 800,984 bytes\nGenerator expression memory: 200 bytes\nMemory ratio: 4004x reduction</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1718,7 +1718,7 @@
         {
           "type": "note",
           "text": "Output:\nFirst value: 1\nSecond value: 4\nThird value: 9\nFourth poll (with default): EXHAUSTED",
-          "html": "<p><strong>Output:</strong><br>First value: 1\nSecond value: 4\nThird value: 9\nFourth poll (with default): EXHAUSTED</p>",
+          "html": "<p><strong>Output:</strong><br />First value: 1\nSecond value: 4\nThird value: 9\nFourth poll (with default): EXHAUSTED</p>",
           "variant": "success",
           "tone": "good"
         },
@@ -1743,7 +1743,7 @@
         {
           "type": "note",
           "text": "Output:\nFirst sum: 60, Second sum on exhausted gen: 0\nSubscripting error caught: 'generator' object is not subscriptable",
-          "html": "<p><strong>Output:</strong><br>First sum: 60, Second sum on exhausted gen: 0\nSubscripting error caught: 'generator' object is not subscriptable</p>",
+          "html": "<p><strong>Output:</strong><br />First sum: 60, Second sum on exhausted gen: 0\nSubscripting error caught: 'generator' object is not subscriptable</p>",
           "variant": "success",
           "tone": "good"
         },

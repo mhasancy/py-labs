@@ -624,7 +624,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     <span className="font-semibold text-good tabular-nums">+5 XP</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span>Documentation Study (10 min):</span>
+                    <span>Documentation Study (3 min):</span>
                     <span className="font-semibold text-good tabular-nums">+15 XP</span>
                   </div>
                 </div>

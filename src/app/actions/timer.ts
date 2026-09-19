@@ -1,6 +1,7 @@
 "use server";
 
 import { currentUser } from "@/lib/session";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import {
   checkTimerSessionEligibility,
   recordTimerCompletion,
@@ -22,6 +23,9 @@ export async function submitTimerCompletion(
 ): Promise<{ ok: boolean; xpAwarded: number; message?: string }> {
   const user = await currentUser();
   if (!user) return { ok: false, xpAwarded: 0, message: "Sign in to earn XP." };
+  if (!await enforceRateLimit("timer", String(user.id))) {
+    return { ok: false, xpAwarded: 0, message: "Too many timer submissions. Please try again later." };
+  }
 
   const eligibility = await checkTimerSessionEligibility(user.id);
   if (!eligibility.eligible) {

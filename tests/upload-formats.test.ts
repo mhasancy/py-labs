@@ -34,6 +34,9 @@ vi.mock("@/lib/storage-accounting", () => ({
   deleteFileWithReconciliation: vi.fn(),
   storageErrorMessage: (error: unknown) => error instanceof Error ? error.message : "Storage failed",
 }));
+vi.mock("@/lib/rate-limit", () => ({
+  enforceRateLimit: async () => true,
+}));
 
 import { POST } from "@/app/api/files/upload/route";
 import { uploadFile } from "@/app/actions/files";

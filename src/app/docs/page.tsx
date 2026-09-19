@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { DocsClient } from "@/components/docs-client";
 import { FAQ_ITEMS } from "@/lib/faq";
 import { currentUser } from "@/lib/session";
@@ -36,10 +37,12 @@ const faqJsonLd = {
 
 export default async function DocsPage() {
   const user = await currentUser();
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <>
       <script
         type="application/ld+json"
+        nonce={nonce}
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
       <DocsClient signedIn={Boolean(user)} />

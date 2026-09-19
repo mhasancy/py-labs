@@ -1,10 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { currentUser, requireAdmin } from "@/lib/session";
+import { currentUser, requireAdmin, requireRecentAuthentication } from "@/lib/session";
 import { createNotification, markNotificationAsRead, markAllNotificationsAsRead, dismissNotification, dismissAllNotifications, adminDeleteNotification, getUserNotificationFeed, type NotificationItem } from "@/db/queries/notifications";
 import { getUserById, getUserByUsername } from "@/db/queries/users";
 import { notificationIdSchema, notificationMessageSchema, safeNotificationLink } from "@/lib/notification-validation";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 export type ActionResult = { ok: boolean; error?: string; count?: number };
 const failed = (): ActionResult => ({ ok: false, error: "The notification could not be updated. Please try again." });
@@ -13,6 +14,9 @@ async function mutateOwnNotification(kind: "read" | "dismiss" | "read-all" | "di
   try {
     const user = await currentUser();
     if (!user) return { ok: false, error: "Please sign in again." };
+    if (!await enforceRateLimit("notifications", String(user.id))) {
+      return { ok: false, error: "Too many notification updates. Please try again later." };
+    }
     if ((kind === "read" || kind === "dismiss") && !notificationIdSchema.safeParse(id).success) return failed();
     if (kind === "read") await markNotificationAsRead(user.id, id!);
     else if (kind === "dismiss") await dismissNotification(user.id, id!);
@@ -33,7 +37,11 @@ export async function clearAllNotificationsAction(): Promise<ActionResult> { ret
 
 export async function adminSendNotificationAction(formData: FormData): Promise<ActionResult> {
   try {
-    await requireAdmin();
+    const admin = await requireAdmin();
+    await requireRecentAuthentication();
+    if (!await enforceRateLimit("admin", String(admin.id))) {
+      return { ok: false, error: "Too many admin updates. Please try again later." };
+    }
     if (!(formData instanceof FormData)) return failed();
     const parsed = notificationMessageSchema.safeParse({ title: formData.get("title"), message: formData.get("message"), type: formData.get("type") || "info", targetType: formData.get("targetType") || "all", targetUsername: formData.get("targetUsername") || formData.get("targetUserId") || "" });
     if (!parsed.success) return { ok: false, error: "Provide a title under 120 characters, a message under 4,000 characters and a valid recipient and type." };
@@ -57,7 +65,11 @@ export async function adminSendNotificationAction(formData: FormData): Promise<A
 
 export async function adminSendFeedbackSolutionAction(formData: FormData): Promise<ActionResult> {
   try {
-    await requireAdmin();
+    const admin = await requireAdmin();
+    await requireRecentAuthentication();
+    if (!await enforceRateLimit("admin", String(admin.id))) {
+      return { ok: false, error: "Too many admin updates. Please try again later." };
+    }
     if (!(formData instanceof FormData)) return failed();
     const userId = notificationIdSchema.safeParse(Number(formData.get("userId")));
     const solution = formData.get("solutionMessage");
@@ -78,7 +90,11 @@ export async function adminSendFeedbackSolutionAction(formData: FormData): Promi
 
 export async function adminDeleteNotificationAction(id: number): Promise<ActionResult> {
   try {
-    await requireAdmin();
+    const admin = await requireAdmin();
+    await requireRecentAuthentication();
+    if (!await enforceRateLimit("admin", String(admin.id))) {
+      return { ok: false, error: "Too many admin updates. Please try again later." };
+    }
     if (!notificationIdSchema.safeParse(id).success) return failed();
     await adminDeleteNotification(id);
     revalidatePath("/admin/notifications"); revalidatePath("/", "layout");

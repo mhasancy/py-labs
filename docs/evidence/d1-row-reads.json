@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-09-13T20:08:30.353Z",
+  "measuredAt": "2026-09-19T03:44:20.769Z",
   "runtime": "Wrangler-pinned Miniflare/workerd native D1 binding (local)",
   "node": "v24.19.0",
   "wrangler": "4.131.1",
@@ -30,7 +30,9 @@
     "0020_user_font_preferences.sql",
     "0021_clear_previous_notifications.sql",
     "0022_backup_and_reset_progress.sql",
-    "0023_force_name_change.sql"
+    "0023_force_name_change.sql",
+    "0024_first_attempt_quiz_xp.sql",
+    "0025_performance_indexes_2.sql"
   ],
   "interpretation": [
     "Counts are actual local D1Result.meta.rows_read/rows_written, not elapsed-time estimates or returned-row counts.",
@@ -418,7 +420,7 @@
           "rowsRead": 15,
           "rowsWritten": 0,
           "returnedRows": 15,
-          "resultSha256": "75e9347bdeb008a353c7be29312a309c3cb5bafa77cdf0c534e588951b7d0932",
+          "resultSha256": "b87cc7467f74c45045523a3f2aa9801fc265253ca3011e7b2bbe5175599b28a1",
           "samples": [
             {
               "rowsRead": 15,
@@ -532,7 +534,7 @@
           "rowsRead": 2,
           "rowsWritten": 0,
           "returnedRows": 1,
-          "resultSha256": "a325ace7f9518fc7880c7dec2f39c4865f0d1e598d89d03d905633ab777382d3",
+          "resultSha256": "d079a22a554f962759c5a5da55a693e3d69c772c3297727b370b688670a02a74",
           "samples": [
             {
               "rowsRead": 2,
@@ -700,8 +702,8 @@
             {
               "id": 16,
               "parent": 10,
-              "notused": 51,
-              "detail": "SEARCH s USING INDEX learning_rank (eligible=? AND xp>?)"
+              "notused": 50,
+              "detail": "SEARCH s USING INDEX learning_stats_rank (eligible=? AND xp>?)"
             }
           ]
         },
@@ -1481,7 +1483,7 @@
           "rowsRead": 15,
           "rowsWritten": 0,
           "returnedRows": 15,
-          "resultSha256": "75e9347bdeb008a353c7be29312a309c3cb5bafa77cdf0c534e588951b7d0932",
+          "resultSha256": "b87cc7467f74c45045523a3f2aa9801fc265253ca3011e7b2bbe5175599b28a1",
           "samples": [
             {
               "rowsRead": 15,
@@ -1595,7 +1597,7 @@
           "rowsRead": 2,
           "rowsWritten": 0,
           "returnedRows": 1,
-          "resultSha256": "a325ace7f9518fc7880c7dec2f39c4865f0d1e598d89d03d905633ab777382d3",
+          "resultSha256": "d079a22a554f962759c5a5da55a693e3d69c772c3297727b370b688670a02a74",
           "samples": [
             {
               "rowsRead": 2,
@@ -1763,8 +1765,8 @@
             {
               "id": 16,
               "parent": 10,
-              "notused": 51,
-              "detail": "SEARCH s USING INDEX learning_rank (eligible=? AND xp>?)"
+              "notused": 50,
+              "detail": "SEARCH s USING INDEX learning_stats_rank (eligible=? AND xp>?)"
             }
           ]
         },
@@ -2406,7 +2408,7 @@
         1788868800000
       ],
       "rowsRead": 19,
-      "rowsWritten": 15,
+      "rowsWritten": 14,
       "changes": 6,
       "note": "One direct SQL mutation, including its native index/trigger effects; not the complete authenticated Server Action."
     }

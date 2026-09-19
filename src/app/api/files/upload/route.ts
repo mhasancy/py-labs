@@ -6,6 +6,7 @@ import { storageErrorMessage,writeFileWithReservation } from "@/lib/storage-acco
 import { boundedUploadStream } from "@/lib/upload-stream";
 import { awardOneTimeReward } from "@/lib/xp/service";
 import { ONE_TIME_REWARDS } from "@/lib/xp/contracts";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 const handlePOST = async function POST(request:Request) {
  const response=(body:{ok:boolean;message:string;xpAwarded?:number},status:number)=>NextResponse.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
@@ -14,6 +15,7 @@ const handlePOST = async function POST(request:Request) {
  if(request.headers.get("origin")!==expectedOrigin) return response({ok:false,message:"Upload origin is not permitted."},403);
  const user=await currentUser();
  if(!user) return response({ok:false,message:"Sign in to upload files."},401);
+ if(!await enforceRateLimit("files",String(user.id))) return response({ok:false,message:"Too many uploads. Please try again later."},429);
  const rawLength=request.headers.get("content-length")??"";
  if(!/^\d+$/.test(rawLength)) return response({ok:false,message:"Upload requires an explicit content length."},411);
  const size=Number(rawLength);
