@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_migrations_rollback_0014_performance_indexes_sql", "label": "0014_performance_indexes.sql", "file_type": "code", "source_file": "migrations/rollback/0014_performance_indexes.sql", "source_location": null}], "edges": []}
