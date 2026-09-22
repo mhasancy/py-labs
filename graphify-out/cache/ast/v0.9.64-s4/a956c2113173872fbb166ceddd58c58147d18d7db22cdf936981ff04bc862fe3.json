@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_migrations_rollback_0011_database_scaling_sql", "label": "0011_database_scaling.sql", "file_type": "code", "source_file": "migrations/rollback/0011_database_scaling.sql", "source_location": null}], "edges": []}
