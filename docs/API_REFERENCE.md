@@ -49,7 +49,7 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `removeUser` | `(userId)` |
 | `adminDeleteFile` | `(fileId)` |
 | `revokeSessions` | `(userId)` |
-| `approveRecovery` | `(requestId)` |
+| `approveRecovery` | `(requestId, reference)`: the reference the verified learner reads from the requesting browser |
 | `rejectRecovery` | `(requestId)` |
 | `checkUsernameAvailability` | `(rawUsername,currentUserId?)` |
 | `updateUserUsername` | `(userId,rawUsername)` |
