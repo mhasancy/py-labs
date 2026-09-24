@@ -68,6 +68,29 @@ export async function enforceRateLimit(action: RateLimitAction, identifier?: str
     return false;
   }
 }
+/**
+ * Charges only the per-account budget, for a second key in a request that has
+ * already paid the IP and global budgets through enforceRateLimit. The SMS
+ * flows also limit the destination number, which must not charge those twice.
+ */
+export async function enforceAccountRateLimit(action: RateLimitAction, identifier: string): Promise<boolean> {
+  try {
+    const policy = policies[action];
+    return (await checkRateLimit(identifier, { keyPrefix: `${action}:account:`, windowMs: policy.windowMs, maxAttempts: policy.account })).allowed;
+  } catch {
+    console.error(JSON.stringify({ event: "rate_limit_unavailable", action }));
+    return false;
+  }
+}
+/**
+ * The per-account key for a flow that starts from a typed identity. Every alias
+ * of one account (username, linked email, placeholder address) shares that
+ * account's budget. An identity matching no account keeps a budget of its own,
+ * so being throttled never reveals whether an account exists.
+ */
+export function accountRateKey(user: { id: number } | null | undefined, identity: string): string {
+  return user ? `user:${user.id}` : `identity:${identity.trim().toLowerCase()}`;
+}
 export async function pruneRateLimits(now = Date.now()): Promise<number> {
   return await rawRun("DELETE FROM rate_limit_buckets WHERE key IN (SELECT key FROM rate_limit_buckets WHERE reset_at < ? LIMIT 1000)", now - 86_400_000);
 }
