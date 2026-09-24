@@ -10,7 +10,7 @@ test("production HTML uses unique CSP nonces with hydration and safe framing", a
   expect(policy).toContain("worker-src 'none'");
   expect(policy).not.toContain("'unsafe-eval'");
   expect(second.headers()["content-security-policy"]).not.toBe(policy);
-  expect(first.headers()["strict-transport-security"]).toContain("max-age=31536000");
+  expect(first.headers()["strict-transport-security"]).toBe("max-age=31536000; includeSubDomains");
   expect(await first.text()).toMatch(/<script[^>]+nonce="[A-Za-z0-9+/=]+"/);
   await page.goto("/signin");
   await page.getByTestId("input-identity").fill("missinguser");

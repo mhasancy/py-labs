@@ -153,7 +153,7 @@ try {
  assert.ok(executable.every(tag=>tag.includes(`nonce="${nonce}"`)),"Every Next script must use the response nonce");
  const second=await runtime.dispatchFetch("https://mahadi.net/signin");await second.text();
  assert.notEqual(second.headers.get("content-security-policy")?.match(/'nonce-([^']+)'/)?.[1],nonce);
- assert.ok(signIn.headers.get("strict-transport-security")?.includes("max-age="));
+ assert.equal(signIn.headers.get("strict-transport-security"),"max-age=31536000; includeSubDomains");
  passed("production HTML hydration scripts match fresh nonce CSP and HSTS",{scriptCount:executable.length});
  const staticPath=html.match(/<script[^>]+src="([^"?]+\.js)/)?.[1];assert.ok(staticPath);
  const asset=await runtime.dispatchFetch(new URL(staticPath,"https://mahadi.net").href);await asset.arrayBuffer();
