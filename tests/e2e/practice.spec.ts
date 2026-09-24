@@ -28,20 +28,30 @@ test("Practice is discoverable and grouped by every curriculum module", async ({
   }
 });
 
-test("a practice module exposes lesson drills, labs and topic reading", async ({
+test("module practice stays locked until the module's lessons and quizzes are done", async ({
   page,
 }) => {
+  // A guest is asked to sign in and is brought back here afterwards.
   await page.goto("/practice/basics");
-
-  await expect(page.getByText("Lesson coding drills")).toBeVisible();
-  await expect(page.getByText("Coding practice — write it yourself")).toBeVisible();
-  await expect(page.locator("[data-exercise-id]")).toHaveCount(9);
-  const reading = page.getByTestId("further-reading");
+  const locked = page.getByTestId("practice-locked");
+  await expect(locked).toContainText("Coding Practice Locked");
+  await expect(locked.getByRole("link", { name: "Sign in to practice" })).toHaveAttribute(
+    "href",
+    `/signin?next=${encodeURIComponent("/practice/basics")}`,
+  );
+  // Topic reading stays open to everyone.
+  const reading = page.getByTestId("further-reading").first();
   await expect(reading.getByRole("link").first()).toBeVisible();
   await expect(reading).not.toContainText("Programiz:");
-  await expect(page.getByText("Run checks").first()).toBeVisible();
-  await expect(page.getByText("Show a hint").first()).toBeVisible();
-  await expect(page.getByText("Reset code").first()).toBeVisible();
+
+  // A new learner is shown what is left and where to go next, but no drills yet.
+  await signUp(page, uniqueUsername("drills"), GOOD_PASSWORD);
+  await page.goto("/practice/basics");
+  await expect(page.getByTestId("practice-locked")).toContainText("Module Practice Locked");
+  await expect(
+    page.getByTestId("practice-locked").getByRole("link", { name: /^Next lesson:/ }),
+  ).toBeVisible();
+  await expect(page.locator("[data-exercise-id]")).toHaveCount(0);
 });
 
 test("a module lab pass is saved and shared with the module page", async ({

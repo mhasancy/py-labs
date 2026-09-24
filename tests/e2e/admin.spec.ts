@@ -1,10 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
+import { MODULES } from "../../src/content";
 import {
   ADMIN,
   GOOD_PASSWORD,
   signIn,
+  signInAsAdmin,
   signOut,
   signUp,
+  uniqueName,
   uniqueUsername,
 } from "./helpers";
 
@@ -33,10 +36,10 @@ async function makeLearner(
   prefix: string,
 ): Promise<{ username: string; name: string }> {
   const username = uniqueUsername(prefix);
-  const name = `Learner ${username}`;
+  const name = uniqueName();
   await signUp(page, username, GOOD_PASSWORD, name);
   await signOut(page);
-  await signIn(page, ADMIN.username, ADMIN.password);
+  await signInAsAdmin(page);
   await page.goto("/admin/learners");
   return { username, name };
 }
@@ -86,7 +89,9 @@ test("the console lists learners with their progress columns", async ({
     page.getByRole("heading", { name: "Admin console" }),
   ).toBeVisible();
   await expect(page.getByTestId("chart-storage-quota")).toBeVisible();
-  await expect(page.getByTestId("chart-signups")).toBeVisible();
+  // Signups come from the hourly published day snapshot, which a fresh test
+  // database has not built yet, so the card may show its empty state.
+  await expect(page.getByRole("heading", { name: "New signups" })).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Learning activity" }),
   ).toBeVisible();
@@ -126,6 +131,7 @@ test("the console lists learners with their progress columns", async ({
     "Ban",
     "Sign out",
     "Edit ID",
+    "Edit Name",
     "Actions",
   ]);
 });
@@ -174,7 +180,7 @@ test("banning a learner locks them out, and unbanning lets them back in", async 
   await page.getByTestId("button-start-recovery").click();
   await expect(page.getByTestId("text-recovery-unknown")).toBeVisible();
 
-  await signIn(page, ADMIN.username, ADMIN.password);
+  await signInAsAdmin(page);
   await page.goto("/admin/learners");
   await page.getByTestId(`button-active-${id}`).click();
   await page.getByRole("dialog").getByRole("button", { name: "Unban Account", exact: true }).click();
@@ -241,7 +247,7 @@ test("deleting a learner removes the account for good", async ({ page }) => {
 test("an admin cannot ban, delete or lock out their own account", async ({
   page,
 }) => {
-  await signIn(page, ADMIN.username, ADMIN.password);
+  await signInAsAdmin(page);
   await page.goto("/admin/learners");
   const id = await rowIdFor(page, ADMIN.email);
   const row = page.getByTestId(`row-admin-user-${id}`);
@@ -278,13 +284,13 @@ test("a learner detail page gathers everything known about one account", async (
 
   // The detail page is the one place the username is shown, next to the email.
   await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
-  await expect(page.getByText(`@${username}`)).toBeVisible();
+  await expect(page.getByText(`@${username}`, { exact: true })).toBeVisible();
   await expect(page.getByTestId("admin-user-identity")).toBeVisible();
   await expect(page.getByTestId("admin-heatmap")).toBeVisible();
   await expect(page.getByTestId("admin-user-files")).toBeVisible();
   // Module progress is listed per module, so a learner with no progress still
   // shows the whole course rather than an empty card.
-  await expect(page.locator('[data-testid^="admin-module-"]')).toHaveCount(6);
+  await expect(page.locator('[data-testid^="admin-module-"]')).toHaveCount(MODULES.length);
 
   // The same four controls appear here, without the redundant View link.
   const sessions = page.getByTestId("admin-user-sessions");
@@ -300,7 +306,7 @@ test("the stored-files page is reachable from the console", async ({
   page,
   isMobile,
 }) => {
-  await signIn(page, ADMIN.username, ADMIN.password);
+  await signInAsAdmin(page);
   await page.goto("/admin");
   // The files link lives in the sidebar: the mobile drawer has to be opened
   // first, and the desktop nav is hidden below `lg`.
