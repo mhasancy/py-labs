@@ -469,6 +469,8 @@ paths:
                     description: Number of old metric rows deleted.
                   abandonedAssessments:
                     description: Number of expired unfinalized attempts deleted.
+                  namePenalties:
+                    description: Number of accounts charged today's non-meaningful name penalty.
                   leaderboard:
                     description: Bounded rebuild result.
                   daily:
