@@ -103,7 +103,7 @@ class ContentMerger {
     return enrichedModules;
   }
 
-  async mergeLesson(existingLesson: any, enrichedLesson: EnrichedLesson): Promise<any> {
+  mergeLesson(existingLesson: any, enrichedLesson: EnrichedLesson): any {
     // Preserve core fields
     const merged = {
       lesson_id: existingLesson.lesson_id ?? enrichedLesson.lesson_id,
@@ -152,7 +152,7 @@ class ContentMerger {
           const existingContent = await readFile(lessonFile, 'utf-8');
           const existingLesson = JSON.parse(existingContent);
           
-          const mergedLesson = await this.mergeLesson(existingLesson, lessonData);
+          const mergedLesson = this.mergeLesson(existingLesson, lessonData);
           
           await writeFile(lessonFile, JSON.stringify(mergedLesson, null, 2), 'utf-8');
           
@@ -178,7 +178,7 @@ class ContentMerger {
       const practiceContent = await readFile(practiceFile, 'utf-8');
       const practiceData = JSON.parse(practiceContent);
       
-      for (const [moduleId, moduleData] of enrichedModules.entries()) {
+      for (const moduleData of enrichedModules.values()) {
         const lessons = moduleData.lessons || moduleData.modules?.[0]?.lessons || [];
         
         for (const lessonData of lessons) {
@@ -217,7 +217,7 @@ class ContentMerger {
   }
 
   async mergeQuizzes(enrichedModules: Map<string, EnrichedModule>): Promise<void> {
-    for (const [moduleId, moduleData] of enrichedModules.entries()) {
+    for (const moduleData of enrichedModules.values()) {
       const lessons = moduleData.lessons || moduleData.modules?.[0]?.lessons || [];
       
       for (const lessonData of lessons) {
@@ -246,7 +246,7 @@ class ContentMerger {
             
             this.stats.quizQuestionsAdded += newQuestions.length;
             console.log(`  ✓ Added ${newQuestions.length} quiz questions to ${lessonId}`);
-          } catch (error) {
+          } catch {
             this.stats.warnings.push(`Quiz file not found: ${quizFile}`);
             console.log(`  ⚠ Quiz file not found: ${lessonId}`);
           }
