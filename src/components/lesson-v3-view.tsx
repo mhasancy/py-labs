@@ -41,11 +41,6 @@ import type { LessonSummary } from "@/lib/assessment-contract";
 import lessonData from "../../content/lessons/what-is-python.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
-function cleanHeading(title: string): string {
-  if (!title) return "";
-  return title.replace(/^[\p{Extended_Pictographic}\u{1F7E0}-\u{1F7E4}\u{1F534}]\s*/u, "").trim();
-}
-
 // Shared keyboard-focus affordance for every hand-rolled control on this page
 // (mirrors the focus-visible treatment of the ui.tsx primitives).
 const focusRing =
