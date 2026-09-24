@@ -444,6 +444,7 @@ export async function updateMyProfile(
   formData: FormData,
 ): Promise<FormResult & { requiresConfirmation?: boolean; xpDelta?: number }> {
   const me = await requireUser();
+  if (!await enforceRateLimit("profile", String(me.id))) return { ok: false, message: "Please wait before trying again." };
   const name = normalizeDisplayName(String(formData.get("name") ?? ""));
   const school = String(formData.get("school") ?? "").trim();
   const forceProceed = formData.get("forceProceed") === "1";
