@@ -53,18 +53,21 @@ export default async function PracticePage() {
         <Stat label="Coding exercises" value={STATS.exercises} />
         <Stat label="Topic modules" value={STATS.modules} />
         <Stat
-          label={user ? "You have passed" : "Progress saving"}
-          value={user ? `${totalPassed}/${allExerciseIds.length}` : "Create ID"}
+          label={user ? "You have passed" : "Coding practice"}
+          value={user ? `${totalPassed}/${allExerciseIds.length}` : "Sign in"}
         />
       </section>
 
       {!user ? (
         <Card className="flex flex-col gap-3 border-primary/30 bg-primary/5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-semibold">Practise without a signup wall</h2>
+            <h2 className="flex items-center gap-2 font-semibold">
+              <Lock size={16} aria-hidden="true" /> Sign in to practise
+            </h2>
             <p className="mt-1 text-sm text-muted-fg">
-              Every editor and check works now. A free ID stores passes, attempts,
-              XP and your place across devices.
+              Coding drills and labs need a free ID, which also stores passes,
+              attempts, XP and your place across devices. Lessons, examples and
+              the playground stay open without one.
             </p>
           </div>
           <ButtonLink

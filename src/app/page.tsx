@@ -24,7 +24,7 @@ const HIGHLIGHTS = [
   {
     icon: Play,
     title: "Real Python, in the tab",
-    body: "Every example and exercise runs on CPython 3.14 compiled to WebAssembly. No install, and no signup wall to try it.",
+    body: "Every example, exercise and the playground runs on CPython 3.14 compiled to WebAssembly. No install. Examples and the playground need no account; coding practice needs a free ID.",
   },
   {
     icon: ListChecks,
