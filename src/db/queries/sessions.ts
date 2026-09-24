@@ -10,6 +10,15 @@ import { getUserById } from "./user-record";
 
 /* --------------------------------------------------------------- sessions */
 
+/**
+ * A session unused for this long stops working, whatever its expires_at.
+ * last_seen_at is refreshed at most every five minutes while it is in use, so
+ * an active learner never notices; a stolen cookie that sits unused dies.
+ * Learners must stay signed in through a month away (a 7-day idle limit was
+ * removed for that reason), so the limit is well beyond it.
+ */
+export const SESSION_IDLE_DAYS = 90;
+
 export async function createSession(
   userId: number,
   token: string,
@@ -30,7 +39,8 @@ export async function getSessionUser(token: string): Promise<User | undefined> {
   if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return undefined;
   const hash = sessionTokenHash(token);
   const row = await rawGet<{ user_id: number; created_at: number; last_seen_at: number }>(
-    "SELECT user_id, created_at, last_seen_at FROM sessions WHERE token = ? AND expires_at > ?", hash, now());
+    "SELECT user_id, created_at, last_seen_at FROM sessions WHERE token = ? AND expires_at > ? AND last_seen_at > ?",
+    hash, now(), now() - SESSION_IDLE_DAYS * DAY);
   if (!row) return undefined;
   const user = await getUserById(row.user_id);
   if (!user || user.active !== 1) return undefined;
@@ -98,6 +108,6 @@ export async function deleteOtherSessionsForUser(
 
 export async function pruneExpiredSessions(): Promise<void> {
   await (await getDb()).delete(sessions)
-    .where(sql`expires_at < ${now()}`)
+    .where(sql`expires_at < ${now()} OR last_seen_at < ${now() - SESSION_IDLE_DAYS * DAY}`)
     .run();
 }

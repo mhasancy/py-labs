@@ -39,7 +39,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 describe("User session persistence, progress reset, timer 90%, and bonus XP", () => {
-  it("keeps sessions valid indefinitely and never drops them after long periods", async () => {
+  it("keeps a session through a month of inactivity", async () => {
     const token = "C".repeat(43);
     await queries.createSession(userId, token);
 
@@ -47,7 +47,8 @@ describe("User session persistence, progress reset, timer 90%, and bonus XP", ()
     const user = await queries.getSessionUser(token);
     expect(user?.id).toBe(userId);
 
-    // Simulate 30 days of inactivity (previously dropped at 7 days)
+    // Simulate 30 days of inactivity (previously dropped at 7 days). The idle
+    // limit is SESSION_IDLE_DAYS (90); tests/db/queries/users.test.ts covers it.
     sqlite
       .prepare("UPDATE sessions SET last_seen_at = ? WHERE user_id = ?")
       .run(Date.now() - 30 * 86_400_000, userId);
