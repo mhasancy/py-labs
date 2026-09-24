@@ -29,7 +29,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { CodeCard } from "@/components/code";
-import type { Lesson } from "@/content";
+import type { LessonSummary } from "@/lib/assessment-contract";
 import lessonData from "../../content/lessons/what-is-python.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
@@ -38,7 +38,7 @@ function cleanHeading(title: string): string {
   return title.replace(/^[\p{Extended_Pictographic}\u{1F7E0}-\u{1F7E4}\u{1F534}]\s*/u, "").trim();
 }
 
-export function LessonV2View({ lesson }: { lesson: Lesson }) {
+export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
   const enriched = (lessonData as any).enriched_content || {};
   const workedExamples = enriched.worked_examples || [];
   const pitfalls = enriched.common_pitfalls || [];
@@ -121,9 +121,9 @@ export function LessonV2View({ lesson }: { lesson: Lesson }) {
             <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
-            <div className="mt-2 text-xl font-bold text-foreground">{lesson.quiz.length} Questions</div>
+            <div className="mt-2 text-xl font-bold text-foreground">{lesson.quizCount} Questions</div>
             <div className="text-xs text-muted-fg mt-0.5">
-              +{lesson.quiz.length * 2 + 10} XP Potential
+              +{lesson.quizCount * 2 + 10} XP Potential
             </div>
           </div>
         </div>

@@ -1,18 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowRight, HelpCircle, Lightbulb, RotateCcw } from "lucide-react";
 import { Badge, Button, Card, Field, Select } from "@/components/ui";
 import { QuizPrompt, QuizText } from "@/components/python-code";
 import { cn } from "@/lib/utils";
-import type { QuizQuestion } from "@/content";
+import type { PublicQuestion } from "@/lib/assessment-contract";
+import { revealFlashcardAnswer } from "@/app/actions/learn";
 
 type Deck = {
   id: string;
   title: string;
-  questions: QuizQuestion[];
+  questions: PublicQuestion[];
 };
+
+type CardBack =
+  | { status: "loading" }
+  | { status: "ready"; answer: string; explain: string }
+  | { status: "error"; message: string };
 
 type FlashcardDeckProps = {
   decks: Deck[];
@@ -51,6 +57,7 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
   const [deckId, setDeckId] = useState(ALL_DECKS);
   const [cardIndex, setCardIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [backs, setBacks] = useState<Record<string, CardBack>>({});
 
   const deckQuestions = useMemo(
     () =>
@@ -69,6 +76,31 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
   );
 
   const currentCard = cards[cardIndex];
+  const currentBack = currentCard ? backs[currentCard.id] : undefined;
+
+  /** Fetches a card's answer on first flip; later flips reuse it. */
+  const loadBack = useCallback((questionId: string) => {
+    const existing = backs[questionId];
+    if (existing && existing.status !== "error") return;
+    setBacks((current) => ({ ...current, [questionId]: { status: "loading" } }));
+    void revealFlashcardAnswer(questionId).then(
+      (result) => setBacks((current) => ({
+        ...current,
+        [questionId]: result.ok
+          ? { status: "ready", answer: result.data.answer, explain: result.data.explain }
+          : { status: "error", message: result.message },
+      })),
+      () => setBacks((current) => ({
+        ...current,
+        [questionId]: { status: "error", message: "The answer could not be loaded. Check your connection and flip again." },
+      })),
+    );
+  }, [backs]);
+
+  const flip = useCallback(() => {
+    if (!flipped && currentCard) loadBack(currentCard.id);
+    setFlipped(!flipped);
+  }, [flipped, currentCard, loadBack]);
   const selectedDeck = decks.find((deck) => deck.id === deckId);
   const deckTitle = selectedDeck?.title ?? "All modules";
 
@@ -90,7 +122,7 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
     if ((event.target as HTMLElement).closest("button, a, select, input")) return;
     if (event.key === " " || event.key === "Enter") {
       event.preventDefault();
-      setFlipped((current) => !current);
+      flip();
       return;
     }
     if (event.key === "ArrowRight") {
@@ -107,7 +139,7 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
   /** Tapping anywhere on the card flips it, except on the controls themselves. */
   function handleCardClick(event: React.MouseEvent<HTMLDivElement>) {
     if ((event.target as HTMLElement).closest("button, a, select, input")) return;
-    setFlipped((current) => !current);
+    flip();
   }
 
   if (!currentCard) {
@@ -218,17 +250,29 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
                 <p className="text-[0.7rem] font-bold tracking-[0.2em] text-good uppercase">
                   Correct answer
                 </p>
-                <div className="mt-3 text-xl font-semibold break-words text-fg leading-relaxed sm:text-2xl">
-                  <QuizText text={currentCard.options[currentCard.answer]} />
-                </div>
-                <div className="mt-6 rounded-2xl border border-border/60 bg-bg-subtle/50 p-4">
-                  <p className="text-[0.7rem] font-bold tracking-[0.2em] text-muted-fg uppercase">
-                    Explanation
+                {currentBack?.status === "ready" ? (
+                  <>
+                    <div className="mt-3 text-xl font-semibold break-words text-fg leading-relaxed sm:text-2xl">
+                      <QuizText text={currentBack.answer} />
+                    </div>
+                    <div className="mt-6 rounded-2xl border border-border/60 bg-bg-subtle/50 p-4">
+                      <p className="text-[0.7rem] font-bold tracking-[0.2em] text-muted-fg uppercase">
+                        Explanation
+                      </p>
+                      <div className="mt-2 text-sm leading-relaxed text-muted-fg">
+                        <QuizText text={currentBack.explain} />
+                      </div>
+                    </div>
+                  </>
+                ) : currentBack?.status === "error" ? (
+                  <p role="alert" className="mt-3 text-sm font-medium text-bad" data-testid="text-card-error">
+                    {currentBack.message}
                   </p>
-                  <div className="mt-2 text-sm leading-relaxed text-muted-fg">
-                    <QuizText text={currentCard.explain} />
-                  </div>
-                </div>
+                ) : (
+                  <p role="status" className="mt-3 text-sm text-muted-fg">
+                    Loading answer…
+                  </p>
+                )}
               </div>
             ) : (
               <div
@@ -266,7 +310,7 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
             <Button
               type="button"
               variant="outline"
-              onClick={() => setFlipped((current) => !current)}
+              onClick={flip}
               data-testid="button-flip"
               className="font-medium"
             >
