@@ -163,7 +163,7 @@ class BlockConverter {
    * Split concept_explanation into headings and text blocks.
    * Matches headings (###, ##, #) and converts the markdown underneath to HTML.
    */
-  async convertMarkdownToBlocks(markdown: string, defaultHeading: string = ''): Promise<Block[]> {
+  convertMarkdownToBlocks(markdown: string, defaultHeading: string = ''): Block[] {
     const blocks: Block[] = [];
     if (!markdown || !markdown.trim()) return blocks;
 
@@ -198,7 +198,7 @@ class BlockConverter {
     return blocks;
   }
 
-  async convertSyntaxToBlocks(syntax: string): Promise<Block[]> {
+  convertSyntaxToBlocks(syntax: string): Block[] {
     const blocks: Block[] = [
       { type: 'heading', text: 'Syntax Reference' }
     ];
@@ -216,7 +216,7 @@ class BlockConverter {
     return blocks;
   }
 
-  async convertWorkedExamplesToBlocks(examples: any[]): Promise<Block[]> {
+  convertWorkedExamplesToBlocks(examples: any[]): Block[] {
     const blocks: Block[] = [];
 
     for (const example of examples) {
@@ -257,7 +257,7 @@ class BlockConverter {
     return blocks;
   }
 
-  async convertPitfallsToBlocks(pitfalls: any[]): Promise<Block[]> {
+  convertPitfallsToBlocks(pitfalls: any[]): Block[] {
     const blocks: Block[] = [];
 
     for (const pitfall of pitfalls) {
@@ -303,7 +303,7 @@ class BlockConverter {
     return blocks;
   }
 
-  async convertRealWorldExamplesToBlocks(examples: any[]): Promise<Block[]> {
+  convertRealWorldExamplesToBlocks(examples: any[]): Block[] {
     const blocks: Block[] = [];
 
     for (const example of examples) {
@@ -340,7 +340,7 @@ class BlockConverter {
     return blocks;
   }
 
-  async convertCaseStudyToBlocks(caseStudy: any): Promise<Block[]> {
+  convertCaseStudyToBlocks(caseStudy: any): Block[] {
     if (!caseStudy) return [];
     if (typeof caseStudy === 'string' && caseStudy.trim()) {
       const html = marked.parse(caseStudy) as string;
@@ -363,7 +363,7 @@ class BlockConverter {
     return [];
   }
 
-  async convertTakeawaysToBlocks(takeaways: string[]): Promise<Block[]> {
+  convertTakeawaysToBlocks(takeaways: string[]): Block[] {
     const blocks: Block[] = [
       { type: 'heading', text: 'Key Takeaways' }
     ];
@@ -374,7 +374,7 @@ class BlockConverter {
     return blocks;
   }
 
-  async convertFaqToBlocks(faq: any[]): Promise<Block[]> {
+  convertFaqToBlocks(faq: any[]): Block[] {
     const blocks: Block[] = [
       { type: 'heading', text: 'Frequently Asked Questions' }
     ];
@@ -391,7 +391,7 @@ class BlockConverter {
     return blocks;
   }
 
-  async convertPracticeTasksToBlocks(tasks: any[]): Promise<Block[]> {
+  convertPracticeTasksToBlocks(tasks: any[]): Block[] {
     const blocks: Block[] = [
       { type: 'heading', text: 'Practice Tasks' }
     ];
@@ -424,7 +424,7 @@ class BlockConverter {
   /**
    * Converts structured sections (found in modules 6..11) into blocks.
    */
-  async convertSectionsToBlocks(sections: any[]): Promise<Block[]> {
+  convertSectionsToBlocks(sections: any[]): Block[] {
     const blocks: Block[] = [];
 
     for (const sec of sections) {
@@ -464,7 +464,7 @@ class BlockConverter {
   /**
    * Converts mental model, under-the-hood, and code examples (found in modules 4..6).
    */
-  async convertMentalModelAndInternals(lesson: any): Promise<Block[]> {
+  convertMentalModelAndInternals(lesson: any): Block[] {
     const blocks: Block[] = [];
 
     if (lesson.mental_model) {
@@ -507,7 +507,7 @@ class BlockConverter {
     return blocks;
   }
 
-  async convertLesson(enrichedLesson: EnrichedLesson): Promise<{ id: string; title: string; minutes?: number; keyPoints?: string[]; blocks: Block[] }> {
+  convertLesson(enrichedLesson: EnrichedLesson): { id: string; title: string; minutes?: number; keyPoints?: string[]; blocks: Block[] } {
     const blocks: Block[] = [];
     const enriched = {
       ...(enrichedLesson.enriched_content || {}),
@@ -517,68 +517,68 @@ class BlockConverter {
     // 1. Concept Explanation (Markdown -> Heading + Text blocks)
     const hasLadder = enriched.concept_explanation && enriched.concept_explanation.includes('🟢 Foundation');
     if (enriched.concept_explanation && enriched.concept_explanation.length > 200) {
-      const conceptBlocks = await this.convertMarkdownToBlocks(enriched.concept_explanation);
+      const conceptBlocks = this.convertMarkdownToBlocks(enriched.concept_explanation);
       blocks.push(...conceptBlocks);
     }
 
     // 2. Mental Model & Under the Hood (if present and not already unified in ladder)
     if (!hasLadder && (enriched.mental_model || enriched.what_happens_under_the_hood || enriched.code_examples)) {
-      const internalBlocks = await this.convertMentalModelAndInternals(enriched);
+      const internalBlocks = this.convertMentalModelAndInternals(enriched);
       blocks.push(...internalBlocks);
     }
 
     // 3. Sections (if present and not already unified in ladder)
     if (!hasLadder && enriched.sections && Array.isArray(enriched.sections) && enriched.sections.length > 0) {
-      const sectionBlocks = await this.convertSectionsToBlocks(enriched.sections);
+      const sectionBlocks = this.convertSectionsToBlocks(enriched.sections);
       blocks.push(...sectionBlocks);
     }
 
     // 4. Syntax Reference
     if (enriched.syntax_reference) {
-      const syntaxBlocks = await this.convertSyntaxToBlocks(enriched.syntax_reference);
+      const syntaxBlocks = this.convertSyntaxToBlocks(enriched.syntax_reference);
       blocks.push(...syntaxBlocks);
     }
 
     // 5. Worked Examples
     if (enriched.worked_examples && enriched.worked_examples.length > 0) {
-      const exampleBlocks = await this.convertWorkedExamplesToBlocks(enriched.worked_examples);
+      const exampleBlocks = this.convertWorkedExamplesToBlocks(enriched.worked_examples);
       blocks.push(...exampleBlocks);
     }
 
     // 6. Common Pitfalls
     if (enriched.common_pitfalls && enriched.common_pitfalls.length > 0) {
-      const pitfallBlocks = await this.convertPitfallsToBlocks(enriched.common_pitfalls);
+      const pitfallBlocks = this.convertPitfallsToBlocks(enriched.common_pitfalls);
       blocks.push(...pitfallBlocks);
     }
 
     // 7. Real-World Examples
     if (enriched.real_world_examples && enriched.real_world_examples.length > 0) {
-      const realWorldBlocks = await this.convertRealWorldExamplesToBlocks(enriched.real_world_examples);
+      const realWorldBlocks = this.convertRealWorldExamplesToBlocks(enriched.real_world_examples);
       blocks.push(...realWorldBlocks);
     }
 
     // 8. Industry Case Study
     if (enriched.industry_case_study) {
-      const caseStudyBlocks = await this.convertCaseStudyToBlocks(enriched.industry_case_study);
+      const caseStudyBlocks = this.convertCaseStudyToBlocks(enriched.industry_case_study);
       blocks.push(...caseStudyBlocks);
     }
 
     // 9. Key Takeaways
     const takeaways = enriched.key_takeaways || enriched.keyTakeaways;
     if (takeaways && takeaways.length > 0) {
-      const takeawayBlocks = await this.convertTakeawaysToBlocks(takeaways);
+      const takeawayBlocks = this.convertTakeawaysToBlocks(takeaways);
       blocks.push(...takeawayBlocks);
     }
 
     // 10. FAQ
     if (enriched.faq && enriched.faq.length > 0) {
-      const faqBlocks = await this.convertFaqToBlocks(enriched.faq);
+      const faqBlocks = this.convertFaqToBlocks(enriched.faq);
       blocks.push(...faqBlocks);
     }
 
     // 11. Practice Tasks
     if (enriched.practice_tasks && enriched.practice_tasks.length > 0) {
-      const taskBlocks = await this.convertPracticeTasksToBlocks(enriched.practice_tasks);
+      const taskBlocks = this.convertPracticeTasksToBlocks(enriched.practice_tasks);
       blocks.push(...taskBlocks);
     }
 
@@ -668,7 +668,7 @@ class BlockConverter {
         const lessonId = enrichedLesson.lesson_id || (enrichedLesson as any).id;
         console.log(`  Converting ${lessonId}...`);
 
-        const convertedLesson = await this.convertLesson(enrichedLesson);
+        const convertedLesson = this.convertLesson(enrichedLesson);
 
         // Find and update the lesson in module data
         const lessonIndex = moduleData.lessons.findIndex(

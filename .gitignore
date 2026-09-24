@@ -44,3 +44,7 @@ runner/public/pyodide/
 runner/vendor/
 
 artifacts/
+
+# Production data exports (learner PII) must live in access-controlled operator
+# storage, never in the repository.
+backups/

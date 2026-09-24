@@ -54,6 +54,20 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/require-await": "off",
     },
   },
+  {
+    // Offline curriculum-authoring scripts transform hand-written enriched JSON
+    // that has no fixed schema. They never run in the app or the Worker, and
+    // their output is sanitized and checked when the bundle is built. Only
+    // `any` is relaxed here; every promise rule above still applies.
+    files: [
+      "script/apply-ladder-learning.ts",
+      "script/convert-enriched-to-blocks.ts",
+      "script/merge-enriched.ts",
+    ],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

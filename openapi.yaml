@@ -1198,7 +1198,7 @@ x-next-server-actions:
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/admin.ts
   name: approveRecovery
-  arguments: (requestId)
+  arguments: (requestId, reference)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/admin.ts
@@ -1441,6 +1441,21 @@ x-next-server-actions:
 - module: src/app/actions/learn.ts
   name: updateDailyGoal
   arguments: (goal:integer1..10)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: revealExerciseHint
+  arguments: (exerciseId, index)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: revealExerciseSolution
+  arguments: (exerciseId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: revealFlashcardAnswer
+  arguments: (questionId)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/learn.ts

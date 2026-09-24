@@ -32,7 +32,7 @@ async function adminBudget(meId: number): Promise<{ ok: false; message: string }
   }
   return null;
 }
-import { ADMIN_APPROVAL_TTL_MS, placeholderEmail } from "@/lib/recovery";
+import { ADMIN_APPROVAL_TTL_MS, normalizeAdminRecoveryReference, placeholderEmail } from "@/lib/recovery";
 
 /** Admins may not lock themselves out of their own console. */
 function guardSelf(
@@ -217,24 +217,35 @@ export type AdminRecoveryDecision =
 
 /**
  * Approves one pending browser-bound request. The learner's requesting browser
- * becomes eligible to reset; the administrator never handles a secret code.
+ * becomes eligible to reset. The reference is not secret; it binds approval to
+ * the browser of the person the administrator actually verified, because anyone
+ * can file a request for a username.
  */
 export async function approveRecovery(
   requestId: number,
+  reference: string,
 ): Promise<AdminRecoveryDecision> {
   const me = await requireAdmin();
   await requireRecentAuthentication();
   const limited = await adminBudget(me.id);
   if (limited) return limited;
+  const referencePrefix = normalizeAdminRecoveryReference(String(reference ?? ""));
+  if (!referencePrefix) {
+    return {
+      ok: false,
+      message: "Enter the 8-character reference code shown in the learner's browser.",
+    };
+  }
   const approved = await approveAdminRecoveryRequest(
     requestId,
     me.id,
     ADMIN_APPROVAL_TTL_MS,
+    referencePrefix,
   );
   if (!approved) {
     return {
       ok: false,
-      message: "That request is no longer pending. Refresh the queue.",
+      message: "Not approved: the request is no longer pending or the reference code does not match. Ask the learner for the code in their browser and refresh the queue.",
     };
   }
   await logActivity(me.id, "admin-recovery-approve", String(requestId));
