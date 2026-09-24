@@ -154,7 +154,7 @@ test("signed out, quiz marks are not saved and the page says why", async ({
 });
 
 test("a missed quiz question becomes a review card", async ({ page }) => {
-  await signUp(page, uniqueUsername("review"), GOOD_PASSWORD, "Review Learner");
+  await signUp(page, uniqueUsername("review"), GOOD_PASSWORD, "Nadia Karim");
   await page.goto(LESSON);
   await playQuiz(page);
 

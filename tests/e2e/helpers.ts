@@ -47,7 +47,7 @@ export async function signUp(
   page: Page,
   username: string,
   password: string,
-  name = "Test Learner",
+  name = "Maria Garcia",
 ): Promise<void> {
   await page.goto("/signup");
   await page.getByTestId("input-username").fill(username);
@@ -58,8 +58,23 @@ export async function signUp(
   await expect(page.getByTestId("text-no-recovery")).toBeVisible();
 }
 
-/** Sign-up asks for a first and a last name; the form joins them into `name`. */
+/**
+ * Production trusts only Cloudflare's edge-supplied CF-Connecting-IP. Every
+ * browser test otherwise shares one address, so the per-IP sign-up budget
+ * (10 per hour) would refuse most test accounts. Give each new visitor its
+ * own synthetic address from the documentation range 198.18.0.0/15.
+ */
+export async function assignFreshEdgeAddress(page: Page): Promise<void> {
+  const [a, b, c] = crypto.getRandomValues(new Uint8Array(3));
+  await page.setExtraHTTPHeaders({ "cf-connecting-ip": `198.${18 + (a & 1)}.${b}.${c}` });
+}
+
+/**
+ * Sign-up asks for a first and a last name; the form joins them into `name`.
+ * Each sign-up form is a new visitor, so this also assigns a fresh edge address.
+ */
 export async function fillFullName(page: Page, fullName: string): Promise<void> {
+  await assignFreshEdgeAddress(page);
   const [first, ...rest] = fullName.trim().split(/\s+/);
   await page.getByTestId("input-name").fill(first);
   await page.getByTestId("input-name-last").fill(rest.join(" ") || "Learner");
