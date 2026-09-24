@@ -11,8 +11,9 @@ assistive-technology usability (see `AGENTS.md`).
 
 **BLOCKED at audit time.** Four release blockers were found (F001–F004), and
 typecheck and lint failed on the audited HEAD. Phases 0–3 of the remediation
-have since fixed F001–F006, F008, F010, F012, F014, F015 and F017, and
-partly fixed F011 and F020. The F001 history purge was force-pushed on
+have since fixed F001–F006, F008, F010–F012, F014, F015 and F017, and
+partly fixed F020. The owner accepted the 100,000-round PBKDF2 work factor
+(F009, D-15); its hosted probe is still an operator step. The F001 history purge was force-pushed on
 2026-09-24; GitHub Support must still purge cached PR refs. Release still
 requires green CI on the deployed branch and the operator gates in
 `docs/DEPLOYMENT_CHECKLIST.md` (0 of 80 checked at audit time).
@@ -29,12 +30,12 @@ requires green CI on the deployed branch and the operator gates in
 | F006 | MEDIUM | Lesson un-complete/re-complete farms the `lesson_timer` XP | `src/db/queries/learning.ts:64-65`, `src/lib/xp/service.ts:275-289` | **Fixed** (`77fd1b0`). `lesson_timer` XP is inserted conditionally, once per learner and lesson. |
 | F007 | MEDIUM | Migration 0022 `backup_*` tables keep erased learners' data (no FK/cascade) | `migrations/0022_backup_and_reset_progress.sql:8-23` | Open (needs a new migration after an archive decision) |
 | F008 | MEDIUM | Crumbs JSON-LD does not escape `<`; a display name can inject markup into the admin learner page (CSP blocks script) | `src/components/crumbs.tsx:33` | **Fixed** (`f97294f`). Breadcrumb JSON-LD escapes `<`, `>` and `&`. |
-| F009 | MEDIUM | PBKDF2 at 100,000 in production; the "validated" value is self-attested in config | `wrangler.jsonc:23-24,73-74` | Open (needs hosted probe + recorded acceptance) |
+| F009 | MEDIUM | PBKDF2 at 100,000 in production; the "validated" value is self-attested in config | `wrangler.jsonc:23-24,73-74` | **Accepted by owner** (D-15, 2026-09-24). 100,000 rounds stay; a fresh local workerd probe supports 600,000 (88 ms) and 100,000 (14 ms). Still required: `pnpm password:probe --url` against a temporary hosted probe Worker, recorded before the attestation is treated as hosted evidence. |
 | F010 | MEDIUM | 10-year sessions, no idle timeout or rotation. `docs/IMPLEMENTATION_AUTH.md` claimed 30-day/7-day learner and 8-hour/30-minute operator expiry, which never existed in code; `46d788c` raised `SESSION_DAYS` from 30 to 3650. | `src/lib/session.ts:30` | **Fixed** (`4e1ded9`). A session idle for 90 days is refused and pruned. The limit is longer than a month because learners must stay signed in through a month away. The 3,650-day absolute lifetime is unchanged. |
-| F011 | MEDIUM | OAuth state cookie not `__Host-`; link mode not bound to the session; HSTS lacks `includeSubDomains` | `src/app/api/auth/google/route.ts:48-58`, `next.config.ts:31` | **Partly fixed** (`fa808b6`). The state cookie is `__Host-` in production, and link mode is bound to the starting session. HSTS `includeSubDomains` awaits owner confirmation that every subdomain serves HTTPS. |
+| F011 | MEDIUM | OAuth state cookie not `__Host-`; link mode not bound to the session; HSTS lacks `includeSubDomains` | `src/app/api/auth/google/route.ts:48-58`, `next.config.ts:31` | **Fixed** (`fa808b6`, `cb0a2a6`). The state cookie is `__Host-` in production, and link mode is bound to the starting session. HSTS sends `includeSubDomains` after the owner confirmed every `mahadi.net` subdomain serves HTTPS. |
 | F012 | MEDIUM | CI never ran on the deployed branch and skipped security/integration/type-drift/audit gates | `.github/workflows/ci.yml` | **Fixed.** CI runs on `production-hardening` with the added gates, and lint passes. |
 | F013 | MEDIUM | Rollback scripts destructive or broken against current schema (0011, 0015, 0016, 0022) | `migrations/rollback/*` | Open |
-| F014 | LOW | Check-then-write XP races (name reward/penalty); non-atomic claim + event pairs | `src/lib/xp/service.ts` | **Fixed** (`8579bb2`). The meaningful-name reward is claimed in one conditional upsert, and `updateMyProfile` has a `profile` rate budget. The -5 XP/day name penalty (`applyDailyNamePenalties`) is never called, so it is not applied at all, although the UI mentions it. |
+| F014 | LOW | Check-then-write XP races (name reward/penalty); non-atomic claim + event pairs | `src/lib/xp/service.ts` | **Fixed** (`8579bb2`). The meaningful-name reward is claimed in one conditional upsert, and `updateMyProfile` has a `profile` rate budget. The -5 XP/day name penalty was never called; hourly maintenance now applies it once per UTC day in one atomic batch (`70540af`). |
 | F015 | LOW | Rate-limit account keys use raw identity aliases; SMS path charges IP/global buckets twice | `src/lib/rate-limit.ts` | **Fixed** (`34f3271`). Identity budgets are keyed on the resolved account, and the destination-number SMS limit no longer charges the IP and global budgets twice. Lockout by exhausting one account's budget is inherent to per-account limits and remains. |
 | F016 | LOW | XP ledger gaps (quiz/lesson XP not in `user_xp_events`); per-row leaderboard SUM over full history | `src/db/queries/analytics.ts:166` | Open |
 | F017 | LOW | Downloads keep active MIME types; ETag exposes storage key | `src/app/api/files/[id]/route.ts:18-19` | **Fixed** (`9b430e3`). HTML, XHTML and SVG downloads are served as `application/octet-stream`, and the ETag is a digest of the object key. |
