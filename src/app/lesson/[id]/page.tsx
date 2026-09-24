@@ -1,4 +1,4 @@
-import { publicQuestion } from "@/lib/assessment-contract";
+import { lessonSummary, publicQuestion } from "@/lib/assessment-contract";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import {
@@ -104,7 +104,7 @@ export default async function LessonPage({
         />
 
         <div className="mt-6">
-          <LessonV3View lesson={lesson} />
+          <LessonV3View lesson={lessonSummary(lesson)} />
         </div>
 
         {lesson.practice ? (
@@ -130,7 +130,7 @@ export default async function LessonPage({
           exerciseEarnedXp={exerciseState?.xpEarned}
           exerciseInitialStatus={exerciseState?.status}
           requiredMinutes={lesson.minutes}
-          questions={user ? lesson.quiz.map(publicQuestion) : lesson.quiz}
+          questions={lesson.quiz.map(publicQuestion)}
           quizBest={
             quizBest ? { best: quizBest.best, total: quizBest.total } : null
           }
@@ -188,7 +188,7 @@ export default async function LessonPage({
         />
 
         <div className="mt-6">
-          <LessonV2View lesson={lesson} />
+          <LessonV2View lesson={lessonSummary(lesson)} />
         </div>
 
         {lesson.practice ? (
@@ -214,7 +214,7 @@ export default async function LessonPage({
           exerciseEarnedXp={exerciseState?.xpEarned}
           exerciseInitialStatus={exerciseState?.status}
           requiredMinutes={lesson.minutes}
-          questions={user ? lesson.quiz.map(publicQuestion) : lesson.quiz}
+          questions={lesson.quiz.map(publicQuestion)}
           quizBest={
             quizBest ? { best: quizBest.best, total: quizBest.total } : null
           }
@@ -371,7 +371,7 @@ export default async function LessonPage({
         exerciseEarnedXp={exerciseState?.xpEarned}
         exerciseInitialStatus={exerciseState?.status}
         requiredMinutes={lesson.minutes}
-        questions={user ? lesson.quiz.map(publicQuestion) : lesson.quiz}
+        questions={lesson.quiz.map(publicQuestion)}
         quizBest={
           quizBest ? { best: quizBest.best, total: quizBest.total } : null
         }

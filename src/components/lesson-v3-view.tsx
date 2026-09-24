@@ -37,7 +37,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { CodeCard } from "@/components/code";
-import type { Lesson } from "@/content";
+import type { LessonSummary } from "@/lib/assessment-contract";
 import lessonData from "../../content/lessons/what-is-python.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
@@ -73,7 +73,7 @@ function renderCodePills(text: string): React.ReactNode {
   });
 }
 
-export function LessonV3View({ lesson }: { lesson: Lesson }) {
+export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
   const enriched = (lessonData as any).enriched_content || {};
   const workedExamples = enriched.worked_examples || [];
   const pitfalls = enriched.common_pitfalls || [];
@@ -478,10 +478,10 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
-              {lesson.quiz.length} Questions
+              {lesson.quizCount} Questions
             </div>
             <div className="text-xs text-muted-fg mt-0.5">
-              +{lesson.quiz.length * 2 + 10} XP Potential
+              +{lesson.quizCount * 2 + 10} XP Potential
             </div>
           </div>
         </div>
@@ -2422,7 +2422,7 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
               <Zap size={13} className="text-amber-500" />
-              <span>+{lesson.quiz.length * 2 + 10} XP Reward</span>
+              <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
