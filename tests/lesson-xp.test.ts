@@ -225,3 +225,47 @@ describe("worked-example XP (F005)", () => {
     expect(second).toMatchObject({ ok: true, data: { awarded: false, xpAwarded: 0 } });
   });
 });
+
+describe("module lab lock", () => {
+  it("refuses a lab until the module's lessons and lesson quizzes are done", async () => {
+    const { getModule } = await import("@/content");
+    const { LAB_LOCKED_MESSAGE } = await import("@/lib/practice-lock");
+    const basics = getModule("basics")!;
+    const lab = basics.practice!.labs[0];
+    const submission = {
+      lessonId: `practice:${lab.id}`,
+      code: "print('x')",
+      reportedOutput: lab.expectedOutput,
+      hintsUsed: 0,
+      solutionViewed: false,
+    };
+    const labRecord = () => sqlite
+      .prepare("SELECT status FROM user_exercise_records WHERE user_id = ? AND exercise_id = ?")
+      .get(testUser.id, submission.lessonId);
+
+    expect(await learn.submitExercise(submission)).toEqual({ ok: false, message: LAB_LOCKED_MESSAGE });
+    expect(labRecord()).toBeUndefined();
+
+    const now = Date.now();
+    for (const lesson of basics.lessons) {
+      sqlite.prepare(
+        `INSERT INTO lesson_progress (user_id, lesson_id, module_id, viewed_at, completed, completed_at)
+         VALUES (?, ?, ?, ?, 1, ?)
+         ON CONFLICT(user_id, lesson_id) DO UPDATE SET completed = 1, completed_at = excluded.completed_at`,
+      ).run(testUser.id, lesson.id, basics.id, now, now);
+    }
+    // Lessons alone are not enough: every lesson quiz needs a verified attempt.
+    expect(await learn.submitExercise(submission)).toEqual({ ok: false, message: LAB_LOCKED_MESSAGE });
+
+    for (const lesson of basics.lessons) {
+      sqlite.prepare(
+        `INSERT INTO learning_quiz_best (user_id, scope, target_id, best_score, total, perfect, attempts)
+         VALUES (?, 'lesson', ?, 5, 10, 0, 1)
+         ON CONFLICT(user_id, scope, target_id) DO NOTHING`,
+      ).run(testUser.id, lesson.id);
+    }
+    const unlocked = await learn.submitExercise(submission);
+    expect(unlocked.ok).toBe(true);
+    expect(labRecord()).toEqual({ status: "solved" });
+  });
+});

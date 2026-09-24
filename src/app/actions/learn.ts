@@ -18,7 +18,7 @@ import {
   progressSchema,
 } from "@/lib/scoring";
 import type { ActionResult, ProgressSnapshot } from "@/lib/scoring";
-import { markLessonViewed, logActivity, syncAchievements, saveNote, toggleBookmark } from "@/db/queries/learning";
+import { markLessonViewed, logActivity, syncAchievements, saveNote, toggleBookmark, lessonsAndQuizzesComplete } from "@/db/queries/learning";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { setDailyGoal } from "@/db/queries/users";
 import type { BookmarkKind } from "@/db/queries/learning";
@@ -37,7 +37,8 @@ import {
   recordExerciseSolutionReveal,
   recordWorkedExampleRun,
 } from "@/lib/xp/service";
-import { exerciseDifficulty, findExercise } from "@/lib/exercise-projection";
+import { exerciseDifficulty, findExercise, labModule } from "@/lib/exercise-projection";
+import { LAB_LOCKED_MESSAGE } from "@/lib/practice-lock";
 import {
   ONE_TIME_REWARDS,
   type OneTimeRewardKey,
@@ -102,6 +103,12 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
       reportedOutput?: string;
       solutionViewed?: boolean;
     };
+    // A module lab stays locked until that module's lessons and lesson quizzes
+    // are done; the pages only hide it, so the rule is enforced here too.
+    const lockedBy = typeof raw.lessonId === "string" ? labModule(raw.lessonId) : undefined;
+    if (lockedBy && !await lessonsAndQuizzesComplete(me.id, lockedBy.lessons.map((lesson) => lesson.id))) {
+      return { ok: false, message: LAB_LOCKED_MESSAGE };
+    }
     // recordPractice validates the payload shape and exercise id first. The
     // difficulty (and so the XP value) is curriculum-owned; any client value is
     // ignored, and hint/solution reveals recorded by the server still apply.
