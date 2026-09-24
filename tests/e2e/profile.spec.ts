@@ -55,10 +55,11 @@ test("a new display name is saved and used everywhere the learner is named", asy
 test("a display name that is only padding is refused", async ({ page }) => {
   await signUp(page, uniqueUsername("padded"), GOOD_PASSWORD);
 
-  // Five characters as far as the input's minlength is concerned, one character
-  // once the server trims it. The check has to happen after trimming.
-  await page.getByTestId("input-last-name").fill("");
+  // Each part is five characters as far as the inputs' minlength is concerned,
+  // but only "A B" once the server trims it. The check has to happen after
+  // trimming.
   await page.getByTestId("input-first-name").fill("  a  ");
+  await page.getByTestId("input-last-name").fill("  b  ");
   await page.getByTestId("button-save-profile").click();
   await expect(page.getByTestId("text-profile-status")).toContainText(
     /Names are 4–30 characters/i,
