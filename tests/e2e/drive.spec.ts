@@ -429,5 +429,6 @@ test("archives, macro documents and web files upload but are only ever served as
   });
   await page.getByTestId("button-upload").click();
   await expect(page.getByTestId("text-upload-status")).toHaveAttribute("role", "alert");
+  await expect(page.getByTestId("text-upload-status")).toContainText("Executable programs cannot be uploaded");
   await expect(page.locator('[data-testid^="file-row-"]')).toHaveCount(before);
 });
