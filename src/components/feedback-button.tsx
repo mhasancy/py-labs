@@ -47,7 +47,6 @@ export function FeedbackButton() {
   useEffect(() => {
     if (open) {
       document.body.setAttribute("data-feedback-open", "true");
-      messageRef.current?.focus();
     } else {
       document.body.removeAttribute("data-feedback-open");
     }
@@ -117,6 +116,14 @@ export function FeedbackButton() {
           sideOffset={12}
           style={{ zoom: "calc(1 / var(--font-scale, 1))" }}
           className="w-80 max-w-[calc(100vw-2rem)] max-h-[85vh] overflow-y-auto p-4 rounded-xl border border-border/80 bg-card/95 backdrop-blur-xl shadow-xl z-50"
+          // The portal mounts after `open` commits, so an effect cannot reach the
+          // textarea yet. Replace Radix's default first-tabbable focus (the Close
+          // button) so keyboard users can type straight away.
+          onOpenAutoFocus={(event) => {
+            if (!messageRef.current) return;
+            event.preventDefault();
+            messageRef.current.focus();
+          }}
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               event.stopPropagation();
