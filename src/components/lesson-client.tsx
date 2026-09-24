@@ -21,7 +21,7 @@ import { touchLesson, submitExercise } from "@/app/actions/learn";
 import { useXpTimer } from "@/hooks/use-xp-timer";
 import { XpTimerBanner } from "@/components/xp-timer-banner";
 import { emitXpToast } from "@/components/xp-toast";
-import type { Exercise } from "@/content";
+import type { ClientExercise } from "@/lib/exercise-projection";
 import type { PublicQuestion } from "@/lib/assessment-contract";
 
 type Props = {
@@ -29,7 +29,7 @@ type Props = {
   lessonTitle: string;
   moduleId: string;
   signedIn: boolean;
-  exercise?: Exercise;
+  exercise?: ClientExercise;
   exercisePassed: boolean;
   exerciseEarnedXp?: number;
   exerciseInitialStatus?: string;
