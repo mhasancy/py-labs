@@ -2,6 +2,21 @@
 
 Audit reference: §9 deployment/recovery and §11 documentation drift. See [MIGRATION_RUNBOOK.md](MIGRATION_RUNBOOK.md) for the original security rollout. A Worker rollback changes executable code; it never reverses D1 migrations or R2 objects.
 
+## Rollback script status (audit F013, 2026-09-24)
+
+Each inverse in `migrations/rollback/` was run against a scratch database with every migration through 0025 applied, followed by an XP event insert and a user insert. Only the index-only inverses are safe on the current schema.
+
+| Script | Result on the current schema | Status |
+|---|---|---|
+| `0011_database_scaling.sql` | Runs, then every XP event fails: `no such table: main.user_learning_stats`. It drops the only XP store. | **Unsafe. Do not run.** |
+| `0014_performance_indexes.sql` | Runs; XP events and sign-ups still work. | Safe (index-only). |
+| `0015_summary_tables.sql` | Runs, then every XP event fails: `no such table: main.user_daily_activity`. The 0018 XP trigger writes the tables it drops. | **Unsafe. Do not run.** |
+| `0016_read_budget.sql` | Runs, but drops `playground_runs`, which 0018 rebuilt and all current code reads. | **Unsafe. Do not run.** |
+| `0022_restore_progress.sql` | Deleted. It emptied each progress table and then failed partway (`table user_learning_stats has 12 columns but 13 values were supplied`), and it would also reinsert erased learners' data and verified attempts that `verified_quiz_guard` rejects. Migration 0026 drops the `backup_*` tables it read (audit F007). | **Removed.** |
+| `0025_performance_indexes_2.sql` | Runs; XP events and sign-ups still work. | Safe (index-only). |
+
+On this schema, recover by repairing forward: write a new numbered migration, rehearse it on a restricted copy, and restore data only through the process in "Data recovery after rollback" below. The unsafe scripts stay in the repository as history, with a warning header, and must not be used on a database past the migration they invert.
+
 ## Current sequence and naming
 
 Apply existing `0001`–`0013` unchanged, then `0014_performance_indexes.sql`, `0015_summary_tables.sql`, `0016_read_budget.sql`, `0017_quiz_xp_awards.sql`, `0018_xp_and_timers.sql`, `0019_quiz_indexes_and_rewards.sql`, `0020_user_font_preferences.sql`, `0021_clear_previous_notifications.sql`, `0022_backup_and_reset_progress.sql`, `0023_force_name_change.sql`, `0024_first_attempt_quiz_xp.sql` and `0025_performance_indexes_2.sql`, in that order. The requested P2 names `0010_performance_indexes.sql` and `0011_summary_tables.sql` would collide with deployed storage/scaling migrations. They are deliberately numbered 0014/0015. Do not rename old files or edit migration tracking records to make numbers match a prompt.
