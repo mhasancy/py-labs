@@ -11,7 +11,7 @@ Run on branch `claude/tender-wozniak-d47myk`, based on `08526b3`, with Node 22.2
 | Baseline at `08526b3`: `pnpm test` | 770 tests in 101 files passed. |
 | `pnpm typecheck` | **Passed** after the `LessonV3View` field fix. |
 | `pnpm cf:types:check` | **Passed** after regenerating `cloudflare-env.d.ts` from a clean checkout. It failed at baseline because the committed types included local env-file names. |
-| `pnpm lint --max-warnings=0` | **Failed, unchanged from baseline**: 61 errors and 17 warnings. They are in `script/convert-enriched-to-blocks.ts`, `script/apply-ladder-learning.ts` and `script/merge-enriched.ts` (`no-explicit-any`, `require-await`), plus one unused variable each in `lesson-v3-view.tsx` and `active-timer-bar.tsx`. None are in files this change touched. CI stays red on lint until they are fixed. |
+| `pnpm lint --max-warnings=0` | **Passed** (0 errors, 0 warnings) after the three authoring scripts' converters were made synchronous, `no-explicit-any` was scoped off for those scripts only, and the two unused variables were removed. |
 | `pnpm test` | **779 tests in 102 files passed.** New coverage: the answer-key boundary (guest lesson pages and flashcards pass no answers, explanations, solutions or hints to client components), exercise XP authority (client difficulty ignored; server-recorded hints and solution reveals enforced) and recovery reference binding (a look-alike browser request cannot collect approval). |
 | `pnpm test:security` | **255 tests in 17 files passed.** |
 | `pnpm test:integration` | **102 tests in 14 files passed.** |
@@ -20,7 +20,31 @@ Run on branch `claude/tender-wozniak-d47myk`, based on `08526b3`, with Node 22.2
 | `pnpm docs:validate` | **Passed.** |
 | `pnpm audit:deps` | **Passed**: no known vulnerabilities at `high` or above at run time. |
 | `pnpm build:cf` + `pnpm verify:bundle` | **Passed**: 1697 files; no native addon, S3 client or R2 credential path. |
-| `pnpm test:worker`, `test:e2e`, `test:a11y`, `test:runner`, `scan:secrets` | **Not run.** `test:worker` performs a Wrangler deploy dry run, which was excluded by the audit's no-deploy rule. The browser suites and the pinned scanners were not run in this session. `tests/e2e/accounts.spec.ts` was updated for the recovery reference code but has not been executed. |
+| `pnpm test:worker` | **Passed**: all 15 native Worker checks. Nothing was deployed. |
+| `pnpm scan:secrets` (current source) | **Passed**: 0 findings with pinned gitleaks 8.30.1 and TruffleHog 3.97.4 (`--no-verification`). Four Miro matches in the committed Lighthouse report are listed by content hash in `REVIEWED_FALSE_POSITIVES`. |
+| `python3 script/scan-secrets.py --history` | **Failed on historical revisions only: 49 findings, none of them a live credential.** It was run on the rewritten history described in the next row. Triage by location, from a deduplicated gitleaks rerun:
+- 30 lines of SHA-256 file digests in `RELEASE_SHA256.json`;
+- one line of digests in `graphify-out/cache/stat-index.json`, which TruffleHog also reported as ProtocolsIO;
+- 2 fixed hex test tokens in `tests/session-token-hash.test.ts`;
+- 3 lines with hard-coded password fallbacks in old revisions: the e2e admin fixture and the seed script's admin default from `07849d4`. Operator action: confirm the production admin password is not that seed default, and rotate it if unsure. |
+| F001 history purge (rehearsed, not pushed) | `git filter-repo --invert-paths --path backups/ --path script/generate-pre-reset-backup.mjs` over `production-hardening` (`bbfb09d`) and this branch keeps 96 commits. Each tip tree is identical to the original minus those paths. A per-blob sweep of all 2,406 blobs found 0 learner email addresses, 0 learner names and 0 of the 11 removed blobs; the only personal data left is the operator's own address and name. The force-push has not been made. After it, collaborators must re-clone and GitHub Support must purge `refs/pull/1/head` and cached views. |
+| `test:e2e`, desktop project (Chromium build 1194 via a local `executablePath` override; `cdn.jsdelivr.net` blocked by the session network policy) | **Incomplete: 32 passed, 17 failed, 1 interrupted, 1 skipped and 74 did not run** out of 125. The run was stopped at test 50 because the remaining runner-dependent tests could only time out. Passing tests include admin-assisted recovery with the reference code (F002), password and SMS-code recovery, and the flashcard reveal (F003). Failures are listed below. |
+| `test:a11y`, `test:runner`, `test:e2e` mobile project | **Not run.** The Python runner needs the pinned Pyodide assets from `cdn.jsdelivr.net`, which the session network policy blocks. |
+
+E2E failures by cause (desktop run, plus the earlier accounts/learning/profile subset run):
+
+- **Runner unavailable in this session (4):** three `embedding.spec.ts` tests and one `execution-smoothness.spec.ts` test time out waiting for the runner frame. They say nothing about the product.
+- **Test drift, name rules (6):** every `admin.spec.ts` failure. The tests sign learners up with a name derived from the username, which contains digits, and the name validator now rejects digits.
+- **Test drift, copy and layout (at least 6):**
+  - the up-next title is now "What is Python and Why Learn It?" (`accounts.spec.ts:31` and the learning subset);
+  - the drive heading is now "PyLabs Drive", and the admin storage page no longer shows "Storage used" (`drive.spec.ts:65`, `:325`);
+  - guest quizzes are now locked (learning subset);
+  - the phone-remove status element is gone (`accounts.spec.ts:244`).
+- **Upload fixtures not attached (2):** `drive.spec.ts:256` and `:390` report "Choose a file.", so the file never reached the picker. This is likely drift in the picker markup; it was not investigated further.
+- **Needs investigation, possibly product behavior (3):**
+  - The feedback textbox is not focused when the panel opens (`accessibility-security.spec.ts:3`).
+  - The storage meter shows 0 B straight after a delete, although the test expects capacity to stay reserved until background cleanup (`drive.spec.ts:149`).
+  - Sign-in with `next` lands on `/dashboard` instead of the requested page (learning subset), even though the server action honors `next`.
 
 This is local evidence only. It does not show hosted capacity, D1 Row Metrics, replication, alert delivery or assistive-technology behavior.
 
