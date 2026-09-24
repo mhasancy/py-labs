@@ -1,4 +1,18 @@
 /**
+ * A body the upload stream refused. `userMessage` is safe to show: storage
+ * backends may not propagate the stream's own error, so callers learn about a
+ * refusal through `onRefused` rather than by inspecting what the write threw.
+ */
+export class UploadRefused extends Error {
+  constructor(message: string, readonly userMessage: string) {
+    super(message);
+    this.name = "UploadRefused";
+  }
+}
+
+const SIZE_MISMATCH = "The upload did not match its declared size. Try again.";
+
+/**
  * Enforce the declared byte length without decoding binary documents or archives.
  * Reject recognizable executable prefixes; this is not malware/format validation.
  * The caller must authorize the extension and reserve capacity before consumption.
@@ -6,6 +20,7 @@
 export function boundedUploadStream(
   source: ReadableStream<Uint8Array>,
   expectedBytes: number,
+  onRefused?: (refusal: UploadRefused) => void,
 ): ReadableStream<Uint8Array> {
   if (!Number.isSafeInteger(expectedBytes) || expectedBytes < 1) {
     throw new Error("Upload length must be a positive safe integer");
@@ -16,17 +31,24 @@ export function boundedUploadStream(
   const prefix = new Uint8Array(4);
   let prefixSize = 0;
   let prefixReleased = false;
+  const refuse = (message: string, userMessage: string): never => {
+    const refusal = new UploadRefused(message, userMessage);
+    onRefused?.(refusal);
+    throw refusal;
+  };
   const rejectExecutable = () => {
     const dos = prefixSize >= 2 && prefix[0] === 0x4d && prefix[1] === 0x5a;
     const elf = prefixSize === 4 && prefix[0] === 0x7f && prefix[1] === 0x45
       && prefix[2] === 0x4c && prefix[3] === 0x46;
-    if (dos || elf) throw new Error("Executable files are not accepted");
+    if (dos || elf) {
+      refuse("Executable files are not accepted", "Executable programs cannot be uploaded, whatever the file is named.");
+    }
   };
 
   const checked = source.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
     transform(chunk, controller) {
       seen += chunk.byteLength;
-      if (seen > expectedBytes) throw new Error("Upload body exceeds Content-Length");
+      if (seen > expectedBytes) refuse("Upload body exceeds Content-Length", SIZE_MISMATCH);
       if (prefixReleased) {
         controller.enqueue(chunk);
         return;
@@ -42,7 +64,7 @@ export function boundedUploadStream(
       }
     },
     flush(controller) {
-      if (seen !== expectedBytes) throw new Error("Upload body is shorter than Content-Length");
+      if (seen !== expectedBytes) refuse("Upload body is shorter than Content-Length", SIZE_MISMATCH);
       if (!prefixReleased) controller.enqueue(prefix.subarray(0, prefixSize));
     },
   }));
