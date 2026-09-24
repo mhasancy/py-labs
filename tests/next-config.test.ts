@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 // `src/lib/storage.ts` carries the server-only guard, and its upload limit is
@@ -36,6 +38,19 @@ describe("next.config", () => {
       );
       if (widened) expect(rule.source).toMatch(/^\/_next\/static/);
     }
+  });
+
+  it("sends HSTS covering every subdomain, in both header sources", async () => {
+    // The operator confirmed every mahadi.net subdomain serves HTTPS. Covering
+    // them stops a cookie-tossing attacker from using a plain-HTTP sibling.
+    const rules = await config.headers!();
+    const values = rules.flatMap((rule) => rule.headers)
+      .filter((header) => header.key.toLowerCase() === "strict-transport-security")
+      .map((header) => header.value);
+    expect(values.length).toBeGreaterThan(0);
+    for (const value of values) expect(value).toBe("max-age=31536000; includeSubDomains");
+    const staticHeaders = readFileSync(join(__dirname, "../public/_headers"), "utf8");
+    expect(staticHeaders).toContain("Strict-Transport-Security: max-age=31536000; includeSubDomains");
   });
 
   it("bounds Server Action parsing independently of streaming file uploads", () => {

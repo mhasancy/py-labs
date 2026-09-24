@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/session";
 import { describeExtension,MAX_FILE_BYTES,sanitizeName,uploadPolicy } from "@/lib/storage";
 import { storageErrorMessage,writeFileWithReservation } from "@/lib/storage-accounting";
-import { boundedUploadStream } from "@/lib/upload-stream";
+import { boundedUploadStream, type UploadRefused } from "@/lib/upload-stream";
 import { awardOneTimeReward } from "@/lib/xp/service";
 import { ONE_TIME_REWARDS } from "@/lib/xp/contracts";
 import { enforceRateLimit } from "@/lib/rate-limit";
@@ -26,8 +26,9 @@ const handlePOST = async function POST(request:Request) {
  if(!description||!policy.allowed) return response({ok:false,message:policy.reason??"Unsupported file type."},415);
  if(!request.body) return response({ok:false,message:"Upload body is required."},400);
  const source=request.body;
+ let refusal:UploadRefused|undefined;
  try {
-  await writeFileWithReservation({userId:user.id,name,mimeType:description.mime,kind:description.kind,size,body:()=>boundedUploadStream(source,size)});
+  await writeFileWithReservation({userId:user.id,name,mimeType:description.mime,kind:description.kind,size,body:()=>boundedUploadStream(source,size,(refused)=>{refusal=refused;})});
   let xpAwarded = 0;
   try {
     const reward = await awardOneTimeReward(user.id, ONE_TIME_REWARDS.FIRST_FILE_UPLOAD, 5, "First file uploaded");
@@ -38,7 +39,12 @@ const handlePOST = async function POST(request:Request) {
     // Ancillary reward failure must not abort file upload
   }
   return response({ok:true,message:`${name} uploaded.`,...(xpAwarded>0?{xpAwarded}:{})},201);
- } catch(error) {await source.cancel().catch(()=>undefined);return response({ok:false,message:storageErrorMessage(error)},409);}
+ } catch(error) {
+  await source.cancel().catch(()=>undefined);
+  // A refused body is the learner's file, not a storage fault.
+  if(refusal) return response({ok:false,message:refusal.userMessage},409);
+  return response({ok:false,message:storageErrorMessage(error)},409);
+ }
 };
 
 export const POST = withApiContext("/api/files/upload", handlePOST);

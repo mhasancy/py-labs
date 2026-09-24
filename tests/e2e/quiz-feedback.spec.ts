@@ -1,9 +1,18 @@
 import { expect, test, type Page } from "@playwright/test";
 import { LESSONS } from "../../src/content";
-import { GOOD_PASSWORD, signUp, uniqueUsername } from "./helpers";
+import { GOOD_PASSWORD, signUp, studyLesson, uniqueUsername } from "./helpers";
 
 const lesson = LESSONS.find(item => item.id === "first-program")!;
 const quizPath = `/quiz/${lesson.id}`;
+
+/**
+ * Quiz XP policy from migration 0024: only the first completed attempt earns
+ * XP, +2 per correct answer and -2 per wrong one (floored at zero), plus 10 for
+ * a perfect score. Every later attempt earns nothing.
+ */
+function firstAttemptXp(correct: number, total: number): number {
+  return Math.max(4 * correct - 2 * total, 0) + (correct === total ? 10 : 0);
+}
 
 async function finishWithCorrectCount(page: Page, correctCount: number) {
   for (const [index, question] of lesson.quiz.entries()) {
@@ -16,7 +25,11 @@ async function finishWithCorrectCount(page: Page, correctCount: number) {
 }
 
 test("selected quiz colors persist through navigation and review shows authoritative incremental XP", async ({ page }) => {
+  await page.clock.install();
   await signUp(page, uniqueUsername("quizcolour"), GOOD_PASSWORD);
+  // A lesson quiz unlocks once the lesson's study time has been met.
+  await page.goto(`/lesson/${lesson.id}`);
+  await studyLesson(page);
   await page.goto(quizPath);
   await page.getByTestId("button-start-quiz").click();
   const first = page.getByTestId("option-0");
@@ -32,40 +45,31 @@ test("selected quiz colors persist through navigation and review shows authorita
   await expect(page.getByTestId("option-1")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("quiz").getByText("Correct answer:")).toHaveCount(0);
 
-  await finishWithCorrectCount(page, 2);
+  const total = lesson.quiz.length;
+  const firstCorrect = total - 2;
+  await finishWithCorrectCount(page, firstCorrect);
   const result = page.getByTestId("quiz-results");
-  await expect(result.getByTestId("quiz-xp")).toContainText("+10 XP earned");
-  await expect(result.locator('li[data-answer-state="correct"]')).toHaveCount(2);
-  await expect(result.locator('li[data-answer-state="incorrect"]')).toHaveCount(lesson.quiz.length - 2);
+  await expect(result.getByTestId("quiz-xp")).toContainText(`+${firstAttemptXp(firstCorrect, total)} XP earned`);
+  await expect(result.locator('li[data-answer-state="correct"]')).toHaveCount(firstCorrect);
+  await expect(result.locator('li[data-answer-state="incorrect"]')).toHaveCount(total - firstCorrect);
   await expect(result.getByText("You chose:", { exact: true })).toHaveCount(lesson.quiz.length);
   const greenBackground = await result.locator('li[data-answer-state="correct"]').first().evaluate(element => getComputedStyle(element).backgroundColor);
   const redBackground = await result.locator('li[data-answer-state="incorrect"]').first().evaluate(element => getComputedStyle(element).backgroundColor);
   expect(greenBackground).not.toBe(redBackground);
   await expect(page.getByTestId("button-retry-quiz").locator("svg.lucide-rotate-ccw")).toBeVisible();
 
+  // Retakes are practice: even a perfect one earns nothing more.
   await page.getByTestId("button-retry-quiz").click();
-  await finishWithCorrectCount(page, 2);
+  await finishWithCorrectCount(page, total);
   await expect(result.getByTestId("quiz-xp")).toContainText("+0 XP earned");
-  await page.getByTestId("button-retry-quiz").click();
-  await finishWithCorrectCount(page, 3);
-  await expect(result.getByTestId("quiz-xp")).toContainText("+5 XP earned");
 });
 
-test("guest lesson practice retains immediate green/red feedback and awards no XP", async ({ page }) => {
+test("a guest is asked to sign in before a lesson quiz and sees no questions", async ({ page }) => {
   await page.goto(quizPath);
-  await page.getByTestId("button-start-quiz").click();
-  const first = lesson.quiz[0];
-  const wrong = (first.answer + 1) % first.options.length;
-  await page.getByTestId(`option-${wrong}`).click();
-  await expect(page.getByTestId(`option-${wrong}`)).toHaveAttribute("data-answer-state", "incorrect");
-  await expect(page.getByTestId(`option-${first.answer}`)).toHaveAttribute("data-answer-state", "correct");
-  await expect(page.getByTestId(`option-${wrong}`)).toBeDisabled();
-  await page.getByTestId("button-next-question").click();
-  for (let index = 1; index < lesson.quiz.length; index += 1) {
-    await page.getByTestId(`option-${lesson.quiz[index].answer}`).click();
-    if (index < lesson.quiz.length - 1) await page.getByTestId("button-next-question").click();
-    else await page.getByTestId("button-finish-quiz").click();
-  }
-  await expect(page.getByTestId("quiz-xp")).toContainText("+0 XP earned");
-  await expect(page.getByTestId("quiz-xp")).toContainText("Guest practice awards no XP");
+  const locked = page.getByTestId("quiz-locked");
+  await expect(locked).toBeVisible();
+  await expect(locked.getByRole("link", { name: "Sign in to start quiz" })).toHaveAttribute("href", /^\/signin\?next=/);
+  // Questions and the answer key are only issued to a signed-in attempt.
+  await expect(page.getByTestId("button-start-quiz")).toHaveCount(0);
+  await expect(page.locator('[data-testid^="option-"]')).toHaveCount(0);
 });

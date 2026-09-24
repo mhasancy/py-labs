@@ -77,3 +77,17 @@ describe("isAdminEmail", () => {
     expect(isAdminEmail("not-an-email")).toBe(false);
   });
 });
+
+describe("placeholder operator addresses (F020)", () => {
+  it("never treats a username-derived placeholder address as the operator", () => {
+    for (const configured of ["operator@accounts.invalid", "Operator@PyLabs.local"]) {
+      expect(isAdminEmail("operator@accounts.invalid", configured)).toBe(false);
+      expect(isAdminEmail("operator@pylabs.local", configured)).toBe(false);
+      expect(roleForNewAccount(configured.toLowerCase(), configured)).toBe("learner");
+    }
+  });
+
+  it("still accepts an ordinary reserved test domain", () => {
+    expect(isAdminEmail("operator@example.invalid", "operator@example.invalid")).toBe(true);
+  });
+});

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Cookie, type Page } from "@playwright/test";
+import { validateNameMeaningfulness } from "../../src/lib/xp/contracts";
 
 export const ADMIN = {
   username: process.env.ADMIN_USERNAME ?? "operator",
@@ -37,6 +38,26 @@ export async function signIn(
 }
 
 /**
+ * Signs in as the seeded admin, reusing one session across tests.
+ *
+ * The login budget allows 10 sign-ins per account per 15 minutes, and a full
+ * run needs the admin more often than that. Admin mutations also require a
+ * login within the last 15 minutes, so the session is renewed after 14. If the
+ * cached session no longer works, this falls back to a real sign-in.
+ */
+let adminSession: { cookies: Cookie[]; at: number } | null = null;
+export async function signInAsAdmin(page: Page): Promise<void> {
+  if (adminSession && Date.now() - adminSession.at < 14 * 60_000) {
+    await page.context().clearCookies();
+    await page.context().addCookies(adminSession.cookies);
+    await page.goto("/");
+    if (await page.getByRole("button", { name: /^Account menu for / }).isVisible()) return;
+  }
+  await signIn(page, ADMIN.username, ADMIN.password);
+  adminSession = { cookies: await page.context().cookies(), at: Date.now() };
+}
+
+/**
  * Creates a fresh account and returns to a signed-in state.
  *
  * Signup lands on Account rather than the dashboard, because a brand new ID has
@@ -55,7 +76,9 @@ export async function signUp(
   await page.getByTestId("input-password").fill(password);
   await page.getByTestId("input-confirm").fill(password);
   await page.getByTestId("button-submit-auth").click();
-  await expect(page.getByTestId("text-no-recovery")).toBeVisible();
+  // Scoped to the main landmark: while the page streams, React can briefly hold
+  // a second, hidden copy of a Suspense chunk outside it.
+  await expect(page.getByRole("main").getByTestId("text-no-recovery")).toBeVisible();
 }
 
 /**
@@ -88,6 +111,43 @@ export function uniqueUsername(prefix = "learner"): string {
   const head = /^[a-z]/.test(cleaned) ? cleaned.slice(0, 6) : "user";
   // Keep the generated username within the canonical 15-character maximum.
   return `${head}${stamp}${noise}`.slice(0, 15);
+}
+
+/**
+ * Meets the lesson's active-study requirement, which completes the lesson and
+ * unlocks its quiz.
+ *
+ * The timer needs up to three minutes of active time and pauses after 60 s
+ * without input, so the test must call `page.clock.install()` before loading
+ * the lesson. This then runs the clock in 30 s steps with a mouse move before
+ * each one.
+ */
+export async function studyLesson(page: Page): Promise<void> {
+  const panel = page.getByTestId("lesson-completion-panel");
+  await expect(panel).toContainText("Lesson incomplete");
+  for (let step = 0; step < 8; step++) {
+    await page.mouse.move(200 + step, 200 + step);
+    await page.clock.runFor(30_000);
+  }
+  await expect(panel).toContainText("Lesson complete");
+}
+
+/**
+ * A display name unique to this call that the sign-up name rules accept.
+ *
+ * Names may not contain digits, dictionary words or keyboard patterns, so a
+ * username cannot be reused as a name. The surname is built from four
+ * consonant-vowel syllables and checked with the application's own validator.
+ */
+const SYLLABLES = ["ba", "de", "ki", "lo", "ma", "ne", "ri", "so", "tu", "va", "ze", "ha"];
+export function uniqueName(first = "Amara"): string {
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const picks = crypto.getRandomValues(new Uint8Array(4));
+    const last = Array.from(picks, (n) => SYLLABLES[n % SYLLABLES.length]).join("");
+    const name = `${first} ${last[0].toUpperCase()}${last.slice(1)}`;
+    if (validateNameMeaningfulness(name).valid) return name;
+  }
+  throw new Error("No valid unique test name was generated.");
 }
 
 /**

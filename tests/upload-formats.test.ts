@@ -167,6 +167,27 @@ describe("all operator-requested upload formats", () => {
     expect(boundary.revalidate).not.toHaveBeenCalled();
   });
 
+  it("names the refusal even when storage replaces the stream's error", async () => {
+    // A storage backend may reject a failed body stream with its own generic
+    // error. The learner must still learn the file was refused, not that
+    // storage is down.
+    boundary.write.mockImplementation(async (input) => {
+      if (typeof input.body !== "function") throw new Error("Expected deferred upload body");
+      await new Response(input.body()).arrayBuffer().catch(() => undefined);
+      throw new Error("Storage failed");
+    });
+    const bytes = Uint8Array.from([0x4d, 0x5a, 0x90, 0]);
+    const executable = "Executable programs cannot be uploaded, whatever the file is named.";
+    const result = await POST(request("renamed.zip", bytes));
+    expect(result.status).toBe(409);
+    expect(await result.json()).toEqual({ ok: false, message: executable });
+    expect(await uploadFile(null, form("renamed.zip", bytes))).toEqual({ ok: false, message: executable });
+
+    const png = fixture(".png");
+    expect(await (await POST(request("image.png", png, { "content-length": String(png.length - 1) }))).json())
+      .toEqual({ ok: false, message: "The upload did not match its declared size. Try again." });
+  });
+
   it("keeps declared-length checks for binary HTTP bodies", async () => {
     const bytes = fixture(".png");
     expect((await POST(request("image.png", bytes, { "content-length": String(bytes.length - 1) }))).status).toBe(409);

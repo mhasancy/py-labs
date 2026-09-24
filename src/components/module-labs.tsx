@@ -93,7 +93,7 @@ export function ExerciseCollection({
           <p className="mt-1 text-sm text-muted-fg">
             {description}{" "}
             <span className="tabular-nums">
-              ({passedCount}/{items.length} passed{signedIn ? "" : " this visit"})
+              ({signedIn ? `${passedCount}/${items.length} passed` : `${items.length} exercises`})
             </span>
           </p>
         </div>
@@ -106,11 +106,15 @@ export function ExerciseCollection({
 
       {!signedIn ? (
         <p className="rounded-lg border border-primary/25 bg-primary/5 px-3 py-2 text-sm text-muted-fg">
-          You can run every exercise now.{" "}
-          <Link href="/signup" className="font-medium text-primary underline">
-            Create a free ID
+          Coding practice needs an account.{" "}
+          <Link href="/signin" className="font-medium text-primary underline">
+            Sign in
           </Link>{" "}
-          to keep your coding practice.
+          or{" "}
+          <Link href="/signup" className="font-medium text-primary underline">
+            create a free ID
+          </Link>{" "}
+          to run these exercises.
         </p>
       ) : note ? (
         <p className="rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-sm">

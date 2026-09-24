@@ -27,3 +27,21 @@ describe("distributed rate limit SQL", () => {
     expect(keys.every((r) => !r.key.includes("synthetic-account"))).toBe(true);
   });
 });
+describe("identity and SMS budgets (F015)", () => {
+  const attempts = (prefix: string) =>
+    (sqlite.prepare("SELECT attempts FROM rate_limit_buckets WHERE key LIKE ?").get(`${prefix}%`) as { attempts: number } | undefined)?.attempts ?? 0;
+
+  it("charges the IP and global SMS budgets once when the destination number is also limited", async () => {
+    const headers = new Headers({ "cf-connecting-ip": "198.18.0.9" });
+    expect(await limits.enforceRateLimit("sms", "user:7", headers)).toBe(true);
+    expect(await limits.enforceAccountRateLimit("sms", "+8801700000000")).toBe(true);
+    expect(attempts("sms:global:")).toBe(1);
+    expect(attempts("sms:ip:")).toBe(1);
+    expect(attempts("sms:account:")).toBe(1);
+  });
+
+  it("keys identity-based flows on the resolved account, and unknown identities on themselves", () => {
+    expect(limits.accountRateKey({ id: 7 }, "Alias@Example.com")).toBe("user:7");
+    expect(limits.accountRateKey(undefined, "  Nobody ")).toBe("identity:nobody");
+  });
+});

@@ -3,6 +3,7 @@ import { cleanupOrphanedObjects } from "@/jobs/orphan-cleanup";
 import { purgeExpiredFeedback } from "@/jobs/privacy-retention";
 import { pruneRateLimits } from "@/lib/rate-limit";
 import { rawRun } from "@/db/client";
+import { applyDailyNamePenalties } from "@/lib/xp/service";
 import { logEvent, matchesSecret } from "@/lib/observability";
 import { withApiContext } from "@/lib/api-context";
 import { catchUpDailyStats, computeDailyStats, rebuildLeaderboardCache, pruneSummaryJobLeases } from "@/jobs/update-summaries";
@@ -28,13 +29,14 @@ export const POST = withApiContext("/api/internal/maintenance", async function P
     const metrics = await pruneOperationalMetrics();
     const abandonedAssessments = await rawRun("DELETE FROM issued_assessment_attempts WHERE id IN (SELECT id FROM issued_assessment_attempts WHERE finalized_at IS NULL AND expires_at < ? LIMIT 5000)", Date.now() - 86_400_000);
     const sessions = await rawRun("DELETE FROM sessions WHERE token IN (SELECT token FROM sessions WHERE expires_at <= ? LIMIT 1000)", Date.now());
+    const namePenalties = await applyDailyNamePenalties();
     const leaderboard = await rebuildLeaderboardCache();
     const daily = await computeDailyStats(new Date().toISOString().slice(0, 10));
     const catchUp = await catchUpDailyStats();
     const summaryLeases = await pruneSummaryJobLeases();
     if (daily.status === "over-limit" || catchUp.overLimit) throw new Error("Daily aggregation requires operator attention");
     logEvent("maintenance.completed", { durationMs: Date.now() - started, cleaned: storage.cleaned, failed: storage.failed });
-    return Response.json({ storage, feedback, rateLimits, sessions, metrics, abandonedAssessments, leaderboard, daily, catchUp, summaryLeases }, { headers });
+    return Response.json({ storage, feedback, rateLimits, sessions, metrics, abandonedAssessments, namePenalties, leaderboard, daily, catchUp, summaryLeases }, { headers });
   } catch {
     logEvent("maintenance.failed", { durationMs: Date.now() - started }, "error");
     return Response.json({ error: "Maintenance failed; retry is safe" }, { status: 503, headers });

@@ -1,5 +1,63 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-09-24 owner decisions (executed 2026-09-24)
+
+Run on `claude/tender-wozniak-d47myk` after `70540af` (daily name penalty), `cb0a2a6` (HSTS `includeSubDomains`) and `88ac55e` (guest coding practice sign-in only), with the frozen lockfile. The decisions are D-15 to D-18 in `docs/decision-log.md`. Nothing was deployed and no migration was applied.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | **Passed.** |
+| `pnpm test` | **800 tests in 104 files passed.** New: the daily penalty charges -5 once per UTC day from the day after the change, and concurrent runs charge once. It stops after a meaningful name, skips inactive accounts and keeps XP at zero or above. The config test asserts HSTS in both header sources. |
+| `pnpm test:security` | **257 tests passed.** |
+| `pnpm test:integration` | **104 tests passed.** |
+| `pnpm test:coverage:check` | **Passed**: lines 81.13%, functions 88.05%, branches 72.14%, statements 77.83%; password module lines 100%, branches 97.29%. |
+| `pnpm verify`, `docs:validate`, `audit:deps`, `cf:types:check` | **Passed**; `audit:deps` found no known vulnerabilities. |
+| `pnpm build:cf` + `verify:bundle` | **Passed**: 1697 files. |
+| `pnpm test:worker` | **Passed**, including the exact `max-age=31536000; includeSubDomains` HSTS value on a real sign-in response. |
+| `pnpm password:probe` (local workerd only) | 600,000 rounds supported in 88 ms, 100,000 in 14 ms. **Not hosted evidence**; the hosted probe is still an operator step (D-15). |
+| `test:e2e`, desktop: `practice.spec.ts` + `security-smoke.spec.ts` | **6 passed, 1 failed.** The new guest hub/module-labs test and the exact-HSTS smoke passed. The failure, "a module lab pass is saved and shared with the module page", needs the Python runner, which this session cannot load (`cdn.jsdelivr.net` is blocked). It also signs up a new learner and expects the basics lab to open, although module practice stays locked until that module's lessons and quizzes are done, as the preceding test asserts. It needs updating once it can run. |
+
+Follow-up the same day:
+- `651fff5`: a refused upload (executable prefix or size mismatch) now says why, instead of "Storage is temporarily unavailable". A unit test fails without the fix.
+- `a2913ab`: module labs are locked on the server and the module page too (audit F023). A unit test fails without the server check.
+- `drive.spec.ts` plus the non-Python `practice.spec.ts` tests, desktop: **18 of 18 passed**, including the new refusal message and the module-page lab lock.
+- The rewritten lab test now completes the basics lessons and quizzes, opens the unlocked lab and runs it. It then fails only at the Python check, because Pyodide cannot load from `cdn.jsdelivr.net` in this session. It still needs a run where the runner assets load; CI does not run the browser suites.
+
+## Addendum — 2026-09-24 audit, Phase 1 completion and Phases 2–3 (executed 2026-09-24)
+
+Run on `claude/tender-wozniak-d47myk`, after the F001 history rewrite, with Node 22.22.2, pnpm 12.4.1 and the frozen lockfile. Nothing was deployed and no migration was applied.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| F001 history purge | **Done.** `git filter-repo` removed `backups/` and `script/generate-pre-reset-backup.mjs` from both branches. A per-blob check of all 2,408 blobs found 0 learner emails, 0 learner names and none of the 11 removed blobs, and each tip tree matched its original minus those paths. Both branches were force-pushed with SHA-pinned leases: `production-hardening` `bbfb09d` → `81a8bc7`, this branch `41826c8` → `bbe0cc3`. Still required: collaborators re-clone, and GitHub Support purges `refs/pull/1/head` and cached views. |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | **Passed.** |
+| `pnpm test` | **796 tests passed.** |
+| `pnpm test:security` | **257 tests passed.** |
+| `pnpm test:integration` | **104 tests passed.** |
+| `pnpm test:coverage:check` | **Passed**: lines 80.92%, functions 87.92%, branches 71.97%, statements 77.66%; password module lines 100%, branches 97.29%. |
+| `pnpm verify`, `docs:validate`, `audit:deps`, `cf:types:check` | **Passed**; `audit:deps` found no known vulnerabilities at `high` or above. |
+| `pnpm build:cf` + `verify:bundle` | **Passed**: 1697 files; no native addon, S3 client or R2 credential path. |
+| `pnpm test:worker` | **Passed**: 15 of 15 checks. |
+| `test:e2e`, desktop project, non-runner specs (13 specs, 100 tests; the 2 tests that execute Python were excluded) | Full run: **98 passed, 1 failed, 1 skipped**. The failure was a stale expectation: a guest's final-exam button now goes straight to sign-in. After fixing it, `public.spec.ts` was re-run alone: **13 of 13 passed**. |
+| `embedding`, `execution-smoothness` and `playground` specs; `test:a11y`, `test:runner`; the mobile project | **Not run.** They need the pinned Pyodide assets from `cdn.jsdelivr.net`, which this session's network policy blocks. |
+
+Each Phase 2 and Phase 3 fix is its own commit, with a test that fails without the fix: F008 `f97294f`, F005 `5df6788`, F006 `77fd1b0`, F014 `8579bb2`, F017 `9b430e3`, F010 `4e1ded9`, F011 `fa808b6`, F015 `34f3271`, F020 `6c7f94e`. Not done, pending owner decisions: HSTS `includeSubDomains` (2c) and the PBKDF2 hosted probe (2f).
+
+Product bugs found while updating the e2e suite, each fixed in its own commit:
+- `/signin` ignored `next` for a signed-in visitor, so the redirect after sign-in could win the race to `/dashboard` (`5ad192b`).
+- The feedback panel focused its Close button instead of the message box (`be5f83e`).
+- The "Recovery number removed." confirmation unmounted before it could be read (`c2efe88`).
+- Below 1024px the header offered no route to Practice or Playground (`94457e1`).
+
+Checked and not a bug: the storage meter releases a deleted file's bytes as soon as the object delete succeeds. A failed delete stays charged until the cleanup sweep, as `tests/storage-accounting.integration.test.ts` shows.
+
+Observations for the owner, not changed:
+- Guests see locked coding practice on lesson and practice pages, although AGENTS.md says "Guest practice remains usable". The module page still lists its labs to guests.
+- `applyDailyNamePenalties` is never called, so the -5 XP/day name penalty the UI describes is never applied.
+- An upload refused for an executable prefix reports the generic "Storage is temporarily unavailable" message.
+
+This is local evidence only. It does not show hosted capacity, D1 Row Metrics, replication, alert delivery or assistive-technology behavior.
+
 ## Addendum — 2026-09-24 audit, Phase 1 remediation (executed 2026-09-24)
 
 Run on branch `claude/tender-wozniak-d47myk`, based on `08526b3`, with Node 22.22.2 (the repo declares `>=24`; CI uses 24) and pnpm 12.4.1. Dependencies were installed from the frozen lockfile. The remediation itself is recorded in `docs/audit/production-readiness-audit-2026-09-24.md`. No migration, environment, deployment or secret change was made, and nothing was deployed.
@@ -27,7 +85,7 @@ Run on branch `claude/tender-wozniak-d47myk`, based on `08526b3`, with Node 22.2
 - one line of digests in `graphify-out/cache/stat-index.json`, which TruffleHog also reported as ProtocolsIO;
 - 2 fixed hex test tokens in `tests/session-token-hash.test.ts`;
 - 3 lines with hard-coded password fallbacks in old revisions: the e2e admin fixture and the seed script's admin default from `07849d4`. Operator action: confirm the production admin password is not that seed default, and rotate it if unsure. |
-| F001 history purge (rehearsed, not pushed) | `git filter-repo --invert-paths --path backups/ --path script/generate-pre-reset-backup.mjs` over `production-hardening` (`bbfb09d`) and this branch keeps 96 commits. Each tip tree is identical to the original minus those paths. A per-blob sweep of all 2,406 blobs found 0 learner email addresses, 0 learner names and 0 of the 11 removed blobs; the only personal data left is the operator's own address and name. The force-push has not been made. After it, collaborators must re-clone and GitHub Support must purge `refs/pull/1/head` and cached views. |
+| F001 history purge | Rehearsed here; executed and force-pushed later the same day (see the Phase 1 completion addendum above). |
 | `test:e2e`, desktop project (Chromium build 1194 via a local `executablePath` override; `cdn.jsdelivr.net` blocked by the session network policy) | **Incomplete: 32 passed, 17 failed, 1 interrupted, 1 skipped and 74 did not run** out of 125. The run was stopped at test 50 because the remaining runner-dependent tests could only time out. Passing tests include admin-assisted recovery with the reference code (F002), password and SMS-code recovery, and the flashcard reveal (F003). Failures are listed below. |
 | `test:a11y`, `test:runner`, `test:e2e` mobile project | **Not run.** The Python runner needs the pinned Pyodide assets from `cdn.jsdelivr.net`, which the session network policy blocks. |
 
