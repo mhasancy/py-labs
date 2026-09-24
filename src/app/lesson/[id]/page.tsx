@@ -30,6 +30,7 @@ import { currentUser } from "@/lib/session";
 import { getNote, isBookmarked } from "@/db/queries/learning";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
+import { clientExercise } from "@/lib/exercise-projection";
 
 /**
  * All 29 lessons are known at build time, so they are pre-rendered as static
@@ -125,7 +126,7 @@ export default async function LessonPage({
           lessonTitle={lesson.title}
           moduleId={courseModule.id}
           signedIn={Boolean(user)}
-          exercise={lesson.exercise}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
           exercisePassed={Boolean(exerciseState?.passed)}
           exerciseEarnedXp={exerciseState?.xpEarned}
           exerciseInitialStatus={exerciseState?.status}
@@ -209,7 +210,7 @@ export default async function LessonPage({
           lessonTitle={lesson.title}
           moduleId={courseModule.id}
           signedIn={Boolean(user)}
-          exercise={lesson.exercise}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
           exercisePassed={Boolean(exerciseState?.passed)}
           exerciseEarnedXp={exerciseState?.xpEarned}
           exerciseInitialStatus={exerciseState?.status}
@@ -366,7 +367,7 @@ export default async function LessonPage({
         lessonTitle={lesson.title}
         moduleId={courseModule.id}
         signedIn={Boolean(user)}
-        exercise={lesson.exercise}
+        exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
         exercisePassed={Boolean(exerciseState?.passed)}
         exerciseEarnedXp={exerciseState?.xpEarned}
         exerciseInitialStatus={exerciseState?.status}

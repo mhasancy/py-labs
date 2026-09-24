@@ -7,8 +7,8 @@ vi.mock("@/lib/session", () => ({ currentUser: async () => null }));
 /**
  * Server pages hand props to client components, and every such prop is
  * serialized into the page payload. Module and final exams draw from the lesson
- * quiz bank, so no page may ship answer keys or explanations to the
- * browser — signed in or not.
+ * quiz bank, so no page may ship answer keys, explanations or exercise
+ * solutions/hints to the browser — signed in or not.
  */
 type Leak = { path: string; key: string };
 
@@ -25,6 +25,7 @@ function findLeaks(value: unknown, path: string, leaks: Leak[], seen: Set<unknow
     return;
   }
   if ("options" in record && ("answer" in record || "explain" in record)) leaks.push({ path, key: "answer" });
+  if ("solution" in record || ("starter" in record && "hints" in record)) leaks.push({ path, key: "solution" });
   for (const [key, child] of Object.entries(record)) {
     if (key.startsWith("_")) continue;
     findLeaks(child, `${path}.${key}`, leaks, seen);
@@ -45,7 +46,7 @@ describe("answer-key boundary for guest pages", () => {
   });
 
   it.each(["what-is-python", "what-is-python-2", "what-is-python-3"])(
-    "renders lesson %s for a guest without answer keys",
+    "renders lesson %s for a guest without answer keys or exercise solutions",
     async (id) => {
       const { default: LessonPage } = await import("@/app/lesson/[id]/page");
       const page = (await LessonPage({ params: Promise.resolve({ id }) })) as ReactElement;
