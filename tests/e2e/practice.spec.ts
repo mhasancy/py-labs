@@ -28,6 +28,19 @@ test("Practice is discoverable and grouped by every curriculum module", async ({
   }
 });
 
+test("guests see coding practice locked on the hub and on module labs", async ({ page }) => {
+  await page.goto("/practice");
+  await expect(page.getByRole("heading", { name: "Sign in to practise" })).toBeVisible();
+  await expect(page.getByText("Every editor and check works now")).toHaveCount(0);
+
+  await page.goto("/module/basics");
+  const labs = page.getByTestId("exercise-collection");
+  await expect(labs).toContainText("Coding practice needs an account.");
+  await expect(labs).not.toContainText("this visit");
+  await expect(labs.getByTestId("exercise-locked").first()).toBeVisible();
+  await expect(labs.getByRole("link", { name: "Sign in" }).first()).toHaveAttribute("href", "/signin");
+});
+
 test("module practice stays locked until the module's lessons and quizzes are done", async ({
   page,
 }) => {
