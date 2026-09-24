@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { canonicalUrl, isNoIndexPath } from "../src/lib/seo";
+import { canonicalUrl, isNoIndexPath, serializeJsonLd } from "../src/lib/seo";
 
 const middleware = readFileSync(
   new URL("../src/middleware.ts", import.meta.url),
@@ -75,5 +75,21 @@ describe("noindex boundaries", () => {
     expect(middleware).toContain("isNoIndexPath");
     expect(middleware).toContain("X-Robots-Tag");
     expect(middleware).toContain("noindex");
+  });
+});
+
+describe("serializeJsonLd", () => {
+  it("keeps a learner-controlled label from closing the script element", () => {
+    const label = '</script><img src=x onerror=alert(1)>&';
+    const html = serializeJsonLd({ name: label });
+    expect(html).not.toMatch(/[<>&]/);
+    // The escapes are ordinary JSON, so the value parses back unchanged.
+    expect(JSON.parse(html)).toEqual({ name: label });
+  });
+
+  it("is what the breadcrumb component renders", () => {
+    const crumbs = readFileSync(new URL("../src/components/crumbs.tsx", import.meta.url), "utf8");
+    expect(crumbs).toContain("serializeJsonLd(jsonLd)");
+    expect(crumbs).not.toContain("JSON.stringify(jsonLd)");
   });
 });
