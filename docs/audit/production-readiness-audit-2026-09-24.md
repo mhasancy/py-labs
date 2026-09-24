@@ -11,7 +11,7 @@ assistive-technology usability (see `AGENTS.md`).
 
 **BLOCKED at audit time.** Four release blockers were found (F001–F004), and
 typecheck and lint failed on the audited HEAD. Phases 0–3 of the remediation
-have since fixed F001–F006, F008, F010–F012, F014, F015 and F017, and
+have since fixed F001–F006, F008, F010–F012, F014, F015, F017 and F023, and
 partly fixed F020. The owner accepted the 100,000-round PBKDF2 work factor
 (F009, D-15); its hosted probe is still an operator step. The F001 history purge was force-pushed on
 2026-09-24; GitHub Support must still purge cached PR refs. Release still
@@ -44,6 +44,7 @@ requires green CI on the deployed branch and the operator gates in
 | F020 | INFO | Recovery responses allow account enumeration; placeholder domains accepted as `ADMIN_EMAIL` | `src/lib/roles.ts` | **Partly fixed** (`6c7f94e`). A placeholder `ADMIN_EMAIL` can never be the operator. Recovery responses are left as they are: sign-up already reveals whether a username exists, so hiding it during recovery protects nothing and would hurt learners. |
 | F021 | INFO | Build-only packages in runtime deps; release ZIP omits `patches/` required by the workspace | `package.json`, `script/release.py:12` | Open |
 | F022 | UNKNOWN | No executed gate evidence for the v1.9 HEAD; typecheck and lint failed at audit time | `docs/DEPLOYMENT_CHECKLIST.md` | **Resolved for local gates.** Typecheck, lint and every local gate pass; see `docs/TESTING_EVIDENCE.md`. Hosted evidence remains open. |
+| F023 | LOW | Found during remediation: a module's labs were locked only on `/practice/[moduleId]`. The module page showed them unlocked, and `submitExercise` awarded lab XP without checking the lock. | `src/app/module/[id]/page.tsx`, `src/app/actions/learn.ts:93` | **Fixed** (`a2913ab`). One shared rule drives both pages, and the action rechecks it on primary. |
 
 Also fixed while clearing the typecheck gate: `LessonV3View` pitfalls read
 renamed `parseTierHeading` fields, so every pitfall rendered "Trap N:
