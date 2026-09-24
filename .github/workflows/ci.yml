@@ -3,7 +3,9 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    # production-hardening is the deployed default branch; main is kept for
+    # compatibility if the default branch is renamed.
+    branches: [production-hardening, main]
 
 permissions:
   contents: read
@@ -21,8 +23,14 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm cf:types:check
       - run: pnpm typecheck
       - run: pnpm lint --max-warnings=0
       - run: pnpm test
+      - run: pnpm test:security
+      - run: pnpm test:integration
+      - run: pnpm verify
+      - run: pnpm docs:validate
+      - run: pnpm audit:deps
       - run: pnpm build:cf
       - run: pnpm verify:bundle
