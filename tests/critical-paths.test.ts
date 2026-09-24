@@ -170,6 +170,21 @@ describe("complete critical application paths", () => {
       .toEqual({ ok: true, data: { redirectTo: "/dashboard" } });
   });
 
+  it("shares one sign-in budget across every alias of an account (F015)", async () => {
+    sqlite.prepare("UPDATE rate_limit_buckets SET reset_at=0").run();
+    await signup("aliasflow");
+    await session.endSession();
+    const aliases = ["aliasflow", "aliasflow@mahadi.net", "AliasFlow"];
+    for (let index = 0; index < 10; index++) {
+      expect(await auth.signIn(null, form({ identity: aliases[index % aliases.length], password: "incorrect-password" })))
+        .toEqual({ ok: false, message: "That ID and password do not match." });
+    }
+    // A fresh alias used to bring a fresh budget of ten.
+    expect(await auth.signIn(null, form({ identity: "aliasflow@mahati.net", password })))
+      .toEqual({ ok: false, message: "Please wait before trying again." });
+    sqlite.prepare("UPDATE rate_limit_buckets SET reset_at=0").run();
+  });
+
   it("stores notes and bookmarks, saves practice without mastery XP, and rejects guest and forged updates", async () => {
     expect((await learn.touchLesson(LESSONS[0].id, true)).ok).toBe(false);
     expect((await quizzes.beginQuiz("final", "all")).ok).toBe(false);

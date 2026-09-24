@@ -92,7 +92,7 @@ import {
   rememberAdminRecoveryGrant,
 } from "@/lib/admin-recovery-grant";
 import { sendSms } from "@/lib/sms";
-import { enforceRateLimit } from "@/lib/rate-limit";
+import { accountRateKey, enforceAccountRateLimit, enforceRateLimit } from "@/lib/rate-limit";
 import { changePasswordConditionally, resetPasswordWithOtp, resetPasswordWithAdminGrant, resetPasswordWithQuestions, verifyPhoneWithOtp, invalidateSmsProof } from "@/lib/auth-security";
 import {
   isSecurityQuestionKey,
@@ -201,7 +201,6 @@ export async function signIn(
   _prev: unknown,
   formData: FormData,
 ): Promise<AuthActionResult> {
-  if (!await enforceRateLimit("login", String(formData.get("identity") ?? ""))) return { ok: false, message: "Please wait before trying again." };
   try {
     const parsed = loginSchema.safeParse({
       identity: formData.get("identity"),
@@ -210,6 +209,9 @@ export async function signIn(
     if (!parsed.success) return { ok: false, message: firstIssue(parsed.error) };
 
     const user = await getUserByIdentity(parsed.data.identity);
+    // Keyed on the resolved account, so aliases share one budget. Checked
+    // before the password hash is computed.
+    if (!await enforceRateLimit("login", accountRateKey(user, parsed.data.identity))) return { ok: false, message: "Please wait before trying again." };
     // One message for both branches: revealing whether an identifier exists
     // would let anyone probe which usernames are registered.
     if (
@@ -331,7 +333,7 @@ export async function startPhoneVerification(
         "That does not look like a phone number. Use digits with an optional +country code.",
     };
   }
-  if (!await enforceRateLimit("sms", phone)) return { ok: false, stage: "error", message: "Please wait before trying again." };
+  if (!await enforceAccountRateLimit("sms", phone)) return { ok: false, stage: "error", message: "Please wait before trying again." };
   if (await verifiedPhoneBelongsToAnother(phone, me.id)) {
     return {
       ok: false,
@@ -582,11 +584,11 @@ export async function startRecovery(
   _prev: unknown,
   formData: FormData,
 ): Promise<RecoveryStart> {
-  if (!await enforceRateLimit("recovery", String(formData.get("identity") ?? ""))) return { stage: "unknown", message: "Please wait before trying again." };
   const identifier = String(formData.get("identity") ?? "").trim();
+  const user = identifier ? await getUserByIdentity(identifier) : undefined;
+  if (!await enforceRateLimit("recovery", accountRateKey(user, identifier))) return { stage: "unknown", message: "Please wait before trying again." };
   if (!identifier) return { stage: "unknown", message: GENERIC_NO_ID };
 
-  const user = await getUserByIdentity(identifier);
   if (!user || user.active !== 1) {
     return { stage: "unknown", message: GENERIC_NO_ID };
   }
@@ -655,13 +657,14 @@ export async function sendRecoveryPhoneCode(
   _prev: unknown,
   formData: FormData,
 ): Promise<RecoveryCodeStart> {
-  if (!await enforceRateLimit("sms", String(formData.get("identity") ?? ""))) return { ok: false, message: "Please wait before trying again." };
-  const user = await getUserByIdentity(String(formData.get("identity") ?? ""));
+  const identity = String(formData.get("identity") ?? "");
+  const user = await getUserByIdentity(identity);
+  if (!await enforceRateLimit("sms", accountRateKey(user, identity))) return { ok: false, message: "Please wait before trying again." };
   if (!user || user.active !== 1 || !user.phone || !user.phoneVerifiedAt) {
     return { ok: false, message: "That recovery method is no longer available." };
   }
 
-  if (!await enforceRateLimit("sms", user.phone)) return { ok: false, message: "Please wait before trying again." };
+  if (!await enforceAccountRateLimit("sms", user.phone)) return { ok: false, message: "Please wait before trying again." };
   const code = generateOtp();
   await createRecoveryCode(user.id, hashCode(code), OTP_TTL_MS);
   try {
@@ -686,8 +689,9 @@ export async function requestAdminRecoveryHelp(
   _prev: unknown,
   formData: FormData,
 ): Promise<FormResult> {
-  if (!await enforceRateLimit("recovery", String(formData.get("identity") ?? ""))) return { ok: false, message: "Please wait before trying again." };
-  const user = await getUserByIdentity(String(formData.get("identity") ?? ""));
+  const identity = String(formData.get("identity") ?? "");
+  const user = await getUserByIdentity(identity);
+  if (!await enforceRateLimit("recovery", accountRateKey(user, identity))) return { ok: false, message: "Please wait before trying again." };
   if (!user || user.active !== 1) {
     return { ok: false, message: GENERIC_NO_ID };
   }
@@ -743,9 +747,9 @@ export async function confirmRecovery(
   _prev: unknown,
   formData: FormData,
 ): Promise<ActionResult> {
-  if (!await enforceRateLimit("reset", String(formData.get("identity") ?? ""))) return { ok: false, message: "Please wait before trying again." };
   const identifier = String(formData.get("identity") ?? "").trim();
   const user = await getUserByIdentity(identifier);
+  if (!await enforceRateLimit("reset", accountRateKey(user, identifier))) return { ok: false, message: "Please wait before trying again." };
 
   // Deliberately identical to the wrong-code answer below: guessing usernames
   // here must not be cheaper than guessing codes.
@@ -798,8 +802,9 @@ export async function confirmSecurityRecovery(
   _prev: unknown,
   formData: FormData,
 ): Promise<ActionResult> {
-  if (!await enforceRateLimit("reset", String(formData.get("identity") ?? ""))) return { ok: false, message: "Please wait before trying again." };
-  const user = await getUserByIdentity(String(formData.get("identity") ?? ""));
+  const identity = String(formData.get("identity") ?? "");
+  const user = await getUserByIdentity(identity);
+  if (!await enforceRateLimit("reset", accountRateKey(user, identity))) return { ok: false, message: "Please wait before trying again." };
   if (!user || user.active !== 1) {
     return { ok: false, message: "Those answers do not match." };
   }
@@ -867,8 +872,9 @@ export async function confirmAdminRecovery(
   _prev: unknown,
   formData: FormData,
 ): Promise<ActionResult> {
-  if (!await enforceRateLimit("reset", String(formData.get("identity") ?? ""))) return { ok: false, message: "Please wait before trying again." };
-  const user = await getUserByIdentity(String(formData.get("identity") ?? ""));
+  const identity = String(formData.get("identity") ?? "");
+  const user = await getUserByIdentity(identity);
+  if (!await enforceRateLimit("reset", accountRateKey(user, identity))) return { ok: false, message: "Please wait before trying again." };
   if (!user || user.active !== 1) {
     return { ok: false, message: "That approval is no longer available." };
   }
