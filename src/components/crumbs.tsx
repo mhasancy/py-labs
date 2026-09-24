@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { ChevronRight } from "lucide-react";
-import { canonicalUrl } from "@/lib/seo";
+import { canonicalUrl, serializeJsonLd } from "@/lib/seo";
 
 export async function Crumbs({
   items,
@@ -30,7 +30,7 @@ export async function Crumbs({
     <script
       type="application/ld+json"
       nonce={nonce}
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
     />
     <nav
       aria-label="Breadcrumb"

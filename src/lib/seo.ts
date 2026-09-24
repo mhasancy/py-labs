@@ -54,3 +54,18 @@ export function isNoIndexPath(pathname: string): boolean {
     (prefix) => path === prefix || path.startsWith(`${prefix}/`),
   );
 }
+
+/**
+ * Serializes structured data for an inline `<script type="application/ld+json">`.
+ *
+ * A script element ends at the first `</script>`, and breadcrumb labels can be
+ * learner-controlled (admin learner pages use display names). Escaping `<`, `>`
+ * and `&` as Unicode escapes keeps the JSON value identical while making any
+ * markup inside it inert.
+ */
+export function serializeJsonLd(value: unknown): string {
+  return JSON.stringify(value).replace(
+    /[<>&]/g,
+    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  );
+}
