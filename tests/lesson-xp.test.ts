@@ -77,19 +77,17 @@ describe("lesson completion XP", () => {
     const awarded = (first as { data: { xpAwarded: number } }).data.xpAwarded;
     expect(awarded).toBeGreaterThan(0);
 
-    const stored = sqlite
-      .prepare("SELECT SUM(amount) AS total FROM user_xp_events WHERE user_id = ?")
-      .get(testUser.id) as { total: number };
-    expect(stored.total).toBe(awarded);
+    const bySource = () => Object.fromEntries((sqlite
+      .prepare("SELECT source, SUM(amount) AS total FROM user_xp_events WHERE user_id = ? GROUP BY source")
+      .all(testUser.id) as { source: string; total: number }[]).map((row) => [row.source, row.total]));
+    // The timer award, plus the ledger entry for the completion's +10 (F016).
+    expect(bySource()).toEqual({ lesson_timer: awarded, lesson: 10 });
 
     const second = await learn.touchLesson("what-is-python", true);
     expect(second.ok).toBe(true);
     expect((second as { data: { xpAwarded: number } }).data.xpAwarded).toBe(0);
 
-    const after = sqlite
-      .prepare("SELECT SUM(amount) AS total FROM user_xp_events WHERE user_id = ?")
-      .get(testUser.id) as { total: number };
-    expect(after.total).toBe(awarded);
+    expect(bySource()).toEqual({ lesson_timer: awarded, lesson: 10 });
   });
 
   it("recordLessonCompletionXp awards for a fresh transition", async () => {

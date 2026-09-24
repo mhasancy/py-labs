@@ -165,7 +165,7 @@ export async function streakForUser(userId: number): Promise<number> {
 const LEADERBOARD_SQL = `SELECT s.user_id AS userId, s.name, s.lessons_completed AS lessonsCompleted,
  s.exercises_passed AS exercisesPassed, s.quiz_points AS quizPoints, s.quizzes_taken AS quizzesTaken,
  CASE WHEN s.answered>0 THEN CAST(ROUND(100.0*s.quiz_points/s.answered) AS INTEGER) ELSE 0 END AS accuracy, s.xp,
- COALESCE((SELECT SUM(amount) FROM user_xp_events e WHERE e.user_id = s.user_id AND e.source NOT IN ('quiz', 'lesson', 'exercise')), 0) AS otherXp
+ s.other_xp AS otherXp
  FROM user_learning_stats s WHERE s.eligible=1 AND s.xp>0
  ORDER BY s.xp DESC, s.lessons_completed DESC, s.name COLLATE NOCASE, s.user_id LIMIT ?`;
 
