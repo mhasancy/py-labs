@@ -13,6 +13,21 @@ export function logEvent(event: string, fields: Record<string, MetricValue> = {}
   console[level](JSON.stringify({ ...safe, ...store }));
 }
 
+/**
+ * A fixed class for an error, safe to log. The message is only matched, never
+ * returned: database and storage errors can quote learner values.
+ */
+export function errorCode(error: unknown): string {
+  const text = error instanceof Error ? `${error.name} ${error.message}` : "";
+  if (/UNIQUE constraint/i.test(text)) return "unique_constraint";
+  if (/constraint failed|FOREIGN KEY|CHECK constraint|NOT NULL/i.test(text)) return "constraint";
+  if (/timed? ?out|AbortError|TimeoutError/i.test(text)) return "timeout";
+  if (/\bD1_|SQLITE|database|no such (table|column)/i.test(text)) return "database";
+  if (/\bR2\b|bucket|object storage/i.test(text)) return "storage";
+  if (error instanceof TypeError) return "type_error";
+  return error instanceof Error ? "error" : "unknown";
+}
+
 export async function matchesSecret(supplied: string | null, expected: string | undefined): Promise<boolean> {
   if (!expected || expected.length < 32 || !supplied || supplied.length > 256) return false;
   const encoder = new TextEncoder();

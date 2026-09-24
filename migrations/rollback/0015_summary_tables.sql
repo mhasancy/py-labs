@@ -1,3 +1,8 @@
+-- UNSAFE ON THE CURRENT SCHEMA (audit F013, 2026-09-24). Do not run.
+-- Migration 0018's XP trigger writes user_daily_activity and leaderboard_cache,
+-- which this script drops, so afterwards every XP event insert fails ("no such
+-- table: main.user_daily_activity"). Usable only on a database stopped at
+-- 0015/0016. Repair forward instead; see docs/MIGRATION_ROLLBACK.md.
 -- Apply only after restoring P1 code and a verified matching backup.
 -- This removes derived data; account/learning authority remains in P1 tables.
 DROP TRIGGER IF EXISTS summary_target_quiz_delete;

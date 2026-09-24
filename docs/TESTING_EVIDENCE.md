@@ -1,5 +1,24 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-09-24 remaining audit findings (executed 2026-09-24)
+
+Run on `claude/tender-wozniak-d47myk` after the fixes for F007 (`e7ad3bd`), F013 (`47d9544`), F016 (`5f6a921`), F018 (`7f282ab`), F019 (`66186c8`) and F021 (`19481df`). Nothing was deployed, and migrations 0026 and 0027 were applied only to local and workerd test databases.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | **Passed** after `tests/canonical-host.test.ts` was fixed; its first version failed typecheck in CI and locally. |
+| `pnpm test` | **816 tests passed.** |
+| `pnpm test:security` | **259 tests passed.** |
+| `pnpm test:integration` | **104 tests passed.** |
+| `pnpm test:coverage:check` | **Passed**: lines 81.72%, functions 88.24%, branches 72.56%, statements 78.4%. |
+| `pnpm verify`, `docs:validate`, `cf:types:check`, `audit:deps` | **Passed**; no known vulnerabilities. |
+| `pnpm build:cf`, `verify:bundle`, `test:worker` | **Passed**; `test:worker` applies all 27 migrations to workerd's native D1. |
+| Rollback scripts (F013) | Each inverse was run on a scratch database at 0025. 0011 and 0015: every later XP event fails. 0016: drops a column current code reads. 0022: emptied progress tables, then failed on a column-count mismatch. 0014 and 0025: safe. |
+| Release ZIP (F021) | A ZIP built by `script/release.py` installed with `pnpm install --frozen-lockfile`. With `patches/` removed from the unpacked ZIP, the install failed with "Failed to read patch file". |
+| Deploy preflight (F018) | Passes for production and staging. It refuses a mismatched `NEXT_PUBLIC_APP_URL`, an unredirected route, a production runner on `workers.dev`, and a runner that rejects the app origin. The deploy-time D1 migration check calls hosted Wrangler and was not run. |
+
+Each new test fails without its fix. F020's remaining recovery differences are an accepted residual; see the audit table. Not measured: D1 row metrics before and after the leaderboard change (the benchmark fixtures do not include that query), and anything hosted.
+
 ## Addendum — 2026-09-24 owner decisions (executed 2026-09-24)
 
 Run on `claude/tender-wozniak-d47myk` after `70540af` (daily name penalty), `cb0a2a6` (HSTS `includeSubDomains`) and `88ac55e` (guest coding practice sign-in only), with the frozen lockfile. The decisions are D-15 to D-18 in `docs/decision-log.md`. Nothing was deployed and no migration was applied.
