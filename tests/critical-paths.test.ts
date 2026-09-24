@@ -141,6 +141,20 @@ describe("complete critical application paths", () => {
     expect(await queries.getFile(file.id)).toBeUndefined();
   });
 
+  it("serves active document types as opaque bytes with an ETag that does not expose the storage key (F017)", async () => {
+    const owner = await signup("flowactive");
+    for (const [name, type] of [["page.html", "text/html"], ["image.svg", "image/svg+xml"], ["notes.py", "text/x-python"]] as const) {
+      const data = new FormData(); data.set("file", new File(["<svg onload=alert(1)>\n"], name, { type }));
+      expect((await files.uploadFile(null, data)).ok).toBe(true);
+      const file = (await queries.findUserFileByName(owner.id, name))!;
+      const response = await download.GET(new Request(`https://app.example.test/api/files/${file.id}`), { params: Promise.resolve({ id: String(file.id) }) });
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toBe(name.endsWith(".py") ? file.mimeType : "application/octet-stream");
+      expect(response.headers.get("content-disposition")).toContain(`attachment; filename="${name}"`);
+      expect(response.headers.get("etag")).not.toContain(file.storageKey);
+    }
+  });
+
   it("enforces the deployed ten-attempt sign-in budget and denies the eleventh without creating sessions", async () => {
     const user = await signup("limitflow");
     await session.endSession();
