@@ -27,7 +27,18 @@ const JWKS = createRemoteJWKSet(
   new URL("https://www.googleapis.com/oauth2/v3/certs"),
 );
 
-export const GOOGLE_STATE_COOKIE = "MahadiLabs_oauth";
+// `__Host-` in production, like the session cookie: no sibling subdomain can
+// plant a forged state cookie for the callback to trust.
+export const GOOGLE_STATE_COOKIE = process.env.NODE_ENV === "production" ? "__Host-MahadiLabs_oauth" : "MahadiLabs_oauth";
+
+/**
+ * Binds a link-mode round trip to the session that started it. The state
+ * cookie is unsigned, so matching only the user id would trust whatever a
+ * planted cookie claims; the session token is known only to this browser.
+ */
+export function oauthLinkBinding(sessionToken: string): string {
+  return createHash("sha256").update(`pylabs-oauth-link:${sessionToken}`).digest("hex");
+}
 
 export type GoogleProfile = {
   sub: string;

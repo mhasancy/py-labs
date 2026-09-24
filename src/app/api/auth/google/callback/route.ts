@@ -12,10 +12,10 @@ import { safeInternalDestination } from "@/lib/auth-navigation";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
-import { GOOGLE_STATE_COOKIE, exchangeCode, googleEnabled } from "@/lib/google";
+import { GOOGLE_STATE_COOKIE, exchangeCode, googleEnabled, oauthLinkBinding } from "@/lib/google";
 import { linkOauthToUser, upsertOauthUser } from "@/db/queries/auth";
 import { logActivity } from "@/db/queries/learning";
-import { currentUser, startSession } from "@/lib/session";
+import { currentSessionToken, currentUser, startSession } from "@/lib/session";
 import { awardOneTimeReward } from "@/lib/xp/service";
 import { ONE_TIME_REWARDS } from "@/lib/xp/contracts";
 
@@ -26,6 +26,7 @@ type Pending = {
   next: string;
   mode?: "signin" | "link";
   linkUserId?: number;
+  linkBinding?: string;
 };
 
 const handleGET = async function GET(request: NextRequest) {
@@ -81,8 +82,12 @@ const handleGET = async function GET(request: NextRequest) {
     }
 
     if (pending.mode === "link") {
+      // Link only into the session that started this round trip.
       const me = await currentUser();
-      if (!me || me.id !== pending.linkUserId) return fail("/signin", "google-expired");
+      const token = await currentSessionToken();
+      if (!me || !token || me.id !== pending.linkUserId || pending.linkBinding !== oauthLinkBinding(token)) {
+        return fail("/signin", "google-expired");
+      }
 
       const result = await linkOauthToUser(me.id, {
         provider: "google",
