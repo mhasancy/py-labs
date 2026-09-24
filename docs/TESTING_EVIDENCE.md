@@ -17,7 +17,11 @@ Run on `claude/tender-wozniak-d47myk` after `70540af` (daily name penalty), `cb0
 | `pnpm password:probe` (local workerd only) | 600,000 rounds supported in 88 ms, 100,000 in 14 ms. **Not hosted evidence**; the hosted probe is still an operator step (D-15). |
 | `test:e2e`, desktop: `practice.spec.ts` + `security-smoke.spec.ts` | **6 passed, 1 failed.** The new guest hub/module-labs test and the exact-HSTS smoke passed. The failure, "a module lab pass is saved and shared with the module page", needs the Python runner, which this session cannot load (`cdn.jsdelivr.net` is blocked). It also signs up a new learner and expects the basics lab to open, although module practice stays locked until that module's lessons and quizzes are done, as the preceding test asserts. It needs updating once it can run. |
 
-Owner observation still open: an upload refused for an executable prefix reports the generic "Storage is temporarily unavailable" message.
+Follow-up the same day:
+- `651fff5`: a refused upload (executable prefix or size mismatch) now says why, instead of "Storage is temporarily unavailable". A unit test fails without the fix.
+- `a2913ab`: module labs are locked on the server and the module page too (audit F023). A unit test fails without the server check.
+- `drive.spec.ts` plus the non-Python `practice.spec.ts` tests, desktop: **18 of 18 passed**, including the new refusal message and the module-page lab lock.
+- The rewritten lab test now completes the basics lessons and quizzes, opens the unlocked lab and runs it. It then fails only at the Python check, because Pyodide cannot load from `cdn.jsdelivr.net` in this session. It still needs a run where the runner assets load; CI does not run the browser suites.
 
 ## Addendum — 2026-09-24 audit, Phase 1 completion and Phases 2–3 (executed 2026-09-24)
 
