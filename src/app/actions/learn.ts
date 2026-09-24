@@ -200,6 +200,21 @@ export async function revealFlashcardAnswer(
   return { ok: true, data: { answer: question.options[question.answer], explain: question.explain } };
 }
 
+/**
+ * Worked-example XP is keyed by `${lessonId}#${caption ?? index}`, the ID
+ * Blocks gives each runnable code block. Only an ID naming a real runnable
+ * block may earn it; otherwise every invented string would be a fresh award.
+ */
+function isWorkedExampleId(id: unknown): id is string {
+  if (typeof id !== "string" || id.length > 300) return false;
+  const hash = id.indexOf("#");
+  if (hash < 1) return false;
+  const lesson = getLesson(id.slice(0, hash));
+  const key = id.slice(hash + 1);
+  return Boolean(lesson?.blocks.some((block, index) =>
+    block.type === "code" && block.runnable !== false && String(block.caption ?? index) === key));
+}
+
 export async function submitWorkedExample(input: {
   lessonId: string;
   originalCode: string;
@@ -210,6 +225,7 @@ export async function submitWorkedExample(input: {
 }): Promise<ActionResult<{ awarded: boolean; xpAwarded: number }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
+  if (!isWorkedExampleId(input?.lessonId)) return { ok: false, message: "Unknown example." };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
   const res = await recordWorkedExampleRun(me.id, input);
   if (res.awarded) {
