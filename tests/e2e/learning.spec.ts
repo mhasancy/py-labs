@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { GOOD_PASSWORD, signUp, uniqueUsername } from "./helpers";
+import { LESSONS } from "../../src/content";
+import { GOOD_PASSWORD, signUp, studyLesson, uniqueUsername } from "./helpers";
 
 /**
  * The course itself: lessons, coding practice, quizzes, the graded exercise,
@@ -14,13 +15,14 @@ import { GOOD_PASSWORD, signUp, uniqueUsername } from "./helpers";
 const PYTHON_TIMEOUT = 180_000;
 
 const LESSON = "/lesson/first-program";
+const QUIZ_LENGTH = LESSONS.find((lesson) => lesson.id === "first-program")!.quiz.length;
 
 /** Starts the lesson quiz and answers every question with the same option. */
 async function playQuiz(page: Page, option = 0): Promise<void> {
   await page.getByTestId("button-start-quiz").click();
   await expect(page.getByTestId("quiz")).toBeVisible();
 
-  for (let question = 0; question < 10; question += 1) {
+  for (let question = 0; question < QUIZ_LENGTH; question += 1) {
     await page.getByTestId(`option-${option}`).click();
     const next = page.getByTestId("button-next-question");
     if (await next.count()) {
@@ -39,7 +41,14 @@ test("a lesson page carries the whole lesson without an account", async ({
 
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByTestId("practice-section")).toBeVisible();
-  await expect(page.getByTestId("quiz-start")).toBeVisible();
+  // Quizzes are graded on the server and need an account, so a guest gets a
+  // locked card that signs them in and brings them back to this lesson.
+  const quiz = page.getByTestId("quiz-locked");
+  await expect(quiz).toBeVisible();
+  await expect(quiz.getByRole("link", { name: "Sign in to start quiz" })).toHaveAttribute(
+    "href",
+    `/signin?next=${encodeURIComponent(LESSON)}`,
+  );
   // Prev and next move through the 29 lessons in course order; the first lesson
   // has no previous one, so this second lesson is the one that has both.
   await expect(page.getByTestId("button-prev-lesson")).toBeVisible();
@@ -54,16 +63,15 @@ test("a lesson page carries the whole lesson without an account", async ({
 test("lesson practice uses the interactive coding workflow", async ({
   page,
 }) => {
+  await signUp(page, uniqueUsername("practice"), GOOD_PASSWORD);
   await page.goto(LESSON);
-  const practice = page.getByTestId("practice-section");
 
-  // The support pack keeps a runnable example, while the old reveal-answer
-  // questions are replaced by the checked editor exercise later in the lesson.
-  await expect(practice.getByTestId("worked-example")).toBeVisible();
+  // The old reveal-answer questions are replaced by the checked editor
+  // exercise later in the lesson.
   await expect(page.getByTestId("button-reveal-answer")).toHaveCount(0);
 
+  await expect(page.getByRole("region", { name: "Practice exercise" })).toBeVisible();
   const exercise = page.locator("#exercise-first-program");
-  await expect(exercise).toContainText("Practice exercise");
   await expect(exercise.getByTestId("button-check")).toBeVisible();
   await expect(exercise.getByTestId("button-hint")).toBeVisible();
   await expect(exercise.getByText("Reset code")).toBeVisible();
@@ -102,60 +110,73 @@ test("further reading links into PyLabs's own topic reference", async ({
   );
 });
 
-test("a lesson quiz waits to be started, then marks each answer as it is given", async ({
+test("a lesson quiz unlocks after study, waits to be started, and keeps answers hidden until it is finished", async ({
   page,
 }) => {
+  await page.clock.install();
+  await signUp(page, uniqueUsername("quizzer"), GOOD_PASSWORD);
   await page.goto(LESSON);
+  await expect(page.getByTestId("quiz-locked")).toBeVisible();
+  await studyLesson(page);
 
   // Nothing is shown and no clock runs until the learner asks for it, so reading
   // time is not counted against them.
   await expect(page.getByTestId("quiz")).toHaveCount(0);
   await page.getByTestId("button-start-quiz").click();
   await expect(page.getByTestId("quiz")).toBeVisible();
-  await expect(page.getByText("Question 1 of 10")).toBeVisible();
+  await expect(page.getByText(`Question 1 of ${QUIZ_LENGTH}`)).toBeVisible();
 
-  // In practice mode the next button is held until an answer is chosen.
-  await expect(page.getByTestId("button-next-question")).toBeDisabled();
+  // A choice is shown as selected, never as right or wrong: the answer key stays
+  // on the server until the attempt is finalized.
   await page.getByTestId("option-0").click();
-  // The correct option is marked whether or not it was the one picked, which is
-  // what makes instant feedback worth having.
-  await expect(page.getByTestId("option-0")).toHaveAttribute("data-answer-state", "correct");
-  await expect(page.getByTestId("button-next-question")).toBeEnabled();
+  await expect(page.getByTestId("option-0")).toHaveAttribute("data-answer-state", "selected");
+  await expect(page.getByTestId("option-0")).toHaveAttribute("aria-pressed", "true");
 
   await page.getByTestId("button-next-question").click();
-  await expect(page.getByText("Question 2 of 10")).toBeVisible();
+  await expect(page.getByText(`Question 2 of ${QUIZ_LENGTH}`)).toBeVisible();
 });
 
 test("finishing a quiz shows every answer and can be retaken", async ({
   page,
 }) => {
+  await page.clock.install();
+  await signUp(page, uniqueUsername("finisher"), GOOD_PASSWORD);
   await page.goto(LESSON);
+  await studyLesson(page);
   await playQuiz(page);
 
   const results = page.getByTestId("quiz-results");
-  await expect(results).toContainText(/\d+ \/ 10 correct/);
-  // Ten questions, each with the correct answer and an explanation, so a wrong
-  // answer is a teaching moment rather than a dead end.
-  await expect(results.getByText("Correct answer:")).toHaveCount(10);
+  await expect(results).toContainText(new RegExp(`\\d+ / ${QUIZ_LENGTH} correct`));
+  // Every question is shown with its correct answer and an explanation, so a
+  // wrong answer is a teaching moment rather than a dead end.
+  await expect(results.getByText("Correct answer:")).toHaveCount(QUIZ_LENGTH);
 
   await page.getByTestId("button-retry-quiz").click();
   await expect(page.getByTestId("quiz")).toBeVisible();
-  await expect(page.getByText("Question 1 of 10")).toBeVisible();
+  await expect(page.getByText(`Question 1 of ${QUIZ_LENGTH}`)).toBeVisible();
 });
 
-test("signed out, quiz marks are not saved and the page says why", async ({
+test("signed out, the quiz asks for an account and sign-in returns to the lesson", async ({
   page,
 }) => {
+  const username = uniqueUsername("returner");
+  await signUp(page, username, GOOD_PASSWORD);
+  await page.context().clearCookies();
+
   await page.goto(LESSON);
-  await playQuiz(page);
-  await expect(
-    page.getByText(/Guest practice is not saved/i),
-  ).toBeVisible();
+  await page.getByTestId("quiz-locked").getByRole("link", { name: "Sign in to start quiz" }).click();
+  await expect(page).toHaveURL(`/signin?next=${encodeURIComponent(LESSON)}`);
+  await page.getByTestId("input-identity").fill(username);
+  await page.getByTestId("input-password").fill(GOOD_PASSWORD);
+  await page.getByTestId("button-submit-auth").click();
+  await expect(page).toHaveURL(new RegExp(`${LESSON}$`));
 });
 
 test("a missed quiz question becomes a review card", async ({ page }) => {
+  await page.clock.install();
   await signUp(page, uniqueUsername("review"), GOOD_PASSWORD, "Nadia Karim");
   await page.goto(LESSON);
+  await studyLesson(page);
   await playQuiz(page);
 
   // Whatever the fixed content makes of one option per question, the number of
@@ -196,8 +217,10 @@ test("a review session shows every card it opened with", async ({
   page,
 }) => {
   test.setTimeout(180_000);
+  await page.clock.install();
   await signUp(page, uniqueUsername("skip"), GOOD_PASSWORD);
   await page.goto(LESSON);
+  await studyLesson(page);
   await playQuiz(page);
   const due = await page
     .getByTestId("quiz-results")
@@ -267,15 +290,16 @@ test("a review session shows every card it opened with", async ({
   await expect(page.getByLabel("Review session")).toHaveCount(0);
 });
 
-test("marking a lesson complete records it and earns XP", async ({ page }) => {
+test("meeting the study time completes a lesson and earns XP", async ({ page }) => {
   const name = "Completing Learner";
+  await page.clock.install();
   await signUp(page, uniqueUsername("complete"), GOOD_PASSWORD, name);
   await page.goto(LESSON);
 
   const completion = page.getByTestId("lesson-completion-panel");
-  await expect(completion).toContainText("Lesson incomplete");
-  await page.getByTestId("button-complete").click();
-  await expect(completion).toContainText("Lesson complete");
+  // Completion waits for the active-study timer rather than accepting a click.
+  await expect(page.getByTestId("button-complete")).toBeDisabled();
+  await studyLesson(page);
   await expect(completion).toContainText("1/5 complete");
   await expect(page.getByTestId("button-complete")).toHaveCount(0);
 
@@ -297,10 +321,10 @@ test("marking a lesson complete records it and earns XP", async ({ page }) => {
 });
 
 test("the first finished lesson earns an achievement", async ({ page }) => {
+  await page.clock.install();
   await signUp(page, uniqueUsername("badges"), GOOD_PASSWORD);
   await page.goto(LESSON);
-  await page.getByTestId("button-complete").click();
-  await expect(page.getByText("Lesson complete")).toBeVisible();
+  await studyLesson(page);
 
   await page.goto("/achievements");
   await expect(
@@ -395,7 +419,7 @@ test("a lesson can be bookmarked and unbookmarked", async ({ page }) => {
   await expect(save).toHaveAttribute("aria-pressed", "true");
 
   await page.goto("/saved");
-  await expect(page.getByRole("heading", { name: "Saved items" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Bookmarks", level: 1 })).toBeVisible();
   const savedLesson = page.getByRole("link", { name: /first python program/i });
   await expect(savedLesson.first()).toBeVisible();
 
@@ -443,7 +467,7 @@ test("flashcards flip and move through a chosen deck", async ({ page }) => {
 test("the reference can be browsed from group to entry", async ({ page }) => {
   await page.goto("/reference");
   await expect(
-    page.getByRole("heading", { name: "Functions and methods" }),
+    page.getByRole("heading", { name: "Browse by group" }),
   ).toBeVisible();
 
   await page.getByRole("link", { name: /Built-in Functions/i }).first().click();
@@ -454,13 +478,13 @@ test("the reference can be browsed from group to entry", async ({ page }) => {
   await expect(page).toHaveURL(/\/reference\/builtin\/builtin-abs$/);
   // An entry is only useful with its signature and an explanation, not just a
   // name.
-  await expect(page.getByText("abs(number)", { exact: true })).toBeVisible();
+  await expect(page.getByText("abs(num)", { exact: true })).toBeVisible();
 });
 
 test("a module cheat sheet lists its sections", async ({ page }) => {
   await page.goto("/cheatsheets");
   await expect(
-    page.getByRole("heading", { name: "One page per module" }),
+    page.getByRole("heading", { name: "Python Cheat Sheets", level: 1 }),
   ).toBeVisible();
 
   await page.goto("/cheatsheet/basics");
@@ -472,22 +496,23 @@ test("a module cheat sheet lists its sections", async ({ page }) => {
 });
 
 test("the theme toggle survives a reload", async ({ page }) => {
+  // Dark is the default until a visitor chooses otherwise.
   await page.goto("/");
   const html = page.locator("html");
-  await expect(html).not.toHaveClass(/dark/);
+  await expect(html).toHaveClass(/dark/);
 
   await page.getByTestId("button-theme").click();
-  await expect(html).toHaveClass(/dark/);
+  await expect(html).not.toHaveClass(/dark/);
 
   // The choice is a cookie, not localStorage, so the server can render the right
   // class in the first byte and there is no flash of the wrong theme.
   const cookies = await page.context().cookies();
   expect(
     cookies.find((cookie) => cookie.name === "MahadiLabs_theme")?.value,
-  ).toBe("dark");
+  ).toBe("light");
   await page.reload();
-  await expect(html).toHaveClass(/dark/);
+  await expect(html).not.toHaveClass(/dark/);
 
   await page.getByTestId("button-theme").click();
-  await expect(html).not.toHaveClass(/dark/);
+  await expect(html).toHaveClass(/dark/);
 });

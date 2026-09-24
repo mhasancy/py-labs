@@ -51,6 +51,8 @@ import { cn } from "@/lib/utils";
 type NavLinkItem = { href: string; label: string; icon?: LucideIcon };
 
 const LINK_COURSE: NavLinkItem = { href: "/course", label: "Course", icon: GraduationCap };
+const LINK_PRACTICE: NavLinkItem = { href: "/practice", label: "Practice", icon: Code2 };
+const LINK_PLAYGROUND: NavLinkItem = { href: "/playground", label: "Playground", icon: TerminalSquare };
 const LINK_DOCS: NavLinkItem = { href: "/docs", label: "Docs", icon: Compass };
 const LINK_QUIZZES: NavLinkItem = { href: "/quizzes", label: "Quizzes", icon: BookOpen };
 const LINK_REVIEW: NavLinkItem = { href: "/review", label: "Review", icon: RotateCcw };
@@ -75,10 +77,12 @@ function getDrawerSections(isLoggedIn: boolean): DrawerSection[] {
       links: isLoggedIn ? [LINK_COURSE, LINK_BOOKMARKS, LINK_CERTIFICATE] : [LINK_COURSE],
     },
     {
+      // The primary nav holding Practice and Playground is hidden below lg,
+      // where this drawer replaces it, so the drawer must carry them too.
       title: "Practice & Quizzes",
       links: isLoggedIn
-        ? [LINK_QUIZZES, LINK_REVIEW, LINK_FLASHCARDS]
-        : [LINK_QUIZZES, LINK_FLASHCARDS],
+        ? [LINK_PRACTICE, LINK_PLAYGROUND, LINK_QUIZZES, LINK_REVIEW, LINK_FLASHCARDS]
+        : [LINK_PRACTICE, LINK_PLAYGROUND, LINK_QUIZZES, LINK_FLASHCARDS],
     },
     {
       title: "Reference & Guides",

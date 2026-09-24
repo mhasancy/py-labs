@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { ADMIN, signIn } from "./helpers";
+import { signInAsAdmin } from "./helpers";
 
 async function expectUnobscuredBelowNavigation(page: Page, button: Locator) {
   await expect(button).toBeVisible();
@@ -25,7 +25,7 @@ async function expectUnobscuredBelowNavigation(page: Page, button: Locator) {
 
 test("admin collapse control stays below the header and visible at both desktop widths", async ({ page, isMobile }) => {
   test.skip(isMobile, "Desktop sidebar uses a separate mobile menu below 1024px.");
-  await signIn(page, ADMIN.username, ADMIN.password);
+  await signInAsAdmin(page);
   await page.evaluate(() => localStorage.removeItem("pylabs_admin_sidebar_collapsed"));
   await page.goto("/admin");
   const sidebar = page.getByRole("complementary", { name: "Admin sidebar", exact: true });
@@ -60,7 +60,7 @@ test("admin collapse control stays below the header and visible at both desktop 
 
 test("mobile admin menu stays below navigation and restores keyboard focus on Escape", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Mobile drawer replaces the desktop collapse control.");
-  await signIn(page, ADMIN.username, ADMIN.password);
+  await signInAsAdmin(page);
   await page.goto("/admin");
   const trigger = page.getByRole("button", { name: "Open admin sidebar menu" });
   const drawer = page.locator("#mobile-admin-navigation");

@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { queryFixture } from "./fixture";
+import { sessionTokenHash } from "@/lib/auth-security";
 vi.mock("server-only", () => ({}));
 const fixture = queryFixture("users");
 const users = await import("@/db/queries/users");
@@ -43,6 +44,22 @@ describe("users domain primary identity contracts", () => {
     expect(await auth.getSessionUser(token)).toBeUndefined();
     await users.setUserActive(2, true);
     expect(await auth.getSessionUser(token)).toBeUndefined();
+  });
+  it("refuses and prunes a session that has been idle for 90 days (F010)", async () => {
+    const idle = "b".repeat(43);
+    const active = "c".repeat(43);
+    await auth.createSession(3, idle);
+    await auth.createSession(3, active);
+    const day = 86_400_000;
+    const age = (token: string, days: number) =>
+      fixture.sqlite.prepare("UPDATE sessions SET last_seen_at = ? WHERE token = ?").run(Date.now() - days * day, sessionTokenHash(token));
+    age(idle, 91);
+    age(active, 89);
+    expect(await auth.getSessionUser(idle)).toBeUndefined();
+    expect((await auth.getSessionUser(active))?.id).toBe(3);
+    await auth.pruneExpiredSessions();
+    const remaining = fixture.sqlite.prepare("SELECT token FROM sessions WHERE user_id = 3").all() as { token: string }[];
+    expect(remaining.map((row) => row.token)).toEqual([sessionTokenHash(active)]);
   });
   it("edits display/profile/password fields and clamps a daily goal", async () => {
     await users.setUserName(3, "Changed");

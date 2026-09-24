@@ -1,5 +1,5 @@
 import "server-only";
-import { rawAll, rawGet, rawRun } from "@/db/client";
+import { rawAll, rawBatch, rawGet, rawRun } from "@/db/client";
 import {
   EXERCISE_BASE_XP,
   XP_VALUES,
@@ -313,6 +313,10 @@ export async function recordWorkedExampleRun(
  * transition. The caller must only invoke this after winning the atomic 0→1
  * completion write (markLessonViewed's conditional RETURNING); reading the flag
  * here would always observe the already-written 1 and deny every award.
+ *
+ * The award is paid once per learner and lesson. Un-completing a lesson and
+ * completing it again wins the 0→1 write a second time, so one conditional
+ * insert refuses a second `lesson_timer` event for the same lesson.
  */
 export async function recordLessonCompletionXp(
   userId: number,
@@ -320,14 +324,22 @@ export async function recordLessonCompletionXp(
   requiredMinutes: number,
 ): Promise<{ awarded: boolean; xpAwarded: number }> {
   const xpAmount = Math.max(1, requiredMinutes);
-  await recordXpEvent(userId, {
-    amount: xpAmount,
-    source: "lesson_timer",
-    targetId: lessonId,
-    detail: `Lesson completed (${requiredMinutes} minutes required)`,
-  });
+  const inserted = await rawRun(
+    `INSERT INTO user_xp_events (user_id, amount, source, target_id, detail, created_at)
+     SELECT ?, ?, 'lesson_timer', ?, ?, ?
+     WHERE NOT EXISTS (
+       SELECT 1 FROM user_xp_events WHERE user_id = ? AND source = 'lesson_timer' AND target_id = ?
+     )`,
+    userId,
+    xpAmount,
+    lessonId,
+    `Lesson completed (${requiredMinutes} minutes required)`,
+    Date.now(),
+    userId,
+    lessonId,
+  );
 
-  return { awarded: true, xpAwarded: xpAmount };
+  return inserted === 1 ? { awarded: true, xpAwarded: xpAmount } : { awarded: false, xpAwarded: 0 };
 }
 
 /** Awards Cheat Sheet or Docs timer XP (+5 or +15) once per user upon reaching required active time. */
@@ -426,28 +438,36 @@ export async function checkAndApplyNameChange(
   const meaningful = validation.valid;
   const stamp = Date.now();
 
-  const penaltyRow = await rawGet<{
-    is_meaningful: number;
-    meaningful_reward_granted: number;
-    penalty_applied: number;
-    non_meaningful_since: number | null;
-  }>(`SELECT is_meaningful, meaningful_reward_granted, penalty_applied, non_meaningful_since FROM user_name_penalties WHERE user_id = ?`, userId);
-
   // If user sets a meaningful name
   if (meaningful) {
-    let xpDelta = 0;
-    const rewardGranted = penaltyRow?.meaningful_reward_granted === 1;
-
-    // Grant +20 XP once per account (anti-farming protection)
-    if (!rewardGranted) {
-      xpDelta = XP_VALUES.MEANINGFUL_NAME_REWARD;
+    // Grant +20 XP once per account (anti-farming protection). The claim and
+    // the state change are one conditional upsert: it only changes a row whose
+    // reward is still unclaimed, so of two concurrent saves exactly one sees a
+    // change and records the XP.
+    const claimed = await rawRun(
+      `INSERT INTO user_name_penalties (user_id, is_meaningful, meaningful_reward_granted, penalty_applied, non_meaningful_since, last_penalized_day, created_at, updated_at)
+       VALUES (?, 1, 1, 0, NULL, NULL, ?, ?)
+       ON CONFLICT(user_id) DO UPDATE SET
+         is_meaningful = 1,
+         meaningful_reward_granted = 1,
+         penalty_applied = 0,
+         non_meaningful_since = NULL,
+         updated_at = excluded.updated_at
+       WHERE user_name_penalties.meaningful_reward_granted = 0`,
+      userId,
+      stamp,
+      stamp,
+    );
+    if (claimed === 1) {
       await recordXpEvent(userId, {
-        amount: xpDelta,
+        amount: XP_VALUES.MEANINGFUL_NAME_REWARD,
         source: "name_reward",
         detail: "Set a meaningful first and second name",
       });
+      return { ok: true, meaningful: true, xpDelta: XP_VALUES.MEANINGFUL_NAME_REWARD };
     }
 
+    // Already rewarded: record the meaningful state only.
     await rawRun(
       `INSERT INTO user_name_penalties (user_id, is_meaningful, meaningful_reward_granted, penalty_applied, non_meaningful_since, last_penalized_day, created_at, updated_at)
        VALUES (?, 1, 1, 0, NULL, NULL, ?, ?)
@@ -462,7 +482,7 @@ export async function checkAndApplyNameChange(
       stamp,
     );
 
-    return { ok: true, meaningful: true, xpDelta };
+    return { ok: true, meaningful: true, xpDelta: 0 };
   }
 
   // Non-meaningful name: require confirmation unless explicitly forced
@@ -488,7 +508,7 @@ export async function checkAndApplyNameChange(
   const todayStr = new Date(stamp).toISOString().slice(0, 10);
   await rawRun(
     `INSERT INTO user_name_penalties (user_id, is_meaningful, meaningful_reward_granted, penalty_applied, non_meaningful_since, last_penalized_day, created_at, updated_at)
-     VALUES (?, 0, ?, 1, ?, ?, ?, ?)
+     VALUES (?, 0, 0, 1, ?, ?, ?, ?)
      ON CONFLICT(user_id) DO UPDATE SET
        is_meaningful = 0,
        penalty_applied = 1,
@@ -496,7 +516,6 @@ export async function checkAndApplyNameChange(
        last_penalized_day = excluded.last_penalized_day,
        updated_at = excluded.updated_at`,
     userId,
-    penaltyRow?.meaningful_reward_granted ?? 0,
     stamp,
     todayStr,
     stamp,
@@ -506,39 +525,35 @@ export async function checkAndApplyNameChange(
   return { ok: true, meaningful: false, xpDelta: penalty };
 }
 
-/** Evaluates and applies the ongoing -5 XP/day penalty for accounts with non-meaningful names. */
-export async function applyDailyNamePenalties(userId: number): Promise<number> {
-  const row = await rawGet<{
-    is_meaningful: number;
-    non_meaningful_since: number | null;
-    last_penalized_day: string | null;
-  }>(`SELECT is_meaningful, non_meaningful_since, last_penalized_day FROM user_name_penalties WHERE user_id = ?`, userId);
+const NAME_PENALTY_PENDING = `FROM user_name_penalties p JOIN users u ON u.id = p.user_id
+  WHERE u.active = 1 AND p.is_meaningful = 0 AND p.non_meaningful_since IS NOT NULL
+    AND (p.last_penalized_day IS NULL OR p.last_penalized_day < ?)
+  ORDER BY p.user_id LIMIT ?`;
 
-  if (!row || row.is_meaningful === 1 || !row.non_meaningful_since) {
-    return 0;
-  }
-
-  const now = Date.now();
-  const todayStr = new Date(now).toISOString().slice(0, 10);
-  if (row.last_penalized_day === todayStr) {
-    return 0;
-  }
-
-  // Deduct -5 XP for today
-  await recordXpEvent(userId, {
-    amount: XP_VALUES.DAILY_NAME_PENALTY,
-    source: "name_daily_penalty",
-    detail: `Ongoing non-meaningful name penalty (${todayStr})`,
-  });
-
-  await rawRun(
-    `UPDATE user_name_penalties SET last_penalized_day = ?, updated_at = ? WHERE user_id = ?`,
-    todayStr,
-    now,
-    userId,
-  );
-
-  return XP_VALUES.DAILY_NAME_PENALTY;
+/**
+ * Applies the ongoing -5 XP/day penalty to active accounts that kept a
+ * non-meaningful name, at most once per account per UTC day. The day of the
+ * name change is already covered by the immediate -20 penalty, so the first
+ * daily deduction lands on the next UTC day. Deductions and the day claim are
+ * one atomic batch over the same bounded set, so an overlapping or retried run
+ * finds nothing left to charge. Runs from hourly maintenance; returns the
+ * number of accounts penalized.
+ */
+export async function applyDailyNamePenalties(now = Date.now(), limit = 500): Promise<number> {
+  const day = new Date(now).toISOString().slice(0, 10);
+  const [penalized] = await rawBatch([
+    {
+      sql: `INSERT INTO user_xp_events (user_id, amount, source, target_id, detail, created_at)
+            SELECT p.user_id, ?, 'name_daily_penalty', ?, ?, ? ${NAME_PENALTY_PENDING}`,
+      params: [XP_VALUES.DAILY_NAME_PENALTY, day, `Ongoing non-meaningful name penalty (${day})`, now, day, limit],
+    },
+    {
+      sql: `UPDATE user_name_penalties SET last_penalized_day = ?, updated_at = ?
+            WHERE user_id IN (SELECT p.user_id ${NAME_PENALTY_PENDING})`,
+      params: [day, now, day, limit],
+    },
+  ]);
+  return penalized.changes;
 }
 
 /** Validates whether user is allowed to run active timers (checking 2+ concurrent sessions). */
