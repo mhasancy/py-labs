@@ -36,9 +36,10 @@ test("the header slides away on the way down and returns on the first upward scr
   // Scrolling down past the header threshold takes it off screen entirely,
   // while the layout spacer keeps the page content from jumping.
   await scrollBy(page, 400);
-  const down = await headerState(page);
-  expect(down.hidden).toBe(true);
-  expect(down.bottom).toBeLessThanOrEqual(0);
+  expect((await headerState(page)).hidden).toBe(true);
+  // The slide is a CSS transition, so wait for it to finish rather than
+  // sampling once after a fixed delay.
+  await expect.poll(async () => (await headerState(page)).bottom).toBeLessThanOrEqual(0);
 
   // Continuing downwards must not bring it back.
   await scrollBy(page, 400);
@@ -46,9 +47,8 @@ test("the header slides away on the way down and returns on the first upward scr
 
   // The first upward scroll returns it.
   await scrollBy(page, -120);
-  const up = await headerState(page);
-  expect(up.hidden).toBe(false);
-  expect(up.top).toBe(0);
+  expect((await headerState(page)).hidden).toBe(false);
+  await expect.poll(async () => (await headerState(page)).top).toBe(0);
 });
 
 test("focus inside the header keeps the navigation reachable", async ({
@@ -68,7 +68,9 @@ test("focus inside the header keeps the navigation reachable", async ({
   expect((await headerState(page)).hidden).toBe(false);
 
   // A mouse click also leaves focus on that link, but it must not pin the bar
-  // open for the rest of the session.
+  // open for the rest of the session. Clear the keyboard focus first: clicking
+  // an element that already shows a focus ring keeps it `:focus-visible`.
+  await page.getByTestId("link-home-logo").blur();
   await page.getByTestId("link-home-logo").click();
   await expect
     .poll(() => page.evaluate(() => window.scrollY), { timeout: 5_000 })
