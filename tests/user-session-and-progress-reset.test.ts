@@ -168,12 +168,10 @@ describe("User session persistence, progress reset, timer 90%, and bonus XP", ()
     expect(migrationFile).toContain("UPDATE user_learning_stats");
     expect(migrationFile).toContain("xp = 0");
 
-    const rollbackFile = fs.readFileSync(
-      path.resolve(__dirname, "../migrations/rollback/0022_restore_progress.sql"),
-      "utf-8",
-    );
-    expect(rollbackFile).toContain(
-      "INSERT INTO lesson_progress SELECT * FROM backup_lesson_progress;",
-    );
+    // The inverse that restored from these tables was removed (audit F013): it
+    // wiped progress, then failed partway on the current schema.
+    expect(
+      fs.existsSync(path.resolve(__dirname, "../migrations/rollback/0022_restore_progress.sql")),
+    ).toBe(false);
   });
 });
