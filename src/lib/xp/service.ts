@@ -1,5 +1,5 @@
 import "server-only";
-import { rawAll, rawGet, rawRun } from "@/db/client";
+import { rawAll, rawBatch, rawGet, rawRun } from "@/db/client";
 import {
   EXERCISE_BASE_XP,
   XP_VALUES,
@@ -525,39 +525,35 @@ export async function checkAndApplyNameChange(
   return { ok: true, meaningful: false, xpDelta: penalty };
 }
 
-/** Evaluates and applies the ongoing -5 XP/day penalty for accounts with non-meaningful names. */
-export async function applyDailyNamePenalties(userId: number): Promise<number> {
-  const row = await rawGet<{
-    is_meaningful: number;
-    non_meaningful_since: number | null;
-    last_penalized_day: string | null;
-  }>(`SELECT is_meaningful, non_meaningful_since, last_penalized_day FROM user_name_penalties WHERE user_id = ?`, userId);
+const NAME_PENALTY_PENDING = `FROM user_name_penalties p JOIN users u ON u.id = p.user_id
+  WHERE u.active = 1 AND p.is_meaningful = 0 AND p.non_meaningful_since IS NOT NULL
+    AND (p.last_penalized_day IS NULL OR p.last_penalized_day < ?)
+  ORDER BY p.user_id LIMIT ?`;
 
-  if (!row || row.is_meaningful === 1 || !row.non_meaningful_since) {
-    return 0;
-  }
-
-  const now = Date.now();
-  const todayStr = new Date(now).toISOString().slice(0, 10);
-  if (row.last_penalized_day === todayStr) {
-    return 0;
-  }
-
-  // Deduct -5 XP for today
-  await recordXpEvent(userId, {
-    amount: XP_VALUES.DAILY_NAME_PENALTY,
-    source: "name_daily_penalty",
-    detail: `Ongoing non-meaningful name penalty (${todayStr})`,
-  });
-
-  await rawRun(
-    `UPDATE user_name_penalties SET last_penalized_day = ?, updated_at = ? WHERE user_id = ?`,
-    todayStr,
-    now,
-    userId,
-  );
-
-  return XP_VALUES.DAILY_NAME_PENALTY;
+/**
+ * Applies the ongoing -5 XP/day penalty to active accounts that kept a
+ * non-meaningful name, at most once per account per UTC day. The day of the
+ * name change is already covered by the immediate -20 penalty, so the first
+ * daily deduction lands on the next UTC day. Deductions and the day claim are
+ * one atomic batch over the same bounded set, so an overlapping or retried run
+ * finds nothing left to charge. Runs from hourly maintenance; returns the
+ * number of accounts penalized.
+ */
+export async function applyDailyNamePenalties(now = Date.now(), limit = 500): Promise<number> {
+  const day = new Date(now).toISOString().slice(0, 10);
+  const [penalized] = await rawBatch([
+    {
+      sql: `INSERT INTO user_xp_events (user_id, amount, source, target_id, detail, created_at)
+            SELECT p.user_id, ?, 'name_daily_penalty', ?, ?, ? ${NAME_PENALTY_PENDING}`,
+      params: [XP_VALUES.DAILY_NAME_PENALTY, day, `Ongoing non-meaningful name penalty (${day})`, now, day, limit],
+    },
+    {
+      sql: `UPDATE user_name_penalties SET last_penalized_day = ?, updated_at = ?
+            WHERE user_id IN (SELECT p.user_id ${NAME_PENALTY_PENDING})`,
+      params: [day, now, day, limit],
+    },
+  ]);
+  return penalized.changes;
 }
 
 /** Validates whether user is allowed to run active timers (checking 2+ concurrent sessions). */
