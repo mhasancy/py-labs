@@ -24,7 +24,8 @@
     "PBKDF2_VALIDATED_ITERATIONS": "100000",
     "STORAGE_PAUSED": "false",
     "PUBLIC_EMBED_ORIGINS": "",
-    "PRIVACY_CONTACT_EMAIL": ""
+    "PRIVACY_CONTACT_EMAIL": "",
+    "ALIAS_HOSTS": "pylabs.mahadi.net"
   },
   "assets": {
     "directory": ".open-next/assets",
@@ -74,7 +75,8 @@
         "PBKDF2_VALIDATED_ITERATIONS": "100000",
         "STORAGE_PAUSED": "false",
         "PUBLIC_EMBED_ORIGINS": "",
-        "PRIVACY_CONTACT_EMAIL": ""
+        "PRIVACY_CONTACT_EMAIL": "",
+        "ALIAS_HOSTS": ""
       },
       "d1_databases": [
         {
