@@ -1,5 +1,24 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-09-24 owner decisions (executed 2026-09-24)
+
+Run on `claude/tender-wozniak-d47myk` after `70540af` (daily name penalty), `cb0a2a6` (HSTS `includeSubDomains`) and `88ac55e` (guest coding practice sign-in only), with the frozen lockfile. The decisions are D-15 to D-18 in `docs/decision-log.md`. Nothing was deployed and no migration was applied.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | **Passed.** |
+| `pnpm test` | **800 tests in 104 files passed.** New: the daily penalty charges -5 once per UTC day from the day after the change, and concurrent runs charge once. It stops after a meaningful name, skips inactive accounts and keeps XP at zero or above. The config test asserts HSTS in both header sources. |
+| `pnpm test:security` | **257 tests passed.** |
+| `pnpm test:integration` | **104 tests passed.** |
+| `pnpm test:coverage:check` | **Passed**: lines 81.13%, functions 88.05%, branches 72.14%, statements 77.83%; password module lines 100%, branches 97.29%. |
+| `pnpm verify`, `docs:validate`, `audit:deps`, `cf:types:check` | **Passed**; `audit:deps` found no known vulnerabilities. |
+| `pnpm build:cf` + `verify:bundle` | **Passed**: 1697 files. |
+| `pnpm test:worker` | **Passed**, including the exact `max-age=31536000; includeSubDomains` HSTS value on a real sign-in response. |
+| `pnpm password:probe` (local workerd only) | 600,000 rounds supported in 88 ms, 100,000 in 14 ms. **Not hosted evidence**; the hosted probe is still an operator step (D-15). |
+| `test:e2e`, desktop: `practice.spec.ts` + `security-smoke.spec.ts` | **6 passed, 1 failed.** The new guest hub/module-labs test and the exact-HSTS smoke passed. The failure, "a module lab pass is saved and shared with the module page", needs the Python runner, which this session cannot load (`cdn.jsdelivr.net` is blocked). It also signs up a new learner and expects the basics lab to open, although module practice stays locked until that module's lessons and quizzes are done, as the preceding test asserts. It needs updating once it can run. |
+
+Owner observation still open: an upload refused for an executable prefix reports the generic "Storage is temporarily unavailable" message.
+
 ## Addendum — 2026-09-24 audit, Phase 1 completion and Phases 2–3 (executed 2026-09-24)
 
 Run on `claude/tender-wozniak-d47myk`, after the F001 history rewrite, with Node 22.22.2, pnpm 12.4.1 and the frozen lockfile. Nothing was deployed and no migration was applied.
