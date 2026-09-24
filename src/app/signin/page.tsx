@@ -4,6 +4,7 @@ import { AuthForm } from "@/components/auth-form";
 import { signIn } from "@/app/actions/auth";
 import { currentUser } from "@/lib/session";
 import { googleEnabled } from "@/lib/google";
+import { safeInternalDestination } from "@/lib/auth-navigation";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -18,7 +19,11 @@ export default async function SignInPage({
   }>;
 }) {
   const { next, error, reset, reason } = await searchParams;
-  if (await currentUser() && reason !== "reauthenticate") redirect("/dashboard");
+  // Honour `next` here too: a successful sign-in action re-renders this page
+  // with the new session, and this redirect must not override the destination.
+  if (await currentUser() && reason !== "reauthenticate") {
+    redirect(safeInternalDestination(next, "/dashboard"));
+  }
 
   return (
     <div className="page-center slide-up">
