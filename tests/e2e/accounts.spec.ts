@@ -309,6 +309,8 @@ test("administrator approval unlocks one code-free reset in the requesting brows
   await page.getByTestId("button-start-recovery").click();
   await expect(page.getByTestId("text-admin-recovery-pending")).toBeVisible();
   await expect(page.getByTestId("button-use-admin-reset")).toHaveCount(0);
+  const reference = (await page.getByTestId("text-admin-recovery-reference").innerText()).trim();
+  expect(reference).toMatch(/^[0-9A-F]{4}-[0-9A-F]{4}$/);
 
   // The administrator works in another browser, so the learner's anonymous
   // browser-bound recovery cookie remains intact.
@@ -320,6 +322,7 @@ test("administrator approval unlocks one code-free reset in the requesting brows
     .locator('[data-testid^="card-recovery-request-"]')
     .filter({ hasText: `@${username}` });
   await expect(requestCard).toHaveCount(1);
+  await requestCard.locator('[data-testid^="input-recovery-reference-"]').fill(reference);
   await requestCard.locator('[data-testid^="button-approve-recovery-"]').click();
   const decision = requestCard.locator(
     '[data-testid^="text-recovery-decision-"]',

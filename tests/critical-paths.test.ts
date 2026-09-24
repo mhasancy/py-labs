@@ -238,9 +238,21 @@ describe("complete critical application paths", () => {
     expect((await auth.startRecovery(null, form({ identity: "grantflow" })))).toMatchObject({ stage: "methods", admin: { status: "none" } });
     expect((await auth.requestAdminRecoveryHelp(null, form({ identity: "grantflow" }))).ok).toBe(true);
     expect((await auth.requestAdminRecoveryHelp(null, form({ identity: "grantflow" }))).ok).toBe(true);
-    expect(await auth.startRecovery(null, form({ identity: "grantflow" }))).toMatchObject({ admin: { status: "pending" } });
+    const grantModule = await import("@/lib/admin-recovery-grant");
+    const ownerCookie = boundary.values.get(grantModule.ADMIN_RECOVERY_COOKIE)!;
+    boundary.values.delete(grantModule.ADMIN_RECOVERY_COOKIE);
+    // Another browser sees a pending request without its reference.
+    const elsewhere = await auth.startRecovery(null, form({ identity: "grantflow" }));
+    expect(elsewhere).toMatchObject({ admin: { status: "pending" } });
+    expect((elsewhere as { admin: { reference?: string } }).admin.reference).toBeUndefined();
+    boundary.values.set(grantModule.ADMIN_RECOVERY_COOKIE, ownerCookie);
+    const pending = await auth.startRecovery(null, form({ identity: "grantflow" }));
+    expect(pending).toMatchObject({ admin: { status: "pending", reference: expect.stringMatching(/^[0-9A-F]{4}-[0-9A-F]{4}$/) } });
+    const { normalizeAdminRecoveryReference } = await import("@/lib/recovery");
+    const reference = normalizeAdminRecoveryReference((pending as { admin: { reference: string } }).admin.reference)!;
     const state = await queries.activeAdminRecoveryState(user.id);
-    expect(await queries.approveAdminRecoveryRequest(state.requestId!, user.id, 60_000)).toBe(true);
+    expect(await queries.approveAdminRecoveryRequest(state.requestId!, user.id, 60_000, "00000000")).toBe(false);
+    expect(await queries.approveAdminRecoveryRequest(state.requestId!, user.id, 60_000, reference)).toBe(true);
     expect(await auth.startRecovery(null, form({ identity: "grantflow" }))).toMatchObject({ admin: { status: "approved" } });
     const grants = await import("@/lib/admin-recovery-grant");
     const cookie = boundary.values.get(grants.ADMIN_RECOVERY_COOKIE)!;
