@@ -28,7 +28,7 @@ for F001, green CI on the deployed branch, and the operator gates in
 | F007 | MEDIUM | Migration 0022 `backup_*` tables keep erased learners' data (no FK/cascade) | `migrations/0022_backup_and_reset_progress.sql:8-23` | Open (needs a new migration after an archive decision) |
 | F008 | MEDIUM | Crumbs JSON-LD does not escape `<`; a display name can inject markup into the admin learner page (CSP blocks script) | `src/components/crumbs.tsx:33` | Open |
 | F009 | MEDIUM | PBKDF2 at 100,000 in production; the "validated" value is self-attested in config | `wrangler.jsonc:23-24,73-74` | Open (needs hosted probe + recorded acceptance) |
-| F010 | MEDIUM | 10-year sessions, no idle timeout or rotation | `src/lib/session.ts:30` | Open |
+| F010 | MEDIUM | 10-year sessions, no idle timeout or rotation. `docs/IMPLEMENTATION_AUTH.md` claimed 30-day/7-day learner and 8-hour/30-minute operator expiry, which never existed in code; `46d788c` raised `SESSION_DAYS` from 30 to 3650. | `src/lib/session.ts:30` | Open. The doc claim is corrected to the actual behaviour; the code fix is Phase 3. |
 | F011 | MEDIUM | OAuth state cookie not `__Host-`; link mode not bound to the session; HSTS lacks `includeSubDomains` | `src/app/api/auth/google/route.ts:48-58`, `next.config.ts:31` | Open |
 | F012 | MEDIUM | CI never ran on the deployed branch and skipped security/integration/type-drift/audit gates | `.github/workflows/ci.yml` | **Fixed.** CI runs on `production-hardening` with the added gates. It stays red until the pre-existing script lint errors are fixed. |
 | F013 | MEDIUM | Rollback scripts destructive or broken against current schema (0011, 0015, 0016, 0022) | `migrations/rollback/*` | Open |
