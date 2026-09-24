@@ -30,7 +30,7 @@ describe("deploy preflight", () => {
     const config = target === "staging" ? { ...vars, ...vars.env.staging } : vars;
     return { ...process.env, NEXT_PUBLIC_APP_URL: config.vars.NEXT_PUBLIC_APP_URL, NEXT_PUBLIC_PYTHON_RUNNER_URL: config.vars.NEXT_PUBLIC_PYTHON_RUNNER_URL };
   };
-  const preflight = (cwd: string, target: "production" | "staging", extra: NodeJS.ProcessEnv = {}) =>
+  const preflight = (cwd: string, target: "production" | "staging", extra: Record<string, string> = {}) =>
     spawnSync("node", [join(process.cwd(), "script/deploy-preflight.mjs"), target], { cwd, encoding: "utf8", env: { ...env(target), ...extra } });
   const copy = (edit?: (app: Record<string, any>, runner: Record<string, any>) => void) => {
     const dir = mkdtempSync(join(tmpdir(), "preflight-"));
