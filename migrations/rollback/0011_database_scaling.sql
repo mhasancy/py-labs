@@ -1,3 +1,8 @@
+-- UNSAFE ON THE CURRENT SCHEMA (audit F013, 2026-09-24). Do not run.
+-- It drops user_learning_stats, the only XP store. Every later migration's XP
+-- trigger writes it, so after this script every XP event insert fails
+-- ("no such table: main.user_learning_stats") and all XP is lost. Repair
+-- forward instead; see docs/MIGRATION_ROLLBACK.md.
 -- Maintenance window only: current application queries require these tables.
 -- Prefer a forward repair; never roll back to client-trusted scoring code.
 DROP TRIGGER IF EXISTS learning_user_insert;

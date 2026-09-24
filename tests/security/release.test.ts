@@ -14,6 +14,21 @@ function scan(name: string, body: string): string[] {
 }
 
 describe("release containment", () => {
+  it("packages every patch file the workspace requires, so installs from the ZIP work (F021)", () => {
+    const result = spawnSync("python3", ["-c", [
+      "import importlib.util,json,re,pathlib",
+      "spec=importlib.util.spec_from_file_location('release','script/release.py')",
+      "m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)",
+      "text=pathlib.Path('pnpm-workspace.yaml').read_text()",
+      "needed=re.findall(r':\\s*(patches/\\S+)', text)",
+      "print(json.dumps({'needed':needed,'dirs':sorted(m.DIRECTORIES)}))",
+    ].join("\n")], { encoding: "utf8" });
+    expect(result.status, result.stderr).toBe(0);
+    const { needed, dirs } = JSON.parse(result.stdout) as { needed: string[]; dirs: string[] };
+    expect(needed.length).toBeGreaterThan(0);
+    for (const file of needed) expect(dirs).toContain(file.split("/")[0]);
+  });
+
   it("detects databases even when renamed as source", () => {
     expect(scan("src/data.ts", "SQLite format 3\u0000fixture")).toContain("SQLite content");
     expect(scan("data.db-wal", "fixture")).toContain("runtime data or private key file");

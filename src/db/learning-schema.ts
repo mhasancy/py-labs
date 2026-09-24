@@ -16,6 +16,8 @@ export const userLearningStats = sqliteTable("user_learning_stats", {
   answered: integer("answered").notNull().default(0),
   perfectQuizzes: integer("perfect_quizzes").notNull().default(0),
   xp: integer("xp").notNull().default(0),
+  /** Display-only sum of events outside quiz, lesson and exercise (0027). */
+  otherXp: integer("other_xp").notNull().default(0),
   eligible: integer("eligible").generatedAlwaysAs(sql`active = 1 AND included = 1`, { mode: "stored" }),
 }, (table) => [index("learning_rank").on(table.eligible, sql`${table.xp} DESC`, sql`${table.lessonsCompleted} DESC`, sql`${table.name} COLLATE NOCASE`, table.userId)]);
 
