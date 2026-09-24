@@ -25,7 +25,9 @@ import type { BookmarkKind } from "@/db/queries/learning";
 import { currentUser } from "@/lib/session";
 import {
   getLesson,
+  LESSONS,
   moduleForLesson,
+  type QuizQuestion,
 } from "@/content";
 import {
   awardOneTimeReward,
@@ -140,6 +142,33 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
     if (!(error instanceof AssessmentError)) console.error("practice.save.failed");
     return { ok: false, message: error instanceof AssessmentError ? error.message : "Practice could not be saved. Please retry." };
   }
+}
+
+const questionsById = new Map<string, QuizQuestion>();
+function findQuizQuestion(questionId: string): QuizQuestion | undefined {
+  if (questionsById.size === 0) {
+    for (const lesson of LESSONS) for (const question of lesson.quiz) questionsById.set(question.id, question);
+  }
+  return questionsById.get(questionId);
+}
+
+/**
+ * Reveals one flashcard's answer when it is flipped. Answer keys are never
+ * shipped in the deck itself, because module and final exams draw from the
+ * same question bank.
+ */
+export async function revealFlashcardAnswer(
+  questionId: unknown,
+): Promise<ActionResult<{ answer: string; explain: string }>> {
+  const parsed = z.string().min(1).max(120).safeParse(questionId);
+  if (!parsed.success) return { ok: false, message: "Unknown card." };
+  const me = await currentUser();
+  if (!await enforceRateLimit("flashcards", me ? String(me.id) : undefined)) {
+    return { ok: false, message: "Too many cards flipped. Please try again later." };
+  }
+  const question = findQuizQuestion(parsed.data);
+  if (!question) return { ok: false, message: "Unknown card." };
+  return { ok: true, data: { answer: question.options[question.answer], explain: question.explain } };
 }
 
 export async function submitWorkedExample(input: {
