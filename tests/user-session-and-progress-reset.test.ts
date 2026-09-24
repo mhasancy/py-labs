@@ -168,6 +168,14 @@ describe("User session persistence, progress reset, timer 90%, and bonus XP", ()
     expect(migrationFile).toContain("UPDATE user_learning_stats");
     expect(migrationFile).toContain("xp = 0");
 
+    // Migration 0026 drops every table 0022 created (audit F007): they had no
+    // cascade, so erased learners' data survived in them.
+    const created = [...migrationFile.matchAll(/CREATE TABLE IF NOT EXISTS (backup_\w+)/g)].map((match) => match[1]);
+    const dropFile = fs.readFileSync(path.resolve(__dirname, "../migrations/0026_drop_progress_backups.sql"), "utf-8");
+    const dropped = [...dropFile.matchAll(/DROP TABLE IF EXISTS (backup_\w+);/g)].map((match) => match[1]);
+    expect(created).toHaveLength(16);
+    expect(dropped.sort()).toEqual(created.sort());
+
     // The inverse that restored from these tables was removed (audit F013): it
     // wiped progress, then failed partway on the current schema.
     expect(
