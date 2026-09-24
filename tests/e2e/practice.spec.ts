@@ -1,7 +1,28 @@
-import { expect, test } from "@playwright/test";
-import { GOOD_PASSWORD, signUp, uniqueUsername } from "./helpers";
+import { expect, test, type Page } from "@playwright/test";
+import { getModule } from "../../src/content";
+import { GOOD_PASSWORD, signUp, studyLesson, uniqueUsername } from "./helpers";
 
 const PYTHON_TIMEOUT = 180_000;
+
+/**
+ * Unlocks a module's labs the way a learner does: study every lesson, then
+ * finish every lesson quiz (any score counts). Needs `page.clock.install()`
+ * before sign-up, for `studyLesson`.
+ */
+async function completeModule(page: Page, moduleId: string): Promise<void> {
+  for (const lesson of getModule(moduleId)!.lessons) {
+    await page.goto(`/lesson/${lesson.id}`);
+    await studyLesson(page);
+    await page.goto(`/quiz/${lesson.id}`);
+    await page.getByTestId("button-start-quiz").click();
+    for (let index = 0; index < lesson.quiz.length; index++) {
+      await page.getByTestId("option-0").click();
+      if (index < lesson.quiz.length - 1) await page.getByTestId("button-next-question").click();
+      else await page.getByTestId("button-finish-quiz").click();
+    }
+    await expect(page.getByTestId("quiz-results")).toBeVisible();
+  }
+}
 
 test("Practice is discoverable and grouped by every curriculum module", async ({
   page,
@@ -65,16 +86,27 @@ test("module practice stays locked until the module's lessons and quizzes are do
     page.getByTestId("practice-locked").getByRole("link", { name: /^Next lesson:/ }),
   ).toBeVisible();
   await expect(page.locator("[data-exercise-id]")).toHaveCount(0);
+
+  // The module page applies the same lock to its labs.
+  await page.goto("/module/basics");
+  await expect(page.getByTestId("labs-locked")).toContainText("0/5 lessons complete");
+  await expect(page.getByTestId("exercise-collection")).toHaveCount(0);
 });
 
 test("a module lab pass is saved and shared with the module page", async ({
   page,
 }) => {
-  test.setTimeout(PYTHON_TIMEOUT + 60_000);
+  test.setTimeout(PYTHON_TIMEOUT + 240_000);
+  await page.clock.install();
   await signUp(page, uniqueUsername("practice"), GOOD_PASSWORD);
+  await completeModule(page, "basics");
   await page.goto("/practice/basics");
+  await expect(page.getByTestId("practice-locked")).toHaveCount(0);
 
   const lab = page.locator("#exercise-practice-basics-lab-hello");
+  // The page re-renders once after the quizzes' progress refresh; wait for the
+  // settled lab before scrolling to it.
+  await expect(lab).toBeVisible();
   await lab.scrollIntoViewIfNeeded();
   await page.waitForFunction(() =>
     Boolean(
