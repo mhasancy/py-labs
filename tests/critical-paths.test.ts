@@ -358,5 +358,18 @@ describe("complete critical application paths", () => {
     const linked = await callback.GET(request(`/api/auth/google/callback?code=synthetic&state=${linking.state}`));
     expect(linked.headers.get("location")).toBe(origin + "/account?link=ok");
     expect(await queries.linkedProviders(owner.id)).toEqual(["google"]);
+
+    // A state cookie naming the right user but not minted by this session is refused (F011).
+    const target = await signup("googlelink2");
+    await start.GET(request("/api/auth/google?mode=link"));
+    const planted = JSON.parse(boundary.values.get(google.GOOGLE_STATE_COOKIE)!) as { state: string; nonce: string; linkBinding: string };
+    expect(planted.linkBinding).toMatch(/^[0-9a-f]{64}$/);
+    boundary.values.set(google.GOOGLE_STATE_COOKIE, JSON.stringify({ ...planted, linkBinding: "0".repeat(64) }));
+    token = await new SignJWT({ nonce: planted.nonce, email: "planted@example.invalid", email_verified: true })
+      .setProtectedHeader({ alg: "RS256", kid: "test-key" }).setIssuer("https://accounts.google.com")
+      .setAudience("synthetic-google-client").setSubject("planted-subject").setIssuedAt().setExpirationTime("5m").sign(privateKey);
+    const refused = await callback.GET(request(`/api/auth/google/callback?code=synthetic&state=${planted.state}`));
+    expect(refused.headers.get("location")).toContain("google-expired");
+    expect(await queries.linkedProviders(target.id)).toEqual([]);
   }, 15_000);
 });
