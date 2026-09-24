@@ -71,6 +71,39 @@ undefined" with no tier badge.
 - Uploads are byte-counted, with atomic quota reservation and server-generated keys.
 - Runner `postMessage` validation holds on both sides.
 
+## Operator follow-up: certificate review (F003)
+
+Before the F003 fix, the final-exam question bank and its answers could be
+read from `/flashcards` and signed-out lesson pages, so certificates issued
+before that deploy cannot be assumed to reflect mastery. Migration 0022
+deleted all earlier certificates, so the review window is every certificate
+issued before the deploy that ships F003.
+
+The query below reads only. It returns certificate and attempt metadata
+without names or emails, and nothing is revoked automatically. Replace
+`DEPLOY_MS` with the deploy time in Unix milliseconds:
+
+```sh
+pnpm exec wrangler d1 execute DB --remote --command "
+SELECT c.id AS certificate_id, c.user_id, c.issued_at, c.revoked,
+       q.score, q.total, q.seconds, q.created_at AS final_attempt_at,
+       (SELECT COUNT(*) FROM quiz_attempts f
+         WHERE f.user_id = c.user_id AND f.scope = 'final'
+           AND f.target_id = 'all' AND f.verified = 1) AS verified_final_attempts
+FROM certificate_issuance c
+JOIN quiz_attempts q ON q.id = c.qualifying_attempt_id
+WHERE c.issued_at < DEPLOY_MS
+ORDER BY c.issued_at"
+```
+
+Signals worth a manual look: a perfect first final attempt, a very short
+`seconds`, or a final passed without earlier lesson-quiz history.
+
+These signals do not prove misuse. Revoking a certificate
+(`UPDATE certificate_issuance SET revoked = 1 WHERE id = ?`) is a
+deliberate per-certificate operator decision recorded with its reason. It
+is never part of this review.
+
 ## Unknowns (not evidenced by this audit)
 
 - **Hosted performance:** load capacity, CPU and latency; D1 Row Metrics and replication settings; PBKDF2 cost under burst.
