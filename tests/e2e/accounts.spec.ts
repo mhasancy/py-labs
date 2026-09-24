@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
   ADMIN,
+  fillFullName,
   GOOD_PASSWORD,
   requestRecoveryCode,
   savePhone,
@@ -89,7 +90,7 @@ test("a username cannot be claimed twice, in any case", async ({ page }) => {
   // Typed in a different case. Usernames are folded to lowercase, so this is
   // the same name.
   await page.getByTestId("input-username").fill(username.toUpperCase());
-  await page.getByTestId("input-name").fill("Second Claim");
+  await fillFullName(page, "Second Claim");
   await page.getByTestId("input-password").fill(GOOD_PASSWORD);
   await page.getByTestId("input-confirm").fill(GOOD_PASSWORD);
   await page.getByTestId("button-submit-auth").click();
@@ -103,7 +104,7 @@ test("a mismatched confirmation is called out live and refused on submit", async
   const username = uniqueUsername("mismatch");
   await page.goto("/signup");
   await page.getByTestId("input-username").fill(username);
-  await page.getByTestId("input-name").fill("Mismatch Learner");
+  await fillFullName(page, "Mismatch Learner");
   await page.getByTestId("input-password").fill(GOOD_PASSWORD);
   await page.getByTestId("input-confirm").fill(NEW_PASSWORD);
 
@@ -120,7 +121,7 @@ test("a mismatched confirmation is called out live and refused on submit", async
 
   // Correcting the confirmation clears the hint and lets the existing values through.
   await page.getByTestId("input-username").fill(username);
-  await page.getByTestId("input-name").fill("Mismatch Learner");
+  await fillFullName(page, "Mismatch Learner");
   await page.getByTestId("input-confirm").fill(GOOD_PASSWORD);
   await expect(page.getByTestId("text-confirm-status")).toContainText(
     /Passwords match/i,
@@ -144,14 +145,15 @@ test("a refused sign-up keeps every field, and the retry goes through", async ({
 
   await page.goto("/signup");
   await page.getByTestId("input-username").fill(taken);
-  await page.getByTestId("input-name").fill("Held Name");
+  await fillFullName(page, "Held Name");
   await page.getByTestId("input-password").fill(GOOD_PASSWORD);
   await page.getByTestId("input-confirm").fill(GOOD_PASSWORD);
   await page.getByTestId("button-submit-auth").click();
   await expect(page.getByTestId("text-auth-error")).toContainText(/taken/i);
 
   await expect(page.getByTestId("input-username")).toHaveValue(taken);
-  await expect(page.getByTestId("input-name")).toHaveValue("Held Name");
+  await expect(page.getByTestId("input-name")).toHaveValue("Held");
+  await expect(page.getByTestId("input-name-last")).toHaveValue("Name");
   await expect(page.getByTestId("input-password")).toHaveValue(GOOD_PASSWORD);
   await expect(page.getByTestId("input-confirm")).toHaveValue(GOOD_PASSWORD);
 
@@ -172,7 +174,7 @@ test("sign-up returns to the page that asked for an ID", async ({ page }) => {
   await page.goto("/signup?next=%2Ffiles");
 
   await page.getByTestId("input-username").fill(uniqueUsername("sentback"));
-  await page.getByTestId("input-name").fill("Sent Back");
+  await fillFullName(page, "Sent Back");
   await page.getByTestId("input-password").fill(GOOD_PASSWORD);
   await page.getByTestId("input-confirm").fill(GOOD_PASSWORD);
   await page.getByTestId("button-submit-auth").click();
@@ -185,7 +187,7 @@ test("a password that breaks the policy is refused by the server too", async ({
 }) => {
   await page.goto("/signup");
   await page.getByTestId("input-username").fill(uniqueUsername("weakpass"));
-  await page.getByTestId("input-name").fill("Weak Password");
+  await fillFullName(page, "Weak Password");
   // Long enough to clear the input's own minlength, so the request really does
   // reach the schema, but with no uppercase letter, digit or symbol.
   await page.getByTestId("input-password").fill("alllowercase");
