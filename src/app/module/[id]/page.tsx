@@ -10,6 +10,7 @@ import {
   FileText,
   GraduationCap,
   ListChecks,
+  Lock,
 } from "lucide-react";
 import {
   Badge,
@@ -34,6 +35,7 @@ import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { clientLab } from "@/lib/exercise-projection";
+import { LAB_LOCKED_MESSAGE, modulePracticeLock } from "@/lib/practice-lock";
 
 export function generateStaticParams() {
   return MODULES.map((courseModule) => ({ id: courseModule.id }));
@@ -83,6 +85,7 @@ export default async function ModulePage({
   const passedExercises = exerciseIds.filter(
     (exerciseId) => progress.exercises[exerciseId]?.passed,
   ).length;
+  const practiceLock = modulePracticeLock(courseModule, progress);
   const passedLabs = Object.fromEntries(
     (courseModule.practice?.labs ?? []).map((lab) => [
       lab.id,
@@ -225,7 +228,19 @@ export default async function ModulePage({
         })}
       </ol>
 
-      {courseModule.practice?.labs.length ? (
+      {courseModule.practice?.labs.length && user && practiceLock.locked ? (
+        <Card id="coding-practice" className="space-y-3 border-amber-500/30 bg-amber-500/5" data-testid="labs-locked">
+          <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+            <Lock size={18} className="text-amber-500" aria-hidden="true" /> Coding practice locked
+          </h2>
+          <p className="text-sm text-muted-fg">
+            {LAB_LOCKED_MESSAGE} ({courseModule.lessons.length - practiceLock.incompleteLessons.length}/{courseModule.lessons.length} lessons complete, {courseModule.lessons.length - practiceLock.incompleteQuizzes.length}/{courseModule.lessons.length} quizzes complete)
+          </p>
+          <ButtonLink href={`/practice/${courseModule.id}`} variant="outline" size="sm">
+            See what is left <ArrowRight size={15} />
+          </ButtonLink>
+        </Card>
+      ) : courseModule.practice?.labs.length ? (
         <ModuleLabs
           key={courseModule.id}
           moduleId={courseModule.id}

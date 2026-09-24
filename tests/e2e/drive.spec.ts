@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
-  ADMIN,
   GOOD_PASSWORD,
   payload,
   signIn,
+  signInAsAdmin,
   signOut,
   signUp,
   uniqueUsername,
@@ -18,6 +18,20 @@ import {
  * each request and authorization is tested at the HTTP boundary.
  */
 
+/**
+ * Picks a file once the uploader has hydrated. A change event that fires before
+ * React attaches its handler is lost, so retry until the dropzone names the file.
+ */
+async function chooseFile(
+  page: Page,
+  file: { name: string; mimeType: string; buffer: Buffer },
+): Promise<void> {
+  await expect(async () => {
+    await page.getByTestId("input-file").setInputFiles(file);
+    await expect(page.getByTestId("dropzone")).toContainText(file.name, { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+}
+
 /** Uploads one in-memory file and returns the id of the row it created. */
 async function upload(
   page: Page,
@@ -25,7 +39,7 @@ async function upload(
   contents: string,
 ): Promise<string> {
   const before = await page.locator('[data-testid^="file-row-"]').count();
-  await page.getByTestId("input-file").setInputFiles({
+  await chooseFile(page, {
     name,
     mimeType: "text/plain",
     buffer: Buffer.from(contents),
@@ -66,7 +80,7 @@ test("an empty drive says so and shows the quota", async ({ page }) => {
   await signUp(page, uniqueUsername("emptydr"), GOOD_PASSWORD);
   await page.goto("/files");
 
-  await expect(page.getByRole("heading", { name: "My drive" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "PyLabs Drive", level: 1 })).toBeVisible();
   const meter = page.getByTestId("storage-meter");
   await expect(meter).toContainText("0 B of 100.0 MiB used");
   // The per-file limit is stated up front, not only after a file is refused.
@@ -146,7 +160,7 @@ test("an empty new name is refused", async ({ page }) => {
   await expect(page.getByTestId(`file-row-${id}`)).toContainText("keep.py");
 });
 
-test("deleting a file revokes access and retains capacity until background cleanup", async ({
+test("deleting a file revokes access and releases capacity once the object is gone", async ({
   page,
 }) => {
   await signUp(page, uniqueUsername("delete"), GOOD_PASSWORD);
@@ -162,8 +176,10 @@ test("deleting a file revokes access and retains capacity until background clean
   await page.getByTestId(`button-delete-${id}`).click();
   await dialog.getByRole("button",{name:"Delete",exact:true}).click();
   await expect(page.getByTestId(`file-row-${id}`)).toHaveCount(0);
-  // Object deletion is durable and asynchronous: admission must keep charging its bytes.
-  await expect(page.getByTestId("storage-meter")).toContainText("6 B of");
+  // The local store deletes the object inline, so the bytes are released at once.
+  // If that inline delete fails, the bytes stay charged until the cleanup sweep;
+  // tests/storage-accounting.integration.test.ts covers that branch.
+  await expect(page.getByTestId("storage-meter")).toContainText("0 B of");
 
   // The download route must not keep serving a deleted file.
   const response = await download(page, id);
@@ -176,7 +192,7 @@ test("a file type that is not on the list is refused before it is sent", async (
   await signUp(page, uniqueUsername("badtype"), GOOD_PASSWORD);
   await page.goto("/files");
 
-  await page.getByTestId("input-file").setInputFiles({
+  await chooseFile(page, {
     name: "installer.exe",
     mimeType: "application/octet-stream",
     buffer: payload(64),
@@ -199,7 +215,7 @@ test("a file over the per-file limit is refused with its own size named", async 
   await signUp(page, uniqueUsername("toobig"), GOOD_PASSWORD);
   await page.goto("/files");
 
-  await page.getByTestId("input-file").setInputFiles({
+  await chooseFile(page, {
     name: "huge.py",
     mimeType: "text/x-python",
     buffer: payload(11 * 1024 * 1024),
@@ -220,7 +236,7 @@ test("a file over one MiB streams through the upload route", async ({
 
   // This raw-body route must preserve the 10 MiB promise without buffering a
   // multipart Server Action. A two MiB text dataset exercises its streaming path.
-  await page.getByTestId("input-file").setInputFiles({
+  await chooseFile(page, {
     name: "dataset.csv",
     mimeType: "text/csv",
     buffer: payload(2 * 1024 * 1024),
@@ -241,7 +257,7 @@ test("an empty file is refused", async ({ page }) => {
   await signUp(page, uniqueUsername("zerobyte"), GOOD_PASSWORD);
   await page.goto("/files");
 
-  await page.getByTestId("input-file").setInputFiles({
+  await chooseFile(page, {
     name: "blank.py",
     mimeType: "text/x-python",
     buffer: Buffer.alloc(0),
@@ -332,11 +348,11 @@ test("admins see storage totals but only files explicitly shared with them", asy
   const id = await upload(page, fileName, "visible = 'only after sharing'\n");
 
   await signOut(page);
-  await signIn(page, ADMIN.username, ADMIN.password);
+  await signInAsAdmin(page);
   expect((await download(page, id)).status).toBe(404);
   await page.goto("/admin/files");
   await expect(page.getByText(fileName, { exact: true })).toHaveCount(0);
-  await expect(page.getByText(/Storage used/i).first()).toBeVisible();
+  await expect(page.getByText(/Active storage$/)).toBeVisible();
 
   await signOut(page);
   await signIn(page, owner, GOOD_PASSWORD);
@@ -348,7 +364,7 @@ test("admins see storage totals but only files explicitly shared with them", asy
   );
 
   await signOut(page);
-  await signIn(page, ADMIN.username, ADMIN.password);
+  await signInAsAdmin(page);
   expect((await download(page, id)).status).toBe(200);
   await page.goto("/admin/files");
   await expect(page.getByText(fileName, { exact: true })).toBeVisible();
@@ -362,7 +378,7 @@ test("admins see storage totals but only files explicitly shared with them", asy
     .click();
 
   await signOut(page);
-  await signIn(page, ADMIN.username, ADMIN.password);
+  await signInAsAdmin(page);
   expect((await download(page, id)).status).toBe(404);
   await page.goto("/admin/files");
   await expect(page.getByText(fileName, { exact: true })).toHaveCount(0);
@@ -387,13 +403,32 @@ test("several files add up in the storage meter", async ({ page }) => {
 });
 
 
-test("binary archives and macro documents are refused before upload",async({page})=>{
-  await signUp(page,uniqueUsername("policy"),GOOD_PASSWORD);
+test("archives, macro documents and web files upload but are only ever served as downloads", async ({
+  page,
+}) => {
+  await signUp(page, uniqueUsername("policy"), GOOD_PASSWORD);
   await page.goto("/files");
-  for(const name of ["untrusted.zip","macros.docm","active.html","vector.svg"]){
-    await page.getByTestId("input-file").setInputFiles({name,mimeType:"application/octet-stream",buffer:Buffer.from("fixture")});
-    await expect(page.getByTestId("text-upload-status")).toContainText("That file type is not accepted.");
-    await expect(page.getByTestId("button-upload")).toBeDisabled();
+
+  // These types are on the operator-approved allowlist in src/lib/storage.ts.
+  // What keeps them safe is how they are served, never rendered in the app origin.
+  for (const name of ["untrusted.zip", "macros.docm", "active.html", "vector.svg"]) {
+    const id = await upload(page, name, "fixture");
+    const response = await download(page, id);
+    expect(response.status).toBe(200);
+    expect(response.disposition).toContain("attachment");
+    expect(response.nosniff).toBe("nosniff");
+    expect(response.cache).toContain("no-store");
   }
-  await expect(page.locator('[data-testid^="file-row-"]')).toHaveCount(0);
+
+  // A recognizable executable is still refused, whatever its name claims.
+  const before = await page.locator('[data-testid^="file-row-"]').count();
+  await chooseFile(page, {
+    name: "renamed.zip",
+    mimeType: "application/zip",
+    buffer: Buffer.from("MZ fixture"),
+  });
+  await page.getByTestId("button-upload").click();
+  await expect(page.getByTestId("text-upload-status")).toHaveAttribute("role", "alert");
+  await expect(page.getByTestId("text-upload-status")).toContainText("Executable programs cannot be uploaded");
+  await expect(page.locator('[data-testid^="file-row-"]')).toHaveCount(before);
 });

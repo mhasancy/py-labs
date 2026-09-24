@@ -25,6 +25,13 @@ export function findExercise(exerciseId: string): Exercise | undefined {
   return getLesson(exerciseId)?.exercise;
 }
 
+/** The module that owns a `practice:<labId>` lab; undefined for a lesson exercise. */
+export function labModule(exerciseId: string) {
+  if (!exerciseId.startsWith(PRACTICE_PREFIX)) return undefined;
+  const labId = exerciseId.slice(PRACTICE_PREFIX.length);
+  return MODULES.find((courseModule) => courseModule.practice?.labs.some((lab) => lab.id === labId));
+}
+
 /** Difficulty is curriculum-owned; a client-supplied value is never trusted. */
 export function exerciseDifficulty(exerciseId: string): ExerciseDifficulty {
   if (exerciseId.startsWith(PRACTICE_PREFIX)) return "very_hard";

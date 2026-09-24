@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { LESSONS } from "../../src/content";
 import {
-  ADMIN,
   fillFullName,
   GOOD_PASSWORD,
   requestRecoveryCode,
   savePhone,
   signIn,
+  signInAsAdmin,
   signOut,
   signUp,
   uniquePhone,
@@ -37,7 +38,7 @@ test("a new ID needs only a username, a name and a password", async ({
   // Signup lands on /account rather than the dashboard, because a brand new ID
   // has no way back in and that is the moment to say so.
   await expect(page).toHaveURL(/\/account/);
-  await expect(page.getByTestId("text-no-recovery")).toContainText(
+  await expect(page.getByRole("main").getByTestId("text-no-recovery")).toContainText(
     /No recovery method configured/i,
   );
   await expect(page.getByTestId("text-account-username")).toContainText(
@@ -77,8 +78,9 @@ test("a new ID needs only a username, a name and a password", async ({
 
   await page.goto("/");
   const upNext = page.getByTestId("button-up-next");
-  await expect(upNext).toContainText("Introduction to Python");
-  await expect(upNext).toHaveAttribute("href", "/lesson/what-is-python");
+  // A learner with no progress is pointed at the first lesson of the course.
+  await expect(upNext).toContainText(LESSONS[0].title);
+  await expect(upNext).toHaveAttribute("href", `/lesson/${LESSONS[0].id}`);
 });
 
 test("a username cannot be claimed twice, in any case", async ({ page }) => {
@@ -318,7 +320,7 @@ test("administrator approval unlocks one code-free reset in the requesting brows
   // browser-bound recovery cookie remains intact.
   const adminContext = await browser.newContext();
   const adminPage = await adminContext.newPage();
-  await signIn(adminPage, ADMIN.username, ADMIN.password);
+  await signInAsAdmin(adminPage);
   await adminPage.goto("/admin/recovery");
   const requestCard = adminPage
     .locator('[data-testid^="card-recovery-request-"]')

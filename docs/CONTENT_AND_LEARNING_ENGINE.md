@@ -10,7 +10,7 @@ The server validates a canonical lesson/module/final target, chooses questions, 
 
 `assessment_question_snapshots` stores immutable revisioned course questions once per curriculum pool. The issued row stores only ordered question IDs. This avoids copying full question text into every learner attempt. Scoring reads the stored revision, so deploying edited content cannot silently change the answer key for an active attempt.
 
-Authenticated client props contain public prompts/options only. The server returns answer keys and explanations after finalization. The curriculum and guest practice are public: this is an unproctored learning assessment, not a secret question bank or identity verification system.
+Authenticated client props contain public prompts/options only. The server returns answer keys and explanations after finalization. The curriculum and guest lesson-quiz checks are public (coding practice requires sign-in): this is an unproctored learning assessment, not a secret question bank or identity verification system.
 
 Finalization uses one conditional SQL insert, a unique issued-attempt key and database triggers. The result, finalized timestamp and missed-question review cards commit together. A repeated submission returns the existing committed result. Missing selections count wrong; unknown/duplicate question IDs and nonexistent options reject the submission. Failed network responses can safely be retried.
 

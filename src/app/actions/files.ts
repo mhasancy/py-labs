@@ -14,7 +14,7 @@ async function filesBudget(userId: number): Promise<{ ok: false; message: string
   }
   return null;
 }
-import { boundedUploadStream } from "@/lib/upload-stream";
+import { boundedUploadStream, type UploadRefused } from "@/lib/upload-stream";
 import { normalizeUsername, USERNAME_PATTERN } from "@/lib/scoring";
 import {
   ALLOWED_EXTENSIONS,
@@ -67,14 +67,18 @@ export async function uploadFile(
   if (!policy.allowed) return { ok: false, message: policy.reason };
   const uploadLimited = await filesBudget(user.id);
   if (uploadLimited) return uploadLimited;
+  let refusal: UploadRefused | undefined;
   try {
-    await writeFileWithReservation({ userId: user.id, name, mimeType: described.mime, size: entry.size, kind: described.kind, body: () => boundedUploadStream(entry.stream(), entry.size) });
+    await writeFileWithReservation({ userId: user.id, name, mimeType: described.mime, size: entry.size, kind: described.kind, body: () => boundedUploadStream(entry.stream(), entry.size, (refused) => { refusal = refused; }) });
     try {
       await awardOneTimeReward(user.id, ONE_TIME_REWARDS.FIRST_FILE_UPLOAD, 5, "First file uploaded");
     } catch {
       // Ancillary reward failure must not abort file upload
     }
-  } catch (error) { return { ok: false, message: storageErrorMessage(error) }; }
+  } catch (error) {
+    // A refused body is the learner's file, not a storage fault.
+    return { ok: false, message: refusal?.userMessage ?? storageErrorMessage(error) };
+  }
 
   revalidatePath("/files");
   return { ok: true, message: `${name} uploaded.` };

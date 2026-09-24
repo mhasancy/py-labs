@@ -5,8 +5,8 @@ import { expect, test } from "@playwright/test";
  * outline, search, the exams, and the edges — an unknown address, and the
  * routes that hold nothing but a redirect for someone with no session.
  *
- * The header collapses its learning links into a drawer below 2xl, so the
- * burger is the way in at both the desktop and the mobile viewport used here.
+ * The header collapses its learning links into a drawer below lg (1024px);
+ * the burger test narrows the desktop viewport to reach it.
  */
 
 test("the home page states what the site is and links into the course", async ({
@@ -22,7 +22,7 @@ test("the home page states what the site is and links into the course", async ({
     page.getByRole("link", { name: /Start module 1/i }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: /Open the playground/i }),
+    page.getByRole("link", { name: /Open playground/i }),
   ).toBeVisible();
   await expect(page.getByTestId("button-signup-benefits")).toBeVisible();
 });
@@ -41,7 +41,7 @@ test("the course outline reaches a lesson through its module", async ({
 }) => {
   await page.goto("/course");
   await expect(
-    page.getByRole("heading", { name: "The full course outline" }),
+    page.getByRole("heading", { name: "Course Curriculum & Outline", level: 1 }),
   ).toBeVisible();
 
   // Six modules, each with its own exam, and every lesson linked by id.
@@ -61,7 +61,8 @@ test("a module page collects its lessons and its exam", async ({ page }) => {
   await expect(page.getByTestId("button-module-exam")).toBeVisible();
   await page.getByTestId("button-module-exam").click();
   await expect(page).toHaveURL(/\/exam\/module\/basics$/);
-  await expect(page.getByTestId("quiz-start")).toBeVisible();
+  // Exams are graded on the server, so a visitor is asked to sign in first.
+  await expect(page.getByTestId("quiz-locked")).toBeVisible();
 });
 
 test("the quiz hub leads to a lesson quiz and to the final exam", async ({
@@ -69,34 +70,34 @@ test("the quiz hub leads to a lesson quiz and to the final exam", async ({
 }) => {
   await page.goto("/quizzes");
   await expect(
-    page.getByRole("heading", { name: /Test what stuck/i }),
+    page.getByRole("heading", { name: "Quizzes & Examinations", level: 1 }),
   ).toBeVisible();
 
-  await page.locator('a[href="/quiz/first-program"]').first().click();
-  await expect(page).toHaveURL(/\/quiz\/first-program$/);
-  await expect(page.getByTestId("quiz-start")).toContainText("10 questions");
+  // A visitor's lesson quiz link signs them in first and comes back to it.
+  const quizSignIn = `/signin?next=${encodeURIComponent("/quiz/first-program")}`;
+  await page.locator(`a[href="${quizSignIn}"]`).first().click();
+  await expect(page).toHaveURL(quizSignIn);
 
+  // The final exam button does the same for a visitor.
   await page.goto("/quizzes");
   await page.getByTestId("button-final-exam").click();
-  await expect(page).toHaveURL(/\/exam\/final$/);
-  await expect(page.getByTestId("quiz-start")).toBeVisible();
+  await expect(page).toHaveURL(/\/signin\?next=(\/|%2F)exam(\/|%2F)final$/);
+  await expect(page.getByRole("heading", { name: "Welcome back", level: 1 })).toBeVisible();
 });
 
-test("an exam keeps its answers hidden until it is finished", async ({
+test("an exam is locked to visitors and issues no questions", async ({
   page,
 }) => {
   await page.goto("/exam/final");
-  await page.getByTestId("button-start-quiz").click();
-  await expect(page.getByTestId("quiz")).toContainText(
-    "Answers stay hidden until you finish",
+  const locked = page.getByTestId("quiz-locked");
+  await expect(locked).toBeVisible();
+  await expect(locked.getByRole("link", { name: /^Sign in to start exam$/ })).toHaveAttribute(
+    "href",
+    /^\/signin\?next=/,
   );
-
-  await page.getByTestId("option-0").click();
-  // The choice is recorded and marked as chosen, but nothing says whether it was
-  // right, which is what separates exam mode from a lesson quiz.
-  await expect(page.getByTestId("quiz")).toContainText("1 of");
-  await expect(page.locator(".border-bad")).toHaveCount(0);
-  await expect(page.locator(".border-primary.bg-primary\\/10")).toHaveCount(1);
+  // Questions and the answer key are only issued to a signed-in attempt.
+  await expect(page.getByTestId("button-start-quiz")).toHaveCount(0);
+  await expect(page.locator('[data-testid^="option-"]')).toHaveCount(0);
 });
 
 test("the search page finds a method and groups what it returns", async ({
@@ -170,7 +171,7 @@ test("every private route sends a visitor to sign in and remembers where they we
     "/account",
     "/review",
     "/notes",
-    "/saved",
+    "/bookmarks",
     "/certificate",
     "/files",
   ]) {
@@ -184,25 +185,22 @@ test("every private route sends a visitor to sign in and remembers where they we
 test("the burger drawer carries the learning links at this width", async ({
   page,
 }) => {
+  // The drawer replaces the inline links below the lg breakpoint (1024px).
+  const viewport = page.viewportSize();
+  if (viewport && viewport.width >= 1024) await page.setViewportSize({ width: 1000, height: viewport.height });
   await page.goto("/");
   const drawer = page.getByTestId("button-menu");
   await expect(drawer).toBeVisible();
   await drawer.click();
 
   // The drawer is a native details element, so its contents are one group.
+  // It replaces the whole primary nav at this width, Practice and Playground
+  // included, since those inline links are hidden below lg.
   const panel = page.getByRole("group");
-  for (const label of ["Course", "Quizzes", "Flashcards", "Reference"]) {
+  for (const label of ["Course", "Practice", "Playground", "Quizzes", "Flashcards", "Reference"]) {
     await expect(panel.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
-  // Practice and Playground are permanent navbar actions, so the drawer keeps
-  // only the destinations that are not already visible beside it.
-  for (const label of ["Practice", "Playground"]) {
-    await expect(
-      panel.getByRole("link", { name: label, exact: true }),
-    ).toHaveCount(0);
-  }
-  await expect(page.getByTestId("link-practice")).toBeVisible();
-  await expect(page.getByTestId("link-playground")).toBeVisible();
+  await expect(page.getByTestId("link-practice")).toBeHidden();
   await expect(page.getByTestId("menu-panel")).toHaveCSS("overflow-y", "auto");
   // Signed out, the drawer ends in a way back to sign-in rather than a sign-out
   // control for a session that does not exist.

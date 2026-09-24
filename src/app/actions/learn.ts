@@ -18,7 +18,7 @@ import {
   progressSchema,
 } from "@/lib/scoring";
 import type { ActionResult, ProgressSnapshot } from "@/lib/scoring";
-import { markLessonViewed, logActivity, syncAchievements, saveNote, toggleBookmark } from "@/db/queries/learning";
+import { markLessonViewed, logActivity, syncAchievements, saveNote, toggleBookmark, lessonsAndQuizzesComplete } from "@/db/queries/learning";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { setDailyGoal } from "@/db/queries/users";
 import type { BookmarkKind } from "@/db/queries/learning";
@@ -37,7 +37,8 @@ import {
   recordExerciseSolutionReveal,
   recordWorkedExampleRun,
 } from "@/lib/xp/service";
-import { exerciseDifficulty, findExercise } from "@/lib/exercise-projection";
+import { exerciseDifficulty, findExercise, labModule } from "@/lib/exercise-projection";
+import { LAB_LOCKED_MESSAGE } from "@/lib/practice-lock";
 import {
   ONE_TIME_REWARDS,
   type OneTimeRewardKey,
@@ -102,6 +103,12 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
       reportedOutput?: string;
       solutionViewed?: boolean;
     };
+    // A module lab stays locked until that module's lessons and lesson quizzes
+    // are done; the pages only hide it, so the rule is enforced here too.
+    const lockedBy = typeof raw.lessonId === "string" ? labModule(raw.lessonId) : undefined;
+    if (lockedBy && !await lessonsAndQuizzesComplete(me.id, lockedBy.lessons.map((lesson) => lesson.id))) {
+      return { ok: false, message: LAB_LOCKED_MESSAGE };
+    }
     // recordPractice validates the payload shape and exercise id first. The
     // difficulty (and so the XP value) is curriculum-owned; any client value is
     // ignored, and hint/solution reveals recorded by the server still apply.
@@ -200,6 +207,21 @@ export async function revealFlashcardAnswer(
   return { ok: true, data: { answer: question.options[question.answer], explain: question.explain } };
 }
 
+/**
+ * Worked-example XP is keyed by `${lessonId}#${caption ?? index}`, the ID
+ * Blocks gives each runnable code block. Only an ID naming a real runnable
+ * block may earn it; otherwise every invented string would be a fresh award.
+ */
+function isWorkedExampleId(id: unknown): id is string {
+  if (typeof id !== "string" || id.length > 300) return false;
+  const hash = id.indexOf("#");
+  if (hash < 1) return false;
+  const lesson = getLesson(id.slice(0, hash));
+  const key = id.slice(hash + 1);
+  return Boolean(lesson?.blocks.some((block, index) =>
+    block.type === "code" && block.runnable !== false && String(block.caption ?? index) === key));
+}
+
 export async function submitWorkedExample(input: {
   lessonId: string;
   originalCode: string;
@@ -210,6 +232,7 @@ export async function submitWorkedExample(input: {
 }): Promise<ActionResult<{ awarded: boolean; xpAwarded: number }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
+  if (!isWorkedExampleId(input?.lessonId)) return { ok: false, message: "Unknown example." };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
   const res = await recordWorkedExampleRun(me.id, input);
   if (res.awarded) {

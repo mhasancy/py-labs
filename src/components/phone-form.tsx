@@ -178,16 +178,19 @@ export function PhoneForm({
             {removePending ? <Loader2 size={14} className="animate-spin" /> : null}
             Remove verified number
           </Button>
-          {removed && showRemoved ? (
-            <p
-              role={removed.ok ? "status" : "alert"}
-              className={removed.ok ? "text-sm font-medium text-good" : "text-sm font-medium text-bad"}
-              data-testid="text-phone-remove-status"
-            >
-              {removed.message}
-            </p>
-          ) : null}
         </form>
+      ) : null}
+      {/* Outside the form: a successful removal revalidates the page, which
+          clears currentPhone and unmounts the form before the learner could
+          read the confirmation. */}
+      {removed && showRemoved ? (
+        <p
+          role={removed.ok ? "status" : "alert"}
+          className={removed.ok ? "text-sm font-medium text-good" : "text-sm font-medium text-bad"}
+          data-testid="text-phone-remove-status"
+        >
+          {removed.message}
+        </p>
       ) : null}
     </div>
   );

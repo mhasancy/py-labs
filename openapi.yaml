@@ -220,7 +220,7 @@ paths:
             ETag:
               schema:
                 type: string
-              description: Quoted immutable storage-key version; authorization is checked before304.
+              description: Quoted digest of the immutable storage key (the key itself is never exposed); authorization is checked before 304. HTML, XHTML and SVG files are served as application/octet-stream.
             Content-Disposition:
               schema:
                 type: string
@@ -469,6 +469,8 @@ paths:
                     description: Number of old metric rows deleted.
                   abandonedAssessments:
                     description: Number of expired unfinalized attempts deleted.
+                  namePenalties:
+                    description: Number of accounts charged today's non-meaningful name penalty.
                   leaderboard:
                     description: Bounded rebuild result.
                   daily:

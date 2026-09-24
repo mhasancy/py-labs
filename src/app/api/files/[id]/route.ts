@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { withApiContext } from "@/lib/api-context";
 import { createLogger } from "@/lib/logging";
 import { NextResponse } from "next/server";
@@ -7,6 +8,11 @@ import { readObject, type ObjectRange } from "@/lib/storage";
 import { recordStorageRead } from "@/lib/storage-accounting";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
+// Types a browser can render as a script-capable document. Downloads are
+// already attachments with nosniff; serving these as opaque bytes means no
+// client can render one in the app origin.
+const ACTIVE_TYPES = new Set(["text/html", "application/xhtml+xml", "image/svg+xml"]);
+
 const handleGET = async function GET(request: Request, {params}: {params:Promise<{id:string}>}) {
  const user=await currentUser();
  if(!user) return new NextResponse("Sign in to download files.",{status:401});
@@ -15,8 +21,10 @@ const handleGET = async function GET(request: Request, {params}: {params:Promise
  if(!Number.isSafeInteger(fileId)||fileId<1) return new NextResponse("Not found",{status:404});
  const file=await getFile(fileId);
  if(!file||file.quarantined||!await canDownloadFile(file,user)) return new NextResponse("Not found",{status:404});
- const etag=`"${file.storageKey}"`;
- const headers:Record<string,string>={"Content-Type":file.mimeType,"Content-Disposition":`attachment; filename="${file.name.replace(/[^\x20-\x7e]|["\\]/g,"_")}"; filename*=UTF-8''${encodeURIComponent(file.name)}`,"X-Content-Type-Options":"nosniff","Cache-Control":"private, no-store","Accept-Ranges":"bytes",ETag:etag};
+ // A digest of the immutable object key, so the validator never reveals the key itself.
+ const etag=`"${createHash("sha256").update(file.storageKey).digest("base64url").slice(0,32)}"`;
+ const contentType=ACTIVE_TYPES.has(file.mimeType.split(";")[0].trim().toLowerCase())?"application/octet-stream":file.mimeType;
+ const headers:Record<string,string>={"Content-Type":contentType,"Content-Disposition":`attachment; filename="${file.name.replace(/[^\x20-\x7e]|["\\]/g,"_")}"; filename*=UTF-8''${encodeURIComponent(file.name)}`,"X-Content-Type-Options":"nosniff","Cache-Control":"private, no-store","Accept-Ranges":"bytes",ETag:etag};
  if(request.headers.get("if-none-match")?.split(/\s*,\s*/).includes(etag)) return new NextResponse(null,{status:304,headers});
  let range:ObjectRange|undefined;
  const rawRange=request.headers.get("range");

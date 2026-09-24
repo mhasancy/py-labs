@@ -7,7 +7,7 @@ import { withApiContext } from "@/lib/api-context";
  * life, because they only need to survive the round trip to Google.
  */
 import { safeInternalDestination } from "@/lib/auth-navigation";
-import { requireUser, requireRecentAuthentication } from "@/lib/session";
+import { currentSessionToken, requireUser, requireRecentAuthentication } from "@/lib/session";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
@@ -15,6 +15,7 @@ import {
   GOOGLE_STATE_COOKIE,
   createAuthRequest,
   googleEnabled,
+  oauthLinkBinding,
 } from "@/lib/google";
 
 const handleGET = async function GET(request: NextRequest) {
@@ -37,17 +38,19 @@ const handleGET = async function GET(request: NextRequest) {
     request.nextUrl.searchParams.get("mode") === "link" ? "link" : "signin";
 
   let linkUserId: number | undefined;
+  let linkBinding: string | undefined;
   if (mode === "link") {
     const me = await requireUser();
     await requireRecentAuthentication();
     linkUserId = me.id;
+    linkBinding = oauthLinkBinding((await currentSessionToken())!);
   }
   const auth = createAuthRequest(origin, next);
 
   const store = await cookies();
   store.set(
     GOOGLE_STATE_COOKIE,
-    JSON.stringify({ ...auth, mode, linkUserId }),
+    JSON.stringify({ ...auth, mode, linkUserId, linkBinding }),
     {
       httpOnly: true,
       sameSite: "lax",

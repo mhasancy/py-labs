@@ -141,6 +141,20 @@ describe("complete critical application paths", () => {
     expect(await queries.getFile(file.id)).toBeUndefined();
   });
 
+  it("serves active document types as opaque bytes with an ETag that does not expose the storage key (F017)", async () => {
+    const owner = await signup("flowactive");
+    for (const [name, type] of [["page.html", "text/html"], ["image.svg", "image/svg+xml"], ["notes.py", "text/x-python"]] as const) {
+      const data = new FormData(); data.set("file", new File(["<svg onload=alert(1)>\n"], name, { type }));
+      expect((await files.uploadFile(null, data)).ok).toBe(true);
+      const file = (await queries.findUserFileByName(owner.id, name))!;
+      const response = await download.GET(new Request(`https://app.example.test/api/files/${file.id}`), { params: Promise.resolve({ id: String(file.id) }) });
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toBe(name.endsWith(".py") ? file.mimeType : "application/octet-stream");
+      expect(response.headers.get("content-disposition")).toContain(`attachment; filename="${name}"`);
+      expect(response.headers.get("etag")).not.toContain(file.storageKey);
+    }
+  });
+
   it("enforces the deployed ten-attempt sign-in budget and denies the eleventh without creating sessions", async () => {
     const user = await signup("limitflow");
     await session.endSession();
@@ -154,6 +168,21 @@ describe("complete critical application paths", () => {
     sqlite.prepare("UPDATE rate_limit_buckets SET reset_at=0").run();
     expect(await auth.signIn(null, form({ identity: "limitflow", password, next: "https://attacker.example" })))
       .toEqual({ ok: true, data: { redirectTo: "/dashboard" } });
+  });
+
+  it("shares one sign-in budget across every alias of an account (F015)", async () => {
+    sqlite.prepare("UPDATE rate_limit_buckets SET reset_at=0").run();
+    await signup("aliasflow");
+    await session.endSession();
+    const aliases = ["aliasflow", "aliasflow@mahadi.net", "AliasFlow"];
+    for (let index = 0; index < 10; index++) {
+      expect(await auth.signIn(null, form({ identity: aliases[index % aliases.length], password: "incorrect-password" })))
+        .toEqual({ ok: false, message: "That ID and password do not match." });
+    }
+    // A fresh alias used to bring a fresh budget of ten.
+    expect(await auth.signIn(null, form({ identity: "aliasflow@mahati.net", password })))
+      .toEqual({ ok: false, message: "Please wait before trying again." });
+    sqlite.prepare("UPDATE rate_limit_buckets SET reset_at=0").run();
   });
 
   it("stores notes and bookmarks, saves practice without mastery XP, and rejects guest and forged updates", async () => {
@@ -344,5 +373,18 @@ describe("complete critical application paths", () => {
     const linked = await callback.GET(request(`/api/auth/google/callback?code=synthetic&state=${linking.state}`));
     expect(linked.headers.get("location")).toBe(origin + "/account?link=ok");
     expect(await queries.linkedProviders(owner.id)).toEqual(["google"]);
+
+    // A state cookie naming the right user but not minted by this session is refused (F011).
+    const target = await signup("googlelink2");
+    await start.GET(request("/api/auth/google?mode=link"));
+    const planted = JSON.parse(boundary.values.get(google.GOOGLE_STATE_COOKIE)!) as { state: string; nonce: string; linkBinding: string };
+    expect(planted.linkBinding).toMatch(/^[0-9a-f]{64}$/);
+    boundary.values.set(google.GOOGLE_STATE_COOKIE, JSON.stringify({ ...planted, linkBinding: "0".repeat(64) }));
+    token = await new SignJWT({ nonce: planted.nonce, email: "planted@example.invalid", email_verified: true })
+      .setProtectedHeader({ alg: "RS256", kid: "test-key" }).setIssuer("https://accounts.google.com")
+      .setAudience("synthetic-google-client").setSubject("planted-subject").setIssuedAt().setExpirationTime("5m").sign(privateKey);
+    const refused = await callback.GET(request(`/api/auth/google/callback?code=synthetic&state=${planted.state}`));
+    expect(refused.headers.get("location")).toContain("google-expired");
+    expect(await queries.linkedProviders(target.id)).toEqual([]);
   }, 15_000);
 });

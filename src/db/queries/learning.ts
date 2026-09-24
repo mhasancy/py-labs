@@ -88,6 +88,23 @@ export async function recordQuiz(_input: unknown): Promise<QuizAttempt> {
 
 /* --------------------------------------------------------- notes & saves */
 
+/**
+ * Primary read: has the learner completed every one of these lessons and
+ * finalized a verified quiz for each? Gates module labs (see practice-lock).
+ */
+export async function lessonsAndQuizzesComplete(userId: number, lessonIds: readonly string[]): Promise<boolean> {
+  if (lessonIds.length === 0) return true;
+  if (lessonIds.length > 40) throw new RangeError("Too many lessons for one check");
+  const marks = lessonIds.map(() => "?").join(",");
+  const row = await rawGet<{ lessons: number; quizzes: number }>(
+    `SELECT
+       (SELECT COUNT(DISTINCT lesson_id) FROM lesson_progress WHERE user_id = ? AND completed = 1 AND lesson_id IN (${marks})) AS lessons,
+       (SELECT COUNT(*) FROM learning_quiz_best WHERE user_id = ? AND scope = 'lesson' AND target_id IN (${marks})) AS quizzes`,
+    userId, ...lessonIds, userId, ...lessonIds,
+  );
+  return row?.lessons === lessonIds.length && row?.quizzes === lessonIds.length;
+}
+
 export async function getNote(userId: number, lessonId: string): Promise<string> {
   const row = await (await getDb()).select()
     .from(notes)
