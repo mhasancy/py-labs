@@ -14,7 +14,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { eraseOwnAccount } from "@/lib/account-erasure";
-import { logEvent } from "@/lib/observability";
+import { errorCode, logEvent } from "@/lib/observability";
 import { normalizeDisplayName } from "@/lib/names";
 import {
   approvedAdminResetSchema,
@@ -187,7 +187,8 @@ export async function signUp(
     // from surviving after an otherwise successful account creation.
     return { ok: true, data: { redirectTo } };
   } catch (error) {
-    console.error(JSON.stringify({ event: "signup_failed", reason: error instanceof Error ? error.message : "unknown" }));
+    // Only a fixed class: a constraint message can quote the submitted values.
+    logEvent("signup_failed", { code: errorCode(error) }, "error");
     const message =
       error instanceof Error && error.message.includes("UNIQUE")
         ? "That username is taken. Try another one."

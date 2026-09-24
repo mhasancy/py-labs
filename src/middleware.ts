@@ -3,8 +3,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { contentSecurityPolicy } from "@/lib/security-headers";
 import { isNoIndexPath } from "@/lib/seo";
+import { aliasRedirect } from "@/lib/canonical-host";
 
 export function middleware(request: NextRequest) {
+  const canonical = aliasRedirect(request.nextUrl, process.env.NEXT_PUBLIC_APP_URL, process.env.ALIAS_HOSTS);
+  if (canonical) return NextResponse.redirect(canonical, 308);
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24))));
   const policy = contentSecurityPolicy(nonce, {
     development: process.env.NODE_ENV !== "production",

@@ -523,10 +523,21 @@ paths:
               schema: *id004
           headers: *id001
         '503':
-          description: One or more job steps failed; inspect and retry.
+          description: One or more job steps failed; inspect and retry. `step` names the job step in progress when it
+            failed (for example storage_sweep, leaderboard_rebuild or daily_stats_over_limit).
           content:
             application/json:
-              schema: *id004
+              schema:
+                type: object
+                required:
+                - error
+                - step
+                properties:
+                  error:
+                    type: string
+                  step:
+                    type: string
+                additionalProperties: false
           headers: *id001
   /api/telemetry:
     post:

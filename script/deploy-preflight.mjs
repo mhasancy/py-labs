@@ -15,5 +15,20 @@ const iterations = Number(config.vars.PBKDF2_ITERATIONS);
 if (!Number.isInteger(iterations) || iterations < 100000 || iterations > 600000 || config.vars.PBKDF2_VALIDATED_ITERATIONS !== config.vars.PBKDF2_ITERATIONS) failures.push("Run workerd PBKDF2 probe and configure its validated result");
 if (config.vars.ALLOW_LOCAL_DATABASE || config.vars.ALLOW_LOCAL_STORAGE) failures.push("Local fallback is forbidden in Workers configuration");
 for (const secret of ["ADMIN_PASSWORD", "GOOGLE_CLIENT_SECRET", "RECOVERY_PEPPER", "RATE_LIMIT_SECRET", "CRON_SECRET", "HEALTH_CHECK_TOKEN"]) if (secret in config.vars) failures.push(`${secret} belongs in Wrangler secret storage`);
+// Every extra app route must be listed as an alias, which middleware redirects
+// to NEXT_PUBLIC_APP_URL; uploads and telemetry only accept that origin.
+const canonicalHost = new URL(config.vars.NEXT_PUBLIC_APP_URL).hostname;
+const aliases = (config.vars.ALIAS_HOSTS ?? "").split(",").map((host) => host.trim()).filter(Boolean);
+for (const route of config.routes ?? []) {
+  const host = String(route.pattern).split("/")[0];
+  if (host !== canonicalHost && !aliases.includes(host)) failures.push(`Route ${host} must redirect: add it to ALIAS_HOSTS for ${target}`);
+}
+const runnerRoot = JSON.parse(readFileSync("runner/wrangler.jsonc", "utf8"));
+const runner = target === "staging" ? { ...runnerRoot, ...runnerRoot.env.staging } : runnerRoot;
+const runnerOrigin = new URL(config.vars.NEXT_PUBLIC_PYTHON_RUNNER_URL).origin;
+if (target === "production" && runner.workers_dev !== false) failures.push("Production runner must set workers_dev to false");
+const runnerAllowed = String(runner.vars?.RUNNER_ALLOWED_ORIGINS ?? "").split(",").map((origin) => origin.trim());
+if (!runnerAllowed.includes(new URL(config.vars.NEXT_PUBLIC_APP_URL).origin)) failures.push(`Runner RUNNER_ALLOWED_ORIGINS must include the ${target} app origin`);
+if (runnerOrigin === new URL(config.vars.NEXT_PUBLIC_APP_URL).origin) failures.push("Python runner requires a separate origin");
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
 console.log(`PASS: ${target} configuration. Confirm hosted secrets, migrations, rotation and load gates in docs/DEPLOYMENT_CHECKLIST.md.`);
