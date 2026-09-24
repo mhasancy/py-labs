@@ -438,28 +438,36 @@ export async function checkAndApplyNameChange(
   const meaningful = validation.valid;
   const stamp = Date.now();
 
-  const penaltyRow = await rawGet<{
-    is_meaningful: number;
-    meaningful_reward_granted: number;
-    penalty_applied: number;
-    non_meaningful_since: number | null;
-  }>(`SELECT is_meaningful, meaningful_reward_granted, penalty_applied, non_meaningful_since FROM user_name_penalties WHERE user_id = ?`, userId);
-
   // If user sets a meaningful name
   if (meaningful) {
-    let xpDelta = 0;
-    const rewardGranted = penaltyRow?.meaningful_reward_granted === 1;
-
-    // Grant +20 XP once per account (anti-farming protection)
-    if (!rewardGranted) {
-      xpDelta = XP_VALUES.MEANINGFUL_NAME_REWARD;
+    // Grant +20 XP once per account (anti-farming protection). The claim and
+    // the state change are one conditional upsert: it only changes a row whose
+    // reward is still unclaimed, so of two concurrent saves exactly one sees a
+    // change and records the XP.
+    const claimed = await rawRun(
+      `INSERT INTO user_name_penalties (user_id, is_meaningful, meaningful_reward_granted, penalty_applied, non_meaningful_since, last_penalized_day, created_at, updated_at)
+       VALUES (?, 1, 1, 0, NULL, NULL, ?, ?)
+       ON CONFLICT(user_id) DO UPDATE SET
+         is_meaningful = 1,
+         meaningful_reward_granted = 1,
+         penalty_applied = 0,
+         non_meaningful_since = NULL,
+         updated_at = excluded.updated_at
+       WHERE user_name_penalties.meaningful_reward_granted = 0`,
+      userId,
+      stamp,
+      stamp,
+    );
+    if (claimed === 1) {
       await recordXpEvent(userId, {
-        amount: xpDelta,
+        amount: XP_VALUES.MEANINGFUL_NAME_REWARD,
         source: "name_reward",
         detail: "Set a meaningful first and second name",
       });
+      return { ok: true, meaningful: true, xpDelta: XP_VALUES.MEANINGFUL_NAME_REWARD };
     }
 
+    // Already rewarded: record the meaningful state only.
     await rawRun(
       `INSERT INTO user_name_penalties (user_id, is_meaningful, meaningful_reward_granted, penalty_applied, non_meaningful_since, last_penalized_day, created_at, updated_at)
        VALUES (?, 1, 1, 0, NULL, NULL, ?, ?)
@@ -474,7 +482,7 @@ export async function checkAndApplyNameChange(
       stamp,
     );
 
-    return { ok: true, meaningful: true, xpDelta };
+    return { ok: true, meaningful: true, xpDelta: 0 };
   }
 
   // Non-meaningful name: require confirmation unless explicitly forced
@@ -500,7 +508,7 @@ export async function checkAndApplyNameChange(
   const todayStr = new Date(stamp).toISOString().slice(0, 10);
   await rawRun(
     `INSERT INTO user_name_penalties (user_id, is_meaningful, meaningful_reward_granted, penalty_applied, non_meaningful_since, last_penalized_day, created_at, updated_at)
-     VALUES (?, 0, ?, 1, ?, ?, ?, ?)
+     VALUES (?, 0, 0, 1, ?, ?, ?, ?)
      ON CONFLICT(user_id) DO UPDATE SET
        is_meaningful = 0,
        penalty_applied = 1,
@@ -508,7 +516,6 @@ export async function checkAndApplyNameChange(
        last_penalized_day = excluded.last_penalized_day,
        updated_at = excluded.updated_at`,
     userId,
-    penaltyRow?.meaningful_reward_granted ?? 0,
     stamp,
     todayStr,
     stamp,
