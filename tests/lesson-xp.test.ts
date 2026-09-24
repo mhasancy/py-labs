@@ -97,3 +97,77 @@ describe("lesson completion XP", () => {
     expect(res).toEqual({ awarded: true, xpAwarded: 12 });
   });
 });
+
+describe("exercise XP is server-authoritative", () => {
+  const easyLesson = "what-is-python";
+  const expectedOutputFor = async (id: string) => {
+    const { findExercise } = await import("@/lib/exercise-projection");
+    return findExercise(id)!.expectedOutput!;
+  };
+  const xpEvents = (exerciseId: string) =>
+    sqlite.prepare("SELECT amount FROM user_xp_events WHERE user_id = ? AND source = 'exercise' AND target_id = ?")
+      .all(testUser.id, exerciseId) as { amount: number }[];
+
+  it("ignores a client difficulty and awards the curriculum value", async () => {
+    const { exerciseDifficulty } = await import("@/lib/exercise-projection");
+    const { EXERCISE_BASE_XP } = await import("@/lib/xp/contracts");
+    const result = await learn.submitExercise({
+      lessonId: easyLesson,
+      code: "print('x')",
+      reportedOutput: await expectedOutputFor(easyLesson),
+      difficulty: "very_hard",
+    });
+    expect(result.ok).toBe(true);
+    const expected = EXERCISE_BASE_XP[exerciseDifficulty(easyLesson)];
+    expect(expected).toBeLessThan(EXERCISE_BASE_XP.very_hard);
+    expect((result as { data: { earnedXp: number } }).data.earnedXp).toBe(expected);
+    expect(xpEvents(easyLesson)).toEqual([{ amount: expected }]);
+  });
+
+  it("charges hints recorded by the server even when the client reports none", async () => {
+    const { findExercise, clientExercise } = await import("@/lib/exercise-projection");
+    const { calculateExerciseAvailableXp } = await import("@/lib/xp/contracts");
+    const { LESSONS } = await import("@/content");
+    const lesson = LESSONS.find((item) => item.id !== easyLesson && (item.exercise?.hints.length ?? 0) >= 2)!;
+    const hint = await learn.revealExerciseHint(lesson.id, 1);
+    expect(hint).toEqual({ ok: true, data: { hint: findExercise(lesson.id)!.hints[1] } });
+    expect((await learn.revealExerciseHint(lesson.id, 99)).ok).toBe(false);
+    expect((await learn.revealExerciseHint("invented", 0)).ok).toBe(false);
+    const result = await learn.submitExercise({
+      lessonId: lesson.id,
+      code: "print('x')",
+      reportedOutput: await expectedOutputFor(lesson.id),
+      hintsUsed: 0,
+    });
+    const base = clientExercise(lesson.id, lesson.exercise!).baseXp;
+    expect((result as { data: { earnedXp: number } }).data.earnedXp).toBe(calculateExerciseAvailableXp(base, 2));
+  });
+
+  it("awards nothing after a server-recorded solution reveal, whatever the client claims", async () => {
+    const { LESSONS } = await import("@/content");
+    const lesson = LESSONS.filter((item) => item.exercise && item.id !== easyLesson).at(-1)!;
+    const revealed = await learn.revealExerciseSolution(lesson.id);
+    expect(revealed).toEqual({ ok: true, data: { solution: lesson.exercise!.solution } });
+    const result = await learn.submitExercise({
+      lessonId: lesson.id,
+      code: "print('x')",
+      reportedOutput: await expectedOutputFor(lesson.id),
+      solutionViewed: false,
+    });
+    expect((result as { data: { earnedXp: number } }).data.earnedXp).toBe(0);
+    expect(xpEvents(lesson.id)).toEqual([]);
+  });
+
+  it("never ships solutions or hint text in the client projection", async () => {
+    const { clientExercise, clientLab } = await import("@/lib/exercise-projection");
+    const { LESSONS, MODULES } = await import("@/content");
+    const lesson = LESSONS.find((item) => item.exercise)!;
+    const projected = clientExercise(lesson.id, lesson.exercise!);
+    expect(projected).not.toHaveProperty("solution");
+    expect(projected).not.toHaveProperty("hints");
+    expect(projected.hintCount).toBe(lesson.exercise!.hints.length);
+    const lab = MODULES.flatMap((item) => item.practice?.labs ?? [])[0];
+    expect(clientLab(lab)).not.toHaveProperty("solution");
+    expect(clientLab(lab)).not.toHaveProperty("hints");
+  });
+});

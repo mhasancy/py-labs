@@ -118,6 +118,7 @@ describe("profile recovery queries", () => {
         first.id,
         adminId,
         60_000,
+        "browser-token-hash-one".slice(0, 8),
       ),
     ).toBe(true);
     expect((await queries.activeAdminRecoveryState(learnerId)).status).toBe(

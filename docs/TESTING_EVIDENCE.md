@@ -1,5 +1,29 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-09-24 audit, Phase 1 remediation (executed 2026-09-24)
+
+Run on branch `claude/tender-wozniak-d47myk`, based on `08526b3`, with Node 22.22.2 (the repo declares `>=24`; CI uses 24) and pnpm 12.4.1. Dependencies were installed from the frozen lockfile. The remediation itself is recorded in `docs/audit/production-readiness-audit-2026-09-24.md`. No migration, environment, deployment or secret change was made, and nothing was deployed.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| Baseline at `08526b3`: `pnpm typecheck` | **Failed**: 4 errors in `src/components/lesson-v3-view.tsx`, caused by renamed `parseTierHeading` fields. |
+| Baseline at `08526b3`: `pnpm lint --max-warnings=0` | **Failed**: 61 errors and 17 warnings. |
+| Baseline at `08526b3`: `pnpm test` | 770 tests in 101 files passed. |
+| `pnpm typecheck` | **Passed** after the `LessonV3View` field fix. |
+| `pnpm cf:types:check` | **Passed** after regenerating `cloudflare-env.d.ts` from a clean checkout. It failed at baseline because the committed types included local env-file names. |
+| `pnpm lint --max-warnings=0` | **Failed, unchanged from baseline**: 61 errors and 17 warnings. They are in `script/convert-enriched-to-blocks.ts`, `script/apply-ladder-learning.ts` and `script/merge-enriched.ts` (`no-explicit-any`, `require-await`), plus one unused variable each in `lesson-v3-view.tsx` and `active-timer-bar.tsx`. None are in files this change touched. CI stays red on lint until they are fixed. |
+| `pnpm test` | **779 tests in 102 files passed.** New coverage: the answer-key boundary (guest lesson pages and flashcards pass no answers, explanations, solutions or hints to client components), exercise XP authority (client difficulty ignored; server-recorded hints and solution reveals enforced) and recovery reference binding (a look-alike browser request cannot collect approval). |
+| `pnpm test:security` | **255 tests in 17 files passed.** |
+| `pnpm test:integration` | **102 tests in 14 files passed.** |
+| `pnpm test:coverage:check` | **Passed**: lines 80.36%, functions 87.41%, branches 71.24%, statements 77.17%; password module lines 100%, branches 97.29%. |
+| `pnpm verify` | **Passed**: 140 async query exports, 6 pinned editor assets, and 103 client graphs without the curriculum or answer bank. |
+| `pnpm docs:validate` | **Passed.** |
+| `pnpm audit:deps` | **Passed**: no known vulnerabilities at `high` or above at run time. |
+| `pnpm build:cf` + `pnpm verify:bundle` | **Passed**: 1697 files; no native addon, S3 client or R2 credential path. |
+| `pnpm test:worker`, `test:e2e`, `test:a11y`, `test:runner`, `scan:secrets` | **Not run.** `test:worker` performs a Wrangler deploy dry run, which was excluded by the audit's no-deploy rule. The browser suites and the pinned scanners were not run in this session. `tests/e2e/accounts.spec.ts` was updated for the recovery reference code but has not been executed. |
+
+This is local evidence only. It does not show hosted capacity, D1 Row Metrics, replication, alert delivery or assistive-technology behavior.
+
 ## Addendum — Phase 3 remediation verification (executed 2026-09-19)
 
 Phase 3 (rate budgets on admin/files/playground/notifications/timer actions + upload/download routes; step-up re-auth on all admin writes, quarantine, feedback deletion, password change and sign-out-all; CF-Connecting-IP-only feedback telemetry; build-time lesson-HTML sanitizer with regenerated bundle; dead-script removal; docs rewrite to 0024/0025 and 12/72/1080 counts; CI Node 24/pnpm 12.4.1; stray postgres external removed). One new devDependency (`sanitize-html`, build-time only, never bundled). No migrations altered; no env/deploy/secret changes.

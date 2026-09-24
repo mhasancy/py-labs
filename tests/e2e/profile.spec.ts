@@ -32,7 +32,7 @@ test("the username is shown but locked, and only the display name can be saved",
 test("a new display name is saved and used everywhere the learner is named", async ({
   page,
 }) => {
-  await signUp(page, uniqueUsername("rename"), GOOD_PASSWORD, "Before Rename");
+  await signUp(page, uniqueUsername("rename"), GOOD_PASSWORD, "Sofia Lopez");
 
   await page.getByTestId("input-first-name").fill("Nadia");
   await page.getByTestId("input-last-name").fill("Rahman");

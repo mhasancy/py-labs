@@ -3,26 +3,36 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    # production-hardening is the deployed default branch; main is kept for
+    # compatibility if the default branch is renamed.
+    branches: [production-hardening, main]
 
 permissions:
   contents: read
 
+# Third-party actions are pinned to full commit SHAs (tag in the comment) so a
+# moved tag cannot change what runs with this repository's token.
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: 12.4.1
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm cf:types:check
       - run: pnpm typecheck
       - run: pnpm lint --max-warnings=0
       - run: pnpm test
+      - run: pnpm test:security
+      - run: pnpm test:integration
+      - run: pnpm verify
+      - run: pnpm docs:validate
+      - run: pnpm audit:deps
       - run: pnpm build:cf
       - run: pnpm verify:bundle

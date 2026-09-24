@@ -13,7 +13,7 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 import { AssessmentError, recordPractice, finalizeReview } from "@/lib/assessment";
 import { submitQuiz as submitIssuedQuiz } from "@/actions/quiz-submit";
 import type { AssessmentResult } from "@/lib/assessment-contract";
-import { getReferenceEntry, getCheatSheet, MODULES } from "@/content";
+import { getReferenceEntry, getCheatSheet } from "@/content";
 import {
   progressSchema,
 } from "@/lib/scoring";
@@ -25,17 +25,21 @@ import type { BookmarkKind } from "@/db/queries/learning";
 import { currentUser } from "@/lib/session";
 import {
   getLesson,
+  LESSONS,
   moduleForLesson,
+  type QuizQuestion,
 } from "@/content";
 import {
   awardOneTimeReward,
   recordLessonCompletionXp,
   recordExerciseAttempt,
+  recordExerciseHintReveal,
+  recordExerciseSolutionReveal,
   recordWorkedExampleRun,
 } from "@/lib/xp/service";
+import { exerciseDifficulty, findExercise } from "@/lib/exercise-projection";
 import {
   ONE_TIME_REWARDS,
-  type ExerciseDifficulty,
   type OneTimeRewardKey,
 } from "@/lib/xp/contracts";
 
@@ -86,18 +90,6 @@ export async function touchLesson(
   return { ok: true, data: { ...snapshot, xpAwarded: completionAward.xpAwarded } };
 }
 
-function inferDifficulty(lessonId: string): ExerciseDifficulty {
-  if (lessonId.startsWith("practice:")) return "very_hard";
-  const lesson = getLesson(lessonId);
-  if (!lesson) return "medium";
-  const m = moduleForLesson(lesson.id);
-  if (!m) return "medium";
-  if (m.id === "getting-started") return "easy";
-  if (m.id === "basics" || m.id === "data-structures") return "medium";
-  if (m.id === "functions-modules" || m.id === "oop-exceptions") return "hard";
-  return "very_hard";
-}
-
 export async function submitExercise(input: unknown): Promise<ActionResult<ProgressSnapshot & { xpAwarded: number; status?: string; earnedXp?: number }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
@@ -109,13 +101,14 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
       hintsUsed?: number;
       reportedOutput?: string;
       solutionViewed?: boolean;
-      difficulty?: ExerciseDifficulty;
     };
-    const difficulty = raw.difficulty ?? inferDifficulty(raw.lessonId);
-    const exercise = getLesson(raw.lessonId)?.exercise ?? MODULES.flatMap(m => m.practice?.labs ?? []).find(lab => `practice:${lab.id}` === raw.lessonId);
-    const passed = Boolean(exercise && exercise.expectedOutput !== undefined && raw.reportedOutput?.trim() === exercise.expectedOutput.trim());
-
+    // recordPractice validates the payload shape and exercise id first. The
+    // difficulty (and so the XP value) is curriculum-owned; any client value is
+    // ignored, and hint/solution reveals recorded by the server still apply.
     await recordPractice(me.id, input);
+    const difficulty = exerciseDifficulty(raw.lessonId);
+    const exercise = findExercise(raw.lessonId);
+    const passed = Boolean(exercise && exercise.expectedOutput !== undefined && raw.reportedOutput?.trim() === exercise.expectedOutput.trim());
 
     const xpResult = await recordExerciseAttempt(me.id, {
       exerciseId: raw.lessonId,
@@ -140,6 +133,71 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
     if (!(error instanceof AssessmentError)) console.error("practice.save.failed");
     return { ok: false, message: error instanceof AssessmentError ? error.message : "Practice could not be saved. Please retry." };
   }
+}
+
+const exerciseIdSchema = z.string().min(1).max(120);
+
+/**
+ * Returns hint `index` of an exercise after recording that `index + 1` hints
+ * were used. The hint text is never shipped with the exercise, so the XP
+ * penalty cannot be skipped by reading it from the page.
+ */
+export async function revealExerciseHint(
+  exerciseId: unknown,
+  index: unknown,
+): Promise<ActionResult<{ hint: string }>> {
+  const me = await currentUser();
+  if (!me) return { ok: false, message: "Sign in to view exercise hints." };
+  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
+  const id = exerciseIdSchema.safeParse(exerciseId);
+  const exercise = id.success ? findExercise(id.data) : undefined;
+  const position = z.number().int().min(0).max(9).safeParse(index);
+  if (!id.success || !exercise || !position.success || position.data >= exercise.hints.length) {
+    return { ok: false, message: "Unknown hint." };
+  }
+  await recordExerciseHintReveal(me.id, id.data, position.data + 1);
+  return { ok: true, data: { hint: exercise.hints[position.data] } };
+}
+
+/** Returns the reference solution after recording the 0-XP reveal. */
+export async function revealExerciseSolution(
+  exerciseId: unknown,
+): Promise<ActionResult<{ solution: string }>> {
+  const me = await currentUser();
+  if (!me) return { ok: false, message: "Sign in to reveal solutions." };
+  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
+  const id = exerciseIdSchema.safeParse(exerciseId);
+  const exercise = id.success ? findExercise(id.data) : undefined;
+  if (!id.success || !exercise) return { ok: false, message: "Unknown exercise." };
+  await recordExerciseSolutionReveal(me.id, id.data);
+  return { ok: true, data: { solution: exercise.solution } };
+}
+
+const questionsById = new Map<string, QuizQuestion>();
+function findQuizQuestion(questionId: string): QuizQuestion | undefined {
+  if (questionsById.size === 0) {
+    for (const lesson of LESSONS) for (const question of lesson.quiz) questionsById.set(question.id, question);
+  }
+  return questionsById.get(questionId);
+}
+
+/**
+ * Reveals one flashcard's answer when it is flipped. Answer keys are never
+ * shipped in the deck itself, because module and final exams draw from the
+ * same question bank.
+ */
+export async function revealFlashcardAnswer(
+  questionId: unknown,
+): Promise<ActionResult<{ answer: string; explain: string }>> {
+  const parsed = z.string().min(1).max(120).safeParse(questionId);
+  if (!parsed.success) return { ok: false, message: "Unknown card." };
+  const me = await currentUser();
+  if (!await enforceRateLimit("flashcards", me ? String(me.id) : undefined)) {
+    return { ok: false, message: "Too many cards flipped. Please try again later." };
+  }
+  const question = findQuizQuestion(parsed.data);
+  if (!question) return { ok: false, message: "Unknown card." };
+  return { ok: true, data: { answer: question.options[question.answer], explain: question.explain } };
 }
 
 export async function submitWorkedExample(input: {

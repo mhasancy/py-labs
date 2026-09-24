@@ -377,10 +377,15 @@ export function ForgotForm() {
           Ask an administrator to approve a one-time reset in this browser.
           Approval does not reveal your files or profile secrets.
         </p>
-        {start.admin.status === "pending" ? (
+        {start.admin.status === "pending" && start.admin.reference ? (
           <Notice tone="warn" icon="info" testid="text-admin-recovery-pending">
-            Your request is waiting for an administrator. The special reset
-            method appears only after approval.
+            Your request is waiting for an administrator. Your reference code
+            is{" "}
+            <span className="font-mono font-semibold" data-testid="text-admin-recovery-reference">
+              {start.admin.reference}
+            </span>
+            . Give it to the administrator when they verify your identity. The
+            special reset method appears only after approval.
           </Notice>
         ) : start.admin.status === "approved_elsewhere" ? (
           <Notice
@@ -402,6 +407,14 @@ export function ForgotForm() {
           />
         ) : !approvedAdmin ? (
           <form action={requestSubmit} className="mt-3 space-y-3">
+            {start.admin.status === "pending" ? (
+              <p className="text-sm text-muted-fg" data-testid="text-admin-recovery-pending-elsewhere">
+                A request for this account is waiting from another browser. If
+                that was not you, send a new request from this browser. It
+                replaces the other one, and you will get a reference code to
+                give the administrator.
+              </p>
+            ) : null}
             <input type="hidden" name="identity" value={start.username} />
             <Button
               type="submit"
