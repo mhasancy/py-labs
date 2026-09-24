@@ -4,6 +4,7 @@ import { FlashcardDeck } from "@/components/flashcard-deck";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { MODULES } from "@/content";
 import { currentUser } from "@/lib/session";
+import { publicQuestion } from "@/lib/assessment-contract";
 
 export const metadata: Metadata = {
   title: "Interactive Flashcards",
@@ -15,7 +16,9 @@ export default async function FlashcardsPage() {
   const decks = MODULES.map((courseModule) => ({
     id: courseModule.id,
     title: courseModule.title,
-    questions: courseModule.lessons.flatMap((lesson) => lesson.quiz),
+    // Answers are revealed per flipped card by a server action; the exam
+    // question bank is never shipped with its keys.
+    questions: courseModule.lessons.flatMap((lesson) => lesson.quiz.map(publicQuestion)),
   }));
 
   return (

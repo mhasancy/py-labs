@@ -87,6 +87,24 @@ export function hashAdminRecoveryToken(token: string): string {
     .digest("hex");
 }
 
+/**
+ * Short reference the requesting browser shows its owner. An administrator
+ * approves only the request whose reference the verified owner reads out, so a
+ * look-alike request from another browser cannot collect the approval.
+ */
+export const ADMIN_RECOVERY_REFERENCE_LENGTH = 8;
+
+export function adminRecoveryReference(tokenHash: string): string {
+  const prefix = tokenHash.slice(0, ADMIN_RECOVERY_REFERENCE_LENGTH).toUpperCase();
+  return `${prefix.slice(0, 4)}-${prefix.slice(4)}`;
+}
+
+/** Normalizes typed input to the stored lowercase hex prefix, or null. */
+export function normalizeAdminRecoveryReference(input: string): string | null {
+  const hex = input.replace(/[\s-]/g, "").toLowerCase();
+  return new RegExp(`^[0-9a-f]{${ADMIN_RECOVERY_REFERENCE_LENGTH}}$`).test(hex) ? hex : null;
+}
+
 /** The reserved address standing in for "no email linked yet". */
 export function placeholderEmail(username: string): string {
   return `${username.trim().toLowerCase()}${PLACEHOLDER_EMAIL_SUFFIX}`;

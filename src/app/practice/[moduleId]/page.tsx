@@ -18,6 +18,7 @@ import {
 import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
+import { clientExercise, clientLab } from "@/lib/exercise-projection";
 
 export function generateStaticParams() {
   return MODULES.map((courseModule) => ({ moduleId: courseModule.id }));
@@ -71,7 +72,7 @@ export default async function PracticeModulePage({
             {
               progressId: lesson.id,
               title: `Lesson ${index + 1}: ${lesson.title}`,
-              exercise: lesson.exercise,
+              exercise: clientExercise(lesson.id, lesson.exercise),
             },
           ]
         : [],
@@ -195,7 +196,7 @@ export default async function PracticeModulePage({
           <ModuleLabs
             key={`labs:${courseModule.id}`}
             moduleId={courseModule.id}
-            labs={courseModule.practice?.labs ?? []}
+            labs={(courseModule.practice?.labs ?? []).map(clientLab)}
             signedIn={Boolean(user)}
             initialPassed={labPassed}
             initialXp={labXp}

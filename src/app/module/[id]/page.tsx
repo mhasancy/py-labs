@@ -33,6 +33,7 @@ import { Crumbs } from "@/components/crumbs";
 import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
+import { clientLab } from "@/lib/exercise-projection";
 
 export function generateStaticParams() {
   return MODULES.map((courseModule) => ({ id: courseModule.id }));
@@ -228,7 +229,7 @@ export default async function ModulePage({
         <ModuleLabs
           key={courseModule.id}
           moduleId={courseModule.id}
-          labs={courseModule.practice.labs}
+          labs={courseModule.practice.labs.map(clientLab)}
           signedIn={Boolean(user)}
           initialPassed={passedLabs}
           initialXp={labXp}

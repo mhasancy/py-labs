@@ -37,14 +37,22 @@ describe("auth domain recovery and explicit OAuth ownership", () => {
     expect(await auth.securityRecoveryLockedUntil(2)).toBeNull();
     await auth.clearSecurityRecoveryFailures(2);
   });
-  it("retains one pending recovery, requires a live matching browser and rejects replay", async () => {
+  it("hands a pending recovery to the newest browser, binds approval to its reference and rejects replay", async () => {
     expect(await auth.activeAdminRecoveryState(3)).toEqual({ status: "none" });
     const request = await auth.createAdminRecoveryRequest(3, "browser-proof");
-    expect(await auth.createAdminRecoveryRequest(3, "other-browser")).toMatchObject({ id: request.id, created: false });
+    // A look-alike request from another browser replaces the pending one
+    // instead of locking the owner out, and changes its reference.
+    expect(await auth.createAdminRecoveryRequest(3, "other-browser")).toMatchObject({ id: request.id, created: true, status: "pending" });
+    expect(await auth.adminRecoveryPendingGrantMatches(request.id, 3, "browser-proof")).toBe(false);
+    expect(await auth.adminRecoveryPendingGrantMatches(request.id, 3, "other-browser")).toBe(true);
+    expect(await auth.approveAdminRecoveryRequest(request.id, 1, 60_000, "browser-")).toBe(false);
+    // The owner re-requests from their browser and reads out its reference.
+    expect(await auth.createAdminRecoveryRequest(3, "browser-proof")).toMatchObject({ id: request.id, created: true });
     expect(await auth.pendingAdminRecoveryCount()).toBe(1);
     expect(await auth.listAdminRecoveryRequests()).toContainEqual(expect.objectContaining({ id: request.id, userId: 3 }));
-    expect(await auth.approveAdminRecoveryRequest(request.id, 1, 60_000)).toBe(true);
-    expect(await auth.approveAdminRecoveryRequest(request.id, 1, 60_000)).toBe(false);
+    expect(await auth.approveAdminRecoveryRequest(request.id, 1, 60_000, "other-br")).toBe(false);
+    expect(await auth.approveAdminRecoveryRequest(request.id, 1, 60_000, "browser-")).toBe(true);
+    expect(await auth.approveAdminRecoveryRequest(request.id, 1, 60_000, "browser-")).toBe(false);
     expect(await auth.createAdminRecoveryRequest(3, "new-browser")).toMatchObject({ created: false, status: "approved" });
     expect(await auth.adminRecoveryGrantMatches(request.id, 4, "browser-proof")).toBe(false);
     expect(await auth.consumeAdminRecoveryGrant(request.id, 3, "wrong")).toBe(false);
@@ -55,7 +63,7 @@ describe("auth domain recovery and explicit OAuth ownership", () => {
   });
   it("expires approved requests and only rejects still-pending requests", async () => {
     const expired = await auth.createAdminRecoveryRequest(4, "expired");
-    await auth.approveAdminRecoveryRequest(expired.id, 1, -1);
+    await auth.approveAdminRecoveryRequest(expired.id, 1, -1, "expired".slice(0, 8));
     expect(await auth.activeAdminRecoveryState(4)).toMatchObject({ status: "cooldown" });
     expect((await auth.latestAdminRecoveryRequest(4))?.status).toBe("expired");
     expect(await auth.rejectAdminRecoveryRequest(expired.id, 1)).toBe(false);

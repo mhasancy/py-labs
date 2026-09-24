@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Clock, Pause } from "lucide-react";
+import { Pause } from "lucide-react";
 
 export type ActiveTimerData = {
   id?: string;

@@ -28,6 +28,15 @@ SYNTHETIC_URI_FIXTURES = {
 }
 
 
+# Reviewed non-secrets: (path, detector) -> SHA-256 of the exact raw match. The
+# Lighthouse reports embed a base64 WebP screenshot whose bytes happen to spell
+# "miro" beside a 27-character run; the match lies inside `data:image/webp`.
+REVIEWED_FALSE_POSITIVES = {
+    ("docs/evidence/lighthouse-home.report.json", "Miro"): "30ca727fba097a1eae17ba6ebd1a580d83cd208629a5296280d791e6162f660e",
+    ("docs/evidence/lighthouse-home.report.html", "Miro"): "30ca727fba097a1eae17ba6ebd1a580d83cd208629a5296280d791e6162f660e",
+}
+
+
 def excluded(path: str) -> bool:
     return any(re.search(pattern, path) for pattern in EXCLUDED)
 
@@ -135,6 +144,10 @@ def main() -> int:
                 fixture = SYNTHETIC_URI_FIXTURES.get(path)
                 raw = item.get("Raw")
                 if item.get("DetectorName") == "URI" and item.get("Verified") is False and fixture and isinstance(raw, str) and hashlib.sha256(raw.encode()).hexdigest() == fixture:
+                    synthetic_fixtures += 1
+                    continue
+                reviewed = REVIEWED_FALSE_POSITIVES.get((path, str(item.get("DetectorName"))))
+                if reviewed and item.get("Verified") is False and isinstance(raw, str) and hashlib.sha256(raw.encode()).hexdigest() == reviewed:
                     synthetic_fixtures += 1
                     continue
                 findings.append({"scanner": "trufflehog", "scope": mode, "detector": str(item.get("DetectorName", "unknown"))[:100], "path": path})

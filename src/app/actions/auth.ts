@@ -56,6 +56,7 @@ import {
   clearSecurityRecoveryFailures,
   activeAdminRecoveryState,
   adminRecoveryGrantMatches,
+  adminRecoveryPendingGrantMatches,
   createAdminRecoveryRequest,
   deleteSessionsForUser,
 } from "@/db/queries/auth";
@@ -82,6 +83,7 @@ import {
   normalizePhone,
   OTP_MAX_ATTEMPTS,
   OTP_TTL_MS,
+  adminRecoveryReference,
 } from "@/lib/recovery";
 import {
   clearAdminRecoveryGrant,
@@ -556,7 +558,7 @@ export type RecoveryStart =
       questions: RecoveryQuestionView[];
       admin:
         | { status: "none" }
-        | { status: "pending" }
+        | { status: "pending"; reference?: string }
         | { status: "approved"; expiresAt?: number }
         | { status: "approved_elsewhere"; expiresAt?: number }
         | { status: "cooldown"; retryAt: number; serverNow: number };
@@ -601,8 +603,18 @@ export async function startRecovery(
     .slice(0, 2);
   const adminState = await activeAdminRecoveryState(user.id);
   let admin: Extract<RecoveryStart, { stage: "methods" }>["admin"];
-  if (adminState.status === "pending") {
-    admin = { status: "pending" };
+  if (adminState.status === "pending" && adminState.requestId) {
+    // Only the browser holding the pending grant sees its reference; any other
+    // browser is offered a replacement request instead of a dead end.
+    const grant = await currentAdminRecoveryGrant();
+    const mine = Boolean(
+      grant &&
+        grant.requestId === adminState.requestId &&
+        await adminRecoveryPendingGrantMatches(grant.requestId, user.id, grant.tokenHash),
+    );
+    admin = mine && grant
+      ? { status: "pending", reference: adminRecoveryReference(grant.tokenHash) }
+      : { status: "pending" };
   } else if (adminState.status === "approved" && adminState.requestId) {
     const grant = await currentAdminRecoveryGrant();
     const available = Boolean(
@@ -717,7 +729,7 @@ export async function requestAdminRecoveryHelp(
   return {
     ok: true,
     message: request.created
-      ? "Request sent. An administrator must approve it before the reset option appears."
+      ? `Request sent. Your reference code is ${adminRecoveryReference(grant.tokenHash)}. Give it to the administrator when they verify your identity; they approve only the request with this code.`
       : "Your request is still waiting for an administrator.",
   };
 }

@@ -7,7 +7,7 @@ import {
   rejectRecovery,
   type AdminRecoveryDecision,
 } from "@/app/actions/admin";
-import { Button } from "@/components/ui";
+import { Button, Field, Input } from "@/components/ui";
 import { ConfirmModal } from "@/components/confirm-modal";
 
 export function AdminRecoveryActions({
@@ -20,13 +20,14 @@ export function AdminRecoveryActions({
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<AdminRecoveryDecision | null>(null);
   const [confirmReject, setConfirmReject] = useState(false);
+  const [reference, setReference] = useState("");
 
   const executeDecision = (decision: "approve" | "reject") => {
     setConfirmReject(false);
     startTransition(async () => {
       const next =
         decision === "approve"
-          ? await approveRecovery(requestId)
+          ? await approveRecovery(requestId, reference)
           : await rejectRecovery(requestId);
       setResult(next);
     });
@@ -35,12 +36,30 @@ export function AdminRecoveryActions({
   return (
     <div className="space-y-3">
       {pendingRequest && !result?.ok ? (
+        <div className="space-y-2">
+        <Field
+          label="Reference code from the learner"
+          htmlFor={`recovery-reference-${requestId}`}
+          hint="Verify the learner's identity first, then ask them for the code shown in the browser that sent the request. Anyone can file a request for a username; approve only the one whose code matches."
+        >
+          <Input
+            id={`recovery-reference-${requestId}`}
+            value={reference}
+            onChange={(event) => setReference(event.target.value)}
+            placeholder="XXXX-XXXX"
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={16}
+            className="max-w-48 font-mono uppercase"
+            data-testid={`input-recovery-reference-${requestId}`}
+          />
+        </Field>
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
             size="sm"
             onClick={() => executeDecision("approve")}
-            disabled={pending}
+            disabled={pending || reference.trim().length === 0}
             data-testid={`button-approve-recovery-${requestId}`}
           >
             {pending ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
@@ -56,6 +75,7 @@ export function AdminRecoveryActions({
           >
             <X size={14} /> Reject
           </Button>
+        </div>
         </div>
       ) : null}
 

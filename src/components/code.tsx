@@ -31,8 +31,8 @@ import {
 } from "@/lib/python";
 import { Button, ButtonLink, Badge } from "@/components/ui";
 import { ConfirmModal } from "@/components/confirm-modal";
-import type { Exercise } from "@/content";
-import { submitWorkedExample } from "@/app/actions/learn";
+import type { ClientExercise } from "@/lib/exercise-projection";
+import { revealExerciseHint, revealExerciseSolution, submitWorkedExample } from "@/app/actions/learn";
 import { emitXpToast } from "@/components/xp-toast";
 import { parseTierHeading } from "@/lib/level-tiers";
 
@@ -593,21 +593,8 @@ export function CodeCard({
   );
 }
 
-function getBaseXp(exerciseId: string): number {
-  if (exerciseId.startsWith("practice:")) return 20;
-  const match = exerciseId.match(/l(\d+)/);
-  if (match) {
-    const num = parseInt(match[1], 10);
-    if (num <= 5) return 5;
-    if (num <= 15) return 10;
-    if (num <= 25) return 15;
-    return 20;
-  }
-  return 10;
-}
-
 type ExerciseCardProps = {
-  exercise: Exercise;
+  exercise: ClientExercise;
   exerciseId: string;
   title?: string;
   passed: boolean;
@@ -644,7 +631,7 @@ export function ExerciseCard({
   const [pendingSaves, setPendingSaves] = useState(0);
   const [saveFailed, setSaveFailed] = useState(false);
   const [localEarnedXp, setLocalEarnedXp] = useState<number | null>(earnedXp ?? null);
-  const baseXp = getBaseXp(exerciseId);
+  const baseXp = exercise.baseXp;
   const hintPenalty = Math.max(1, Math.round(baseXp * 0.1));
   const [solutionEverRevealed, setSolutionEverRevealed] = useState(initialStatus === "solution_revealed");
   const potentialXp = solutionEverRevealed ? 0 : Math.max(0, baseXp - hintsShown * hintPenalty);
@@ -655,6 +642,12 @@ export function ExerciseCard({
   } | null>(null);
   const [line, setLine] = useState<number | null>(null);
   const [showSolution, setShowSolution] = useState(false);
+  // Hint and solution text is fetched from the server, which records the XP
+  // penalty before revealing it; it is never part of the page payload.
+  const [hints, setHints] = useState<string[]>([]);
+  const [solution, setSolution] = useState<string | null>(null);
+  const [revealing, setRevealing] = useState(false);
+  const [revealError, setRevealError] = useState<string | null>(null);
   const [confirmSolutionOpen, setConfirmSolutionOpen] = useState(false);
   const [signInRequiredOpen, setSignInRequiredOpen] = useState(false);
   const [signInReason, setSignInReason] = useState<"hint" | "solution">("solution");
@@ -689,6 +682,53 @@ export function ExerciseCard({
       activeRunRef.current = null;
     };
   }, []);
+
+  const revealNextHint = useCallback(async () => {
+    const index = hintsShown;
+    setRevealing(true);
+    setRevealError(null);
+    try {
+      const result = await revealExerciseHint(exerciseId, index);
+      if (!mountedRef.current) return;
+      if (!result.ok) {
+        setRevealError(result.message);
+        return;
+      }
+      setHints((current) => {
+        const next = [...current];
+        next[index] = result.data.hint;
+        return next;
+      });
+      setHintsShown((count) => Math.max(count, index + 1));
+    } catch {
+      if (mountedRef.current) setRevealError("The hint could not be loaded. Check your connection and try again.");
+    } finally {
+      if (mountedRef.current) setRevealing(false);
+    }
+  }, [exerciseId, hintsShown]);
+
+  /** Fetches the solution (recording the reveal) and shows it; false on failure. */
+  const revealSolution = useCallback(async (): Promise<boolean> => {
+    setRevealing(true);
+    setRevealError(null);
+    try {
+      const result = await revealExerciseSolution(exerciseId);
+      if (!mountedRef.current) return false;
+      if (!result.ok) {
+        setRevealError(result.message);
+        return false;
+      }
+      setSolution(result.data.solution);
+      setSolutionEverRevealed(true);
+      setShowSolution(true);
+      return true;
+    } catch {
+      if (mountedRef.current) setRevealError("The solution could not be loaded. Check your connection and try again.");
+      return false;
+    } finally {
+      if (mountedRef.current) setRevealing(false);
+    }
+  }, [exerciseId]);
 
   const handlePasteBlocked = useCallback(() => {
     setPasteBlockedNotice(true);
@@ -947,17 +987,17 @@ export function ExerciseCard({
               setSignInRequiredOpen(true);
               return;
             }
-            setHintsShown((n) => Math.min(n + 1, exercise.hints.length));
+            void revealNextHint();
           }}
-          disabled={hintsShown >= exercise.hints.length}
+          disabled={revealing || hintsShown >= exercise.hintCount}
           data-testid="button-hint"
         >
           <Lightbulb className="h-4 w-4" />
           {hintsShown === 0
             ? `Show a hint (-${hintPenalty} XP)`
-            : hintsShown >= exercise.hints.length
+            : hintsShown >= exercise.hintCount
               ? "No hints left"
-              : `Next hint (${hintsShown}/${exercise.hints.length}, -${hintPenalty} XP)`}
+              : `Next hint (${hintsShown}/${exercise.hintCount}, -${hintPenalty} XP)`}
         </Button>
         <Button
           type="button"
@@ -977,7 +1017,7 @@ export function ExerciseCard({
         >
           <RotateCcw className="h-4 w-4" /> Reset code
         </Button>
-        {(verdict?.ok || hintsShown >= exercise.hints.length) && (
+        {(verdict?.ok || hintsShown >= exercise.hintCount) && (
           <Button
             type="button"
             variant="ghost"
@@ -990,6 +1030,9 @@ export function ExerciseCard({
               if (!showSolution) {
                 if (!solutionEverRevealed) {
                   setConfirmSolutionOpen(true);
+                } else if (solution === null) {
+                  // Already revealed in an earlier visit: fetch it again.
+                  void revealSolution();
                 } else {
                   setShowSolution(true);
                 }
@@ -997,6 +1040,7 @@ export function ExerciseCard({
                 setShowSolution(false);
               }
             }}
+            disabled={revealing}
             data-testid="button-toggle-solution"
           >
             {showSolution ? "Hide solution" : "Show solution"}
@@ -1007,6 +1051,11 @@ export function ExerciseCard({
       <p className="m-0 min-h-6 pt-1 text-xs text-muted-fg" role="status" aria-live="polite" data-testid="practice-save-status">
         {pendingSaves > 0 && signedIn ? "Saving practice…" : saveFailed ? "Your checks ran, but practice could not be saved. Try again when your connection returns." : ""}
       </p>
+      {revealError ? (
+        <p className="m-0 text-xs font-medium text-bad" role="alert" data-testid="text-reveal-error">
+          {revealError}
+        </p>
+      ) : null}
 
       {hintsShown > 0 && signedIn && (
         <div className="mt-3 space-y-2">
@@ -1014,9 +1063,9 @@ export function ExerciseCard({
             Each hint revealed deducts {hintPenalty} XP. Remaining reward: <span className="font-semibold text-fg">{potentialXp} XP</span>.
           </p>
           <ol className="space-y-2 text-sm">
-            {exercise.hints.slice(0, hintsShown).map((hint, index) => (
+            {hints.slice(0, hintsShown).map((hint, index) => (
               <li
-                key={hint}
+                key={index}
                 className="rounded-md border border-border bg-bg-subtle/40 px-3 py-2 text-muted-fg"
               >
                 <span className="mr-1 font-semibold text-fg">
@@ -1076,7 +1125,7 @@ export function ExerciseCard({
       )}
 
 
-      {showSolution && signedIn && (
+      {showSolution && signedIn && solution !== null && (
         <div className="mt-4">
           <div className="mb-2 flex items-center justify-between">
             <p className="m-0 text-xs font-semibold uppercase tracking-wide text-muted-fg">
@@ -1093,7 +1142,7 @@ export function ExerciseCard({
             className="overflow-x-auto rounded-md bg-code-bg p-3 font-mono text-[13px] text-fg select-none"
             onCopy={(e) => e.preventDefault()}
           >
-            {exercise.solution}
+            {solution}
           </pre>
         </div>
       )}
@@ -1107,10 +1156,9 @@ export function ExerciseCard({
         cancelText="Keep trying"
         tone="warn"
         icon={AlertTriangle}
-        onConfirm={() => {
-          setSolutionEverRevealed(true);
-          setShowSolution(true);
+        onConfirm={async () => {
           setConfirmSolutionOpen(false);
+          if (!await revealSolution()) return;
           if (!passed && !verdict?.ok) {
             void Promise.resolve().then(() => onResult({
               passed: false,

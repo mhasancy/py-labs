@@ -107,7 +107,42 @@ export async function getExerciseRecord(
   };
 }
 
-/** Records an exercise attempt, calculating hardness XP, hint decrements, and solution penalties server-side. */
+/**
+ * Records a hint reveal before its text is returned. Hints only ever increase,
+ * so re-requesting an earlier hint costs nothing extra.
+ */
+export async function recordExerciseHintReveal(userId: number, exerciseId: string, hintsUsed: number): Promise<void> {
+  await rawRun(
+    `INSERT INTO user_exercise_records (user_id, exercise_id, status, xp_awarded, hints_used, created_at)
+     VALUES (?, ?, 'hinted', 0, ?, ?)
+     ON CONFLICT(user_id, exercise_id) DO UPDATE SET
+       hints_used = MAX(user_exercise_records.hints_used, excluded.hints_used)
+     WHERE user_exercise_records.status != 'solved'`,
+    userId,
+    exerciseId,
+    hintsUsed,
+    Date.now(),
+  );
+}
+
+/** Records a solution reveal (0 XP for the exercise) before the solution is returned. */
+export async function recordExerciseSolutionReveal(userId: number, exerciseId: string): Promise<void> {
+  await rawRun(
+    `INSERT INTO user_exercise_records (user_id, exercise_id, status, xp_awarded, hints_used, created_at)
+     VALUES (?, ?, 'solution_revealed', 0, 0, ?)
+     ON CONFLICT(user_id, exercise_id) DO UPDATE SET status = 'solution_revealed'
+     WHERE user_exercise_records.status != 'solved'`,
+    userId,
+    exerciseId,
+    Date.now(),
+  );
+}
+
+/**
+ * Records an exercise attempt, calculating hardness XP, hint decrements, and
+ * solution penalties server-side. Reveals recorded by the server count even
+ * when a client omits them.
+ */
 export async function recordExerciseAttempt(
   userId: number,
   params: {
@@ -122,7 +157,9 @@ export async function recordExerciseAttempt(
   const existing = await getExerciseRecord(userId, params.exerciseId);
   const difficulty = params.difficulty ?? "medium";
   const startingXp = EXERCISE_BASE_XP[difficulty] ?? 15;
-  const availableXp = calculateExerciseAvailableXp(startingXp, params.hintsUsed ?? 0, params.solutionViewed);
+  const hintsUsed = Math.max(params.hintsUsed ?? 0, existing?.hintsUsed ?? 0);
+  const solutionViewed = params.solutionViewed || Boolean(existing?.solutionRevealed);
+  const availableXp = calculateExerciseAvailableXp(startingXp, hintsUsed, solutionViewed);
 
   // If already solved, return immutable achieved state
   if (existing?.solved) {
@@ -139,17 +176,18 @@ export async function recordExerciseAttempt(
   const stamp = Date.now();
 
   // If solution was viewed, mark as solution_revealed with 0 XP
-  if (params.solutionViewed) {
+  if (solutionViewed) {
     await rawRun(
       `INSERT INTO user_exercise_records (user_id, exercise_id, status, xp_awarded, hints_used, code, created_at)
        VALUES (?, ?, 'solution_revealed', 0, ?, ?, ?)
        ON CONFLICT(user_id, exercise_id) DO UPDATE SET
-         hints_used = excluded.hints_used,
+         status = 'solution_revealed',
+         hints_used = MAX(user_exercise_records.hints_used, excluded.hints_used),
          code = excluded.code
        WHERE user_exercise_records.status != 'solved'`,
       userId,
       params.exerciseId,
-      params.hintsUsed,
+      hintsUsed,
       params.code,
       stamp,
     );
@@ -159,7 +197,7 @@ export async function recordExerciseAttempt(
       status: "solution_revealed",
       xpAwarded: 0,
       availableXp: 0,
-      hintsUsed: params.hintsUsed,
+      hintsUsed,
       alreadySolved: false,
     };
   }
@@ -168,6 +206,8 @@ export async function recordExerciseAttempt(
   if (params.passed) {
     const xpToAward = availableXp;
 
+    // The conditions re-check reveals inside the write: a solution or extra hint
+    // revealed concurrently after the read above forfeits this award.
     const inserted = await rawRun(
       `INSERT INTO user_exercise_records (user_id, exercise_id, status, xp_awarded, hints_used, code, solved_at, created_at)
        VALUES (?, ?, 'solved', ?, ?, ?, ?, ?)
@@ -177,41 +217,43 @@ export async function recordExerciseAttempt(
          hints_used = excluded.hints_used,
          code = excluded.code,
          solved_at = excluded.solved_at
-       WHERE user_exercise_records.status != 'solved'`,
+       WHERE user_exercise_records.status NOT IN ('solved', 'solution_revealed')
+         AND user_exercise_records.hints_used <= excluded.hints_used`,
       userId,
       params.exerciseId,
       xpToAward,
-      params.hintsUsed,
+      hintsUsed,
       params.code,
       stamp,
       stamp,
     );
+    const xpAwarded = inserted > 0 ? xpToAward : 0;
 
-    if (inserted > 0 && xpToAward > 0) {
+    if (xpAwarded > 0) {
       await recordXpEvent(userId, {
-        amount: xpToAward,
+        amount: xpAwarded,
         source: "exercise",
         targetId: params.exerciseId,
-        detail: `Solved exercise (${difficulty}, ${params.hintsUsed} hints used)`,
+        detail: `Solved exercise (${difficulty}, ${hintsUsed} hints used)`,
       });
     }
 
     return {
       exerciseId: params.exerciseId,
-      status: "solved",
-      xpAwarded: xpToAward,
-      availableXp: xpToAward,
-      hintsUsed: params.hintsUsed,
+      status: inserted > 0 ? "solved" : "unsolved",
+      xpAwarded,
+      availableXp: xpAwarded,
+      hintsUsed,
       alreadySolved: false,
     };
   }
 
   return {
     exerciseId: params.exerciseId,
-    status: existing?.solutionRevealed ? "solution_revealed" : "unsolved",
+    status: "unsolved",
     xpAwarded: 0,
     availableXp,
-    hintsUsed: params.hintsUsed,
+    hintsUsed,
     alreadySolved: false,
   };
 }

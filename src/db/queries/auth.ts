@@ -3,7 +3,7 @@ import "server-only";
 import { rawRun, getDb, rawGet, runAtomic, rawAll, rowsWritten } from "@/db/client";
 import { recoveryCodes, phoneVerificationCodes, securityQuestions, securityRecoveryLimits, adminRecoveryRequests, oauthAccounts, users } from "@/db/schema";
 import { usernameFromEmail } from "@/lib/scoring";
-import { adminRecoveryCooldownMs, isPlaceholderEmail } from "@/lib/recovery";
+import { ADMIN_RECOVERY_REFERENCE_LENGTH, adminRecoveryCooldownMs, isPlaceholderEmail } from "@/lib/recovery";
 import { isAdminEmail, roleForNewAccount } from "@/lib/roles";
 import type { User } from "@/lib/scoring";
 import { eq, desc, and } from "drizzle-orm";
@@ -258,7 +258,19 @@ export async function createAdminRecoveryRequest(
   retryAt?: number;
 }> {
   const current = await activeAdminRecoveryState(userId);
-  if (current.status === "pending" || current.status === "approved") {
+  if (current.status === "pending") {
+    // The newest requesting browser owns a pending request. Anyone can submit
+    // one for a username, so an earlier look-alike must not lock the real owner
+    // out; approval is bound to the reference the verified owner reads out.
+    const superseded = await rawGet<{ id: number }>(`UPDATE admin_recovery_requests
+      SET request_token_hash = ?, created_at = ?
+      WHERE id = ? AND user_id = ? AND status = 'pending'
+      RETURNING id`, requestTokenHash, now(), current.requestId, userId);
+    if (superseded) return { id: superseded.id, created: true, status: "pending" };
+    const active = await activeAdminRecoveryState(userId);
+    return { id: active.requestId!, created: false, status: active.status };
+  }
+  if (current.status === "approved") {
     return {
       id: current.requestId!,
       created: false,
@@ -311,10 +323,16 @@ export async function pendingAdminRecoveryCount(): Promise<number> {
   return row.n;
 }
 
+/**
+ * Approves a pending request only when `referencePrefix` (the normalized
+ * reference the owner read out) still matches its requesting browser. A newer
+ * request from another browser changes the reference and fails this check.
+ */
 export async function approveAdminRecoveryRequest(
   requestId: number,
   adminId: number,
   ttlMs: number,
+  referencePrefix: string,
 ): Promise<boolean> {
   const stamp = now();
   const result = await rawRun(`UPDATE admin_recovery_requests
@@ -322,10 +340,11 @@ export async function approveAdminRecoveryRequest(
            reviewed_at = ?, reviewed_by = ?, expires_at = ?, used_at = NULL
        WHERE id = ? AND status = 'pending'
          AND request_token_hash IS NOT NULL
+         AND substr(request_token_hash, 1, ?) = ?
          AND EXISTS (
            SELECT 1 FROM users
            WHERE users.id = admin_recovery_requests.user_id AND users.active = 1
-         )`, stamp, adminId, stamp + ttlMs, requestId);
+         )`, stamp, adminId, stamp + ttlMs, requestId, ADMIN_RECOVERY_REFERENCE_LENGTH, referencePrefix);
   return result === 1;
 }
 
@@ -362,6 +381,18 @@ export async function adminRecoveryGrantMatches(
          AND request_token_hash = ? AND expires_at > ? AND used_at IS NULL`, requestId, userId, requestTokenHash, now()) as
     | { id: number }
     | undefined;
+  return Boolean(row);
+}
+
+/** Whether this browser's grant is the one attached to the pending request. */
+export async function adminRecoveryPendingGrantMatches(
+  requestId: number,
+  userId: number,
+  requestTokenHash: string,
+): Promise<boolean> {
+  const row = await rawGet<{ id: number }>(`SELECT id FROM admin_recovery_requests
+       WHERE id = ? AND user_id = ? AND status = 'pending' AND request_token_hash = ?`,
+  requestId, userId, requestTokenHash);
   return Boolean(row);
 }
 

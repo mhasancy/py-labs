@@ -5,7 +5,7 @@ import { rawGet, rawRun } from "@/db/client";
 
 export type RateLimitConfig = { windowMs: number; maxAttempts: number; keyPrefix: string };
 export type RateLimitResult = { allowed: boolean; remaining: number; resetAt: number };
-export type RateLimitAction = "login" | "signup" | "recovery" | "reset" | "sms" | "oauth" | "feedback" | "credentials" | "telemetry" | "learning" | "playground" | "admin" | "files" | "notifications" | "timer";
+export type RateLimitAction = "login" | "signup" | "recovery" | "reset" | "sms" | "oauth" | "feedback" | "credentials" | "telemetry" | "learning" | "playground" | "admin" | "files" | "notifications" | "timer" | "flashcards";
 const policies: Record<RateLimitAction, { ip: number; account: number; windowMs: number }> = {
   learning: { ip: 6000, account: 600, windowMs: 3_600_000 },
   playground: { ip: 6000, account: 120, windowMs: 3_600_000 },
@@ -22,6 +22,9 @@ const policies: Record<RateLimitAction, { ip: number; account: number; windowMs:
   files: { ip: 2000, account: 300, windowMs: 3_600_000 },
   notifications: { ip: 600, account: 120, windowMs: 3_600_000 },
   timer: { ip: 300, account: 60, windowMs: 3_600_000 },
+  // One reveal per flipped card. Generous for study, but bounds bulk answer
+  // collection (exam questions share this bank).
+  flashcards: { ip: 600, account: 400, windowMs: 3_600_000 },
 };
 function keyFor(identifier: string, prefix: string): string {
   const secret = process.env.RATE_LIMIT_SECRET;

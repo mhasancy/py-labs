@@ -11,16 +11,13 @@ import { submitExercise } from "@/app/actions/learn";
 import { ExerciseCard } from "@/components/code";
 import { ButtonLink } from "@/components/ui";
 import { markLearningDirty } from "@/lib/learning-refresh";
-import {
-  type CodingLab,
-  type Exercise,
-} from "@/content";
+import type { ClientExercise, ClientLab } from "@/lib/exercise-projection";
 const practiceLabProgressId = (labId: string) => `practice:${labId}`;
 
 export type ExerciseCollectionItem = {
   progressId: string;
   title: string;
-  exercise: Exercise;
+  exercise: ClientExercise;
 };
 
 export function ExerciseCollection({
@@ -190,7 +187,7 @@ export function ModuleLabs({
   showPracticeLink = true,
 }: {
   moduleId: string;
-  labs: CodingLab[];
+  labs: ClientLab[];
   signedIn: boolean;
   initialPassed?: Record<string, boolean>;
   initialXp?: Record<string, number>;

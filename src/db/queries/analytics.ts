@@ -76,6 +76,8 @@ const progressSnapshotCached = cache(
     }
 
     for (const rec of exerciseRecords) {
+      // A hint reveal alone is not an attempt.
+      if (rec.status === "hinted") continue;
       if (exercises[rec.exercise_id]) {
         exercises[rec.exercise_id].passed = rec.status === "solved" || exercises[rec.exercise_id].passed;
         exercises[rec.exercise_id].xpEarned = rec.xp_awarded;

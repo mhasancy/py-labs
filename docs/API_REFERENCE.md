@@ -49,7 +49,7 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `removeUser` | `(userId)` |
 | `adminDeleteFile` | `(fileId)` |
 | `revokeSessions` | `(userId)` |
-| `approveRecovery` | `(requestId)` |
+| `approveRecovery` | `(requestId, reference)`: the reference the verified learner reads from the requesting browser |
 | `rejectRecovery` | `(requestId)` |
 | `checkUsernameAvailability` | `(rawUsername,currentUserId?)` |
 | `updateUserUsername` | `(userId,rawUsername)` |
@@ -103,6 +103,9 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 |---|---|
 | `touchLesson` | `(lessonId, completed?)` |
 | `submitExercise` | `({lessonId,code,reportedOutput?,hintsUsed?})` |
+| `revealExerciseHint` | `(exerciseId, index)`: signed in; records `index + 1` hints used before returning the hint text |
+| `revealExerciseSolution` | `(exerciseId)`: signed in; records the 0-XP solution reveal before returning the solution |
+| `revealFlashcardAnswer` | `(questionId)`: guests allowed; `flashcards` rate budget; returns one card's answer and explanation |
 | `submitQuiz` | `({attemptId,selections:[{questionId,chosenOptionId}]})` |
 | `submitReview` | `({id,questionId,chosenOptionId,revision,curriculumRevision})` |
 | `updateNote` | `(lessonId,body)` |

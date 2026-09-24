@@ -1,6 +1,6 @@
 /** Shared wire types contain no answer keys until a result is finalized. */
 import { z } from "zod";
-import type { QuizQuestion } from "@/content";
+import type { Lesson, QuizQuestion } from "@/content";
 export const FINAL_PASS_RATIO = 0.8;
 export const COURSE_ID = "python-from-scratch-v1";
 export const COURSE_NAME = "PyLabs | Python from scratch";
@@ -29,3 +29,14 @@ export function publicQuestion(question: QuizQuestion): PublicQuestion {
   return { id, q, options, difficulty, kind };
 }
 export const optionId = (questionId: string, index: number) => `${questionId}:${index}`;
+
+/**
+ * Lesson header data for client components. A full `Lesson` carries quiz
+ * answer keys and exercise solutions, which must never be serialized to the
+ * browser, so client views receive this projection instead.
+ */
+export type LessonSummary = Pick<Lesson, "id" | "title" | "summary" | "minutes"> & { quizCount: number };
+export function lessonSummary(lesson: Lesson): LessonSummary {
+  const { id, title, summary, minutes } = lesson;
+  return { id, title, summary, minutes, quizCount: lesson.quiz.length };
+}

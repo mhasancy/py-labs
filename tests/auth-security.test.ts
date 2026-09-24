@@ -58,7 +58,7 @@ describe("atomic authentication security", () => {
   });
   it("spends an approved browser grant and updates credentials in one statement", async () => {
     const request = await queries.createAdminRecoveryRequest(userId, "browser-proof");
-    expect(await queries.approveAdminRecoveryRequest(request.id, userId, 60_000)).toBe(true);
+    expect(await queries.approveAdminRecoveryRequest(request.id, userId, 60_000, "browser-")).toBe(true);
     const outcomes = await Promise.all(Array.from({ length: 5 }, (_, n) => auth.resetPasswordWithAdminGrant(userId, request.id, "browser-proof", `admin-reset-${n}`)));
     expect(outcomes.filter(Boolean)).toHaveLength(1);
     expect(await queries.adminRecoveryGrantMatches(request.id, userId, "browser-proof")).toBe(false);

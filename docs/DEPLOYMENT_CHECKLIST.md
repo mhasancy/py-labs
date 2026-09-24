@@ -176,6 +176,7 @@ For authenticated reads, use a restricted array of distinct synthetic session-co
 - [ ] Verify a synthetic critical journey after each traffic step, including private headers, certificate verification and immediate share/session revocation. Inspect overnight daily stats and catch-up, feedback retention and physical deletion results.
 - [ ] Confirm real monitor ownership, alert delivery and provider log/backup retention. Keep a compatible hardened Worker and matching runner ready. Never roll back to the vulnerable audited release.
 - [ ] Record deployed Worker/runner versions, migration ledger, manifest/SBOM hashes, benchmark/test evidence and remaining operational actions. Only completed measured gates justify a launch decision.
+- [ ] After the release carrying the 2026-09-24 audit's F003 fix, run the read-only certificate review in `docs/audit/production-readiness-audit-2026-09-24.md` ("Operator follow-up: certificate review"). Record the outcome; any revocation is a separate, per-certificate decision.
 
 ## Retained upload-format policy checks — 2026-09-08
 

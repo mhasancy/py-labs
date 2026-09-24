@@ -56,7 +56,7 @@ describe("feedback fixes regression test suite", () => {
     expect(codeFile).toContain("if (!signedIn) {");
     expect(codeFile).toContain("setSignInRequiredOpen(true);");
     expect(codeFile).toContain("Sign In to Reveal Solution");
-    expect(codeFile).toContain("{showSolution && signedIn && (");
+    expect(codeFile).toContain("{showSolution && signedIn && solution !== null && (");
   });
 
   it("verifies achievements are partitioned into earned (top), in progress, and locked (#item 4)", () => {
