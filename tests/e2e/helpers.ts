@@ -51,11 +51,18 @@ export async function signUp(
 ): Promise<void> {
   await page.goto("/signup");
   await page.getByTestId("input-username").fill(username);
-  await page.getByTestId("input-name").fill(name);
+  await fillFullName(page, name);
   await page.getByTestId("input-password").fill(password);
   await page.getByTestId("input-confirm").fill(password);
   await page.getByTestId("button-submit-auth").click();
   await expect(page.getByTestId("text-no-recovery")).toBeVisible();
+}
+
+/** Sign-up asks for a first and a last name; the form joins them into `name`. */
+export async function fillFullName(page: Page, fullName: string): Promise<void> {
+  const [first, ...rest] = fullName.trim().split(/\s+/);
+  await page.getByTestId("input-name").fill(first);
+  await page.getByTestId("input-name-last").fill(rest.join(" ") || "Learner");
 }
 
 /** A username unique to this run, so parallel or repeated runs cannot collide. */
