@@ -1913,13 +1913,13 @@ export function LessonV3View({ lesson }: { lesson: Lesson }) {
                       !
                     </span>
                     <span className="text-sm sm:text-base font-bold text-foreground">
-                      Trap {idx + 1}: {parsed.name}
+                      Trap {idx + 1}: {parsed.cleanTitle}
                     </span>
                   </div>
-                  {parsed.tierBadge ? (
-                    <Badge tone={parsed.tierBadge.tone} className="text-xs">
-                      {parsed.tierBadge.label}
-                    </Badge>
+                  {parsed.tier ? (
+                    <span className={parsed.tier.className}>
+                      {parsed.tier.label}
+                    </span>
                   ) : null}
                 </div>
 
