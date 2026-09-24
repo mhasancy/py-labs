@@ -313,6 +313,10 @@ export async function recordWorkedExampleRun(
  * transition. The caller must only invoke this after winning the atomic 0→1
  * completion write (markLessonViewed's conditional RETURNING); reading the flag
  * here would always observe the already-written 1 and deny every award.
+ *
+ * The award is paid once per learner and lesson. Un-completing a lesson and
+ * completing it again wins the 0→1 write a second time, so one conditional
+ * insert refuses a second `lesson_timer` event for the same lesson.
  */
 export async function recordLessonCompletionXp(
   userId: number,
@@ -320,14 +324,22 @@ export async function recordLessonCompletionXp(
   requiredMinutes: number,
 ): Promise<{ awarded: boolean; xpAwarded: number }> {
   const xpAmount = Math.max(1, requiredMinutes);
-  await recordXpEvent(userId, {
-    amount: xpAmount,
-    source: "lesson_timer",
-    targetId: lessonId,
-    detail: `Lesson completed (${requiredMinutes} minutes required)`,
-  });
+  const inserted = await rawRun(
+    `INSERT INTO user_xp_events (user_id, amount, source, target_id, detail, created_at)
+     SELECT ?, ?, 'lesson_timer', ?, ?, ?
+     WHERE NOT EXISTS (
+       SELECT 1 FROM user_xp_events WHERE user_id = ? AND source = 'lesson_timer' AND target_id = ?
+     )`,
+    userId,
+    xpAmount,
+    lessonId,
+    `Lesson completed (${requiredMinutes} minutes required)`,
+    Date.now(),
+    userId,
+    lessonId,
+  );
 
-  return { awarded: true, xpAwarded: xpAmount };
+  return inserted === 1 ? { awarded: true, xpAwarded: xpAmount } : { awarded: false, xpAwarded: 0 };
 }
 
 /** Awards Cheat Sheet or Docs timer XP (+5 or +15) once per user upon reaching required active time. */
