@@ -3,14 +3,15 @@
   "name": "pylabs-python-runner",
   "main": "src/worker.ts",
   "compatibility_date": "2026-09-02",
-  "workers_dev": true,
+  "workers_dev": false,
   "routes": [{ "pattern": "runner.mahadi.net", "custom_domain": true }],
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
-  "vars": { "RUNNER_ALLOWED_ORIGINS": "https://mahadi.net,https://pylabs.mahadi.net" },
+  "vars": { "RUNNER_ALLOWED_ORIGINS": "https://mahadi.net" },
   "observability": { "enabled": false },
   "env": {
     "staging": {
       "name": "pylabs-python-runner-staging",
+      "workers_dev": true,
       "routes": [],
       "vars": { "RUNNER_ALLOWED_ORIGINS": "https://pylabs-staging.mhasancy.workers.dev" }
     },
