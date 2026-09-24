@@ -8,6 +8,8 @@
  * Kept dependency-free and pure so the rule is trivial to unit test.
  */
 
+import { isPlaceholderEmail } from "./scoring";
+
 export type Role = "admin" | "learner";
 
 /** The one address allowed to be an administrator. */
@@ -32,7 +34,10 @@ export function operatorEmail(configured?: string): string {
 
 export function isAdminEmail(email: string, configured?: string): boolean {
   const operator = operatorEmail(configured);
-  return Boolean(operator) && email.trim().toLowerCase() === operator;
+  // A reserved placeholder address is derived from a username, so whoever
+  // registers that username would hold it. It can never be the operator.
+  if (!operator || isPlaceholderEmail(operator)) return false;
+  return email.trim().toLowerCase() === operator;
 }
 
 /**
