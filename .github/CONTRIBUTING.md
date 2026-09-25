@@ -17,7 +17,7 @@ Run the gates that match your change. The full list is in AGENTS.md, [Release an
 | Every change | `pnpm cf:types:check`, `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm test:coverage:check`, `pnpm test:security`, `pnpm test:integration`, `pnpm verify`, `pnpm docs:validate`, `pnpm audit:deps` | Yes |
 | Worker, build or configuration | `pnpm build:cf`, `pnpm verify:bundle`, `pnpm test:worker`, one after another | Yes |
 | Anything committed | `pnpm scan:secrets` after `python3 script/install-security-tools.py` (Linux x86-64 only). CI also scans the full Git history, as `pnpm secrets:history` does. | Yes |
-| UI or accessibility | `pnpm test:a11y`, plus before/after screenshots in the PR | No |
+| UI or accessibility | `pnpm test:a11y`; for a change meant to look the same, `pnpm test:visual:update` before it and `pnpm test:visual` after | No |
 | Runner or Python execution | `pnpm test:runner:assets`, `pnpm test:runner:input`, `pnpm test:runner` | No |
 | SQL queries or indexes | `pnpm benchmark:database` | No |
 | Bundle size | `pnpm analyze:bundle` | No |

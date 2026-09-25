@@ -350,11 +350,6 @@
   100% { opacity: 1; }
 }
 
-@keyframes cursor-blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
 @keyframes dropdown-item-enter {
   0% {
     opacity: 0;
@@ -368,11 +363,6 @@
 
 .animate-dropdown-item {
   animation: dropdown-item-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes scan-line {
-  0% { top: -2px; }
-  100% { top: 100%; }
 }
 
 @keyframes spin-slow {
@@ -466,38 +456,6 @@
   animation: dropdown-menu-out 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
-/* ---- Feedback Panel Animations ----------------------------------------- */
-
-@keyframes feedback-panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes feedback-panel-out {
-  from {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(10px) scale(0.96);
-  }
-}
-
-.animate-feedback-in {
-  animation: feedback-panel-in 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.animate-feedback-out {
-  animation: feedback-panel-out 220ms cubic-bezier(0.4, 0, 1, 1) forwards;
-}
-
 /* ---- Background atmospheric mesh (Light & Dark specific) ------------------ */
 
 .dot-grid-bg {
@@ -523,8 +481,6 @@
 
 /* ---- Gradient text (Light vs Dark) ------------------------------------- */
 
-.gradient-text,
-.heading-gradient,
 .gradient-heading {
   background: linear-gradient(135deg, #0f172a 0%, #334155 45%, #0891b2 100%);
   background-clip: text;
@@ -532,8 +488,6 @@
   -webkit-text-fill-color: transparent;
 }
 
-.dark .gradient-text,
-.dark .heading-gradient,
 .dark .gradient-heading {
   background: linear-gradient(135deg, #ffffff 0%, #e4e4e7 40%, #22d3ee 100%);
   background-clip: text;
@@ -598,17 +552,7 @@
   box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.5);
 }
 
-/* ---- Modern Hover Lift & Glow ------------------------------------------ */
-
-.hover-lift {
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
-}
-
-.hover-lift:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 28px -10px oklch(from var(--primary) l c h / 20%);
-  border-color: oklch(from var(--primary) l c h / 35%);
-}
+/* ---- Hero aura ---------------------------------------------------------- */
 
 .hero-aura {
   position: absolute;
@@ -674,29 +618,6 @@
 
 .dark .orb-3 {
   opacity: 0.14;
-}
-
-.badge-glow {
-  box-shadow: 0 0 14px rgba(34, 211, 238, 0.3);
-}
-
-/* ---- 3D Flip Card Deck ------------------------------------------------- */
-
-.perspective-1000 {
-  perspective: 1000px;
-}
-
-.transform-style-3d {
-  transform-style: preserve-3d;
-}
-
-.backface-hidden {
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-.rotate-y-180 {
-  transform: rotateY(180deg);
 }
 
 /* ---- Flashcard surface & face transition ------------------------------- */
@@ -775,31 +696,6 @@
   animation: shimmer 2.5s ease-in-out infinite;
 }
 
-/* ---- Gradient border (animated) ---------------------------------------- */
-
-.gradient-border-animated {
-  position: relative;
-}
-
-.gradient-border-animated::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    135deg,
-    oklch(from var(--primary) l c h / 35%),
-    oklch(from var(--primary) l c calc(h + 40) / 25%)
-  );
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  -webkit-mask-composite: xor;
-  pointer-events: none;
-  z-index: 1;
-}
-
 /* ---- Terminal component styling ---------------------------------------- */
 
 /* Surfaces (backgrounds/borders) are owned by the --terminal-bg token and
@@ -819,68 +715,6 @@
   gap: 8px;
   padding: 10px 16px;
   color: var(--muted-fg);
-}
-
-.terminal-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-.terminal-dot-red { background: oklch(60% 0.2 25); }
-.terminal-dot-yellow { background: oklch(78% 0.16 85); }
-.terminal-dot-green { background: oklch(70% 0.18 145); }
-
-.terminal-body {
-  padding: 16px;
-  background: #ffffff;
-  color: #0f172a;
-}
-
-.dark .terminal-body {
-  background: #07070f;
-  color: #f4f4f5;
-}
-
-.terminal-prompt { color: oklch(70% 0.18 145); }
-.terminal-keyword { color: oklch(72% 0.14 200); }
-.terminal-string { color: oklch(78% 0.14 95); }
-.terminal-output { color: oklch(80% 0.01 280); }
-.terminal-cursor {
-  display: inline-block;
-  width: 8px;
-  height: 1.15em;
-  background: oklch(90% 0.01 280);
-  vertical-align: text-bottom;
-  animation: cursor-blink 1s step-end infinite;
-}
-
-/* ---- Code rain --------------------------------------------------------- */
-
-.code-rain-container {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-  mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
-}
-
-.code-rain-word {
-  position: absolute;
-  top: -40px;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: oklch(from var(--primary) l c h / 12%);
-  animation: code-fall linear infinite;
-  white-space: nowrap;
-  user-select: none;
-}
-
-.dark .code-rain-word {
-  color: oklch(from var(--primary) l c h / 15%);
 }
 
 /* ---- Nav enhancements -------------------------------------------------- */
@@ -911,10 +745,6 @@
   .dark .nav-glass {
     background: rgba(5, 5, 10, 0.96);
   }
-}
-
-.nav-gradient-line {
-  /* position is handled by fixed/sticky layout classes */
 }
 
 .nav-gradient-line::after {
@@ -957,28 +787,6 @@
   }
 }
 
-/* Link underline grow from center */
-.nav-link-glow {
-  position: relative;
-}
-
-.nav-link-glow::after {
-  content: "";
-  position: absolute;
-  bottom: 4px;
-  left: 50%;
-  width: 0;
-  height: 2px;
-  background: var(--primary);
-  border-radius: 1px;
-  transition: width 0.3s ease, left 0.3s ease;
-}
-
-.nav-link-glow:hover::after {
-  width: 60%;
-  left: 20%;
-}
-
 /* ---- Logo hover glow --------------------------------------------------- */
 
 .logo-glow {
@@ -1008,29 +816,6 @@
     oklch(from var(--primary) l c h / 40%) 50%,
     transparent 100%
   );
-}
-
-/* ---- Scan line for code blocks ----------------------------------------- */
-
-.code-scan-line {
-  position: relative;
-  overflow: hidden;
-}
-
-.code-scan-line::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    oklch(from var(--primary) l c h / 20%),
-    transparent
-  );
-  animation: scan-line 4s linear infinite;
-  pointer-events: none;
 }
 
 /* ---- Earned badge glow ------------------------------------------------- */
@@ -1074,18 +859,6 @@
   100% {
     opacity: 1;
     transform: scale(1);
-  }
-}
-
-@keyframes gradient-shift {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
   }
 }
 
@@ -1153,23 +926,12 @@
 .slide-up-3 { animation-delay: 0.12s; }
 .slide-up-4 { animation-delay: 0.16s; }
 .slide-up-5 { animation-delay: 0.2s; }
-.slide-up-6 { animation-delay: 0.24s; }
-.slide-up-7 { animation-delay: 0.28s; }
-.slide-up-8 { animation-delay: 0.32s; }
-.slide-up-9 { animation-delay: 0.36s; }
 
 /* ---- Pop-in entrance (stats, badges, podium) --------------------------- */
 
 .pop-in {
   animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
-
-.pop-in-1 { animation-delay: 0.06s; }
-.pop-in-2 { animation-delay: 0.12s; }
-.pop-in-3 { animation-delay: 0.18s; }
-.pop-in-4 { animation-delay: 0.24s; }
-.pop-in-5 { animation-delay: 0.3s; }
-.pop-in-6 { animation-delay: 0.36s; }
 
 /* ---- Pulse ring (CTA buttons) ------------------------------------------ */
 
@@ -1189,6 +951,7 @@
   box-shadow:
     0 8px 25px -5px oklch(from var(--primary) l c h / 10%),
     0 4px 10px -3px oklch(0% 0 0 / 8%);
+  border-color: oklch(from var(--primary) l c h / 35%);
 }
 
 /* ---- Row sweep highlight (table rows on hover) ------------------------- */
@@ -1343,13 +1106,14 @@ body {
 }
 
 /* -------------------------------------------------------------------------
-   CodeMirror theme ("MahadiLabs") -- OUTSIDE any @layer on purpose.
+   CodeMirror theme ("PyLabs") -- OUTSIDE any @layer on purpose.
 
    CodeMirror's own stylesheet is injected from a CDN at runtime, after this
    file, and is unlayered. Unlayered CSS always beats layered CSS regardless
    of specificity, so any editor styling placed inside @layer (as it once was)
    silently loses: the editor stayed light in dark mode. Living unlayered and
-   scoped under .cm-s-MahadiLabs (the theme name passed in lib/editor.ts) wins.
+   scoped under .cm-s-PyLabs (the `theme` passed to CodeMirror in code.tsx and
+   playground-client.tsx) wins.
 
    Token colours are copied verbatim from Python's official documentation:
      light  https://docs.python.org/3/_static/pygments.css
@@ -1357,8 +1121,7 @@ body {
    The font stack is the docs' own from pydoctheme.css: Menlo, Consolas,
    Monaco, Liberation Mono, Lucida Console, monospace.
    ------------------------------------------------------------------------- */
-.cm-s-PyLabs.CodeMirror,
-.cm-s-MahadiLabs.CodeMirror {
+.cm-s-PyLabs.CodeMirror {
   height: auto !important;
   min-height: 3.5rem;
   color: #1a1a1a;
@@ -1374,201 +1137,156 @@ body {
    lands in the editor, the way a desktop compiler behaves, and the editor
    owns its own scrollbar instead of the wrapper owning one. Lesson snippets
    grow with their content up to a bounded, virtualized editing viewport. */
-.cm-bounded > .cm-s-PyLabs.CodeMirror,
-.cm-bounded > .cm-s-MahadiLabs.CodeMirror {
+.cm-bounded > .cm-s-PyLabs.CodeMirror {
   height: clamp(3.5rem, var(--snippet-editor-height, 3.5rem), 28rem) !important;
 }
-.cm-fill > .cm-s-PyLabs.CodeMirror,
-.cm-fill > .cm-s-MahadiLabs.CodeMirror {
+.cm-fill > .cm-s-PyLabs.CodeMirror {
   height: 100% !important;
   min-height: 100%;
   font-size: var(--editor-font-size, 0.875rem);
   line-height: 1.6;
   border-radius: 0;
 }
-.cm-s-PyLabs .CodeMirror-gutters,
-.cm-s-MahadiLabs .CodeMirror-gutters {
+.cm-s-PyLabs .CodeMirror-gutters {
   background-color: #f0f0f0;
   border-right: 1px solid var(--border);
 }
-.cm-s-PyLabs .CodeMirror-linenumber,
-.cm-s-MahadiLabs .CodeMirror-linenumber {
+.cm-s-PyLabs .CodeMirror-linenumber {
   color: #475569;
 }
-.cm-s-PyLabs .CodeMirror-cursor,
-.cm-s-MahadiLabs .CodeMirror-cursor {
+.cm-s-PyLabs .CodeMirror-cursor {
   border-left-color: #1a1a1a;
 }
 .cm-s-PyLabs .CodeMirror-selected,
-.cm-s-PyLabs .CodeMirror-focused .CodeMirror-selected,
-.cm-s-MahadiLabs .CodeMirror-selected,
-.cm-s-MahadiLabs .CodeMirror-focused .CodeMirror-selected {
+.cm-s-PyLabs .CodeMirror-focused .CodeMirror-selected {
   background: #fdfdc0 !important;
 }
-.cm-s-PyLabs .CodeMirror-activeline-background,
-.cm-s-MahadiLabs .CodeMirror-activeline-background {
+.cm-s-PyLabs .CodeMirror-activeline-background {
   background: rgb(0 0 0 / 4%);
 }
-.cm-s-PyLabs .CodeMirror-matchingbracket,
-.cm-s-MahadiLabs .CodeMirror-matchingbracket {
+.cm-s-PyLabs .CodeMirror-matchingbracket {
   color: #008000 !important;
   outline: 1px solid #666666;
 }
 
 /* Light token palette — pygments.css on docs.python.org */
-.cm-s-PyLabs .cm-comment,
-.cm-s-MahadiLabs .cm-comment {
+.cm-s-PyLabs .cm-comment {
   color: #2e6161;
   font-style: italic;
 }
-.cm-s-PyLabs .cm-keyword,
-.cm-s-MahadiLabs .cm-keyword {
+.cm-s-PyLabs .cm-keyword {
   color: #008000;
   font-weight: bold;
 }
 /* True/False/None are keyword constants (.kc) — cm-atom in CodeMirror 5 */
-.cm-s-PyLabs .cm-atom,
-.cm-s-MahadiLabs .cm-atom {
+.cm-s-PyLabs .cm-atom {
   color: #008000;
   font-weight: bold;
 }
-.cm-s-PyLabs .cm-number,
-.cm-s-MahadiLabs .cm-number {
+.cm-s-PyLabs .cm-number {
   color: #666666;
 }
 .cm-s-PyLabs .cm-string,
-.cm-s-PyLabs .cm-string-2,
-.cm-s-MahadiLabs .cm-string,
-.cm-s-MahadiLabs .cm-string-2 {
+.cm-s-PyLabs .cm-string-2 {
   color: #ba2121;
 }
-.cm-s-PyLabs .cm-operator,
-.cm-s-MahadiLabs .cm-operator {
+.cm-s-PyLabs .cm-operator {
   color: #666666;
 }
 /* Function definition names — pygments .nf */
-.cm-s-PyLabs .cm-def,
-.cm-s-MahadiLabs .cm-def {
+.cm-s-PyLabs .cm-def {
   color: #0000ff;
 }
 /* Stored variables — pygments .nv */
-.cm-s-PyLabs .cm-variable-2,
-.cm-s-MahadiLabs .cm-variable-2 {
+.cm-s-PyLabs .cm-variable-2 {
   color: #19177c;
 }
 /* Built-in names like print and len — pygments .nb */
-.cm-s-PyLabs .cm-builtin,
-.cm-s-MahadiLabs .cm-builtin {
+.cm-s-PyLabs .cm-builtin {
   color: #008000;
 }
 /* Decorators — pygments .nd */
-.cm-s-PyLabs .cm-meta,
-.cm-s-MahadiLabs .cm-meta {
+.cm-s-PyLabs .cm-meta {
   color: #aa22ff;
 }
-.cm-s-PyLabs .cm-qualifier,
-.cm-s-MahadiLabs .cm-qualifier {
+.cm-s-PyLabs .cm-qualifier {
   color: #555555;
 }
-.cm-s-PyLabs .cm-tag,
-.cm-s-MahadiLabs .cm-tag {
+.cm-s-PyLabs .cm-tag {
   color: #008000;
   font-weight: bold;
 }
-.cm-s-PyLabs .cm-error-line,
-.cm-s-MahadiLabs .cm-error-line {
+.cm-s-PyLabs .cm-error-line {
   background: color-mix(in oklab, var(--bad) 16%, transparent);
 }
 
 /* Dark mode: the official dark Pygments palette (Monokai-based), same hooks. */
-.dark .cm-s-PyLabs.CodeMirror,
-.dark .cm-s-MahadiLabs.CodeMirror {
+.dark .cm-s-PyLabs.CodeMirror {
   color: #f8f8f2;
   background-color: #272822;
 }
-.dark .cm-s-PyLabs .CodeMirror-gutters,
-.dark .cm-s-MahadiLabs .CodeMirror-gutters {
+.dark .cm-s-PyLabs .CodeMirror-gutters {
   background-color: #1f1e1b;
   border-right: 1px solid #3b3a33;
 }
-.dark .cm-s-PyLabs .CodeMirror-linenumber,
-.dark .cm-s-MahadiLabs .CodeMirror-linenumber {
+.dark .cm-s-PyLabs .CodeMirror-linenumber {
   color: #a8a28e;
 }
-.dark .cm-s-PyLabs .CodeMirror-cursor,
-.dark .cm-s-MahadiLabs .CodeMirror-cursor {
+.dark .cm-s-PyLabs .CodeMirror-cursor {
   border-left-color: #f8f8f2;
 }
 .dark .cm-s-PyLabs .CodeMirror-selected,
-.dark .cm-s-PyLabs .CodeMirror-focused .CodeMirror-selected,
-.dark .cm-s-MahadiLabs .CodeMirror-selected,
-.dark .cm-s-MahadiLabs .CodeMirror-focused .CodeMirror-selected {
+.dark .cm-s-PyLabs .CodeMirror-focused .CodeMirror-selected {
   background: #49483e !important;
 }
-.dark .cm-s-PyLabs .CodeMirror-activeline-background,
-.dark .cm-s-MahadiLabs .CodeMirror-activeline-background {
+.dark .cm-s-PyLabs .CodeMirror-activeline-background {
   background: rgb(255 255 255 / 6%);
 }
-.dark .cm-s-PyLabs .CodeMirror-matchingbracket,
-.dark .cm-s-MahadiLabs .CodeMirror-matchingbracket {
+.dark .cm-s-PyLabs .CodeMirror-matchingbracket {
   color: #66d9ef !important;
   outline: 1px solid #959077;
 }
-.dark .cm-s-PyLabs .cm-comment,
-.dark .cm-s-MahadiLabs .cm-comment {
+.dark .cm-s-PyLabs .cm-comment {
   color: #c0bda8;
   font-style: italic;
 }
-.dark .cm-s-PyLabs .cm-keyword,
-.dark .cm-s-MahadiLabs .cm-keyword {
+.dark .cm-s-PyLabs .cm-keyword {
   color: #66d9ef;
   font-weight: normal;
 }
-.dark .cm-s-PyLabs .cm-atom,
-.dark .cm-s-MahadiLabs .cm-atom {
+.dark .cm-s-PyLabs .cm-atom {
   color: #66d9ef;
   font-weight: normal;
 }
-.dark .cm-s-PyLabs .cm-number,
-.dark .cm-s-MahadiLabs .cm-number {
+.dark .cm-s-PyLabs .cm-number {
   color: #ae81ff;
 }
 .dark .cm-s-PyLabs .cm-string,
-.dark .cm-s-PyLabs .cm-string-2,
-.dark .cm-s-MahadiLabs .cm-string,
-.dark .cm-s-MahadiLabs .cm-string-2 {
+.dark .cm-s-PyLabs .cm-string-2 {
   color: #e6db74;
 }
-.dark .cm-s-PyLabs .cm-operator,
-.dark .cm-s-MahadiLabs .cm-operator {
+.dark .cm-s-PyLabs .cm-operator {
   color: #ff4689;
 }
-.dark .cm-s-PyLabs .cm-def,
-.dark .cm-s-MahadiLabs .cm-def {
+.dark .cm-s-PyLabs .cm-def {
   color: #a6e22e;
 }
-.dark .cm-s-PyLabs .cm-variable-2,
-.dark .cm-s-MahadiLabs .cm-variable-2 {
+.dark .cm-s-PyLabs .cm-variable-2 {
   color: #f8f8f2;
 }
-.dark .cm-s-PyLabs .cm-builtin,
-.dark .cm-s-MahadiLabs .cm-builtin {
+.dark .cm-s-PyLabs .cm-builtin {
   color: #a6e22e;
 }
-.dark .cm-s-PyLabs .cm-meta,
-.dark .cm-s-MahadiLabs .cm-meta {
+.dark .cm-s-PyLabs .cm-meta {
   color: #a6e22e;
 }
-.dark .cm-s-PyLabs .cm-qualifier,
-.dark .cm-s-MahadiLabs .cm-qualifier {
+.dark .cm-s-PyLabs .cm-qualifier {
   color: #959077;
 }
-.dark .cm-s-PyLabs .cm-tag,
-.dark .cm-s-MahadiLabs .cm-tag {
+.dark .cm-s-PyLabs .cm-tag {
   color: #ff4689;
 }
-.dark .cm-s-PyLabs .cm-error-line,
-.dark .cm-s-MahadiLabs .cm-error-line {
+.dark .cm-s-PyLabs .cm-error-line {
   background: color-mix(in oklab, var(--bad) 24%, transparent);
 }
 
