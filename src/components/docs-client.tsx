@@ -29,6 +29,11 @@ import { useXpTimer } from "@/hooks/use-xp-timer";
 import { submitTimerCompletion } from "@/app/actions/timer";
 import { XpTimerBanner } from "@/components/xp-timer-banner";
 import { emitXpToast } from "@/components/xp-toast";
+import { XP_VALUES } from "@/lib/xp/contracts";
+import { studyTimeLabel, timerRequiredSeconds } from "@/lib/xp/study-time";
+
+const DOCS_SECONDS = timerRequiredSeconds("docs");
+const CHEAT_SHEET_SECONDS = timerRequiredSeconds("cheatsheet");
 
 type DocSection = {
   id: string;
@@ -53,7 +58,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
     pauseReason,
   } = useXpTimer({
     feature: "docs",
-    requiredSeconds: 180, // 3 minutes (capped for dev mode)
+    requiredSeconds: DOCS_SECONDS,
     resetOnReload: true,
     enabled: signedIn,
     onComplete: async (secs) => {
@@ -620,12 +625,12 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     <span className="font-semibold text-good tabular-nums">+1 XP / min</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span>Cheat Sheet Study (5 min):</span>
-                    <span className="font-semibold text-good tabular-nums">+5 XP</span>
+                    <span>Cheat Sheet Study ({studyTimeLabel(CHEAT_SHEET_SECONDS)}):</span>
+                    <span className="font-semibold text-good tabular-nums">+{XP_VALUES.CHEAT_SHEET_TIMER} XP</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span>Documentation Study (3 min):</span>
-                    <span className="font-semibold text-good tabular-nums">+15 XP</span>
+                    <span>Documentation Study ({studyTimeLabel(DOCS_SECONDS)}):</span>
+                    <span className="font-semibold text-good tabular-nums">+{XP_VALUES.DOCS_TIMER} XP</span>
                   </div>
                 </div>
               </div>
@@ -1010,7 +1015,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                 </span>
               ) : (
                 <span className="text-muted-fg">
-                  +15 XP for 3 min active study
+                  +{XP_VALUES.DOCS_TIMER} XP for {studyTimeLabel(DOCS_SECONDS)} active study
                 </span>
               )}
             </div>

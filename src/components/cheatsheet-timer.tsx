@@ -7,6 +7,10 @@ import { submitTimerCompletion } from "@/app/actions/timer";
 import { XpTimerBanner } from "@/components/xp-timer-banner";
 import { Badge, Progress } from "@/components/ui";
 import { emitXpToast } from "@/components/xp-toast";
+import { XP_VALUES } from "@/lib/xp/contracts";
+import { studyTimeLabel, timerRequiredSeconds } from "@/lib/xp/study-time";
+
+const REQUIRED_SECONDS = timerRequiredSeconds("cheatsheet");
 
 type CheatSheetTimerProps = {
   signedIn: boolean;
@@ -24,7 +28,7 @@ export function CheatSheetTimer({ signedIn }: CheatSheetTimerProps) {
     pauseReason,
   } = useXpTimer({
     feature: "cheatsheet",
-    requiredSeconds: 180, // 3 minutes (capped for dev mode)
+    requiredSeconds: REQUIRED_SECONDS,
     resetOnReload: true,
     enabled: signedIn,
     onComplete: async (secs) => {
@@ -69,7 +73,9 @@ export function CheatSheetTimer({ signedIn }: CheatSheetTimerProps) {
             </span>
           ) : (
             <span className="text-xs text-muted-fg">
-              {signedIn ? "+5 XP for 3 min active study" : "Sign in to earn +5 XP"}
+              {signedIn
+                ? `+${XP_VALUES.CHEAT_SHEET_TIMER} XP for ${studyTimeLabel(REQUIRED_SECONDS)} active study`
+                : `Sign in to earn +${XP_VALUES.CHEAT_SHEET_TIMER} XP`}
             </span>
           )}
         </div>
