@@ -1,13 +1,17 @@
 import "server-only";
+import { z } from "zod";
 import { rawAll, rawBatch, rawGet, rawRun } from "@/db/client";
 import {
   EXERCISE_BASE_XP,
+  MAX_TIMER_ACTIVE_SECONDS,
+  TIMER_KEYS,
   XP_VALUES,
   calculateExerciseAvailableXp,
   validateNameMeaningfulness,
   type ExerciseDifficulty,
   type ExerciseSubmissionResult,
   type OneTimeRewardKey,
+  type TimerKey,
 } from "./contracts";
 
 /**
@@ -342,12 +346,22 @@ export async function recordLessonCompletionXp(
   return inserted === 1 ? { awarded: true, xpAwarded: xpAmount } : { awarded: false, xpAwarded: 0 };
 }
 
+// Accepting any other key would mint fresh leaderboard XP per invented key.
+const timerCompletionSchema = z.object({
+  timerKey: z.enum(TIMER_KEYS),
+  activeSeconds: z.number().int().min(0).max(MAX_TIMER_ACTIVE_SECONDS),
+});
+
 /** Awards Cheat Sheet or Docs timer XP (+5 or +15) once per user upon reaching required active time. */
 export async function recordTimerCompletion(
   userId: number,
-  timerKey: "cheatsheet" | "docs",
+  timerKey: TimerKey,
   activeSeconds: number,
 ): Promise<{ awarded: boolean; xpAwarded: number }> {
+  // The award path does not trust its caller to have validated the input.
+  if (!timerCompletionSchema.safeParse({ timerKey, activeSeconds }).success) {
+    return { awarded: false, xpAwarded: 0 };
+  }
   // Cap at 3 minutes (180s) max for development
   const baseSeconds = timerKey === "cheatsheet" ? 300 : XP_VALUES.DOCS_MINUTES * 60;
   const requiredSeconds = Math.min(baseSeconds, 180);

@@ -1,3 +1,5 @@
+> Historical snapshot of platform versions v1.0–v1.9.0, last updated for v1.9.0 (2026-09-14). Preserved for context only. It does not cover the 2026-09-24 audit remediation, migrations 0026–0027 or later work, and its measurements are not current acceptance evidence. Use the [changelog](../CHANGELOG.md), [testing evidence](TESTING_EVIDENCE.md) and [deployment checklist](DEPLOYMENT_CHECKLIST.md).
+
 # PyLabs — Internal Version History & Platform Log (v1.0 – v1.9)
 
 > **Internal Operator Documentation Only**

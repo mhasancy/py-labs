@@ -93,6 +93,12 @@ This is the operating manual for the hardened source release. The implementation
 - Use semantic controls, associated labels, bounded aria-live status, focus-visible styles and keyboard exit. Preserve drafts on Escape. Test browser and assistive-technology behavior without claiming unmeasured compliance.
 - Privacy/terms must match implemented retention and supported learner ages. Do not invent a verified guardian-consent flow, an institutional agreement, a mailbox or regulatory compliance. Preserve a published support channel that remains usable after account deletion.
 
+## Agent change log
+
+- Every agent session that changes files appends one entry to docs/AGENT_LOG.md in the same change, newest first, using its template.
+- Executed results go to docs/TESTING_EVIDENCE.md only. The log entry links them and never restates them.
+- Do not edit the auto-generated Next.js block at the top of this file; `next dev` rewrites it.
+
 ## Release and verification
 
 Run pnpm typecheck, pnpm lint --max-warnings=0, pnpm test, pnpm test:security, pnpm test:integration, pnpm test:coverage:check, pnpm docs:validate and pnpm verify. Run pnpm test:runner:assets for native ASSETS/Node-loader verification and pnpm test:runner:input for the actual emitted runtime in Node worker threads with JSPI. Node execution is not a browser integration result. Run pnpm test:a11y and pnpm test:runner against their configured browser fixtures, then pnpm build:cf, pnpm verify:bundle, pnpm analyze:bundle and pnpm test:worker. Use pnpm benchmark:database for reproducible local SQL measurements. Inspect actual headers and keep tests/builds that share outputs sequential.

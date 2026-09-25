@@ -29,6 +29,10 @@ __pycache__/
 release/
 scratch/
 
+# Local agent tooling state
+.kilo/
+.claude/settings.local.json
+
 # Release containment: SQLite backups, credential files, generated runner assets
 *.sqlite
 *.sqlite3

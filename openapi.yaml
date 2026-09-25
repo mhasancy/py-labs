@@ -1473,7 +1473,7 @@ x-next-server-actions:
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/learn.ts
   name: submitWorkedExample
-  arguments: (lessonId, code)
+  arguments: ({lessonId,originalCode,currentCode,output,starterOutput?,expectedOutput?})
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/learn.ts
@@ -1483,7 +1483,7 @@ x-next-server-actions:
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/learn.ts
   name: recordPageVisit
-  arguments: (page)
+  arguments: (rewardKey)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/notifications.ts
@@ -1555,7 +1555,7 @@ x-next-server-actions:
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/timer.ts
   name: checkTimerSession
-  arguments: (page)
+  arguments: ()
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/timer.ts

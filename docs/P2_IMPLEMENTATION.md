@@ -64,7 +64,7 @@ Vitest V8 coverage measures all first-party TypeScript behavior under the driver
 
 Critical-path tests exercise real signup, progress, issued quiz scoring/certificates, file upload/share/read/revoke, recovery and session invalidation against newly migrated synthetic databases. The retained production login policy admits ten attempts; the eleventh is denied, rather than silently changing policy to fit the prompt's six-request example. Browser servers now own unique disposable database/upload directories so interrupted runs cannot contaminate future tests.
 
-**Commands:** `pnpm test:coverage:check`, `pnpm test:security`, `pnpm test:integration`, `pnpm test:a11y`, `pnpm test:runner` and `pnpm test:worker`. CI stores coverage/evidence artifacts and fails before release on unmet gates. See `TESTING_EVIDENCE.md` for actual counts and scope.
+**Commands:** `pnpm test:coverage:check`, `pnpm test:security`, `pnpm test:integration`, `pnpm test:a11y`, `pnpm test:runner` and `pnpm test:worker`. CI's `verify` job fails on unmet coverage gates; CI does not store coverage or evidence artifacts. See `TESTING_EVIDENCE.md` for actual counts and scope.
 
 ## P2-9 — runbooks and architecture (§9, §11)
 

@@ -6,11 +6,10 @@ import Database from "better-sqlite3";
 import { applyLocalMigrations } from "../script/migrations";
 import { revalidatePath } from "next/cache";
 
-// Set environment for test DB
-process.env.PYLABS_DB = join(
-  mkdtempSync(join(tmpdir(), "pylabs-playground-save-")),
-  "test.db",
-);
+// Set environment for test DB and local object storage
+const directory = mkdtempSync(join(tmpdir(), "pylabs-playground-save-"));
+process.env.PYLABS_DB = join(directory, "test.db");
+process.env.STORAGE_DIR = join(directory, "objects");
 vi.mock("server-only", () => ({}));
 
 const learnerUser = {

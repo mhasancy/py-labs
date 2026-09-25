@@ -1,0 +1,16 @@
+# Dependabot updates only the GitHub Actions used by .github/workflows. Each
+# action is pinned to a full commit SHA with its tag in a comment, and each
+# proposed bump is reviewed like any other change.
+#
+# npm updates stay manual (see docs/DEPENDENCY_MANAGEMENT.md): next, react and
+# @opennextjs/cloudflare are pinned to exact versions, @opennextjs/cloudflare
+# carries a patch in patches/ that has to be redone for every new version, and
+# pnpm's minimumReleaseAge check holds back newly published versions unless
+# they are listed in pnpm-workspace.yaml. A bot pull request would skip that
+# review.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

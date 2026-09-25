@@ -10,13 +10,13 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("release", ROOT / "script/release.py")
 release = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(release)
-baseline = {name: digest for line in (ROOT / "docs/evidence/p1-source-manifest.sha256").read_text().splitlines() if line and not line.startswith("#") for digest, name in [line.split("  ", 1)]}
-version = json.loads((ROOT / "package.json").read_text())["version"]
+baseline = {name: digest for line in (ROOT / "docs/evidence/p1-source-manifest.sha256").read_text(encoding="utf-8").splitlines() if line and not line.startswith("#") for digest, name in [line.split("  ", 1)]}
+version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
 codebook = ROOT / "docs/COMPLETE_UPDATED_FILES.md"
 index = ROOT / "docs/CHANGED_FILES.md"
 for path in (codebook, index):
     if not path.exists():
-        path.write_text("")
+        path.write_text("", encoding="utf-8")
 changed = []
 for path in sorted(ROOT.rglob("*")):
     relative = path.relative_to(ROOT)
@@ -47,8 +47,8 @@ No prior file contents, secrets or runtime records are embedded in the baseline 
 
 | Status | Complete repository path |
 | --- | --- |
-""" + "".join(f"| [{status}] | `{name}` |\n" for _, name, status in changed))
-with codebook.open("w") as output:
+""" + "".join(f"| [{status}] | `{name}` |\n" for _, name, status in changed), encoding="utf-8")
+with codebook.open("w", encoding="utf-8") as output:
     output.write(f"""# Complete updated files — v{version}
 
 Complete final file contents for cumulative changes since v1.6.0, including P2 improvements and subsequent release fixes. Copy only the content inside the fence below its exact path. Use the ZIP to preserve unchanged source, pinned interpreter assets and file permissions. `[NEW FILE]` and `[UPDATED]` headings correspond to `CHANGED_FILES.md`.
