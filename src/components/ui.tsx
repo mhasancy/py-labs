@@ -147,6 +147,8 @@ export function Badge({
   return (
     <ShadBadge
       variant="outline"
+      // TONES holds static class strings; the linter cannot follow the lookup.
+      // eslint-disable-next-line shadcn/require-static-classes
       className={cn("rounded-full font-medium", TONES[tone], className)}
       {...rest}
     />

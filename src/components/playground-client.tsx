@@ -1041,7 +1041,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
           <div className="relative min-h-0 flex-1">
             <div
               ref={hostRef}
-              className="cm-host cm-fill absolute inset-0 overflow-hidden text-sm"
+              className="cm-fill absolute inset-0 overflow-hidden text-sm"
               style={
                 {
                   "--editor-font-size": `${editorFontSize}px`,
@@ -1404,7 +1404,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                             {f.name}
                           </span>
                           {isCurrent ? (
-                            <span className="text-[10px] bg-primary/15 text-primary px-1.5 py-0.2 rounded font-medium">
+                            <span className="text-[10px] bg-primary/15 text-primary px-1.5 rounded font-medium">
                               Current
                             </span>
                           ) : null}
