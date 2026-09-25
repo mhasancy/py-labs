@@ -13,7 +13,7 @@ Keep runner bindings isolated from the app. Do not place both origins on the sam
 
 ## Pre-deployment gates
 
-Install the pinned Node 24+ and pnpm version using the lockfile. Rehearse all outstanding migrations after unchanged 0001–0013 (currently through 0025; see the migration rollback runbook for 0018–0025 recovery notes). Do not reseed an existing administrator. Run the committed CI gates, including:
+Install the pinned Node 24+ and pnpm version using the lockfile. Rehearse all outstanding migrations after unchanged 0001–0013 (currently through 0027; see the migration rollback runbook for 0018–0027 recovery notes). Do not reseed an existing administrator. Run the local gates below. CI (`.github/workflows/ci.yml`) runs only part of this list; it does not run the runner, browser, SBOM or release steps.
 
 ```bash
 pnpm install --frozen-lockfile

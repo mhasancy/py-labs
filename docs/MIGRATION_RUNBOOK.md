@@ -2,7 +2,7 @@
 
 Audit §2/§9. Canonical application schema is `migrations/*.sql`; no runtime DDL. Users and legacy quiz-attempt IDs are integers. New assessment/certificate identifiers are random strings with integer foreign keys where appropriate.
 
-For an existing v1.7.3 installation, **apply 0017 before starting v1.7.4**. Keep the configured database, uploaded objects, administrator and learning history. No reseeding is required. Migration 0017 adds an immutable receipt for the XP actually earned by a new verified quiz result; historical receipts remain `NULL`. See [V1_7_4_UPDATE.md](V1_7_4_UPDATE.md).
+For an existing v1.7.3 installation, **apply 0017 before starting v1.7.4**. Keep the configured database, uploaded objects, administrator and learning history. No reseeding is required. Migration 0017 adds an immutable receipt for the XP actually earned by a new verified quiz result; historical receipts remain `NULL`. See [V1_7_4_UPDATE.md](V1_7_4_UPDATE.md). The current app requires every migration through **0027**.
 
 ## Ordered application
 
@@ -22,6 +22,16 @@ For an existing v1.7.3 installation, **apply 0017 before starting v1.7.4**. Keep
 | 15 | `0015_summary_tables.sql` | Expand-only practice/daily summaries, totals view, leaderboard cache and job leases. Historical daily XP is not invented. Per-account summary/cache rows cascade on erasure. |
 | 16 | `0016_read_budget.sql` | Atomic per-user playground counter and two partial history indexes. One-time counter backfill; apply before code that reads `playground_runs`. |
 | 17 | `0017_quiz_xp_awards.sql` | Nullable `quiz_attempts.xp_earned` records each newly finalized result's actual best-score improvement/first-perfect award. New app reads and inserts it; old hardened writers may omit it. Existing receipts stay `NULL`; no historical award reconstruction or change to authoritative total XP. |
+| 18 | `0018_xp_and_timers.sql` | One-time rewards, exercise/worked-example/timer/notification XP records, name-penalty tracking and the `user_xp_events` ledger. Rebuilds `user_learning_stats` with a stored `xp` column and recreates its triggers. |
+| 19 | `0019_quiz_indexes_and_rewards.sql` | Unique issued-attempt index and verified-quiz lookup indexes. |
+| 20 | `0020_user_font_preferences.sql` | Per-learner global and per-page text scale. |
+| 21 | `0021_clear_previous_notifications.sql` | **Destructive:** deletes all notifications with their read and dismissal records. |
+| 22 | `0022_backup_and_reset_progress.sql` | **Destructive:** copies learning state into `backup_*` tables, then deletes progress, attempts, rewards, XP events, achievements, review items and certificates and zeroes learning statistics. |
+| 23 | `0023_force_name_change.sql` | Adds the `users.force_name_change` flag. |
+| 24 | `0024_first_attempt_quiz_xp.sql` | Quiz XP comes from the first verified attempt's receipt (+2 correct / −2 incorrect floored at zero, +10 perfect); best-score rows stop rescoring XP. No backfill. |
+| 25 | `0025_performance_indexes_2.sql` | Index-only: admin directory, leaderboard rank and owned-file listings. |
+| 26 | `0026_drop_progress_backups.sql` | **Irreversible:** drops the 16 `backup_*` tables from 0022, which account erasure never reached (audit F007). Export them to access-controlled storage first only if an archive is wanted. |
+| 27 | `0027_xp_ledger_completeness.sql` | Adds `user_learning_stats.other_xp` (backfilled once from events) for the leaderboard, and records ledger events for quiz receipts and lesson completion from then on without applying them twice (audit F016). Earlier awards are not backfilled. |
 
 ```bash
 pnpm db:migrate:local
@@ -48,9 +58,10 @@ These migrations contain security state changes. An automatic destructive down m
 | 0012 | Privacy deletion/minimization is intentionally irreversible. Restore only into restricted recovery resources, immediately reapply erasure/retention requirements and replay the deletion journal before any service access. Do not re-expose erased feedback from backups. |
 | 0013 | Event counters can be rebuilt empty during maintenance if corrupt, accepting a documented monitoring gap. Keep raw application data untouched, apply corrected metric schema, and verify alerts before traffic. |
 | 0014 | Prefer leaving additive indexes during Worker rollback. If measured regression requires removal, the optional [0014 inverse](../migrations/rollback/0014_performance_indexes.sql) removes only its five new indexes. Follow the prerequisites and migration-ledger procedure in [MIGRATION_ROLLBACK.md](MIGRATION_ROLLBACK.md). |
-| 0015 | Prefer leaving additive summaries or repairing forward. The optional [0015 inverse](../migrations/rollback/0015_summary_tables.sql) removes only P2 summary objects after a compatible hardened P1 code rollback and verified backup. Preserve P0/P1 security/privacy triggers and actual award-time semantics; follow [MIGRATION_ROLLBACK.md](MIGRATION_ROLLBACK.md) before running it. |
-| 0016 | Keep the additive counter/triggers/indexes during code rollback. The optional [0016 inverse](../migrations/rollback/0016_read_budget.sql) requires a compatible hardened app that no longer reads the counter, drained writes and a verified backup. Follow the existing migration-ledger procedure; do not remove learning history. |
+| 0015 | Prefer leaving additive summaries or repairing forward. Past 0018 the inverse is **unsafe: do not run it** (every XP event then fails; audit F013). The optional [0015 inverse](../migrations/rollback/0015_summary_tables.sql) removes only P2 summary objects after a compatible hardened P1 code rollback and verified backup. Preserve P0/P1 security/privacy triggers and actual award-time semantics; follow [MIGRATION_ROLLBACK.md](MIGRATION_ROLLBACK.md) before running it. |
+| 0016 | Keep the additive counter/triggers/indexes during code rollback. Past 0018 the inverse is **unsafe: do not run it** (it drops the `playground_runs` column current code reads; audit F013). The optional [0016 inverse](../migrations/rollback/0016_read_budget.sql) requires a compatible hardened app that no longer reads the counter, drained writes and a verified backup. Follow the existing migration-ledger procedure; do not remove learning history. |
 | 0017 | Keep the nullable receipt column and return to compatible hardened app/runner code. Older writers omit the receipt while unchanged summary triggers continue awarding XP. Preserve recorded receipts; do not estimate historical awards or rewrite verified attempts. Prefer forward repair; a full restore requires a separate restricted resource and replay of subsequent revocation/erasure obligations. See the 0017 section in [MIGRATION_ROLLBACK.md](MIGRATION_ROLLBACK.md). |
+| 0018–0027 | Leave installed during a code rollback and repair forward. Only 0025 has a safe inverse ([index-only](../migrations/rollback/0025_performance_indexes_2.sql)). 0021, 0022 and 0026 deleted data that no script restores; never restore pre-0022 snapshots over live data. See the 0018–0025 section and rollback-script status in [MIGRATION_ROLLBACK.md](MIGRATION_ROLLBACK.md). |
 
 For these migrations, the disaster-recovery alternative is a matched D1/R2 snapshot restored into **new resources**, followed by all corrected security migrations and revocation replay. Do not point the audited old uploader/auth/quiz Worker at this schema. Worker rollback alone does not roll back D1 or R2.
 
