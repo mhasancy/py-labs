@@ -38,7 +38,7 @@ Template:
 - **Rationale:** Only deletions and merges whose result the cascade proves identical, checked against screenshots of every route. `.nav-spacer` stays in the navigation lock selector although no element carries it: the spacer lost the class by accident and restoring it is a layout fix for the owner to approve. The feedback insert, the readiness probes and the maintenance deletes keep their SQL (reasons in ARCHITECTURE.md known debt).
 - **Risks:** Hover and animation states are not in static screenshots; the `.hover-lift` merge was checked by reading the cascade. Tailwind no longer sees class names from deleted files, which matters only if a class was built dynamically elsewhere; none was found. The new query functions keep the old non-atomic two-statement moderation.
 - **Rollback:** Revert this step's commit. No migration or data change.
-- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-09-25 Phase 1 screenshot baselines" (post-change `pnpm test:visual` row); typecheck, lint and coverage runs are pending.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-09-25 Phase 1 screenshot baselines" (post-change `pnpm test:visual` and gate rows).
 
 ## 2026-09-25 — Phase 1, step 1: screenshot baselines and design-system guide
 
