@@ -1,5 +1,21 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-09-25 Phase 0 (executed 2026-09-25)
+
+Run locally on `mvp/phase-0-hygiene` (Windows, Node 24.19.0, pnpm 12.6.0, frozen lockfile), in CI order, after the timer XP fix (SEC-1), the CI changes, the test-isolation fix and the documentation changes. Nothing was deployed. The CI workflow itself has not run on GitHub yet.
+
+| Command / Scope | Actual Result |
+| --- | --- |
+| `pnpm cf:types:check` | **Passed** with `CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false`. Without it, it fails on this machine because `wrangler types` also reads the developer's `.env.local`; CI has no such file. |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | **Passed.** The two new tsconfig flags add no errors. |
+| `pnpm test:coverage:check` | **Passed**: 820 tests in 109 files; lines 82.18%, functions 88.62%, branches 72.99%, statements 78.81%. |
+| `pnpm test:security` | **262 tests passed**, including the new `tests/db/queries/timer-xp.test.ts` (invented keys and out-of-range seconds award nothing and write nothing; both real timers still award once). |
+| `pnpm test:integration` | **104 tests passed.** |
+| `pnpm verify`, `pnpm docs:validate`, `pnpm audit:deps` | **Passed**; no known vulnerabilities at high or above. |
+| `pnpm build:cf`, `pnpm verify:bundle`, `pnpm test:worker` | **Passed**; all 15 native Worker checks. The build left no tracked-file change except the usual `next-env.d.ts` dev/build path flip, which was not committed. |
+| Test isolation | A full `pnpm test` wrote no file into the checkout (checked with `find -newer` against a marker); before the fix it created `pylabs.db*`, `storage/uploads/pq-*` and `script/__pycache__`. |
+| Not run | Secret scans (the pinned scanners are Linux x86-64 only), `test:a11y`, `test:runner`, `test:e2e`, SBOM generation. The first CI run is the evidence for the new `secrets` job. |
+
 ## Addendum — 2026-09-24 remaining audit findings (executed 2026-09-24)
 
 Run on `claude/tender-wozniak-d47myk` after the fixes for F007 (`e7ad3bd`), F013 (`47d9544`), F016 (`5f6a921`), F018 (`7f282ab`), F019 (`66186c8`) and F021 (`19481df`). Nothing was deployed, and migrations 0026 and 0027 were applied only to local and workerd test databases.
