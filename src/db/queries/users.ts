@@ -167,6 +167,11 @@ export async function setUserProfile(
   await (await getDb()).update(users).set(input).where(eq(users.id, id)).run();
 }
 
+/** Sets or clears the flag that makes a learner choose a new display name. */
+export async function setForceNameChange(id: number, required: boolean): Promise<void> {
+  await rawRun("UPDATE users SET force_name_change = ? WHERE id = ?", required ? 1 : 0, id);
+}
+
 /** Changes a learner's username and updates any associated placeholder email. */
 export async function setUserUsername(id: number, username: string): Promise<void> {
   const normalized = normalizeUsername(username);

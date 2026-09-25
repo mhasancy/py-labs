@@ -70,19 +70,19 @@ Dialogs, dropdown menus, popovers, tooltips, toasts and skeletons come from `src
 
 ## Effects catalog
 
-Named classes in `globals.css`. Reuse these instead of writing new keyframes.
+Named classes in `globals.css`. Reuse these instead of writing new keyframes. Every class here is used; delete a class when its last user goes.
 
 | Class | Effect |
 |---|---|
 | `dot-grid-bg` | Page background: dot grid plus soft color glows (on `<body>`) |
 | `glass-card`, `nav-glass` | Frosted translucent surfaces (the header falls back to opaque without blur support) |
 | `glow-card`, `hover-lift`, `card-glow-top` | Card hover glow, lift, and the thin primary line along the top |
-| `gradient-heading` (`gradient-text`, `heading-gradient`) | Gradient heading text |
-| `float-up`, `slide-up`, `pop-in` (+ `-1…-9` delays), `stagger-grid` | Entrance animations |
+| `gradient-heading` | Gradient heading text |
+| `float-up` (+ `-1…-9` delays), `slide-up` (+ `-1…-5`), `pop-in`, `stagger-grid` | Entrance animations |
 | `pulse-ring`, `gradient-border-spin`, `gradient-border-animated` | Call-to-action emphasis |
-| `progress-shimmer`, `row-sweep`, `heatmap-pop`, `badge-glow`, `earned-badge-glow` | Data displays |
-| `nav-scroll-hide`, `nav-gradient-line`, `nav-link-glow`, `logo-glow`, `footer-gradient-top` | Header and footer |
-| `flashcard-*`, `perspective-1000`, `rotate-y-180`, `backface-hidden` | Flashcard flip |
+| `progress-shimmer`, `row-sweep`, `heatmap-pop`, `earned-badge-glow` | Data displays |
+| `nav-scroll-hide`, `nav-gradient-line`, `logo-glow`, `footer-gradient-top` | Header and footer |
+| `flashcard-surface`, `flashcard-perspective`, `flashcard-face-in` | Flashcard flip |
 | `terminal-window`, `terminal-titlebar`, `terminal-cursor` | Home-page terminal and the heading cursor |
 | `page-center` | Vertically centered sparse pages (sign-in, errors) |
 
@@ -107,4 +107,5 @@ Baselines live in `.visual-baseline/` (not committed): they depend on the machin
 
 - About 30 raw palette classes (`text-zinc-300`, `bg-slate-900`…) and 8 hex literals in components bypass the tokens. Replace them with tokens when touching those files, with a visual check.
 - On a 412px phone (Pixel 7 emulation) five pages are wider than the screen: dashboard 675px, quizzes 618px, practice 552px, lessons 509px, admin files 419px. `overflow-x: clip` on `html` hides the sideways scroll, so the extra width is cut off. Found by the first screenshot run; fixing it changes the layout, so it needs owner approval.
-- Legacy duplicate rules in `globals.css` (repeated `.hover-lift`, `.terminal-cursor`, `cursor-blink`, the `.cm-s-MahadiLabs` theme alias) are being consolidated in Phase 1 with the screenshot check above.
+- The header spacer in `src/components/nav.tsx` lost its `nav-spacer` class in an earlier change, so at a non-default text size (A−/A+) the spacer scales while the header does not, and content starts a few pixels too high or low. Restoring the class is identical at 100% and fixes other sizes; it needs owner approval because it changes layout at those sizes.
+- On the phone-width admin reports page, the footer can land a fraction of a pixel differently between runs (the page settles after load). If only that page's footer row differs in `pnpm test:visual`, it is this, not a regression.

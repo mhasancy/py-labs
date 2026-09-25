@@ -217,12 +217,11 @@ export async function reportFile(fileId: number, reason: string): Promise<Action
   const limited = await filesBudget(user.id);
   if (limited) return limited;
   if (!Number.isSafeInteger(fileId) || typeof reason !== "string" || reason.trim().length < 10 || reason.length > 500) return {ok:false,message:"Describe the concern in 10–500 characters."};
-  const { canDownloadFile } = await import("@/db/queries/files");
-  const { rawRun } = await import("@/db/client");
+  const { canDownloadFile, insertFileReport } = await import("@/db/queries/files");
   const file = await getFile(fileId);
   if (!file || !await canDownloadFile(file,user)) return {ok:false,message:"That file is not available."};
   try {
-    await rawRun("INSERT INTO file_reports(file_id,reporter_id,reason,created_at) VALUES(?,?,?,?) ON CONFLICT(file_id,reporter_id) DO NOTHING",fileId,user.id,reason.trim(),Date.now());
+    await insertFileReport(fileId, user.id, reason.trim());
     revalidatePath("/admin/reports");
     return {ok:true,message:"Report received. An administrator will review it."};
   } catch { return {ok:false,message:"The report could not be saved. Try again later."}; }
@@ -237,10 +236,9 @@ export async function setFileQuarantine(fileId: number, quarantined: boolean): P
     return {ok:false,message:"Too many admin updates. Please try again later."};
   }
   if (!Number.isSafeInteger(fileId) || typeof quarantined !== "boolean") return {ok:false,message:"Invalid file."};
-  const { rawRun } = await import("@/db/client");
+  const { moderateReportedFile } = await import("@/db/queries/files");
   try {
-    await rawRun("UPDATE files SET quarantined=?,version=version+1 WHERE id=? AND EXISTS(SELECT 1 FROM file_reports WHERE file_id=?)",quarantined?1:0,fileId,fileId);
-    await rawRun("UPDATE file_reports SET resolved_at=? WHERE file_id=?",Date.now(),fileId);
+    await moderateReportedFile(fileId, quarantined);
     const { logActivity } = await import("@/db/queries/learning");
     await logActivity(admin.id,"file-moderation",`file ${fileId}: ${quarantined ? "quarantined" : "released"}`);
     revalidatePath("/admin/reports"); revalidatePath("/files");
