@@ -334,7 +334,9 @@ test("the first finished lesson earns an achievement", async ({ page }) => {
   await expect(page.getByText(/Earned/).first()).toBeVisible();
 });
 
-test("coding practice runs Python and persists self-reported completion without mastery XP", async ({
+// @python: needs the separate runner origin (pnpm runner:dev), so the CI
+// critical run (test:e2e:critical) leaves it out.
+test("coding practice runs Python and persists self-reported completion without mastery XP", { tag: "@python" }, async ({
   page,
 }) => {
   test.setTimeout(PYTHON_TIMEOUT + 60_000);
