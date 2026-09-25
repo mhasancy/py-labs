@@ -30,7 +30,7 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 
 ## Complete Server Action inventory
 
-`_previous` is the preceding `useActionState` state and is never authentication. Form fields are named exactly below. Every export is also cataloged under `x-next-server-actions` in OpenAPI; `tests/api-catalog.test.ts` fails if an action or real HTTP route is added/removed without updating that inventory.
+`_previous` is the preceding `useActionState` state and is never authentication. Form fields are named exactly below. Every export is also cataloged under `x-next-server-actions` in OpenAPI; `tests/api-catalog.test.ts` fails if an action or real HTTP route is added/removed without updating that inventory, or if a cataloged action has no row under its module below.
 
 
 ### src/actions/quiz-submit.ts
@@ -54,6 +54,10 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `checkUsernameAvailability` | `(rawUsername,currentUserId?)` |
 | `updateUserUsername` | `(userId,rawUsername)` |
 | `toggleLeaderboardVisibility` | `(userId,included:boolean)` |
+| `adminDeleteFileCompletely` | `(fileId)`: any file ID, including reported or quarantined files that were not shared with administrators; deletes the row, which queues durable object cleanup, then attempts the R2 delete inline and leaves a failed delete to the maintenance sweep. `{ok:true,message}` or `{ok:false,message}` |
+| `adminLiftQuarantine` | `(fileId)`: clears one file's quarantine flag and increments its version. `{ok:true,message}` or `{ok:false,message}` |
+| `adminUpdateUserName` | `(userId,firstName,lastName)`: normalized full name 2–80 characters. `{ok,message,name?}` |
+| `adminToggleForceNameChange` | `(userId,force:boolean)`: sets the learner's force-name-change flag. `{ok,message,forced}` |
 
 ### src/app/actions/auth.ts
 
@@ -76,6 +80,7 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `confirmSecurityRecovery` | `(_previous, FormData: identity,question1,answer1,question2,answer2,next,confirm)` |
 | `confirmAdminRecovery` | `(_previous, FormData: identity,next,confirm)` |
 | `signOutAllDevices` | `()` |
+| `signOutOtherDevices` | `()`: signed in; deletes every session of the learner except the current bearer and keeps this browser signed in. `{ok,count?,message?}` |
 
 ### src/app/actions/feedback.ts
 
@@ -97,6 +102,14 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `reportFile` | `(fileId,reason:10..500characters)` |
 | `setFileQuarantine` | `(fileId,quarantined:boolean)` |
 
+### src/app/actions/font-size.ts
+
+| Action | Arguments |
+|---|---|
+| `saveFontPreferencesAction` | `({globalScale,localScales,activeScale})`: guests allowed; sets the one-year `pylabs_font_scale` cookie to `activeScale` clamped to 0.85–1.30 in 0.05 steps, and for a signed-in learner also stores `globalScale` (same clamp) and `localScales`. `{ok}` |
+| `getServerFontScale` | `()`: reads that cookie; returns the clamped scale or 1.0 |
+| `getAccountFontPreferences` | `()`: `{globalScale,localScales}` stored for the signed-in learner, or `null` for guests, no stored row or a read failure |
+
 ### src/app/actions/learn.ts
 
 | Action | Arguments |
@@ -106,6 +119,8 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `revealExerciseHint` | `(exerciseId, index)`: signed in; records `index + 1` hints used before returning the hint text |
 | `revealExerciseSolution` | `(exerciseId)`: signed in; records the 0-XP solution reveal before returning the solution |
 | `revealFlashcardAnswer` | `(questionId)`: guests allowed; `flashcards` rate budget; returns one card's answer and explanation |
+| `submitWorkedExample` | `({lessonId,originalCode,currentCode,output,starterOutput?,expectedOutput?})`: signed in; `lessonId` must be a runnable worked-example ID `<lesson-id>#<caption or block index>`; `learning` rate budget. Browser-reported `output` without a traceback or `SyntaxError` earns +1 XP once per example ID. `{ok:true,data:{awarded,xpAwarded}}` |
+| `recordPageVisit` | `(rewardKey: first_playground / first_reference / first_privacy / first_terms / first_bookmarks_visit / first_xp_tracker)`: signed in; +5 XP once per key. `{ok:true,data:{awarded,xpAwarded}}` |
 | `submitQuiz` | `({attemptId,selections:[{questionId,chosenOptionId}]})` |
 | `submitReview` | `({id,questionId,chosenOptionId,revision,curriculumRevision})` |
 | `updateNote` | `(lessonId,body)` |
@@ -141,6 +156,13 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `toggleTheme` | `()` |
 | `setThemeCookieAction` | `(next:light / dark)` |
 
+### src/app/actions/timer.ts
+
+| Action | Arguments |
+|---|---|
+| `checkTimerSession` | `()`: guests receive `{eligible:true,reason:"guest",activeSessions:0}`; a signed-in learner with two or more unexpired sessions is ineligible with `reason:"multi_device"`. `{eligible,reason?,activeSessions}` |
+| `submitTimerCompletion` | `(timerKey: cheatsheet / docs, activeSeconds)`: signed in; `timer` rate budget; refused while the learner has two or more unexpired sessions. Browser-reported `activeSeconds` of at least 180 earns the timer's one-time award, 5 XP (cheatsheet) or 15 XP (docs). `{ok,xpAwarded,message?}` |
+
 ## Validation, results and safe retries
 
 Authentication creates learners only. Usernames are normalized lowercase, 4–15 letters/digits/dot/hyphen/underscore beginning with a letter; display names are 4–30 characters. New passwords are 8–64 characters and require lower/uppercase, digit and symbol. Legacy sign-in permits existing hashes and upgrades them with credential CAS. Successful `signIn`/`signUp` return `{ok:true,data:{redirectTo}}`; callers perform a fresh document navigation after the cookie is written. Recovery method discovery uses a `stage` union; it is rate limited but does not promise perfect account-existence indistinguishability. Password-reset proofs are one-use, expiry-bound and atomically consumed with credential change and competing session/proof revocation.
@@ -149,7 +171,7 @@ Authentication creates learners only. Usernames are normalized lowercase, 4–15
 
 `beginQuiz` issues an hour-lived attempt from canonical server-owned questions. `submitQuiz` strictly accepts only attemptId and selections; client scores/correctness/target IDs are rejected. Chosen option IDs are `<issued-question-id>:<zero-based-index>`. Missing answers are wrong; duplicate/unknown questions and options are invalid. One finalization is authoritative and a valid retry returns stored results without duplicate XP. Success is `{ok:true,data:{attemptId,score,total,seconds,xpEarned,answers,questions}}`, with finalized question explanations. Historical client-scored results do not qualify for certificates.
 
-`xpEarned: number | null` is the immutable receipt added in v1.7.4. A nonnegative integer is the actual incremental award at commit: five per additional best-score correct answer, plus a one-time 15-point perfect bonus for the same learner/scope/target. A valid retry returns that original number; repeating a score does not award it again. `null` means the historical attempt predates receipt recording or was written by compatible older code; the UI reports unavailable instead of estimating. Apply migration **0017_quiz_xp_awards.sql before the new app**. The generated learning-stats total remains the XP authority. The `AssessmentResult` schema is referenced only by the existing Server Action vendor catalog in OpenAPI; no quiz REST endpoint is added.
+`xpEarned: number | null` is the immutable receipt added in v1.7.4. A nonnegative integer is the actual award at commit. Since migration 0024, only the learner's first verified attempt for a scope/target earns XP: max(2 × correct − 2 × incorrect, 0), with unanswered questions counted incorrect, plus a 10-point bonus when the attempt is perfect. Every later attempt records 0, including an improved or perfect retake. A valid retry of the same attempt returns that original number. Receipts committed before 0024 keep the earlier best-score award and are not rescored. `null` means the historical attempt predates receipt recording or was written by compatible older code; the UI reports unavailable instead of estimating. Apply migrations **0017_quiz_xp_awards.sql and 0024_first_attempt_quiz_xp.sql before the new app**. The generated learning-stats total remains the XP authority. The `AssessmentResult` schema is referenced only by the existing Server Action vendor catalog in OpenAPI; no quiz REST endpoint is added.
 
 `submitExercise` strictly accepts lessonId,code,reportedOutput?,hintsUsed?; code/output each <=20,000 characters and hints 0–10. Practice receives zero verified XP. `submitReview` requires the current card ID, stable question ID, choice, schedule revision and curriculum revision; due-time/ownership/revision CAS prevents replayed schedule advancement. Notes are <=8,000 characters; daily goals 1–10; ordinary lesson views cannot undo completion.
 
