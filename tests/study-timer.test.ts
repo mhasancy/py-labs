@@ -15,17 +15,19 @@ describe("study timer completion", () => {
   it("disables the study timer on a completed lesson so it cannot fight the quiz timer", () => {
     expect(lesson).toContain("enabled: signedIn && !done");
   });
-  it("keeps client budgets and server requirement in agreement (180s)", () => {
+  it("keeps client budgets and server requirement in agreement (central study-time config)", () => {
     const service = readFileSync(new URL("../src/lib/xp/service.ts", import.meta.url), "utf8");
     const cheatsheet = readFileSync(
       new URL("../src/components/cheatsheet-timer.tsx", import.meta.url),
       "utf8",
     );
     const docs = readFileSync(new URL("../src/components/docs-client.tsx", import.meta.url), "utf8");
-    expect(service).toContain("Math.min(baseSeconds, 180)");
-    expect(cheatsheet).toContain("requiredSeconds: 180");
-    expect(docs).toContain("requiredSeconds: 180");
-    expect(cheatsheet).toContain("3 min active study");
-    expect(docs).toContain("Documentation Study (3 min)");
+    // Every duration comes from src/lib/xp/study-time.ts; no copy may drift.
+    expect(service).toContain("timerRequiredSeconds(timerKey)");
+    expect(cheatsheet).toContain('timerRequiredSeconds("cheatsheet")');
+    expect(docs).toContain('timerRequiredSeconds("docs")');
+    for (const source of [service, cheatsheet, docs]) expect(source).not.toMatch(/requiredSeconds:\s*\d|Math\.min\(baseSeconds/);
+    expect(cheatsheet).toContain("studyTimeLabel(REQUIRED_SECONDS)} active study");
+    expect(docs).toContain("Documentation Study ({studyTimeLabel(DOCS_SECONDS)})");
   });
 });

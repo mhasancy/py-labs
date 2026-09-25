@@ -13,6 +13,7 @@ import {
   type OneTimeRewardKey,
   type TimerKey,
 } from "./contracts";
+import { timerRequiredSeconds } from "./study-time";
 
 /**
  * Central Server-Side XP, Timer and Completion Service.
@@ -362,9 +363,7 @@ export async function recordTimerCompletion(
   if (!timerCompletionSchema.safeParse({ timerKey, activeSeconds }).success) {
     return { awarded: false, xpAwarded: 0 };
   }
-  // Cap at 3 minutes (180s) max for development
-  const baseSeconds = timerKey === "cheatsheet" ? 300 : XP_VALUES.DOCS_MINUTES * 60;
-  const requiredSeconds = Math.min(baseSeconds, 180);
+  const requiredSeconds = timerRequiredSeconds(timerKey);
   const xpAmount = timerKey === "cheatsheet" ? XP_VALUES.CHEAT_SHEET_TIMER : XP_VALUES.DOCS_TIMER;
 
   if (activeSeconds < requiredSeconds) {
