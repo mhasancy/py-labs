@@ -39,6 +39,18 @@ export function clampFontScale(value: number): number {
   return snapToStep(clamped);
 }
 
+/** Per-page scales arrive from the browser: keep path keys, clamped numbers and the newest 200. */
+export function sanitizeLocalScales(value: unknown): Record<string, number> {
+  const result: Record<string, number> = {};
+  if (!value || typeof value !== "object" || Array.isArray(value)) return result;
+  for (const [path, scale] of Object.entries(value).slice(-200)) {
+    if (path.startsWith("/") && path.length <= 200 && typeof scale === "number" && Number.isFinite(scale)) {
+      result[path] = clampFontScale(scale);
+    }
+  }
+  return result;
+}
+
 export function formatFontScale(scale: number): string {
   return `${Math.round(scale * 100)}%`;
 }
