@@ -65,7 +65,9 @@ test.beforeEach(async ({ page }) => {
 
 async function capture(page: Page, baseURL: string, theme: string, path: string, cookies: Cookie[] = []) {
   await page.context().addCookies([...cookies, { name: "MahadiLabs_theme", value: theme, url: baseURL }]);
-  await page.goto(path, { waitUntil: "networkidle" });
+  // Not "networkidle": some pages hold a request open and never reach it.
+  // toHaveScreenshot already waits until two consecutive captures match.
+  await page.goto(path, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
   await expect(page).toHaveScreenshot(snapshotName(theme, path), {
     fullPage: true,
