@@ -46,4 +46,10 @@ describe("health checks", () => {
     mocks.query.mockImplementation(async (query: string) => query.includes("storage_accounts") ? { retainedBytes: pressure === "storage" ? 9_310_000_000 : 0 } : query.includes("orphan_cleanup_queue") ? { pending: 1, failed: pressure === "failed" ? 1 : 0, oldestDue: pressure === "stale" ? Date.now() - 2 * 86_400_000 : Date.now() } : undefined);
     const response = await GET(ready()); expect(response.status).toBe(503); expect(await response.json()).toMatchObject({ status: "degraded", ready: false });
   });
+  it("reports a burst of server errors as degraded, but not a few", async () => {
+    mocks.metrics.mockResolvedValue({ reportsLast15Minutes: [{ event: "server_error", count: 24 }, { event: "client_runtime", count: 99 }], expiredRateLimitBuckets: 0 });
+    expect((await GET(ready())).status).toBe(200);
+    mocks.metrics.mockResolvedValue({ reportsLast15Minutes: [{ event: "server_error", count: 25 }], expiredRateLimitBuckets: 0 });
+    const response = await GET(ready()); expect(response.status).toBe(503); expect(await response.json()).toMatchObject({ status: "degraded" });
+  });
 });

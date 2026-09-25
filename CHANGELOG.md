@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The +10 XP toast for the first Google sign-in or for linking Google to an existing account now appears (the award itself was already once per account).
 - Cloudflare Web Analytics loads only through a nonce-bearing tag when `CF_WEB_ANALYTICS_TOKEN` is set; the edge-injected beacon was always blocked by the CSP. Turn off automatic injection in the dashboard.
 - `@types/node` 24 to match the Node 24 runtime.
+- Phase 3: `.github/workflows/monitor.yml` probes readiness every two hours and emails the owner through a failed run (needs the `HEALTH_CHECK_TOKEN` repository secret); readiness reports 25+ server errors in 15 minutes as degraded. CI runs the critical browser journeys (`pnpm test:e2e:critical`) on pull requests.
 
 Apply **0026** and **0027** in order before running this code; 0026 cannot be undone. Executed checks are recorded in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md); hosted gates remain open in [DEPLOYMENT_CHECKLIST.md](docs/DEPLOYMENT_CHECKLIST.md).
 
