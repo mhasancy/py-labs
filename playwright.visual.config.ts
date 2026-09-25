@@ -12,10 +12,22 @@ export default defineConfig({
   ...base,
   testDir: "./tests/visual",
   retries: 0,
+  // Long lessons are ~29,000px tall on a phone; one capture can take seconds.
+  timeout: 180_000,
   snapshotPathTemplate: ".visual-baseline/{platform}/{projectName}/{arg}{ext}",
   expect: {
     ...base.expect,
-    toHaveScreenshot: { animations: "disabled", caret: "hide", scale: "css", threshold: 0, maxDiffPixels: 0 },
+    timeout: 60_000,
+    // threshold 0.05 absorbs rasterisation noise (colour deltas up to ~13/255,
+    // seen as 1-8/255 on text edges); any real colour or layout change still fails.
+    toHaveScreenshot: { animations: "disabled", caret: "hide", scale: "css", threshold: 0.05, maxDiffPixels: 0 },
   },
-  use: { ...base.use, reducedMotion: "reduce", trace: "off" },
+  use: {
+    ...base.use,
+    reducedMotion: "reduce",
+    trace: "off",
+    // GPU compositing of the frosted header/footer (backdrop-filter) is not
+    // bit-stable between captures; software compositing is.
+    launchOptions: { args: ["--disable-gpu"] },
+  },
 });

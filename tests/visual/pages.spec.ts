@@ -1,5 +1,7 @@
-import { expect, test, type Cookie, type Page } from "@playwright/test";
-import { GOOD_PASSWORD, signIn, signInAsAdmin, signUp } from "../e2e/helpers";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { expect, test, type Browser, type Cookie, type Page, type TestInfo } from "@playwright/test";
+import { GOOD_PASSWORD, signInAsAdmin, signUp } from "../e2e/helpers";
 
 /**
  * Full-page screenshots of every route in both themes, at desktop and phone
@@ -9,7 +11,8 @@ import { GOOD_PASSWORD, signIn, signInAsAdmin, signUp } from "../e2e/helpers";
  * Each run starts from a fresh seeded database, so content is the same between
  * runs. What still moves on its own is frozen: the page clock is paused (the
  * typewriter and terminal animations stay on their first frame), Math.random is
- * seeded, CSS animations are disabled, and <time> stamps are masked.
+ * seeded, CSS animations are disabled, and <time> stamps and session IDs are
+ * masked. /admin/activity is left out: it is a live event feed of this run.
  */
 
 const THEMES = ["light", "dark"] as const;
@@ -28,7 +31,7 @@ const LEARNER = [
 
 const ADMIN = [
   "/admin", "/admin/learners", "/admin/feedback", "/admin/files", "/admin/notifications",
-  "/admin/recovery", "/admin/reports", "/admin/activity",
+  "/admin/recovery", "/admin/reports",
 ];
 
 /** The first detail route linked from an index page, so no content id is hard-coded. */
@@ -71,7 +74,7 @@ async function capture(page: Page, baseURL: string, theme: string, path: string,
   await page.evaluate(() => document.fonts.ready);
   await expect(page).toHaveScreenshot(snapshotName(theme, path), {
     fullPage: true,
-    mask: [page.locator("time")],
+    mask: [page.locator("time"), page.getByText(/^Session ID:/)],
   });
 }
 
@@ -97,22 +100,31 @@ test.describe("public pages", () => {
   }
 });
 
+/**
+ * Signs in once per project per run and keeps the cookies in the run's output
+ * folder (emptied when a run starts). Playwright restarts the worker after a
+ * failed test and reruns beforeAll; a second login would add a session row and
+ * change the account and dashboard pages for every later test.
+ */
+async function signedIn(browser: Browser, testInfo: TestInfo, kind: string, login: (page: Page) => Promise<void>) {
+  const file = join(testInfo.project.outputDir, `visual-${kind}-${testInfo.project.name}.json`);
+  if (existsSync(file)) return JSON.parse(readFileSync(file, "utf8")) as Cookie[];
+  const context = await browser.newContext({ baseURL: testInfo.project.use.baseURL });
+  await login(await context.newPage());
+  const cookies = await context.cookies();
+  await context.close();
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify(cookies));
+  return cookies;
+}
+
 test.describe("signed-in learner", () => {
   let cookies: Cookie[] = [];
   test.beforeAll(async ({ browser }, testInfo) => {
-    const context = await browser.newContext({ baseURL: testInfo.project.use.baseURL });
-    const page = await context.newPage();
-    // A fixed username per project keeps pages identical between runs (each run
-    // has a fresh database). Playwright restarts the worker after a failed test,
-    // so a rerun of this hook signs in to the account it already created.
-    const username = `vis${testInfo.project.name}`.slice(0, 15);
-    try {
-      await signUp(page, username, GOOD_PASSWORD);
-    } catch {
-      await signIn(page, username, GOOD_PASSWORD);
-    }
-    cookies = await context.cookies();
-    await context.close();
+    // A fixed username per project keeps pages identical between runs; each run
+    // has a fresh database.
+    cookies = await signedIn(browser, testInfo, "learner", page =>
+      signUp(page, `vis${testInfo.project.name}`.slice(0, 15), GOOD_PASSWORD));
   });
 
   for (const theme of THEMES) {
@@ -125,10 +137,7 @@ test.describe("signed-in learner", () => {
 test.describe("admin", () => {
   let cookies: Cookie[] = [];
   test.beforeAll(async ({ browser }, testInfo) => {
-    const context = await browser.newContext({ baseURL: testInfo.project.use.baseURL });
-    await signInAsAdmin(await context.newPage());
-    cookies = await context.cookies();
-    await context.close();
+    cookies = await signedIn(browser, testInfo, "admin", signInAsAdmin);
   });
 
   for (const theme of THEMES) {
