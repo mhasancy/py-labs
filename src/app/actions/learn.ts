@@ -43,6 +43,7 @@ import {
   ONE_TIME_REWARDS,
   type OneTimeRewardKey,
 } from "@/lib/xp/contracts";
+import { lessonStudyMinutes } from "@/lib/xp/study-time";
 
 const GUEST = "Sign in to save this to your progress.";
 
@@ -68,7 +69,7 @@ export async function touchLesson(
   // The transition above is the atomic exactly-once gate (conditional RETURNING
   // on completed=0), so the award below runs only for the winning call.
   const completionAward = becameCompleted
-    ? await recordLessonCompletionXp(me.id, parsed.data.lessonId, Math.max(1, Math.ceil(lesson.minutes * 0.9)))
+    ? await recordLessonCompletionXp(me.id, parsed.data.lessonId, lessonStudyMinutes(lesson.minutes))
     : { awarded: false, xpAwarded: 0 };
   if (becameCompleted) {
     await logActivity(me.id, "lesson-complete", parsed.data.lessonId);
