@@ -10,7 +10,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTORIES = {"src", "public", "content", "docs", "migrations", "script", "tests", "runner", ".github", "monitoring", "patches"}
-ROOT_FILES = {".env.example", ".gitignore", ".gitattributes", ".editorconfig", ".nvmrc", "AGENTS.md", "CLAUDE.md", "README.md", "CHANGELOG.md", "MANIFEST.md", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "next.config.ts", "next-env.d.ts", "open-next.config.ts", "wrangler.jsonc", "tsconfig.json", "eslint.config.mjs", "postcss.config.mjs", "vitest.config.mts", "playwright.config.ts", "components.json", "drizzle.config.ts", "custom-worker.mjs", "cloudflare-env.d.ts", "tsconfig.worker.json", "openapi.yaml", "redocly.yaml", ".gitleaks.toml", "playwright.a11y.config.ts", "playwright.visual.config.ts"}
+ROOT_FILES = {".env.example", ".gitignore", ".gitattributes", ".editorconfig", ".nvmrc", "AGENTS.md", "CLAUDE.md", "README.md", "CHANGELOG.md", "MANIFEST.md", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "next.config.ts", "next-env.d.ts", "open-next.config.ts", "wrangler.jsonc", "tsconfig.json", "eslint.config.mjs", "postcss.config.mjs", "vitest.config.mts", "playwright.config.ts", "components.json", "drizzle.config.ts", "custom-worker.mjs", "cloudflare-env.d.ts", "wrangler.types.env", "tsconfig.worker.json", "openapi.yaml", "redocly.yaml", ".gitleaks.toml", "playwright.a11y.config.ts", "playwright.visual.config.ts"}
 BAD_PARTS = {"node_modules", ".git", ".next", ".open-next", ".wrangler", "storage", "uploads", "__pycache__", "test-results", "playwright-report", ".data-import", "vendor"}
 BAD_NAME = re.compile(r"(?:\.(?:db|sqlite|sqlite3)(?:-(?:wal|shm))?$|\.pem$|\.key$|\.log$|\.tsbuildinfo$|\.pyc$)", re.I)
 SECRET_PATTERNS = [
