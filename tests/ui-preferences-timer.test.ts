@@ -7,6 +7,7 @@ let currentUserValue: typeof mockUser | null = null;
 const fontPrefsDb = new Map<number, { globalScale: number; localScales: Record<string, number> }>();
 let timerEligibility = { eligible: true, activeSessions: 1 };
 let timerAward = { xpAwarded: 25 };
+let rateAllowed = true;
 
 vi.mock("server-only", () => ({}));
 
@@ -27,7 +28,7 @@ vi.mock("@/lib/session", () => ({
 }));
 
 vi.mock("@/lib/rate-limit", () => ({
-  enforceRateLimit: async () => true,
+  enforceRateLimit: async () => rateAllowed,
 }));
 
 vi.mock("@/db/queries/users", () => ({
@@ -72,6 +73,7 @@ describe("UI preferences & timer actions", () => {
     currentUserValue = null;
     timerEligibility = { eligible: true, activeSessions: 1 };
     timerAward = { xpAwarded: 25 };
+    rateAllowed = true;
   });
 
   afterEach(() => {
@@ -129,6 +131,32 @@ describe("UI preferences & timer actions", () => {
       });
     });
 
+    it("stores only bounded, clamped per-page scales from the browser", async () => {
+      currentUserValue = mockUser;
+      const flood = Object.fromEntries(Array.from({ length: 250 }, (_, i) => [`/page/${i}`, 1.15]));
+      await saveFontPreferencesAction({
+        globalScale: 1.0,
+        localScales: { ...flood, "/big": 9, "no-slash": 1.1, "/text": "1.1" as unknown as number, [`/${"x".repeat(300)}`]: 1.1 },
+        activeScale: 1.0,
+      });
+      const stored = fontPrefsDb.get(42)!.localScales;
+      // The newest 200 entries are kept, then 3 invalid ones among them are dropped.
+      expect(Object.keys(stored)).toHaveLength(197);
+      expect(stored["/big"]).toBe(MAX_FONT_SCALE);
+      expect(stored["/page/0"]).toBeUndefined();
+      expect(stored["/page/249"]).toBe(1.15);
+      expect(stored["no-slash"]).toBeUndefined();
+      expect(stored["/text"]).toBeUndefined();
+    });
+
+    it("keeps the cookie but skips the account write when over budget", async () => {
+      currentUserValue = mockUser;
+      rateAllowed = false;
+      expect(await saveFontPreferencesAction({ globalScale: 1.15, localScales: {}, activeScale: 1.15 })).toEqual({ ok: true });
+      expect(cookieStore.get(FONT_SCALE_COOKIE)).toBe("1.15");
+      expect(fontPrefsDb.has(42)).toBe(false);
+    });
+
     it("returns null font preferences for unauthenticated guests", async () => {
       currentUserValue = null;
       expect(await getAccountFontPreferences()).toBeNull();
@@ -159,6 +187,9 @@ describe("UI preferences & timer actions", () => {
       expect(cookieStore.get(THEME_COOKIE)).toBe("light");
 
       await setThemeCookieAction("dark");
+      expect(cookieStore.get(THEME_COOKIE)).toBe("dark");
+
+      await setThemeCookieAction("x".repeat(5000) as "dark");
       expect(cookieStore.get(THEME_COOKIE)).toBe("dark");
     });
   });

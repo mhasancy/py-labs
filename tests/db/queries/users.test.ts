@@ -61,6 +61,19 @@ describe("users domain primary identity contracts", () => {
     const remaining = fixture.sqlite.prepare("SELECT token FROM sessions WHERE user_id = 3").all() as { token: string }[];
     expect(remaining.map((row) => row.token)).toEqual([sessionTokenHash(active)]);
   });
+  it("limits an operator session to 8 hours and 30 idle minutes", async () => {
+    const operator = (await users.getUserByIdentity("operator@example.com"))
+      ?? await users.createUser({ username: "operator", name: "Operator", email: "operator@example.com", passwordHash: "hash", role: "admin" });
+    const [fresh, idle, old] = ["d", "e", "f"].map((c) => c.repeat(43));
+    for (const token of [fresh, idle, old]) await auth.createSession(operator.id, token);
+    const expiresIn = fixture.sqlite.prepare("SELECT expires_at - created_at AS ttl FROM sessions WHERE token = ?").get(sessionTokenHash(fresh)) as { ttl: number };
+    expect(expiresIn.ttl).toBe(8 * 3_600_000);
+    fixture.sqlite.prepare("UPDATE sessions SET last_seen_at = ? WHERE token = ?").run(Date.now() - 31 * 60_000, sessionTokenHash(idle));
+    fixture.sqlite.prepare("UPDATE sessions SET created_at = ?, expires_at = ? WHERE token = ?").run(Date.now() - 9 * 3_600_000, Date.now() + 3_600_000, sessionTokenHash(old));
+    expect((await auth.getSessionUser(fresh))?.id).toBe(operator.id);
+    expect(await auth.getSessionUser(idle)).toBeUndefined();
+    expect(await auth.getSessionUser(old)).toBeUndefined();
+  });
   it("edits display/profile/password fields and clamps a daily goal", async () => {
     await users.setUserName(3, "Changed");
     await users.setUserProfile(3, { name: "Profile Name", school: "Example School" });
