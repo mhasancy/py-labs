@@ -92,6 +92,15 @@ export async function recordQuiz(_input: unknown): Promise<QuizAttempt> {
  * Primary read: has the learner completed every one of these lessons and
  * finalized a verified quiz for each? Gates module labs (see practice-lock).
  */
+/** Primary read: it gates a lesson quiz, so it never comes from a read replica. */
+export async function isLessonCompleted(userId: number, lessonId: string): Promise<boolean> {
+  const row = await rawGet<{ completed: number }>(
+    "SELECT completed FROM lesson_progress WHERE user_id = ? AND lesson_id = ?",
+    userId, lessonId,
+  );
+  return row?.completed === 1;
+}
+
 export async function lessonsAndQuizzesComplete(userId: number, lessonIds: readonly string[]): Promise<boolean> {
   if (lessonIds.length === 0) return true;
   if (lessonIds.length > 40) throw new RangeError("Too many lessons for one check");
