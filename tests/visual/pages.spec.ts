@@ -11,8 +11,8 @@ import { GOOD_PASSWORD, signInAsAdmin, signUp } from "../e2e/helpers";
  * Each run starts from a fresh seeded database, so content is the same between
  * runs. What still moves on its own is frozen: the page clock is paused (the
  * typewriter and terminal animations stay on their first frame), Math.random is
- * seeded, CSS animations are disabled, and <time> stamps and session IDs are
- * masked. /admin/activity is left out: it is a live event feed of this run.
+ * seeded, CSS animations are disabled, and <time> stamps, session IDs and the
+ * footer brand word are masked. /admin/activity is left out: it is a live event feed of this run.
  */
 
 const THEMES = ["light", "dark"] as const;
@@ -74,7 +74,9 @@ async function capture(page: Page, baseURL: string, theme: string, path: string,
   await page.evaluate(() => document.fonts.ready);
   await expect(page).toHaveScreenshot(snapshotName(theme, path), {
     fullPage: true,
-    mask: [page.locator("time"), page.getByText(/^Session ID:/)],
+    // The footer's "PyLabs" word rasterises differently on phone pages that
+    // resize while loading (admin reports, dashboard); nothing else moves.
+    mask: [page.locator("time"), page.getByText(/^Session ID:/), page.locator("footer").getByText("PyLabs", { exact: true })],
   });
 }
 
