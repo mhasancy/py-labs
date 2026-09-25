@@ -25,6 +25,16 @@ Template:
 
 ---
 
+## 2026-09-25 — Phase 1, step 1: screenshot baselines and design-system guide
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-1-design-system` from `production-hardening` after the Phase 0 merge, worked in the worktree `../py-labs-phase0`.
+- **Goal:** Phase 1 of the approved plan consolidates styling and removes dead code with zero visual change. This step adds the proof tool first, so baselines are recorded on unchanged code, and documents the design system.
+- **Files changed:** new `playwright.visual.config.ts`, `tests/visual/pages.spec.ts`, `docs/DESIGN_SYSTEM.md`; `package.json` (`test:visual`, `test:visual:update`), `.gitignore` (`.visual-baseline/`), `script/release.py` (ships the new config), `.github/CONTRIBUTING.md`, `.github/pull_request_template.md`, `docs/ARCHITECTURE.md`, `docs/INDEX.md`. No application source changed.
+- **Rationale:** Full-page screenshots of every route in both themes at desktop and phone size, compared with zero pixel tolerance, are the cheapest proof that a CSS refactor changed nothing. Moving parts are frozen rather than masked (paused page clock, seeded `Math.random`, reduced motion) so the animated home page is still compared. Baselines stay local because they depend on the machine's fonts and browser build.
+- **Risks:** The harness has not run yet. A page with content that changes between runs will fail the stability run and needs a mask. The paused clock means timer-driven UI is compared in its first state only.
+- **Rollback:** Revert this step's commit. Nothing runs in CI or production.
+- **Evidence:** Pending the owner's baseline and stability runs.
+
 ## 2026-09-25 — Central study-timer config; private-repo security policy
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-0-hygiene`, worked in the separate worktree `../py-labs-phase0` so the owner's checkout was not switched.

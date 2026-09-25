@@ -159,7 +159,7 @@ See the [observability runbook](OBSERVABILITY_RUNBOOK.md) and [observability imp
 
 `src/components/ui.tsx` is the app's UI vocabulary and the adapter in front of the shadcn/ui primitives copied into `src/components/ui/` (`components.json`). It wraps `Button`, `ButtonLink`, `Card`, `Badge`, `Input`, `Select` and `Label`, translating the app's semantic props (`<Badge tone="good">`, `<Button variant="danger">`) to shadcn variants and token classes in one place, and keeps `Progress`, `Field`, `PageHeader`, `Stat` and `EmptyState` hand-written. The adapter covers those names only: dialogs, dropdown menus, popovers, tooltips, toasts and skeletons are imported from `src/components/ui/` directly by components and route `loading.tsx` files.
 
-Color tokens are CSS custom properties in `src/app/globals.css`, under `:root` for light and `.dark` for dark, exposed to Tailwind through `@theme inline`. A design-system document is planned for Phase 1.
+Color tokens are CSS custom properties in `src/app/globals.css`, under `:root` for light and `.dark` for dark, exposed to Tailwind through `@theme inline`. Tokens, the kit's props, the effects catalog and the screenshot check for style changes are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).
 
 ## Content pipeline
 
