@@ -186,7 +186,7 @@ export function SignupBenefits({
           // eslint-disable-next-line shadcn/require-static-classes
           <Card key={title} className={`space-y-2 float-up float-up-${(i % 9) + 1}`}>
             <Icon size={20} className="text-primary" aria-hidden="true" />
-            <h3 className="text-[0.95rem] font-semibold">{title}</h3>
+            <h3 className="text-md font-semibold">{title}</h3>
             <p className="text-sm leading-relaxed text-muted-fg">{body}</p>
           </Card>
         ))}

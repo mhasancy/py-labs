@@ -25,6 +25,16 @@ Template:
 
 ---
 
+## 2026-09-26 — Phase 4: phone width, header spacer, contrast, focus rings, type scale
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-4-ui` from `production-hardening` at `df478d3` (PR #14 merge), worktree `../py-labs-phase0`.
+- **Goal:** The five Phase 4 items the owner approved on 2026-09-26: no page wider than a phone, restore the header spacer lock, WCAG AA text contrast, visible focus rings, a formal type scale.
+- **Files changed:** `src/app/globals.css` (light-mode `--primary`, `--primary-hover`, `--muted-fg`, `--good`, `--warn`, `--bad`; `@theme` type scale `text-3xs/2xs/code/md` and their navigation-lock twins; `--nav-h`; base rules for `.grid` columns and `pre` overflow; unlayered focus outline; code keyword green and dark purple); `src/components/nav.tsx` (`nav-spacer` restored), `admin-sidebar.tsx` and `lesson-v2-view.tsx` (`top-(--nav-h)`); `src/app/admin/files/page.tsx` (`min-w-40`); about 290 `text-[Npx]` classes across 45 page and component files replaced by the scale; `src/lib/level-tiers.tsx`, `src/app/quizzes/page.tsx`, `src/app/files/page.tsx`, `src/components/docs-client.tsx` (flagged low-contrast text); `tests/feedback-fixes.test.ts`, `tests/nav-scroll-hide.test.ts` (expect the locked spacer and the new class); `docs/DESIGN_SYSTEM.md`, `CHANGELOG.md`.
+- **Rationale:** Each fix is at the shared root: token shades instead of per-page overrides; one base rule for grids without columns (the implicit column sized itself to the widest unbreakable line) instead of patching three pages; one unlayered focus rule instead of editing 18 `outline-none` call sites. Shades are the lightest that clear 4.5:1 on white, `--bg-subtle` and the color's own 10–15% tint, so the look moves as little as possible. The spacer lost `nav-spacer` in `cd4e9b8`, and two tests had pinned that state. Raw palette colors (`text-sky-500`…) were left where axe did not flag them; most are icons, which need 3:1.
+- **Risks:** Light mode looks slightly darker everywhere. Text fields now show an outline on mouse focus too. Axe cannot judge text over gradients or images. Lesson v2/v3 prototype views only got the mechanical size swap and offsets. The new `.grid` default changes only grids without `grid-cols-*`, and only when content is wider than the grid.
+- **Rollback:** Revert this branch's commit. No data or migration change.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "Phase 4".
+
 ## 2026-09-26 — Phase 3: alerting and critical E2E in CI
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-3-observability` from `production-hardening` after the Phase 2 merge (PR #13), worktree `../py-labs-phase0`.

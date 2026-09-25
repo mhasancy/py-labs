@@ -16,8 +16,9 @@ describe("feedback fixes regression test suite", () => {
     expect(header).toContain('className="fixed top-0 left-0 right-0');
     expect(header).toContain('id="navigation"');
     expect(header).toContain('tabIndex={-1}');
+    // nav-spacer keeps the spacer at the header's fixed 56px at every font size.
     expect(file).toContain(
-      '<div className="h-14 w-full shrink-0" aria-hidden="true" />',
+      '<div className="h-14 w-full shrink-0 nav-spacer" aria-hidden="true" />',
     );
     expect(file).not.toContain('<header className="sticky top-0');
   });
@@ -159,7 +160,7 @@ describe("feedback fixes regression test suite", () => {
     );
     // Admin badge now uses the shared --good token (light/dark aware) instead
     // of the one-off emerald palette.
-    expect(accountFile).toContain("border-good/30 bg-good/10 px-2 py-0.5 text-[11px] font-semibold text-good");
+    expect(accountFile).toContain("border-good/30 bg-good/10 px-2 py-0.5 text-2xs font-semibold text-good");
   });
 
   it("verifies dark mode contrast tokens and search box readability", () => {

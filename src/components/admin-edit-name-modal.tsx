@@ -127,7 +127,7 @@ export function AdminEditNameModal({
               Target: <strong className="text-fg">{currentName}</strong>
             </span>
             {username ? (
-              <span className="font-mono text-[11px] text-muted-fg">@{username}</span>
+              <span className="font-mono text-2xs text-muted-fg">@{username}</span>
             ) : null}
           </div>
 
@@ -189,7 +189,7 @@ export function AdminEditNameModal({
                 </div>
               </div>
 
-              <p className="text-[11px] text-muted-fg">
+              <p className="text-2xs text-muted-fg">
                 Directly sets this learner&apos;s display name and clears any active name change warning flags.
               </p>
 
@@ -224,7 +224,7 @@ export function AdminEditNameModal({
                   <AlertTriangle size={15} className="text-amber-500 shrink-0" />
                   <span>Flashing Action Banner Warning</span>
                 </div>
-                <p className="text-[11px] text-muted-fg leading-relaxed">
+                <p className="text-2xs text-muted-fg leading-relaxed">
                   When enabled, the learner sees an eye-catching, flashing warning banner at the top of their screen directing them to set a valid First and Last Name.
                 </p>
 

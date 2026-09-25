@@ -473,7 +473,7 @@ export function CodeCard({
 
       <div ref={hostRef} className="cm-bounded text-sm" />
       {!ready && !failedToLoad && (
-        <pre className="overflow-x-auto bg-code-bg p-4 text-[13px] leading-relaxed text-fg">
+        <pre className="overflow-x-auto bg-code-bg p-4 text-code leading-relaxed text-fg">
           {source}
         </pre>
       )}
@@ -488,7 +488,7 @@ export function CodeCard({
             readOnly={!runnable}
             rows={Math.max(5, source.split("\n").length + 1)}
             aria-label={caption ? `${caption} code` : "Python code"}
-            className="w-full resize-y rounded-md border border-border bg-bg p-3 font-mono text-[13px] leading-relaxed text-fg"
+            className="w-full resize-y rounded-md border border-border bg-bg p-3 font-mono text-code leading-relaxed text-fg"
           />
         </div>
       ) : null}
@@ -560,14 +560,14 @@ export function CodeCard({
             </Button>
           </div>
           {previousOutput && output ? (
-            <div className="h-5 px-4 text-[10px] text-muted-fg" data-testid="previous-output-label">
+            <div className="h-5 px-4 text-3xs text-muted-fg" data-testid="previous-output-label">
               {busy ? "Previous run’s output — waiting for new output" : "Previous run’s output"}
             </div>
           ) : null}
           <pre
             aria-label="Python output"
             tabIndex={0}
-            className={`m-0 max-h-40 overflow-auto whitespace-pre-wrap px-4 pb-2 font-mono text-[13px] leading-relaxed [overflow-anchor:none] ${
+            className={`m-0 max-h-40 overflow-auto whitespace-pre-wrap px-4 pb-2 font-mono text-code leading-relaxed [overflow-anchor:none] ${
               failed ? "text-bad" : "text-fg"
             }`}
             data-testid="text-output"
@@ -866,7 +866,7 @@ export function ExerciseCard({
         </div>
 
         <div
-          className="prose-lesson text-[15px] text-muted-fg select-none"
+          className="prose-lesson text-md text-muted-fg select-none"
           dangerouslySetInnerHTML={{ __html: exercise.prompt }}
         />
 
@@ -917,7 +917,7 @@ export function ExerciseCard({
       </div>
 
       <div
-        className="prose-lesson text-[15px] select-none"
+        className="prose-lesson text-md select-none"
         onCopy={(e) => e.preventDefault()}
         dangerouslySetInnerHTML={{ __html: exercise.prompt }}
       />
@@ -925,7 +925,7 @@ export function ExerciseCard({
       <div className="mt-4 overflow-hidden rounded-md border border-border">
         <div ref={hostRef} className="cm-bounded text-sm" />
         {!ready && !failedToLoad && (
-          <pre className="overflow-x-auto bg-code-bg p-4 text-[13px] text-fg">
+          <pre className="overflow-x-auto bg-code-bg p-4 text-code text-fg">
             {source}
           </pre>
         )}
@@ -943,7 +943,7 @@ export function ExerciseCard({
               }}
               rows={Math.max(6, source.split("\n").length + 2)}
               aria-label={`${title} code`}
-              className="w-full resize-y rounded-md border border-border bg-bg p-3 font-mono text-[13px] leading-relaxed text-fg"
+              className="w-full resize-y rounded-md border border-border bg-bg p-3 font-mono text-code leading-relaxed text-fg"
             />
           </div>
         ) : null}
@@ -1084,7 +1084,7 @@ export function ExerciseCard({
             <Terminal className="h-3.5 w-3.5" /> Output
           </div>
           {previousOutput && output ? (
-            <div className="h-5 px-3 text-[10px] text-muted-fg" data-testid="previous-output-label">
+            <div className="h-5 px-3 text-3xs text-muted-fg" data-testid="previous-output-label">
               {busy ? "Previous run’s output — waiting for new output" : "Previous run’s output"}
             </div>
           ) : null}
@@ -1139,7 +1139,7 @@ export function ExerciseCard({
             Use the solution to understand the approach, then try again on your own. Browser checks record practice, not verified mastery.
           </p>
           <pre
-            className="overflow-x-auto rounded-md bg-code-bg p-3 font-mono text-[13px] text-fg select-none"
+            className="overflow-x-auto rounded-md bg-code-bg p-3 font-mono text-code text-fg select-none"
             onCopy={(e) => e.preventDefault()}
           >
             {solution}

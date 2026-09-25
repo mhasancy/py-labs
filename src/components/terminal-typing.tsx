@@ -259,7 +259,7 @@ export function TerminalTyping() {
             </div>
           </div>
         ) : (
-          <div className="mt-3 flex items-center justify-between text-[11px] text-slate-600 dark:text-muted-fg select-none font-mono">
+          <div className="mt-3 flex items-center justify-between text-2xs text-slate-600 dark:text-muted-fg select-none font-mono">
             <span># Instant CPython 3.14</span>
             <span>WebAssembly Engine</span>
           </div>

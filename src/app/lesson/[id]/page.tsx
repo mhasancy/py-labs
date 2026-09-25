@@ -340,7 +340,7 @@ export default async function LessonPage({
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <CheckCircle2 size={16} className="text-primary" /> Key points
           </h2>
-          <ul className="mt-3 space-y-1.5 text-[15px]">
+          <ul className="mt-3 space-y-1.5 text-md">
             {lesson.keyPoints.map((point) => (
               <li key={point} className="flex gap-2">
                 <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
