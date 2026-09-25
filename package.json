@@ -20,6 +20,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:critical": "playwright test --project=desktop tests/e2e/security-smoke.spec.ts tests/e2e/public.spec.ts tests/e2e/accounts.spec.ts tests/e2e/learning.spec.ts tests/e2e/admin.spec.ts tests/e2e/drive.spec.ts",
     "verify": "node script/verify-readiness.mjs && node script/verify-editor-assets.mjs && node script/verify-assessment-boundary.mjs",
     "verify:bundle": "node script/verify-worker-bundle.mjs",
     "db:migrate:local": "node --env-file-if-exists=.env.local --import tsx script/migrate-local.ts",
