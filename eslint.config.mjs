@@ -2,6 +2,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import tseslint from "typescript-eslint";
+import { plugin as shadcn } from "@shadcn/lint";
 
 /**
  * Lint configuration.
@@ -29,7 +30,7 @@ const eslintConfig = defineConfig([
         tsconfigRootDir: import.meta.dirname,
       },
     },
-    plugins: { "@typescript-eslint": tseslint.plugin },
+    plugins: { "@typescript-eslint": tseslint.plugin, shadcn },
     rules: {
       "@typescript-eslint/no-floating-promises": "error",
       // `checksVoidReturn` is deliberately narrowed: React props such as
@@ -43,6 +44,15 @@ const eslintConfig = defineConfig([
       ],
       "@typescript-eslint/await-thenable": "error",
       "@typescript-eslint/require-await": "warn",
+      // @shadcn/lint: only the rules that catch real bugs. A class Tailwind cannot
+      // generate silently does nothing; a class built at runtime cannot be checked.
+      // `destructive` is the toast's marker for its group-[.destructive] variants.
+      "shadcn/no-unknown-classes": ["error", { allow: ["destructive"] }],
+      "shadcn/require-static-classes": "error",
+      // Deliberately off (2026-09-26 scan of src): no-restyle 2,736, no-raw-colors
+      // 490, no-arbitrary-values 458, no-inline-styles 77 hits, none auto-fixable.
+      // Fixing them changes how pages look; most are in the lesson v2/v3 test
+      // views. Enable one at a time with a screenshot check (docs/DESIGN_SYSTEM.md).
     },
   },
   {

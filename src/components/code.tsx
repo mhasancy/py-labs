@@ -471,7 +471,7 @@ export function CodeCard({
         )}
       </div>
 
-      <div ref={hostRef} className="cm-host cm-bounded text-sm" />
+      <div ref={hostRef} className="cm-bounded text-sm" />
       {!ready && !failedToLoad && (
         <pre className="overflow-x-auto bg-code-bg p-4 text-[13px] leading-relaxed text-fg">
           {source}
@@ -923,7 +923,7 @@ export function ExerciseCard({
       />
 
       <div className="mt-4 overflow-hidden rounded-md border border-border">
-        <div ref={hostRef} className="cm-host cm-bounded text-sm" />
+        <div ref={hostRef} className="cm-bounded text-sm" />
         {!ready && !failedToLoad && (
           <pre className="overflow-x-auto bg-code-bg p-4 text-[13px] text-fg">
             {source}
