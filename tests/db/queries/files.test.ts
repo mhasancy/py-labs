@@ -47,4 +47,20 @@ describe("file domain metadata and explicit sharing", () => {
     expect(await files.getFile(file.id)).toBeUndefined();
     expect(await files.fileStorageSummary(1)).toEqual({ count: 0, bytes: 0 });
   });
+  it("quarantines only reported files and resolves their reports", async () => {
+    const quarantined = (id: number) =>
+      (fixture.sqlite.prepare("SELECT quarantined FROM files WHERE id = ?").get(id) as { quarantined: number }).quarantined;
+    const reported = await files.insertFile({ userId: 1, name: "reported.py", size: 1, mimeType: "text/plain", storageKey: "fixture/reported", kind: "code" });
+    const other = await files.insertFile({ userId: 1, name: "other.py", size: 1, mimeType: "text/plain", storageKey: "fixture/other", kind: "code" });
+    await files.insertFileReport(reported.id, 2, "Looks unsafe to open.");
+    await files.insertFileReport(reported.id, 2, "A repeat report is ignored.");
+    expect(await files.openFileReportsCount()).toBe(1);
+    await files.moderateReportedFile(other.id, true);
+    expect(quarantined(other.id)).toBe(0);
+    await files.moderateReportedFile(reported.id, true);
+    expect(quarantined(reported.id)).toBe(1);
+    expect(await files.openFileReportsCount()).toBe(0);
+    await files.liftFileQuarantine(reported.id);
+    expect(quarantined(reported.id)).toBe(0);
+  });
 });
