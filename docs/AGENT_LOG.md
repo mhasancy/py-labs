@@ -25,6 +25,16 @@ Template:
 
 ---
 
+## 2026-09-25 — Central study-timer config; private-repo security policy
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-0-hygiene`, worked in the separate worktree `../py-labs-phase0` so the owner's checkout was not switched.
+- **Goal:** The owner asked for every lesson/timer duration to live in one place and be adjustable like an environment setting, while keeping the three test versions of lesson 1. The owner also reported the repository is private on GitHub Free.
+- **Files changed:** new `src/lib/xp/study-time.ts` and `tests/study-time.test.ts`; `src/lib/xp/service.ts` (timer-XP check), `src/app/actions/learn.ts` (lesson XP), `src/components/lesson-client.tsx`, `src/components/cheatsheet-timer.tsx`, `src/components/docs-client.tsx` (timers and labels), `tests/study-timer.test.ts` (agreement test now pins the shared config instead of literal 180s), `.env.example`, `README.md`, `CHANGELOG.md`; `.github/SECURITY.md` (reporting channel and branch-protection rule for a private Free repository).
+- **Rationale:** Four copies of "180 seconds, capped for dev mode" and two copies of the 0.9 lesson fraction could drift apart, and one label already said 5 min where 3 min applied. One build-time variable feeds both the browser and the server check, so they cannot disagree. The default stays 180 seconds, so nothing changes until the owner sets it. Lesson v2/v3 views are untouched; they use the same `LessonClient` timer.
+- **Risks:** The value is inlined at build time: changing it needs a rebuild and deploy. An invalid value falls back to 180 seconds rather than failing. Private vulnerability reporting and enforced branch protection are unavailable on this plan; merging only green pull requests is a working rule.
+- **Rollback:** Revert this entry's commit. No migration or stored data depends on it.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-09-25 Phase 0" (study-time follow-up row).
+
 ## 2026-09-25 — Phase 0: MVP foundation hygiene
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-0-hygiene`. Discovery and plan were approved by the owner before any change.
