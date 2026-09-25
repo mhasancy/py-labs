@@ -2,6 +2,66 @@
 
 The production application uses Next.js on OpenNext/Cloudflare Workers, one native D1 `DB` binding, native R2 `BUCKET`, and an independent Python runner Worker. Read [AGENTS.md](../AGENTS.md) for mandatory invariants and [the deployment checklist](DEPLOYMENT_CHECKLIST.md) for measured acceptance gates. P2 extends the v1.6 security design; it does not replace its authorization, scoring, storage or isolation boundaries.
 
+## Deployment shape
+
+Two Workers on two origins share no code, credentials or bindings. The app Worker (`wrangler.jsonc`, entry `custom-worker.mjs`) wraps the OpenNext build and owns `DB`, `BUCKET`, `ASSETS` and the cron triggers. The runner Worker (`runner/wrangler.jsonc`, entry `runner/src/worker.ts`) has only an `ASSETS` binding; it serves the runner frame and the pinned Pyodide files.
+
+```mermaid
+flowchart LR
+  Browser["Browser on the app origin"] --> MW["src/middleware.ts"]
+  subgraph App["App Worker: custom-worker.mjs, OpenNext, Next.js"]
+    MW --> Next["Pages, Server Actions, /api/*"]
+    Next --> DB[("D1 DB")]
+    Next --> R2[("R2 BUCKET")]
+  end
+  Cron["Cron triggers"] --> Next
+  Browser -. "sandboxed iframe + postMessage: bounded code, stdin, output" .-> Frame
+  subgraph Runner["Runner Worker: runner/src/worker.ts"]
+    Frame["/python-runner.html"] --> PyWorker["Disposable module Worker running Pyodide"]
+  end
+```
+
+`custom-worker.mjs` copies string environment values into `process.env` and runs each request inside `runInDatabaseRequest` (`src/lib/database-request-context.ts`) when `DB` is bound. Its `scheduled` handler is described under [Scheduled maintenance](#scheduled-maintenance).
+
+## Request path
+
+`src/middleware.ts` is Web-API-only Edge middleware; the application routes stay on the Node runtime. It does not authenticate. For every path outside `_next/static`, `_next/image`, `api/curriculum/` and the icon files it:
+
+- answers a request on an `ALIAS_HOSTS` host with a 308 to the same path and query on `NEXT_PUBLIC_APP_URL` (`src/lib/canonical-host.ts`). Cookie-authenticated uploads and telemetry require the canonical `Origin`, so the app runs on one host;
+- generates a fresh 24-byte nonce and builds the CSP with `contentSecurityPolicy` (`src/lib/security-headers.ts`): nonce plus `'strict-dynamic'` scripts, `frame-src` limited to the runner origin, `worker-src 'none'`, and `frame-ancestors 'self'` extended by `PUBLIC_EMBED_ORIGINS` only on `/playground`, `/reference` and `/cheatsheets`;
+- replaces any caller-supplied `x-nonce` and `x-request-id` request headers, then sets `Content-Security-Policy`, `x-request-id` and `Cache-Control: private, no-store` on the response, plus `X-Robots-Tag: noindex, nofollow` for the prefixes in `NOINDEX_PATH_PREFIXES` (`src/lib/seo.ts`).
+
+`src/app/layout.tsx`, `src/app/docs/page.tsx` and `src/components/crumbs.tsx` read `x-nonce` for their inline scripts. Static headers live in `next.config.ts`: `nosniff`, HSTS, `Cross-Origin-Opener-Policy`, `Referrer-Policy` and `Permissions-Policy` on every path; `private, no-store` everywhere except `/api/curriculum/` and `/_next/static/`; and immutable caching with `Access-Control-Allow-Origin: *` for `/_next/static/`. Every API route handler is wrapped in `withApiContext` (`src/lib/api-context.ts`); see [Observability](#observability).
+
+## Route map
+
+Each page decides access itself with `currentUser`, `requireUser` or `requireAdmin` from `src/lib/session.ts`. `robots.ts` and `sitemap.ts` are metadata routes. `src/app/_logs/` is a private folder (leading underscore), so its version-log page is not routed.
+
+| Area | Pages | Access |
+| --- | --- | --- |
+| Course | `/`, `/course`, `/module/[id]`, `/lesson/[id]`, `/quiz/[lessonId]`, `/quizzes` | Public. Progress and verified attempts only for a signed-in learner. |
+| Practice and exams | `/practice`, `/practice/[moduleId]`, `/exam/module/[id]`, `/exam/final` | Pages are public; guests see exercises and exams behind a sign-in lock. |
+| Tools and reference | `/playground`, `/flashcards`, `/cheatsheets`, `/cheatsheet/[id]`, `/reference`, `/reference/[category]`, `/reference/[category]/[id]`, `/docs`, `/search` | Public. |
+| Progress displays | `/leaderboard`, `/achievements`, `/xp`, `/notifications` | Public pages; the learner's own data only when signed in. |
+| Certificate lookup | `/certificate/verify`, `/certificate/verify/[id]` | Public. |
+| Account entry | `/signin`, `/signup`, `/forgot` | Public; a signed-in visitor is redirected away. |
+| Legal | `/privacy`, `/terms` | Public. |
+| Learner | `/dashboard`, `/account`, `/files`, `/notes`, `/bookmarks`, `/review`, `/certificate` | Signed in; guests are redirected to `/signin?next=<path>`. `/saved` redirects to `/bookmarks`. |
+| Administration | `/admin`, `/admin/activity`, `/admin/feedback`, `/admin/files`, `/admin/learners`, `/admin/notifications`, `/admin/recovery`, `/admin/reports`, `/admin/users/[id]` | Every page calls `requireAdmin`: guests go to sign-in and other learners get a refusal card. `admin/layout.tsx` renders the sidebar only for the administrator. |
+
+The ten route handlers under `src/app/api` match the paths in `openapi.yaml`; contracts are in the [API reference](API_REFERENCE.md).
+
+| Area | Handler | Access |
+| --- | --- | --- |
+| Google OAuth | `GET /api/auth/google`, `GET /api/auth/google/callback` | Public sign-in with a state check; `mode=link` requires a signed-in learner with recent authentication. |
+| Certificates | `GET /api/certificate/verify/[id]` | Public, minimal fields, `no-store`. |
+| Curriculum | `GET /api/curriculum/latest`, `GET /api/curriculum/[version]` | Public cache; projected titles and summaries only (`src/lib/public-curriculum.ts`). |
+| Files | `GET /api/files/[id]`, `POST /api/files/upload` | Signed in. Download needs an unquarantined file and ownership or an explicit share; upload needs the exact app `Origin`. |
+| Operations | `GET /api/health`, `POST /api/internal/maintenance` | Liveness is public; readiness (`?ready=1`) needs `HEALTH_CHECK_TOKEN` and maintenance needs `CRON_SECRET` as a bearer. |
+| Telemetry | `POST /api/telemetry` | Same-origin, rate-limited client error counts. |
+
+Server Actions live in `src/app/actions/` (`admin`, `auth`, `feedback`, `files`, `font-size`, `learn`, `notifications`, `playground`, `theme`, `timer`) and `src/actions/quiz-submit.ts`. Middleware does not protect them; session checks and rate budgets are enforced inside the actions. The preference modules are lighter: `theme` only sets a cookie, and `font-size` sets a cookie and saves the scale for a signed-in learner without a rate budget. `openapi.yaml` lists them under `x-next-server-actions`, not as REST paths.
+
 ## Server data domains
 
 Application pages, actions and routes import the smallest relevant module. The complete query implementations live in `src/db/queries/`; they are not wrappers around a hidden monolith.
@@ -31,6 +91,23 @@ import { canDownloadFile } from "@/db/queries/files";
 
 Keep query methods asynchronous. `toAuthUser` is a synchronous DTO conversion and `invalidateLeaderboardCache` is a retained synchronous no-op because triggers update the canonical shared summary. Neither performs I/O. A type-only UI import must use `import type`; browser components must never import executable data-domain code.
 
+## SQL owned outside the query domains
+
+Some server-only subsystems own their tables and SQL instead of calling a query domain. All of them go through the `src/db/client.ts` primary helpers (`rawGet`, `rawAll`, `rawRun`, `rawBatch`); none uses the read-session helpers.
+
+| File | Owns |
+| --- | --- |
+| `src/lib/xp/service.ts` | The `user_xp_events` ledger, one-time rewards, exercise, worked-example, timer and notification-view records, and name-change penalties. Its writes fire the triggers that maintain `user_learning_stats`. |
+| `src/lib/assessment.ts` | Issued assessments and question snapshots, one-time finalization into `quiz_attempts`, practice `exercise_attempts` and the `review_items` schedule. Shared contract types are in `src/lib/assessment-contract.ts`. |
+| `src/lib/rate-limit.ts` | `rate_limit_buckets`: per-IP and per-account budgets keyed by an HMAC with `RATE_LIMIT_SECRET`, one conditional UPSERT per check, and `pruneRateLimits`. |
+| `src/lib/storage-accounting.ts` | Upload reservation and completion, deletion with reconciliation and monthly operation counters (`storage_reservations`, `storage_objects`, `storage_months`, `orphan_cleanup_queue`). No transaction spans R2. |
+| `src/lib/auth-security.ts` | Conditional credential writes: password change, resets by OTP, administrator grant or security questions, phone verification and SMS proof invalidation. |
+| `src/lib/account-erasure.ts` | Self-service erasure, rechecking the current bearer in the same statement. |
+| `src/lib/session.ts` | The recent-authentication read of the current session's `created_at`. |
+| `src/lib/operational-metrics.ts` | Per-minute `operational_metrics` counters and their seven-day pruning. |
+| `src/db/summary-queries.ts` | Reads of the summary tables and the `user_learning_totals` view. |
+| `src/jobs/*.ts` | Maintenance jobs; see [Scheduled maintenance](#scheduled-maintenance). |
+
 ## Database boundary and read sessions
 
 `src/db/client.ts` is the sole adapter for native D1 and explicitly enabled local SQLite. It owns driver normalization, bounded batches, local synchronous transactions and binding resolution. Domains do not open connections or issue schema changes.
@@ -51,8 +128,54 @@ The app keeps nonce CSP and private/no-store responses for authenticated state. 
 
 Storage mutations reserve before consuming a stream or making a PUT. Immutable object keys, optimistic version checks, permanent operation counters and an outbox prevent deletion from refunding history or losing failed cleanup work. File authorization occurs before R2, range or conditional handling. Account erasure queues object cleanup while ownership is still available and then relies on migrations' cleanup/cascade rules. See [data retention](DATA_RETENTION.md) and [storage implementation](IMPLEMENTATION_STORAGE.md).
 
+## Scheduled maintenance
+
+`wrangler.jsonc` declares two cron triggers for production and `staging`: `0 * * * *` (hourly) and `0 0 * * *` (00:00 UTC). The `scheduled` handler in `custom-worker.mjs` refuses to run without a `CRON_SECRET` of at least 32 characters, then passes a `POST /api/internal/maintenance` request straight to its own `fetch` handler, with no public network hop. It sends the secret as a bearer and `x-maintenance-schedule: daily` for the midnight cron, `hourly` otherwise. At 00:00 UTC both triggers fire, so both runs execute. A non-2xx response throws, so the invocation is recorded as failed.
+
+`src/app/api/internal/maintenance/route.ts` compares the bearer with `matchesSecret`, runs its steps in order and names the failing step in the `maintenance.failed` log and the 503 body ("retry is safe").
+
+| Run | Steps, in order |
+| --- | --- |
+| Daily | `computeDailyStats` for the previous UTC day (`src/jobs/update-summaries.ts`). |
+| Hourly | `cleanupOrphanedObjects` (`src/jobs/orphan-cleanup.ts`: expire stale reservations, reconcile one 100-object R2 listing page if the monthly Class A budget allows, then delete up to 100 due orphans); `purgeExpiredFeedback` (`src/jobs/privacy-retention.ts`, 500 rows); `pruneRateLimits`; `pruneOperationalMetrics`; delete unfinalized assessments that expired over a day ago (5,000 rows) and expired sessions (1,000 rows); `applyDailyNamePenalties` (`src/lib/xp/service.ts`); `rebuildLeaderboardCache` (top 1,000); `computeDailyStats` for today; `catchUpDailyStats` (at most two missing or stale closed days of the last 31); `pruneSummaryJobLeases`. |
+
+A daily aggregation that exceeds its 100,000-row limit, or loses its lease mid-statement, reports `over-limit` and fails the run instead of publishing a partial snapshot. Summary jobs claim a `summary_job_leases` row (`leaderboard` or `daily:<YYYY-MM-DD>`) with a conditional UPSERT for 120 seconds, return `busy` rather than wait when another holder has it, recheck the lease inside the aggregation SQL and release it in `finally`. Orphan cleanup instead leases each `orphan_cleanup_queue` row for five minutes with its own token.
+
+## Observability
+
+Application logs are written to `console`, mostly as single-line JSON, and collected by Workers Logs. The app's `wrangler.jsonc` keeps logs for a 10% head sample of invocations and traces for 5%; the runner Worker has observability disabled.
+
+- `logEvent` (`src/lib/observability.ts`) keeps only allowlisted fields, truncates strings and adds the request context. It reads that context structurally, without importing `node:async_hooks`, so Edge instrumentation can call it. The same file has `errorCode`, which logs a fixed error class instead of a message, and `matchesSecret` for bearer secrets.
+- `createLogger` (`src/lib/logging.ts`) owns the `AsyncLocalStorage` request context (server-generated `requestId`, route template, method) and drops string values that look like URLs, query strings, emails or bearer tokens.
+- `withApiContext` (`src/lib/api-context.ts`) wraps every route handler: it starts the log context, writes one `http.request` line with status and duration, and, unless the route is `publicCache`, adds `X-Request-ID`, a default `Cache-Control: private, no-store`, the request-scoped D1 session and an `X-D1-Bookmark` hint on success. `/api/health` opts out of the D1 session with `database: false`.
+- `src/instrumentation.ts`: `register` logs `runtime.started`; `onRequestError` logs `request.failed` with the coarse fields from `serverErrorFields` (`src/lib/error-reporting.ts`) and, on the Node runtime only, increments the `server_error` counter in `operational_metrics`.
+- `src/instrumentation-client.ts` reports window `error` and `unhandledrejection` events through `reportClientError` (`src/lib/client-error.ts`). `src/app/error.tsx`, `src/app/global-error.tsx` and `src/lib/python.ts` report error boundaries and runner start-up failures the same way. A document sends at most five deduplicated reports, each with only an event, release and optional digest, without credentials or referrer.
+- `POST /api/telemetry` accepts those reports only from the app origin as JSON, under the `telemetry` rate budget and a 1 KiB, three-second body bound, then logs `client.infrastructure_error` and increments `operational_metrics`.
+- `GET /api/health` is dependency-free liveness. With `?ready=1` and `HEALTH_CHECK_TOKEN` it checks secrets, the PBKDF2 setting, schema probes and R2 binding presence, and reports recent error counts and the storage cleanup backlog; `degraded` returns 503. `pnpm monitor` (`script/monitor.mjs`) probes it and remains an operator-run step.
+
+See the [observability runbook](OBSERVABILITY_RUNBOOK.md) and [observability implementation](IMPLEMENTATION_OBSERVABILITY.md).
+
+## UI kit
+
+`src/components/ui.tsx` is the app's UI vocabulary and the adapter in front of the shadcn/ui primitives copied into `src/components/ui/` (`components.json`). It wraps `Button`, `ButtonLink`, `Card`, `Badge`, `Input`, `Select` and `Label`, translating the app's semantic props (`<Badge tone="good">`, `<Button variant="danger">`) to shadcn variants and token classes in one place, and keeps `Progress`, `Field`, `PageHeader`, `Stat` and `EmptyState` hand-written. The adapter covers those names only: dialogs, dropdown menus, popovers, tooltips, toasts and skeletons are imported from `src/components/ui/` directly by components and route `loading.tsx` files.
+
+Color tokens are CSS custom properties in `src/app/globals.css`, under `:root` for light and `.dark` for dark, exposed to Tailwind through `@theme inline`. A design-system document is planned for Phase 1.
+
+## Content pipeline
+
+Authored curriculum is JSON under `content/` (see the [content spec](../content/CONTENT_SPEC.md)): module files `m<N>.json`, lesson quiz banks in `content/quizzes/`, practice packs, `coding-practice.json`, `cheatsheets.json` and `content/reference/`. `script/content.mjs` (`pnpm content`) merges them into `src/content/bundle.json`, a committed file that `src/content/index.ts` imports to provide `MODULES`, `LESSONS` and the lookup helpers. `predev` and `prebuild` run `script/auto-version.mjs`, which syncs `package.json#version` from the newest `src/content/changelog.json` entry, and then `script/content.mjs`, so both can rewrite tracked files. Re-run `pnpm content` after editing `content/` and commit the regenerated bundle. `/api/curriculum/*` serves only the projection in `src/lib/public-curriculum.ts`, never the bundle itself. See [content and learning engine](CONTENT_AND_LEARNING_ENGINE.md).
+
 ## Change and regression gates
 
 Every new data method belongs in a domain and uses the single driver boundary. Avoid domain cycles and barrel imports inside the query directory. Authorization belongs at the action/route boundary and must also be present in relevant conditional SQL when a race could invalidate an earlier check. React request caching is a rendering optimization, never an authorization store or cross-request cache.
 
 `tests/db/queries/` exercises real migrations and SQLite behavior, original export compatibility, dependency cycles, primary-only authority paths, role assignment, recovery replay, explicit sharing, summary semantics and notification ordering. Existing assessment, native D1, storage and security tests remain mandatory. Structural readiness checks count actual async implementations across domain files instead of expecting the old monolith. A split by itself is a maintainability change; neither line-count reduction nor local tests prove 10,000 concurrent users.
+
+## Known debt
+
+These are internal inconsistencies that new code should not copy. They are scheduled for Phases 1–3.
+
+- **Raw SQL at the action and route boundary.** `src/app/actions/admin.ts` (quarantine release, forced name change), `src/app/actions/auth.ts` (clearing `force_name_change`), `src/app/actions/files.ts` (file reports and moderation), `src/app/actions/feedback.ts` (a Drizzle insert through `getDb`), `src/actions/quiz-submit.ts` (a lesson-progress read), `src/app/api/health/route.ts` (schema probes, storage and cleanup reads) and `src/app/api/internal/maintenance/route.ts` (assessment and session expiry deletes) issue SQL directly instead of calling a domain or subsystem function.
+- **Two quarantine paths.** `adminLiftQuarantine` in `src/app/actions/admin.ts`, used by the administrator's quarantine list, clears the flag on any file. `setFileQuarantine` in `src/app/actions/files.ts`, used by the report control, sets or clears it only on a reported file and resolves its reports.
+- **Two session-pruning paths.** `pruneExpiredSessions` in `src/db/queries/sessions.ts` deletes expired and idle (`SESSION_IDLE_DAYS`) sessions but is called only from tests. Hourly maintenance runs its own `DELETE` of expired sessions without the idle cutoff; idle sessions are still refused at lookup.
+- **Several logging styles.** `logEvent` and `createLogger` keep separate copies of the field allowlist with different string checks. Some actions, jobs and `src/lib/rate-limit.ts` call `console.*` directly with ad hoc JSON or bare strings, which carry no request context.

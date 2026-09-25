@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 
 const root = process.cwd();
 const spec = readFileSync(join(root, "openapi.yaml"), "utf8");
+const catalog = spec.split("x-next-server-actions:\n")[1]?.split("\nx-user-schema:")[0] ?? "";
+const cataloged = [...catalog.matchAll(/^- module: (.+)\n  name: (.+)$/gm)].map((match) => ({ module: match[1], name: match[2] }));
 function files(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory() ? files(join(directory, entry.name)) : [join(directory, entry.name)],
@@ -29,8 +31,13 @@ describe("actual API documentation inventory", () => {
         }
       }
     }
-    const catalog = spec.split("x-next-server-actions:\n")[1]?.split("\nx-user-schema:")[0] ?? "";
-    const documented = [...catalog.matchAll(/^- module: (.+)\n  name: (.+)$/gm)].map((match) => `${match[1]}:${match[2]}`);
+    const documented = cataloged.map(({ module, name }) => `${module}:${name}`);
     expect(documented.sort()).toEqual(actual.sort());
+  });
+  it("gives every cataloged action a row under its module in docs/API_REFERENCE.md", () => {
+    const reference = readFileSync(join(root, "docs/API_REFERENCE.md"), "utf8");
+    const sections = new Map(reference.split(/^### /m).slice(1).map((section) => [section.slice(0, section.indexOf("\n")).trim(), section]));
+    const missing = cataloged.filter(({ module, name }) => !sections.get(module)?.includes(`| \`${name}\` |`)).map(({ module, name }) => `${module}:${name}`);
+    expect(missing).toEqual([]);
   });
 });
