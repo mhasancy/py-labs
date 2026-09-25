@@ -4,10 +4,10 @@
 
 | Version | Supported |
 |---|---|
-| Current `production-hardening` branch (v1.9.x) | Yes |
+| Current `main` branch (v1.9.x) | Yes |
 | Older releases, source ZIPs and other branches | No |
 
-Fixes land on `production-hardening`. Never roll back to the audited pre-hardening release; it is known to be vulnerable.
+Fixes land on `main`. Never roll back to the audited pre-hardening release; it is known to be vulnerable.
 
 ## Reporting a vulnerability
 
@@ -71,7 +71,7 @@ The binding rules are in [AGENTS.md](../AGENTS.md). This summary maps them to wh
 
 Source controls are in place; these operator steps are not. Record each result in the [deployment checklist](../docs/DEPLOYMENT_CHECKLIST.md), which holds the complete acceptance list.
 
-- [ ] Merge into `production-hardening` only through a pull request whose CI `verify` and `secrets` checks are green. GitHub Free does not enforce branch protection on private repositories, so this is a working rule, not a setting; enable a protection rule if the repository moves to a paid plan or becomes public.
+- [ ] Merge into `main` only through a pull request whose CI `verify` and `secrets` checks are green. GitHub Free does not enforce branch protection on private repositories, so this is a working rule, not a setting; enable a protection rule if the repository moves to a paid plan or becomes public.
 - [ ] Finish the F001 history purge: collaborators re-clone, and GitHub Support purges cached pull-request refs ([audit tracker](../docs/audit/production-readiness-audit-2026-09-24.md)).
 - [ ] Triage the 49 historical secret-scan findings recorded in [TESTING_EVIDENCE.md](../docs/TESTING_EVIDENCE.md), including confirming the production admin password is not the old seed default, then make the CI history scan blocking again (remove its `continue-on-error`).
 - [ ] Run the hosted PBKDF2 probe and record it (F009, [decision D-15](../docs/decision-log.md)).
