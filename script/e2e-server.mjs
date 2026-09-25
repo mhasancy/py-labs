@@ -47,11 +47,21 @@ const gateway = createServer((request, response) => {
 await new Promise(resolve => gateway.listen(smsPort, "127.0.0.1", resolve));
 // Never reuse a build with different NEXT_PUBLIC origin inputs.
 rmSync(".next", { recursive: true, force: true });
+// On Windows pnpm is a pnpm.cmd shim, which Node starts only through a shell.
+// Every argument here is a fixed string, so joining them into one command is safe.
+const pnpm = (run, args, options) => process.platform === "win32"
+  ? run(`pnpm ${args.join(" ")}`, { ...options, shell: true })
+  : run("pnpm", args, options);
 for (const task of ["db:migrate:local", "seed", "runner:build", "build"]) {
-  const result = spawnSync("pnpm", [task], { env, stdio: "inherit" });
-  if (result.status !== 0) { gateway.close(); process.exit(result.status ?? 1); }
+  const result = pnpm(spawnSync, [task], { env, stdio: "inherit" });
+  if (result.status !== 0) {
+    // Playwright shows this process's stderr, so name the step that failed.
+    console.error(`e2e server: pnpm ${task} failed${result.error ? `: ${result.error.message}` : ""}`);
+    gateway.close();
+    process.exit(result.status ?? 1);
+  }
 }
 const runner = spawn("node", ["runner/script/test-runner.mjs"], { env: { ...env, RUNNER_ALLOWED_ORIGINS: `http://127.0.0.1:${port}` }, stdio: "inherit" });
-const server = spawn("pnpm", ["exec", "next", "start", "-H", "127.0.0.1", "-p", String(port)], { env, stdio: "inherit" });
+const server = pnpm(spawn, ["exec", "next", "start", "-H", "127.0.0.1", "-p", String(port)], { env, stdio: "inherit" });
 for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => { server.kill(signal); runner.kill(signal); gateway.close(); });
 server.on("exit", code => { runner.kill(); gateway.close(); process.exit(code ?? 0); });

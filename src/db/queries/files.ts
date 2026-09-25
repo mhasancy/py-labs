@@ -1,6 +1,6 @@
 /** Server-only files data access. See docs/ARCHITECTURE.md for consistency boundaries. */
 import "server-only";
-import { getDb, rawGet, rawAll } from "@/db/client";
+import { getDb, rawGet, rawAll, rawRun } from "@/db/client";
 import { files, fileShares } from "@/db/schema";
 import { eq, desc, and, or, like } from "drizzle-orm";
 import { getMonthlyResetInfo, isEmergencyStoragePaused, MAX_GLOBAL_MONTHLY_BYTES, MAX_GLOBAL_MONTHLY_CLASS_A_OPS, formatBytes, getStorageBackendName } from "@/lib/storage";
@@ -290,6 +290,32 @@ export async function adminStorageTotals() {
 }
 
 /* ------------------------------------------------------- file reports */
+
+/** One report per file and reporter; a repeat report is ignored. */
+export async function insertFileReport(fileId: number, reporterId: number, reason: string): Promise<void> {
+  await rawRun(
+    "INSERT INTO file_reports(file_id,reporter_id,reason,created_at) VALUES(?,?,?,?) ON CONFLICT(file_id,reporter_id) DO NOTHING",
+    fileId, reporterId, reason, now(),
+  );
+}
+
+/**
+ * Report review: quarantines or releases a reported file (a file nobody reported
+ * is left alone) and marks its reports resolved. The version bump invalidates
+ * cached downloads of the old state.
+ */
+export async function moderateReportedFile(fileId: number, quarantined: boolean): Promise<void> {
+  await rawRun(
+    "UPDATE files SET quarantined=?,version=version+1 WHERE id=? AND EXISTS(SELECT 1 FROM file_reports WHERE file_id=?)",
+    quarantined ? 1 : 0, fileId, fileId,
+  );
+  await rawRun("UPDATE file_reports SET resolved_at=? WHERE file_id=?", now(), fileId);
+}
+
+/** Admin release of any quarantined file, reported or not. */
+export async function liftFileQuarantine(fileId: number): Promise<void> {
+  await rawRun("UPDATE files SET quarantined = 0, version = version + 1 WHERE id = ?", fileId);
+}
 
 export type FileReportRow = {
   id: number;

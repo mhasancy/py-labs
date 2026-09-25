@@ -25,6 +25,31 @@ Template:
 
 ---
 
+## 2026-09-25 — Phase 1, step 2: CSS consolidation, dead code, SQL into domains
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-1-design-system`, worktree `../py-labs-phase0`. Baselines were recorded by the owner before these changes.
+- **Goal:** The approved Phase 1 clean-up with no visible change: consolidate `globals.css`, delete unused UI code, and move Server Action SQL into the query domains.
+- **Files changed:**
+  - `src/app/globals.css` (1,714 → 1,432 lines): removed classes and keyframes nothing uses (terminal dots/body/tokens, code rain, 3D flip helpers, `badge-glow`, `code-scan-line`, `gradient-border-animated`, `nav-link-glow`, feedback-panel animations, `gradient-text`/`heading-gradient` aliases, `slide-up-6…9`, `pop-in-1…6`, `gradient-shift`, `scan-line`), the first `cursor-blink` and `.terminal-cursor` (fully overridden by later copies), the first `.hover-lift` (its one surviving declaration, hover `border-color`, merged into the later rule, which keeps the cascade order), an empty rule, and every `.cm-s-MahadiLabs` selector (CodeMirror is always created with the `PyLabs` theme).
+  - Deleted `src/components/animated-counter.tsx`, `src/components/page-loading.tsx` and `src/components/ui/{accordion,alert,avatar,progress,scroll-area,separator,sheet,switch,table,tabs,textarea}.tsx`, which nothing imports.
+  - `src/db/queries/users.ts` (`setForceNameChange`), `src/db/queries/files.ts` (`insertFileReport`, `moderateReportedFile`, `liftFileQuarantine`), `src/db/queries/learning.ts` (`isLessonCompleted`), called from `src/app/actions/{admin,auth,files}.ts` and `src/actions/quiz-submit.ts`; the SQL text is unchanged. New test in `tests/db/queries/files.test.ts`.
+  - Test harness stability: `playwright.visual.config.ts`, `tests/visual/pages.spec.ts`, `script/e2e-server.mjs` (Windows).
+  - Docs: `docs/DESIGN_SYSTEM.md`, `docs/ARCHITECTURE.md` (known debt), `CHANGELOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** Only deletions and merges whose result the cascade proves identical, checked against screenshots of every route. `.nav-spacer` stays in the navigation lock selector although no element carries it: the spacer lost the class by accident and restoring it is a layout fix for the owner to approve. The feedback insert, the readiness probes and the maintenance deletes keep their SQL (reasons in ARCHITECTURE.md known debt).
+- **Risks:** Hover and animation states are not in static screenshots; the `.hover-lift` merge was checked by reading the cascade. Tailwind no longer sees class names from deleted files, which matters only if a class was built dynamically elsewhere; none was found. The new query functions keep the old non-atomic two-statement moderation.
+- **Rollback:** Revert this step's commit. No migration or data change.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-09-25 Phase 1 screenshot baselines" (post-change `pnpm test:visual` and gate rows).
+
+## 2026-09-25 — Phase 1, step 1: screenshot baselines and design-system guide
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-1-design-system` from `production-hardening` after the Phase 0 merge, worked in the worktree `../py-labs-phase0`.
+- **Goal:** Phase 1 of the approved plan consolidates styling and removes dead code with zero visual change. This step adds the proof tool first, so baselines are recorded on unchanged code, and documents the design system.
+- **Files changed:** new `playwright.visual.config.ts`, `tests/visual/pages.spec.ts`, `docs/DESIGN_SYSTEM.md`; `package.json` (`test:visual`, `test:visual:update`), `.gitignore` (`.visual-baseline/`), `script/release.py` (ships the new config), `.github/CONTRIBUTING.md`, `.github/pull_request_template.md`, `docs/ARCHITECTURE.md`, `docs/INDEX.md`; `script/e2e-server.mjs` starts pnpm through a shell on Windows (it exited at once there, which also blocked `test:e2e` and `test:a11y` on Windows) and names the failed step. No application source changed.
+- **Rationale:** Full-page screenshots of every route in both themes at desktop and phone size, compared with zero pixel tolerance, are the cheapest proof that a CSS refactor changed nothing. Moving parts are frozen rather than masked (paused page clock, seeded `Math.random`, reduced motion) so the animated home page is still compared. Baselines stay local because they depend on the machine's fonts and browser build.
+- **Risks:** The paused clock means timer-driven UI is compared in its first state only. The phone-width `/admin/reports` footer can shift by a sub-pixel between runs.
+- **Rollback:** Revert this step's commit. Nothing runs in CI or production.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-09-25 Phase 1 screenshot baselines".
+
 ## 2026-09-25 — Central study-timer config; private-repo security policy
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-0-hygiene`, worked in the separate worktree `../py-labs-phase0` so the owner's checkout was not switched.
