@@ -25,16 +25,26 @@ describe("auth domain recovery and explicit OAuth ownership", () => {
     await auth.deletePhoneVerificationCodes(1);
     expect(await auth.findPhoneVerificationCode(1)).toBeUndefined();
   });
-  it("resets a security recovery window after expiry and replaces enrolled answers", async () => {
+  it("escalates security recovery locks until cleared and replaces enrolled answers", async () => {
     expect(await auth.securityRecoveryLockedUntil(2)).toBeNull();
     await auth.replaceSecurityQuestions(2, [{ questionKey: "first_school", answerHash: "one" }]);
     await auth.replaceSecurityQuestions(2, [{ questionKey: "private_word", answerHash: "two" }]);
     expect(await auth.listSecurityQuestions(2)).toEqual([{ questionKey: "private_word", answerHash: "two" }]);
-    for (let i = 0; i < 5; i += 1) await auth.countSecurityRecoveryFailure(2);
-    expect(await auth.securityRecoveryLockedUntil(2)).not.toBeNull();
-    fixture.sqlite.prepare("UPDATE security_recovery_limits SET window_started_at=0,locked_until=0 WHERE user_id=2").run();
-    expect(await auth.countSecurityRecoveryFailure(2)).toBe(false);
+    for (let i = 0; i < 4; i += 1) expect(await auth.countSecurityRecoveryFailure(2)).toBe(false);
+    const fifth = Date.now();
+    expect(await auth.countSecurityRecoveryFailure(2)).toBe(true);
+    expect(await auth.securityRecoveryLockedUntil(2)).toBeGreaterThanOrEqual(fifth + 15 * 60_000);
+    // An expired lock does not restore a fresh budget: the next wrong pair locks twice as long.
+    fixture.sqlite.prepare("UPDATE security_recovery_limits SET locked_until=0 WHERE user_id=2").run();
     expect(await auth.securityRecoveryLockedUntil(2)).toBeNull();
+    const sixth = Date.now();
+    expect(await auth.countSecurityRecoveryFailure(2)).toBe(true);
+    expect(await auth.securityRecoveryLockedUntil(2)).toBeGreaterThanOrEqual(sixth + 30 * 60_000);
+    for (let i = 0; i < 30; i += 1) await auth.countSecurityRecoveryFailure(2);
+    expect(await auth.securityRecoveryLockedUntil(2)).toBeLessThanOrEqual(Date.now() + 30 * 86_400_000);
+    await auth.clearSecurityRecoveryFailures(2);
+    expect(await auth.securityRecoveryLockedUntil(2)).toBeNull();
+    expect(await auth.countSecurityRecoveryFailure(2)).toBe(false);
     await auth.clearSecurityRecoveryFailures(2);
   });
   it("hands a pending recovery to the newest browser, binds approval to its reference and rejects replay", async () => {

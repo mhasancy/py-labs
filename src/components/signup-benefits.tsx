@@ -182,6 +182,8 @@ export function SignupBenefits({
     <div className="space-y-8" data-testid="signup-benefits">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {ACCOUNT_BENEFITS.map(({ icon: Icon, title, body }, i) => (
+          // float-up-1…9 are plain stagger classes in globals.css, not Tailwind utilities.
+          // eslint-disable-next-line shadcn/require-static-classes
           <Card key={title} className={`space-y-2 float-up float-up-${(i % 9) + 1}`}>
             <Icon size={20} className="text-primary" aria-hidden="true" />
             <h3 className="text-[0.95rem] font-semibold">{title}</h3>

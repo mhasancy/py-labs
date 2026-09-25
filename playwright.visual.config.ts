@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { defineConfig } from "@playwright/test";
 import base from "./playwright.config";
 
@@ -20,7 +21,9 @@ export default defineConfig({
     timeout: 60_000,
     // threshold 0.05 absorbs rasterisation noise (colour deltas up to ~13/255,
     // seen as 1-8/255 on text edges); any real colour or layout change still fails.
-    toHaveScreenshot: { animations: "disabled", caret: "hide", scale: "css", threshold: 0.05, maxDiffPixels: 0 },
+    // screenshot.css gives masked <time> stamps a fixed width, so a date that changes
+    // length between runs cannot shift the mask edge.
+    toHaveScreenshot: { animations: "disabled", caret: "hide", scale: "css", threshold: 0.05, maxDiffPixels: 0, stylePath: resolve("tests/visual/screenshot.css") },
   },
   use: {
     ...base.use,
