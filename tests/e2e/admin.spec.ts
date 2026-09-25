@@ -23,7 +23,9 @@ import {
 /** The row id encodes the user id, which the action test ids need. */
 async function rowIdFor(page: Page, text: string): Promise<string> {
   const row = page
-    .locator('[data-testid^="row-admin-user-"]')
+    // Only visible rows: a streamed page can leave React's hidden copy of the table
+    // (<div hidden id="S:n">) in the DOM, which learners never see.
+    .locator('[data-testid^="row-admin-user-"]:visible')
     .filter({ hasText: text });
   await expect(row).toHaveCount(1);
   const testId = await row.getAttribute("data-testid");
@@ -56,7 +58,7 @@ test("the console is closed to visitors and to learners", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: /You need an admin account/i }),
   ).toBeVisible();
-  await expect(page.locator('[data-testid^="row-admin-user-"]')).toHaveCount(0);
+  await expect(page.locator('[data-testid^="row-admin-user-"]:visible')).toHaveCount(0);
 
   // The same refusal has to hold on sub-pages, which carry the same
   // data by another route.
@@ -99,7 +101,7 @@ test("the console lists learners with their progress columns", async ({
   // Navigate to dedicated learners tab
   await page.goto("/admin/learners");
   const row = page
-    .locator('[data-testid^="row-admin-user-"]')
+    .locator('[data-testid^="row-admin-user-"]:visible')
     .filter({ hasText: name });
   await expect(row).toHaveCount(1);
   // A brand new learner: learner role, active, and nothing earned yet.
@@ -114,7 +116,7 @@ test("the console lists learners with their progress columns", async ({
   // than off whichever table comes first.
   const headers = page
     .locator("table")
-    .filter({ has: page.locator('[data-testid^="row-admin-user-"]') })
+    .filter({ has: page.locator('[data-testid^="row-admin-user-"]:visible') })
     .locator("thead th");
   await expect(headers).toHaveText([
     "SL",
@@ -143,9 +145,9 @@ test("the learner search narrows the table and says when nothing matches", async
 
   await page.getByTestId("input-user-search").fill(name);
   // The current directory filters its loaded page immediately in the browser.
-  await expect(page.locator('[data-testid^="row-admin-user-"]')).toHaveCount(1);
+  await expect(page.locator('[data-testid^="row-admin-user-"]:visible')).toHaveCount(1);
   await expect(
-    page.locator('[data-testid^="row-admin-user-"]').first(),
+    page.locator('[data-testid^="row-admin-user-"]:visible').first(),
   ).toContainText(name);
 
   await page.getByTestId("input-user-search").fill("zzz-nobody-zzz");
@@ -158,9 +160,9 @@ test("banning a learner locks them out, and unbanning lets them back in", async 
   const { username, name } = await makeLearner(page, "banned");
   const id = await rowIdFor(page, name);
 
-  await page.getByTestId(`button-active-${id}`).click();
+  await page.getByTestId(`button-active-${id}`).filter({ visible: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Ban Account", exact: true }).click();
-  await expect(page.getByTestId(`row-admin-user-${id}`)).toContainText(
+  await expect(page.getByTestId(`row-admin-user-${id}`).filter({ visible: true })).toContainText(
     "Banned",
   );
 
@@ -182,9 +184,9 @@ test("banning a learner locks them out, and unbanning lets them back in", async 
 
   await signInAsAdmin(page);
   await page.goto("/admin/learners");
-  await page.getByTestId(`button-active-${id}`).click();
+  await page.getByTestId(`button-active-${id}`).filter({ visible: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Unban Account", exact: true }).click();
-  await expect(page.getByTestId(`row-admin-user-${id}`)).toContainText(
+  await expect(page.getByTestId(`row-admin-user-${id}`).filter({ visible: true })).toContainText(
     "Active",
   );
 
@@ -197,17 +199,17 @@ test("signing a learner out of every device is confirmed first", async ({
 }) => {
   const { username, name } = await makeLearner(page, "revoked");
   const id = await rowIdFor(page, name);
-  const row = page.getByTestId(`row-admin-user-${id}`);
+  const row = page.getByTestId(`row-admin-user-${id}`).filter({ visible: true });
 
   // Dismissing the confirmation modal must leave the sessions alone.
-  await page.getByTestId(`button-revoke-${id}`).click();
+  await page.getByTestId(`button-revoke-${id}`).filter({ visible: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await expect(row).not.toContainText("Saved");
 
   // Confirming signs the learner out.
-  await page.getByTestId(`button-revoke-${id}`).click();
+  await page.getByTestId(`button-revoke-${id}`).filter({ visible: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("dialog").getByRole("button", { name: "Sign out" }).click();
   await expect(row).toContainText("Saved");
@@ -222,17 +224,17 @@ test("deleting a learner removes the account for good", async ({ page }) => {
   const id = await rowIdFor(page, name);
 
   // Dismissing the confirmation modal leaves the account untouched.
-  await page.getByTestId(`button-delete-${id}`).click();
+  await page.getByTestId(`button-delete-${id}`).filter({ visible: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByRole("dialog")).not.toBeVisible();
-  await expect(page.getByTestId(`row-admin-user-${id}`)).toBeVisible();
+  await expect(page.getByTestId(`row-admin-user-${id}`).filter({ visible: true })).toBeVisible();
 
   // Confirming permanently removes the account.
-  await page.getByTestId(`button-delete-${id}`).click();
+  await page.getByTestId(`button-delete-${id}`).filter({ visible: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("dialog").getByRole("button", { name: "Delete Account" }).click();
-  await expect(page.getByTestId(`row-admin-user-${id}`)).toHaveCount(0);
+  await expect(page.getByTestId(`row-admin-user-${id}`).filter({ visible: true })).toHaveCount(0);
 
   await signOut(page);
   await page.goto("/signin");
@@ -250,20 +252,20 @@ test("an admin cannot ban, delete or lock out their own account", async ({
   await signInAsAdmin(page);
   await page.goto("/admin/learners");
   const id = await rowIdFor(page, ADMIN.email);
-  const row = page.getByTestId(`row-admin-user-${id}`);
+  const row = page.getByTestId(`row-admin-user-${id}`).filter({ visible: true });
 
   // With one admin seeded, these guards prevent lockout.
-  await page.getByTestId(`button-active-${id}`).click();
+  await page.getByTestId(`button-active-${id}`).filter({ visible: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: /Ban Account/i }).click();
   await expect(row).toContainText(/cannot disable your own account/i);
 
-  await page.getByTestId(`button-revoke-${id}`).click();
+  await page.getByTestId(`button-revoke-${id}`).filter({ visible: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Sign out" }).click();
   await expect(row).toContainText(
     /cannot sign out every session for your own account/i,
   );
 
-  await page.getByTestId(`button-delete-${id}`).click();
+  await page.getByTestId(`button-delete-${id}`).filter({ visible: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete Account" }).click();
   await expect(row).toContainText(/cannot delete your own account/i);
 
@@ -279,7 +281,7 @@ test("a learner detail page gathers everything known about one account", async (
   const { username, name } = await makeLearner(page, "detail");
   const id = await rowIdFor(page, name);
 
-  await page.getByTestId(`link-admin-user-${id}`).click();
+  await page.getByTestId(`link-admin-user-${id}`).filter({ visible: true }).click();
   await expect(page).toHaveURL(new RegExp(`/admin/users/${id}$`));
 
   // The detail page is the one place the username is shown, next to the email.
