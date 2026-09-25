@@ -36,7 +36,7 @@ A comprehensive architectural, operational, and development guide for PyLabs —
 | Cloudflare D1 Database             |  | Cloudflare R2 Storage                     |
 |                                    |  |                                           |
 | - Primary SQLite DB Binding        |  | - Private Bucket for Cloud Drive files    |
-| - Migrations 0001–0025             |  | - 10 MiB per file / 100 MiB per user cap  |
+| - Migrations 0001–0027             |  | - 10 MiB per file / 100 MiB per user cap  |
 | - Read Sessions Replication        |  | - 56 Approved File Extensions             |
 | - Indexed XP & Spaced Review State |  | - Authenticated Range & Download Handlers |
 +------------------------------------+  +-------------------------------------------+
@@ -48,7 +48,7 @@ A comprehensive architectural, operational, and development guide for PyLabs —
 
 ### Required Software
 - **Node.js**: v24.x (Active LTS)
-- **Package Manager**: `pnpm` v11.19.0+ (`corepack enable pnpm`)
+- **Package Manager**: `pnpm` at the version pinned in `package.json#packageManager` (`corepack enable pnpm`)
 - **Python**: 3.10+ (for security scanning scripts)
 - **Wrangler**: Installed via devDependencies for Cloudflare interaction
 
@@ -122,6 +122,8 @@ The database layer runs on Cloudflare D1 in production and `better-sqlite3` in l
 | `0023` | `force_name_change.sql` | Adds the `users.force_name_change` moderation flag |
 | `0024` | `first_attempt_quiz_xp.sql` | Quiz XP from first-attempt receipts (+2/−2 floored 0, +10 first perfect) |
 | `0025` | `performance_indexes_2.sql` | Covering indexes for admin directory, leaderboard rank, file listings |
+| `0026` | `drop_progress_backups.sql` | Drops the 0022 `backup_*` tables that account erasure never reached (irreversible; audit F007) |
+| `0027` | `xp_ledger_completeness.sql` | Ledger events for quiz receipts and lesson completion; backfilled `other_xp` counter for the leaderboard (audit F016) |
 
 ---
 
@@ -149,11 +151,11 @@ The database layer runs on Cloudflare D1 in production and `better-sqlite3` in l
   - Floating accessibility button docked with iOS safe-area support.
 
 ### C. Feedback & Telemetry Engine
-- **Submission**: Captures message text, optional screenshot image (JPEG/PNG/WebP data URL up to 1.6MB), and diagnostic telemetry:
-  - Operating System, Browser, Device category
-  - Viewport dimensions and screen resolution
-  - Page URL and User Timezone
-  - Client IP address and Country/City/Region via Cloudflare edge headers
+- **Submission**: Captures message text (up to 2,000 characters), an optional JPEG screenshot (up to 384 KiB and 1600×1600 pixels; the server rejects other formats and strips metadata segments such as EXIF), and diagnostic telemetry:
+  - Operating system, browser and device category, derived from the user agent
+  - Viewport dimensions and browser language
+  - Page route shape only: IDs and slugs become `:item`; origin, query and hash are dropped
+  - Client IP address from `CF-Connecting-IP` (no geolocation fields are stored)
 - **Moderation UI**: `/admin/feedback` displays responsive screenshot thumbnails with click-to-zoom modal dialogs and full telemetry bars.
 - **Lifecycle**: Unsaved feedback and screenshots are retained for at most 30 days and purged by the hourly background sweeper.
 
@@ -193,14 +195,16 @@ pnpm verify:bundle
 1. **Verify Wrangler Configuration**: Inspect `wrangler.jsonc` bindings for `DB` (D1), `BUCKET` (R2), `ASSETS`, and environment variables.
 2. **Apply Outstanding Migrations**:
    ```bash
-   pnpm db:migrate:prod
+   pnpm db:migrate:d1
    ```
-3. **Deploy Application Worker**:
+3. **Deploy the Runner Worker** (installs and verifies the pinned Pyodide assets, builds, then deploys `runner/`):
+   ```bash
+   pnpm runner:deploy
+   ```
+4. **Deploy Application Worker** in the same change window:
    ```bash
    pnpm deploy:cf
    ```
-4. **Deploy Runner Assets**:
-   Deploy `public/python-runner.html` and Pyodide WebAssembly bundles to the runner origin worker.
 5. **Verify Production Health**:
    - Access `https://mahadi.net/api/health` for liveness and readiness signals.
    - Test sign-in, Python execution, drive uploads, and feedback submission.

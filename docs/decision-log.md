@@ -1,4 +1,4 @@
-> Historical planning/decision record. Version claims and verification counts below refer to the recorded earlier snapshot, not the v1.7 release. Current authority is [AGENTS.md](../AGENTS.md), [SECURITY_AUDIT_SUMMARY.md](SECURITY_AUDIT_SUMMARY.md) and [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md).
+> D-01–D-13 are a historical planning snapshot: their version claims, verification counts and statuses refer to that earlier snapshot, not the current release. D-14 onward are current owner decisions from the [2026-09-24 audit](audit/production-readiness-audit-2026-09-24.md). Other current authority is [AGENTS.md](../AGENTS.md), [SECURITY_AUDIT_SUMMARY.md](SECURITY_AUDIT_SUMMARY.md) and [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md).
 
 # Decision Log
 

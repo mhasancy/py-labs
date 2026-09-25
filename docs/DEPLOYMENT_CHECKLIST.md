@@ -2,7 +2,7 @@
 
 This checklist is the operator's acceptance record for the P0/P1 security implementation, all 12 P2 engineering areas, and the v1.9.0 multi-device, legal, and operational enhancements. The repository does not provision your account, rotate live credentials, certify WCAG/legal conformance or establish 10,000-user capacity. Link each completed gate to actual evidence. Current measured results belong in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md).
 
-The configured production Worker/domain/database retain the original `pylabs` / `mahadi.net` / `mahadi-labs` values. Confirm them against your account. Staging has deliberate placeholders; preflight must reject those until the separate resources and exact origins are provisioned. Apply **migrations through 0021 before starting the v1.9.0 app**. Both components retain **`pylabs-python-v3`** for continuing input. Deploy the runner and app in the same change window, then hard-reload clients; see [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md).
+The configured production Worker/domain/database retain the original `pylabs` / `mahadi.net` / `mahadi-labs` values. Confirm them against your account. Staging is configured as the separate `pylabs-staging` and `pylabs-python-runner-staging` Workers on `workers.dev` origins, with `mahadi-labs-staging` D1 and R2; confirm those against your account too. Apply **migrations through 0027 before starting the current app**. Both components retain **`pylabs-python-v3`** for continuing input. Deploy the runner and app in the same change window, then hard-reload clients; see [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md).
 
 ## v1.9.0 accessibility, legal, feedback & notification acceptance
 
@@ -20,7 +20,7 @@ The configured production Worker/domain/database retain the original `pylabs` / 
 - [ ] Verify feedback submission and admin moderation:
   - Submit feedback with screenshot and text from mobile and desktop.
   - In `/admin/feedback`, verify screenshot thumbnail displays naturally (no squishing/clipping) and opens modal preview on click.
-  - Verify bottom telemetry bar displays: Client IP (`cf-connecting-ip`), Location (City, Region, Country), Device category icon (Monitor/Smartphone/Tablet), OS · Browser, Screen resolution, Viewport size, Page URL, and Timezone.
+  - Verify the bottom telemetry bar displays: client IP (`cf-connecting-ip`), device category icon (Monitor/Smartphone/Tablet), device · OS · browser, viewport size and the page route shape. No location, screen resolution or timezone is collected.
 - [ ] Verify notification clean-slate:
   - Register a new test user; confirm unread notification bell shows 0 and notification list is clean.
 - [ ] Verify multi-device responsive layout:
@@ -72,7 +72,7 @@ The configured production Worker/domain/database retain the original `pylabs` / 
 
 - [ ] Review [SECURITY_AUDIT_SUMMARY.md](SECURITY_AUDIT_SUMMARY.md), [PERFORMANCE_IMPROVEMENTS.md](PERFORMANCE_IMPROVEMENTS.md), [COVERAGE_POLICY.md](COVERAGE_POLICY.md), [ACCESSIBILITY_REPORT.md](ACCESSIBILITY_REPORT.md) and this release's testing evidence. Record the reviewed commit and package hash.
 - [ ] Verify earlier credential rotation/session revocation actually happened. Follow [CREDENTIAL_ROTATION.md](CREDENTIAL_ROTATION.md) for missing or emergency actions; restrict the exposed original archive. Do not assume P0/P1 code changed live secrets.
-- [ ] Install Node 24 and pnpm 11.19.0; use `pnpm install --frozen-lockfile`. Configure `.env.local` only for local work. No secret/runtime data may enter Git or the ZIP.
+- [ ] Install Node 24 and the pnpm version pinned in `package.json#packageManager`; use `pnpm install --frozen-lockfile`. Configure `.env.local` only for local work. No secret/runtime data may enter Git or the ZIP.
 - [ ] Confirm the exact `ADMIN_EMAIL`, independent recovery/rate/health/Cron secrets, optional provider configuration and monitored `PRIVACY_CONTACT_EMAIL` or existing support fallback. Never deploy local fallback flags.
 - [ ] Run the full local gate sequence below and attach actual output. Resolve failures without lowering thresholds, widening exclusions or publishing fictitious route contracts.
 
@@ -111,8 +111,8 @@ pnpm release:check
 - [ ] Verify source/runner/editor integrity manifests, production and build CycloneDX inventories, high/critical advisory gates and full-history CI secret scanning. A ZIP-only scan cannot prove historical Git cleanliness.
 - [ ] Run `pnpm password:probe`; validate the chosen PBKDF2 work factor in hosted Workers under expected login bursts. Set matching target/attestation values only for a runtime-proven cost. Node timings alone do not validate Workers CPU.
 - [ ] Confirm application/running plan CPU, memory, invocation, D1 and R2 budgets. Inspect the actual 64 MiB uncompressed Worker upload report; `.open-next` total and emitted browser gzip totals are separate quantities. No bundle-size gate is a concurrency guarantee.
-- [ ] Provision separate staging Worker, runner, D1 and R2. Replace its database UUID and origin placeholders; set exact runner parent origins. Confirm the runner has no application bindings, credentials or network access to arbitrary package sources.
-- [ ] Preserve applied migrations 0001–0016. Rehearse outstanding migrations in order, including **0014_performance_indexes.sql**, **0015_summary_tables.sql**, **0016_read_budget.sql**, then **0017_quiz_xp_awards.sql**, on a production-sized synthetic copy. Measure backfill/constraint-validation time and row-read/write cost; verify foreign keys, original verified XP and summary/source consistency. Migration 0016 adds the playground counter and partial indexes; 0017 adds nullable immutable award receipts without reconstructing historical awards. Do not deploy new readers/writers before their migrations succeed.
+- [ ] Provision separate staging Worker, runner, D1 and R2. Confirm its database UUID and origins in `wrangler.jsonc` and `runner/wrangler.jsonc`; set exact runner parent origins. Confirm the runner has no application bindings, credentials or network access to arbitrary package sources.
+- [ ] Preserve applied migrations 0001–0016. Rehearse outstanding migrations in order, including **0014_performance_indexes.sql**, **0015_summary_tables.sql**, **0016_read_budget.sql**, then **0017_quiz_xp_awards.sql**, on a production-sized synthetic copy. Measure backfill/constraint-validation time and row-read/write cost; verify foreign keys, original verified XP and summary/source consistency. Migration 0016 adds the playground counter and partial indexes; 0017 adds nullable immutable award receipts without reconstructing historical awards. Do not deploy new readers/writers before their migrations succeed. Then apply 0018–0027 in order: 0022 resets progress and 0026 irreversibly drops the resulting `backup_*` tables (export them first only if an archive is wanted); 0027 backfills `other_xp` once. See [MIGRATION_ROLLBACK.md](MIGRATION_ROLLBACK.md).
 - [ ] Record consistent D1 export/Time Travel retention, previous hardened Worker version and matching R2 inventory/recovery copy. Rehearse restoring into separate restricted resources and replaying later deletion/revocation obligations.
 - [ ] Keep `STORAGE_PAUSED=true` during migration/reconciliation. Existing databases require verified real R2 inventory and billing before removing the baseline gate. Confirm no external writers or unrelated applications share this bucket.
 
@@ -145,7 +145,7 @@ pnpm deploy:cf:staging
 ## Monitoring and recovery gates
 
 - [ ] Configure native invocation logs/traces and safe request correlation. Verify secrets, callback queries, learner code/input and raw error bodies do not appear in collected outputs. Record actual provider retention/access and private source-map handling.
-- [ ] Create the external 60-second liveness monitor using [ALERTING_RULES.md](ALERTING_RULES.md) and its provider template. Resolve real approved recipients. Trigger three controlled staging failures and verify alert/recovery delivery. The GitHub monitor is a delayed five-minute fallback.
+- [ ] Create the external 60-second liveness monitor using [ALERTING_RULES.md](ALERTING_RULES.md) and its provider template. Resolve real approved recipients. Trigger three controlled staging failures and verify alert/recovery delivery. There is no scheduled GitHub monitor; `pnpm monitor` is a manual readiness probe.
 - [ ] Create dashboards for native request/error ratios, p95/p99, Worker CPU/memory, D1 row/query/primary distribution, R2 capacity/operations, provider failures, rate denials, cleanup age/dead letters and summary catch-up. Sampled logs are not complete denominator counts.
 - [ ] Record actual D1 Row Metrics for quiet, classroom and maintenance periods after migration 0016. Review [D1_READ_QUOTA_STATUS.md](D1_READ_QUOTA_STATUS.md): local query improvements are measured, but exact unread counts, rank, dismissed histories and background jobs retain variable costs. Five million free daily reads means rows scanned, not active learners or requests; do not infer hosted quota safety from the synthetic fixture.
 - [ ] Assign primary/backup on-call and incident commander. Rehearse [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md) and a compatible hardened Worker rollback; measure duration. Rehearse D1/R2 recovery separately with agreed RPO/RTO and deletion replay.
