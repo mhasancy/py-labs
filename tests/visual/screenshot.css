@@ -1,0 +1,11 @@
+/* Applied only while taking visual-test screenshots (playwright.visual.config.ts).
+ * <time> text is masked, but a masked box still grows or shrinks with the text
+ * ("Sep 9" vs "Sep 26", "Just now" vs "5m ago"), shifting pixels at its edge.
+ * A fixed width keeps the box identical between runs on different days. */
+time {
+  display: inline-block !important;
+  width: 20ch !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  vertical-align: bottom !important;
+}
