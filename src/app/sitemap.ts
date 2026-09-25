@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { CHEATSHEETS, LESSONS, MODULES, REFERENCE } from "@/content";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://mahadi.net";
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://pylabs.mahadi.net";
   const lastModified = new Date();
 
   // Static core routes

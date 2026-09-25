@@ -6,26 +6,26 @@
 
 ## Docs
 
-- Platform guide: https://mahadi.net/docs
-- Course outline: https://mahadi.net/course
-- Quizzes and exams: https://mahadi.net/quizzes
-- Python reference: https://mahadi.net/reference
-- Cheat sheets: https://mahadi.net/cheatsheets
-- Leaderboard: https://mahadi.net/leaderboard
-- Full sitemap: https://mahadi.net/sitemap.xml
+- Platform guide: https://pylabs.mahadi.net/docs
+- Course outline: https://pylabs.mahadi.net/course
+- Quizzes and exams: https://pylabs.mahadi.net/quizzes
+- Python reference: https://pylabs.mahadi.net/reference
+- Cheat sheets: https://pylabs.mahadi.net/cheatsheets
+- Leaderboard: https://pylabs.mahadi.net/leaderboard
+- Full sitemap: https://pylabs.mahadi.net/sitemap.xml
 
 ## Practice
 
-- Coding practice: https://mahadi.net/practice
-- Python playground: https://mahadi.net/playground
-- Spaced review: https://mahadi.net/review
-- Flashcards: https://mahadi.net/flashcards
+- Coding practice: https://pylabs.mahadi.net/practice
+- Python playground: https://pylabs.mahadi.net/playground
+- Spaced review: https://pylabs.mahadi.net/review
+- Flashcards: https://pylabs.mahadi.net/flashcards
 
 ## Policies
 
-- Privacy policy: https://mahadi.net/privacy
-- Terms of service: https://mahadi.net/terms
-- Certificate verification: https://mahadi.net/certificate/verify
+- Privacy policy: https://pylabs.mahadi.net/privacy
+- Terms of service: https://pylabs.mahadi.net/terms
+- Certificate verification: https://pylabs.mahadi.net/certificate/verify
 
 ## Notes
 

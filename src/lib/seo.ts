@@ -6,7 +6,7 @@
  */
 
 /** Fallback origin when the configured app URL is unavailable (tests). */
-export const FALLBACK_APP_URL = "https://mahadi.net";
+export const FALLBACK_APP_URL = "https://pylabs.mahadi.net";
 
 /**
  * Builds the canonical URL for an in-app path: strips querystrings/hashes and
