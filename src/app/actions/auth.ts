@@ -37,6 +37,7 @@ import {
   getUserByUsername,
   setUserProfile,
   setUserPhone,
+  setForceNameChange,
 } from "@/db/queries/users";
 import {
   verifiedPhoneBelongsToAnother,
@@ -61,7 +62,6 @@ import {
   deleteSessionsForUser,
 } from "@/db/queries/auth";
 import { deleteOtherSessionsForUser } from "@/db/queries/sessions";
-import { rawRun } from "@/db/client";
 import {
   logActivity,
 } from "@/db/queries/learning";
@@ -471,7 +471,7 @@ export async function updateMyProfile(
   }
 
   await setUserProfile(me.id, { name, school: school || null });
-  await rawRun("UPDATE users SET force_name_change = 0 WHERE id = ?", me.id);
+  await setForceNameChange(me.id, false);
   await logActivity(me.id, "profile-change", school ? `${name} · ${school}` : name);
   revalidatePath("/account");
   revalidatePath("/dashboard");

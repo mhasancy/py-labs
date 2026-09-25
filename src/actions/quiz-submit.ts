@@ -6,8 +6,7 @@ import type { AssessmentScope, AssessmentResult, IssuedAssessment } from "@/lib/
 import type { ActionResult } from "@/lib/scoring";
 import { revalidatePath } from "next/cache";
 import { invalidateLeaderboardCache, progressSnapshot } from "@/db/queries/analytics";
-import { syncAchievements } from "@/db/queries/learning";
-import { rawGet } from "@/db/client";
+import { isLessonCompleted, syncAchievements } from "@/db/queries/learning";
 import { getModule, MODULES, exerciseIdsForModule } from "@/content";
 
 export async function beginQuiz(scope:AssessmentScope,targetId:string):Promise<ActionResult<IssuedAssessment>> {
@@ -15,12 +14,7 @@ export async function beginQuiz(scope:AssessmentScope,targetId:string):Promise<A
   if(!user) return {ok:false,message:"Sign in to save an assessment."};
   if(!await enforceRateLimit("learning", String(user.id))) return {ok:false,message:"Too many learning updates. Please try again later."};
   if (scope === "lesson") {
-    const progress = await rawGet<{ completed: number }>(
-      "SELECT completed FROM lesson_progress WHERE user_id = ? AND lesson_id = ?",
-      user.id,
-      targetId,
-    );
-    if (!progress || progress.completed !== 1) {
+    if (!await isLessonCompleted(user.id, targetId)) {
       return { ok: false, message: "You must complete the lesson before attempting its quiz." };
     }
   } else if (scope === "module") {

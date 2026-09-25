@@ -7,10 +7,9 @@
  */
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/scoring";
-import { setUserRole, setUserActive, deleteUser, getUserById, getUserByUsername, getUserByIdentity, setUserUsername, setUserName } from "@/db/queries/users";
-import { deleteFileRow, getFile, fileIsSharedWithAdmin, listFiles } from "@/db/queries/files";
+import { setUserRole, setUserActive, deleteUser, getUserById, getUserByUsername, getUserByIdentity, setUserUsername, setUserName, setForceNameChange } from "@/db/queries/users";
+import { deleteFileRow, getFile, fileIsSharedWithAdmin, listFiles, liftFileQuarantine } from "@/db/queries/files";
 import { deleteFileWithReconciliation } from "@/lib/storage-accounting";
-import { rawRun } from "@/db/client";
 import { deleteSessionsForUser } from "@/db/queries/auth";
 import { logActivity } from "@/db/queries/learning";
 import { approveAdminRecoveryRequest, rejectAdminRecoveryRequest } from "@/db/queries/auth";
@@ -181,7 +180,7 @@ export async function adminLiftQuarantine(fileId: number): Promise<ActionResult>
     return { ok: false, message: "File not found." };
   }
 
-  await rawRun("UPDATE files SET quarantined = 0, version = version + 1 WHERE id = ?", fileId);
+  await liftFileQuarantine(fileId);
   await logActivity(me.id, "admin-file-quarantine-lifted", `file ${fileId} (${file.name}) quarantine lifted`);
   revalidatePath("/admin/reports");
   revalidatePath("/admin/files");
@@ -511,11 +510,7 @@ export async function adminToggleForceNameChange(
     return { ok: false, message: "That user no longer exists.", forced: !force };
   }
 
-  await rawRun(
-    "UPDATE users SET force_name_change = ? WHERE id = ?",
-    force ? 1 : 0,
-    userId,
-  );
+  await setForceNameChange(userId, force);
 
   await logActivity(
     me.id,
