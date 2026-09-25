@@ -55,6 +55,16 @@ Template:
 - **Rollback:** Revert this branch's commit. No data or migration change.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "Phase 4".
 
+## 2026-09-26 — Phase 3 wrap-up on staging
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-3-evidence` from `production-hardening` at `df478d3`, worktree `../py-labs-phase0`.
+- **Goal:** Finish Phase 3 with staging as the deploy target, as the owner asked, and load a copy of current production data into staging for the owner to review.
+- **Files changed:** `docs/TESTING_EVIDENCE.md` (Phase 3 staging addendum), this entry; a Wrangler 4.141.0 bump found uncommitted in the worktree was committed and then reverted, because CI's one-day release-age guard rejects it. Outside the repository: `F:\production build\staging-copy\` holds the staging wipe script, the import builder and the generated import file (learner data, to be deleted after review).
+- **Rationale:** The raw D1 export cannot be imported as-is (parent tables after children, statements over D1's limit), so the copy is rebuilt from the export rather than edited by hand. Staging only: every write named `mahadi-labs-staging` with `--env staging`.
+- **Risks:** Staging now holds real learner data on a public `workers.dev` URL until the owner deletes it; learners' real passwords work there. Copied sessions and codes were deleted.
+- **Rollback:** Run `wipe-staging.sql` against `mahadi-labs-staging`, then `wrangler d1 migrations apply mahadi-labs-staging --remote --env staging`. Revert this commit for the docs.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "Phase 3 on staging".
+
 ## 2026-09-26 — Phase 3: alerting and critical E2E in CI
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-3-observability` from `production-hardening` after the Phase 2 merge (PR #13), worktree `../py-labs-phase0`.
