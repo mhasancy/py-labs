@@ -24,6 +24,8 @@ Run the gates that match your change. The full list is in AGENTS.md, [Release an
 | Dependencies | `pnpm sbom:generate`; see [dependency management](../docs/DEPENDENCY_MANAGEMENT.md) | No |
 | Source release | `pnpm release`, then inspect the ZIP | No |
 
+`wrangler types` also reads local `.env*` files, so with a `.env.local` present `pnpm cf:types:check` reports drift that CI does not see, and `pnpm cf:types` would write your local variable names into `cloudflare-env.d.ts`. Run both with `CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false` set.
+
 `pnpm test:coverage:check` runs the whole Vitest suite with the coverage thresholds. While iterating, scope a run with `pnpm test <path>`. Commands that share `.next` or `.open-next` must run sequentially.
 
 ## Branches and pull requests
