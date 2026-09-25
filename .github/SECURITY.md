@@ -74,6 +74,7 @@ Source controls are in place; these operator steps are not. Record each result i
 - [ ] Keep private vulnerability reporting enabled.
 - [ ] Confirm branch protection on `production-hardening` requires a pull request and the CI `verify` and `secrets` checks before merging.
 - [ ] Finish the F001 history purge: collaborators re-clone, and GitHub Support purges cached pull-request refs ([audit tracker](../docs/audit/production-readiness-audit-2026-09-24.md)).
+- [ ] Triage the 49 historical secret-scan findings recorded in [TESTING_EVIDENCE.md](../docs/TESTING_EVIDENCE.md), including confirming the production admin password is not the old seed default, then make the CI history scan blocking again (remove its `continue-on-error`).
 - [ ] Run the hosted PBKDF2 probe and record it (F009, [decision D-15](../docs/decision-log.md)).
 - [ ] Apply migrations 0026 and 0027 to production D1. 0026 irreversibly drops the `backup_*` tables; export them first only if an archive is wanted.
 - [ ] Run the read-only certificate review in the audit tracker after the release carrying the F003 fix.
