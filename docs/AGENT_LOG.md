@@ -25,6 +25,16 @@ Template:
 
 ---
 
+## 2026-09-26 — Default branch `main`, repository `py-labs`
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-4-ui`.
+- **Goal:** The owner is renaming the repository to `py-labs` and the default branch `production-hardening` to `main`.
+- **Files changed:** `.github/workflows/ci.yml` (push trigger `main` only), `.github/CONTRIBUTING.md`, `.github/SECURITY.md`, `README.md`, `docs/DEPENDENCY_MANAGEMENT.md`. Older log entries, the audit and test evidence keep the old name as history.
+- **Rationale:** The rename itself happens on GitHub, which redirects the old repository URL and retargets open pull requests; only files that describe the current workflow change.
+- **Risks:** Until the branch is renamed on GitHub, pushes to `production-hardening` no longer trigger CI (pull requests still do).
+- **Rollback:** Revert this commit and rename the branch back on GitHub.
+- **Evidence:** None; configuration and wording only.
+
 ## 2026-09-26 — Phase 4: phone width, header spacer, contrast, focus rings, type scale
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-4-ui` from `production-hardening` at `df478d3` (PR #14 merge), worktree `../py-labs-phase0`.

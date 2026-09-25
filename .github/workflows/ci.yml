@@ -3,9 +3,8 @@ name: CI
 on:
   pull_request:
   push:
-    # production-hardening is the deployed default branch; main is kept for
-    # compatibility if the default branch is renamed.
-    branches: [production-hardening, main]
+    # main is the deployed default branch.
+    branches: [main]
   # Weekly run on the default branch so the dependency audit and the full-history
   # secret scan still happen when nothing is pushed (Mondays 03:17 UTC).
   schedule:
