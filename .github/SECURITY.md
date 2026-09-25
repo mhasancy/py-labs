@@ -11,9 +11,9 @@ Fixes land on `production-hardening`. Never roll back to the audited pre-hardeni
 
 ## Reporting a vulnerability
 
-Report privately through GitHub private vulnerability reporting: open this repository's **Security** tab and choose **Report a vulnerability**. Do not open a public issue, pull request or discussion that describes the problem.
+This repository is private. If you have access to it, report privately to the owner, [@mhasancy](https://github.com/mhasancy), directly; never in an issue, pull request or commit message. Anyone else uses the WhatsApp support channel on the site's Privacy page and says it is a security report. Do not describe the problem anywhere public.
 
-Private vulnerability reporting is a repository setting. The repository owner must keep it enabled in the repository's security settings; if the button is missing, it has been switched off. In that case, open a public issue that says only that you need a private channel, with no details.
+GitHub's private vulnerability reporting button only exists on public repositories. If this repository is ever made public, enable it and make it the reporting channel.
 
 Include what you can:
 
@@ -28,9 +28,9 @@ Test against your own local setup. Do not run load, fuzzing or account-access te
 
 These are intentions, not a service-level agreement:
 
-- an acknowledgement in the advisory thread, and updates there as the report is triaged;
-- a fix through a normal pull request that passes CI, with the advisory published after the fix is deployed;
-- credit in the advisory if you want it.
+- an acknowledgement, and updates as the report is triaged;
+- a fix through a normal pull request that passes CI;
+- credit if you want it.
 
 ## Threat model summary
 
@@ -71,8 +71,7 @@ The binding rules are in [AGENTS.md](../AGENTS.md). This summary maps them to wh
 
 Source controls are in place; these operator steps are not. Record each result in the [deployment checklist](../docs/DEPLOYMENT_CHECKLIST.md), which holds the complete acceptance list.
 
-- [ ] Keep private vulnerability reporting enabled.
-- [ ] Confirm branch protection on `production-hardening` requires a pull request and the CI `verify` and `secrets` checks before merging.
+- [ ] Merge into `production-hardening` only through a pull request whose CI `verify` and `secrets` checks are green. GitHub Free does not enforce branch protection on private repositories, so this is a working rule, not a setting; enable a protection rule if the repository moves to a paid plan or becomes public.
 - [ ] Finish the F001 history purge: collaborators re-clone, and GitHub Support purges cached pull-request refs ([audit tracker](../docs/audit/production-readiness-audit-2026-09-24.md)).
 - [ ] Triage the 49 historical secret-scan findings recorded in [TESTING_EVIDENCE.md](../docs/TESTING_EVIDENCE.md), including confirming the production admin password is not the old seed default, then make the CI history scan blocking again (remove its `continue-on-error`).
 - [ ] Run the hosted PBKDF2 probe and record it (F009, [decision D-15](../docs/decision-log.md)).

@@ -23,6 +23,7 @@ import { XpTimerBanner } from "@/components/xp-timer-banner";
 import { emitXpToast } from "@/components/xp-toast";
 import type { ClientExercise } from "@/lib/exercise-projection";
 import type { PublicQuestion } from "@/lib/assessment-contract";
+import { lessonRequiredSeconds, lessonStudyMinutes } from "@/lib/xp/study-time";
 
 type Props = {
   lessonId: string;
@@ -117,9 +118,8 @@ export function LessonClient({
     };
   }, [lessonId]);
 
-  const effectiveMinutes = Math.max(1, Math.ceil((requiredMinutes ?? 5) * 0.9));
-  // Cap at 3 minutes (180s) max for development
-  const requiredSeconds = Math.min(effectiveMinutes * 60, 180);
+  const lessonXp = lessonStudyMinutes(requiredMinutes);
+  const requiredSeconds = lessonRequiredSeconds(requiredMinutes);
   const {
     progressPercent,
     isCompleted: timerCompleted,
@@ -307,7 +307,7 @@ export function LessonClient({
             </div>
             <p className="mt-1 text-sm text-muted-fg">
               {done
-                ? `Saved to your progress. You earned ${effectiveMinutes} XP for this lesson.`
+                ? `Saved to your progress. You earned ${lessonXp} XP for this lesson.`
                 : signedIn
                   ? !timerCompleted
                     ? `Study for ${formattedRequired} active time to unlock completion.`
@@ -327,7 +327,7 @@ export function LessonClient({
                 ? "Saving…"
                 : !timerCompleted
                 ? `Study ${formattedRequired} (${formattedActive})`
-                : `Mark lesson complete (+${effectiveMinutes} XP)`}
+                : `Mark lesson complete (+${lessonXp} XP)`}
             </Button>
           ) : (
             <ButtonLink
