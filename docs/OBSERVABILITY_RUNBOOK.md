@@ -18,7 +18,7 @@ The repository supplies instrumentation, health endpoints, a maintenance handler
 
 ## Operator-run readiness probe
 
-There is no scheduled monitor workflow; `.github/workflows/ci.yml` is the only workflow and it never calls a deployed origin. `pnpm monitor` runs `node script/monitor.mjs` with `MONITOR_URL` set to the deployed HTTPS app origin and `HEALTH_CHECK_TOKEN` in the operator's environment.
+`.github/workflows/monitor.yml` runs this probe every two hours against `https://mahadi.net` (override with the repository variable `MONITOR_URL`) once the repository secret `HEALTH_CHECK_TOKEN` holds the deployed readiness token; without it the job only warns. A failed scheduled run makes GitHub email the repository owner, which is the only alert delivery this repository provides; confirm that email arrives with one deliberate failure. Readiness is also degraded by 25 or more `server_error` reports in the last 15 minutes, so an error burst fails the probe; the two-hourly schedule samples, it does not watch continuously. `pnpm monitor` runs `node script/monitor.mjs` with `MONITOR_URL` set to the deployed HTTPS app origin and `HEALTH_CHECK_TOKEN` in the operator's environment.
 
 It makes three authenticated readiness requests and exits nonzero if at least two fail, or all three take more than three seconds. The script checks readiness and latency; it does not evaluate every capacity/backlog field returned by readiness. Run it by hand or from a scheduler the operator controls, and test that its failures reach the responsible operator.
 

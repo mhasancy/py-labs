@@ -1,0 +1,33 @@
+name: Monitor
+
+# Probes the deployed app's protected readiness check every two hours
+# (script/monitor.mjs: 3 attempts; fails on 2 failures or all slower than 3s).
+# Readiness is degraded by storage-cleanup trouble or 25+ server errors in
+# 15 minutes. A failed scheduled run makes GitHub email the repository owner,
+# which is the alert. Two-hourly keeps it near 360 of the 2,000 free private-repo
+# minutes a month; run it by hand from the Actions tab any time.
+on:
+  schedule:
+    - cron: '41 */2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      MONITOR_URL: ${{ vars.MONITOR_URL || 'https://mahadi.net' }}
+      HEALTH_CHECK_TOKEN: ${{ secrets.HEALTH_CHECK_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: script/monitor.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - if: env.HEALTH_CHECK_TOKEN == ''
+        run: echo "::warning::HEALTH_CHECK_TOKEN repository secret is not set; skipping the probe."
+      - if: env.HEALTH_CHECK_TOKEN != ''
+        run: node script/monitor.mjs

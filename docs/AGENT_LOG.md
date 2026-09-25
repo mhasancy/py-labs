@@ -25,6 +25,17 @@ Template:
 
 ---
 
+## 2026-09-26 — Phase 3: alerting and critical E2E in CI
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-3-observability` from `production-hardening` after the Phase 2 merge (PR #13), worktree `../py-labs-phase0`.
+- **Goal:** Phase 3 of the approved plan: observability improvements and critical end-to-end tests running in CI.
+- **Files changed:** new `.github/workflows/monitor.yml` (two-hourly readiness probe with `script/monitor.mjs`; a failed scheduled run emails the owner); `src/app/api/health/route.ts` and `tests/health-route.test.ts` (25+ server errors in 15 minutes make readiness degraded); `.github/workflows/ci.yml` (new `e2e` job on pull requests, uploads failure traces for 7 days) and `package.json` (`test:e2e:critical`: security smoke, public, accounts, learning, admin and Drive specs, desktop); `docs/OBSERVABILITY_RUNBOOK.md`, `CHANGELOG.md`.
+- **Rationale:** Logging, request IDs, error hooks, browser error reports, Workers Logs and a protected readiness check already existed; nothing delivered an alert. A GitHub scheduled workflow is free and emails on failure, needing only one repository secret. Two-hourly keeps it near 360 of the 2,000 free private-repo minutes a month; E2E runs on pull requests only for the same reason. Playground and execution specs need the separate runner origin and stay local.
+  Also `tests/e2e/admin.spec.ts`: the first local runs failed intermittently because a streamed page sometimes leaves React's hidden segment (`<div hidden id="S:1">`, its `$RC` reveal script present with the correct nonce) at the end of `<body>` next to the rendered table, so learner rows and their buttons existed twice, once invisibly. Row, action-button and link lookups now match visible elements only; the learning test that executes Python is tagged `@python` and left out of the CI run because it needs the runner origin.
+- **Risks:** The probe samples every two hours, so a short outage can pass unseen. The threshold of 25 errors is a starting guess. The E2E subset has not run on Linux CI before; a first failure may be environmental. CI time per pull request grows by roughly the build plus the specs.
+- **Rollback:** Revert this phase's commits; delete the `HEALTH_CHECK_TOKEN` repository secret if added. No migration or stored-data change.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "Phase 3" once the gates have run.
+
 ## 2026-09-25 — Phase 2: independent security review and dependency upgrades
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-2-security` from `production-hardening` after the Phase 1 merge (PR #12), worktree `../py-labs-phase0`.
