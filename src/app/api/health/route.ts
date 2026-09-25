@@ -5,6 +5,10 @@ import { getOperationalMetrics } from "@/lib/operational-metrics";
 import { rawGet } from "@/db/client";
 import { logEvent, matchesSecret } from "@/lib/observability";
 
+// ponytail: fixed threshold over the 15-minute window the metrics table keeps;
+// make it a var if real traffic makes 25 either noisy or too quiet.
+const SERVER_ERROR_ALERT = 25;
+
 export const dynamic = "force-dynamic";
 
 const handleGET = async function GET(request: Request): Promise<Response> {
@@ -35,7 +39,9 @@ const handleGET = async function GET(request: Request): Promise<Response> {
     const metrics = await getOperationalMetrics();
     const storage = await rawGet<{ retainedBytes: number }>("SELECT retained_bytes AS retainedBytes FROM storage_accounts WHERE scope='global'");
     const cleanup = await rawGet<{ pending: number; failed: number; oldestDue: number | null }>("SELECT COUNT(*) AS pending, COALESCE(SUM(failed),0) AS failed, MIN(next_retry_at) AS oldestDue FROM (SELECT failed,next_retry_at FROM orphan_cleanup_queue WHERE reconciled=0 ORDER BY next_retry_at LIMIT 1000)");
-    const degraded = (cleanup?.failed ?? 0) > 0 || ((cleanup?.oldestDue ?? Date.now()) < Date.now() - 86_400_000) || (storage?.retainedBytes ?? 0) >= 9_310_000_000;
+    const serverErrors = metrics.reportsLast15Minutes.find((row) => row.event === "server_error")?.count ?? 0;
+    // A burst of failed requests makes the scheduled monitor alert, not just storage trouble.
+    const degraded = serverErrors >= SERVER_ERROR_ALERT || (cleanup?.failed ?? 0) > 0 || ((cleanup?.oldestDue ?? Date.now()) < Date.now() - 86_400_000) || (storage?.retainedBytes ?? 0) >= 9_310_000_000;
     return Response.json({ status: degraded ? "degraded" : "ok", ready: !degraded, checks: { d1: "ok", r2: "binding-present", environment: "ok" }, metrics, storage, cleanup }, { status: degraded ? 503 : 200, headers });
   } catch {
     logEvent("health.readiness_failed", { component: "database" }, "error");
