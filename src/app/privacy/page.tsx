@@ -42,7 +42,7 @@ export default function PrivacyPolicyPage() {
             <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Shield size={18} />
             </div>
-            <Badge tone="good" className="text-[10px] font-semibold">Guaranteed</Badge>
+            <Badge tone="good" className="text-3xs font-semibold">Guaranteed</Badge>
           </div>
           <h2 className="font-bold text-fg text-sm">No Data Selling</h2>
           <p className="text-xs text-muted-fg leading-relaxed">
@@ -55,7 +55,7 @@ export default function PrivacyPolicyPage() {
             <div className="flex size-9 items-center justify-center rounded-xl bg-good/10 text-good">
               <Cpu size={18} />
             </div>
-            <Badge tone="good" className="text-[10px] font-semibold">Local Pyodide</Badge>
+            <Badge tone="good" className="text-3xs font-semibold">Local Pyodide</Badge>
           </div>
           <h2 className="font-bold text-fg text-sm">Client-Side Execution</h2>
           <p className="text-xs text-muted-fg leading-relaxed">
@@ -68,7 +68,7 @@ export default function PrivacyPolicyPage() {
             <div className="flex size-9 items-center justify-center rounded-xl bg-warn/10 text-warn">
               <Lock size={18} />
             </div>
-            <Badge tone="neutral" className="text-[10px] font-semibold">Privacy First</Badge>
+            <Badge tone="neutral" className="text-3xs font-semibold">Privacy First</Badge>
           </div>
           <h2 className="font-bold text-fg text-sm">Optional Email</h2>
           <p className="text-xs text-muted-fg leading-relaxed">
@@ -246,9 +246,9 @@ export default function PrivacyPolicyPage() {
                 <span>What We Use (Essential &amp; Accessibility Only)</span>
               </div>
               <ul className="space-y-1.5 text-muted-fg leading-relaxed">
-                <li>• <strong>Session Cookie:</strong> Host-only, <kbd className="font-mono text-[11px]">Secure</kbd>, <kbd className="font-mono text-[11px]">HttpOnly</kbd>, <kbd className="font-mono text-[11px]">SameSite=Lax</kbd> token for authenticated access.</li>
-                <li>• <strong>Theme Preference:</strong> Stores your chosen theme (<kbd className="font-mono text-[11px]">light</kbd> or <kbd className="font-mono text-[11px]">dark</kbd>) locally.</li>
-                <li>• <strong>Accessibility &amp; Font Size:</strong> Stores your text zoom scaling factor in <kbd className="font-mono text-[11px]">localStorage</kbd> and syncs to your account so pages render at your preferred comfortable reading size.</li>
+                <li>• <strong>Session Cookie:</strong> Host-only, <kbd className="font-mono text-2xs">Secure</kbd>, <kbd className="font-mono text-2xs">HttpOnly</kbd>, <kbd className="font-mono text-2xs">SameSite=Lax</kbd> token for authenticated access.</li>
+                <li>• <strong>Theme Preference:</strong> Stores your chosen theme (<kbd className="font-mono text-2xs">light</kbd> or <kbd className="font-mono text-2xs">dark</kbd>) locally.</li>
+                <li>• <strong>Accessibility &amp; Font Size:</strong> Stores your text zoom scaling factor in <kbd className="font-mono text-2xs">localStorage</kbd> and syncs to your account so pages render at your preferred comfortable reading size.</li>
                 <li>• <strong>Sign-Out Invalidation:</strong> Signing out revokes tokens immediately; &quot;Sign out all devices&quot; revokes all bearer sessions.</li>
               </ul>
             </div>
@@ -330,7 +330,7 @@ export default function PrivacyPolicyPage() {
                 <span className="font-semibold text-fg flex items-center gap-1.5">
                   <Clock size={15} className="text-primary" /> 30-Day Feedback Purge
                 </span>
-                <Badge tone="neutral" className="text-[10px]">Hourly Sweeper</Badge>
+                <Badge tone="neutral" className="text-3xs">Hourly Sweeper</Badge>
               </div>
               <p className="text-muted-fg leading-relaxed">
                 User feedback submissions and attached screenshots are automatically deleted after 30 days by a scheduled background sweeper. Account-linked feedback is purged immediately upon account deletion.
@@ -342,7 +342,7 @@ export default function PrivacyPolicyPage() {
                 <span className="font-semibold text-fg flex items-center gap-1.5">
                   <Server size={15} className="text-primary" /> 7-Day Diagnostic Window
                 </span>
-                <Badge tone="neutral" className="text-[10px]">Anonymized</Badge>
+                <Badge tone="neutral" className="text-3xs">Anonymized</Badge>
               </div>
               <p className="text-muted-fg leading-relaxed">
                 Runtime failure event logs contain only anonymous release IDs and error types (no user code, inputs, or URLs) and automatically expire after 7 days.
@@ -354,7 +354,7 @@ export default function PrivacyPolicyPage() {
                 <span className="font-semibold text-fg flex items-center gap-1.5">
                   <Sparkles size={15} className="text-primary" /> Active Learning Records
                 </span>
-                <Badge tone="neutral" className="text-[10px]">Duration of Account</Badge>
+                <Badge tone="neutral" className="text-3xs">Duration of Account</Badge>
               </div>
               <p className="text-muted-fg leading-relaxed">
                 Progress records, earned XP, and certificates remain intact while your account is active. Public verification records show only recipient name, course, issue date, and hash.
@@ -366,7 +366,7 @@ export default function PrivacyPolicyPage() {
                 <span className="font-semibold text-fg flex items-center gap-1.5">
                   <Database size={15} className="text-primary" /> Backup Retention
                 </span>
-                <Badge tone="neutral" className="text-[10px]">Isolated Archive</Badge>
+                <Badge tone="neutral" className="text-3xs">Isolated Archive</Badge>
               </div>
               <p className="text-muted-fg leading-relaxed">
                 Database recovery snapshots expire under deployment retention policies. When a database restore is rehearsed, user erasure records are reapplied before making any restored database live.

@@ -756,13 +756,13 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             <>
               <Minimize2 size={14} />
               <span>Exit fullscreen</span>
-              <kbd className="hidden text-[10px] font-mono font-semibold bg-bg-subtle px-1.5 py-0.5 rounded border border-border/70 text-muted-fg sm:inline">Esc</kbd>
+              <kbd className="hidden text-3xs font-mono font-semibold bg-bg-subtle px-1.5 py-0.5 rounded border border-border/70 text-muted-fg sm:inline">Esc</kbd>
             </>
           ) : (
             <>
               <Maximize2 size={14} />
               <span>Fullscreen</span>
-              <kbd className="hidden text-[10px] font-mono font-semibold bg-bg-subtle px-1.5 py-0.5 rounded border border-border/70 text-muted-fg sm:inline">F</kbd>
+              <kbd className="hidden text-3xs font-mono font-semibold bg-bg-subtle px-1.5 py-0.5 rounded border border-border/70 text-muted-fg sm:inline">F</kbd>
             </>
           )}
         </Button>
@@ -840,7 +840,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
               {/* Save Status Badge */}
               {user ? (
                 <span
-                  className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full font-medium transition-colors ${
+                  className={`inline-flex items-center gap-1 text-3xs px-1.5 py-0.5 rounded-full font-medium transition-colors ${
                     saveStatus === "saving"
                       ? "text-warn bg-warn/10"
                       : saveStatus === "saved"
@@ -901,7 +901,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 <Minus size={13} />
               </Button>
               <span
-                className="min-w-9 border-x border-border px-1 text-center text-[11px] tabular-nums text-muted-fg"
+                className="min-w-9 border-x border-border px-1 text-center text-2xs tabular-nums text-muted-fg"
                 aria-live="polite"
                 data-testid="text-editor-font-size"
               >
@@ -976,7 +976,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             {/* Autosave Checkbox (Signed-in only) */}
             {user ? (
               <label
-                className="flex items-center gap-1.5 text-[11px] font-medium text-muted-fg hover:text-fg cursor-pointer select-none px-1.5 py-0.5 rounded hover:bg-bg-subtle transition-colors"
+                className="flex items-center gap-1.5 text-2xs font-medium text-muted-fg hover:text-fg cursor-pointer select-none px-1.5 py-0.5 rounded hover:bg-bg-subtle transition-colors"
                 title="Automatically save changes to Drive"
               >
                 <input
@@ -1148,7 +1148,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
               followOutputRef.current = terminal.scrollHeight - terminal.scrollTop - terminal.clientHeight <= 24;
             }}>
             {showPreviousOutput && output ? (
-              <div className="h-5 shrink-0 px-4 pt-1 text-[10px] text-muted-fg" data-testid="previous-output-label">
+              <div className="h-5 shrink-0 px-4 pt-1 text-3xs text-muted-fg" data-testid="previous-output-label">
                 {busy ? "Previous run’s output — waiting for new output" : "Previous run’s output"}
               </div>
             ) : null}
@@ -1264,7 +1264,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                     <Copy size={15} className="shrink-0" />
                     <span>Save as &ldquo;{duplicateInfo?.suggestedName}&rdquo;</span>
                   </span>
-                  <span className="text-[10px] font-bold text-primary bg-primary/15 px-2 py-0.5 rounded-full">
+                  <span className="text-3xs font-bold text-primary bg-primary/15 px-2 py-0.5 rounded-full">
                     Recommended
                   </span>
                 </div>
@@ -1404,12 +1404,12 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                             {f.name}
                           </span>
                           {isCurrent ? (
-                            <span className="text-[10px] bg-primary/15 text-primary px-1.5 rounded font-medium">
+                            <span className="text-3xs bg-primary/15 text-primary px-1.5 rounded font-medium">
                               Current
                             </span>
                           ) : null}
                         </div>
-                        <div className="mt-0.5 text-[11px] text-muted-fg">
+                        <div className="mt-0.5 text-2xs text-muted-fg">
                           {formatByteSize(f.size)} ·{" "}
                           <ClientDate stamp={f.createdAt} />
                         </div>

@@ -39,7 +39,7 @@ export default function TermsPage() {
             <div className="flex size-9 items-center justify-center rounded-xl bg-good/10 text-good">
               <CheckCircle size={18} />
             </div>
-            <Badge tone="good" className="text-[10px] font-semibold">Free Access</Badge>
+            <Badge tone="good" className="text-3xs font-semibold">Free Access</Badge>
           </div>
           <h2 className="font-bold text-fg text-sm">Free Education</h2>
           <p className="text-xs text-muted-fg leading-relaxed">
@@ -52,7 +52,7 @@ export default function TermsPage() {
             <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Scale size={18} />
             </div>
-            <Badge tone="primary" className="text-[10px] font-semibold">100% Yours</Badge>
+            <Badge tone="primary" className="text-3xs font-semibold">100% Yours</Badge>
           </div>
           <h2 className="font-bold text-fg text-sm">You Own Your Code</h2>
           <p className="text-xs text-muted-fg leading-relaxed">
@@ -65,7 +65,7 @@ export default function TermsPage() {
             <div className="flex size-9 items-center justify-center rounded-xl bg-warn/10 text-warn">
               <ShieldAlert size={18} />
             </div>
-            <Badge tone="neutral" className="text-[10px] font-semibold">Community Safety</Badge>
+            <Badge tone="neutral" className="text-3xs font-semibold">Community Safety</Badge>
           </div>
           <h2 className="font-bold text-fg text-sm">Fair &amp; Safe Use</h2>
           <p className="text-xs text-muted-fg leading-relaxed">
@@ -199,7 +199,7 @@ export default function TermsPage() {
                 <span className="font-semibold text-fg flex items-center gap-1.5">
                   <HardDrive size={15} className="text-primary" /> Capacity Limits
                 </span>
-                <Badge tone="neutral" className="text-[10px]">10 MiB / 100 MiB</Badge>
+                <Badge tone="neutral" className="text-3xs">10 MiB / 100 MiB</Badge>
               </div>
               <p className="text-muted-fg leading-relaxed">
                 Individual files are capped at 10 MiB. Each learner has a 100 MiB retained storage allowance covering active files, pending uploads, and items queued for deletion.
@@ -211,7 +211,7 @@ export default function TermsPage() {
                 <span className="font-semibold text-fg flex items-center gap-1.5">
                   <FileCode size={15} className="text-primary" /> Supported Formats
                 </span>
-                <Badge tone="good" className="text-[10px]">56 Extensions</Badge>
+                <Badge tone="good" className="text-3xs">56 Extensions</Badge>
               </div>
               <p className="text-muted-fg leading-relaxed">
                 Accepted types include Python scripts, notebooks, datasets (JSON/CSV), documents, web assets, and archives. Uploaded files are not scanned for malware; execute untrusted files with caution.
@@ -223,7 +223,7 @@ export default function TermsPage() {
                 <span className="font-semibold text-fg flex items-center gap-1.5">
                   <AlertTriangle size={15} className="text-warn" /> Prohibited Content
                 </span>
-                <Badge tone="warn" className="text-[10px]">Zero Tolerance</Badge>
+                <Badge tone="warn" className="text-3xs">Zero Tolerance</Badge>
               </div>
               <p className="text-muted-fg leading-relaxed">
                 You may not store or share malware, pirated code, copyrighted assets without authorization, or unlawful material. Abusive accounts may be throttled or suspended.
@@ -235,7 +235,7 @@ export default function TermsPage() {
                 <span className="font-semibold text-fg flex items-center gap-1.5">
                   <ShieldAlert size={15} className="text-primary" /> Moderation &amp; Sharing
                 </span>
-                <Badge tone="neutral" className="text-[10px]">Report System</Badge>
+                <Badge tone="neutral" className="text-3xs">Report System</Badge>
               </div>
               <p className="text-muted-fg leading-relaxed">
                 Shared files open in read-only mode for named recipients. Recipients can report inappropriate content; administrators may quarantine files or revoke sharing privileges upon review.

@@ -157,7 +157,7 @@ export function ActiveTimerBar() {
 
         {/* Center Content: live digital time inside squircle */}
         <span
-          className={`relative z-10 font-mono font-extrabold tracking-tight text-xs sm:text-[13px] leading-none tabular-nums ${
+          className={`relative z-10 font-mono font-extrabold tracking-tight text-xs sm:text-code leading-none tabular-nums ${
             timer.isPaused ? "text-warn animate-pulse" : "text-fg"
           }`}
         >
@@ -176,7 +176,7 @@ export function ActiveTimerBar() {
           {timer.label}
         </span>
         {timer.isPaused && (
-          <span className="inline-flex items-center gap-0.5 rounded bg-warn/15 px-1.5 py-0.5 text-[10px] font-semibold text-warn">
+          <span className="inline-flex items-center gap-0.5 rounded bg-warn/15 px-1.5 py-0.5 text-3xs font-semibold text-warn">
             <Pause size={10} className="mr-0.5" /> Paused
           </span>
         )}

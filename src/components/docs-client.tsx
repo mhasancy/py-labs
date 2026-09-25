@@ -163,11 +163,11 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                   key={m.mod}
                   className="rounded-lg border border-border/70 bg-card p-3 shadow-xs"
                 >
-                  <span className="text-[10px] font-bold tracking-wider text-primary uppercase">
+                  <span className="text-3xs font-bold tracking-wider text-primary uppercase">
                     {m.mod}
                   </span>
                   <h5 className="mt-0.5 text-xs font-semibold text-fg">{m.name}</h5>
-                  <p className="text-[11px] text-muted-fg">{m.lessons}</p>
+                  <p className="text-2xs text-muted-fg">{m.lessons}</p>
                 </div>
               ))}
             </div>
@@ -208,10 +208,10 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     <HardDrive size={16} className="text-primary" />
                     Cloud Saving &amp; Autosave
                   </h4>
-                  <Badge tone="good" className="text-[10px]">Cloud Sync</Badge>
+                  <Badge tone="good" className="text-3xs">Cloud Sync</Badge>
                 </div>
                 <p className="text-xs text-muted-fg leading-relaxed">
-                  Click <kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[11px] text-fg">Save</kbd> to store scripts into PyLabs Drive. Toggle <strong>Autosave</strong> to automatically back up your code after a 1.5-second typing pause.
+                  Click <kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-2xs text-fg">Save</kbd> to store scripts into PyLabs Drive. Toggle <strong>Autosave</strong> to automatically back up your code after a 1.5-second typing pause.
                 </p>
               </div>
 
@@ -221,7 +221,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     <ShieldCheck size={16} className="text-primary" />
                     Conflict &amp; Duplicate Protection
                   </h4>
-                  <Badge tone="neutral" className="text-[10px]">Version Safe</Badge>
+                  <Badge tone="neutral" className="text-3xs">Version Safe</Badge>
                 </div>
                 <p className="text-xs text-muted-fg leading-relaxed">
                   When saving an existing file, choose to overwrite with optimistic version checking or click <strong>Save a copy</strong> to create a new script branch without losing changes.
@@ -234,7 +234,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     <Keyboard size={16} className="text-primary" />
                     Interactive Console (input)
                   </h4>
-                  <Badge tone="neutral" className="text-[10px]">Live I/O</Badge>
+                  <Badge tone="neutral" className="text-3xs">Live I/O</Badge>
                 </div>
                 <p className="text-xs text-muted-fg leading-relaxed">
                   When your code calls <code>input(&quot;prompt&quot;)</code>, the terminal pauses execution and opens a responsive input prompt to accept user keystrokes in real time.
@@ -247,10 +247,10 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     <Code2 size={16} className="text-primary" />
                     Customizable Editor
                   </h4>
-                  <Badge tone="neutral" className="text-[10px]">UI Controls</Badge>
+                  <Badge tone="neutral" className="text-3xs">UI Controls</Badge>
                 </div>
                 <p className="text-xs text-muted-fg leading-relaxed">
-                  Scale editor typography with <kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[11px] text-fg">- 14px +</kbd> controls, and drag the central split divider to balance editor and console pane sizes.
+                  Scale editor typography with <kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-2xs text-fg">- 14px +</kbd> controls, and drag the central split divider to balance editor and console pane sizes.
                 </p>
               </div>
             </div>
@@ -280,7 +280,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     </div>
                     <div>
                       <h4 className="font-bold text-fg text-sm">29 Lesson Quizzes</h4>
-                      <p className="text-[11px] text-muted-fg">Tested after every lesson</p>
+                      <p className="text-2xs text-muted-fg">Tested after every lesson</p>
                     </div>
                   </div>
                   <Badge tone="good" className="text-xs font-semibold px-2 py-0.5">
@@ -290,38 +290,38 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
 
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2.5">
-                    <span className="text-[10px] uppercase font-bold tracking-wider text-muted-fg block">Time Budget</span>
+                    <span className="text-3xs uppercase font-bold tracking-wider text-muted-fg block">Time Budget</span>
                     <span className="font-semibold text-fg">30 sec / question</span>
                   </div>
                   <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2.5">
-                    <span className="text-[10px] uppercase font-bold tracking-wider text-muted-fg block">Prerequisite</span>
+                    <span className="text-3xs uppercase font-bold tracking-wider text-muted-fg block">Prerequisite</span>
                     <span className="font-semibold text-fg">Complete lesson timer</span>
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-semibold text-muted-fg uppercase tracking-wider block">Scoring Breakdown</span>
+                  <span className="text-2xs font-semibold text-muted-fg uppercase tracking-wider block">Scoring Breakdown</span>
                   <div className="grid grid-cols-3 gap-1.5 text-center text-xs">
                     <div className="rounded-lg border border-good/30 bg-good/5 p-2">
                       <span className="block font-bold text-good">+2 XP</span>
-                      <span className="text-[10px] text-muted-fg">Correct</span>
+                      <span className="text-3xs text-muted-fg">Correct</span>
                     </div>
                     <div className="rounded-lg border border-bad/30 bg-bad/5 p-2">
                       <span className="block font-bold text-bad">-2 XP</span>
-                      <span className="text-[10px] text-muted-fg">Incorrect</span>
+                      <span className="text-3xs text-muted-fg">Incorrect</span>
                     </div>
                     <div className="rounded-lg border border-primary/30 bg-primary/5 p-2">
                       <span className="block font-bold text-primary">+10 XP</span>
-                      <span className="text-[10px] text-muted-fg">Perfect Bonus</span>
+                      <span className="text-3xs text-muted-fg">Perfect Bonus</span>
                     </div>
                   </div>
                 </div>
 
-                <p className="text-[11px] text-muted-fg bg-bg-subtle/50 rounded-lg p-2.5 border border-border/50">
+                <p className="text-2xs text-muted-fg bg-bg-subtle/50 rounded-lg p-2.5 border border-border/50">
                   <strong className="text-fg">First attempt only:</strong> XP is awarded once, on your first completed attempt at each quiz or exam. Retakes are for practice.
                 </p>
 
-                <p className="text-[11px] text-muted-fg bg-bg-subtle/50 rounded-lg p-2.5 border border-border/50">
+                <p className="text-2xs text-muted-fg bg-bg-subtle/50 rounded-lg p-2.5 border border-border/50">
                   <strong className="text-fg">Auto-Submit:</strong> Quizzes automatically lock and grade on the server when the per-question countdown (30 seconds each) expires.
                 </p>
               </div>
@@ -335,7 +335,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     </div>
                     <div>
                       <h4 className="font-bold text-fg text-sm">Comprehensive Final Exam</h4>
-                      <p className="text-[11px] text-muted-fg">Official course certification</p>
+                      <p className="text-2xs text-muted-fg">Official course certification</p>
                     </div>
                   </div>
                   <Badge tone="primary" className="text-xs font-semibold px-2 py-0.5">
@@ -345,17 +345,17 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
 
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2.5">
-                    <span className="text-[10px] uppercase font-bold tracking-wider text-muted-fg block">Passing Grade</span>
+                    <span className="text-3xs uppercase font-bold tracking-wider text-muted-fg block">Passing Grade</span>
                     <span className="font-semibold text-fg">80% or Higher</span>
                   </div>
                   <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2.5">
-                    <span className="text-[10px] uppercase font-bold tracking-wider text-muted-fg block">Completion Award</span>
+                    <span className="text-3xs uppercase font-bold tracking-wider text-muted-fg block">Completion Award</span>
                     <span className="font-bold text-good">+50 XP Award</span>
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-semibold text-muted-fg uppercase tracking-wider block">Official Certificate Includes</span>
+                  <span className="text-2xs font-semibold text-muted-fg uppercase tracking-wider block">Official Certificate Includes</span>
                   <div className="rounded-lg border border-border/60 bg-bg-subtle/40 p-2.5 space-y-1 text-xs text-muted-fg">
                     <div className="flex items-center gap-2 text-fg">
                       <CheckCircle2 size={13} className="text-primary shrink-0" />
@@ -411,7 +411,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     <HardDrive size={16} className="text-primary" />
                     100 MiB Cloud Storage
                   </h4>
-                  <Badge tone="neutral" className="text-[10px]">10 MiB / file</Badge>
+                  <Badge tone="neutral" className="text-3xs">10 MiB / file</Badge>
                 </div>
                 <p className="text-xs text-muted-fg leading-relaxed">
                   Store Python scripts (<code>.py</code>), configuration files, text notes, JSON datasets, and reference documents securely up to your account allowance.
@@ -424,7 +424,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     <Play size={16} className="text-good" />
                     1-Click Playground Launch
                   </h4>
-                  <Badge tone="good" className="text-[10px]">Instant Run</Badge>
+                  <Badge tone="good" className="text-3xs">Instant Run</Badge>
                 </div>
                 <p className="text-xs text-muted-fg leading-relaxed">
                   Open any saved <code>.py</code> file directly into the Playground editor with one click to test, run, and continue coding without manual downloads.
@@ -437,7 +437,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     <ShieldCheck size={16} className="text-primary" />
                     Controlled File Sharing
                   </h4>
-                  <Badge tone="neutral" className="text-[10px]">Read-Only</Badge>
+                  <Badge tone="neutral" className="text-3xs">Read-Only</Badge>
                 </div>
                 <p className="text-xs text-muted-fg leading-relaxed">
                   Grant access to specific learners or share with the administrator. Shared files open in read-only mode, and recipients can clone them to their own Drive via <em>Save a copy</em>.
@@ -450,7 +450,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     <CheckCircle2 size={16} className="text-primary" />
                     Data Ownership &amp; Privacy
                   </h4>
-                  <Badge tone="neutral" className="text-[10px]">Self-Service</Badge>
+                  <Badge tone="neutral" className="text-3xs">Self-Service</Badge>
                 </div>
                 <p className="text-xs text-muted-fg leading-relaxed">
                   Download or delete your files at any time. File deletion instantly revokes access and queues underlying storage for automated garbage collection.
@@ -483,7 +483,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     </div>
                     <div>
                       <h4 className="font-bold text-fg text-sm">53 Coding Challenges</h4>
-                      <p className="text-[11px] text-muted-fg">Graded practice problems across all curriculum modules</p>
+                      <p className="text-2xs text-muted-fg">Graded practice problems across all curriculum modules</p>
                     </div>
                   </div>
                   <Badge tone="primary" className="text-xs font-semibold px-2 py-0.5">
@@ -492,22 +492,22 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-semibold text-muted-fg uppercase tracking-wider block">XP Award by Difficulty</span>
+                  <span className="text-2xs font-semibold text-muted-fg uppercase tracking-wider block">XP Award by Difficulty</span>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
                     <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2.5">
-                      <span className="text-[10px] text-muted-fg block">Easy</span>
+                      <span className="text-3xs text-muted-fg block">Easy</span>
                       <span className="font-bold text-good">+5 XP</span>
                     </div>
                     <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2.5">
-                      <span className="text-[10px] text-muted-fg block">Medium</span>
+                      <span className="text-3xs text-muted-fg block">Medium</span>
                       <span className="font-bold text-good">+10 XP</span>
                     </div>
                     <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2.5">
-                      <span className="text-[10px] text-muted-fg block">Hard</span>
+                      <span className="text-3xs text-muted-fg block">Hard</span>
                       <span className="font-bold text-good">+15 XP</span>
                     </div>
                     <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2.5">
-                      <span className="text-[10px] text-muted-fg block">Very Hard</span>
+                      <span className="text-3xs text-muted-fg block">Very Hard</span>
                       <span className="font-bold text-good">+20 XP</span>
                     </div>
                   </div>
@@ -539,7 +539,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                       </div>
                       <div>
                         <h4 className="font-bold text-fg text-sm">Worked Examples</h4>
-                        <p className="text-[11px] text-muted-fg">Interactive lesson demonstrations</p>
+                        <p className="text-2xs text-muted-fg">Interactive lesson demonstrations</p>
                       </div>
                     </div>
                     <Badge tone="good" className="text-xs font-semibold px-2 py-0.5">
@@ -553,7 +553,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     </p>
                     <div className="rounded-lg border border-good/20 bg-good/5 p-2.5 space-y-1 text-fg">
                       <span className="font-semibold text-xs block text-good">How to Claim XP:</span>
-                      <p className="text-[11px] text-muted-fg leading-relaxed">
+                      <p className="text-2xs text-muted-fg leading-relaxed">
                         Modify the starter code with your own changes and run it in the browser to produce valid fresh output.
                       </p>
                     </div>
@@ -569,7 +569,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                       </div>
                       <div>
                         <h4 className="font-bold text-fg text-sm">Active Recall Cards</h4>
-                        <p className="text-[11px] text-muted-fg">Spaced repetition memory review</p>
+                        <p className="text-2xs text-muted-fg">Spaced repetition memory review</p>
                       </div>
                     </div>
                     <Badge tone="neutral" className="text-xs font-semibold px-2 py-0.5">
@@ -583,7 +583,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     </p>
                     <div className="rounded-lg border border-border/60 bg-bg-subtle/50 p-2.5 space-y-1 text-fg">
                       <span className="font-semibold text-xs block text-fg">Leitner Retention Engine:</span>
-                      <p className="text-[11px] text-muted-fg leading-relaxed">
+                      <p className="text-2xs text-muted-fg leading-relaxed">
                         Cards are resurfaced on spaced review intervals to cement syntax into your long-term memory.
                       </p>
                     </div>
@@ -617,7 +617,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                   <span className="font-semibold text-fg flex items-center gap-1.5">
                     <Clock size={14} className="text-primary" /> Active Reading &amp; Study
                   </span>
-                  <Badge tone="neutral" className="text-[10px]">Time-Based</Badge>
+                  <Badge tone="neutral" className="text-3xs">Time-Based</Badge>
                 </div>
                 <div className="space-y-1.5 text-muted-fg">
                   <div className="flex justify-between items-center">
@@ -640,7 +640,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                   <span className="font-semibold text-fg flex items-center gap-1.5">
                     <HelpCircle size={14} className="text-purple-500" /> Quizzes &amp; Final Exam
                   </span>
-                  <Badge tone="neutral" className="text-[10px]">Assessments</Badge>
+                  <Badge tone="neutral" className="text-3xs">Assessments</Badge>
                 </div>
                 <div className="space-y-1.5 text-muted-fg">
                   <div className="flex justify-between items-center">
@@ -663,7 +663,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                   <span className="font-semibold text-fg flex items-center gap-1.5">
                     <Code2 size={14} className="text-emerald-500" /> Coding &amp; Exercises
                   </span>
-                  <Badge tone="neutral" className="text-[10px]">Practical</Badge>
+                  <Badge tone="neutral" className="text-3xs">Practical</Badge>
                 </div>
                 <div className="space-y-1.5 text-muted-fg">
                   <div className="flex justify-between items-center">
@@ -686,7 +686,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                   <span className="font-semibold text-fg flex items-center gap-1.5">
                     <Trophy size={14} className="text-amber-500" /> Identity &amp; Discovery
                   </span>
-                  <Badge tone="neutral" className="text-[10px]">One-Time</Badge>
+                  <Badge tone="neutral" className="text-3xs">One-Time</Badge>
                 </div>
                 <div className="space-y-1.5 text-muted-fg">
                   <div className="flex justify-between items-center">
@@ -743,7 +743,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     <ShieldCheck size={16} className="text-primary" />
                     Security Questions
                   </h4>
-                  <Badge tone="good" className="text-[10px]">+10 XP</Badge>
+                  <Badge tone="good" className="text-3xs">+10 XP</Badge>
                 </div>
                 <p className="text-xs text-muted-fg leading-relaxed">
                   Choose 3 security prompts and configure secret answers. Answers are securely hashed, enabling self-service password reset if you forget credentials.
@@ -756,7 +756,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     <Sparkles size={16} className="text-primary" />
                     Verified Mobile Phone
                   </h4>
-                  <Badge tone="good" className="text-[10px]">+10 XP</Badge>
+                  <Badge tone="good" className="text-3xs">+10 XP</Badge>
                 </div>
                 <p className="text-xs text-muted-fg leading-relaxed">
                   Attach an SMS-verified phone number to your account to receive one-time SMS passcodes for instantaneous password recovery.
@@ -769,7 +769,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     <CheckCircle2 size={16} className="text-good" />
                     Google Account Link
                   </h4>
-                  <Badge tone="good" className="text-[10px]">+10 XP</Badge>
+                  <Badge tone="good" className="text-3xs">+10 XP</Badge>
                 </div>
                 <p className="text-xs text-muted-fg leading-relaxed">
                   Link your Google identity for 1-click sign-in convenience and instant account recovery without remembering separate passwords.
@@ -782,7 +782,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     <HelpCircle size={16} className="text-muted-fg" />
                     Supervised Admin Help
                   </h4>
-                  <Badge tone="neutral" className="text-[10px]">Fail-Safe</Badge>
+                  <Badge tone="neutral" className="text-3xs">Fail-Safe</Badge>
                 </div>
                 <p className="text-xs text-muted-fg leading-relaxed">
                   If you lose access without any automated recovery channel configured, you can submit a recovery request directly to platform administrators.
@@ -851,7 +851,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     <Type size={16} className="text-primary" />
                     Two Scope Modes
                   </h4>
-                  <Badge tone="primary" className="text-[10px]">Global &amp; Local</Badge>
+                  <Badge tone="primary" className="text-3xs">Global &amp; Local</Badge>
                 </div>
                 <p className="text-xs text-muted-fg leading-relaxed">
                   Choose <strong>All pages</strong> to apply text scaling globally across every course lesson and reference guide, or select <strong>This page only</strong> to set a custom zoom level exclusively on the current route.
@@ -864,7 +864,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     <Sparkles size={16} className="text-good" />
                     Dual-Layer Persistence
                   </h4>
-                  <Badge tone="good" className="text-[10px]">Instant &amp; Synced</Badge>
+                  <Badge tone="good" className="text-3xs">Instant &amp; Synced</Badge>
                 </div>
                 <p className="text-xs text-muted-fg leading-relaxed">
                   Your chosen zoom factor (from 90% up to 130%) is cached in browser <code>localStorage</code> for zero-flicker rendering and automatically saved to your user profile in the database.
@@ -903,7 +903,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     <MessageSquare size={16} className="text-primary" />
                     Bottom-Right Feedback Button
                   </h4>
-                  <Badge tone="primary" className="text-[10px]">Always Ready</Badge>
+                  <Badge tone="primary" className="text-3xs">Always Ready</Badge>
                 </div>
                 <p className="text-xs text-muted-fg leading-relaxed">
                   Click the floating chat icon at the bottom-right corner of any page to open the feedback panel. Type your observation or issue and hit send.
@@ -916,10 +916,10 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                     <Sparkles size={16} className="text-primary" />
                     Screenshot Attachment &amp; Paste
                   </h4>
-                  <Badge tone="neutral" className="text-[10px]">Visual Proof</Badge>
+                  <Badge tone="neutral" className="text-3xs">Visual Proof</Badge>
                 </div>
                 <p className="text-xs text-muted-fg leading-relaxed">
-                  Attach an image file or simply paste an image directly from your clipboard (<kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[11px] text-fg">Ctrl+V</kbd>). Screenshots are downscaled and kept for 30 days.
+                  Attach an image file or simply paste an image directly from your clipboard (<kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-2xs text-fg">Ctrl+V</kbd>). Screenshots are downscaled and kept for 30 days.
                 </p>
               </div>
             </div>
@@ -997,11 +997,11 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
             <div className="flex items-center gap-2">
               <Clock size={15} className={isPaused ? "text-warn" : "text-primary"} />
               <span className="font-semibold text-fg">Active Study Timer</span>
-              <Badge tone={isCompleted ? "good" : "neutral"} className="text-[11px]">
+              <Badge tone={isCompleted ? "good" : "neutral"} className="text-2xs">
                 {isCompleted ? "3m target reached" : `${formattedActive} / ${formattedRequired}`}
               </Badge>
               {isPaused && (
-                <Badge tone="warn" className="text-[11px]">Paused</Badge>
+                <Badge tone="warn" className="text-2xs">Paused</Badge>
               )}
             </div>
             <div className="flex items-center gap-2">
@@ -1060,7 +1060,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
               />
             </div>
             {search && (
-              <p className="mt-1.5 text-[11px] text-muted-fg text-right">
+              <p className="mt-1.5 text-2xs text-muted-fg text-right">
                 {filteredSections.length} {filteredSections.length === 1 ? "section" : "sections"} found
               </p>
             )}
@@ -1077,7 +1077,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
               <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
                 <BookOpen size={13} className="text-primary" /> On This Page
               </span>
-              <Badge tone="neutral" className="text-[10px] font-semibold px-1.5 py-0.5">
+              <Badge tone="neutral" className="text-3xs font-semibold px-1.5 py-0.5">
                 {filteredSections.length} / {sections.length}
               </Badge>
             </div>
@@ -1094,7 +1094,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                       <Icon size={14} className="shrink-0 text-muted-fg group-hover:text-primary transition-colors" />
                       <span className="truncate">{s.title.replace(/^\d+\.\s*/, "")}</span>
                     </span>
-                    <span className="text-[10px] text-muted-fg/60 shrink-0 font-normal">{s.badge}</span>
+                    <span className="text-3xs text-muted-fg shrink-0 font-normal">{s.badge}</span>
                   </a>
                 );
               })}

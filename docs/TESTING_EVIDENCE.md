@@ -1,5 +1,24 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-09-26 Phase 4 (executed 2026-09-26)
+
+Branch `mvp/phase-4-ui` from `df478d3`, Windows, Node 24, pnpm 12.6.0, Wrangler 4.138.0. Run by the agent against the local production build (`script/e2e-server.mjs`, synthetic seeded database, test admin), except where a suite starts its own server.
+
+| Check | Before | After |
+|---|---|---|
+| Widest page at a 412px and a 360px phone, signed out and signed in as admin, both themes, 40 routes (Pixel 7 emulation, body and document scroll width) | Dashboard 675px, quizzes 618, practice 552, lesson 509, admin files 419 | Every route fits |
+| axe `color-contrast`, 33 routes, both themes | 25 light routes failing (about 870 nodes; worst 2.57:1), 1 dark route (2 nodes, 4.35:1) | No violations |
+| Tab through the first 40 stops of 33 routes, both themes: focused element without a solid 2px outline or a strong ring | Not run before the change (18 call sites replaced the outline with a 15–40% ring, read from the code) | None; the code editor frame shows a 2px inset outline (its input is an off-screen textarea) |
+| Header, spacer and admin sidebar top at font scale 0.85 / 1 / 1.3 on `/admin` | Not measured before; `h-14`/`top-14` at 1.3 compute to 72.8px under the 56px header | 56px at all three |
+| `pnpm lint --max-warnings=0`, `pnpm typecheck` | — | Pass |
+| `pnpm test` | — | 110 files, 830 tests pass |
+| `pnpm test:a11y` | — | 10 passed |
+| `pnpm test:e2e:critical` (own fresh server) | — | 74 passed |
+| `pnpm test:visual` against the pre-Phase 4 baselines | — | 50 of 160 identical (all dark); 80 light captures differ in color as intended; 30 dark captures differ where intended (phone fixes, code purple, 15.2→15px headings, full-strength muted text, 9→10px labels) or from data the agent's own probes added (admin XP, lesson views); one light capture caught a loading skeleton |
+| `pnpm test:visual:update`, then `pnpm test:visual` on a fresh server | — | New baselines recorded; 160 of 160 identical |
+
+Not measured: text over gradients and images (axe cannot compute it), assistive-technology use, real phones. Pre-Phase 4 baselines were kept outside the repository by the agent for comparison.
+
 ## Addendum — 2026-09-25 Phase 2 (executed 2026-09-26)
 
 Branch `mvp/phase-2-security`, Windows, Node 24, pnpm 12.6.0, after `pnpm install` and `pnpm cf:types`. Run locally by the owner unless noted.

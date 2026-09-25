@@ -101,23 +101,23 @@ export default async function AdminFilesPage() {
               </div>
               <div>
                 <h2 className="text-sm font-semibold leading-tight">Cloudflare Storage Shield</h2>
-                <p className="text-[11px] text-muted-fg">
+                <p className="text-2xs text-muted-fg">
                   Backend: <strong className="text-fg">{storageBackendLabel(globalStatus.backend)}</strong>
                   {process.env.R2_BUCKET_NAME ? ` · ${process.env.R2_BUCKET_NAME}` : ""}
                 </p>
                 <div className="mt-1">
                   {globalStatus.isExceeded ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-bad/30 bg-bad/10 px-2 py-0.5 text-[10px] font-semibold text-bad">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-bad/30 bg-bad/10 px-2 py-0.5 text-3xs font-semibold text-bad">
                       <AlertTriangle size={10} />
                       {globalStatus.isEmergencyPaused ? "Locked" : "Paused"}
                     </span>
                   ) : globalStatus.percentUsed > 85 ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-warn/30 bg-warn/10 px-2 py-0.5 text-[10px] font-semibold text-warn">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-warn/30 bg-warn/10 px-2 py-0.5 text-3xs font-semibold text-warn">
                       <AlertTriangle size={10} />
                       Warning
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-good/30 bg-good/10 px-2 py-0.5 text-[10px] font-semibold text-good">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-good/30 bg-good/10 px-2 py-0.5 text-3xs font-semibold text-good">
                       <CheckCircle2 size={10} />
                       Healthy
                     </span>
@@ -127,7 +127,7 @@ export default async function AdminFilesPage() {
             </div>
 
             {/* Quota metrics — inline */}
-            <div className="flex flex-1 flex-wrap gap-3 min-w-0">
+            <div className="flex flex-1 flex-wrap gap-3 min-w-40">
               <div className="flex-1 min-w-[160px]">
                 <QuotaMetric
                   label="Data Volume Lifetime Limit"
@@ -261,7 +261,7 @@ function QuotaMetric({
         </span>
       </div>
       <Progress className="mt-2" value={percent} label={`${label} used`} />
-      <p className="mt-1.5 inline-block rounded bg-primary/10 px-1.5 py-0.5 text-[11px] tabular-nums text-primary/80">{value}</p>
+      <p className="mt-1.5 inline-block rounded bg-primary/10 px-1.5 py-0.5 text-2xs tabular-nums text-primary/80">{value}</p>
     </div>
   );
 }

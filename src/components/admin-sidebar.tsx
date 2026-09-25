@@ -272,7 +272,7 @@ export function AdminSidebar({
             </div>
             <div>
               <span className="text-sm font-bold text-fg block">Admin Console</span>
-              <p className="text-[11px] text-muted-fg">System & Moderation</p>
+              <p className="text-2xs text-muted-fg">System & Moderation</p>
             </div>
           </div>
           <button
@@ -288,7 +288,7 @@ export function AdminSidebar({
         <nav className="mt-4 min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain" aria-label="Mobile admin links">
           {sections.map((section) => (
             <div key={section} className="space-y-1">
-              <span className="px-2 text-[10px] font-semibold tracking-wider text-muted-fg/70 uppercase">
+              <span className="px-2 text-3xs font-semibold tracking-wider text-muted-fg/70 uppercase">
                 {section}
               </span>
               {navItems
@@ -316,7 +316,7 @@ export function AdminSidebar({
                       {item.badge !== undefined && (
                         <span
                           className={cn(
-                            "rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums shadow-xs",
+                            "rounded-full px-2 py-0.5 text-3xs font-extrabold tabular-nums shadow-xs",
                             item.badgeTone === "bad"
                               ? "bg-bad text-primary-fg animate-pulse"
                               : item.badgeTone === "warn"
@@ -357,7 +357,7 @@ export function AdminSidebar({
       {/* Desktop Sidebar (Collapsible, Full-Height Top to Bottom) */}
       <aside
         className={cn(
-          "admin-dashboard-sidebar hidden lg:flex flex-col fixed top-14 bottom-0 left-0 z-40 h-[calc(100dvh-3.5rem)] border-r border-border/80 bg-card/95 backdrop-blur-xl shadow-xs transition-all duration-300 ease-in-out select-none overflow-x-hidden",
+          "admin-dashboard-sidebar hidden lg:flex flex-col fixed top-(--nav-h) bottom-0 left-0 z-40 h-[calc(100dvh-var(--nav-h))] border-r border-border/80 bg-card/95 backdrop-blur-xl shadow-xs transition-all duration-300 ease-in-out select-none overflow-x-hidden",
           collapsed ? "w-[4.5rem] p-2.5" : "w-64 p-4",
         )}
         aria-label="Admin sidebar"
@@ -409,7 +409,7 @@ export function AdminSidebar({
                   <span className="text-sm font-bold text-fg truncate">Admin Console</span>
                   <span className="size-1.5 rounded-full bg-good animate-pulse" title="Connected" />
                 </div>
-                <p className="text-[11px] text-muted-fg truncate">Command & Controls</p>
+                <p className="text-2xs text-muted-fg truncate">Command & Controls</p>
               </div>
             )}
           </div>
@@ -420,7 +420,7 @@ export function AdminSidebar({
           {sections.map((section) => (
             <div key={section} className="space-y-1">
               {!collapsed ? (
-                <span className="px-2 text-[10px] font-semibold tracking-wider text-muted-fg/70 uppercase">
+                <span className="px-2 text-3xs font-semibold tracking-wider text-muted-fg/70 uppercase">
                   {section}
                 </span>
               ) : (
@@ -454,7 +454,7 @@ export function AdminSidebar({
                           >
                             <Icon size={18} />
                             {item.badge !== undefined && (
-                              <span className="absolute -top-1.5 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-bad px-1 text-[10px] font-extrabold text-primary-fg shadow-md ring-2 ring-card animate-pulse">
+                              <span className="absolute -top-1.5 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-bad px-1 text-3xs font-extrabold text-primary-fg shadow-md ring-2 ring-card animate-pulse">
                                 {typeof item.badge === "number" && item.badge > 99 ? "99+" : item.badge}
                               </span>
                             )}
@@ -483,7 +483,7 @@ export function AdminSidebar({
                       {item.badge !== undefined && (
                         <span
                           className={cn(
-                            "rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums shadow-xs",
+                            "rounded-full px-2 py-0.5 text-3xs font-extrabold tabular-nums shadow-xs",
                             item.badgeTone === "bad"
                               ? "bg-bad text-primary-fg animate-pulse"
                               : item.badgeTone === "warn"
@@ -506,7 +506,7 @@ export function AdminSidebar({
           {!collapsed ? (
             <>
               <div className="rounded-xl border border-border/60 bg-bg-subtle/50 p-2.5 text-xs">
-                <div className="flex items-center justify-between text-[11px] text-muted-fg">
+                <div className="flex items-center justify-between text-2xs text-muted-fg">
                   <span className="flex items-center gap-1 font-medium">
                     <Cloud size={12} className="text-primary" />
                     Storage
@@ -526,12 +526,12 @@ export function AdminSidebar({
                     style={{ width: `${Math.min(100, Math.max(0, storagePercent))}%` }}
                   />
                 </div>
-                <p className="mt-1 text-[10px] text-muted-fg truncate">
+                <p className="mt-1 text-3xs text-muted-fg truncate">
                   Backend: <strong className="text-fg">{storageBackend}</strong>
                 </p>
               </div>
 
-              <div className="flex items-center justify-between px-1 text-[11px] text-muted-fg">
+              <div className="flex items-center justify-between px-1 text-2xs text-muted-fg">
                 <Link
                   href="/dashboard"
                   className="inline-flex items-center gap-1 hover:text-fg hover:underline transition-colors"
@@ -539,7 +539,7 @@ export function AdminSidebar({
                   <ArrowLeft size={12} />
                   <span>Exit to App</span>
                 </Link>
-                <span className="font-mono text-[10px] text-muted-fg/70">v1.3.0</span>
+                <span className="font-mono text-3xs text-muted-fg/70">v1.3.0</span>
               </div>
             </>
           ) : (

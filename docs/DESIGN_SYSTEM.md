@@ -26,20 +26,22 @@ Use the token, never a hex value. Dark mode swaps the variable, so a token class
 | `--bg` | `bg-bg` | `#f8fafc` | `#05050a` | Page background |
 | `--bg-subtle` | `bg-bg-subtle` | `#f1f5f9` | `#0c0c16` | Inset areas, table heads, progress track |
 | `--fg` | `text-fg` | `#0f172a` | `#f4f4f5` | Body text |
-| `--muted-fg` | `text-muted-fg` | `#64748b` | `#a1a1aa` | Secondary text, hints |
+| `--muted-fg` | `text-muted-fg` | `#526174` | `#a1a1aa` | Secondary text, hints |
 | `--card` | `bg-card` | `#ffffff` | `rgba(18,18,28,.78)` | Cards, popovers |
 | `--border` | `border-border` | `#e2e8f0` | `rgba(255,255,255,.14)` | All borders (also the default border color) |
-| `--primary` | `bg-primary`, `text-primary` | `#0891b2` | `#22d3ee` | Actions, links, focus ring |
-| `--primary-hover` | `bg-primary-hover` | `#0e7490` | `#38bdf8` | Hovered primary buttons |
+| `--primary` | `bg-primary`, `text-primary` | `#0b6a83` | `#22d3ee` | Actions, links, focus ring |
+| `--primary-hover` | `bg-primary-hover` | `#155e75` | `#38bdf8` | Hovered primary buttons |
 | `--primary-fg` | `text-primary-fg` | `#ffffff` | `#05050a` | Text on primary |
 | `--accent` | `bg-accent` | `#ecfeff` | cyan 10% | Hovered menu items, callouts |
 | `--accent-violet` | (CSS only) | `#7c3aed` | `#a78bfa` | Secondary highlight |
-| `--good` / `--warn` / `--bad` | `text-good`, `bg-bad/10`… | green / amber / rose | lighter tints | Grading outcomes and alerts only |
+| `--good` / `--warn` / `--bad` | `text-good`, `bg-bad/10`… | `#05664a` / `#964307` / `#b3123a` | lighter tints | Grading outcomes and alerts only |
 | `--code-bg` | `bg-code-bg` | `#f1f5f9` | `#090912` | Inline and block code |
 | `--input-bg` / `--panel-bg` / `--terminal-bg` | `bg-input-bg`… | white | near-black | Opaque form fields, dialogs, the output terminal |
 | `--ring` | `ring-ring` | cyan 30% | cyan 35% | Focus glow on inputs |
 
 The shadcn names (`--background`, `--foreground`, `--muted`, `--destructive`, `--sidebar-*`, `--chart-1…5`) are aliases of the tokens above, so shadcn primitives follow the theme with no extra work. Add a new color as a token in both `:root` and `.dark` plus one `--color-*` line in `@theme inline`; never as a literal in a component.
+
+**Contrast rule.** Every text color reaches WCAG AA 4.5:1 on white, `--bg-subtle` and its own 10–15% tint (a `bg-good/10` badge with `text-good`), in both themes. Check a new shade against those three backgrounds before adding it. Fading text with an opacity modifier (`text-muted-fg/60`) usually breaks the rule; use the token at full strength.
 
 ## Shape, type and elevation
 
@@ -47,7 +49,15 @@ The shadcn names (`--background`, `--foreground`, `--muted`, `--destructive`, `-
 - **Shadow:** `shadow-card` (`--shadow-card`) is the only card elevation; it is tuned separately for each theme.
 - **Fonts:** `font-sans` is Inter with system fallbacks. `font-mono` is the Python documentation stack (Menlo, Consolas, Monaco…), used for code, the terminal and stat values.
 - **Headings:** `h1–h4` get `-0.02em` tracking and balanced wrapping. `PageHeader` renders the house heading: `>` prompt, gradient title, blinking cursor.
-- **Font size control:** `html` font size is `100% × --font-scale` (the learner's A−/A+ setting, applied before first paint). The header, mobile drawer and dropdown menus divide it back out, so navigation stays at 16px while content scales. Use `rem`-based utilities so content follows the setting.
+- **Type scale:** Tailwind's `text-xs` (12px) … `text-4xl`, plus four app sizes defined in `@theme` in `globals.css`. Do not write `text-[11px]`: pixel sizes ignore the learner's font-size setting.
+
+  | Utility | Size at 100% | Use for |
+  |---|---|---|
+  | `text-3xs` | 10px (0.625rem) | Tiny badges and counters; the smallest text allowed |
+  | `text-2xs` | 11px (0.6875rem) | Captions, metadata, table hints |
+  | `text-code` | 13px (0.8125rem) | Code blocks and program output |
+  | `text-md` | 15px (0.9375rem) | Lesson prose and quiz prompts |
+- **Font size control:** `html` font size is `100% × --font-scale` (the learner's A−/A+ setting, applied before first paint). The header, mobile drawer and dropdown menus divide it back out, so navigation stays at 16px while content scales. Anything positioned under the header uses `--nav-h` (`top-(--nav-h)`), not `top-14`, because the header does not grow with the setting.
 
 ## Themes
 
@@ -90,10 +100,11 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 
 ## Accessibility baseline
 
-- Focus: every focusable element shows a 2px `--primary` outline via `:focus-visible`. Do not remove outlines without an equal replacement.
+- Focus: every focusable element, including text fields, shows a 2px `--primary` outline on `:focus-visible`. The rule is unlayered at the end of `globals.css`, so `outline-none` in a component cannot remove it. Menu items and the code editor draw it inset.
+- Phone width: every route fits a 360px screen. A `grid` without `grid-cols-*` gets one shrinkable column and `pre` scrolls sideways, both from `@layer base`, so a long title or code line cannot widen the page.
 - Touch: icon-only kit buttons have a 44px minimum hit area on coarse pointers.
 - Automated checks: `pnpm test:a11y` runs axe (WCAG 2.1 AA rules) on the dashboard in both themes and on the playground. That is automated evidence only, not an assistive-technology audit.
-- Known gaps held for Phase 4 (each needs owner approval): muted text contrast in light mode, focus-ring consistency on custom controls, a formal type scale.
+- Phase 4 closed the earlier gaps (light-mode contrast, focus rings on custom controls, a formal type scale). Text over gradients and images is outside what axe can measure; check it by eye.
 
 ## Changing styles safely
 
