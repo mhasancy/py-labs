@@ -94,7 +94,7 @@ export default async function AdminNotificationsPage() {
                       <td className="px-3 py-3 max-w-xs">
                         <div className="flex items-center gap-1.5">
                           <span className="font-semibold text-fg">{n.title}</span>
-                          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-3xs font-semibold text-primary">
                             {n.type}
                           </span>
                         </div>

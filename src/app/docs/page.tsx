@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     description:
       "Everything you can do on PyLabs: interactive lessons, playground cloud saving, quizzes, exams, certificates, and shortcuts.",
     type: "article",
-    url: "https://mahadi.net/docs",
+    url: "https://pylabs.mahadi.net/docs",
   },
 };
 

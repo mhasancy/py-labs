@@ -69,7 +69,7 @@ export function FontSizeControl({
         </span>
 
         {/* Scope selector pill */}
-        <div className="flex rounded-md border border-border/60 bg-bg-subtle/80 p-0.5 text-[11px]">
+        <div className="flex rounded-md border border-border/60 bg-bg-subtle/80 p-0.5 text-2xs">
           <button
             type="button"
             onClick={() => setScope("global")}
@@ -207,7 +207,7 @@ export function FontSizeControl({
               className="animate-dropdown-item mb-3"
               style={{ animationDelay: "45ms" }}
             >
-              <span className="block text-[11px] font-bold uppercase tracking-wider text-muted-fg/70 mb-1">
+              <span className="block text-2xs font-bold uppercase tracking-wider text-muted-fg/70 mb-1">
                 Where to apply:
               </span>
               <div className="grid grid-cols-2 gap-1 rounded-lg border border-border/70 bg-bg-subtle p-1 text-xs">
@@ -246,7 +246,7 @@ export function FontSizeControl({
                   <span>This Page</span>
                 </button>
               </div>
-              <p className="mt-1 text-[10px] text-muted-fg/60">
+              <p className="mt-1 text-3xs text-muted-fg/60">
                 {scope === "global"
                   ? "Changes apply to all pages."
                   : "Overrides size on the current page only."}
@@ -341,7 +341,7 @@ export function FontSizeControl({
 
             {/* Status Note */}
             <p
-              className="animate-dropdown-item mt-2.5 text-[10px] text-muted-fg/80 flex items-center justify-between"
+              className="animate-dropdown-item mt-2.5 text-3xs text-muted-fg/80 flex items-center justify-between"
               style={{ animationDelay: "180ms" }}
             >
               <span>
@@ -411,7 +411,7 @@ export function FontSizeControl({
           className="animate-dropdown-item mb-3"
           style={{ animationDelay: "45ms" }}
         >
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-fg/70 mb-1">
+          <span className="block text-3xs font-bold uppercase tracking-wider text-muted-fg/70 mb-1">
             Apply setting:
           </span>
           <div className="grid grid-cols-2 gap-1 rounded-lg border border-border/70 bg-bg-subtle p-1 text-xs">
@@ -538,7 +538,7 @@ export function FontSizeControl({
 
         {/* Status Note */}
         <p
-          className="animate-dropdown-item mt-2.5 text-[10px] text-muted-fg/80 flex items-center justify-between"
+          className="animate-dropdown-item mt-2.5 text-3xs text-muted-fg/80 flex items-center justify-between"
           style={{ animationDelay: "180ms" }}
         >
           <span>

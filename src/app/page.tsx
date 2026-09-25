@@ -158,7 +158,7 @@ export default async function HomePage() {
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
               <Icon size={18} />
             </div>
-            <h2 className="text-[0.95rem] font-bold text-fg pt-1">{title}</h2>
+            <h2 className="text-md font-bold text-fg pt-1">{title}</h2>
             <p className="text-xs leading-relaxed text-muted-fg">{body}</p>
           </Card>
         ))}

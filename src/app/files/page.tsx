@@ -118,7 +118,7 @@ export default async function FilesPage() {
             </dl>
           </div>
 
-          <div className="mt-auto pt-3 border-t border-border/60 text-[11px] break-words leading-relaxed text-muted-fg/80">
+          <div className="mt-auto pt-3 border-t border-border/60 text-2xs break-words leading-relaxed text-muted-fg">
             Accepted file types: {ALLOWED_EXTENSIONS.join(" ")}
           </div>
           </Card>

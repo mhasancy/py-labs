@@ -222,7 +222,7 @@ export function NotificationsPageClient({
           >
             <span>All</span>
             <span
-              className={`rounded-full px-1.5 text-[10px] ${
+              className={`rounded-full px-1.5 text-3xs ${
                 filter === "all" ? "bg-primary-fg/20 text-primary-fg font-bold" : "bg-muted text-muted-fg"
               }`}
             >
@@ -244,7 +244,7 @@ export function NotificationsPageClient({
             <span>Unread</span>
             {unreadCount > 0 ? (
               <span
-                className={`rounded-full px-1.5 text-[10px] ${
+                className={`rounded-full px-1.5 text-3xs ${
                   filter === "unread" ? "bg-primary-fg/20 text-primary-fg font-bold" : "bg-primary/20 text-primary"
                 }`}
               >
@@ -283,7 +283,7 @@ export function NotificationsPageClient({
               >
                 {/* Highlight banner if opened via link */}
                 {isHighlighted ? (
-                  <div className="mb-3 inline-flex items-center gap-1.5 rounded-md bg-primary/20 px-2.5 py-1 text-[11px] font-bold text-primary">
+                  <div className="mb-3 inline-flex items-center gap-1.5 rounded-md bg-primary/20 px-2.5 py-1 text-2xs font-bold text-primary">
                     <Eye size={13} />
                     <span>Selected Notification</span>
                   </div>
@@ -300,13 +300,13 @@ export function NotificationsPageClient({
                     </span>
 
                     {item.version ? (
-                      <span className="rounded-md border border-border bg-bg-subtle px-2 py-0.5 text-[11px] font-mono text-muted-fg">
+                      <span className="rounded-md border border-border bg-bg-subtle px-2 py-0.5 text-2xs font-mono text-muted-fg">
                         {item.version}
                       </span>
                     ) : null}
 
                     {!item.isRead ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold text-primary">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-3xs font-bold text-primary">
                         <span className="size-1.5 rounded-full bg-primary animate-pulse" />
                         Unread
                       </span>

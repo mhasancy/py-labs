@@ -149,7 +149,7 @@ function StorageQuotaCard({ storage }: { storage: StorageQuotaPoint }) {
           detail={`${storage.classAOperationsCount.toLocaleString()} / ${storage.classAMaxOps.toLocaleString()}`}
         />
       </div>
-      <p className="mt-auto pt-3 text-[11px] text-muted-fg">
+      <p className="mt-auto pt-3 text-2xs text-muted-fg">
         <span className="font-semibold text-fg tabular-nums">
           {storage.count.toLocaleString()}
         </span>{" "}
@@ -201,9 +201,9 @@ function QuotaGauge({
           {percent.toFixed(percent < 10 ? 1 : 0)}%
         </span>
       </div>
-      <span className="mt-1 text-[11px] font-semibold text-fg">{label}</span>
+      <span className="mt-1 text-2xs font-semibold text-fg">{label}</span>
       <span
-        className="w-full truncate text-[10px] text-muted-fg"
+        className="w-full truncate text-3xs text-muted-fg"
         title={detail}
       >
         {detail}

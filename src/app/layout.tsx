@@ -23,7 +23,7 @@ import { WEB_ANALYTICS_BEACON, webAnalyticsToken } from "@/lib/security-headers"
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://mahadi.net"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://pylabs.mahadi.net"),
   title: {
     default: "PyLabs | Learn Python by Writing It",
     template: "%s · PyLabs",
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://mahadi.net",
+    url: "https://pylabs.mahadi.net",
     siteName: "PyLabs",
     title: "PyLabs | Learn Python by Writing It",
     description:
@@ -95,8 +95,8 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://mahadi.net/#website",
-      "url": "https://mahadi.net",
+      "@id": "https://pylabs.mahadi.net/#website",
+      "url": "https://pylabs.mahadi.net",
       "name": "PyLabs",
       "description":
         "Learn Python by Writing It — 72 interactive lessons, 1080 quizzes, and instant in-browser code execution.",
@@ -108,14 +108,14 @@ const jsonLd = {
     },
     {
       "@type": "Course",
-      "@id": "https://mahadi.net/#course",
+      "@id": "https://pylabs.mahadi.net/#course",
       "name": "Python from Scratch: Beginner to Confident Developer",
       "description":
         "Comprehensive interactive Python course covering fundamentals, data structures, control flow, functions, OOP, and real-world projects with in-browser execution.",
       "provider": {
         "@type": "EducationalOrganization",
         "name": "PyLabs",
-        "url": "https://mahadi.net",
+        "url": "https://pylabs.mahadi.net",
       },
       "educationalLevel": "Beginner to Intermediate",
       "isAccessibleForFree": true,

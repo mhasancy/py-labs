@@ -58,7 +58,7 @@ function renderCodePills(text: string): React.ReactNode {
       return (
         <code
           key={i}
-          className="mx-0.5 inline-block rounded-md border border-border/80 bg-bg-subtle/80 dark:bg-card/90 px-1.5 py-0.5 font-mono text-[12px] sm:text-xs font-semibold text-foreground shadow-2xs"
+          className="mx-0.5 inline-block rounded-md border border-border/80 bg-bg-subtle/80 dark:bg-card/90 px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
         >
           {code}
         </code>
@@ -426,7 +426,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
 
         {/* Core Learning Milestones Bar */}
         <div className="pt-2 border-t border-border/50">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-fg/80 block mb-2">
+          <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg/80 block mb-2">
             Core Learning Milestones:
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -444,7 +444,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                   <Check size={13} className="text-primary shrink-0" />
                   <span>{milestone.label}</span>
                 </div>
-                <div className="text-[11px] text-muted-fg pl-4">{milestone.sub}</div>
+                <div className="text-2xs text-muted-fg pl-4">{milestone.sub}</div>
               </div>
             ))}
           </div>
@@ -504,7 +504,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                   setActiveSection(item.id);
                   scrollToSection(item.id);
                 }}
-                className={`shrink-0 px-2 py-1 rounded-md text-[11px] sm:text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${focusRing} ${
+                className={`shrink-0 px-2 py-1 rounded-md text-2xs sm:text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${focusRing} ${
                   isActive
                     ? "bg-primary text-primary-fg shadow-xs font-semibold"
                     : "text-muted-fg hover:text-foreground hover:bg-bg-subtle/80"
@@ -562,7 +562,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                   3. Interpreted
                 </span>
                 <p className="text-xs text-foreground/80 leading-relaxed">
-                  An <em>interpreter</em> is simply the software engine that reads and executes your instructions line by line, so you can run scripts instantly without building complex <code className="font-mono text-[11px]">.exe</code> files.
+                  An <em>interpreter</em> is simply the software engine that reads and executes your instructions line by line, so you can run scripts instantly without building complex <code className="font-mono text-2xs">.exe</code> files.
                 </p>
               </div>
             </div>
@@ -612,7 +612,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span className="text-muted-fg">Traditional Languages (Java / C++)</span>
-                  <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-card border border-border text-muted-fg">5 Lines of Setup</span>
+                  <span className="text-3xs font-mono px-2.5 py-0.5 rounded-full bg-card border border-border text-muted-fg">5 Lines of Setup</span>
                 </div>
                 <div className="rounded-xl border border-border bg-card p-3.5 font-mono text-xs text-muted-fg leading-relaxed overflow-x-auto">
                   <div className="text-muted-fg/60">{"// Requires class, method & types"}</div>
@@ -633,7 +633,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span className="text-emerald-600 dark:text-emerald-400">The Python Way</span>
-                  <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400">1 Line · Pure Thought</span>
+                  <span className="text-3xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400">1 Line · Pure Thought</span>
                 </div>
                 <div className="rounded-xl border border-emerald-500/20 bg-card p-3.5 font-mono text-xs text-foreground leading-relaxed">
                   <div className="text-emerald-600 dark:text-emerald-400">{"// Instant execution"}</div>
@@ -869,7 +869,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
               </p>
               <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/40 text-xs text-muted-fg">
                 <span>— <strong>The Zen of Python</strong> (PEP 20) by Tim Peters</span>
-                <span className="font-mono bg-bg-subtle px-2.5 py-0.5 rounded-full border border-border text-[11px]">
+                <span className="font-mono bg-bg-subtle px-2.5 py-0.5 rounded-full border border-border text-2xs">
                   Run <code className="text-primary font-semibold">import this</code> in Python
                 </span>
               </div>
@@ -893,7 +893,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-sm text-foreground font-mono text-cyan-500 dark:text-cyan-400">CPython</span>
-                <Badge tone="primary" className="text-[10px] hover:scale-105 hover:bg-primary/20 transition-all cursor-default">The Official Engine</Badge>
+                <Badge tone="primary" className="text-3xs hover:scale-105 hover:bg-primary/20 transition-all cursor-default">The Official Engine</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 The standard, default program that actually runs Python code (written in the <strong>C programming language</strong>). When people say &ldquo;I installed Python&rdquo;, they almost always mean CPython. It reads your code, translates it, and executes it.
@@ -904,7 +904,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-sm text-foreground font-mono text-amber-500 dark:text-amber-400">PyObject</span>
-                <Badge tone="warn" className="text-[10px] hover:scale-105 hover:bg-warn/25 transition-all cursor-default">Universal Memory Box</Badge>
+                <Badge tone="warn" className="text-3xs hover:scale-105 hover:bg-warn/25 transition-all cursor-default">Universal Memory Box</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 In Python, <em>everything</em>—numbers, text, lists, and functions—is stored neatly inside a memory container called a <strong>PyObject</strong>. It remembers what type of data it holds and automatically frees up memory when you are done with it.
@@ -915,7 +915,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-sm text-foreground font-mono text-violet-500 dark:text-violet-400">Bytecode (.pyc)</span>
-                <Badge tone="neutral" className="text-[10px] hover:scale-105 hover:bg-bg-subtle transition-all cursor-default">The Fast Step</Badge>
+                <Badge tone="neutral" className="text-3xs hover:scale-105 hover:bg-bg-subtle transition-all cursor-default">The Fast Step</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Computers cannot read English directly. Before running, Python translates your code into compact, super-fast instructions called <strong>bytecode</strong>. Python saves this in a <code className="font-mono text-xs bg-bg-subtle px-1.5 py-0.5 rounded border border-border hover:border-violet-500/40 hover:scale-105 transition-all cursor-default inline-block">__pycache__</code> folder so your code opens faster next time!
@@ -926,7 +926,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-sm text-foreground font-mono text-emerald-500 dark:text-emerald-400">PVM (Python Virtual Machine)</span>
-                <Badge tone="good" className="text-[10px] hover:scale-105 hover:bg-good/25 transition-all cursor-default">The Runner</Badge>
+                <Badge tone="good" className="text-3xs hover:scale-105 hover:bg-good/25 transition-all cursor-default">The Runner</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 The software engine inside Python that reads the bytecode instructions one-by-one and directs your computer hardware to execute each calculation and print your results.
@@ -1031,7 +1031,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-xs font-bold text-muted-fg">
                       <span>Low-Level Languages (C, C++, Rust)</span>
-                      <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-card border border-border">Manual Control</span>
+                      <span className="font-mono text-3xs px-2 py-0.5 rounded bg-card border border-border">Manual Control</span>
                     </div>
                     <p className="text-sm text-foreground/90 leading-relaxed font-medium">
                       {dimensions[activeDimension].lowLevel}
@@ -1050,7 +1050,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                         <span className={`h-2 w-2 rounded-full ${dimensions[activeDimension].dotClass}`} />
                         <span>High-Level Language (Python)</span>
                       </span>
-                      <span className={`font-mono text-[10px] px-2 py-0.5 rounded-full border ${dimensions[activeDimension].pillClass}`}>
+                      <span className={`font-mono text-3xs px-2 py-0.5 rounded-full border ${dimensions[activeDimension].pillClass}`}>
                         Automated &amp; Ergonomic
                       </span>
                     </div>
@@ -1185,27 +1185,27 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
               <div className="rounded-xl border border-border bg-bg-subtle/40 p-3.5 space-y-1.5">
                 <span className="text-xs font-bold font-mono text-cyan-600 dark:text-cyan-400">1. Compilation to Bytecode (.pyc)</span>
                 <p className="text-xs text-foreground/90 leading-relaxed font-medium">
-                  Python parses your code into a structural diagram (an <strong>AST</strong>) and converts it into compact internal instructions called <strong>bytecode</strong> (<code className="font-mono text-[11px] bg-bg-subtle px-1 rounded">LOAD_NAME</code>, <code className="font-mono text-[11px] bg-bg-subtle px-1 rounded">CALL</code>).
+                  Python parses your code into a structural diagram (an <strong>AST</strong>) and converts it into compact internal instructions called <strong>bytecode</strong> (<code className="font-mono text-2xs bg-bg-subtle px-1 rounded">LOAD_NAME</code>, <code className="font-mono text-2xs bg-bg-subtle px-1 rounded">CALL</code>).
                 </p>
-                <p className="text-[11px] text-muted-fg leading-relaxed">
-                  These instructions are saved in <code className="font-mono text-[11px] bg-bg-subtle px-1 rounded">__pycache__</code> so your program starts faster the next time you run it.
+                <p className="text-2xs text-muted-fg leading-relaxed">
+                  These instructions are saved in <code className="font-mono text-2xs bg-bg-subtle px-1 rounded">__pycache__</code> so your program starts faster the next time you run it.
                 </p>
               </div>
               <div className="rounded-xl border border-border bg-bg-subtle/40 p-3.5 space-y-1.5">
                 <span className="text-xs font-bold font-mono text-violet-600 dark:text-violet-400">2. CPython Virtual Machine (PVM)</span>
                 <p className="text-xs text-foreground/90 leading-relaxed font-medium">
-                  The PVM is Python&apos;s internal execution engine (a loop written in C inside <code className="font-mono text-[11px] bg-bg-subtle px-1 rounded">ceval.c</code>) that reads bytecode instructions one by one.
+                  The PVM is Python&apos;s internal execution engine (a loop written in C inside <code className="font-mono text-2xs bg-bg-subtle px-1 rounded">ceval.c</code>) that reads bytecode instructions one by one.
                 </p>
-                <p className="text-[11px] text-muted-fg leading-relaxed">
+                <p className="text-2xs text-muted-fg leading-relaxed">
                   Like a chef following recipe steps, it pulls values from an internal workspace (the stack), runs fast native C routines, and delivers the result.
                 </p>
               </div>
               <div className="rounded-xl border border-border bg-bg-subtle/40 p-3.5 space-y-1.5">
                 <span className="text-xs font-bold font-mono text-amber-600 dark:text-amber-400">3. Dynamic Memory &amp; PyObject</span>
                 <p className="text-xs text-foreground/90 leading-relaxed font-medium">
-                  Every number, word, and function in Python is stored in computer memory (RAM) as a packaged box called a <code className="font-mono text-[11px] bg-bg-subtle px-1 rounded">PyObject</code>.
+                  Every number, word, and function in Python is stored in computer memory (RAM) as a packaged box called a <code className="font-mono text-2xs bg-bg-subtle px-1 rounded">PyObject</code>.
                 </p>
-                <p className="text-[11px] text-muted-fg leading-relaxed">
+                <p className="text-2xs text-muted-fg leading-relaxed">
                   Python counts how many parts of your code are using each item (<strong>reference counting</strong>). As soon as an item is no longer used, Python instantly frees up that RAM.
                 </p>
               </div>
@@ -1220,7 +1220,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                 <span className="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
                   Beginner Note · Good to Know
                 </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-500/20">
+                <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-500/20">
                   Upcoming Concepts Preview
                 </span>
               </div>
@@ -1313,7 +1313,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                           >
                             {st.step}
                           </span>
-                          <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full truncate ${st.badgeClass}`}>
+                          <span className={`text-3xs font-mono px-2 py-0.5 rounded-full truncate ${st.badgeClass}`}>
                             {st.badge}
                           </span>
                         </div>
@@ -1357,7 +1357,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                             <h4 className="text-base sm:text-lg font-bold text-foreground">
                               Stage {cur.step}: {cur.title}
                             </h4>
-                            <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${cur.badgeClass}`}>
+                            <span className={`text-3xs font-mono px-2 py-0.5 rounded-full ${cur.badgeClass}`}>
                               {cur.badge}
                             </span>
                           </div>
@@ -1391,7 +1391,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                           Data Transformation:
                         </span>
                         <div className={`rounded-xl border ${cur.boxBg} p-3.5 font-mono text-xs space-y-1 overflow-x-auto`}>
-                          <div className="text-muted-fg text-[11px]">Input: {cur.sampleInput}</div>
+                          <div className="text-muted-fg text-2xs">Input: {cur.sampleInput}</div>
                           <div className={`font-semibold ${cur.accentText}`}>Output: {cur.sampleOutput}</div>
                         </div>
                       </div>
@@ -1416,7 +1416,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                             <h4 className="font-bold text-foreground text-sm sm:text-base">
                               Stage {st.step}: {st.title}
                             </h4>
-                            <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${st.badgeClass}`}>
+                            <span className={`text-3xs font-mono px-2 py-0.5 rounded-full ${st.badgeClass}`}>
                               {st.badge}
                             </span>
                           </div>
@@ -1583,7 +1583,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
             <div className="rounded-2xl border border-bad/20 bg-card p-5 space-y-2.5 shadow-xs hover:border-bad/40 transition-all">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-sm text-foreground">Hard Real-Time Systems</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-bad/10 text-bad border border-bad/20">Use C / Rust</span>
+                <span className="text-3xs font-mono px-2 py-0.5 rounded bg-bad/10 text-bad border border-bad/20">Use C / Rust</span>
               </div>
               <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
                 Pacemakers, automotive anti-lock brakes (ABS), or missile telemetry where garbage collection memory pauses cannot be tolerated for even a single millisecond.
@@ -1594,7 +1594,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
             <div className="rounded-2xl border border-bad/20 bg-card p-5 space-y-2.5 shadow-xs hover:border-bad/40 transition-all">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-sm text-foreground">Native Mobile Applications</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-bad/10 text-bad border border-bad/20">Use Swift / Kotlin</span>
+                <span className="text-3xs font-mono px-2 py-0.5 rounded bg-bad/10 text-bad border border-bad/20">Use Swift / Kotlin</span>
               </div>
               <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
                 Developing native iOS and Android smartphone interfaces. Swift and Kotlin offer dramatically superior battery efficiency, UI framework integration, and app-store bundle sizing.
@@ -1605,7 +1605,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
             <div className="rounded-2xl border border-bad/20 bg-card p-5 space-y-2.5 shadow-xs hover:border-bad/40 transition-all">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-sm text-foreground">Extreme Memory Constraints</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-bad/10 text-bad border border-bad/20">Use C / Assembly</span>
+                <span className="text-3xs font-mono px-2 py-0.5 rounded bg-bad/10 text-bad border border-bad/20">Use C / Assembly</span>
               </div>
               <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
                 Microchips with mere kilobytes of RAM where CPython&apos;s runtime engine footprint (a few megabytes) physically cannot fit into device memory.
@@ -1616,7 +1616,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
             <div className="rounded-2xl border border-bad/20 bg-card p-5 space-y-2.5 shadow-xs hover:border-bad/40 transition-all">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-sm text-foreground">AAA 3D Game Engines</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-bad/10 text-bad border border-bad/20">Use C++</span>
+                <span className="text-3xs font-mono px-2 py-0.5 rounded bg-bad/10 text-bad border border-bad/20">Use C++</span>
               </div>
               <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
                 High-end 3D graphics rendering engines (like Unreal Engine) requiring frame-by-frame direct control over GPU hardware pipelines at 144+ frames per second.
@@ -1659,7 +1659,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                 <span className="h-2 w-2 rounded-full bg-primary shrink-0" />
                 <span>1. Python&apos;s Guiding Design Philosophy (PEP 20)</span>
               </div>
-              <Badge tone="primary" className="text-[10px]">import this</Badge>
+              <Badge tone="primary" className="text-3xs">import this</Badge>
             </div>
             <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
               Whenever you need guidance on writing clean, idiomatic code, run {renderCodePills("`import this`")}. It prints the 19 founding design aphorisms written by Tim Peters:
@@ -1679,7 +1679,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                 <span className="h-2 w-2 rounded-full bg-cyan-400 shrink-0" />
                 <span>2. Computer Platform &amp; CPython Runtime Diagnostics</span>
               </div>
-              <Badge tone="primary" className="text-[10px]">sys &amp; platform</Badge>
+              <Badge tone="primary" className="text-3xs">sys &amp; platform</Badge>
             </div>
             <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
               Standard modules {renderCodePills("`sys`")} and {renderCodePills("`platform`")} let scripts query their host environment, active Python version, and machine architecture:
@@ -1699,7 +1699,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                 <span className="h-2 w-2 rounded-full bg-violet-500 shrink-0" />
                 <span>3. Runtime Introspection &amp; Discovery</span>
               </div>
-              <Badge tone="neutral" className="text-[10px]">dir() &amp; help()</Badge>
+              <Badge tone="neutral" className="text-3xs">dir() &amp; help()</Badge>
             </div>
             <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
               Python is fully introspective. The built-in {renderCodePills("`dir()`")} function lists all available methods and attributes on any object, while {renderCodePills("`help()`")} shows inline docstrings:
@@ -1719,7 +1719,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                 <span className="h-2 w-2 rounded-full bg-amber-400 shrink-0" />
                 <span>4. Dynamic Typing &amp; Object Heap Identity</span>
               </div>
-              <Badge tone="warn" className="text-[10px]">type() &amp; id()</Badge>
+              <Badge tone="warn" className="text-3xs">type() &amp; id()</Badge>
             </div>
             <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
               In Python, variables are labels bound to {renderCodePills("`PyObject`")} structures in memory. {renderCodePills("`type()`")} reveals the object class and {renderCodePills("`id()`")} returns its unique heap memory address:
@@ -1739,7 +1739,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                 <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
                 <span>5. Expressive Expressions &amp; String Operations</span>
               </div>
-              <Badge tone="good" className="text-[10px]">Operators</Badge>
+              <Badge tone="good" className="text-3xs">Operators</Badge>
             </div>
             <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
               Python syntax avoids unnecessary syntax ceremonies: multiplying a string repeats it ({renderCodePills("`'=' * 30`")}), and math expressions compute without manual casting:
@@ -1834,7 +1834,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                         aria-label="Copy code to clipboard"
                         aria-live="polite"
                         onClick={() => handleCopy(ex.solution, `ex-${actualIdx}`)}
-                        className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-[11px] font-medium hover:bg-bg-subtle transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                        className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-bg-subtle transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                       >
                         {copiedSnippet === `ex-${actualIdx}` ? (
                           <>
@@ -1924,14 +1924,14 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                   <div className="rounded-2xl border border-bad/25 bg-bad/[0.03] p-4 sm:p-5 space-y-3">
                     <div className="flex items-center justify-between text-bad text-xs font-bold uppercase tracking-wider">
                       <span className="flex items-center gap-1.5"><XCircle size={14} /> The Bug (Avoid)</span>
-                      <span className="text-[11px] font-mono">Buggy Code</span>
+                      <span className="text-2xs font-mono">Buggy Code</span>
                     </div>
                     <div className="rounded-xl border border-bad/20 bg-card p-3 font-mono text-xs text-bad leading-relaxed overflow-x-auto min-h-[52px]">
                       <code className="whitespace-pre-wrap break-words">{pit.buggy_code}</code>
                     </div>
                     {pit.error_behavior ? (
                       <div className="space-y-1">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-muted-fg">What Happens:</span>
+                        <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg">What Happens:</span>
                         <div className="rounded-lg border border-border/80 bg-bg-subtle/60 px-3 py-2 font-mono text-xs text-foreground/85 leading-relaxed overflow-x-auto">
                           <span className="break-words">{renderCodePills(pit.error_behavior)}</span>
                         </div>
@@ -1943,13 +1943,13 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                   <div className="rounded-2xl border border-good/25 bg-good/[0.03] p-4 sm:p-5 space-y-3">
                     <div className="flex items-center justify-between text-good text-xs font-bold uppercase tracking-wider">
                       <span className="flex items-center gap-1.5"><CheckCircle2 size={14} /> The Clean Fix</span>
-                      <span className="text-[11px] font-mono">Corrected Code</span>
+                      <span className="text-2xs font-mono">Corrected Code</span>
                     </div>
                     <div className="rounded-xl border border-good/20 bg-card p-3 font-mono text-xs text-good leading-relaxed overflow-x-auto min-h-[52px]">
                       <code className="whitespace-pre-wrap break-words">{pit.how_to_fix}</code>
                     </div>
                     <div className="space-y-1">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-muted-fg">Recommended Practice:</span>
+                      <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg">Recommended Practice:</span>
                       <div className="rounded-lg border border-border/80 bg-bg-subtle/60 px-3 py-2 text-xs text-foreground/85 leading-relaxed">
                         <span>Follow Python 3 standards and handle exceptions defensively.</span>
                       </div>
@@ -2254,7 +2254,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                     {item.desc}
                   </p>
                 </div>
-                <div className="flex items-center gap-1 text-[11px] font-semibold text-primary/80 group-hover:text-primary pt-1">
+                <div className="flex items-center gap-1 text-2xs font-semibold text-primary/80 group-hover:text-primary pt-1">
                   <span>Search on Google</span>
                   <ExternalLink size={11} className="transition-transform group-hover:translate-x-0.5" />
                 </div>
@@ -2312,7 +2312,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                     <span className="font-mono text-sm font-bold text-primary group-hover:underline">
                       {ref.name}
                     </span>
-                    <Badge tone="neutral" className="text-[10px] font-mono">
+                    <Badge tone="neutral" className="text-3xs font-mono">
                       {ref.badge}
                     </Badge>
                   </div>
@@ -2320,7 +2320,7 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
                     {ref.desc}
                   </p>
                 </div>
-                <div className="flex items-center gap-1 text-[11px] font-semibold text-primary/80 group-hover:text-primary pt-1">
+                <div className="flex items-center gap-1 text-2xs font-semibold text-primary/80 group-hover:text-primary pt-1">
                   <span>View reference</span>
                   <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
                 </div>

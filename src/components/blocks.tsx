@@ -44,7 +44,7 @@ export function Blocks({
             return (
               <aside
                 key={index}
-                className={`prose-lesson w-full max-w-none my-5 rounded-md border-l-4 bg-bg-subtle/40 px-4 py-3 text-[15px] ${
+                className={`prose-lesson w-full max-w-none my-5 rounded-md border-l-4 bg-bg-subtle/40 px-4 py-3 text-md ${
                   block.tone === "warn" ? "border-warn" : "border-primary"
                 }`}
                 dangerouslySetInnerHTML={{ __html: block.html }}
@@ -60,7 +60,7 @@ export function Blocks({
                     {cleanCaption}
                   </p>
                 )}
-                <pre className="overflow-x-auto rounded-md border border-dashed border-primary/40 bg-primary/5 p-3 font-mono text-[13px] leading-relaxed">
+                <pre className="overflow-x-auto rounded-md border border-dashed border-primary/40 bg-primary/5 p-3 font-mono text-code leading-relaxed">
                   {block.code}
                 </pre>
               </div>

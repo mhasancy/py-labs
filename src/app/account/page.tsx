@@ -141,12 +141,12 @@ export default async function AccountPage({
                   {user.name}
                 </h1>
                 {user.role === "admin" ? (
-                  <span className="flex items-center gap-1 rounded-full border border-good/30 bg-good/10 px-2 py-0.5 text-[11px] font-semibold text-good">
+                  <span className="flex items-center gap-1 rounded-full border border-good/30 bg-good/10 px-2 py-0.5 text-2xs font-semibold text-good">
                     <Sparkles size={11} />
                     Admin
                   </span>
                 ) : (
-                  <span className="flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                  <span className="flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-2xs font-medium text-primary">
                     <UserRound size={11} />
                     Learner
                   </span>
@@ -407,16 +407,16 @@ export default async function AccountPage({
                       <ShieldQuestion size={15} />
                     </span>
                     Private Security Questions
-                    <span className="rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                    <span className="rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-3xs font-semibold text-primary">
                       +10 XP
                     </span>
                   </h4>
                   {securityQuestions.length >= 2 ? (
-                    <span className="rounded-md bg-good/15 px-2 py-0.5 text-[11px] font-semibold text-good">
+                    <span className="rounded-md bg-good/15 px-2 py-0.5 text-2xs font-semibold text-good">
                       Configured (2/2) ✓
                     </span>
                   ) : (
-                    <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-fg">
+                    <span className="rounded-md bg-muted px-2 py-0.5 text-2xs font-medium text-muted-fg">
                       Not configured
                     </span>
                   )}
@@ -440,19 +440,19 @@ export default async function AccountPage({
                       <GoogleMark size={15} />
                     </span>
                     Google Linking
-                    <span className="rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                    <span className="rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-3xs font-semibold text-primary">
                       +10 XP
                     </span>
                   </h4>
                   {googleLinked ? (
                     <span
-                      className="rounded-md bg-good/15 px-2 py-0.5 text-[11px] font-semibold text-good"
+                      className="rounded-md bg-good/15 px-2 py-0.5 text-2xs font-semibold text-good"
                       data-testid="status-google-linked"
                     >
                       Linked ✓
                     </span>
                   ) : (
-                    <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-fg">
+                    <span className="rounded-md bg-muted px-2 py-0.5 text-2xs font-medium text-muted-fg">
                       Unlinked
                     </span>
                   )}
@@ -482,16 +482,16 @@ export default async function AccountPage({
                       <Smartphone size={15} />
                     </span>
                     SMS Phone Recovery
-                    <span className="rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                    <span className="rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-3xs font-semibold text-primary">
                       +10 XP
                     </span>
                   </h4>
                   {verifiedPhone ? (
-                    <span className="rounded-md bg-good/15 px-2 py-0.5 text-[11px] font-semibold text-good">
+                    <span className="rounded-md bg-good/15 px-2 py-0.5 text-2xs font-semibold text-good">
                       Verified ✓
                     </span>
                   ) : (
-                    <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-fg">
+                    <span className="rounded-md bg-muted px-2 py-0.5 text-2xs font-medium text-muted-fg">
                       Not added
                     </span>
                   )}

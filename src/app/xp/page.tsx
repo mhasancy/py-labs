@@ -145,7 +145,7 @@ export default async function XpTrackerPage() {
                       <p className="font-medium text-fg">
                         {evt.detail ?? evt.source.replace(/_/g, " ")}
                       </p>
-                      <p className="text-[11px] text-muted-fg">
+                      <p className="text-2xs text-muted-fg">
                         <ClientDate stamp={evt.createdAt} />
                       </p>
                     </div>
@@ -197,7 +197,7 @@ export default async function XpTrackerPage() {
                 </div>
                 <h3 className="font-semibold text-base">1. Reading & Study Timers</h3>
               </div>
-              <Badge tone="neutral" className="text-[11px]">Time-Based</Badge>
+              <Badge tone="neutral" className="text-2xs">Time-Based</Badge>
             </div>
             <div className="space-y-2.5 text-xs">
               <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
@@ -226,7 +226,7 @@ export default async function XpTrackerPage() {
                 <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+15 XP</Badge>
               </div>
 
-              <div className="flex items-center gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 p-2.5 text-[11px] text-muted-fg">
+              <div className="flex items-center gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 p-2.5 text-2xs text-muted-fg">
                 <Info className="h-4 w-4 shrink-0 text-amber-500" />
                 <span>
                   <strong className="text-fg">Anti-Abuse Rule:</strong> Timers automatically pause when you switch tabs, leave the window, or have multiple sessions open across devices.
@@ -244,7 +244,7 @@ export default async function XpTrackerPage() {
                 </div>
                 <h3 className="font-semibold text-base">2. Coding Practice & Exercises</h3>
               </div>
-              <Badge tone="neutral" className="text-[11px]">Skill-Based</Badge>
+              <Badge tone="neutral" className="text-2xs">Skill-Based</Badge>
             </div>
             <div className="space-y-2.5 text-xs">
               <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
@@ -298,7 +298,7 @@ export default async function XpTrackerPage() {
                 </div>
                 <h3 className="font-semibold text-base">3. Quizzes & Assessments</h3>
               </div>
-              <Badge tone="neutral" className="text-[11px]">Evaluation</Badge>
+              <Badge tone="neutral" className="text-2xs">Evaluation</Badge>
             </div>
             <div className="space-y-2.5 text-xs">
               <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
@@ -344,7 +344,7 @@ export default async function XpTrackerPage() {
                 </div>
                 <h3 className="font-semibold text-base">4. Account Security & Identity</h3>
               </div>
-              <Badge tone="neutral" className="text-[11px]">One-Time</Badge>
+              <Badge tone="neutral" className="text-2xs">One-Time</Badge>
             </div>
             <div className="space-y-2.5 text-xs">
               <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
@@ -380,7 +380,7 @@ export default async function XpTrackerPage() {
                 </div>
                 <div className="flex flex-col items-end gap-1 shrink-0">
                   <Badge tone="good" className="font-semibold tabular-nums">+20 XP</Badge>
-                  <span className="text-[10px] text-bad font-medium">-20 XP</span>
+                  <span className="text-3xs text-bad font-medium">-20 XP</span>
                 </div>
               </div>
             </div>
@@ -407,63 +407,63 @@ export default async function XpTrackerPage() {
                 <CheckCircle2 className="h-4 w-4 text-good shrink-0" />
                 <span>First bookmark saved</span>
               </span>
-              <Badge tone="good" className="text-[10px] px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
+              <Badge tone="good" className="text-3xs px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
             </div>
             <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
               <span className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-good shrink-0" />
                 <span>First visit to Bookmarks</span>
               </span>
-              <Badge tone="good" className="text-[10px] px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
+              <Badge tone="good" className="text-3xs px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
             </div>
             <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
               <span className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-good shrink-0" />
                 <span>First visit to XP Tracker</span>
               </span>
-              <Badge tone="good" className="text-[10px] px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
+              <Badge tone="good" className="text-3xs px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
             </div>
             <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
               <span className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-good shrink-0" />
                 <span>First personal note written</span>
               </span>
-              <Badge tone="good" className="text-[10px] px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
+              <Badge tone="good" className="text-3xs px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
             </div>
             <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
               <span className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-good shrink-0" />
                 <span>First code run in Playground</span>
               </span>
-              <Badge tone="good" className="text-[10px] px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
+              <Badge tone="good" className="text-3xs px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
             </div>
             <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
               <span className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-good shrink-0" />
                 <span>First daily learning goal set</span>
               </span>
-              <Badge tone="good" className="text-[10px] px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
+              <Badge tone="good" className="text-3xs px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
             </div>
             <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
               <span className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-good shrink-0" />
                 <span>First visit to Reference docs</span>
               </span>
-              <Badge tone="good" className="text-[10px] px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
+              <Badge tone="good" className="text-3xs px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
             </div>
             <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
               <span className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-good shrink-0" />
                 <span>First visit to Terms</span>
               </span>
-              <Badge tone="good" className="text-[10px] px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
+              <Badge tone="good" className="text-3xs px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
             </div>
             <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
               <span className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-good shrink-0" />
                 <span>First visit to Privacy Policy</span>
               </span>
-              <Badge tone="good" className="text-[10px] px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
+              <Badge tone="good" className="text-3xs px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
             </div>
           </div>
         </Card>

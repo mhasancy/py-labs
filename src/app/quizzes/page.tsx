@@ -148,11 +148,11 @@ export default async function QuizzesPage() {
                             Best {best.best}/{best.total}
                           </Badge>
                         ) : !user ? (
-                          <Badge tone="warn" className="gap-1 text-[11px]">
+                          <Badge tone="warn" className="gap-1 text-2xs">
                             <Lock size={11} /> Sign-in required
                           </Badge>
                         ) : isModuleExamLocked ? (
-                          <Badge tone="warn" className="gap-1 text-[11px]">
+                          <Badge tone="warn" className="gap-1 text-2xs">
                             <Lock size={11} /> Locked
                           </Badge>
                         ) : (
@@ -257,7 +257,7 @@ export default async function QuizzesPage() {
                             href={`/lesson/${lesson.id}`}
                             size="sm"
                             variant="outline"
-                            className="shrink-0 gap-1.5 opacity-80"
+                            className="shrink-0 gap-1.5"
                             title="Complete lesson reading & study time to unlock"
                           >
                             <Lock size={13} /> Locked

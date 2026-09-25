@@ -182,7 +182,7 @@ export default async function AdminFeedbackPage() {
                                 .join(" · ")}
                             </span>
                             {telemetry.viewport ? (
-                              <span className="opacity-70 font-mono text-[11px]">
+                              <span className="opacity-70 font-mono text-2xs">
                                 ({telemetry.viewport})
                               </span>
                             ) : null}
@@ -207,7 +207,7 @@ export default async function AdminFeedbackPage() {
                         )}
                         {telemetry.ip && (
                           <div
-                            className="flex items-center gap-1.5 font-mono text-[11px] text-fg/80"
+                            className="flex items-center gap-1.5 font-mono text-2xs text-fg/80"
                             title={`IP Address: ${telemetry.ip}`}
                           >
                             <Globe size={13} className="text-primary shrink-0" />
