@@ -8,6 +8,7 @@ import { applyLocalMigrations } from "../../../script/migrations";
 export function queryFixture(name: string) {
   const directory = mkdtempSync(join(tmpdir(), `pylabs-domain-${name}-`));
   process.env.PYLABS_DB = join(directory, "test.db");
+  process.env.STORAGE_DIR = join(directory, "objects");
   process.env.ALLOW_LOCAL_DATABASE = "1";
   process.env.ADMIN_EMAIL = "operator@example.com";
   process.env.SESSION_SECRET = "domain-test-session-secret-not-a-live-credential";
