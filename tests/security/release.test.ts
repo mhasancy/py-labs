@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 
 function scan(name: string, body: string): string[] {
-  const result = spawnSync("python3", ["-c", [
+  const result = spawnSync("python3", ["-B", "-c", [
     "import importlib.util,json,sys",
     "spec=importlib.util.spec_from_file_location('release','script/release.py')",
     "m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)",
@@ -15,7 +15,7 @@ function scan(name: string, body: string): string[] {
 
 describe("release containment", () => {
   it("packages every patch file the workspace requires, so installs from the ZIP work (F021)", () => {
-    const result = spawnSync("python3", ["-c", [
+    const result = spawnSync("python3", ["-B", "-c", [
       "import importlib.util,json,re,pathlib",
       "spec=importlib.util.spec_from_file_location('release','script/release.py')",
       "m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)",
@@ -46,7 +46,7 @@ describe("release containment", () => {
   });
 
   it("fails archive validation when an entry no longer matches its digest", () => {
-    const result = spawnSync("python3", ["-c", [
+    const result = spawnSync("python3", ["-B", "-c", [
       "import importlib.util,json,hashlib,tempfile,zipfile,pathlib",
       "spec=importlib.util.spec_from_file_location('release','script/release.py')",
       "m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)",
