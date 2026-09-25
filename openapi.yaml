@@ -8,9 +8,9 @@ info:
     integrations is currently provided.'
   contact:
     name: Platform administrator
-    url: https://mahadi.net/privacy
+    url: https://pylabs.mahadi.net/privacy
 servers:
-- url: https://mahadi.net
+- url: https://pylabs.mahadi.net
   description: Production route; configure separate staging origins in Wrangler.
 - url: http://127.0.0.1:3000
   description: Local app; local session-cookie name differs.

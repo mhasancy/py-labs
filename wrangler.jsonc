@@ -18,14 +18,14 @@
     }
   ],
   "vars": {
-    "NEXT_PUBLIC_APP_URL": "https://mahadi.net",
+    "NEXT_PUBLIC_APP_URL": "https://pylabs.mahadi.net",
     "NEXT_PUBLIC_PYTHON_RUNNER_URL": "https://runner.mahadi.net/python-runner.html",
     "PBKDF2_ITERATIONS": "100000",
     "PBKDF2_VALIDATED_ITERATIONS": "100000",
     "STORAGE_PAUSED": "false",
     "PUBLIC_EMBED_ORIGINS": "",
     "PRIVACY_CONTACT_EMAIL": "",
-    "ALIAS_HOSTS": "pylabs.mahadi.net",
+    "ALIAS_HOSTS": "mahadi.net",
     "CF_WEB_ANALYTICS_TOKEN": ""
   },
   "assets": {
