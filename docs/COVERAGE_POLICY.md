@@ -16,7 +16,7 @@ pnpm test:coverage:check
 node --import tsx script/analyze-coverage.ts
 ```
 
-Reports are written to `coverage/coverage-summary.json`, `coverage/coverage-final.json` and `coverage/index.html`. CI retains the reports as artifacts. Do not serve coverage HTML through the application or package test-generated credentials/data.
+Reports are written to `coverage/coverage-summary.json`, `coverage/coverage-final.json` and `coverage/index.html`. CI runs `pnpm test:coverage:check` in its `verify` job but does not upload these reports. Do not serve coverage HTML through the application or package test-generated credentials/data.
 
 `tests/critical-paths.test.ts` invokes real authentication, session, learning and file actions against a newly migrated SQLite database. It uses real PBKDF2 hashes, session digests, durable quota accounting and local file bytes. The test adapts Next's cookie/header/redirect/cache boundaries and captures external SMS delivery. Tests cover complete signup-to-certificate and upload-to-revocation flows, recovery proof consumption, cross-device session revocation and the actual configured ten-attempt login budget. The eleventh attempt is refused; the suggested prompt's sixth-attempt example does not match the retained production policy.
 
