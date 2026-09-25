@@ -21,6 +21,7 @@ Not in CI; run when relevant:
 
 - [ ] Runner or Python execution: `pnpm test:runner:assets`, `pnpm test:runner:input`, `pnpm test:runner`
 - [ ] UI or accessibility: `pnpm test:a11y`
+- [ ] Meant to look the same: `pnpm test:visual` against baselines recorded before the change
 
 ## UI
 
