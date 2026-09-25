@@ -25,6 +25,16 @@ Template:
 
 ---
 
+## 2026-09-26 — Canonical address `pylabs.mahadi.net`
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-4-ui`.
+- **Goal:** The owner chose `https://pylabs.mahadi.net` as the site's main address.
+- **Files changed:** `wrangler.jsonc` (`NEXT_PUBLIC_APP_URL`, `ALIAS_HOSTS` now `mahadi.net`), `runner/wrangler.jsonc` (`RUNNER_ALLOWED_ORIGINS`), `.github/workflows/monitor.yml` default URL, fallback and structured-data URLs in `src/lib/seo.ts`, `src/app/layout.tsx`, `sitemap.ts`, `robots.ts`, `docs/page.tsx`, `terms/page.tsx`, `public/llms.txt`, `openapi.yaml`, `docs/CLOUDFLARE_DEPLOYMENT.md`, `tests/canonical-host.test.ts`. Test fixtures that use `mahadi.net` as an arbitrary request URL are unchanged; the author link stays `https://mahadi.net`.
+- **Rationale:** The existing alias mechanism already redirects every non-canonical route with a 308, so swapping the two hosts needs no new code; both routes already point at the Worker.
+- **Risks:** Sessions are host-only cookies, so learners signed in on `mahadi.net` sign in again once. Google sign-in fails until `https://pylabs.mahadi.net/api/auth/google/callback` is an authorised redirect URI. Search engines re-index under the new host.
+- **Rollback:** Revert this commit and redeploy the app and runner.
+- **Evidence:** `deploy-preflight.mjs production` passes with the new build URLs; unit tests pass.
+
 ## 2026-09-26 — Default branch `main`, repository `py-labs`
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-4-ui`.

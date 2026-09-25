@@ -87,7 +87,7 @@ export default function TermsPage() {
             <Badge tone="neutral" className="text-xs">Binding Agreement</Badge>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 text-xs text-muted-fg leading-relaxed">
-            By accessing or using PyLabs (accessible at <span className="font-mono text-fg">https://mahadi.net</span> and associated platform domains), you agree to be bound by these Terms and Conditions. If you do not agree with any part of these terms, you may not access or use our services.
+            By accessing or using PyLabs (accessible at <span className="font-mono text-fg">https://pylabs.mahadi.net</span> and associated platform domains), you agree to be bound by these Terms and Conditions. If you do not agree with any part of these terms, you may not access or use our services.
           </div>
         </section>
 

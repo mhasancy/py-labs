@@ -59,7 +59,7 @@ describe("deploy preflight", () => {
 
   it("refuses an extra app route that is not redirected", () => {
     const result = preflight(copy((app) => { app.vars.ALIAS_HOSTS = ""; }), "production");
-    expect(result.stderr).toContain("Route pylabs.mahadi.net must redirect");
+    expect(result.stderr).toContain("Route mahadi.net must redirect");
   });
 
   it("refuses a production runner on workers.dev or one that rejects the app origin", () => {
