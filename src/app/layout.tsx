@@ -19,6 +19,7 @@ import { FontSizeControl } from "@/components/font-size-control";
 import { getServerFontScale, getAccountFontPreferences } from "@/app/actions/font-size";
 import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
+import { WEB_ANALYTICS_BEACON, webAnalyticsToken } from "@/lib/security-headers";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -140,6 +141,8 @@ export default async function RootLayout({
     currentUser(),
   ]);
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  // Read at runtime from Wrangler vars; the middleware opens the CSP for it with the same check.
+  const analyticsToken = webAnalyticsToken(process.env.CF_WEB_ANALYTICS_TOKEN);
   return (
     <html
       lang="en"
@@ -219,6 +222,15 @@ export default async function RootLayout({
             currentName={user?.name ?? ""}
           />
         </FontSizeProvider>
+        {analyticsToken ? (
+          <Script
+            id="cf-web-analytics"
+            strategy="afterInteractive"
+            src={WEB_ANALYTICS_BEACON}
+            nonce={nonce}
+            data-cf-beacon={JSON.stringify({ token: analyticsToken })}
+          />
+        ) : null}
       </body>
     </html>
   );

@@ -1,7 +1,7 @@
 // OpenNext currently treats Node Proxy as experimental. This Web-API-only middleware
 // uses the supported Edge middleware adapter; application routes remain Node runtime.
 import { NextRequest, NextResponse } from "next/server";
-import { contentSecurityPolicy } from "@/lib/security-headers";
+import { contentSecurityPolicy, webAnalyticsToken } from "@/lib/security-headers";
 import { isNoIndexPath } from "@/lib/seo";
 import { aliasRedirect } from "@/lib/canonical-host";
 
@@ -16,6 +16,7 @@ export function middleware(request: NextRequest) {
     appOrigin: request.nextUrl.origin,
     embedOrigins: ["/playground", "/reference", "/cheatsheets"].some(path => request.nextUrl.pathname === path || request.nextUrl.pathname.startsWith(`${path}/`))
       ? process.env.PUBLIC_EMBED_ORIGINS : undefined,
+    webAnalytics: Boolean(webAnalyticsToken(process.env.CF_WEB_ANALYTICS_TOKEN)),
   });
   const headers = new Headers(request.headers);
   // Ignore user-supplied trace IDs/nonces; establish a fresh request boundary.
