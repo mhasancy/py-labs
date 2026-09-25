@@ -14,6 +14,7 @@ Run locally on `mvp/phase-0-hygiene` (Windows, Node 24.19.0, pnpm 12.6.0, frozen
 | `pnpm verify`, `pnpm docs:validate`, `pnpm audit:deps` | **Passed**; no known vulnerabilities at high or above. |
 | `pnpm build:cf`, `pnpm verify:bundle`, `pnpm test:worker` | **Passed**; all 15 native Worker checks. The build left no tracked-file change except the usual `next-env.d.ts` dev/build path flip, which was not committed. |
 | Test isolation | A full `pnpm test` wrote no file into the checkout (checked with `find -newer` against a marker); before the fix it created `pylabs.db*`, `storage/uploads/pq-*` and `script/__pycache__`. |
+| Study-time follow-up (same day, separate worktree) | `pnpm typecheck` and `pnpm lint --max-warnings=0` on the changed files **passed**; `pnpm test` **824 tests in 110 files passed**, including the new `tests/study-time.test.ts` (default 180-second cap, `0` gives full targets, invalid values keep 180). |
 | Not run | Secret scans (the pinned scanners are Linux x86-64 only), `test:a11y`, `test:runner`, `test:e2e`, SBOM generation. The first CI run is the evidence for the new `secrets` job. |
 
 ## Addendum — 2026-09-24 remaining audit findings (executed 2026-09-24)
