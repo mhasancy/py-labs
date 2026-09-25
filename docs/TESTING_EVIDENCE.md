@@ -1,5 +1,23 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-09-26 Phase 3 on staging (executed 2026-09-26)
+
+The owner chose staging (`pylabs-staging.mhasancy.workers.dev`, runner `pylabs-python-runner-staging.mhasancy.workers.dev`) as the deploy target for Phase 3; production (`mahadi.net`, still version `cb394772` of 2026-09-14) was not changed. Staging code is merge `df478d3` (PR #14). Run by the agent unless noted.
+
+| Check | Result |
+|---|---|
+| Unit tests / lint on the branch | 830 tests pass; lint passes (owner report, before PR #14) |
+| PR #14 CI, including the new `e2e` job | Merged; the agent could not read CI results (no `gh` on this machine) |
+| Staging D1 data | Production copy loaded from the owner's 2026-09-26 export without the pre-14-Sep `backup_*` tables: 73 users, 111 feedback rows, XP total 16,316; copied sessions and one-time codes deleted; migrations 0024–0027 then applied with `wrangler d1 migrations apply`, XP total unchanged |
+| Copy rehearsal (local SQLite, foreign keys on) | Wipe, import, 0024–0027, wipe, rebuild from migrations: all pass. A raw D1 export failed to import (`no such table`: child tables precede parents) and 11 feedback rows exceed D1's statement limit (`SQLITE_TOOBIG`); the import file was rebuilt parents-first with long text appended in pieces, feedback text verified identical by SHA-256 |
+| `GET /` | 200; CSP with nonce and `'strict-dynamic'`, HSTS, `nosniff` present |
+| `GET /api/health` | `{"status":"ok"}` |
+| `GET /api/health?ready=1` | Wrong token: `{"status":"error"}`. New `HEALTH_CHECK_TOKEN` (set 2026-09-26): `ok`, `ready: true`, D1 ok, R2 binding present, no server-error reports |
+| `node script/monitor.mjs` against staging | 3 of 3 probes ok (about 1.2 s each), exit 0 |
+| Runner `python-runner.html` | 200; a worked example ran in a lesson with no console errors (2026-09-25) |
+
+Not verified: the scheduled GitHub monitor run and its failure email (needs the repository secret and `MONITOR_URL` variable), hosted load, production deploy.
+
 ## Addendum — 2026-09-25 Phase 2 (executed 2026-09-26)
 
 Branch `mvp/phase-2-security`, Windows, Node 24, pnpm 12.6.0, after `pnpm install` and `pnpm cf:types`. Run locally by the owner unless noted.
