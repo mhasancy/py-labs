@@ -106,4 +106,5 @@ Baselines live in `.visual-baseline/` (not committed): they depend on the machin
 ## Known debt
 
 - About 30 raw palette classes (`text-zinc-300`, `bg-slate-900`…) and 8 hex literals in components bypass the tokens. Replace them with tokens when touching those files, with a visual check.
+- On a 412px phone (Pixel 7 emulation) five pages are wider than the screen: dashboard 675px, quizzes 618px, practice 552px, lessons 509px, admin files 419px. `overflow-x: clip` on `html` hides the sideways scroll, so the extra width is cut off. Found by the first screenshot run; fixing it changes the layout, so it needs owner approval.
 - Legacy duplicate rules in `globals.css` (repeated `.hover-lift`, `.terminal-cursor`, `cursor-blink`, the `.cm-s-MahadiLabs` theme alias) are being consolidated in Phase 1 with the screenshot check above.
