@@ -25,7 +25,8 @@
     "STORAGE_PAUSED": "false",
     "PUBLIC_EMBED_ORIGINS": "",
     "PRIVACY_CONTACT_EMAIL": "",
-    "ALIAS_HOSTS": "pylabs.mahadi.net"
+    "ALIAS_HOSTS": "pylabs.mahadi.net",
+    "CF_WEB_ANALYTICS_TOKEN": ""
   },
   "assets": {
     "directory": ".open-next/assets",
@@ -76,7 +77,8 @@
         "STORAGE_PAUSED": "false",
         "PUBLIC_EMBED_ORIGINS": "",
         "PRIVACY_CONTACT_EMAIL": "",
-        "ALIAS_HOSTS": ""
+        "ALIAS_HOSTS": "",
+        "CF_WEB_ANALYTICS_TOKEN": ""
       },
       "d1_databases": [
         {

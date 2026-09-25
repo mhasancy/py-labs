@@ -186,7 +186,7 @@ export function FontSizeControl({
             side="top"
             sideOffset={12}
             style={{ zoom: "calc(1 / var(--font-scale, 1))" }}
-            className="w-72 p-3 rounded-xl border border-border/80 bg-card/95 backdrop-blur-xl shadow-xl z-50 font-size-menu"
+            className="w-72 p-3 rounded-xl border border-border/80 bg-card/95 backdrop-blur-xl shadow-xl z-50"
           >
             {/* Header */}
             <div
@@ -390,7 +390,7 @@ export function FontSizeControl({
       <DropdownMenuContent
         align="end"
         sideOffset={8}
-        className="w-72 p-2.5 rounded-xl border border-border/80 bg-card/95 backdrop-blur-xl shadow-xl z-50 font-size-menu"
+        className="w-72 p-2.5 rounded-xl border border-border/80 bg-card/95 backdrop-blur-xl shadow-xl z-50"
       >
         {/* Header */}
         <div

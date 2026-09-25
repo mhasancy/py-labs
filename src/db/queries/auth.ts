@@ -145,9 +145,10 @@ export async function replaceSecurityQuestions(
   ] as [unknown, ...unknown[]]);
 }
 
-const SECURITY_WINDOW_MS = 15 * 60 * 1000;
-
+/** Wrong pairs allowed before the first lock. */
 export const SECURITY_MAX_ATTEMPTS = 5;
+const SECURITY_LOCK_BASE_MS = 15 * 60 * 1000;
+const SECURITY_LOCK_MAX_MS = 30 * 86_400_000;
 
 export async function securityRecoveryLockedUntil(userId: number): Promise<number | null> {
   const row = await (await getDb()).select()
@@ -157,16 +158,23 @@ export async function securityRecoveryLockedUntil(userId: number): Promise<numbe
   return row?.lockedUntil && row.lockedUntil > now() ? row.lockedUntil : null;
 }
 
-/** Records a wrong pair and returns whether the account is now temporarily locked. */
+/**
+ * Records a wrong pair and returns whether the account is now locked. Failures
+ * add up until a successful recovery or re-enrollment clears them, and each
+ * wrong pair from the fifth on doubles the lock (15 minutes, capped at 30
+ * days). A lock that simply resets every window would allow a steady stream
+ * of guesses against low-entropy answers forever.
+ */
 export async function countSecurityRecoveryFailure(userId: number): Promise<boolean> {
   const stamp = now();
+  // SET expressions read the row as it was before this update.
   const row = await rawGet<{ attempts: number }>(`INSERT INTO security_recovery_limits (user_id, attempts, window_started_at, locked_until)
     VALUES (?, 1, ?, NULL) ON CONFLICT(user_id) DO UPDATE SET
-    attempts = CASE WHEN window_started_at <= ? THEN 1 ELSE attempts + 1 END,
-    locked_until = CASE WHEN window_started_at > ? AND attempts + 1 >= ? THEN ? ELSE NULL END,
-    window_started_at = CASE WHEN window_started_at <= ? THEN excluded.window_started_at ELSE window_started_at END
-    RETURNING attempts`, userId, stamp, stamp - SECURITY_WINDOW_MS, stamp - SECURITY_WINDOW_MS,
-    SECURITY_MAX_ATTEMPTS, stamp + SECURITY_WINDOW_MS, stamp - SECURITY_WINDOW_MS);
+    attempts = attempts + 1,
+    locked_until = CASE WHEN attempts + 1 >= ? THEN ? + MIN(?, ? * (1 << MIN(attempts + 1 - ?, 20))) ELSE NULL END,
+    window_started_at = excluded.window_started_at
+    RETURNING attempts`, userId, stamp,
+    SECURITY_MAX_ATTEMPTS, stamp, SECURITY_LOCK_MAX_MS, SECURITY_LOCK_BASE_MS, SECURITY_MAX_ATTEMPTS);
   return (row?.attempts ?? 0) >= SECURITY_MAX_ATTEMPTS;
 }
 

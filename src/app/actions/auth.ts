@@ -30,6 +30,7 @@ import type {
   FormResult,
 } from "@/lib/scoring";
 import { safeInternalDestination } from "@/lib/auth-navigation";
+import { isAdminEmail } from "@/lib/roles";
 import {
   createUser,
   getUserById,
@@ -497,6 +498,8 @@ export async function updateMySecurityQuestions(
   if (!await enforceRateLimit("credentials", String(me.id))) return { ok: false, message: "Please wait before trying again." };
   const user = await getUserById(me.id);
   if (!user) return { ok: false, message: "Your account is no longer available." };
+  // Guessable answers must never reset the operator; see confirmSecurityRecovery.
+  if (isAdminEmail(user.email)) return { ok: false, message: "The operator account cannot use security questions. Use Google or a verified phone for recovery." };
 
   const current = String(formData.get("current") ?? "");
   if (
@@ -648,7 +651,7 @@ export async function startRecovery(
       user.phone && user.phoneVerifiedAt
         ? { maskedPhone: maskPhone(user.phone) }
         : null,
-    questions: questions.length === 2 ? questions : [],
+    questions: questions.length === 2 && !isAdminEmail(user.email) ? questions : [],
     admin,
   };
 }
@@ -806,13 +809,14 @@ export async function confirmSecurityRecovery(
   const identity = String(formData.get("identity") ?? "");
   const user = await getUserByIdentity(identity);
   if (!await enforceRateLimit("reset", accountRateKey(user, identity))) return { ok: false, message: "Please wait before trying again." };
-  if (!user || user.active !== 1) {
+  // Answers are low-entropy, so the operator account never recovers this way.
+  if (!user || user.active !== 1 || isAdminEmail(user.email)) {
     return { ok: false, message: "Those answers do not match." };
   }
   if (await securityRecoveryLockedUntil(user.id)) {
     return {
       ok: false,
-      message: "Too many wrong attempts. Wait 15 minutes or choose another recovery method.",
+      message: "Too many wrong attempts. Try again later or choose another recovery method.",
     };
   }
   const parsed = securityResetSchema.safeParse({
@@ -856,7 +860,7 @@ export async function confirmSecurityRecovery(
     return {
       ok: false,
       message: locked
-        ? "Too many wrong attempts. Wait 15 minutes or choose another recovery method."
+        ? "Too many wrong attempts. Try again later or choose another recovery method."
         : "Those answers do not match. Check spelling and try again.",
     };
   }
@@ -864,6 +868,7 @@ export async function confirmSecurityRecovery(
   if (!await resetPasswordWithQuestions(user.id, user.passwordHash, await hashPassword(parsed.data.next), checks.map(([key]) => ({ key, hash: stored.get(key)! })))) {
     return { ok: false, message: "Your credentials changed. Restart recovery." };
   }
+  await clearSecurityRecoveryFailures(user.id);
   await logActivity(user.id, "password-reset", "questions");
   redirect("/signin?reset=1");
 }

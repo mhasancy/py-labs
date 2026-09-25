@@ -112,7 +112,8 @@ export function ActiveSessionsCard({
                   )}
                 </div>
                 <p className="text-[11px] text-muted-fg">
-                  Signed in <ClientDate stamp={session.createdAt} /> · Active {formatTimeAgo(session.lastSeenAt)}
+                  Signed in <ClientDate stamp={session.createdAt} /> · Active{" "}
+                  <time dateTime={new Date(session.lastSeenAt).toISOString()} suppressHydrationWarning>{formatTimeAgo(session.lastSeenAt)}</time>
                 </p>
               </div>
             </div>

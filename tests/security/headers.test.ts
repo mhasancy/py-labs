@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { contentSecurityPolicy } from "@/lib/security-headers";
+import { contentSecurityPolicy, webAnalyticsToken } from "@/lib/security-headers";
 import { matchesSecret } from "@/lib/observability";
 
 describe("production origin boundaries", () => {
   const nonce = "dGVzdC1ub25jZS1mb3ItcG9saWN5";
   it("restricts scripts to nonces, disables app workers, and permits only runner frames", () => {
     const csp = contentSecurityPolicy(nonce, { development: false, appOrigin: "https://app.example", runnerUrl: "https://runner.example/runner.html" });
-    expect(csp).toContain(`script-src 'self' https://static.cloudflareinsights.com 'nonce-${nonce}' 'strict-dynamic';`);
+    expect(csp).toContain(`script-src 'self' 'nonce-${nonce}' 'strict-dynamic';`);
+    expect(csp).toContain("connect-src 'self';");
     expect(csp).toContain("frame-src https://runner.example;");
     expect(csp).toContain("worker-src 'none'");
     expect(csp).not.toContain("'unsafe-eval'");
@@ -17,6 +18,13 @@ describe("production origin boundaries", () => {
     expect(csp).toContain("frame-src 'none'");
     expect(csp).toContain("frame-ancestors 'self' https://good.example;");
     expect(csp).not.toContain("javascript");
+  });
+  it("allows Cloudflare Web Analytics only when a well-formed token is configured", () => {
+    const csp = contentSecurityPolicy(nonce, { development: false, appOrigin: "https://app.example", webAnalytics: true });
+    expect(csp).toContain(`script-src 'self' https://static.cloudflareinsights.com 'nonce-${nonce}' 'strict-dynamic';`);
+    expect(csp).toContain("connect-src 'self' https://cloudflareinsights.com;");
+    expect(webAnalyticsToken("0123456789abcdef0123456789abcdef")).toBe("0123456789abcdef0123456789abcdef");
+    for (const bad of [undefined, "", "short", "abc\"><script>", "a".repeat(65)]) expect(webAnalyticsToken(bad)).toBeUndefined();
   });
   it("rejects CSP nonce injection", () => {
     expect(() => contentSecurityPolicy("' unsafe-inline", { development: false, appOrigin: "https://app.example" })).toThrow();

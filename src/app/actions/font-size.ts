@@ -3,7 +3,8 @@
 import { cookies } from "next/headers";
 import { currentUser } from "@/lib/session";
 import { setUserFontPreferences, getUserFontPreferences, type StoredFontPreferences } from "@/db/queries/users";
-import { FONT_SCALE_COOKIE, clampFontScale, DEFAULT_FONT_SCALE } from "@/lib/font-size";
+import { FONT_SCALE_COOKIE, clampFontScale, DEFAULT_FONT_SCALE, sanitizeLocalScales } from "@/lib/font-size";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 /**
  * Persists font size preferences to server cookie and user account in the database.
@@ -23,10 +24,11 @@ export async function saveFontPreferencesAction(params: {
     });
 
     const user = await currentUser();
-    if (user) {
+    // Over budget, only the account copy waits; the cookie above already applied.
+    if (user && await enforceRateLimit("preferences", String(user.id))) {
       await setUserFontPreferences(user.id, {
         globalScale: clampFontScale(params.globalScale),
-        localScales: params.localScales,
+        localScales: sanitizeLocalScales(params.localScales),
       });
     }
     return { ok: true };

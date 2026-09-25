@@ -1,5 +1,21 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-09-25 Phase 2 (executed 2026-09-26)
+
+Branch `mvp/phase-2-security`, Windows, Node 24, pnpm 12.6.0, after `pnpm install` and `pnpm cf:types`. Run locally by the owner unless noted.
+
+| Command | Result |
+|---|---|
+| `pnpm test:visual:update` | Baselines re-recorded after the fixed-width `<time>` capture style. Comparison run not repeated. |
+| `pnpm typecheck` | Pass (owner report) |
+| `pnpm lint --max-warnings=0` | Pass after `0957ee1`. Run by the agent; the first run flagged one dead class. |
+| `pnpm test:security` | Pass (owner report) |
+| `pnpm test:integration` | Pass (owner report) |
+| `pnpm test:coverage:check` | 110 files, 829 tests pass; lines 82.39%, functions 88.8%, branches 73.52%, statements 79%; password module above 95% |
+| `pnpm audit:deps` | No known vulnerabilities |
+
+Not run in this phase: `pnpm test:visual` comparison, `pnpm build:cf`, `pnpm test:worker`, browser a11y/runner suites. Hosted gates remain open.
+
 ## Addendum — 2026-09-25 Phase 1 screenshot baselines (executed 2026-09-25)
 
 Run by the owner on `mvp/phase-1-design-system` before any styling change (Windows, desktop Chrome 1280px and Pixel 7 412px projects, fresh seeded database per run). These runs prove the harness, not the refactor; the post-refactor comparison is a separate row when it runs.
