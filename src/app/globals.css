@@ -1,4 +1,6 @@
 @import "tailwindcss" source("../");
+/* Enter/exit utilities (animate-in, fade-in-0, zoom-in-95, slide-in-from-*) used by the shadcn primitives. */
+@import "tw-animate-css";
 
 /* Tailwind v4 scans application sources only; tests and vendored runtimes do not
  * add accidental utility candidates to the production CSS. Paths are relative

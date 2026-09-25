@@ -105,7 +105,7 @@ const handleGET = async function GET(request: NextRequest) {
       const linkReward = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.ACTION_GOOGLE_LOGIN, 10, "Google account linked");
       const redirectRes = NextResponse.redirect(new URL("/account?link=ok", origin));
       if (linkReward.awarded) {
-        redirectRes.cookies.set("pylabs_xp_toast", JSON.stringify({ amount: 10, source: "Google account linked" }), {
+        redirectRes.cookies.set("pylabs_xp_toast", JSON.stringify({ amount: 10, reason: "Google account linked" }), {
           path: "/",
           maxAge: 30,
           sameSite: "lax",
@@ -130,7 +130,7 @@ const handleGET = async function GET(request: NextRequest) {
 
     const redirectRes = NextResponse.redirect(new URL(safeInternalDestination(pending.next, "/dashboard"), origin));
     if (signinReward.awarded) {
-      redirectRes.cookies.set("pylabs_xp_toast", JSON.stringify({ amount: 10, source: "Google account linked" }), {
+      redirectRes.cookies.set("pylabs_xp_toast", JSON.stringify({ amount: 10, reason: "Signed in with Google" }), {
         path: "/",
         maxAge: 30,
         sameSite: "lax",

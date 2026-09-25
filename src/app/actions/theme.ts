@@ -18,7 +18,8 @@ export async function toggleTheme(): Promise<void> {
 /** Non-blocking cookie persistence for instant client-side theme switching. */
 export async function setThemeCookieAction(next: Theme): Promise<void> {
   const store = await cookies();
-  store.set(THEME_COOKIE, next, {
+  // A Server Action is a public endpoint; its TypeScript type is not checked at runtime.
+  store.set(THEME_COOKIE, next === "light" ? "light" : "dark", {
     path: "/",
     maxAge: 60 * 60 * 24 * 365,
     sameSite: "lax",
