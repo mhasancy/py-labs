@@ -106,7 +106,7 @@ export function AdminQuarantinedFiles({
                         <p className="font-semibold text-fg truncate" title={file.name}>
                           {file.name}
                         </p>
-                        <p className="text-[11px] text-muted-fg font-mono">
+                        <p className="text-2xs text-muted-fg font-mono">
                           ID #{file.id} · {file.mimeType || "unknown/mime"}
                         </p>
                       </div>
@@ -120,7 +120,7 @@ export function AdminQuarantinedFiles({
                     >
                       {file.userName}
                     </Link>
-                    <p className="text-[11px] text-muted-fg">
+                    <p className="text-2xs text-muted-fg">
                       @{file.userUsername ?? `user${file.userId}`}
                     </p>
                   </td>

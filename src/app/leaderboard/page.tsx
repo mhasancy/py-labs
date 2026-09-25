@@ -119,7 +119,7 @@ export default async function LeaderboardPage() {
                 {/* Activity group */}
                 <th
                   colSpan={3}
-                  className="px-4 pt-2 pb-0 text-center text-[10px] font-bold uppercase tracking-wider text-muted-fg/60 border-b border-border/40"
+                  className="px-4 pt-2 pb-0 text-center text-3xs font-bold uppercase tracking-wider text-muted-fg/60 border-b border-border/40"
                 >
                   Activity
                 </th>
@@ -154,7 +154,7 @@ export default async function LeaderboardPage() {
                   {/* Total XP */}
                   <td className="px-4 py-3 tabular-nums font-bold text-primary text-right whitespace-nowrap">
                     {row.xp.toLocaleString()}
-                    <span className="ml-0.5 text-[10px] font-semibold text-primary/70">XP</span>
+                    <span className="ml-0.5 text-3xs font-semibold text-primary/70">XP</span>
                   </td>
                   {/* Lessons */}
                   <td className="px-3 py-3 tabular-nums text-center">
@@ -207,7 +207,7 @@ export default async function LeaderboardPage() {
                     {row.otherXp > 0 ? (
                       <span className="inline-flex items-center gap-0.5 rounded bg-bg-subtle px-2 py-0.5 text-xs font-medium text-muted-fg">
                         {row.otherXp.toLocaleString()}
-                        <span className="text-[10px]">XP</span>
+                        <span className="text-3xs">XP</span>
                       </span>
                     ) : (
                       <span className="text-muted-fg/40">—</span>

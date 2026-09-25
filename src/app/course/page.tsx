@@ -133,7 +133,7 @@ export default async function CoursePage() {
                           {user ? (
                             <span
                               className={cn(
-                                "inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold",
+                                "inline-flex items-center rounded-full border px-2 py-0.5 text-2xs font-semibold",
                                 done === courseModule.lessons.length
                                   ? "border-good/30 bg-good/10 text-good"
                                   : "border-primary/25 bg-primary/10 text-primary",

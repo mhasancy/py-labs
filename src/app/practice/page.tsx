@@ -101,7 +101,7 @@ export default async function PracticePage() {
                             <div className="flex items-center gap-1.5">
                               <Badge tone="primary">Module {index + 1}</Badge>
                               {isLocked ? (
-                                <Badge tone="warn" className="gap-1 text-[11px]">
+                                <Badge tone="warn" className="gap-1 text-2xs">
                                   <Lock size={11} /> Locked
                                 </Badge>
                               ) : null}

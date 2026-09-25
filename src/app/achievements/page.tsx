@@ -168,7 +168,7 @@ function AchievementCard({
         <div className="mt-3 space-y-1.5">
           {progress ? (
             <>
-              <div className="flex justify-between gap-3 text-[11px] text-muted-fg">
+              <div className="flex justify-between gap-3 text-2xs text-muted-fg">
                 <span>Progress</span>
                 <span className="tabular-nums font-medium">
                   {progress.value.toLocaleString()}/
@@ -185,7 +185,7 @@ function AchievementCard({
             // The final-exam badge is intentionally binary, so instead of a
             // count it reports the best score against the pass mark.
             <>
-              <div className="flex justify-between gap-3 text-[11px] text-muted-fg">
+              <div className="flex justify-between gap-3 text-2xs text-muted-fg">
                 <span>Progress</span>
                 <span className="tabular-nums font-medium">
                   {stats.finalExamScore}/{Math.round(FINAL_PASS_RATIO * 100)}

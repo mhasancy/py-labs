@@ -93,7 +93,7 @@ export function SearchTypewriter() {
           data-testid="input-search"
         />
         <kbd
-          className="pointer-events-none absolute right-2.5 hidden xl:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono font-medium text-muted-fg/80 dark:text-zinc-400 bg-black/5 dark:bg-white/10 rounded border border-border/80 dark:border-white/15"
+          className="pointer-events-none absolute right-2.5 hidden xl:inline-flex items-center px-1.5 py-0.5 text-3xs font-mono font-medium text-muted-fg/80 dark:text-zinc-400 bg-black/5 dark:bg-white/10 rounded border border-border/80 dark:border-white/15"
           aria-hidden="true"
         >
           /

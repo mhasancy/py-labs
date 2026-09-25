@@ -283,7 +283,7 @@ export function LessonClient({
                 </span>
               </div>
               <Progress value={progressPercent} label="Lesson study timer" className="mt-2" />
-              <p className="mt-1.5 text-[11px] text-muted-fg">
+              <p className="mt-1.5 text-2xs text-muted-fg">
                 Timer pauses if inactive, multiple tabs are open, or 2+ devices are active. Resets on reload.
               </p>
             </div>

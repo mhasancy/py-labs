@@ -192,7 +192,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span className="text-muted-fg">Traditional Languages (Java / C++)</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-card border border-border text-muted-fg">5 Lines of Setup</span>
+                  <span className="text-3xs font-mono px-2 py-0.5 rounded bg-card border border-border text-muted-fg">5 Lines of Setup</span>
                 </div>
                 <div className="rounded-xl border border-border bg-card p-3.5 font-mono text-xs text-muted-fg leading-relaxed overflow-x-auto">
                   <div className="text-muted-fg/60">{"// Requires class, method & types"}</div>
@@ -213,7 +213,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span className="text-emerald-600 dark:text-emerald-400">The Python Way</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400">1 Line · Pure Thought</span>
+                  <span className="text-3xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400">1 Line · Pure Thought</span>
                 </div>
                 <div className="rounded-xl border border-emerald-500/20 bg-card p-3.5 font-mono text-xs text-foreground leading-relaxed">
                   <div className="text-emerald-600 dark:text-emerald-400">{"// Instant execution"}</div>
@@ -295,7 +295,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
               </p>
               <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/40 text-xs text-muted-fg">
                 <span>— <strong>The Zen of Python</strong> (PEP 20) by Tim Peters</span>
-                <span className="font-mono bg-bg-subtle px-2 py-0.5 rounded border border-border text-[11px]">
+                <span className="font-mono bg-bg-subtle px-2 py-0.5 rounded border border-border text-2xs">
                   Run <code className="text-primary font-semibold">import this</code> in Python
                 </span>
               </div>
@@ -319,7 +319,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-sm text-foreground font-mono text-cyan-400">CPython</span>
-                <Badge tone="primary" className="text-[10px] hover:scale-105 hover:bg-primary/20 transition-all cursor-default">The Official Engine</Badge>
+                <Badge tone="primary" className="text-3xs hover:scale-105 hover:bg-primary/20 transition-all cursor-default">The Official Engine</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 The standard, default program that actually runs Python code (written in the <strong>C programming language</strong>). When people say &ldquo;I installed Python&rdquo;, they almost always mean CPython. It reads your code, translates it, and executes it.
@@ -330,7 +330,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-sm text-foreground font-mono text-amber-400">PyObject</span>
-                <Badge tone="warn" className="text-[10px] hover:scale-105 hover:bg-warn/25 transition-all cursor-default">Universal Memory Box</Badge>
+                <Badge tone="warn" className="text-3xs hover:scale-105 hover:bg-warn/25 transition-all cursor-default">Universal Memory Box</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 In Python, <em>everything</em>—numbers, text, lists, and functions—is stored neatly inside a memory container called a <strong>PyObject</strong>. It remembers what type of data it holds and automatically frees up memory when you are done with it.
@@ -341,7 +341,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-sm text-foreground font-mono text-violet-400">Bytecode (.pyc)</span>
-                <Badge tone="neutral" className="text-[10px] hover:scale-105 hover:bg-bg-subtle transition-all cursor-default">The Fast Step</Badge>
+                <Badge tone="neutral" className="text-3xs hover:scale-105 hover:bg-bg-subtle transition-all cursor-default">The Fast Step</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Computers cannot read English directly. Before running, Python translates your code into compact, super-fast instructions called <strong>bytecode</strong>. Python saves this in a <code className="font-mono text-xs bg-bg-subtle px-1.5 py-0.5 rounded border border-border hover:border-violet-500/40 hover:scale-105 transition-all cursor-default inline-block">__pycache__</code> folder so your code opens faster next time!
@@ -352,7 +352,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-sm text-foreground font-mono text-emerald-400">PVM (Python Virtual Machine)</span>
-                <Badge tone="good" className="text-[10px] hover:scale-105 hover:bg-good/25 transition-all cursor-default">The Runner</Badge>
+                <Badge tone="good" className="text-3xs hover:scale-105 hover:bg-good/25 transition-all cursor-default">The Runner</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 The software engine inside Python that reads the bytecode instructions one-by-one and directs your computer hardware to execute each calculation and print your results.
@@ -382,7 +382,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
 
         {/* 2. Nuanced Language Spectrum Matrix Card with Sticky Header */}
         <div className="relative rounded-2xl border border-border bg-card shadow-xs">
-          <div className="sticky top-14 z-20 rounded-t-2xl border-b border-border bg-card/95 backdrop-blur-md px-5 sm:px-6 py-3.5 shadow-xs transition-shadow">
+          <div className="sticky top-(--nav-h) z-20 rounded-t-2xl border-b border-border bg-card/95 backdrop-blur-md px-5 sm:px-6 py-3.5 shadow-xs transition-shadow">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="font-bold text-foreground text-base">
@@ -569,7 +569,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
                 <span className="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
                   Beginner Note · Good to Know
                 </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-500/20">
+                <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-500/20">
                   Upcoming Concepts Preview
                 </span>
               </div>
@@ -615,7 +615,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
                       <h3 className="font-bold text-foreground text-sm sm:text-base">
                         Stage 1: Python Source Code
                       </h3>
-                      <Badge tone="primary" className="text-[10px] font-mono hover:scale-105 hover:bg-primary/20 transition-all cursor-default shadow-2xs">your_script.py</Badge>
+                      <Badge tone="primary" className="text-3xs font-mono hover:scale-105 hover:bg-primary/20 transition-all cursor-default shadow-2xs">your_script.py</Badge>
                     </div>
                     <p className="text-sm font-medium text-foreground/90 mt-1">
                       You write clean, readable Python code and save it as a text file.
@@ -656,7 +656,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
                       <h3 className="font-bold text-foreground text-sm sm:text-base">
                         Stage 2: Bytecode Instructions
                       </h3>
-                      <span className="inline-flex items-center rounded-full font-mono font-medium text-[10px] px-2 py-0.5 border border-violet-500/30 bg-violet-500/15 text-violet-600 dark:text-violet-300 hover:scale-105 hover:bg-violet-500/25 hover:border-violet-500/40 transition-all cursor-default shadow-2xs">
+                      <span className="inline-flex items-center rounded-full font-mono font-medium text-3xs px-2 py-0.5 border border-violet-500/30 bg-violet-500/15 text-violet-600 dark:text-violet-300 hover:scale-105 hover:bg-violet-500/25 hover:border-violet-500/40 transition-all cursor-default shadow-2xs">
                         .pyc
                       </span>
                     </div>
@@ -699,7 +699,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
                       <h3 className="font-bold text-foreground text-sm sm:text-base">
                         Stage 3: CPython Virtual Machine
                       </h3>
-                      <Badge tone="warn" className="text-[10px] font-mono hover:scale-105 hover:bg-warn/25 transition-all cursor-default shadow-2xs">PVM</Badge>
+                      <Badge tone="warn" className="text-3xs font-mono hover:scale-105 hover:bg-warn/25 transition-all cursor-default shadow-2xs">PVM</Badge>
                     </div>
                     <p className="text-sm font-medium text-foreground/90 mt-1">
                       The Python engine reads each instruction and runs the matching fast C routines.
@@ -740,7 +740,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
                       <h3 className="font-bold text-foreground text-sm sm:text-base">
                         Stage 4: Computer Hardware &amp; Screen Output
                       </h3>
-                      <Badge tone="good" className="text-[10px] font-mono hover:scale-105 hover:bg-good/25 transition-all cursor-default shadow-2xs">CPU &amp; Screen</Badge>
+                      <Badge tone="good" className="text-3xs font-mono hover:scale-105 hover:bg-good/25 transition-all cursor-default shadow-2xs">CPU &amp; Screen</Badge>
                     </div>
                     <p className="text-sm font-medium text-foreground/90 mt-1">
                       Your computer&apos;s physical processor (CPU) executes the real machine calculations.
@@ -904,7 +904,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
                 <span className="h-2 w-2 rounded-full bg-primary shrink-0" />
                 <span>1. Python&apos;s Guiding Design Philosophy</span>
               </div>
-              <Badge tone="primary" className="text-[10px]">PEP 20</Badge>
+              <Badge tone="primary" className="text-3xs">PEP 20</Badge>
             </div>
             <p className="text-sm text-foreground/85 leading-relaxed">
               The built-in Zen of Python: 19 simple guidelines written by Python&apos;s creators. Whenever you want advice on writing clean code, type <code className="text-primary font-semibold">import this</code> in Python!
@@ -924,7 +924,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
                 <span className="h-2 w-2 rounded-full bg-cyan-400 shrink-0" />
                 <span>2. Check Your Computer &amp; Python Details</span>
               </div>
-              <Badge tone="primary" className="text-[10px]">sys &amp; platform</Badge>
+              <Badge tone="primary" className="text-3xs">sys &amp; platform</Badge>
             </div>
             <p className="text-sm text-foreground/85 leading-relaxed">
               Built-in system tools: Check which Python version is installed and what operating system you are running on:
@@ -945,10 +945,10 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
                 <span>3. Inspect Any Module (dir &amp; help)</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-3xs font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25">
                   <Lightbulb size={11} className="text-sky-500 shrink-0" /> Good to Know · Upcoming Tool
                 </span>
-                <Badge tone="neutral" className="text-[10px]">dir() &amp; help()</Badge>
+                <Badge tone="neutral" className="text-3xs">dir() &amp; help()</Badge>
               </div>
             </div>
             <p className="text-sm text-foreground/85 leading-relaxed">
@@ -970,10 +970,10 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
                 <span>4. Variables as Friendly Labels in Memory</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-3xs font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25">
                   <Lightbulb size={11} className="text-sky-500 shrink-0" /> Good to Know · Memory Model
                 </span>
-                <Badge tone="warn" className="text-[10px]">type() &amp; id()</Badge>
+                <Badge tone="warn" className="text-3xs">type() &amp; id()</Badge>
               </div>
             </div>
             <p className="text-sm text-foreground/85 leading-relaxed">
@@ -994,7 +994,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
                 <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
                 <span>5. Fast Math Calculations &amp; String Magic</span>
               </div>
-              <Badge tone="good" className="text-[10px]">Expressions</Badge>
+              <Badge tone="good" className="text-3xs">Expressions</Badge>
             </div>
             <p className="text-sm text-foreground/85 leading-relaxed">
               Python works like a powerful calculator and text tool right out of the box—evaluate math and repeat words instantly:
@@ -1173,7 +1173,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
                       {parsed.cleanTitle || cleanHeading(pit.name)}
                     </h3>
                   </div>
-                  <Badge tone="warn" className="text-[10px] font-mono">TRAP #{idx + 1}</Badge>
+                  <Badge tone="warn" className="text-3xs font-mono">TRAP #{idx + 1}</Badge>
                 </div>
 
                 {/* Split Comparison: Buggy Code vs Clean Fix (Zero scrollbars, uniform 2 lines) */}
@@ -1182,13 +1182,13 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
                   <div className="rounded-2xl border border-bad/30 bg-bad/5 p-4 sm:p-5 space-y-3">
                     <div className="flex items-center justify-between text-bad text-xs font-bold uppercase tracking-wider">
                       <span>❌ The Mistake</span>
-                      <span className="text-[11px] font-mono">Buggy Code</span>
+                      <span className="text-2xs font-mono">Buggy Code</span>
                     </div>
                     <div className="h-14 flex items-center rounded-xl border border-bad/20 bg-bg px-3 py-2 font-mono text-xs text-bad overflow-hidden">
                       <code className="whitespace-pre-wrap break-words line-clamp-2 leading-tight">{pit.buggy_code}</code>
                     </div>
                     <div className="space-y-1">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-muted-fg">What Happens:</span>
+                      <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg">What Happens:</span>
                       <div className="h-14 flex items-center rounded-lg border border-border bg-bg-subtle/80 px-2.5 py-1.5 font-mono text-xs text-foreground/80 overflow-hidden">
                         <span className="break-words line-clamp-2 leading-tight">{pit.error_behavior}</span>
                       </div>
@@ -1199,13 +1199,13 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
                   <div className="rounded-2xl border border-good/30 bg-good/5 p-4 sm:p-5 space-y-3">
                     <div className="flex items-center justify-between text-good text-xs font-bold uppercase tracking-wider">
                       <span>✅ The Clean Fix</span>
-                      <span className="text-[11px] font-mono">Corrected Code</span>
+                      <span className="text-2xs font-mono">Corrected Code</span>
                     </div>
                     <div className="h-14 flex items-center rounded-xl border border-good/20 bg-bg px-3 py-2 font-mono text-xs text-good overflow-hidden">
                       <code className="whitespace-pre-wrap break-words line-clamp-2 leading-tight">{pit.how_to_fix}</code>
                     </div>
                     <div className="space-y-1">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-muted-fg">Recommended Practice:</span>
+                      <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg">Recommended Practice:</span>
                       <div className="h-14 flex items-center rounded-lg border border-border bg-bg-subtle/80 px-2.5 py-1.5 text-xs text-foreground/80 overflow-hidden">
                         <span className="break-words line-clamp-2 leading-tight">Follow Python 3 standards and handle exceptions gracefully.</span>
                       </div>
@@ -1264,7 +1264,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge tone="primary" className="text-[10px] font-mono tracking-wider uppercase">
+                      <Badge tone="primary" className="text-3xs font-mono tracking-wider uppercase">
                         {rw.industry}
                       </Badge>
                       {parsed.tier ? (
@@ -1580,7 +1580,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
                     {item.desc}
                   </p>
                 </div>
-                <div className="flex items-center gap-1 text-[11px] font-semibold text-primary/80 group-hover:text-primary pt-1">
+                <div className="flex items-center gap-1 text-2xs font-semibold text-primary/80 group-hover:text-primary pt-1">
                   <span>Search on Google</span>
                   <ExternalLink size={11} className="transition-transform group-hover:translate-x-0.5" />
                 </div>
@@ -1638,7 +1638,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
                     <span className="font-mono text-sm font-bold text-primary group-hover:underline">
                       {ref.name}
                     </span>
-                    <Badge tone="neutral" className="text-[10px] font-mono">
+                    <Badge tone="neutral" className="text-3xs font-mono">
                       {ref.badge}
                     </Badge>
                   </div>
@@ -1646,7 +1646,7 @@ export function LessonV2View({ lesson }: { lesson: LessonSummary }) {
                     {ref.desc}
                   </p>
                 </div>
-                <div className="flex items-center gap-1 text-[11px] font-semibold text-primary/80 group-hover:text-primary pt-1">
+                <div className="flex items-center gap-1 text-2xs font-semibold text-primary/80 group-hover:text-primary pt-1">
                   <span>View reference</span>
                   <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
                 </div>

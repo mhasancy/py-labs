@@ -122,7 +122,7 @@ export function ClientDate({
             {timePart}
           </span>
         ) : null}
-        <span className="text-[11px] text-muted-fg">
+        <span className="text-2xs text-muted-fg">
           {datePart}
           {suffix}
         </span>

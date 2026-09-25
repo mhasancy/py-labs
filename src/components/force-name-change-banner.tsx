@@ -33,7 +33,7 @@ export function ForceNameChangeBanner({
 
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center justify-between">
-            <span className="font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider text-[10px]">
+            <span className="font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider text-3xs">
               Action Required
             </span>
             <button
@@ -47,7 +47,7 @@ export function ForceNameChangeBanner({
             </button>
           </div>
 
-          <p className="text-[11px] leading-relaxed text-muted-fg">
+          <p className="text-2xs leading-relaxed text-muted-fg">
             Please update your profile to your real <strong>First &amp; Last Name</strong>
             {currentName ? ` (currently "${currentName}")` : ""} to avoid penalties.
           </p>
@@ -55,7 +55,7 @@ export function ForceNameChangeBanner({
           <div className="pt-1">
             <Link
               href="/account#profile"
-              className="inline-flex items-center gap-1 rounded-lg bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600 px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs transition-colors"
+              className="inline-flex items-center gap-1 rounded-lg bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600 px-2.5 py-1 text-2xs font-semibold text-white shadow-xs transition-colors"
               data-testid="link-update-name"
             >
               <span>Update Profile</span>

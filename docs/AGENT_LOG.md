@@ -25,6 +25,36 @@ Template:
 
 ---
 
+## 2026-09-26 — Canonical address `pylabs.mahadi.net`
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-4-ui`.
+- **Goal:** The owner chose `https://pylabs.mahadi.net` as the site's main address.
+- **Files changed:** `wrangler.jsonc` (`NEXT_PUBLIC_APP_URL`, `ALIAS_HOSTS` now `mahadi.net`), `runner/wrangler.jsonc` (`RUNNER_ALLOWED_ORIGINS`), `.github/workflows/monitor.yml` default URL, fallback and structured-data URLs in `src/lib/seo.ts`, `src/app/layout.tsx`, `sitemap.ts`, `robots.ts`, `docs/page.tsx`, `terms/page.tsx`, `public/llms.txt`, `openapi.yaml`, `docs/CLOUDFLARE_DEPLOYMENT.md`, `tests/canonical-host.test.ts`. Test fixtures that use `mahadi.net` as an arbitrary request URL are unchanged; the author link stays `https://mahadi.net`.
+- **Rationale:** The existing alias mechanism already redirects every non-canonical route with a 308, so swapping the two hosts needs no new code; both routes already point at the Worker.
+- **Risks:** Sessions are host-only cookies, so learners signed in on `mahadi.net` sign in again once. Google sign-in fails until `https://pylabs.mahadi.net/api/auth/google/callback` is an authorised redirect URI. Search engines re-index under the new host.
+- **Rollback:** Revert this commit and redeploy the app and runner.
+- **Evidence:** `deploy-preflight.mjs production` passes with the new build URLs; unit tests pass.
+
+## 2026-09-26 — Default branch `main`, repository `py-labs`
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-4-ui`.
+- **Goal:** The owner is renaming the repository to `py-labs` and the default branch `production-hardening` to `main`.
+- **Files changed:** `.github/workflows/ci.yml` (push trigger `main` only), `.github/CONTRIBUTING.md`, `.github/SECURITY.md`, `README.md`, `docs/DEPENDENCY_MANAGEMENT.md`. Older log entries, the audit and test evidence keep the old name as history.
+- **Rationale:** The rename itself happens on GitHub, which redirects the old repository URL and retargets open pull requests; only files that describe the current workflow change.
+- **Risks:** Until the branch is renamed on GitHub, pushes to `production-hardening` no longer trigger CI (pull requests still do).
+- **Rollback:** Revert this commit and rename the branch back on GitHub.
+- **Evidence:** None; configuration and wording only.
+
+## 2026-09-26 — Phase 4: phone width, header spacer, contrast, focus rings, type scale
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-4-ui` from `production-hardening` at `df478d3` (PR #14 merge), worktree `../py-labs-phase0`.
+- **Goal:** The five Phase 4 items the owner approved on 2026-09-26: no page wider than a phone, restore the header spacer lock, WCAG AA text contrast, visible focus rings, a formal type scale.
+- **Files changed:** `src/app/globals.css` (light-mode `--primary`, `--primary-hover`, `--muted-fg`, `--good`, `--warn`, `--bad`; `@theme` type scale `text-3xs/2xs/code/md` and their navigation-lock twins; `--nav-h`; base rules for `.grid` columns and `pre` overflow; unlayered focus outline; code keyword green and dark purple); `src/components/nav.tsx` (`nav-spacer` restored), `admin-sidebar.tsx` and `lesson-v2-view.tsx` (`top-(--nav-h)`); `src/app/admin/files/page.tsx` (`min-w-40`); about 290 `text-[Npx]` classes across 45 page and component files replaced by the scale; `src/lib/level-tiers.tsx`, `src/app/quizzes/page.tsx`, `src/app/files/page.tsx`, `src/components/docs-client.tsx` (flagged low-contrast text); `tests/feedback-fixes.test.ts`, `tests/nav-scroll-hide.test.ts` (expect the locked spacer and the new class); `docs/DESIGN_SYSTEM.md`, `CHANGELOG.md`.
+- **Rationale:** Each fix is at the shared root: token shades instead of per-page overrides; one base rule for grids without columns (the implicit column sized itself to the widest unbreakable line) instead of patching three pages; one unlayered focus rule instead of editing 18 `outline-none` call sites. Shades are the lightest that clear 4.5:1 on white, `--bg-subtle` and the color's own 10–15% tint, so the look moves as little as possible. The spacer lost `nav-spacer` in `cd4e9b8`, and two tests had pinned that state. Raw palette colors (`text-sky-500`…) were left where axe did not flag them; most are icons, which need 3:1.
+- **Risks:** Light mode looks slightly darker everywhere. Text fields now show an outline on mouse focus too. Axe cannot judge text over gradients or images. Lesson v2/v3 prototype views only got the mechanical size swap and offsets. The new `.grid` default changes only grids without `grid-cols-*`, and only when content is wider than the grid.
+- **Rollback:** Revert this branch's commit. No data or migration change.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "Phase 4".
+
 ## 2026-09-26 — Phase 3 wrap-up on staging
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-3-evidence` from `production-hardening` at `df478d3`, worktree `../py-labs-phase0`.

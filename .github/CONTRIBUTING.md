@@ -30,7 +30,7 @@ Run the gates that match your change. The full list is in AGENTS.md, [Release an
 
 ## Branches and pull requests
 
-- Branch from `production-hardening` and open the pull request against it. Keep one logical change per pull request.
+- Branch from `main` and open the pull request against it. Keep one logical change per pull request.
 - The CI workflow must be green: the `verify` job and the `secrets` job.
 - Agent sessions that change files add an entry to [docs/AGENT_LOG.md](../docs/AGENT_LOG.md) in the same pull request.
 - Add to [docs/TESTING_EVIDENCE.md](../docs/TESTING_EVIDENCE.md) only results you actually executed, with their scope.

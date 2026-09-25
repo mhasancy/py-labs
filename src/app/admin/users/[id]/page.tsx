@@ -446,7 +446,7 @@ export default async function AdminLearnerPage({
                   <CheckCircle2 size={15} className="text-good shrink-0" />
                   <span className="truncate">{achievement.title}</span>
                 </div>
-                <span className="shrink-0 text-[11px] text-muted-fg ml-2">
+                <span className="shrink-0 text-2xs text-muted-fg ml-2">
                   <ClientDate stamp={achievement.earnedAt} />
                 </span>
               </li>
@@ -719,7 +719,7 @@ export default async function AdminLearnerPage({
                       <p className="font-semibold text-fg truncate">
                         Device #{index + 1}
                       </p>
-                      <p className="text-[11px] text-muted-fg font-mono truncate">
+                      <p className="text-2xs text-muted-fg font-mono truncate">
                         Token: ••••••{session.token.slice(-6)}
                       </p>
                     </div>
@@ -728,7 +728,7 @@ export default async function AdminLearnerPage({
                     <p className="font-medium text-fg">
                       <ClientDate stamp={session.createdAt} />
                     </p>
-                    <p className="text-[11px] text-muted-fg">
+                    <p className="text-2xs text-muted-fg">
                       Expires {dateLabel(session.expiresAt)}
                     </p>
                   </div>
