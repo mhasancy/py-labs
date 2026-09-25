@@ -6,15 +6,25 @@ on:
     # production-hardening is the deployed default branch; main is kept for
     # compatibility if the default branch is renamed.
     branches: [production-hardening, main]
+  # Weekly run on the default branch so the dependency audit and the full-history
+  # secret scan still happen when nothing is pushed (Mondays 03:17 UTC).
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Third-party actions are pinned to full commit SHAs (tag in the comment) so a
 # moved tag cannot change what runs with this repository's token.
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       # No `version:` input: the action reads package.json#packageManager, so the
@@ -28,7 +38,8 @@ jobs:
       - run: pnpm cf:types:check
       - run: pnpm typecheck
       - run: pnpm lint --max-warnings=0
-      - run: pnpm test
+      # Runs the full Vitest suite and fails below the coverage minimums.
+      - run: pnpm test:coverage:check
       - run: pnpm test:security
       - run: pnpm test:integration
       - run: pnpm verify
@@ -36,3 +47,20 @@ jobs:
       - run: pnpm audit:deps
       - run: pnpm build:cf
       - run: pnpm verify:bundle
+      # `wrangler deploy --dry-run` needs no Cloudflare credentials; nothing is deployed.
+      - run: pnpm test:worker
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          # The history scan refuses a shallow clone.
+          fetch-depth: 0
+          persist-credentials: false
+      # Same commands as the secrets:install, scan:secrets and secrets:history
+      # scripts; called directly so this job needs no Node toolchain.
+      - run: python3 script/install-security-tools.py
+      - run: python3 script/scan-secrets.py
+      - run: python3 script/scan-secrets.py --history
