@@ -9,12 +9,20 @@ export function exactOrigin(value: string | undefined, allowLocal = false): stri
   } catch { return undefined; }
 }
 
+/** Cloudflare Web Analytics site token, or undefined when unset or malformed. */
+export function webAnalyticsToken(value: string | undefined): string | undefined {
+  return value && /^[A-Za-z0-9]{16,64}$/.test(value) ? value : undefined;
+}
+
+export const WEB_ANALYTICS_BEACON = "https://static.cloudflareinsights.com/beacon.min.js";
+
 export function contentSecurityPolicy(nonce: string, options: {
   development: boolean;
   localRunnerAllowed?: boolean;
   runnerUrl?: string;
   appOrigin: string;
   embedOrigins?: string;
+  webAnalytics?: boolean;
 }): string {
   if (!/^[A-Za-z0-9+/=_-]{20,128}$/.test(nonce)) throw new Error("Invalid CSP nonce");
   const runner = exactOrigin(options.runnerUrl, options.development || options.localRunnerAllowed);
@@ -22,16 +30,17 @@ export function contentSecurityPolicy(nonce: string, options: {
   const parents = (options.embedOrigins ?? "").split(",").map(value => exactOrigin(value.trim(), options.development)).filter((value): value is string => Boolean(value));
   return [
     "default-src 'self'",
-    // Cloudflare Web Analytics (cookieless performance beacon) is injected at
-    // the edge when enabled in the dashboard; without this host the beacon is
-    // killed by the policy and the console fills with CSP violations.
-    `script-src 'self' https://static.cloudflareinsights.com 'nonce-${nonce}' 'strict-dynamic'${options.development ? " 'unsafe-eval'" : ""}`,
+    // Cloudflare Web Analytics loads only as the nonce-bearing tag in the root
+    // layout. An edge-injected beacon has no nonce, and 'strict-dynamic' makes
+    // browsers ignore host allowlists, so the host alone never let it run. The
+    // host stays only for browsers without 'strict-dynamic' support.
+    `script-src 'self'${options.webAnalytics ? " https://static.cloudflareinsights.com" : ""} 'nonce-${nonce}' 'strict-dynamic'${options.development ? " 'unsafe-eval'" : ""}`,
     `style-src 'self' ${options.development ? "'unsafe-inline'" : `'nonce-${nonce}'`}`,
     // React/Radix use bounded dynamic style attributes for sizes and positioning.
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' data: blob: https://lh3.googleusercontent.com",
     "font-src 'self'",
-    `connect-src 'self'${options.development ? " ws://localhost:* ws://127.0.0.1:*" : ""}`,
+    `connect-src 'self'${options.webAnalytics ? " https://cloudflareinsights.com" : ""}${options.development ? " ws://localhost:* ws://127.0.0.1:*" : ""}`,
     `frame-src ${frames}`,
     `frame-ancestors 'self'${parents.length ? ` ${parents.join(" ")}` : ""}`,
     "worker-src 'none'",
