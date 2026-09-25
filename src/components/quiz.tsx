@@ -85,7 +85,7 @@ export function renderQuizOptionText(text: string) {
                 return (
                   <span
                     key={i}
-                    className="inline-flex items-center justify-center rounded px-1 py-0.5 mx-[1.5px] bg-primary/20 text-primary text-[11px] font-mono leading-none border border-primary/40 select-none shadow-sm"
+                    className="inline-flex items-center justify-center rounded px-1 py-0.5 mx-[1.5px] bg-primary/20 text-primary text-2xs font-mono leading-none border border-primary/40 select-none shadow-sm"
                     title="Space character"
                     aria-label="space"
                   >
@@ -132,10 +132,10 @@ export function QuizOptionButton({
       data-answer-state={state}
       data-testid={`option-${index}`}
     >
-      <span aria-hidden="true" className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[11px] font-semibold">
+      <span aria-hidden="true" className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-2xs font-semibold">
         {String.fromCharCode(65 + index)}
       </span>
-      <span className="min-w-0 flex-1 break-words font-mono text-[13px] whitespace-pre-wrap leading-relaxed">
+      <span className="min-w-0 flex-1 break-words font-mono text-code whitespace-pre-wrap leading-relaxed">
         {renderQuizOptionText(option)}
       </span>
       {state !== "unselected" && (
@@ -435,7 +435,7 @@ export function Quiz({
       </div>
 
       <div
-        className="quiz-prompt mt-3 text-[15px] font-medium leading-relaxed"
+        className="quiz-prompt mt-3 text-md font-medium leading-relaxed"
         dangerouslySetInnerHTML={{ __html: question.q }}
       />
 

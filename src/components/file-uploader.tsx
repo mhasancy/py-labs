@@ -225,7 +225,7 @@ export function FileUploader({
               </span>
               {!isGlobalLimitReached ? <span className="text-muted-fg font-normal"> or drop it here</span> : null}
             </div>
-            <p className="mt-1 text-[11px] break-words text-muted-fg">
+            <p className="mt-1 text-2xs break-words text-muted-fg">
               {isGlobalLimitReached
                 ? "Storage capacity or operation limit reached · Uploads paused"
                 : chosen

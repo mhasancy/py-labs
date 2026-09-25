@@ -89,7 +89,7 @@ describe("header hide-on-scroll wiring", () => {
     const header = nav.match(/<header\b[^>]*>/)?.[0];
     expect(header).toContain('className="fixed top-0 left-0 right-0');
     expect(header).toContain("nav-scroll-hide");
-    expect(nav).toContain('<div className="h-14 w-full shrink-0" aria-hidden="true" />');
+    expect(nav).toContain('<div className="h-14 w-full shrink-0 nav-spacer" aria-hidden="true" />');
     expect(nav).toContain("<NavScrollHide />");
   });
 

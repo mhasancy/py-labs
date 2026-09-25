@@ -63,7 +63,7 @@ export function SaveButton({
       </Button>
       {xpNotice ? (
         <span
-          className="absolute -top-7 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground shadow-md animate-in fade-in zoom-in-95 duration-200"
+          className="absolute -top-7 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-2xs font-bold text-primary-foreground shadow-md animate-in fade-in zoom-in-95 duration-200"
           role="status"
         >
           <Sparkles size={11} />

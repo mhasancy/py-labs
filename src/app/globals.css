@@ -20,22 +20,24 @@
 :root {
   /*
    * Light Theme: Crisp, high-contrast Slate + Ocean Cyan modern aesthetic.
+   * Text colours clear WCAG AA 4.5:1 on white, --bg-subtle and their own
+   * 10-15% tints (bg-primary/10 badges); check a new shade the same way.
    */
   --bg: #f8fafc;
   --bg-subtle: #f1f5f9;
   --fg: #0f172a;
-  --muted-fg: #64748b;
+  --muted-fg: #526174;
   --card: #ffffff;
   --border: #e2e8f0;
-  --primary: #0891b2;
-  --primary-hover: #0e7490;
+  --primary: #0b6a83;
+  --primary-hover: #155e75;
   --primary-fg: #ffffff;
   --accent: #ecfeff;
   --accent-violet: #7c3aed;
   --ring: rgba(8, 145, 178, 0.3);
-  --good: #059669;
-  --warn: #d97706;
-  --bad: #e11d48;
+  --good: #05664a;
+  --warn: #964307;
+  --bad: #b3123a;
   --code-bg: #f1f5f9;
   /* Opaque chrome surfaces. Declared once so inputs, dialogs and the terminal
      stop duplicating dark hex literals at every call site. */
@@ -104,6 +106,18 @@
   --terminal-bg: #07070f;
   --shadow-card:
     0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+}
+
+/*
+ * Type scale below Tailwind's text-xs, plus the two in-between sizes the app
+ * uses. rem-based so every size follows the reader's A-/A+ setting; 10px is
+ * the smallest text allowed. Not `inline`: the navigation lock redefines them.
+ */
+@theme {
+  --text-3xs: 0.625rem;
+  --text-2xs: 0.6875rem;
+  --text-code: 0.8125rem;
+  --text-md: 0.9375rem;
 }
 
 @theme inline {
@@ -179,6 +193,11 @@
     scrollbar-gutter: stable;
     font-size: calc(100% * var(--font-scale, 1));
   }
+  :root {
+    /* The fixed header's height. It stays 56px at every font size (see the
+       lock below), so offsets under it use this, not top-14. */
+    --nav-h: calc(3.5rem / var(--font-scale, 1));
+  }
   /*
    * Navigation Lock: Keeps the navigation bar, navigation buttons, logo,
    * search input, mobile drawer, and all navigation dropdown menus at the exact
@@ -188,8 +207,12 @@
   .nav-spacer,
   [data-slot="dropdown-menu-content"] {
     --spacing: calc(0.25rem / var(--font-scale, 1));
+    --text-3xs: calc(0.625rem / var(--font-scale, 1));
+    --text-2xs: calc(0.6875rem / var(--font-scale, 1));
     --text-xs: calc(0.75rem / var(--font-scale, 1));
+    --text-code: calc(0.8125rem / var(--font-scale, 1));
     --text-sm: calc(0.875rem / var(--font-scale, 1));
+    --text-md: calc(0.9375rem / var(--font-scale, 1));
     --text-base: calc(1rem / var(--font-scale, 1));
     --text-lg: calc(1.125rem / var(--font-scale, 1));
     --text-xl: calc(1.25rem / var(--font-scale, 1));
@@ -243,6 +266,15 @@
     font-family: var(--font-mono);
     font-variant-ligatures: none;
   }
+  pre {
+    overflow-x: auto;
+  }
+  /* A grid with no grid-cols-* sizes its single column to the widest line
+     inside (a truncated title, a long badge row) and pushes the page wider
+     than a phone. One shrinkable column instead; grid-cols-* still wins. */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   ::selection {
     background: var(--primary);
     color: var(--primary-fg);
@@ -260,6 +292,9 @@
   .prose-lesson {
     max-width: 100%;
     width: 100%;
+    /* A long token (a row of "=" in a sample output, a URL) breaks instead
+       of running past a phone screen; ordinary words wrap as before. */
+    overflow-wrap: break-word;
   }
   .prose-lesson p {
     margin-block: 0.85rem;
@@ -1167,7 +1202,7 @@ body {
   background: rgb(0 0 0 / 4%);
 }
 .cm-s-PyLabs .CodeMirror-matchingbracket {
-  color: #008000 !important;
+  color: #007800 !important;
   outline: 1px solid #666666;
 }
 
@@ -1177,12 +1212,12 @@ body {
   font-style: italic;
 }
 .cm-s-PyLabs .cm-keyword {
-  color: #008000;
+  color: #007800;
   font-weight: bold;
 }
 /* True/False/None are keyword constants (.kc) — cm-atom in CodeMirror 5 */
 .cm-s-PyLabs .cm-atom {
-  color: #008000;
+  color: #007800;
   font-weight: bold;
 }
 .cm-s-PyLabs .cm-number {
@@ -1205,7 +1240,7 @@ body {
 }
 /* Built-in names like print and len — pygments .nb */
 .cm-s-PyLabs .cm-builtin {
-  color: #008000;
+  color: #007800;
 }
 /* Decorators — pygments .nd */
 .cm-s-PyLabs .cm-meta {
@@ -1215,7 +1250,7 @@ body {
   color: #555555;
 }
 .cm-s-PyLabs .cm-tag {
-  color: #008000;
+  color: #007800;
   font-weight: bold;
 }
 .cm-s-PyLabs .cm-error-line {
@@ -1261,7 +1296,7 @@ body {
   font-weight: normal;
 }
 .dark .cm-s-PyLabs .cm-number {
-  color: #ae81ff;
+  color: #b794ff;
 }
 .dark .cm-s-PyLabs .cm-string,
 .dark .cm-s-PyLabs .cm-string-2 {
@@ -1431,4 +1466,21 @@ main:has(.admin-dashboard-shell) {
     min-width: 2.75rem;
     min-height: 2.75rem;
   }
+}
+
+/*
+ * Focus is always visible. Unlayered, so it outranks utilities such as
+ * outline-none/outline-hidden that components use to swap the outline for a
+ * faint 15-40% ring. Menu items and the code editor draw it inside, so a
+ * rounded, clipped parent cannot hide it (the editor's real input is an
+ * off-screen textarea, so its outline goes on the editor frame).
+ */
+:where(a[href], button, summary, select, textarea, input:not([type="hidden"]), [role="button"], [role="link"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+:where([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]):focus-visible,
+.CodeMirror.CodeMirror-focused {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
 }

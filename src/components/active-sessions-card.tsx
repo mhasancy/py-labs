@@ -106,19 +106,19 @@ export function ActiveSessionsCard({
                     {session.isCurrent ? "This Device (Current Session)" : `Active Session #${idx + 1}`}
                   </span>
                   {session.isCurrent && (
-                    <Badge tone="good" className="text-[10px] py-0 px-1.5">
+                    <Badge tone="good" className="text-3xs py-0 px-1.5">
                       Current
                     </Badge>
                   )}
                 </div>
-                <p className="text-[11px] text-muted-fg">
+                <p className="text-2xs text-muted-fg">
                   Signed in <ClientDate stamp={session.createdAt} /> · Active{" "}
                   <time dateTime={new Date(session.lastSeenAt).toISOString()} suppressHydrationWarning>{formatTimeAgo(session.lastSeenAt)}</time>
                 </p>
               </div>
             </div>
 
-            <div className="text-right text-[11px] text-muted-fg font-mono">
+            <div className="text-right text-2xs text-muted-fg font-mono">
               Session ID: {session.id}…
             </div>
           </div>

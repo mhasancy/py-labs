@@ -362,7 +362,7 @@ export async function Nav() {
               </form>
               {drawerSections.map((section, idx) => (
                 <div key={section.title} className={cn("space-y-0.5", idx > 0 && "border-t border-border/60 pt-2")}>
-                  <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted-fg/70">
+                  <div className="px-2 pb-1 text-3xs font-bold uppercase tracking-wider text-muted-fg/70">
                     {section.title}
                   </div>
                   {section.links.map((link) => (
@@ -424,7 +424,7 @@ export async function Nav() {
         </div>
       </div>
     </header>
-      <div className="h-14 w-full shrink-0" aria-hidden="true" />
+      <div className="h-14 w-full shrink-0 nav-spacer" aria-hidden="true" />
       {/* Client island: toggles data-nav-hidden on the header above so it can
           slide away while reading and return on the first upward scroll. */}
       <NavScrollHide />

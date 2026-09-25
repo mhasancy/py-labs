@@ -98,7 +98,7 @@ export function NavDropdown({
             <React.Fragment key={item.href}>
               {showSection ? (
                 <div
-                  className="px-2.5 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-muted-fg/60 first:pt-1"
+                  className="px-2.5 pb-1 pt-2 text-3xs font-bold uppercase tracking-wider text-muted-fg/60 first:pt-1"
                   aria-hidden="true"
                 >
                   {item.section}
@@ -121,13 +121,13 @@ export function NavDropdown({
                         {item.label}
                       </span>
                       {item.badge && (
-                        <span className="shrink-0 text-[10px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded-full">
+                        <span className="shrink-0 text-3xs font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded-full">
                           {item.badge}
                         </span>
                       )}
                     </div>
                     {item.description && (
-                      <p className="mt-0.5 truncate text-[11px] leading-tight text-muted-fg">
+                      <p className="mt-0.5 truncate text-2xs leading-tight text-muted-fg">
                         {item.description}
                       </p>
                     )}

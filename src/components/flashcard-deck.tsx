@@ -229,11 +229,11 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
               {flipped ? "Answer" : "Question"}
             </Badge>
             <span className="hidden items-center gap-1.5 text-xs text-muted-fg sm:inline-flex">
-              <kbd className="rounded-md border border-border/60 bg-bg-subtle px-1.5 py-0.5 font-mono text-[0.7rem] font-semibold text-fg">
+              <kbd className="rounded-md border border-border/60 bg-bg-subtle px-1.5 py-0.5 font-mono text-2xs font-semibold text-fg">
                 Space
               </kbd>
               or
-              <kbd className="rounded-md border border-border/60 bg-bg-subtle px-1.5 py-0.5 font-mono text-[0.7rem] font-semibold text-fg">
+              <kbd className="rounded-md border border-border/60 bg-bg-subtle px-1.5 py-0.5 font-mono text-2xs font-semibold text-fg">
                 Enter
               </kbd>
               to flip
@@ -247,7 +247,7 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
                 className="flashcard-face-in flex min-h-[15rem] flex-col justify-center sm:min-h-[17rem]"
                 data-testid="text-card-back"
               >
-                <p className="text-[0.7rem] font-bold tracking-[0.2em] text-good uppercase">
+                <p className="text-2xs font-bold tracking-[0.2em] text-good uppercase">
                   Correct answer
                 </p>
                 {currentBack?.status === "ready" ? (
@@ -256,7 +256,7 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
                       <QuizText text={currentBack.answer} />
                     </div>
                     <div className="mt-6 rounded-2xl border border-border/60 bg-bg-subtle/50 p-4">
-                      <p className="text-[0.7rem] font-bold tracking-[0.2em] text-muted-fg uppercase">
+                      <p className="text-2xs font-bold tracking-[0.2em] text-muted-fg uppercase">
                         Explanation
                       </p>
                       <div className="mt-2 text-sm leading-relaxed text-muted-fg">
@@ -280,7 +280,7 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
                 className="flashcard-face-in flex min-h-[15rem] flex-col justify-center sm:min-h-[17rem]"
                 data-testid="text-card-front"
               >
-                <p className="text-center text-[0.7rem] font-bold tracking-[0.2em] text-primary uppercase">
+                <p className="text-center text-2xs font-bold tracking-[0.2em] text-primary uppercase">
                   Prompt
                 </p>
                 {/*

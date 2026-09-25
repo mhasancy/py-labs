@@ -106,7 +106,7 @@ export default function LogsPage() {
                       <ul className="space-y-2 text-xs leading-relaxed text-fg sm:text-sm">
                         {entry.features.map((feat, i) => (
                           <li key={i} className="flex items-start gap-2">
-                            <span className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary/20 text-[10px] font-bold text-primary">
+                            <span className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary/20 text-3xs font-bold text-primary">
                               ✓
                             </span>
                             <span>{feat}</span>

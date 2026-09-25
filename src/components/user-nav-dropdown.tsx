@@ -56,7 +56,7 @@ export function UserNavDropdown({ user, displayEmail }: UserNavDropdownProps) {
         data-testid="link-account"
         aria-label={`Account menu for ${user.name}`}
       >
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-extrabold text-primary">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-2xs font-extrabold text-primary">
           {initial}
         </span>
         <span className="hidden xl:inline max-w-[80px] truncate">{firstName}</span>
@@ -78,16 +78,16 @@ export function UserNavDropdown({ user, displayEmail }: UserNavDropdownProps) {
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-fg truncate">{user.name}</span>
               {user.role === "admin" ? (
-                <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[9px] font-extrabold text-primary uppercase">
+                <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-3xs font-extrabold text-primary uppercase">
                   Admin
                 </span>
               ) : (
-                <span className="rounded-full bg-bg-subtle px-1.5 py-0.5 text-[9px] font-medium text-muted-fg">
+                <span className="rounded-full bg-bg-subtle px-1.5 py-0.5 text-3xs font-medium text-muted-fg">
                   Learner
                 </span>
               )}
             </div>
-            <span className="text-[11px] text-muted-fg truncate">
+            <span className="text-2xs text-muted-fg truncate">
               {displayEmail
                 ? displayEmail
                 : user.username
