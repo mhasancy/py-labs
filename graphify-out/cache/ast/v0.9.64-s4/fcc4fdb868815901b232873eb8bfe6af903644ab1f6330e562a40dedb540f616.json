@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_migrations_rollback_0015_summary_tables_sql", "label": "0015_summary_tables.sql", "file_type": "code", "source_file": "migrations/rollback/0015_summary_tables.sql", "source_location": null}], "edges": []}

@@ -25,6 +25,76 @@ Template:
 
 ---
 
+## 2026-09-26 — Full codebase knowledge graph rebuild with graphify
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Execute `/graphify .` across the full repository (979 files, ~2.27M words) following user confirmation, updating AST and semantic extraction, community clustering, and visualizer outputs.
+- **Files changed:** `graphify-out/graph.json`, `graphify-out/graph.html`, `graphify-out/GRAPH_REPORT.md`, `graphify-out/.graphify_labels.json`, `graphify-out/cost.json`, `graphify-out/manifest.json`, `docs/AGENT_LOG.md`.
+- **Rationale:** Built a complete, updated knowledge graph (6,182 nodes, 13,586 edges, 417 communities) reflecting pruned local skills and latest agent docs. HTML export generated with aggregated community view and token reduction benchmark measured.
+- **Risks:** Diagnostic and visualization artifacts only; no runtime code or database schemas altered.
+- **Rollback:** `git checkout HEAD~1 -- graphify-out/` to restore previous graph version.
+- **Evidence:** Graph health diagnostic verified, 9.1x average token reduction benchmark confirmed, and interactive HTML exported to `graphify-out/graph.html`.
+
+## 2026-09-26 — Promote skills to global scope and clean project skills
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Promote Cloudflare skills (`cloudflare`, `durable-objects`, `nextjs-on-cloudflare`, `turnstile-spin`, `web-perf`, `workers-best-practices`, `wrangler`, `cloudflare-email-service`) to global scope (`~/.agents/skills/`) and remove project-level skill duplicates and lockfile.
+- **Files changed:** `skills-lock.json` (removed), `.agents/skills/` (removed), `.gitignore` (contains `.agents`).
+- **Rationale:** Moving skills to global scope enables seamless access across all current and future projects on this machine while keeping this specific repository clean and free of local skill duplicates.
+- **Risks:** None; all skills are verified present in `~/.agents/skills/` and active for Antigravity, Cline, and Codex.
+- **Rollback:** Run `npx skills add https://github.com/cloudflare/skills --skill <name>` inside the project directory.
+- **Evidence:** Verified all 8 Cloudflare skills listed in `npx skills list -g` and local project skill list verified empty.
+
+## 2026-09-26 — Disable gemini-api and prune agents-sdk skill
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Disable `gemini-api` plugin (including `gemini-docs` tools) and prune the unused `agents-sdk` project skill.
+- **Files changed:** `skills-lock.json`, `.agents/skills/agents-sdk/` (deleted).
+- **Rationale:** The `gemini-api` tools and `agents-sdk` are not required for active PyLabs Cloudflare/Next.js feature work, reducing prompt context overhead.
+- **Risks:** Neither component is used by the application code or build pipelines.
+- **Rollback:** Run `agy plugin enable gemini-api` and `npx skills add https://github.com/cloudflare/skills --skill agents-sdk -y`.
+- **Evidence:** Verified `agents-sdk` removed from `skills-lock.json` and `gemini-api` disabled in `agy plugin list`.
+
+## 2026-09-26 — Optimize context: disable Tier 4 plugins and skills
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Disable irrelevant Tier 4 plugins (`science`, `data-agent-kit-plugin`, `android-cli-plugin`, `google_maps_platform`, `firebase`) and prune unused project skills (`cloudflare-one`, `cloudflare-one-migrations`, `sandbox-stable`, `sandbox-next`, `sandbox-migrate-to-next`) to eliminate context token overhead.
+- **Files changed:** `skills-lock.json`, `.agents/skills/*` (removed 5 unused skills).
+- **Rationale:** The disabled plugins and pruned skills are unrelated to the PyLabs Cloudflare/Next.js stack and were consuming up to 8,000+ context tokens per turn and triggering tool-declaration budget warnings.
+- **Risks:** The pruned skills are not used in PyLabs. If ever needed, plugins can be re-enabled instantly with `agy plugin enable <name>` and skills re-added with `npx skills add`.
+- **Rollback:** Re-add pruned skills with `npx skills add https://github.com/cloudflare/skills --skill <name> -y` and run `agy plugin enable <name>` for any disabled plugin.
+- **Evidence:** Verified 5 project skills removed cleanly from `skills-lock.json` and 5 global plugins disabled via `agy plugin disable`.
+
+## 2026-09-26 — Install Cloudflare skills bundle
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Install Cloudflare agent skills package from `https://github.com/cloudflare/skills`.
+- **Files changed:** `skills-lock.json`, `.agents/skills/*` (14 skills: `agents-sdk`, `cloudflare`, `cloudflare-email-service`, `cloudflare-one`, `cloudflare-one-migrations`, `durable-objects`, `nextjs-on-cloudflare`, `sandbox-migrate-to-next`, `sandbox-next`, `sandbox-stable`, `turnstile-spin`, `web-perf`, `workers-best-practices`, `wrangler`).
+- **Rationale:** Installed via `npx skills add https://github.com/cloudflare/skills -y` to equip agents with official Cloudflare architecture, development, deployment, and optimization skills.
+- **Risks:** Skills add guidance markdown and configuration under `.agents/skills/`; no production application source code or runtime configurations were altered.
+- **Rollback:** Run `npx skills remove` for the added skills or delete the respective directories in `.agents/skills/` and revert `skills-lock.json`.
+- **Evidence:** Verified clean installation of 14 skills via `skills-lock.json` and agent directory inspection.
+
+## 2026-09-26 — Install Cloudflare security-audit skill
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Install the Cloudflare security audit agent skill from `https://github.com/cloudflare/security-audit-skill`.
+- **Files changed:** `skills-lock.json`, `.agents/skills/security-audit/*`.
+- **Rationale:** Installed non-interactively via `npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit -y` to provide vulnerability review and defensive security guidance for codebases, APIs, and cloud deployments.
+- **Risks:** The skill adds guidance documentation and local validation helper scripts under `.agents/skills/`; it does not alter application source code or build configuration.
+- **Rollback:** Run `npx skills remove security-audit` or delete `.agents/skills/security-audit/` and `skills-lock.json`.
+- **Evidence:** Clean installation verified via `npx skills add` and inspection of `.agents/skills/security-audit/SKILL.md`.
+
+## 2026-09-26 — Knowledge graph update with graphify
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Execute `/graphify .` on the repository to update codebase knowledge graph artifacts and Antigravity workflow/rules.
+- **Files changed:** `graphify-out/graph.json`, `graphify-out/graph.html`, `graphify-out/GRAPH_REPORT.md`, `graphify-out/.graphify_labels.json`, `graphify-out/.graphify_root`, `graphify-out/cost.json`, `graphify-out/manifest.json`, `graphify-out/cache/*`, `.agents/rules/graphify.md`, `.agents/workflows/graphify.md`.
+- **Rationale:** Built a complete knowledge graph (6,195 nodes, 13,603 edges, 413 communities) capturing codebase AST symbols and documentation relationships for fast navigation and retrieval. Configured local Antigravity workflow rules.
+- **Risks:** Graph artifacts are purely diagnostic/navigational metadata and do not alter application logic or runtime behavior.
+- **Rollback:** Revert changes to `graphify-out/` and remove `.agents/`.
+- **Evidence:** Executed graph pipeline and benchmark: 9.1x average query token reduction.
+
 ## 2026-09-26 — Canonical address `pylabs.mahadi.net`
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `mvp/phase-4-ui`.
