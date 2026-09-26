@@ -1,1043 +1,1217 @@
-# Graph Report - py-labs-production  (2026-09-19)
+# Graph Report - py-labs-production  (2026-09-26)
 
 ## Corpus Check
-- Large corpus: 978 files · ~2,260,216 words. Semantic extraction will be expensive (many Claude tokens). Consider running on a subfolder.
+- Large corpus: 979 files · ~2,269,784 words. Semantic extraction will be expensive (many Claude tokens). Consider running on a subfolder.
 
 ## Summary
-- 5703 nodes · 12797 edges · 379 communities (161 shown, 218 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 181 edges (avg confidence: 0.85)
-- Token cost: 25,200 input · 5,200 output
+- 6182 nodes · 13586 edges · 417 communities (196 shown, 221 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 174 edges (avg confidence: 0.85)
+- Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- Cloudflare-Env.D.Ts Base Input
-- Application Password Form
-- Application Page Metadata
-- Application Page Metadata
-- Application Page Metadata
-- Public Assets Codemirror Addeditormethods
-- Test Suite Test Directory
-- Package.Json Test Runner
-- Application Auth Schema
-- Application Quiz Finish
-- Application Accordion Avatar
-- Test Suite Spec Playwright
-- Public Assets Endoperation Oncontextmenu
-- Public Assets Addchangetohistory Addselectiontohistory
-- Application Google Auth
-- Public Assets Changed Clear
-- Public Assets Contains Prepareselection
-- Application Schema Privacy
-- Cloudflare-Env.D.Ts Close Constructor
-- Build Scripts Root Test
-- Application Admin File
-- Cloudflare-Env.D.Ts Console Assert
-- Unknown Validate Install
-- Application Loading Skeleton
-- Application Admin Actions
-- Application Lesson Blocks
-- Build Scripts Node Require
-- Application Notifications Page
-- Application Error Client
-- Public Assets Buildcollapsedspan Buildlinecontent
-- Application Prepare Maintenance
-- Application Worker Open
-- Python Runner Output Bytes
-- Public Assets Boxisafter Charcoords
-- Application Blocked Names
-- Public Assets Endoperation Adjustview
-- Package.Json Types Eslint
-- Python Runner Frame Protocol
-- Documentation Server Owned
-- Cloudflare-Env.D.Ts Constructor Closeevent
-- Test Suite Test Account
-- Build Scripts Node Server
-- Application Upload Stream
-- Application Timer Docs
-- Application Files Global
-- Package.Json Types React
-- Build Scripts Import Sqlite
-- Database Migrations Unique Admin
-- Build Scripts Test Root
-- Application Admin Modal
-- Application Page Metadata
-- Database Migrations User Records
-- Application Font Scale
-- Application Curriculum Route
-- Application Context Logging
-- Application Node Stream
-- Application Toast Toaster
-- Documentation Implementation Pylabs
-- Application Feedback Aisearchinstance
-- Build Scripts Enriched Dirname
-- Application Code Inline
-- Application Dropdown Icon
-- Public Assets Applytextinput Ensurepolled
-- Application Back Layout
-- Application Feedback Font
-- Application Link Logo
-- Build Scripts Content Cheatsheetsdoc
-- Cloudflare-Env.D.Ts Constructor Encoding
-- Cloudflare-Env.D.Ts Canparse Constructor
-- Public Assets Save Callblankline
-- Build Scripts Coverage Counter
-- Application Admin Adminfilespage
-- Application Python Runtimechip
-- Documentation Runner Independent
-- Application Document Save
-- Documentation Version Components
-- Build Scripts Output Batcher
-- Build Scripts Seed Main
-- Test Suite Fixture Test
-- Tsconfig.Json Tsconfig Json
-- Components.Json Components Json
-- Application Playground Listplaygroundfiles
-- Application Middleware Canonicalurl
-- Application Rawall Getusercompletedlessons
-- Database Migrations Backup User
-- Test Suite Spec Harness
-- Cloudflare-Env.D.Ts Urlsearchparams Append
-- Database Migrations Learning Files
-- Database Migrations Quiz User
-- Public Assets Calculatescrollpos Displayheight
-- Python Runner Output Bytes
-- Build Scripts Titles Apply
-- Application Benefits Signup
-- Application Editor Assetloads
-- Cloudflare-Env.D.Ts Container Destroy
-- Cloudflare-Env.D.Ts Durableobjectstorage Delete
-- Package.Json React Dependencies
-- Build Scripts Html Marked
-- Application Timeout Runnerurl
-- Build Scripts Database Benchmark
-- Application Coordinator Answer
-- Cloudflare-Env.D.Ts Element After
-- Cloudflare-Env.D.Ts Headers Append
-- Cloudflare-Env.D.Ts Subtlecrypto Decrypt
-- Documentation Primary Authorization
-- Openapi.Yaml Validation Readiness
-- Documentation Python Isolated
-- Database Migrations Storage Ledger
-- Public Assets Tokenstring Python
-- Build Scripts Blockconverter Convertcasestudytoblocks
-- Test Suite Test Database
-- Cloudflare-Env.D.Ts Constructor Blob
-- Cloudflare-Env.D.Ts Body Clone
-- Cloudflare-Env.D.Ts Formdata Append
-- Cloudflare-Env.D.Ts Urlpattern Constructor
-- Documentation Tokens Pending
-- Application Scroll Hide
-- Cloudflare-Env.D.Ts Durableobjectstate Abort
-- Cloudflare-Env.D.Ts Emailevent Extendableevent
-- Test Suite Extensions Test
-- Cloudflare-Env.D.Ts Workerentrypoint Connect
-- Documentation Python Privacy
-- Database Migrations User Phone
-- Application Alert Badge
-- Application Recharts Admin
-- Application Health Route
-- Application Course Verify
-- Application Types D1Nativesession
-- Tsconfig.Worker.Json Tsconfig Worker
-- Cloudflare-Env.D.Ts Alreadyuploadederror Badrequesterror
-- Database Migrations Notifications Notification
-- Application Select Selectcontent
-- Application Learning Schema
-- Cloudflare-Env.D.Ts Flagship Getbooleandetails
-- Cloudflare-Env.D.Ts R2Object Writehttpmetadata
-- Database Migrations Activity Lesson
-- Cloudflare-Env.D.Ts Agentmemoryprofile Delete
-- Cloudflare-Env.D.Ts Constructor Highwatermark
-- Cloudflare-Env.D.Ts Constructor Digeststream
-- Cloudflare-Env.D.Ts Durableobject Alarm
-- Cloudflare-Env.D.Ts Durableobjecttransaction Delete
-- Cloudflare-Env.D.Ts Readablestream Cancel
-- Cloudflare-Env.D.Ts Socket Close
-- Cloudflare-Env.D.Ts Writablestreamdefaultwriter Abort
-- Documentation Audit Pylabs
-- Public Assets Comment Firstnonws
-- Build Scripts Contentmerger Generatereport
-- Application Theme Actions
-- Application Timercoordinator Constructor
-- Cloudflare-Env.D.Ts Durableobjectnamespace Getbyname
-- Cloudflare-Env.D.Ts R2Bucket Createmultipartupload
-- Cloudflare-Env.D.Ts Vectorize Deletebyids
-- Python Runner Armactive Dispose
-- Build Scripts Collect Sourcemaps
-- Application Emptysubscribe Flashcarddeck
-- Application Learning Refresh
-- Application Terminal Typing
-- Test Suite Debounce Test
-- Test Suite Link Integrity
-- Test Suite Auth Recent
-- Cloudflare-Env.D.Ts Aisearch Autorag
-- Cloudflare-Env.D.Ts Aisearchnamespace Chatcompletions
-- Cloudflare-Env.D.Ts Readablestreambyobreader Cancel
-- Cloudflare-Env.D.Ts Vectorizeindex Deletebyids
-- Cloudflare-Env.D.Ts Workflowinstance Delete
-- Public Assets Matchbrackets Bracketregex
-- Python Runner Environment Worker
-- Application Drive Refresh
-- Cloudflare-Env.D.Ts Aisearchitem Chunks
-- Cloudflare-Env.D.Ts Aisearchitems Delete
-- Cloudflare-Env.D.Ts Artifacts Create
-- Cloudflare-Env.D.Ts Artifactsrepo Createtoken
-- Cloudflare-Env.D.Ts D1Database Batch
-- Cloudflare-Env.D.Ts D1Preparedstatement Bind
-- Cloudflare-Env.D.Ts Imagehandle Bytes
-- Cloudflare-Env.D.Ts Kvnamespace Delete
-- Cloudflare-Env.D.Ts Next Config
-- Cloudflare-Env.D.Ts Readablebytestreamcontroller Byobrequest
-- Cloudflare-Env.D.Ts Readablestreamdefaultreader Cancel
-- Cloudflare-Env.D.Ts Span Istraced
-- Cloudflare-Env.D.Ts Textdecoder Constructor
-- Documentation Worker Verification
-- Build Scripts Verify Worker
-- Application Active Timer
-- Application Tooltip Tooltipcontent
-- Cloudflare-Env.D.Ts Aigateway Getlog
-- Cloudflare-Env.D.Ts Comment After
-- Cloudflare-Env.D.Ts Disposable Hyperdrivedynamic
-- Cloudflare-Env.D.Ts Durableobjectfacets Abort
-- Cloudflare-Env.D.Ts Emailmessage Forwardableemailmessage
-- Cloudflare-Env.D.Ts Hostedimagesbinding Createdirectupload
-- Cloudflare-Env.D.Ts Htmlrewriter Constructor
-- Cloudflare-Env.D.Ts Htmlrewriterdocumentcontenthandlers Comments
-- Cloudflare-Env.D.Ts Readablestreambyobrequest Atleast
-- Cloudflare-Env.D.Ts Readablestreamdefaultcontroller Close
-- Cloudflare-Env.D.Ts Streamscopedcaptions Delete
-- Cloudflare-Env.D.Ts Streamvideohandle Delete
-- Cloudflare-Env.D.Ts Streamwatermarks Delete
-- Cloudflare-Env.D.Ts Synckvstorage Delete
-- Cloudflare-Env.D.Ts Table Constructor
-- Cloudflare-Env.D.Ts Text After
-- Cloudflare-Env.D.Ts Textencoder Constructor
-- Cloudflare-Env.D.Ts Tracing Enterspan
-- Cloudflare-Env.D.Ts Transformstreamdefaultcontroller Desiredsize
-- Cloudflare-Env.D.Ts Workflow Create
-- Documentation Coverage Threshold
-- Public Assets Active Line
-- Public Assets Manifest Json
-- Application Apple Icon
-- Application Animated Counter
-- Test Suite Accessibility Tokens
-- Test Suite Quiz Economy
-- Cloudflare-Env.D.Ts Abortcontroller Abort
-- Cloudflare-Env.D.Ts Aisearchjob Cancel
-- Cloudflare-Env.D.Ts Aisearchjobs Create
-- Cloudflare-Env.D.Ts Autorag Aisearch
-- Cloudflare-Env.D.Ts Cache Delete
-- Cloudflare-Env.D.Ts Crypto Getrandomvalues
-- Cloudflare-Env.D.Ts D1Databasesession Batch
-- Cloudflare-Env.D.Ts Endtag After
-- Cloudflare-Env.D.Ts Execprocess Kill
-- Cloudflare-Env.D.Ts Executioncontext Abort
-- Cloudflare-Env.D.Ts Imagesbinding Info
-- Cloudflare-Env.D.Ts Imagetransformationresult Contenttype
-- Cloudflare-Env.D.Ts Imagetransformer Draw
-- Cloudflare-Env.D.Ts Mediatransformationresult Contenttype
-- Cloudflare-Env.D.Ts Module Customsections
-- Cloudflare-Env.D.Ts Performance Timeorigin
-- Cloudflare-Env.D.Ts Queue Metrics
-- Cloudflare-Env.D.Ts R2Multipartupload Abort
-- Cloudflare-Env.D.Ts Streambinding Createdirectupload
-- Cloudflare-Env.D.Ts Streamscopeddownloads Delete
-- Cloudflare-Env.D.Ts Websocketrequestresponsepair Constructor
-- Cloudflare-Env.D.Ts Workflowentrypoint Constructor
-- Documentation Endpoints Operator
-- Documentation Cloudflare Deployment
-- Documentation Pbkdf2 Runtime
-- Unknown Next Types
-- Cloudflare-Env.D.Ts Agentmemorynamespace Deleteprofile
-- Cloudflare-Env.D.Ts Cloudflareenv Baseenv
-- Cloudflare-Env.D.Ts Basicimagetransformations Requestinitcfpropertiesimage
-- Cloudflare-Env.D.Ts Browserrun Fetch
-- Cloudflare-Env.D.Ts Cololocalactornamespace Loopbackcololocalactornamespace
-- Cloudflare-Env.D.Ts Domexception Constructor
-- Cloudflare-Env.D.Ts Durableobjectid Equals
-- Cloudflare-Env.D.Ts Global Constructor
-- Cloudflare-Env.D.Ts Helloworldbinding
-- Cloudflare-Env.D.Ts Hyperdrivedynamicapi Gethyperdriveconnectionstring
-- Cloudflare-Env.D.Ts Mediatransformer Output
-- Cloudflare-Env.D.Ts Memory Constructor
-- Cloudflare-Env.D.Ts Messagebatch Ackall
-- Cloudflare-Env.D.Ts Nodestyleserver Address
-- Cloudflare-Env.D.Ts Pipelinetransformationentrypoint Constructor
-- Cloudflare-Env.D.Ts Requestinitcfpropertiesvaryacceptheader Requestinitcfpropertiesvaryacceptlanguageheader
-- Cloudflare-Env.D.Ts Sqlstorage Databasesize
-- Cloudflare-Env.D.Ts Tomarkdownservice Supported
-- Cloudflare-Env.D.Ts Workerloader Load
-- Cloudflare-Env.D.Ts Workerstub Getdurableobjectclass
-- Cloudflare-Env.D.Ts Workflowstep Waitforevent
-- Cloudflare-Env.D.Ts Writablestreamdefaultcontroller Error
-- Documentation Pylabs Current
-- Documentation Data Retention
-- Documentation Architecture Decisions
-- Documentation Worker Bundle
-- Documentation Access Restricted
-- Public Assets Pylabs Favicon
-- Test Suite Account Erasure
-- Cloudflare-Env.D.Ts Analyticsenginedataset Writedatapoint
-- Cloudflare-Env.D.Ts Cachecontext Purge
-- Cloudflare-Env.D.Ts Cachestorage Open
-- Cloudflare-Env.D.Ts Cloudflareaccesscontext Getidentity
-- Cloudflare-Env.D.Ts Compileerror Constructor
-- Cloudflare-Env.D.Ts Dispatchnamespace
-- Cloudflare-Env.D.Ts Documentend Append
-- Cloudflare-Env.D.Ts Eventlistenerobject Handleevent
-- Cloudflare-Env.D.Ts Hyperdrive Connect
-- Cloudflare-Env.D.Ts Incomingrequestcfpropertiesbotmanagement Incomingrequestcfpropertiesbotmanagemententerprise
-- Cloudflare-Env.D.Ts Instance Constructor
-- Cloudflare-Env.D.Ts Jsonwebkey Jsonwebkeywithkid
-- Cloudflare-Env.D.Ts Mediabinding Input
-- Cloudflare-Env.D.Ts Mediatransformationgenerator Output
-- Cloudflare-Env.D.Ts Messagechannel Constructor
-- Cloudflare-Env.D.Ts Navigator Sendbeacon
-- Cloudflare-Env.D.Ts Nonretryableerror Constructor
-- Cloudflare-Env.D.Ts Pipeline Send
-- Cloudflare-Env.D.Ts Processenv Stringifyvalues
-- Cloudflare-Env.D.Ts R2Checksums Tojson
-- Cloudflare-Env.D.Ts Responsefunctiontoolcall Responsefunctiontoolcallitem
-- Cloudflare-Env.D.Ts Rpctarget Rpctargetbranded
-- Cloudflare-Env.D.Ts Runtimeerror Constructor
-- Cloudflare-Env.D.Ts Scheduledcontroller Noretry
-- Cloudflare-Env.D.Ts Scheduler Wait
-- Cloudflare-Env.D.Ts Secretsstoresecret
-- Cloudflare-Env.D.Ts Sendemail Send
-- Cloudflare-Env.D.Ts Streamvideos List
-- Cloudflare-Env.D.Ts Traceitemfetcheventinforequest Getunredacted
-- Cloudflare-Env.D.Ts Unsafetracemetrics Fromtrace
-- Cloudflare-Env.D.Ts Websearch Search
-- Documentation Disposable Python
-- Documentation Browser Assistive
-- Documentation Domain Owned
-- Documentation Deployment Checklist
-- Documentation Production Accessibility
-- Documentation Integration Test
-- Documentation Lighthouse Home
-- Documentation Security Test
-- Documentation Evidence Verification
-- Database Migrations Privacy Retention
-- Database Migrations Observability Operational
-- Postcss.Config.Mjs Config Postcss
-- Build Scripts Generate Sbom
-- Build Scripts Monitor Outcomes
-- Build Scripts Worker Pbkdf2
-- Build Scripts Scrub Release
-- Application Code Editor
-- Backups Production Leaderboard
-- Backups Production Leaderboard
-- Backups Production Leaderboard
-- Cloudflare-Env.D.Ts Durable Object
-- Cloudflare-Env.D.Ts Onrequest
-- Cloudflare-Env.D.Ts Stub Brand
-- Cloudflare-Env.D.Ts Target Brand
-- Cloudflare-Env.D.Ts Worker Entrypoint
-- Cloudflare-Env.D.Ts Workflow Entrypoint
-- Curriculum Pylabs Content
-- Documentation Complete Cumulative
-- Documentation Complete Updated
-- Documentation Dependency Management
-- Documentation Browser Critical
-- Documentation Coverage Gate
-- Documentation Openapi Validation
-- Documentation Cyclonedx Software
-- Documentation Structural Verification
-- Documentation Seed Provisioning
-- Documentation Structural Verification
-- Documentation Unit Test
+- Cloudflare Worker Runtime Types
+- OpenNext Adapter & File Sharing
+- Quiz Assessment & Scoring Engine
+- Design System & UI Components
+- Authentication & Account Security
+- CodeMirror Editor Method Registry
+- Admin Activity & Dashboard Views
+- SQLite Storage & Test Infrastructure
+- Project Build & Audit Scripts
+- Drizzle ORM & Database Client
+- Curriculum Ladder & Exam Flow
+- Account Recovery & MFA Actions
+- CodeMirror DOM & Mouse Handlers
+- CodeMirror History & Selection State
+- CycloneDX SBOM & Security Pipelines
+- Admin Learner Directory & Ranks
+- Navigation & Typography Preferences
+- CodeMirror Line Widgets & Marks
+- Study Timer & Learning XP Economics
+- Content Search & Bookmarks
+- CodeMirror Text Layout & BiDi
+- Cheatsheets & Study Flashcards
+- Python Runner Protocol & Streaming
+- Admin File & Storage Queries
+- Storage Accounting & R2 Uploads
+- Notifications & Feedback Actions
+- Build Tooling & Package Tasks
+- Cloudflare Env D Module
+- Authentication & Session Security
+- Quiz Assessment & Scoring
+- CodeMirror Core Editor Engine
+- Admin Operations & Learner Metrics
+- Database Schema & Query Layer
+- CodeMirror Markers & Widgets
+- Authentication & Session Security
+- Python Runner & Pyodide Runtime
+- Python Runner & Pyodide Runtime
+- CodeMirror DOM & Viewport
+- Study Tools & Reference Cards
+- Database Schema & Query Layer
+- Changelog Module
+- CodeMirror DOM & Viewport
+- Python Runner & Pyodide Runtime
+- Database Schema & Query Layer
+- Python Runner & Pyodide Runtime
+- Build Tooling & Package Tasks
+- Database Schema & Query Layer
+- Authentication & Session Security
+- Database Schema & Query Layer
+- Database Schema & Query Layer
+- Cloudflare Env D Module
+- Test Suite: route
+- Authentication & Session Security
+- Python Runner & Pyodide Runtime
+- Navigation, Layout & Typography
+- Database Schema & Query Layer
+- Authentication & Session Security
+- Build Tooling & Package Tasks
+- Admin Operations & Learner Metrics
+- Database Schema & Query Layer
+- Ci Module
+- Build Tooling & Package Tasks
+- Test Suite: cloudflare-env.d
+- Database Schema & Query Layer
+- Build Tooling & Package Tasks
+- Build Tooling & Package Tasks
+- Authentication & Session Security
+- Build Tooling & Package Tasks
+- Build Tooling & Package Tasks
+- Build Tooling & Package Tasks
+- Test Suite: cloudflare-env.d
+- Authentication & Session Security
+- Authentication & Session Security
+- Admin Operations & Learner Metrics
+- CodeMirror DOM & Viewport
+- Learner XP & Study Tracking
+- Build Tooling & Package Tasks
+- Tsconfig Module
+- Cloudflare Env D Module
+- Content Search & Bookmarking
+- Study Tools & Reference Cards
+- CodeMirror Core Editor Engine
+- Python Runner & Pyodide Runtime
+- Build Tooling & Package Tasks
+- Database Schema & Query Layer
+- Test Suite: accounts.spec
+- Database Schema & Query Layer
+- Python Runner & Pyodide Runtime
+- Study Tools & Reference Cards
+- Database Schema & Query Layer
+- Database Schema & Query Layer
+- Notifications & Learner Feeds
+- Content Search & Bookmarking
+- Admin Operations & Learner Metrics
+- Database Schema & Query Layer
+- CodeMirror Markers & Widgets
+- Build Tooling & Package Tasks
+- Cloudflare Env D Module
+- Storage Accounting & R2 Uploads
+- Curriculum & Lesson Engine
+- Storage Accounting & R2 Uploads
+- Database Schema & Query Layer
+- Build Tooling & Package Tasks
+- Build Tooling & Package Tasks
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Learner XP & Study Tracking
+- Test Suite: P2_IMPLEMENTATION
+- Storage Accounting & R2 Uploads
+- Database Schema & Query Layer
+- Database Schema & Query Layer
+- CodeMirror Core Editor Engine
+- Build Tooling & Package Tasks
+- Database Schema & Query Layer
+- Test Suite: test
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Learner XP & Study Tracking
+- Python Runner & Pyodide Runtime
+- Database Schema & Query Layer
+- Navigation, Layout & Typography
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Test Suite: cloudflare-env.d
+- Storage Accounting & R2 Uploads
+- Python Runner & Pyodide Runtime
+- Database Schema & Query Layer
+- Authentication & Session Security
+- Test Suite: link-integrity.test
+- Admin Operations & Learner Metrics
+- Navigation, Layout & Typography
+- Database Schema & Query Layer
+- Tsconfig Worker Module
+- Storage Accounting & R2 Uploads
+- Authentication & Session Security
+- Learner XP & Study Tracking
+- Storage Accounting & R2 Uploads
+- Notifications & Learner Feeds
+- Database Schema & Query Layer
+- Database Schema & Query Layer
+- Test Suite: cloudflare-env.d
+- Cloudflare Env D Module
+- Storage Accounting & R2 Uploads
+- Storage Accounting & R2 Uploads
+- Navigation, Layout & Typography
+- Database Schema & Query Layer
+- Readme Module
+- Database Schema & Query Layer
+- Test Suite: sitemap
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Storage Accounting & R2 Uploads
+- Learner XP & Study Tracking
+- CodeMirror Markers & Widgets
+- Build Tooling & Package Tasks
+- Storage Accounting & R2 Uploads
+- Test Suite: route
+- Learner XP & Study Tracking
+- Navigation, Layout & Typography
+- Content Search & Bookmarking
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Database Schema & Query Layer
+- Dependabot Module
+- Complete Updated Files Module
+- Terminal Typing Module
+- Test Suite: debounce
+- Navigation, Layout & Typography
+- Learner XP & Study Tracking
+- Database Schema & Query Layer
+- Content Search & Bookmarking
+- Content Search & Bookmarking
+- Build Tooling & Package Tasks
+- Database Schema & Query Layer
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Custom Worker Module
+- Study Tools & Reference Cards
+- Pull Request Template Module
+- CodeMirror DOM & Viewport
+- Python Runner & Pyodide Runtime
+- Test Suite: execution-smoothness.spec
+- Content Search & Bookmarking
+- Storage Accounting & R2 Uploads
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Test Suite: cloudflare-env.d
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Storage Accounting & R2 Uploads
+- Study Tools & Reference Cards
+- Production Readiness Audit 2026 09 24 Module
+- Cloudflare Deployment Module
+- D1 Read Quota Status Module
+- Test Suite: IMPLEMENTATION_AUTH
+- Observability Runbook Module
+- Contributing Module
+- Build Tooling & Package Tasks
+- Database Schema & Query Layer
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Storage Accounting & R2 Uploads
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Test Suite: cloudflare-env.d
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Storage Accounting & R2 Uploads
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Storage Accounting & R2 Uploads
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Test Suite: coverage-policy
+- Database Schema & Query Layer
+- Learner XP & Study Tracking
+- Dependency Management Module
+- CodeMirror Core Editor Engine
+- CodeMirror Core Editor Engine
+- Apple Icon Module
+- Storage Accounting & R2 Uploads
+- Test Suite: editor-loader.test
+- Cloudflare Env D Module
+- Content Search & Bookmarking
+- Content Search & Bookmarking
+- Content Search & Bookmarking
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Content Search & Bookmarking
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Learner XP & Study Tracking
+- Cloudflare Env D Module
+- Database Schema & Query Layer
+- Storage Accounting & R2 Uploads
+- Storage Accounting & R2 Uploads
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Authentication & Session Security
+- Storage Accounting & R2 Uploads
+- Implementation Assessment Module
+- Storage Accounting & R2 Uploads
+- Learner XP & Study Tracking
+- Database Migration: MIGRATION_RUNBOOK
+- Next Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Database Schema & Query Layer
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Storage Accounting & R2 Uploads
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Current State Module
+- Data Retention Module
+- P2 Bundle Check Module
+- P2 Private Sourcemaps Module
+- CodeMirror DOM & Viewport
+- Favicon Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Storage Accounting & R2 Uploads
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Database Schema & Query Layer
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Storage Accounting & R2 Uploads
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Content Search & Bookmarking
+- Test Suite: p2-runner
+- Accessibility Report Module
+- Accessibility Report Module
+- Conversion Report Module
+- Test Suite: accessibility-console
+- Test Suite: integration-tests
+- Lighthouse Home Prod Report Module
+- Test Suite: p2-security
+- P2 Domain Refactor Module
+- P2 Frontend Module
+- Performance Improvements Module
+- Graphify Module
+- Graphify Module
+- Database Schema & Query Layer
+- Database Migration: 0013_observability
+- Postcss Config Module
+- CodeMirror Core Editor Engine
+- CodeMirror Core Editor Engine
+- CodeMirror Core Editor Engine
+- Build Tooling & Package Tasks
+- Build Tooling & Package Tasks
+- Icon Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Cloudflare Env D Module
+- Content Spec Module
+- Storage Accounting & R2 Uploads
+- Api Contracts Module
+- Api Contracts Module
+- Authentication And Security Module
+- Caching Strategy Module
+- Caching Strategy Module
+- Credential Rotation Module
+- Test Suite: p2-browser-critical
+- P2 Coverage Module
+- P2 Openapi Module
+- Build Tooling & Package Tasks
+- P2 Structure Module
+- Seed Provisioning Module
+- Structural Verification Module
+- Test Suite: unit-tests
+- Database Migration: 0002_admin_recovery_backfill
+- Database Migration: 0003_drop_online_heartbeats
+- Learner XP & Study Tracking
+- Notifications & Learner Feeds
+- OpenAPI Specification & Catalog
 
 ## God Nodes (most connected - your core abstractions)
-1. `cn()` - 134 edges
-2. `react` - 113 edges
-3. `next` - 110 edges
-4. `lucide-react` - 109 edges
-5. `currentUser` - 105 edges
-6. `vitest` - 103 edges
-7. `rawRun()` - 78 edges
+1. `vitest` - 112 edges
+2. `next` - 110 edges
+3. `currentUser` - 108 edges
+4. `lucide-react` - 107 edges
+5. `react` - 102 edges
+6. `cn()` - 87 edges
+7. `rawRun()` - 80 edges
 8. `getDb()` - 77 edges
-9. `scripts` - 71 edges
+9. `scripts` - 74 edges
 10. `addEditorMethods()` - 69 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Workspace dependency policy` --references--> `PyLabs modernization plan`  [AMBIGUOUS]
   pnpm-workspace.yaml → docs/modernization-plan.md
-- `Isolated-origin Python runner` --semantically_similar_to--> `Isolated Pyodide browser runner`  [INFERRED] [semantically similar]
-  public/llms.txt → docs/modernization-plan.md
 - `get()` --indirect_call--> `context()`  [INFERRED]
   public/codemirror/5.65.16/lib/codemirror.js → tests/curriculum-route.test.ts
-- `Curriculum block conversion` --conceptually_related_to--> `Canonical server assessments`  [INFERRED]
-  CONVERSION_REPORT.md → docs/CONTENT_AND_LEARNING_ENGINE.md
 - `harness()` --calls--> `createOutputBuffer()`  [EXTRACTED]
   tests/runner-output.test.ts → runner/src/output-buffer.ts
+- `submitInputInWorker()` --calls--> `validInputPrompt()`  [EXTRACTED]
+  src/lib/python-worker-bridge.ts → runner/src/protocol.ts
+- `executeInWorker()` --calls--> `validRequest()`  [EXTRACTED]
+  src/lib/python-worker-bridge.ts → runner/src/protocol.ts
 
 ## Import Cycles
 - None detected.
 
 ## Hyperedges (group relationships)
-- **PyLabs security and operations architecture** — agents_production_open_next_cloudflare_runtime, agents_native_d1_r2_bindings, agents_primary_consistency_boundary, agents_independent_runner_origin, agents_server_owned_assessment_trust, agents_public_private_cache_boundary [EXTRACTED 1.00]
-- **PyLabs release verification gates** — github_workflows_ci_ci, readme_coverage_gates, docs_coverage_policy_v8_application_coverage, docs_accessibility_report_browser_acceptance_gate, docs_alerting_rules_operator_alerting [INFERRED 0.85]
-- **Server-authoritative learning trust flow** — docs_api_contracts_server_owned_quiz, docs_content_and_learning_engine_canonical_assessments, docs_content_and_learning_engine_practice_only_completion, docs_content_and_learning_engine_certificate_eligibility [EXTRACTED 1.00]
-- **Assessment and learning integrity** — docs_content_and_learning_engine_server_owned_assessments, docs_content_and_learning_engine_practice_only_completion, docs_content_and_learning_engine_review_schedule, docs_security_audit_summary_assessment_integrity [INFERRED 0.85]
 - **Production data consistency controls** — docs_database_performance_incremental_summaries, docs_database_performance_leased_publication, docs_d1_read_replicas_primary_authority, docs_d1_read_replicas_request_scoped_sessions [INFERRED 0.85]
-- **Deployment evidence boundary** — docs_deployment_checklist_hosted_acceptance_gates, docs_testing_evidence_local_evidence_boundary, docs_cloudflare_deployment_independent_runner_origin [EXTRACTED 1.00]
-- **Deployment and recovery acceptance** — docs_cloudflare_deployment_pre_deployment_gates, docs_migration_runbook_ordered_application, docs_migration_runbook_matched_d1_r2_recovery [INFERRED 0.75]
-- **Operational health and maintenance** — docs_observability_runbook_protected_readiness, docs_observability_runbook_external_liveness_probe, docs_observability_runbook_maintenance_handler [EXTRACTED 1.00]
-- **Touch-ready interface update** — docs_v1_7_6_update_theme_surface_tokens, docs_v1_7_6_update_shared_button_kit, docs_v1_7_6_update_dialog_scroll_behavior, docs_v1_7_6_update_responsive_layout, docs_v1_7_6_update_touch_target_rule [EXTRACTED 1.00]
-- **PyLabs Security and Trust Boundaries** — docs_implementation_auth_authentication_implementation_concept, docs_implementation_assessment_assessment_review_certificate_remediation_concept, docs_implementation_runner_isolated_python_execution_concept [INFERRED 0.75]
+- **PyLabs Security and Trust Boundaries** — docs_implementation_assessment_assessment_review_certificate_remediation_concept, docs_implementation_runner_isolated_python_execution_concept [INFERRED 0.75]
 - **PyLabs Durable Data Controls** — docs_implementation_database_database_integrity_bounded_queries_migration_implementation_concept, docs_implementation_storage_storage_implementation_concept, docs_implementation_privacy_privacy_feedback_notification_hardening_concept [INFERRED 0.75]
-- **PyLabs Operational Release Controls** — docs_implementation_observability_observability_implementation_concept, docs_migration_rollback_migration_rollback_forward_recovery, docs_dependency_management_dependency_management [INFERRED 0.75]
+- **PyLabs Operational Release Controls** — docs_implementation_observability_observability_implementation_concept [INFERRED 0.75]
+- **Privacy, storage and deletion controls** — docs_p2_privacy_and_operations_account_erasure, docs_privacy_impact_assessment_privacy_impact_assessment, docs_storage_and_r2_storage_and_r2, docs_upload_formats_update_authoritative_upload_policy [INFERRED 0.85]
 - **PyLabs release validation and runtime boundaries** — docs_post_launch_validation_post_launch_validation_procedure, docs_worker_runtime_smoke_built_worker_runtime_verification, docs_readiness_report_production_readiness_report, docs_storage_and_r2_storage_and_r2 [INFERRED 0.85]
 - **Isolated Python execution flow** — docs_privacy_impact_assessment_isolated_runner_origin, docs_v1_7_3_update_continuing_input_execution, docs_v1_7_5_update_bounded_output_batching, docs_third_party_editor_assets_browser_editor_assets [EXTRACTED 1.00]
-- **Privacy, storage and deletion controls** — docs_p2_privacy_and_operations_account_erasure, docs_privacy_impact_assessment_privacy_impact_assessment, docs_storage_and_r2_storage_and_r2, docs_upload_formats_update_authoritative_upload_policy [INFERRED 0.85]
+- **Touch-ready interface update** — docs_v1_7_6_update_theme_surface_tokens, docs_v1_7_6_update_shared_button_kit, docs_v1_7_6_update_dialog_scroll_behavior, docs_v1_7_6_update_responsive_layout, docs_v1_7_6_update_touch_target_rule [EXTRACTED 1.00]
 - **Verification Evidence Suite** — docs_evidence_accessibility_console_accessibility_run, docs_evidence_browser_selected_e2e_test_run, docs_evidence_integration_tests_integration_test_run, docs_evidence_p2_browser_critical_browser_critical_tests, docs_evidence_p2_security_security_test_run, docs_evidence_unit_tests_unit_test_run [EXTRACTED 1.00]
 - **Deployment Boundary Checks** — docs_evidence_p2_bundle_check_worker_bundle_check, docs_evidence_p2_structure_structural_verification, docs_evidence_p2_sbom_software_bill_of_materials, docs_evidence_worker_bundle_worker_bundle_verification [EXTRACTED 1.00]
 - **Worker runtime security acceptance** — docs_evidence_worker_runtime_locked_miniflare_workerd, docs_evidence_worker_runtime_native_d1_r2_readiness, docs_evidence_worker_runtime_csp_hsts_nonce_validation [EXTRACTED 1.00]
 - **PyLabs Cloudflare target architecture** — docs_modernization_plan_async_d1_data_layer, docs_modernization_plan_native_r2_storage, docs_modernization_plan_isolated_pyodide_runner, docs_modernization_plan_phased_roadmap [EXTRACTED 1.00]
 - **Pinned Python runtime license bundle** — runner_licenses_cpython_license_python_software_foundation_license, runner_licenses_emscripten_license_emscripten_open_source_licenses, runner_licenses_pyodide_license_mozilla_public_license [EXTRACTED 1.00]
 
-## Communities (379 total, 218 thin omitted)
+## Communities (417 total, 221 thin omitted)
 
-### Community 0 - "Cloudflare-Env.D.Ts Base Input"
+### Community 0 - "Cloudflare Worker Runtime Types"
 Cohesion: 0.00
-Nodes (887): AgentMemoryGetSummaryOptions, AgentMemoryGetSummaryResponse, AgentMemoryIncomingMemory, AgentMemoryIngestOptions, AgentMemoryListMemoriesOptions, AgentMemoryListMemoriesResult, AgentMemoryMemory, AgentMemoryMemoryListEntry (+879 more)
+Nodes (915): AgentMemoryGetSummaryOptions, AgentMemoryGetSummaryResponse, AgentMemoryIncomingMemory, AgentMemoryIngestOptions, AgentMemoryListMemoriesOptions, AgentMemoryListMemoriesResult, AgentMemoryMemory, AgentMemoryMemoryListEntry (+907 more)
 
-### Community 1 - "Application Password Form"
+### Community 1 - "OpenNext Adapter & File Sharing"
 Cohesion: 0.04
-Nodes (106): ref_node_crypto, AccountPage(), memberSince(), metadata, confirmAdminRecovery(), confirmPhoneVerification(), confirmRecovery(), deleteAccount() (+98 more)
+Nodes (74): next, recordPageVisit(), metadata, CheatSheetsPage(), metadata, metadata, metadata, percent() (+66 more)
 
-### Community 2 - "Application Page Metadata"
+### Community 2 - "Quiz Assessment & Scoring Engine"
 Cohesion: 0.04
-Nodes (90): next, AdminActivityPage(), metadata, AdminFeedbackPage(), dateLabel(), metadata, ParsedFeedback, parseFeedbackMessage() (+82 more)
+Nodes (86): AccountPage(), memberSince(), metadata, confirmAdminRecovery(), confirmPhoneVerification(), confirmRecovery(), confirmSecurityRecovery(), deleteAccount() (+78 more)
 
-### Community 3 - "Application Page Metadata"
+### Community 3 - "Design System & UI Components"
+Cohesion: 0.06
+Nodes (78): Complete Server Action inventory, beginQuiz(), exerciseIdSchema, questionsById, revealExerciseHint(), revealExerciseSolution(), submitExercise(), touchLesson() (+70 more)
+
+### Community 4 - "Authentication & Account Security"
 Cohesion: 0.04
-Nodes (82): submitQuiz(), ACHIEVEMENT_ICONS, AchievementCard(), AchievementIconName, achievementProgressStats(), AchievementsPage(), formatDate(), metadata (+74 more)
+Nodes (82): logPlaygroundRun(), AdminLearnerPage(), percent(), getDb(), rawAll(), adminActivity(), AdminFeedbackItem, adminFeedbackList() (+74 more)
 
-### Community 4 - "Application Page Metadata"
+### Community 5 - "CodeMirror Editor Method Registry"
 Cohesion: 0.05
-Nodes (63): CheatSheetPage(), generateMetadata(), CheatSheetsPage(), metadata, CoursePage(), metadata, FinalExamPage(), metadata (+55 more)
+Nodes (71): AdminActivityPage(), metadata, AdminFeedbackPage(), dateLabel(), metadata, ParsedFeedback, parseFeedbackMessage(), AdminFilesPage() (+63 more)
 
-### Community 5 - "Public Assets Codemirror Addeditormethods"
+### Community 6 - "Admin Activity & Dashboard Views"
 Cohesion: 0.05
 Nodes (71): addEditorMethods(), addToScrollTop(), adjustScrollWhenAboveVisible(), buildToken(), clearCaches(), clearEmptySpans(), clearLineMeasurementCache(), clearLineMeasurementCacheFor() (+63 more)
 
-### Community 6 - "Test Suite Test Directory"
+### Community 7 - "SQLite Storage & Test Infrastructure"
 Cohesion: 0.07
-Nodes (43): better-sqlite3, ref_node_os, ref_node_path, vitest, database, adoptLegacyLedger(), applyLocalMigrations(), migrationFiles() (+35 more)
+Nodes (42): better-sqlite3, ref_node_os, ref_node_path, vitest, database, adoptLegacyLedger(), applyLocalMigrations(), migrationFiles() (+34 more)
 
-### Community 7 - "Package.Json Test Runner"
-Cohesion: 0.03
-Nodes (71): scripts, analyze:bundle, audit:dependencies, audit:deps, benchmark:d1:reads, benchmark:database, benchmark:execution, build (+63 more)
+### Community 8 - "Project Build & Audit Scripts"
+Cohesion: 0.05
+Nodes (70): zod, submitQuiz(), submitQuiz(), submitReview(), CertificatePage(), formatDate(), metadata, metadata (+62 more)
 
-### Community 8 - "Application Auth Schema"
+### Community 9 - "Drizzle ORM & Database Client"
 Cohesion: 0.08
-Nodes (61): drizzle-orm, server-only, rateLimitBuckets, getDb(), runAtomic(), operationalMetrics, activeAdminRecoveryState(), AdminRecoveryStatus (+53 more)
+Nodes (47): class-variance-authority, lucide-react, radix-ui, react, getLatestNotificationsAction(), ActiveSessionsCard(), formatTimeAgo(), AdminConfirmModal() (+39 more)
 
-### Community 9 - "Application Quiz Finish"
+### Community 10 - "Curriculum Ladder & Exam Flow"
+Cohesion: 0.07
+Nodes (61): dynamic, GET, handleGET(), dynamic, POST, dynamic, handlePOST(), headers (+53 more)
+
+### Community 11 - "Account Recovery & MFA Actions"
+Cohesion: 0.03
+Nodes (74): scripts, analyze:bundle, audit:dependencies, audit:deps, benchmark:d1:reads, benchmark:database, benchmark:execution, build (+66 more)
+
+### Community 12 - "CodeMirror DOM & Mouse Handlers"
 Cohesion: 0.06
-Nodes (62): zod, beginQuiz(), submitReview(), clearActiveTimerBar(), LessonClient(), Props, DIFFICULTY_TONE, formatClock() (+54 more)
+Nodes (60): drizzle-orm, server-only, signOut(), rateLimitBuckets, operationalMetrics, feedbackDailyBudget, adminOverview(), activeAdminRecoveryState() (+52 more)
 
-### Community 10 - "Application Accordion Avatar"
-Cohesion: 0.06
-Nodes (48): radix-ui, AdminSidebar(), emptySubscribe(), DashboardSectionSkeleton(), AccordionContent(), AccordionItem(), AccordionTrigger(), Avatar() (+40 more)
-
-### Community 11 - "Test Suite Spec Playwright"
-Cohesion: 0.06
-Nodes (23): HTMLRewriterElementContentHandlers, PORT, @playwright/test, runtimeErrors, makeLearner(), BURST_OUTPUT, ObservedWindow, PaintObservation (+15 more)
-
-### Community 12 - "Public Assets Endoperation Oncontextmenu"
+### Community 13 - "CodeMirror History & Selection State"
 Cohesion: 0.07
 Nodes (46): addClass(), addModifierNames(), clearDragCursor(), CodeMirror(), delayBlurEvent(), dispatchKey(), dispatchKeyInner(), doHandleBinding() (+38 more)
 
-### Community 13 - "Public Assets Addchangetohistory Addselectiontohistory"
+### Community 14 - "CycloneDX SBOM & Security Pipelines"
 Cohesion: 0.06
 Nodes (56): addChangeToHistory(), addSelectionToHistory(), adjustForChange(), attachLocalSpans(), badPos(), changeEnd(), cleanUpLine(), clearSelectionEvents() (+48 more)
 
-### Community 14 - "Application Google Auth"
-Cohesion: 0.07
-Nodes (48): bcryptjs, jose, changePassword(), confirmSecurityRecovery(), firstIssue(), signIn(), signUp(), GET (+40 more)
+### Community 15 - "Admin Learner Directory & Ranks"
+Cohesion: 0.10
+Nodes (57): adminBudget(), adminDeleteFile(), adminDeleteFileCompletely(), adminLiftQuarantine(), AdminRecoveryDecision, adminToggleForceNameChange(), adminUpdateUserName(), approveRecovery() (+49 more)
 
-### Community 15 - "Public Assets Changed Clear"
+### Community 16 - "Navigation & Typography Preferences"
+Cohesion: 0.07
+Nodes (48): isWorkedExampleId(), submitWorkedExample(), listPlaygroundFiles(), Blocks(), CodeCard(), CodeCardProps, EditorProps, ExerciseCard() (+40 more)
+
+### Community 17 - "CodeMirror Line Widgets & Marks"
 Cohesion: 0.08
 Nodes (48): addLineWidget(), addMarkedSpan(), attachMarkedSpans(), changeLine(), collapsedSpanAtEnd(), collapsedSpanAtSide(), collapsedSpanAtStart(), compareCollapsedMarkers() (+40 more)
 
-### Community 16 - "Public Assets Contains Prepareselection"
+### Community 18 - "Study Timer & Learning XP Economics"
+Cohesion: 0.07
+Nodes (36): createOutputBuffer(), OUTPUT_FLUSH_INTERVAL_MS, Stream, ExecuteRequest, ExecuteResponse, InputAnswer, InputPrompt, MAX_CODE_BYTES (+28 more)
+
+### Community 19 - "Content Search & Bookmarks"
+Cohesion: 0.08
+Nodes (44): jose, changePassword(), firstIssue(), signIn(), signOutOtherDevices(), signUp(), updateDailyGoal(), updateNote() (+36 more)
+
+### Community 20 - "CodeMirror Text Layout & BiDi"
+Cohesion: 0.08
+Nodes (30): RecoveryCodeStart, RecoveryStart, Action, ERRORS, initialState, DailyGoalForm(), DailyGoalFormProps, extensionOf() (+22 more)
+
+### Community 21 - "Cheatsheets & Study Flashcards"
 Cohesion: 0.09
 Nodes (33): activeElt(), bidiSimplify(), clickRepeat(), cmp(), contains(), deleteNearSelection(), drawSelectionRange(), e_button() (+25 more)
 
-### Community 17 - "Application Schema Privacy"
-Cohesion: 0.05
-Nodes (46): feedbackDailyBudget, AdminFeedbackItem, adminFeedbackList(), adminFiles(), adminFilesForOwner(), adminUserDetail(), AdminUserListRow, AdminUserSortField (+38 more)
-
-### Community 18 - "Cloudflare-Env.D.Ts Close Constructor"
+### Community 22 - "Python Runner Protocol & Streaming"
 Cohesion: 0.04
-Nodes (8): AbortSignal, EventSource, EventTarget, MessagePort, ServiceWorkerGlobalScope, WebSocket, WorkerGlobalScope, sendSms()
+Nodes (35): @cyclonedx/cyclonedx-library, ref_node_fs, destination, manifest, root, changelogPath, packageJsonPath, storageUploadsDir (+27 more)
 
-### Community 19 - "Build Scripts Root Test"
-Cohesion: 0.04
-Nodes (33): @cyclonedx/cyclonedx-library, ref_node_fs, root, destination, manifest, root, changelogPath, packageJsonPath (+25 more)
-
-### Community 20 - "Application Admin File"
-Cohesion: 0.08
-Nodes (32): lucide-react, react, AdminFeedbackDelete(), AdminFileActionsProps, AdminNotificationDelete(), AdminNotificationForm(), NOTIFICATION_TYPES, AdminSidebarProps (+24 more)
-
-### Community 21 - "Cloudflare-Env.D.Ts Console Assert"
+### Community 23 - "Admin File & Storage Queries"
 Cohesion: 0.05
 Nodes (18): Console, SqlStorageCursor, batch(), evidence, fromWrangler, insertRange(), measure(), migrations (+10 more)
 
-### Community 22 - "Unknown Validate Install"
+### Community 24 - "Storage Accounting & R2 Uploads"
+Cohesion: 0.08
+Nodes (35): ICON_MAP, NavDropdown(), NavDropdownItem, NavDropdownProps, Card(), CardAction(), CardContent(), CardDescription() (+27 more)
+
+### Community 25 - "Notifications & Feedback Actions"
 Cohesion: 0.08
 Nodes (38): argparse, collections, check_quizzes(), check_reference(), main(), Validate PyLabs quiz banks and reference entries. - quizzes/<lessonId>.json :…, run_python(), hashlib (+30 more)
 
-### Community 24 - "Application Admin Actions"
-Cohesion: 0.15
-Nodes (40): adminBudget(), adminDeleteFile(), adminDeleteFileCompletely(), adminLiftQuarantine(), AdminRecoveryDecision, adminToggleForceNameChange(), adminUpdateUserName(), approveRecovery() (+32 more)
+### Community 26 - "Build Tooling & Package Tasks"
+Cohesion: 0.05
+Nodes (7): AbortSignal, EventSource, EventTarget, MessagePort, ServiceWorkerGlobalScope, WebSocket, WorkerGlobalScope
 
-### Community 25 - "Application Lesson Blocks"
-Cohesion: 0.09
-Nodes (33): content_lessons_what_is_python, generateMetadata(), LessonPage(), Blocks(), CodeCard(), CodeCardProps, EditorProps, ExerciseCard() (+25 more)
+### Community 28 - "Authentication & Session Security"
+Cohesion: 0.07
+Nodes (21): worker, open_next_worker, open_next_worker_bucketcachepurge, open_next_worker_doqueuehandler, open_next_worker_doshardedtagcache, ref_node_async_hooks, Db, rawReadGet() (+13 more)
 
-### Community 26 - "Build Scripts Node Require"
-Cohesion: 0.06
-Nodes (26): ref_node_assert, ref_node_module, ref_node_timers, ref_node_url, ref_node_worker_threads, checks, fromWrangler, manifest (+18 more)
-
-### Community 27 - "Application Notifications Page"
-Cohesion: 0.12
-Nodes (35): ActionResult, adminDeleteNotificationAction(), adminSendFeedbackSolutionAction(), adminSendNotificationAction(), clearAllNotificationsAction(), clearNotificationAction(), failed(), getLatestNotificationsAction() (+27 more)
-
-### Community 28 - "Application Error Client"
-Cohesion: 0.09
-Nodes (30): dynamic, handlePOST(), headers, POST, ErrorPage(), GlobalError(), sitemap(), src_content_changelog (+22 more)
-
-### Community 29 - "Public Assets Buildcollapsedspan Buildlinecontent"
+### Community 29 - "Quiz Assessment & Scoring"
 Cohesion: 0.09
 Nodes (37): buildCollapsedSpan(), buildLineContent(), buildLineElement(), buildTokenBadBidi(), classTest(), Display(), elt(), eltP() (+29 more)
 
-### Community 30 - "Application Prepare Maintenance"
-Cohesion: 0.12
-Nodes (34): dynamic, POST, measuredD1(), rawBatch(), rawGet(), rawReadAll(), rawRun(), resolveD1Binding() (+26 more)
-
-### Community 31 - "Application Worker Open"
-Cohesion: 0.08
-Nodes (20): worker, f_py_labs_production_open_next_worker_js, ref_node_async_hooks, ref_open_next_worker_js, Db, rawReadGet(), runWithDatabaseBinding(), D1Binding (+12 more)
-
-### Community 32 - "Python Runner Output Bytes"
+### Community 30 - "CodeMirror Core Editor Engine"
 Cohesion: 0.13
 Nodes (35): allowed, armActive(), dispose(), fail(), finish(), heartbeat(), prepare(), send() (+27 more)
 
-### Community 33 - "Public Assets Boxisafter Charcoords"
+### Community 31 - "Admin Operations & Learner Metrics"
+Cohesion: 0.05
+Nodes (31): ref_node_http, typescript, root, bridge, root, server, env, root (+23 more)
+
+### Community 32 - "Database Schema & Query Layer"
+Cohesion: 0.09
+Nodes (33): checkTimerSession(), timerSubmissionSchema, BLOCKED_ANIMALS_AND_BIRDS, BLOCKED_ANIME_AND_CARTOON_NAMES, BLOCKED_ENGLISH_DICTIONARY_WORDS, BLOCKED_PLACE_NAMES, BLOCKED_PROGRAMMING_WORDS, BlockedNameCheck (+25 more)
+
+### Community 33 - "CodeMirror Markers & Widgets"
 Cohesion: 0.10
 Nodes (38): boxIsAfter(), charCoords(), charWidth(), cmpCoords(), coordsBidiPart(), coordsBidiPartWrapped(), coordsCharInner(), cursorCoords() (+30 more)
 
-### Community 34 - "Application Blocked Names"
-Cohesion: 0.09
-Nodes (33): BLOCKED_ANIMALS_AND_BIRDS, BLOCKED_ANIME_AND_CARTOON_NAMES, BLOCKED_ENGLISH_DICTIONARY_WORDS, BLOCKED_PLACE_NAMES, BLOCKED_PROGRAMMING_WORDS, BlockedNameCheck, calculateExerciseAvailableXp(), calculateHintPenalty() (+25 more)
+### Community 34 - "Authentication & Session Security"
+Cohesion: 0.18
+Nodes (6): This is NOT the Next.js you know, Complete cumulative change index � v1.9.0, Coverage policy, Decision Log, PyLabs documentation index — v1.9.0, v1.9.0 source release manifest
 
-### Community 35 - "Public Assets Endoperation Adjustview"
+### Community 35 - "Python Runner & Pyodide Runtime"
+Cohesion: 0.09
+Nodes (29): ACHIEVEMENT_ICONS, AchievementCard(), AchievementIconName, achievementProgressStats(), AchievementsPage(), formatDate(), metadata, percentage() (+21 more)
+
+### Community 36 - "Python Runner & Pyodide Runtime"
+Cohesion: 0.06
+Nodes (33): eslintConfig, engines, node, name, packageManager, private, version, ajv (+25 more)
+
+### Community 37 - "CodeMirror DOM & Viewport"
+Cohesion: 0.06
+Nodes (36): [1.0.0] - 2026-09-01, [1.1.0] - 2026-09-02, [1.2.0] - 2026-09-02, [1.3.0] - 2026-09-03, [1.4.0] - 2026-09-06, [1.5.0] - 2026-09-07, [1.6.0] - 2026-09-07, [1.7.0] - 2026-09-07 (+28 more)
+
+### Community 38 - "Study Tools & Reference Cards"
 Cohesion: 0.08
 Nodes (33): adjustView(), alignHorizontally(), attachDoc(), bind(), buildViewArray(), compensateForHScroll(), configureMouse(), countDirtyView() (+25 more)
 
-### Community 36 - "Package.Json Types Eslint"
-Cohesion: 0.06
-Nodes (31): eslintConfig, engines, node, name, packageManager, private, version, ajv (+23 more)
-
-### Community 37 - "Python Runner Frame Protocol"
-Cohesion: 0.14
-Nodes (25): allowed, Owner, Slot, boundedString(), InputAnswer, MAX_CODE_BYTES, MAX_INPUT_REQUESTS, MAX_INPUT_WAIT_MS (+17 more)
-
-### Community 38 - "Documentation Server Owned"
-Cohesion: 0.07
-Nodes (33): Server-owned assessment trust, Accessibility acceptance, Server-owned quiz contract, Server Actions inventory, Authentication and security, First-attempt quiz XP, Independent runner deployment, Pre-deployment gates (+25 more)
-
-### Community 39 - "Cloudflare-Env.D.Ts Constructor Closeevent"
-Cohesion: 0.06
-Nodes (6): CloseEvent, CustomEvent, ErrorEvent, Event, MessageEvent, PromiseRejectionEvent
-
-### Community 40 - "Test Suite Test Account"
-Cohesion: 0.07
-Nodes (25): AtomicWriteResult, closeLocalDb(), d1Handles, DrizzleD1, globalCache, initializeNode(), insertedRowId(), isD1Active() (+17 more)
-
-### Community 41 - "Build Scripts Node Server"
-Cohesion: 0.06
-Nodes (22): ref_node_child_process, ref_node_zlib, browserJavaScript, built, bundleDirectory, files, FileSize, inventory() (+14 more)
-
-### Community 42 - "Application Upload Stream"
-Cohesion: 0.17
-Nodes (25): ActionResult, filesBudget(), removeFile(), renameOwnFile(), reportFile(), revokeOwnFileShare(), shareOwnFileWithAdmin(), shareOwnFileWithUser() (+17 more)
-
-### Community 43 - "Application Timer Docs"
+### Community 39 - "Database Schema & Query Layer"
 Cohesion: 0.13
-Nodes (22): checkTimerSession(), submitTimerCompletion(), DocsPage(), faqJsonLd, metadata, updateActiveTimerBar(), CheatSheetTimer(), CheatSheetTimerProps (+14 more)
+Nodes (30): ActionResult, clearAllNotificationsAction(), clearNotificationAction(), markAllNotificationsReadAction(), markNotificationReadAction(), mutateOwnNotification(), metadata, NotificationsPage() (+22 more)
 
-### Community 44 - "Application Files Global"
-Cohesion: 0.10
-Nodes (27): FileReportsPage(), FilesPage(), formatDate(), metadata, FileReportControl(), KIND_ICONS, SharedFileItem, SharedFileList() (+19 more)
+### Community 40 - "Changelog Module"
+Cohesion: 0.08
+Nodes (29): setThemeCookieAction(), toggleTheme(), HomeLogoLink(), Logo(), MobileMenu(), DrawerSection, getDrawerSections(), LINK_ACHIEVEMENTS (+21 more)
 
-### Community 45 - "Package.Json Types React"
-Cohesion: 0.07
-Nodes (30): devDependencies, ajv, ajv-formats, ajv-formats-draft2019, @axe-core/playwright, babel-plugin-react-compiler, better-sqlite3, @cyclonedx/cyclonedx-library (+22 more)
+### Community 41 - "CodeMirror DOM & Viewport"
+Cohesion: 0.06
+Nodes (35): Actual output-message comparison, Addendum — 2026-09-24 audit, Phase 1 completion and Phases 2–3 (executed 2026-09-24), Addendum — 2026-09-24 audit, Phase 1 remediation (executed 2026-09-24), Addendum — 2026-09-24 owner decisions (executed 2026-09-24), Addendum — 2026-09-24 remaining audit findings (executed 2026-09-24), Addendum — 2026-09-25 Phase 0 (executed 2026-09-25), Addendum — 2026-09-25 Phase 1 screenshot baselines (executed 2026-09-25), Addendum — 2026-09-25 Phase 2 (executed 2026-09-26) (+27 more)
 
-### Community 46 - "Build Scripts Import Sqlite"
+### Community 42 - "Python Runner & Pyodide Runtime"
+Cohesion: 0.06
+Nodes (27): ref_node_assert, ref_node_module, checks, fromWrangler, manifest, { Miniflare, convertV4MiniflareOptions }, require, runtime (+19 more)
+
+### Community 43 - "Database Schema & Query Layer"
+Cohesion: 0.09
+Nodes (19): AiSearchInstance, FeedbackResult, submitFeedback(), FeedbackButton(), attach(), close(), submit(), processImageFile() (+11 more)
+
+### Community 44 - "Python Runner & Pyodide Runtime"
+Cohesion: 0.06
+Nodes (33): devDependencies, ajv, ajv-formats, ajv-formats-draft2019, @axe-core/playwright, babel-plugin-react-compiler, better-sqlite3, @cyclonedx/cyclonedx-library (+25 more)
+
+### Community 45 - "Build Tooling & Package Tasks"
+Cohesion: 0.19
+Nodes (19): MAX_TIMEOUT_MS, runnerUrl(), attachLifecycle(), backgroundPrepare(), BridgeOptions, Coordinator, detachUnusedLifecycle(), executeInWorker() (+11 more)
+
+### Community 46 - "Database Schema & Query Layer"
+Cohesion: 0.14
+Nodes (28): getAccountFontPreferences(), getAccountFontPreferencesCached, getServerFontScale(), saveFontPreferencesAction(), RootLayout(), FontSizeContext, FontSizeContextType, FontSizeProvider() (+20 more)
+
+### Community 47 - "Authentication & Session Security"
+Cohesion: 0.13
+Nodes (27): FileReportsPage(), FilesPage(), formatDate(), metadata, SharedFileList(), fileIsSharedWithUser(), FileListOptions, fileReportOverview() (+19 more)
+
+### Community 48 - "Database Schema & Query Layer"
 Cohesion: 0.09
 Nodes (22): ref_node_util, columnNames(), identifier(), literal(), main(), outputFile, sourceFile, TABLE_ORDER (+14 more)
 
-### Community 47 - "Database Migrations Unique Admin"
+### Community 49 - "Database Schema & Query Layer"
 Cohesion: 0.11
 Nodes (28): achievements, achievements_unique, admin_recovery_requests, admin_recovery_status_idx, admin_recovery_user_idx, bookmarks, bookmarks_unique, exercise_attempts (+20 more)
 
-### Community 48 - "Build Scripts Test Root"
-Cohesion: 0.07
-Nodes (22): ref_node_http, typescript, bridge, root, server, env, root, server (+14 more)
-
-### Community 49 - "Application Admin Modal"
-Cohesion: 0.17
-Nodes (20): UsernameAvailabilityResult, setFileQuarantine(), AdminConfirmModal(), AdminConfirmModalProps, AdminEditUsernameModal(), AdminEditUsernameModalProps, AdminFeedbackImage(), AdminFeedbackImageProps (+12 more)
-
-### Community 50 - "Application Page Metadata"
+### Community 50 - "Cloudflare Env D Module"
 Cohesion: 0.11
-Nodes (22): signOutOtherDevices(), DashboardPage(), metadata, percent(), targetLabel(), metadata, metadata, XpTrackerPage() (+14 more)
+Nodes (20): ref_node_stream, deleteFileWithReconciliation(), StorageError, writeFileWithReservation(), ALLOWED, deleteObject(), getStorageBackendName(), isEmergencyStoragePaused() (+12 more)
 
-### Community 51 - "Database Migrations User Records"
+### Community 51 - "Test Suite: route"
 Cohesion: 0.11
 Nodes (24): security_recovery_limits, users, users_email_unique, users_username_unique, users_verified_phone_unique, leaderboard_overrides, learning_exercise_summary, user_practice_totals (+16 more)
 
-### Community 52 - "Application Font Scale"
-Cohesion: 0.15
-Nodes (24): getAccountFontPreferences(), getAccountFontPreferencesCached, saveFontPreferencesAction(), FontSizeContext, FontSizeContextType, FontSizeProvider(), FontSizeProviderProps, getUserFontPreferences() (+16 more)
+### Community 52 - "Authentication & Session Security"
+Cohesion: 0.07
+Nodes (5): CloseEvent, CustomEvent, Event, MessageEvent, PromiseRejectionEvent
 
-### Community 53 - "Application Curriculum Route"
-Cohesion: 0.19
-Nodes (18): dynamic, GET, dynamic, GET, Module, curriculumPurgeUrls(), invalidateCurriculumCache(), PurgeConfig (+10 more)
+### Community 53 - "Python Runner & Pyodide Runtime"
+Cohesion: 0.07
+Nodes (26): branches, cache, cancel-in-progress, concurrency, contents, - cron, group, jobs (+18 more)
 
-### Community 54 - "Application Context Logging"
-Cohesion: 0.14
-Nodes (21): GET, handleGET(), getReadDb(), getRequestDatabaseSession(), withDatabaseSession(), ApiContextOptions, withApiContext(), currentDatabaseRequest() (+13 more)
+### Community 54 - "Navigation, Layout & Typography"
+Cohesion: 0.09
+Nodes (25): Activity, approvedAdminResetSchema, AuthActionResult, ExerciseAttempt, exerciseSchema, identifierSchema, LeaderboardRow, LessonProgress (+17 more)
 
-### Community 55 - "Application Node Stream"
-Cohesion: 0.12
-Nodes (18): ref_node_stream, deleteFileWithReconciliation(), StorageError, ALLOWED, deleteObject(), getStorageBackendName(), isEmergencyStoragePaused(), isR2Configured() (+10 more)
+### Community 55 - "Database Schema & Query Layer"
+Cohesion: 0.10
+Nodes (18): src_app_globals, dynamic, jsonLd, metadata, viewport, BACK_TO_TOP_AFTER_PX, BackToTop(), ForceNameChangeBanner() (+10 more)
 
-### Community 56 - "Application Toast Toaster"
+### Community 56 - "Authentication & Session Security"
 Cohesion: 0.13
 Nodes (23): Toast, ToastAction, ToastActionElement, ToastClose, ToastDescription, ToastProps, src_components_ui_toast_toastprovider, ToastTitle (+15 more)
 
-### Community 57 - "Documentation Implementation Pylabs"
-Cohesion: 0.10
-Nodes (24): PyLabs Developer Quick Reference, PyLabs Developer and Engineering Guide, Assessment Review and Certificate Remediation, Server-Authoritative Assessment and Certificate Trust, Authentication Implementation, Opaque Revocable Database Sessions, Database Integrity and Migration Implementation, Primary D1 Consistency and Bounded Queries (+16 more)
+### Community 57 - "Build Tooling & Package Tasks"
+Cohesion: 0.08
+Nodes (16): ref_node_child_process, ref_node_zlib, browserJavaScript, built, bundleDirectory, files, FileSize, inventory() (+8 more)
 
-### Community 58 - "Application Feedback Aisearchinstance"
-Cohesion: 0.13
-Nodes (13): AiSearchInstance, FeedbackResult, removeFeedback(), submitFeedback(), deleteFeedbackItem(), feedback, FEEDBACK_MAX_MESSAGE_CHARS, FEEDBACK_RETENTION_DAYS (+5 more)
+### Community 58 - "Admin Operations & Learner Metrics"
+Cohesion: 0.08
+Nodes (23): contents, - cron, env, HEALTH_CHECK_TOKEN, - if, jobs, MONITOR_URL, name (+15 more)
 
-### Community 59 - "Build Scripts Enriched Dirname"
+### Community 59 - "Database Schema & Query Layer"
+Cohesion: 0.08
+Nodes (23): /api/auth/google, contact, description, get, in, info, invented REST endpoints, name (+15 more)
+
+### Community 60 - "Ci Module"
 Cohesion: 0.10
 Nodes (22): ref_child_process, ref_path, ref_url, ref_util, CONTENT_DIR, __dirname, ENRICHED_DIR, EnrichedLesson (+14 more)
 
-### Community 60 - "Application Code Inline"
+### Community 61 - "Build Tooling & Package Tasks"
 Cohesion: 0.14
 Nodes (21): react-dom, BUILTINS, CONSTANTS, decodeEntities(), ENTITIES, hasBalancedQuotes(), highlightPython(), INLINE_CODE_PART (+13 more)
 
-### Community 61 - "Application Dropdown Icon"
-Cohesion: 0.12
-Nodes (17): ICON_MAP, NavDropdown(), NavDropdownItem, NavDropdownProps, DropdownMenu(), DropdownMenuCheckboxItem(), DropdownMenuContent(), DropdownMenuItem() (+9 more)
+### Community 62 - "Test Suite: cloudflare-env.d"
+Cohesion: 0.13
+Nodes (17): toggleSaved(), GROUPS, metadata, SavedItem, generateMetadata(), ReferenceEntryPage(), generateMetadata(), ReferenceGroupPage() (+9 more)
 
-### Community 62 - "Public Assets Applytextinput Ensurepolled"
+### Community 63 - "Database Schema & Query Layer"
+Cohesion: 0.09
+Nodes (23): 10. Learning integrity, privacy, accessibility and operations, 11. Documentation and maintainability, 1. Edge architecture and Worker runtime, 2. Database layer: D1 and Drizzle, 3. R2 storage, uploads and sharing, 4. Authentication and session security, 5. CSP, security headers, CORS and validation, 6. Pyodide and browser execution (+15 more)
+
+### Community 64 - "Build Tooling & Package Tasks"
+Cohesion: 0.09
+Nodes (23): Focus: Account Security, Recovery & Multi-Channel Auth, Focus: Assessment Engine & Cryptographic Certificates, Focus: Cloudflare Edge Hardening & OpenNext Migration, Focus: Cloudflare R2 Cloud Storage & PyLabs Drive, Focus: Gamification, Streaks & XP System, Focus: Initial PyLabs Platform Launch, Focus: Isolated Python Runner, Live Stdin & Output Streaming, Focus: Learner Retention, Multi-Session Security & Administrative Moderation (+15 more)
+
+### Community 65 - "Build Tooling & Package Tasks"
+Cohesion: 0.15
+Nodes (16): CanonicalUrl(), aliasRedirect(), contentSecurityPolicy(), exactOrigin(), WEB_ANALYTICS_BEACON, webAnalyticsToken(), canonicalUrl(), FALLBACK_APP_URL (+8 more)
+
+### Community 66 - "Authentication & Session Security"
 Cohesion: 0.13
 Nodes (14): applyTextInput(), copyableRanges(), disableBrowserMagic(), docMethodOp(), endOperation(), handlePaste(), hiddenTextarea(), methodOp() (+6 more)
 
-### Community 63 - "Application Back Layout"
-Cohesion: 0.12
-Nodes (17): getServerFontScale(), src_app_globals, dynamic, jsonLd, metadata, RootLayout(), viewport, BACK_TO_TOP_AFTER_PX (+9 more)
+### Community 67 - "Build Tooling & Package Tasks"
+Cohesion: 0.17
+Nodes (17): GET, handleGET(), ApiContextOptions, withApiContext(), containers, createLogger(), currentLogContext(), extractRequestContext() (+9 more)
 
-### Community 64 - "Application Feedback Font"
-Cohesion: 0.13
-Nodes (17): FeedbackButton(), attach(), close(), submit(), processImageFile(), FontSizeControl(), FontSizeControlProps, useFontSize() (+9 more)
-
-### Community 65 - "Application Link Logo"
-Cohesion: 0.11
-Nodes (18): HomeLogoLink(), Logo(), MobileMenu(), DrawerSection, LINK_ACHIEVEMENTS, LINK_BOOKMARKS, LINK_CERTIFICATE, LINK_CHEATSHEETS (+10 more)
-
-### Community 66 - "Build Scripts Content Cheatsheetsdoc"
+### Community 68 - "Build Tooling & Package Tasks"
 Cohesion: 0.11
 Nodes (19): cheatsheetsDoc, contentDir, here, lessonExercises, lessonIndex, moduleFiles, modulePractice, modules (+11 more)
 
-### Community 67 - "Cloudflare-Env.D.Ts Constructor Encoding"
+### Community 69 - "Build Tooling & Package Tasks"
+Cohesion: 0.21
+Nodes (14): ActionResult, renameOwnFile(), uploadFile(), handlePOST(), renameFile(), storageErrorMessage(), describeExtension(), extensionOf() (+6 more)
+
+### Community 70 - "Test Suite: cloudflare-env.d"
+Cohesion: 0.19
+Nodes (16): submitTimerCompletion(), clearActiveTimerBar(), updateActiveTimerBar(), CheatSheetTimer(), CheatSheetTimerProps, REQUIRED_SECONDS, CHEAT_SHEET_SECONDS, DOCS_SECONDS (+8 more)
+
+### Community 71 - "Authentication & Session Security"
+Cohesion: 0.13
+Nodes (10): fixture, fixture, fixture, fixture, fixture, queryFixture(), fixture, fixture (+2 more)
+
+### Community 72 - "Authentication & Session Security"
+Cohesion: 0.10
+Nodes (20): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+12 more)
+
+### Community 73 - "Admin Operations & Learner Metrics"
 Cohesion: 0.10
 Nodes (7): CompressionStream, DecompressionStream, FixedLengthStream, IdentityTransformStream, TextDecoderStream, TextEncoderStream, TransformStream
 
-### Community 69 - "Public Assets Save Callblankline"
+### Community 75 - "Learner XP & Study Tracking"
+Cohesion: 0.10
+Nodes (19): - Certificate verification, - Cheat sheets, - Coding practice, - Course outline, Docs, - Flashcards, - Full sitemap, - Leaderboard (+11 more)
+
+### Community 76 - "Build Tooling & Package Tasks"
 Cohesion: 0.17
 Nodes (15): callBlankLine(), copyState(), countColumn(), findStartLine(), save(), getContextBefore(), getLineStyles(), highlightLine() (+7 more)
 
-### Community 70 - "Build Scripts Coverage Counter"
+### Community 77 - "Tsconfig Module"
+Cohesion: 0.15
+Nodes (16): ref_node_perf_hooks, MAX_OUTPUT_BYTES, measure(), Measurement, output, outputIndex, report, results (+8 more)
+
+### Community 78 - "Cloudflare Env D Module"
+Cohesion: 0.28
+Nodes (19): allowed, armActive(), dispose(), fail(), finish(), heartbeat(), Owner, prepare() (+11 more)
+
+### Community 79 - "Content Search & Bookmarking"
 Cohesion: 0.16
 Nodes (14): Counter, main(), Metric, metrics, parseSummary(), Summary, COVERAGE_EXCLUDE, COVERAGE_INCLUDE (+6 more)
 
-### Community 71 - "Application Admin Adminfilespage"
-Cohesion: 0.19
-Nodes (17): AdminFilesPage(), AdminLayout(), AdminPage(), metadata, targetLabel(), titleCase(), adminFeedbackCount(), adminOverview() (+9 more)
+### Community 80 - "Study Tools & Reference Cards"
+Cohesion: 0.26
+Nodes (15): makeLearner(), ADMIN, assignFreshEdgeAddress(), fillFullName(), readSmsCode(), requestRecoveryCode(), savePhone(), signIn() (+7 more)
 
-### Community 72 - "Application Python Runtimechip"
-Cohesion: 0.15
-Nodes (19): RuntimeChip(), cleanTraceback(), errorLine(), gradeExercise(), GradeResult, InputRequest, listeners, normalizeOutput() (+11 more)
-
-### Community 73 - "Documentation Runner Independent"
-Cohesion: 0.11
-Nodes (19): Independent runner origin, Native D1 and R2 bindings, Primary consistency boundary, OpenNext Cloudflare Workers runtime, Public and private cache boundary, File authorization and storage contract, Disposable Python workers, Request-scoped D1 Sessions (+11 more)
-
-### Community 74 - "Application Document Save"
-Cohesion: 0.12
-Nodes (5): Message, DocumentSaveContext, DocumentSaveQueue, Entry, Work
-
-### Community 75 - "Documentation Version Components"
+### Community 81 - "CodeMirror Core Editor Engine"
 Cohesion: 0.11
 Nodes (18): bomFormat, bom-ref, name, purl, type, version, components, dependencies (+10 more)
 
-### Community 76 - "Build Scripts Output Batcher"
-Cohesion: 0.16
-Nodes (15): ref_node_perf_hooks, MAX_OUTPUT_BYTES, measure(), Measurement, output, outputIndex, report, results (+7 more)
-
-### Community 77 - "Build Scripts Seed Main"
+### Community 82 - "Python Runner & Pyodide Runtime"
 Cohesion: 0.21
 Nodes (13): main(), required(), sqlString(), Bundle, seedSyntheticLearners(), main(), requireSeedPassword(), SeedEnvironment (+5 more)
 
-### Community 78 - "Test Suite Fixture Test"
-Cohesion: 0.15
-Nodes (9): fixture, fixture, fixture, fixture, fixture, queryFixture(), fixture, fixture (+1 more)
+### Community 83 - "Build Tooling & Package Tasks"
+Cohesion: 0.14
+Nodes (15): findQuizQuestion(), revealFlashcardAnswer(), FlashcardsPage(), CardBack, Deck, emptySubscribe(), FlashcardDeck(), handleCardKeys() (+7 more)
 
-### Community 79 - "Tsconfig.Json Tsconfig Json"
-Cohesion: 0.11
-Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
+### Community 84 - "Database Schema & Query Layer"
+Cohesion: 0.12
+Nodes (9): ErrorEvent, POST, StorageWrite, ALLOWED_EXTENSIONS, MAX_FILE_BYTES, boundary, encode(), fixture() (+1 more)
 
-### Community 80 - "Components.Json Components Json"
+### Community 85 - "Test Suite: accounts.spec"
 Cohesion: 0.11
 Nodes (17): aliases, components, hooks, lib, ui, utils, iconLibrary, rsc (+9 more)
 
-### Community 81 - "Application Playground Listplaygroundfiles"
-Cohesion: 0.20
-Nodes (15): listPlaygroundFiles(), loadPlaygroundFile(), SavePlaygroundFileResult, saveSchema, GET, handleGET(), metadata, PlaygroundPage() (+7 more)
+### Community 86 - "Database Schema & Query Layer"
+Cohesion: 0.16
+Nodes (17): filesBudget(), removeFile(), reportFile(), revokeOwnFileShare(), shareOwnFileWithAdmin(), shareOwnFileWithUser(), FileList(), FileListItem (+9 more)
 
-### Community 82 - "Application Middleware Canonicalurl"
-Cohesion: 0.18
-Nodes (12): CanonicalUrl(), contentSecurityPolicy(), exactOrigin(), canonicalUrl(), FALLBACK_APP_URL, isNoIndexPath(), NOINDEX_PATH_PREFIXES, config (+4 more)
+### Community 87 - "Python Runner & Pyodide Runtime"
+Cohesion: 0.25
+Nodes (12): ErrorPage(), GlobalError(), reportClientError(), sent, CLIENT_ERROR_EVENTS, ClientErrorEvent, ClientErrorReport, parseClientErrorReport() (+4 more)
 
-### Community 83 - "Application Rawall Getusercompletedlessons"
-Cohesion: 0.17
-Nodes (17): rawAll(), getUserCompletedLessons(), progressSnapshotCached, streakForUser(), streakForUserCached, xpForUserCached, DailyActivityStats, getActivityDayCounts() (+9 more)
+### Community 88 - "Study Tools & Reference Cards"
+Cohesion: 0.12
+Nodes (5): DurableObjectTransaction, debounce(), table, count(), directory
 
-### Community 84 - "Database Migrations Backup User"
+### Community 89 - "Database Schema & Query Layer"
 Cohesion: 0.12
 Nodes (16): backup_achievements, backup_certificate_issuance, backup_exercise_attempts, backup_leaderboard_cache, backup_learning_quiz_best, backup_lesson_progress, backup_quiz_attempts, backup_review_items (+8 more)
 
-### Community 85 - "Test Suite Spec Harness"
-Cohesion: 0.13
-Nodes (9): ExecuteRequest, ExecuteResponse, InputPrompt, run(), bridge, onStarted(), Harness, Harness (+1 more)
-
-### Community 87 - "Database Migrations Learning Files"
+### Community 91 - "Notifications & Learner Feeds"
 Cohesion: 0.15
 Nodes (14): files, files_storage_key_unique, files_user_idx, file_reports, learning_quiz_best, learning_rank, user_learning_stats, learning_rank (+6 more)
 
-### Community 88 - "Database Migrations Quiz User"
+### Community 92 - "Content Search & Bookmarking"
 Cohesion: 0.17
 Nodes (13): quiz_attempts, quiz_user_idx, assessment_question_snapshots, issued_assessment_attempts, issued_assessment_expiry, issued_assessment_user_time, quiz_attempts_issued_unique, quiz_verified_user (+5 more)
 
-### Community 89 - "Public Assets Calculatescrollpos Displayheight"
+### Community 93 - "Admin Operations & Learner Metrics"
 Cohesion: 0.27
 Nodes (14): calculateScrollPos(), displayHeight(), displayWidth(), endOperation_R2(), measureForScrollbars(), paddingVert(), postUpdateDisplay(), scrollGap() (+6 more)
 
-### Community 90 - "Python Runner Output Bytes"
-Cohesion: 0.20
-Nodes (13): createOutputBuffer(), OUTPUT_FLUSH_INTERVAL_MS, Stream, MAX_OUTPUT_CHUNK_BYTES, MAX_OUTPUT_MESSAGES, MAX_PROMPT_BYTES, OutputChunk, execute() (+5 more)
-
-### Community 91 - "Build Scripts Titles Apply"
+### Community 94 - "Database Schema & Query Layer"
 Cohesion: 0.17
 Nodes (14): buildLadderCommonPitfalls(), buildLadderConceptExplanation(), buildLadderRealWorldExamples(), buildLadderWorkedExamples(), CURRICULUM_DIR, __dirname, ENRICHED_DIR, LESSON_METADATA (+6 more)
 
-### Community 92 - "Application Benefits Signup"
-Cohesion: 0.19
-Nodes (12): ACCOUNT_BENEFITS, Item, SIGNUP_EASE, SignupBenefits(), intervalLabel(), INTERVALS, isMastered(), MASTERED_BOX (+4 more)
+### Community 95 - "CodeMirror Markers & Widgets"
+Cohesion: 0.28
+Nodes (12): bcryptjs, ref_node_crypto, constantTimeEqual(), decodeBase64Url(), derive(), encodeBase64Url(), hashPassword(), PASSWORD_TARGET_ITERATIONS (+4 more)
 
-### Community 93 - "Application Editor Assetloads"
-Cohesion: 0.18
-Nodes (13): assetLoads, CmEditor, CmLineHandle, CodeMirrorFactory, loadAsset(), cleanup(), failed(), loaded() (+5 more)
-
-### Community 96 - "Package.Json React Dependencies"
+### Community 98 - "Storage Accounting & R2 Uploads"
 Cohesion: 0.13
-Nodes (15): dependencies, bcryptjs, class-variance-authority, clsx, drizzle-orm, jose, lucide-react, marked (+7 more)
+Nodes (15): Architecture, Browser and execution boundary, Change and regression gates, Content pipeline, Database boundary and read sessions, Deployment shape, Known debt, Observability (+7 more)
 
-### Community 97 - "Build Scripts Html Marked"
+### Community 99 - "Curriculum & Lesson Engine"
+Cohesion: 0.13
+Nodes (15): 1. Architecture Overview, 2. Prerequisites & Local Environment, 3. Database & Migrations, 4. Key Subsystems, 5. Testing & Verification, 6. Production Deployment to Cloudflare Workers, A. Python Execution Sandbox, B. Font Size & Accessibility Engine (+7 more)
+
+### Community 100 - "Storage Accounting & R2 Uploads"
 Cohesion: 0.14
 Nodes (13): ref_fs, marked, sanitize-html, Block, CONTENT_DIR, __dirname, EnrichedLesson, execAsync (+5 more)
 
-### Community 98 - "Application Timeout Runnerurl"
-Cohesion: 0.28
-Nodes (14): MAX_TIMEOUT_MS, runnerUrl(), attachLifecycle(), backgroundPrepare(), BridgeOptions, detachUnusedLifecycle(), leases, obtain() (+6 more)
+### Community 101 - "Database Schema & Query Layer"
+Cohesion: 0.25
+Nodes (6): ref_node_timers, ref_node_worker_threads, main(), RuntimeClient, sha256(), workerAdapter()
 
-### Community 99 - "Build Scripts Database Benchmark"
+### Community 102 - "Build Tooling & Package Tasks"
 Cohesion: 0.15
 Nodes (14): addExercise, addLesson, addUser, after, before, database, measure(), migrateStarted (+6 more)
 
-### Community 100 - "Application Coordinator Answer"
-Cohesion: 0.40
-Nodes (3): Coordinator, notify(), safely()
-
-### Community 104 - "Documentation Primary Authorization"
-Cohesion: 0.15
-Nodes (14): Actual HTTP endpoints, Primary authorization decisions, Server-scored assessment, D1 read replication and consistency, Primary authorization authority, Read-after-write barrier, Request-owned D1 sessions, Request-scoped D1 sessions (+6 more)
-
-### Community 105 - "Openapi.Yaml Validation Readiness"
-Cohesion: 0.15
-Nodes (14): CSP nonce and HSTS validation, Locked Miniflare/workerd runtime, Native D1 and R2 readiness, Worker smoke evidence, PyLabs HTTP API, Server-scored assessment result, Authenticated file transport, Bounded maintenance API (+6 more)
-
-### Community 106 - "Documentation Python Isolated"
+### Community 103 - "Build Tooling & Package Tasks"
 Cohesion: 0.16
-Nodes (14): Async D1 data layer, Isolated Pyodide browser runner, Native R2 storage, PBKDF2 lazy password migration, Phased modernization roadmap, PyLabs modernization plan, Workspace dependency policy, Isolated-origin Python runner (+6 more)
+Nodes (4): DocumentSaveContext, DocumentSaveQueue, Entry, Work
 
-### Community 107 - "Database Migrations Storage Ledger"
+### Community 107 - "Test Suite: P2_IMPLEMENTATION"
+Cohesion: 0.14
+Nodes (14): Current platform choices checked against primary documentation, P2-10 — dependencies and secrets (§4, §9, §11), P2-11 — domain refactor (§11), P2-12 — privacy and retention (§10 privacy, §11), P2-1 — database performance (§2, §7), P2-2 — D1 read distribution and consistency (§2, §7), P2-3 — React Compiler and bundles (§7), P2-4 — caching (§5, §7) (+6 more)
+
+### Community 108 - "Storage Accounting & R2 Uploads"
 Cohesion: 0.20
 Nodes (13): orphan_cleanup_due, orphan_cleanup_queue, storage_accounts, storage_ledger_class_time, storage_ledger_user_time, storage_months, storage_objects, storage_objects_user (+5 more)
 
-### Community 108 - "Public Assets Tokenstring Python"
+### Community 109 - "Database Schema & Query Layer"
+Cohesion: 0.14
+Nodes (14): dependencies, bcryptjs, class-variance-authority, clsx, drizzle-orm, jose, lucide-react, next (+6 more)
+
+### Community 110 - "Database Schema & Query Layer"
+Cohesion: 0.16
+Nodes (3): PORT, @playwright/test, scrollBy()
+
+### Community 111 - "CodeMirror Core Editor Engine"
 Cohesion: 0.29
 Nodes (11): dedent(), formatStringFactory(), tokenNestedExpr(), tokenString(), pushBracketScope(), pushPyScope(), tokenBase(), tokenBaseInner() (+3 more)
 
-### Community 110 - "Test Suite Test Database"
-Cohesion: 0.15
-Nodes (12): applicationBinding(), batch(), D1Result, fromWrangler, { Miniflare,convertV4MiniflareOptions }, query(), require, Runtime (+4 more)
+### Community 113 - "Database Schema & Query Layer"
+Cohesion: 0.30
+Nodes (12): loadPlaygroundFile(), savePlaygroundFile(), SavePlaygroundFileResult, saveSchema, ACTIVE_TYPES, handleGET(), canDownloadFile(), findUserFileByName() (+4 more)
 
-### Community 112 - "Cloudflare-Env.D.Ts Body Clone"
+### Community 114 - "Test Suite: test"
+Cohesion: 0.22
+Nodes (10): FontSizeControl(), FontSizeControlProps, useFontSize(), Popover(), PopoverContent(), PopoverDescription(), PopoverHeader(), PopoverTitle() (+2 more)
+
+### Community 115 - "Cloudflare Env D Module"
+Cohesion: 0.14
+Nodes (3): ObservedRunEvent, RunObservationWindow, WorkspaceObservationWindow
+
+### Community 117 - "Cloudflare Env D Module"
 Cohesion: 0.15
 Nodes (3): Body, Request, Response
 
-### Community 115 - "Documentation Tokens Pending"
+### Community 121 - "Database Schema & Query Layer"
 Cohesion: 0.17
 Nodes (13): Pending-safe confirmation modal, Dialog scroll behavior, Migration 0017, Browser and assistive-technology operator acceptance gates, Presentation-only change, Responsive layout, pylabs-python-v3 runner protocol, Shared button kit (+5 more)
 
-### Community 116 - "Application Scroll Hide"
+### Community 122 - "Navigation, Layout & Typography"
+Cohesion: 0.22
+Nodes (10): sitemap(), src_content_changelog, APP_VERSION, CHANGELOG, ChangelogEntry, DISPLAY_VERSION, getLatestRelease(), getVersionDetails() (+2 more)
+
+### Community 123 - "Cloudflare Env D Module"
 Cohesion: 0.23
 Nodes (10): keyboardFocused(), NavScrollHide(), NAV_HIDE_AFTER_PX, NAV_SCROLL_DELTA_PX, NavVisibilityInput, nextNavHidden(), base, css (+2 more)
 
-### Community 118 - "Cloudflare-Env.D.Ts Emailevent Extendableevent"
+### Community 125 - "Test Suite: cloudflare-env.d"
 Cohesion: 0.17
 Nodes (6): EmailEvent, ExtendableEvent, FetchEvent, QueueEvent, ScheduledEvent, TailEvent
 
-### Community 119 - "Test Suite Extensions Test"
-Cohesion: 0.18
-Nodes (7): POST, StorageWrite, ALLOWED_EXTENSIONS, boundary, encode(), fixture(), REQUESTED_EXTENSIONS
-
-### Community 121 - "Documentation Python Privacy"
+### Community 127 - "Python Runner & Pyodide Runtime"
 Cohesion: 0.17
 Nodes (12): Security audit, Account erasure, P2 API, operational documentation and privacy implementation, Isolated runner origin, Privacy impact assessment, Browser editor assets, Authoritative upload policy, Upload formats restored (+4 more)
 
-### Community 122 - "Database Migrations User Phone"
+### Community 128 - "Database Schema & Query Layer"
+Cohesion: 0.20
+Nodes (12): Async D1 data layer, Isolated Pyodide browser runner, Native R2 storage, PBKDF2 lazy password migration, Phased modernization roadmap, PyLabs modernization plan, Workspace dependency policy, Python Software Foundation License (+4 more)
+
+### Community 129 - "Authentication & Session Security"
+Cohesion: 0.17
+Nodes (12): Deployment checklist — v1.9.0, Hosted load acceptance, Monitoring and recovery gates, Pre-deployment, Production rollout and first 24 hours, Retained upload-format policy checks — 2026-09-08, Retained v1.7.2 repair checks, Retained v1.7.3 continuous-input acceptance (+4 more)
+
+### Community 130 - "Test Suite: link-integrity.test"
 Cohesion: 0.18
 Nodes (11): phone_verification_codes, phone_verification_user_idx, recovery_codes, recovery_user_idx, sessions, sessions_user_idx, phone_verification_user_unique, rate_limit_buckets (+3 more)
 
-### Community 123 - "Application Alert Badge"
-Cohesion: 0.21
-Nodes (9): class-variance-authority, Alert(), AlertDescription(), AlertTitle(), alertVariants, Badge(), badgeVariants, Button() (+1 more)
+### Community 131 - "Admin Operations & Learner Metrics"
+Cohesion: 0.17
+Nodes (7): ref_node_url, APP_DIR, PUBLIC_DIR, ROOT, SRC_DIR, APP, SKELETON_ROUTES
 
-### Community 124 - "Application Recharts Admin"
+### Community 132 - "Navigation, Layout & Typography"
 Cohesion: 0.17
 Nodes (7): recharts, ActivityPoint, AdminCharts(), axis, SignupPoint, StorageQuotaPoint, tooltipStyle
 
-### Community 125 - "Application Health Route"
-Cohesion: 0.23
-Nodes (8): dynamic, GET, handleGET(), matchesSecret(), MetricValue, SAFE_FIELDS, getOperationalMetrics(), mocks
+### Community 133 - "Database Schema & Query Layer"
+Cohesion: 0.36
+Nodes (8): curriculumPurgeUrls(), invalidateCurriculumCache(), PurgeConfig, curriculumVersion(), getPublicCurriculum(), isCurriculumVersion(), PublicCurriculum, sanitizeCurriculum()
 
-### Community 126 - "Application Course Verify"
-Cohesion: 0.24
-Nodes (10): metadata, VerifyPage(), canonical(), certificateForUser(), CertificateRecord, CertificateVerification, issueCertificate(), verifyCertificate() (+2 more)
+### Community 134 - "Tsconfig Worker Module"
+Cohesion: 0.33
+Nodes (8): dynamic, GET, dynamic, GET, cacheConfig, cachedCurriculumResponse(), CacheTier, getCacheHeaders()
 
-### Community 127 - "Application Types D1Nativesession"
+### Community 135 - "Storage Accounting & R2 Uploads"
+Cohesion: 0.18
+Nodes (10): GET, closeLocalDb(), context(), list, objects, pull(), put, remove (+2 more)
+
+### Community 136 - "Authentication & Session Security"
 Cohesion: 0.17
 Nodes (3): D1NativeSession, D1PreparedStatement, D1Result
 
-### Community 128 - "Tsconfig.Worker.Json Tsconfig Worker"
+### Community 137 - "Learner XP & Study Tracking"
 Cohesion: 0.17
 Nodes (11): compilerOptions, allowJs, lib, module, moduleResolution, noEmit, skipLibCheck, strict (+3 more)
 
-### Community 129 - "Cloudflare-Env.D.Ts Alreadyuploadederror Badrequesterror"
+### Community 138 - "Storage Accounting & R2 Uploads"
 Cohesion: 0.18
 Nodes (11): AlreadyUploadedError, BadRequestError, ForbiddenError, InternalError, InvalidURLError, MaxFileSizeError, NotFoundError, QuotaReachedError (+3 more)
 
-### Community 130 - "Database Migrations Notifications Notification"
+### Community 139 - "Notifications & Learner Feeds"
+Cohesion: 0.20
+Nodes (11): D1 read replication and consistency, Primary authorization authority, Read-after-write barrier, Request-owned D1 sessions, Request-scoped D1 sessions, Data import and backup, Database and migrations, Database performance and summary maintenance (+3 more)
+
+### Community 140 - "Database Schema & Query Layer"
+Cohesion: 0.18
+Nodes (11): Earlier v1.7.0 record, Historical v1.7.0 evidence, Historical v1.7.1 verification evidence, Measured coverage, Recorded final results, Recorded v1.7.1 coverage and portable evidence, Recorded v1.7.1 results, Remaining acceptance work (+3 more)
+
+### Community 141 - "Database Schema & Query Layer"
 Cohesion: 0.27
 Nodes (8): notification_reads, notification_reads_user_idx, notifications, notifications_created_idx, notifications_user_created_idx, idx_notification_dismissals_user, notification_dismissals, notifications_version_unique
 
-### Community 131 - "Application Select Selectcontent"
-Cohesion: 0.18
-Nodes (9): Select(), SelectContent(), SelectItem(), SelectLabel(), SelectScrollDownButton(), SelectScrollUpButton(), SelectSeparator(), SelectTrigger() (+1 more)
+### Community 142 - "Test Suite: cloudflare-env.d"
+Cohesion: 0.22
+Nodes (8): DocsPage(), faqJsonLd, metadata, FAQ_ITEMS, FaqItem, crumbs, docsClient, docsPage
 
-### Community 132 - "Application Learning Schema"
+### Community 143 - "Cloudflare Env D Module"
+Cohesion: 0.27
+Nodes (8): AdminSidebar(), AdminSidebarProps, emptySubscribe(), NavItem, Tooltip(), TooltipContent(), TooltipProvider(), TooltipTrigger()
+
+### Community 144 - "Storage Accounting & R2 Uploads"
 Cohesion: 0.18
 Nodes (10): learningQuizBest, userExerciseRecords, userLearningStats, userNamePenalties, userNotificationXp, userOneTimeRewards, userTimerRecords, userWorkedExampleRecords (+2 more)
 
-### Community 135 - "Database Migrations Activity Lesson"
+### Community 146 - "Navigation, Layout & Typography"
+Cohesion: 0.29
+Nodes (5): Message, DriveRefresh(), listeners, refreshDriveIfDirty(), subscribeDriveChanges()
+
+### Community 149 - "Database Schema & Query Layer"
+Cohesion: 0.20
+Nodes (10): Accessibility baseline, Changing styles safely, Color tokens, Components, Design system, Effects catalog, Known debt, Shape, type and elevation (+2 more)
+
+### Community 150 - "Test Suite: sitemap"
+Cohesion: 0.20
+Nodes (10): 0018–0025 — timers, rewards, preferences, reset, quiz policy, indexes, Current sequence and naming, Data recovery after rollback, Expand/contract procedure, Migration rollback and forward recovery, Optional P2 schema inverse, Rehearsal and rollback steps, Rollback script status (audit F013, 2026-09-24) (+2 more)
+
+### Community 151 - "Cloudflare Env D Module"
+Cohesion: 0.20
+Nodes (10): Contributing and verification, Deploy, Environment variables, Known limitations, Local setup, P2 behavior, PyLabs — v1.9.0, Stack (+2 more)
+
+### Community 152 - "Cloudflare Env D Module"
 Cohesion: 0.20
 Nodes (9): activity, activity_created_idx, lesson_progress, lesson_progress_unique, activity_user_recent, file_shares_recipient_file, lesson_user_completion_time, notification_reads_user_notification (+1 more)
 
-### Community 137 - "Cloudflare-Env.D.Ts Constructor Highwatermark"
+### Community 153 - "Cloudflare Env D Module"
+Cohesion: 0.33
+Nodes (8): TimerKey, recordTimerCompletion(), capped(), DEFAULT_STUDY_TIMER_MAX_SECONDS, LESSON_ACTIVE_FRACTION, lessonRequiredSeconds(), studyTimerMaxSeconds(), timerRequiredSeconds()
+
+### Community 155 - "Cloudflare Env D Module"
 Cohesion: 0.22
 Nodes (3): ByteLengthQueuingStrategy, CountQueuingStrategy, QueuingStrategy
 
-### Community 144 - "Documentation Audit Pylabs"
+### Community 162 - "Build Tooling & Package Tasks"
 Cohesion: 0.22
-Nodes (9): Performance audit, UI UX and accessibility audit, PyLabs release notes since v1.5.0, v1.7.4 quiz feedback and steadier execution, Bounded output batching, v1.7.5 smoother execution everywhere, Request-scoped D1 memoization, v1.9.0 server optimization and scroll-safe viewport centering (+1 more)
+Nodes (9): Agent change log, Authentication and assessment trust, Database consistency, P2 database, caching and module ownership, PyLabs — v1.9 security and operations invariants, Python and browser boundaries, Release and verification, Runtime and deployment (+1 more)
 
-### Community 145 - "Public Assets Comment Firstnonws"
+### Community 163 - "Storage Accounting & R2 Uploads"
+Cohesion: 0.22
+Nodes (9): Assets, Hardening checklist, Main threats and where the mitigations are documented, Reporting a vulnerability, Security policy, Supported versions, Threat model summary, Trust boundaries (+1 more)
+
+### Community 164 - "Test Suite: route"
 Cohesion: 0.33
 Nodes (6): getMode(), domTextBetween(), addText(), close(), recognizeMarker(), walk()
 
-### Community 147 - "Application Theme Actions"
-Cohesion: 0.42
-Nodes (6): setThemeCookieAction(), toggleTheme(), ThemeToggle(), ThemeToggleProps, Theme, THEME_COOKIE
+### Community 167 - "Content Search & Bookmarking"
+Cohesion: 0.25
+Nodes (7): ADMIN, capture(), LEARNER, PUBLIC, signedIn(), snapshotName(), THEMES
 
-### Community 152 - "Python Runner Armactive Dispose"
-Cohesion: 0.57
-Nodes (8): armActive(), dispose(), fail(), finish(), heartbeat(), prepare(), send(), start()
+### Community 170 - "Cloudflare Env D Module"
+Cohesion: 0.25
+Nodes (8): Performance audit, UI UX and accessibility audit, PyLabs release notes since v1.5.0, v1.7.4 quiz feedback and steadier execution, Bounded output batching, v1.7.5 smoother execution everywhere, Request-scoped D1 memoization, v1.9.0 server optimization and scroll-safe viewport centering
 
-### Community 153 - "Build Scripts Collect Sourcemaps"
+### Community 171 - "Database Schema & Query Layer"
+Cohesion: 0.25
+Nodes (7): directory, interval, - package-ecosystem, review., schedule, updates, version
+
+### Community 172 - "Dependabot Module"
+Cohesion: 0.25
+Nodes (8): Complete updated files � v1.9.0, [NEW FILE] `.gitleaks.toml`, [UPDATED] `AGENTS.md`, [UPDATED] `CHANGELOG.md`, [UPDATED] `CLAUDE.md`, [UPDATED] `cloudflare-env.d.ts`, [UPDATED] `.env.example`, [UPDATED] `.github/workflows/ci.yml`
+
+### Community 173 - "Complete Updated Files Module"
 Cohesion: 0.25
 Nodes (7): candidates, files(), manifest, output, pkg, publicFiles, root
 
-### Community 154 - "Application Emptysubscribe Flashcarddeck"
-Cohesion: 0.29
-Nodes (6): emptySubscribe(), FlashcardDeck(), handleCardKeys(), moveCard(), shuffle(), useIsClient()
-
-### Community 155 - "Application Learning Refresh"
-Cohesion: 0.36
-Nodes (5): LearningRefresh(), createLearningNavigationRefresh(), learningPath(), progressPages, refreshedRoutes
-
-### Community 156 - "Application Terminal Typing"
+### Community 174 - "Terminal Typing Module"
 Cohesion: 0.29
 Nodes (6): BUILTINS, highlightPythonLine(), KEYWORDS, Snippet, SNIPPETS, TerminalTyping()
 
-### Community 157 - "Test Suite Debounce Test"
+### Community 175 - "Test Suite: debounce"
 Cohesion: 0.29
-Nodes (4): debounce(), table, count(), directory
+Nodes (5): runtimeErrors, contrast(), css, luminance(), theme()
 
-### Community 158 - "Test Suite Link Integrity"
-Cohesion: 0.25
-Nodes (4): APP_DIR, PUBLIC_DIR, ROOT, SRC_DIR
+### Community 176 - "Navigation, Layout & Typography"
+Cohesion: 0.32
+Nodes (4): GOOD_PASSWORD, studyLesson(), completeModule(), stats()
 
-### Community 159 - "Test Suite Auth Recent"
+### Community 177 - "Learner XP & Study Tracking"
 Cohesion: 0.25
 Nodes (6): admin, adminWrites, auth, feedback, files, notifications
 
-### Community 165 - "Public Assets Matchbrackets Bracketregex"
+### Community 180 - "Content Search & Bookmarking"
+Cohesion: 0.29
+Nodes (4): Disposable, HyperdriveDynamic, StubBase, WorkflowInstanceSubscription
+
+### Community 184 - "Cloudflare Env D Module"
+Cohesion: 0.38
+Nodes (5): content_lessons_what_is_python, cleanHeading(), LessonV2View(), LessonV3View(), renderCodePills()
+
+### Community 185 - "Custom Worker Module"
+Cohesion: 0.29
+Nodes (7): Actual HTTP endpoints, API reference — v1.9, Catch-up aggregation, Rate limits and consistency, Transport and authorization, Validation and maintenance, Validation, results and safe retries
+
+### Community 186 - "Study Tools & Reference Cards"
+Cohesion: 0.29
+Nodes (6): Checks, Linked phase or issue, Records, Rollback, Summary, UI
+
+### Community 187 - "Pull Request Template Module"
 Cohesion: 0.52
 Nodes (5): bracketRegex(), doMatchBrackets(), findMatchingBracket(), matchBrackets(), scanForBracket()
 
-### Community 166 - "Python Runner Environment Worker"
+### Community 188 - "CodeMirror DOM & Viewport"
 Cohesion: 0.33
 Nodes (3): Environment, runnerWorker, bytes
 
-### Community 167 - "Application Drive Refresh"
-Cohesion: 0.48
-Nodes (5): DriveRefresh(), listeners, markDriveDirty(), refreshDriveIfDirty(), subscribeDriveChanges()
+### Community 189 - "Python Runner & Pyodide Runtime"
+Cohesion: 0.29
+Nodes (6): aliases, failures, iterations, root, runnerAllowed, runnerRoot
 
-### Community 176 - "Cloudflare-Env.D.Ts Next Config"
-Cohesion: 0.40
-Nodes (3): RateLimit, nextConfig, MAX_FILE_BYTES
+### Community 190 - "Test Suite: execution-smoothness.spec"
+Cohesion: 0.29
+Nodes (3): BURST_OUTPUT, ObservedWindow, PaintObservation
 
-### Community 181 - "Documentation Worker Verification"
+### Community 204 - "Study Tools & Reference Cards"
 Cohesion: 0.33
 Nodes (6): Post-launch validation procedure, Staged release gates, Storage and R2, Safe local sample data, Built Worker runtime verification, Native Worker boundary verification
 
-### Community 182 - "Build Scripts Verify Worker"
+### Community 205 - "Production Readiness Audit 2026 09 24 Module"
 Cohesion: 0.33
-Nodes (5): failures, files, handler, nativeFiles, walk()
+Nodes (6): Architecture quick reference, Commands, Common tasks — where things go, Critical reminders, PyLabs / PyLabs — developer quick reference, Testing
 
-### Community 183 - "Application Active Timer"
+### Community 206 - "Cloudflare Deployment Module"
+Cohesion: 0.33
+Nodes (6): Decision, Findings and status, Operator follow-up: certificate review (F003), Production-readiness and security audit — 2026-09-24, Unknowns (not evidenced by this audit), Verified sound at audit time
+
+### Community 207 - "D1 Read Quota Status Module"
+Cohesion: 0.33
+Nodes (6): Cloudflare deployment — v1.7.3 operations, Environments and bindings, Pre-deployment gates, Production and first 24 hours, Secrets and policy settings, Staging deployment and acceptance
+
+### Community 208 - "Test Suite: IMPLEMENTATION_AUTH"
+Cohesion: 0.33
+Nodes (6): Check the actual deployed status, D1 read-quota status — v1.7.1, Native local D1 measurements, Remaining costs and limits, What changed in v1.7.1, Why a few active learners could exhaust the old allowance
+
+### Community 209 - "Observability Runbook Module"
+Cohesion: 0.33
+Nodes (6): Incident procedure, Initial alert rules, Inspect the supported operational signals, Observability and alert ownership, Operator-run readiness probe, Provision and verify monitoring
+
+### Community 210 - "Contributing Module"
+Cohesion: 0.33
+Nodes (6): Before you open a pull request, Branches and pull requests, Contributing to PyLabs, Conventions the tooling enforces, Setup, Where things go
+
+### Community 211 - "Build Tooling & Package Tasks"
 Cohesion: 0.47
 Nodes (5): ActiveTimerBar(), ActiveTimerData, formatCompactRemaining(), formatRemaining(), NormalizedActiveTimerData
 
-### Community 184 - "Application Tooltip Tooltipcontent"
-Cohesion: 0.60
-Nodes (4): Tooltip(), TooltipContent(), TooltipProvider(), TooltipTrigger()
-
-### Community 187 - "Cloudflare-Env.D.Ts Disposable Hyperdrivedynamic"
+### Community 216 - "Cloudflare Env D Module"
 Cohesion: 0.40
-Nodes (3): Disposable, HyperdriveDynamic, StubBase
+Nodes (3): POST, mocks, request()
 
-### Community 205 - "Documentation Coverage Threshold"
+### Community 233 - "Test Suite: coverage-policy"
 Cohesion: 0.40
 Nodes (5): Branch coverage threshold: 60%, Coverage gate badge, Overall coverage threshold: 70%, Password coverage threshold: 95%, Testing evidence
 
-### Community 206 - "Public Assets Active Line"
+### Community 234 - "Database Schema & Query Layer"
+Cohesion: 0.40
+Nodes (5): Observability Implementation, Privacy-Safe Fixed-Cardinality Observability, Privacy Feedback and Notification Hardening, Privacy-Minimized Feedback and Retention, Incident Response Runbook
+
+### Community 235 - "Learner XP & Study Tracking"
+Cohesion: 0.40
+Nodes (5): Assessments, Content and learning engine, Python and coding practice, Review schedule, XP and certificates
+
+### Community 236 - "Dependency Management Module"
+Cohesion: 0.40
+Nodes (5): Dependency management and secret detection, Reproducible inventory, Reviewed exclusions, Two independent secret detectors, Updating dependencies
+
+### Community 237 - "CodeMirror Core Editor Engine"
+Cohesion: 0.40
+Nodes (5): Authentication implementation (audit §4, plus §2/§10), Configuration and rollout, Implemented controls, Migration rollback, Tests and limits of evidence
+
+### Community 238 - "CodeMirror Core Editor Engine"
 Cohesion: 0.70
 Nodes (4): clearActiveLines(), sameArray(), selectionChange(), updateActiveLines()
 
-### Community 207 - "Public Assets Manifest Json"
+### Community 239 - "Apple Icon Module"
 Cohesion: 0.40
 Nodes (4): assets, license, name, version
 
-### Community 208 - "Application Apple Icon"
+### Community 240 - "Storage Accounting & R2 Uploads"
+Cohesion: 0.40
+Nodes (3): outputPath, [sourceArgument, outputArgument], sourcePath
+
+### Community 241 - "Test Suite: editor-loader.test"
+Cohesion: 0.70
+Nodes (4): AdminLayout(), adminFeedbackCount(), pendingAdminRecoveryCount(), openFileReportsCount()
+
+### Community 242 - "Cloudflare Env D Module"
 Cohesion: 0.40
 Nodes (5): Apple App Icon, Coding Interface, Cyan Gradient Border, Dark Rounded Square Background, Terminal Prompt Glyph
 
-### Community 209 - "Application Animated Counter"
+### Community 243 - "Content Search & Bookmarking"
 Cohesion: 0.50
-Nodes (4): AnimatedCounter(), animate(), tick(), easeOutExpo()
+Nodes (3): chooseFile(), upload(), payload()
 
-### Community 210 - "Test Suite Accessibility Tokens"
-Cohesion: 0.50
-Nodes (4): contrast(), css, luminance(), theme()
+### Community 244 - "Content Search & Bookmarking"
+Cohesion: 0.70
+Nodes (3): Asset, browser(), LinkAsset
 
-### Community 211 - "Test Suite Quiz Economy"
-Cohesion: 0.40
-Nodes (4): docs, quiz, runner, xpPage
-
-### Community 234 - "Documentation Endpoints Operator"
-Cohesion: 0.50
-Nodes (4): Operator alerting rules, Protected readiness check, Operational endpoints, Actual HTTP endpoints
-
-### Community 235 - "Documentation Cloudflare Deployment"
-Cohesion: 0.50
-Nodes (4): Cloudflare deployment operations, Independent runner origin, Performance changes and measurement history, Client-side Python execution
-
-### Community 236 - "Documentation Pbkdf2 Runtime"
+### Community 267 - "Storage Accounting & R2 Uploads"
 Cohesion: 0.50
 Nodes (4): PBKDF2 Runtime Probe, Local PBKDF2 Runtime Probe, Hosted Auth CPU Validation, PBKDF2 600000 Iterations
 
-### Community 237 - "Unknown Next Types"
+### Community 268 - "Learner XP & Study Tracking"
+Cohesion: 0.50
+Nodes (4): CSP nonce and HSTS validation, Locked Miniflare/workerd runtime, Native D1 and R2 readiness, Worker smoke evidence
+
+### Community 269 - "Database Migration: MIGRATION_RUNBOOK"
+Cohesion: 0.50
+Nodes (4): Assessment Review and Certificate Remediation, Server-Authoritative Assessment and Certificate Trust, Isolated Python Execution v1.7.3, Independent-Origin Disposable Python Runner
+
+### Community 270 - "Next Env D Module"
+Cohesion: 0.50
+Nodes (4): Database Integrity and Migration Implementation, Primary D1 Consistency and Bounded Queries, Storage Implementation, Durable Storage Accounting and Outbox
+
+### Community 271 - "Cloudflare Env D Module"
+Cohesion: 0.50
+Nodes (4): Alert rules and deployment setup, Cloudflare dashboard setup, Datadog examples when explicitly configured, External availability monitor
+
+### Community 272 - "Cloudflare Env D Module"
+Cohesion: 0.50
+Nodes (4): Database migration and recovery runbook, Ordered application, Recovery targets and drill, Rollback per migration
+
+### Community 273 - "Cloudflare Env D Module"
 Cohesion: 0.50
 Nodes (3): next_dev_types_root_params_d, next_dev_types_routes_d, NOTE: This file should not be edited
 
-### Community 239 - "Cloudflare-Env.D.Ts Cloudflareenv Baseenv"
+### Community 274 - "Cloudflare Env D Module"
+Cohesion: 0.83
+Nodes (4): loadAsset(), cleanup(), failed(), loaded()
+
+### Community 275 - "Cloudflare Env D Module"
+Cohesion: 0.50
+Nodes (3): cloudflare, tempDb, tempDir
+
+### Community 277 - "Cloudflare Env D Module"
 Cohesion: 0.67
 Nodes (3): __BaseEnv_CloudflareEnv, CloudflareEnv, env
 
-### Community 240 - "Cloudflare-Env.D.Ts Basicimagetransformations Requestinitcfpropertiesimage"
+### Community 278 - "Database Schema & Query Layer"
 Cohesion: 0.67
 Nodes (3): BasicImageTransformations, RequestInitCfPropertiesImage, RequestInitCfPropertiesImageDraw
 
-### Community 253 - "Cloudflare-Env.D.Ts Requestinitcfpropertiesvaryacceptheader Requestinitcfpropertiesvaryacceptlanguageheader"
+### Community 290 - "Cloudflare Env D Module"
 Cohesion: 0.67
 Nodes (3): RequestInitCfPropertiesVaryAcceptHeader, RequestInitCfPropertiesVaryAcceptLanguageHeader, RequestInitCfPropertiesVaryHeader
 
-### Community 260 - "Documentation Pylabs Current"
+### Community 297 - "Favicon Module"
+Cohesion: 0.67
+Nodes (3): Agent Change Log, Agent Rollback and Risk Guidelines, Agent Session Entry Template
+
+### Community 298 - "Cloudflare Env D Module"
 Cohesion: 0.67
 Nodes (3): PyLabs current state phase 0 discovery, Architecture audit, Production readiness report
 
-### Community 261 - "Documentation Data Retention"
+### Community 299 - "Cloudflare Env D Module"
 Cohesion: 1.00
 Nodes (3): Data retention and erasure, Durable cleanup outbox, Self-service deletion sequence
 
-### Community 262 - "Documentation Architecture Decisions"
-Cohesion: 0.67
-Nodes (3): Architecture Decisions, Native D1 and R2 Bindings, Server-Side Session Revocation
-
-### Community 263 - "Documentation Worker Bundle"
+### Community 300 - "Cloudflare Env D Module"
 Cohesion: 0.67
 Nodes (3): P2 Worker Bundle Check, Worker Bundle Dependency Boundary, Worker Bundle Verification
 
-### Community 264 - "Documentation Access Restricted"
+### Community 301 - "Storage Accounting & R2 Uploads"
 Cohesion: 0.67
 Nodes (3): Access-restricted CI artifact, Private source maps, Public deployment asset
 
-### Community 266 - "Public Assets Pylabs Favicon"
+### Community 303 - "Cloudflare Env D Module"
 Cohesion: 0.67
 Nodes (3): PyLabs favicon, Cyan code identity, Terminal prompt symbol
 
@@ -1046,24 +1220,24 @@ Nodes (3): PyLabs favicon, Cyan code identity, Terminal prompt symbol
   pnpm-workspace.yaml · relation: references
 
 ## Knowledge Gaps
-- **1887 isolated node(s):** `Cloudflare`, `GlobalProps`, `StagingEnv`, `NodeJS`, `WorkerGlobalScopeEventMap` (+1882 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2881 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **218 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **2292 isolated node(s):** `Cloudflare`, `GlobalProps`, `StagingEnv`, `NodeJS`, `WorkerGlobalScopeEventMap` (+2287 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3303 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **221 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `PyLabs modernization plan` and `Workspace dependency policy`?**
   _Edge tagged AMBIGUOUS (relation: references) - confidence is low._
-- **Why does `context()` connect `Application Curriculum Route` to `Test Suite Test Account`, `Public Assets Boxisafter Charcoords`?**
-  _High betweenness centrality (0.140) - this node is a cross-community bridge._
-- **Why does `get()` connect `Public Assets Boxisafter Charcoords` to `Application Curriculum Route`, `Public Assets Codemirror Addeditormethods`?**
-  _High betweenness centrality (0.140) - this node is a cross-community bridge._
-- **Why does `vitest` connect `Test Suite Test Directory` to `Application Password Form`, `Application Page Metadata`, `Application Auth Schema`, `Application Quiz Finish`, `Test Suite Account Erasure`, `Application Google Auth`, `Cloudflare-Env.D.Ts Close Constructor`, `Build Scripts Root Test`, `Application Admin Actions`, `Build Scripts Node Require`, `Application Learning Refresh`, `Application Error Client`, `Test Suite Debounce Test`, `Test Suite Link Integrity`, `Application Worker Open`, `Test Suite Auth Recent`, `Application Blocked Names`, `Package.Json Types Eslint`, `Python Runner Frame Protocol`, `Python Runner Environment Worker`, `Test Suite Test Account`, `Build Scripts Node Server`, `Application Upload Stream`, `Application Timer Docs`, `Build Scripts Import Sqlite`, `Build Scripts Test Root`, `Cloudflare-Env.D.Ts Next Config`, `Application Font Scale`, `Application Curriculum Route`, `Application Context Logging`, `Application Feedback Aisearchinstance`, `Application Code Inline`, `Application Back Layout`, `Build Scripts Coverage Counter`, `Application Document Save`, `Build Scripts Output Batcher`, `Build Scripts Seed Main`, `Test Suite Fixture Test`, `Test Suite Accessibility Tokens`, `Test Suite Quiz Economy`, `Application Middleware Canonicalurl`, `Test Suite Spec Harness`, `Python Runner Output Bytes`, `Application Benefits Signup`, `Application Editor Assetloads`, `Test Suite Test Database`, `Application Scroll Hide`, `Test Suite Extensions Test`, `Application Health Route`?**
+- **Why does `context()` connect `Storage Accounting & R2 Uploads` to `CodeMirror Markers & Widgets`, `Tsconfig Worker Module`?**
+  _High betweenness centrality (0.123) - this node is a cross-community bridge._
+- **Why does `get()` connect `CodeMirror Markers & Widgets` to `Admin Activity & Dashboard Views`, `Storage Accounting & R2 Uploads`?**
+  _High betweenness centrality (0.123) - this node is a cross-community bridge._
+- **Why does `vitest` connect `SQLite Storage & Test Infrastructure` to `OpenNext Adapter & File Sharing`, `Quiz Assessment & Scoring Engine`, `Admin Operations & Learner Metrics`, `Database Schema & Query Layer`, `Tsconfig Worker Module`, `Storage Accounting & R2 Uploads`, `Project Build & Audit Scripts`, `Curriculum Ladder & Exam Flow`, `CodeMirror DOM & Mouse Handlers`, `Test Suite: cloudflare-env.d`, `Admin Learner Directory & Ranks`, `Navigation, Layout & Typography`, `Content Search & Bookmarks`, `Cloudflare Env D Module`, `Study Timer & Learning XP Economics`, `Python Runner Protocol & Streaming`, `Database Schema & Query Layer`, `Cloudflare Env D Module`, `Authentication & Session Security`, `Admin Operations & Learner Metrics`, `Database Schema & Query Layer`, `Python Runner & Pyodide Runtime`, `Python Runner & Pyodide Runtime`, `Python Runner & Pyodide Runtime`, `Database Schema & Query Layer`, `Database Schema & Query Layer`, `Test Suite: debounce`, `Database Schema & Query Layer`, `Learner XP & Study Tracking`, `Navigation, Layout & Typography`, `Database Schema & Query Layer`, `Build Tooling & Package Tasks`, `CodeMirror DOM & Viewport`, `Build Tooling & Package Tasks`, `Content Search & Bookmarking`, `Build Tooling & Package Tasks`, `Build Tooling & Package Tasks`, `Build Tooling & Package Tasks`, `Authentication & Session Security`, `Tsconfig Module`, `Content Search & Bookmarking`, `Python Runner & Pyodide Runtime`, `Build Tooling & Package Tasks`, `Database Schema & Query Layer`, `Python Runner & Pyodide Runtime`, `Study Tools & Reference Cards`, `Cloudflare Env D Module`, `Test Suite: cloudflare-env.d`, `CodeMirror Markers & Widgets`, `Build Tooling & Package Tasks`, `Content Search & Bookmarking`, `Navigation, Layout & Typography`, `Cloudflare Env D Module`?**
   _High betweenness centrality (0.089) - this node is a cross-community bridge._
 - **What connects `Cloudflare`, `GlobalProps`, `StagingEnv` to the rest of the system?**
-  _1887 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Cloudflare-Env.D.Ts Base Input` be split into smaller, more focused modules?**
-  _Cohesion score 0.002244668911335578 - nodes in this community are weakly interconnected._
-- **Should `Application Password Form` be split into smaller, more focused modules?**
-  _Cohesion score 0.03529411764705882 - nodes in this community are weakly interconnected._
+  _2292 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Cloudflare Worker Runtime Types` be split into smaller, more focused modules?**
+  _Cohesion score 0.002176278563656148 - nodes in this community are weakly interconnected._
+- **Should `OpenNext Adapter & File Sharing` be split into smaller, more focused modules?**
+  _Cohesion score 0.03753127606338615 - nodes in this community are weakly interconnected._
