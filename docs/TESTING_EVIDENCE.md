@@ -1,5 +1,17 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-09-27 Lesson V3 Canonicalization & V1/V2 Removal (executed 2026-09-27)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm vitest run tests/lesson-v3-toggle.test.ts` | 4 tests pass (verifying Section 10 Real-World and Section 12 Practice Tasks) |
+| `pnpm vitest run tests/security/answer-key-boundary.test.tsx` | 3 tests pass |
+| `pnpm test` | 110 test files passed, 829 tests passed (100% pass) |
+
 ## Addendum — 2026-09-26 Phase 4 (executed 2026-09-26)
 
 Branch `mvp/phase-4-ui` from `df478d3`, Windows, Node 24, pnpm 12.6.0, Wrangler 4.138.0. Run by the agent against the local production build (`script/e2e-server.mjs`, synthetic seeded database, test admin), except where a suite starts its own server.

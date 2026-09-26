@@ -34,11 +34,14 @@ import {
   ArrowDown,
   XCircle,
   ShieldAlert,
+  ListChecks,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
-import lessonData from "../../content/lessons/what-is-python.json";
+import lessonData from "../../../../content/lessons/what-is-python.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 // Shared keyboard-focus affordance for every hand-rolled control on this page
@@ -68,10 +71,12 @@ function renderCodePills(text: string): React.ReactNode {
   });
 }
 
-export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
+export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
   const enriched = (lessonData as any).enriched_content || {};
   const workedExamples = enriched.worked_examples || [];
   const pitfalls = enriched.common_pitfalls || [];
+  const realWorld = (lessonData as any).real_world_examples || enriched.real_world_examples || [];
+  const practiceTasks = (lessonData as any).practice_tasks || enriched.practice_tasks || [];
   const caseStudy = enriched.industry_case_study;
 
   // --- Interactive UX State ---
@@ -81,8 +86,14 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
   const [cpythonMode, setCpythonMode] = useState<"stepper" | "flow">("stepper");
   const [tableMode, setTableMode] = useState<"cards" | "table">("cards");
   const [activeDimension, setActiveDimension] = useState<number>(0);
+  const [systemFilter, setSystemFilter] = useState<number | "all">("all");
+  const [revealedSolutions, setRevealedSolutions] = useState<Record<number, boolean>>({});
   const [copiedSnippet, setCopiedSnippet] = useState<string | null>(null);
   const [isNavHidden, setIsNavHidden] = useState<boolean>(false);
+
+  const toggleSolution = (idx: number) => {
+    setRevealedSolutions((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
 
   // Pending "Copied!" confirmation timer; cleared on unmount so a settled
   // timeout can never touch unmounted state.
@@ -105,7 +116,9 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
       "syntax-reference",
       "examples",
       "pitfalls",
+      "real-world",
       "case-study",
+      "practice-tasks",
       "key-takeaways",
       "study-guide",
     ];
@@ -197,7 +210,9 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
     { id: "syntax-reference", label: "Reference" },
     { id: "examples", label: "Examples" },
     { id: "pitfalls", label: "Pitfalls" },
+    { id: "real-world", label: "Real-World" },
     { id: "case-study", label: "Case Study" },
+    { id: "practice-tasks", label: "Tasks" },
     { id: "key-takeaways", label: "Takeaways" },
     { id: "study-guide", label: "Guide" },
   ];
@@ -360,44 +375,6 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
 
   return (
     <div className="space-y-12 sm:space-y-14">
-      {/* -------------------------------------------------------------
-          3-Way Layout Comparison Switcher Header
-      ------------------------------------------------------------- */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4 sm:px-6 shadow-xs">
-        <div className="space-y-0.5">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex h-2 w-2 rounded-full bg-primary animate-pulse" />
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
-              Layout Comparison Mode
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm text-muted-fg">
-            Side-by-side design audit: Currently reviewing Version 3 (Next-Gen Interactive UI/UX).
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <Link
-            href={`/lesson/${lesson.id}`}
-            className="px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-bg-subtle font-medium text-foreground transition-colors"
-          >
-            Version 1 (Standard)
-          </Link>
-          <Link
-            href="/lesson/what-is-python-2"
-            className="px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-bg-subtle font-medium text-foreground transition-colors"
-          >
-            Version 2 (Enhanced)
-          </Link>
-          <span
-            aria-current="page"
-            className="px-3.5 py-1.5 rounded-lg bg-primary text-primary-fg font-semibold shadow-xs flex items-center gap-1.5"
-          >
-            <Sparkles size={13} className="text-primary-fg" />
-            <span>Version 3 (Next-Gen)</span>
-          </span>
-        </div>
-      </div>
-
       {/* -------------------------------------------------------------
           Hero Header & Interactive Features Tag Bar
       ------------------------------------------------------------- */}
@@ -1973,7 +1950,168 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
       </section>
 
       {/* -------------------------------------------------------------
-          10 / INDUSTRY CASE STUDY: Google
+          10 / PRODUCTION IMPLEMENTATIONS IN THE WILD (NASA, Instagram, AWS, Wall Street)
+      ------------------------------------------------------------- */}
+      <section id="real-world" className="space-y-6 scroll-mt-28">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+            <Server size={14} />
+            <span>10 / Real-World Systems</span>
+          </div>
+
+          {/* System Filter / View Switcher */}
+          <div className="flex items-center gap-1.5 bg-bg-subtle/80 p-1 rounded-xl border border-border text-xs overflow-x-auto">
+            <button
+              type="button"
+              aria-pressed={systemFilter === "all"}
+              onClick={() => setSystemFilter("all")}
+              className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border ${focusRing} ${
+                systemFilter === "all"
+                  ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
+                  : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
+              }`}
+            >
+              All Systems ({realWorld.length})
+            </button>
+            {realWorld.map((rw: any, idx: number) => {
+              const shortLabels = ["NASA JPL", "Instagram", "AWS Cloud", "Wall Street"];
+              const isSelected = systemFilter === idx;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setSystemFilter(idx)}
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border whitespace-nowrap ${focusRing} ${
+                    isSelected
+                      ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
+                      : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
+                  }`}
+                >
+                  {shortLabels[idx] || `System #${idx + 1}`}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+            Real-World Systems in Action
+          </h2>
+          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+            See how world-class engineering teams at NASA, Instagram, AWS, and Wall Street deploy Python to solve mission-critical challenges at planetary scale:
+          </p>
+        </div>
+
+        {/* Beginner reassurance note */}
+        <div className="rounded-2xl border border-sky-500/20 bg-sky-500/5 p-4 flex items-start gap-3 shadow-2xs">
+          <Lightbulb size={16} className="text-sky-500 shrink-0 mt-0.5" />
+          <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+            <strong>Good to know for beginners:</strong> Don&apos;t worry about memorizing every line of production code here. These systems show how the exact concepts you&apos;re learning scale up to Mars rovers and financial markets.
+          </p>
+        </div>
+
+        {/* System Cards */}
+        <div className="space-y-8">
+          {realWorld
+            .filter((_: any, idx: number) => systemFilter === "all" || systemFilter === idx)
+            .map((rw: any, idx: number) => {
+              const actualIdx = systemFilter === "all" ? idx : systemFilter;
+              const parsed = parseTierHeading(rw.title);
+              const cleanTitle = parsed.cleanTitle || rw.title;
+
+              return (
+                <div
+                  key={actualIdx}
+                  className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs"
+                >
+                  {/* Header: Industry & Title */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge tone="primary" className="text-3xs font-mono tracking-wider uppercase">
+                          {rw.industry}
+                        </Badge>
+                        {parsed.tier ? (
+                          <span className={parsed.tier.className}>
+                            {parsed.tier.label}
+                          </span>
+                        ) : null}
+                      </div>
+                      <h3 className="text-lg sm:text-xl font-bold text-foreground">
+                        {cleanTitle}
+                      </h3>
+                    </div>
+                    <Badge tone="neutral" className="text-xs font-mono">
+                      SYSTEM #{actualIdx + 1}
+                    </Badge>
+                  </div>
+
+                  {/* Row 1: Side-by-Side: Organization Context | Why Python Works Here */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Organization Context */}
+                    <div className="rounded-2xl border border-border bg-bg-subtle/50 p-4 sm:p-5 space-y-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
+                        <Globe size={14} className="text-primary" /> Organization Context
+                      </span>
+                      <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+                        {rw.company_context}
+                      </p>
+                    </div>
+
+                    {/* Why Python Works Here */}
+                    <div className="rounded-2xl border border-primary/25 bg-primary/5 p-4 sm:p-5 space-y-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                        <Zap size={14} /> Why Python Works Here
+                      </span>
+                      <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+                        {rw.explanation}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Row 2: Full-Width Production Code Wrapper */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs text-muted-fg">
+                      <span className="font-bold uppercase tracking-wider flex items-center gap-1.5">
+                        <Code2 size={14} className="text-good" /> Production Code Wrapper
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Copy code to clipboard"
+                        aria-live="polite"
+                        onClick={() => handleCopy(rw.code, `rw-${actualIdx}`)}
+                        className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-bg-subtle transition-colors ${focusRing}`}
+                      >
+                        {copiedSnippet === `rw-${actualIdx}` ? (
+                          <>
+                            <Check size={12} className="text-good" />
+                            <span>Copied!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy size={12} />
+                            <span>Copy code</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <CodeCard
+                      code={rw.code}
+                      caption={cleanTitle}
+                      runnable={true}
+                      expectedOutput={rw.output}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------
+          11 / INDUSTRY CASE STUDY: Google
       ------------------------------------------------------------- */}
       {caseStudy ? (
         <section id="case-study" className="rounded-3xl border border-border/80 bg-card p-6 sm:p-10 space-y-6 shadow-xs scroll-mt-28">
@@ -2086,12 +2224,172 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
       ) : null}
 
       {/* -------------------------------------------------------------
-          11 / KEY TAKEAWAYS (Concept Review Checklist)
+          12 / PRACTICE TASKS: 2 Open-Ended Coding Challenges
+      ------------------------------------------------------------- */}
+      <section id="practice-tasks" className="space-y-6 scroll-mt-28">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <Terminal size={14} />
+          <span>12 / Practice Tasks</span>
+        </div>
+
+        <div className="space-y-3">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+            Open-Ended Practice Tasks
+          </h2>
+          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+            Apply what you&apos;ve learned with these two open-ended challenges. Write your solution in the browser editor, meet the specifications, and verify your output:
+          </p>
+        </div>
+
+        <div className="space-y-8">
+          {practiceTasks.map((task: any, idx: number) => {
+            const isSolutionRevealed = Boolean(revealedSolutions[idx]);
+
+            return (
+              <div
+                key={idx}
+                className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs"
+              >
+                {/* Header */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/25">
+                        Task 0{idx + 1} · Open-Ended Challenge
+                      </span>
+                      {task.estimated_time_minutes ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-bg-subtle text-muted-fg border border-border">
+                          <Clock size={12} /> ~{task.estimated_time_minutes} mins
+                        </span>
+                      ) : null}
+                    </div>
+                    <h3 className="text-lg sm:text-xl font-bold text-foreground">
+                      {task.title}
+                    </h3>
+                  </div>
+                  <Badge tone="primary" className="text-xs font-mono">
+                    CHALLENGE #{idx + 1}
+                  </Badge>
+                </div>
+
+                {/* Scenario Description */}
+                <div className="rounded-2xl border border-border bg-bg-subtle/50 p-4 sm:p-5 space-y-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
+                    <HelpCircle size={14} className="text-primary" /> Challenge Scenario
+                  </span>
+                  <p className="text-sm text-foreground/90 leading-relaxed">
+                    {task.description}
+                  </p>
+                </div>
+
+                {/* Requirements Checklist */}
+                {task.requirements?.length ? (
+                  <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:p-5 space-y-2.5">
+                    <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                      <ListChecks size={14} /> Requirements
+                    </span>
+                    <ul className="space-y-2 text-xs sm:text-sm text-foreground/90">
+                      {task.requirements.map((req: string, rIdx: number) => (
+                        <li key={rIdx} className="flex items-start gap-2.5">
+                          <CheckCircle2 size={15} className="text-primary shrink-0 mt-0.5" />
+                          <span className="leading-relaxed">{renderCodePills(req)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+
+                {/* Interactive Editor / Starter Code */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs text-muted-fg">
+                    <span className="font-bold uppercase tracking-wider flex items-center gap-1.5">
+                      <Code2 size={14} className="text-good" /> Your Code Solution
+                    </span>
+                    <span className="text-2xs text-muted-fg">Edit &amp; click &ldquo;Run Code&rdquo;</span>
+                  </div>
+                  <CodeCard
+                    code={task.starter_code}
+                    caption={`${task.title.toLowerCase().replace(/[^a-z0-9]+/g, "_")}.py`}
+                    runnable={true}
+                  />
+                </div>
+
+                {/* Model Solution Toggle & Drawer */}
+                {task.solution ? (
+                  <div className="space-y-3 pt-1 border-t border-border/60">
+                    <div className="flex items-center justify-between">
+                      <button
+                        type="button"
+                        onClick={() => toggleSolution(idx)}
+                        className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-border bg-bg-subtle/80 hover:bg-card text-xs font-semibold text-foreground transition-all cursor-pointer ${focusRing}`}
+                      >
+                        {isSolutionRevealed ? (
+                          <>
+                            <EyeOff size={13} className="text-muted-fg" />
+                            <span>Hide Model Solution</span>
+                          </>
+                        ) : (
+                          <>
+                            <Eye size={13} className="text-primary" />
+                            <span>Show Model Solution</span>
+                          </>
+                        )}
+                      </button>
+                      {isSolutionRevealed && (
+                        <span className="text-2xs text-muted-fg">
+                          Compare your approach against the reference code
+                        </span>
+                      )}
+                    </div>
+
+                    {isSolutionRevealed && (
+                      <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-4 sm:p-5 space-y-3">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                            <CheckCircle2 size={14} /> Reference Model Solution
+                          </span>
+                          <button
+                            type="button"
+                            aria-label="Copy solution code"
+                            aria-live="polite"
+                            onClick={() => handleCopy(task.solution, `sol-${idx}`)}
+                            className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-bg-subtle transition-colors ${focusRing}`}
+                          >
+                            {copiedSnippet === `sol-${idx}` ? (
+                              <>
+                                <Check size={12} className="text-good" />
+                                <span>Copied!</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy size={12} />
+                                <span>Copy code</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                        <CodeCard
+                          code={task.solution}
+                          caption={`${task.title.toLowerCase().replace(/[^a-z0-9]+/g, "_")}_solution.py`}
+                          runnable={true}
+                        />
+                      </div>
+                    )}
+                  </div>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------
+          13 / KEY TAKEAWAYS (Concept Review Checklist)
       ------------------------------------------------------------- */}
       <section id="key-takeaways" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
           <CheckCircle2 size={14} />
-          <span>11 / Key Takeaways</span>
+          <span>13 / Key Takeaways</span>
         </div>
 
         <div className="space-y-3">
@@ -2116,14 +2414,14 @@ export function LessonV3View({ lesson }: { lesson: LessonSummary }) {
       </section>
 
       {/* -------------------------------------------------------------
-          12 / LESSON FOOTNOTE, TIPS & REFERENCE HUB
+          14 / LESSON FOOTNOTE, TIPS & REFERENCE HUB
       ------------------------------------------------------------- */}
       <section id="study-guide" className="space-y-6 pt-8 border-t border-border/80 scroll-mt-28">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
               <Compass size={14} />
-              <span>12 / Study Guide &amp; References</span>
+              <span>14 / Study Guide &amp; References</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
               How to Excel in This Lesson &amp; Beyond

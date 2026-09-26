@@ -25,6 +25,28 @@ Template:
 
 ---
 
+## 2026-09-27 — Move lesson-v3-view into co-located route file and delete from components/
+
+- **Agent:** Antigravity (Claude Opus 4.6), conversation `eb639176`.
+- **Goal:** Relocate the `LessonV3View` component from `src/components/lesson-v3-view.tsx` into the lesson route folder as `src/app/lesson/[id]/what-is-python-view.tsx`, rename the export to `WhatIsPythonView`, update the page import, and delete the old file.
+- **Files changed:** `src/components/lesson-v3-view.tsx` (deleted), `src/app/lesson/[id]/what-is-python-view.tsx` (created), `src/app/lesson/[id]/page.tsx` (import updated), `docs/AGENT_LOG.md`.
+- **Rationale:** The V3 view is only used by the `what-is-python` lesson route. Co-locating it with its consumer eliminates a stale top-level component and clarifies ownership. The JSON data import path was adjusted from `../../content/…` to `../../../../content/…` to match the new directory depth.
+- **Risks:** None — component, rendering and route are unchanged; only the file location and import path changed. TypeScript passes cleanly.
+- **Rollback:** `git revert HEAD`.
+- **Evidence:** `npx tsc --noEmit` passed with 0 errors after the move.
+
+---
+
+## 2026-09-27 — Canonicalize Lesson V3 and remove V1/V2 layouts
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Fully promote Lesson V3 to the canonical `/lesson/what-is-python` page; eliminate redundant V1 and V2 layout files and comparisons; redirect legacy demo routes.
+- **Files changed:** `src/app/lesson/[id]/page.tsx`, `src/components/lesson-v3-view.tsx`, `src/components/lesson-v2-view.tsx` (deleted), `tests/lesson-v3-toggle.test.ts`, `tests/security/answer-key-boundary.test.tsx`, `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** Ponytail dead-code removal. Lesson V3 now contains all required content (including Real-World Systems and Practice Tasks). Having multiple experimental versions, switcher banners, and alternate routes was tech debt.
+- **Risks:** Any external or cached links to `/lesson/what-is-python-2` or `/lesson/what-is-python-3` will now 307-redirect to `/lesson/what-is-python`.
+- **Rollback:** `git revert HEAD`.
+- **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) for 2026-09-27 typecheck, lint, and full test suite pass.
+
 ## 2026-09-26 — Full codebase knowledge graph rebuild with graphify
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.

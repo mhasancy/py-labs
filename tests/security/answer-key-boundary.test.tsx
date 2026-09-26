@@ -45,11 +45,11 @@ describe("answer-key boundary for guest pages", () => {
     expect(leaksIn(page)).toEqual([]);
   });
 
-  it.each(["what-is-python", "what-is-python-2", "what-is-python-3"])(
-    "renders lesson %s for a guest without answer keys or exercise solutions",
-    async (id) => {
+  it(
+    "renders lesson what-is-python for a guest without answer keys or exercise solutions",
+    async () => {
       const { default: LessonPage } = await import("@/app/lesson/[id]/page");
-      const page = (await LessonPage({ params: Promise.resolve({ id }) })) as ReactElement;
+      const page = (await LessonPage({ params: Promise.resolve({ id: "what-is-python" }) })) as ReactElement;
       expect(leaksIn(page)).toEqual([]);
     },
   );
