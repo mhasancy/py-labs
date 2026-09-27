@@ -25,6 +25,40 @@ Template:
 
 ---
 
+## 2026-09-28 — Sticky Sub-Nav, Stepper Overflow & Terminology Polish for Lessons 1–3
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Resolve stepper button overflow going past the screen border, overhaul sticky top sub-navigation, fix low-contrast UI areas, and replace condescending "Beginner's Jargon Decoder" titles and wording across `/lesson/what-is-python`, `/lesson/first-program`, and `/lesson/syntax-comments`.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx`, `src/app/lesson/[id]/first-program-view.tsx`, `src/app/lesson/[id]/syntax-comments-view.tsx`, `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:**
+  1. **Responsive Stepper Pipeline (Screenshot Defect Fixed):** Replaced overflowing single-row flex layout with inline arrows (`flex-row items-center gap-2`) with a robust responsive grid (`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3`). Each stage card now stays 100% within card bounds on all resolutions (mobile, tablet, 1024px, 1366px, and 4k), with clear `Stage {n}` labels, badge pills, and wrap-safe multi-line stage titles.
+  2. **Sticky Top Sub-Nav Ergonomics:** Replaced crammed, overflowing 16-item sub-nav that caused text to clip abruptly (`Guided l...`) with a sleek segmented pill bar featuring bidirectional horizontal scrolling (`ChevronLeft`/`ChevronRight`), automatic centering (`scrollIntoView({ inline: "center" })`) on active section changes, and punchy, concise labels.
+  3. **Foundation Cards Contrast Across All 3 Lessons (Screenshots 1 & 2):** Upgraded foundation cards in all three lessons (`what-is-python-view.tsx`, `first-program-view.tsx`, and `syntax-comments-view.tsx`) from washed-out `bg-bg-subtle/50` to solid `bg-card border border-border shadow-xs` with distinct category pill badges, domain icons (`Layers`, `Cpu`, `Terminal`), and crisp `font-medium` typography.
+  4. **CPython & Lexer Execution Boxes Contrast (Screenshot 5):** Fixed illegible cyan-on-cyan text in CPython execution and lexer stream transformation boxes (`INPUT` and `OUTPUT`) by wrapping them in crisp, high-contrast monospace code containers with semantic badges conforming to WCAG AAA contrast.
+  5. **Empowering, Professional Vocabulary:** Replaced patronizing section names ("Beginner's Jargon Decoder: What Do These Words Actually Mean?") with authoritative, domain-tailored titles: "Core Architecture Glossary: Key Concepts Demystified", "I/O & Streams Glossary: Core Terminal Architecture", and "Code Structure Lexicon: PEP Standards & Lexer Mechanics". Replaced "Common Beginner Mistake:" with "Common Pitfall:", "Beginner Takeaway:" with "Key Takeaway:", and "A Reassuring Note for Beginners" with "Growth Mindset: Intuition Builds in Layers".
+- **Risks:** None — all changes are UI presentation, typography, and responsive grid layout refinements with zero runtime side-effects.
+- **Rollback:** `git revert HEAD`.
+- **Evidence:** See [TESTING_EVIDENCE.md addendum](TESTING_EVIDENCE.md#addendum--2026-09-28-sticky-sub-nav-stepper-overflow--contrast--terminology-polish-for-lessons-13-executed-2026-09-28).
+
+---
+
+## 2026-09-28 — UI/UX and Accessibility Polish for Lessons 1–3
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Audit and enhance `/lesson/what-is-python`, `/lesson/first-program`, and `/lesson/syntax-comments` against `frontend-ui-engineering` and `ponytail ultra` best practices: correct header metadata (15m time estimate, actual +5 XP regular lesson completion), optimize sticky navigation for mobile responsiveness, ensure complete WCAG AA accessibility attributes across drawers and controls, and polish interactive quiz booster and guided labs feedback.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx`, `src/app/lesson/[id]/first-program-view.tsx`, `src/app/lesson/[id]/syntax-comments-view.tsx`, `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:**
+  1. **Header Metadata Alignment:** Ensured all three views read the canonical `lesson.minutes` (15 min) directly instead of falling back to stale 45-minute estimations. Corrected the XP Potential calculation from `+{lesson.quizCount * 2 + 10}` to `+{lesson.quizCount * 2 + 5}` to match the verified lesson economy invariants (regular lesson completion awards +5 XP, not +10 XP).
+  2. **Sticky Navigation UX & Ergonomics:** Replaced `justify-between` with `justify-start gap-1 sm:gap-1.5` and `role="tablist"` / `role="tab"` semantics with `aria-controls` and `aria-selected` to prevent mobile tab stretching and irregular tab widths.
+  3. **Accessible Disclosures (WCAG AA):** Added `aria-expanded` and `aria-controls` to all collapsible drawers (Guided Labs hints and model solutions, Practice Task solutions). Added `overflow-x-auto` to token inspector banners to protect small mobile viewports.
+  4. **Practice XP Invariants:** Replaced false `+{ex.xp_reward} XP REWARD` badges on self-reported practice exercises with accurate `~10-15 min practice` badges, honoring the invariant that exercise completion is self-reported practice without verified exercise XP.
+  5. **Quiz Booster Interaction & Screen Readers:** Upgraded question stepper tabs with `role="tablist"` / `role="tab"`, accessible descriptive labels (`aria-label="Question N, answered/unanswered"`), semantic status dots, and wrapped options in `role="radiogroup"` / `role="radio"` with `aria-live="polite"` on explanation callouts.
+- **Risks:** None — all changes are UI/UX presentation and accessibility enhancements with zero breaking changes to routes, state, or APIs.
+- **Rollback:** `git revert HEAD`.
+- **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) for 2026-09-28 typecheck (0 errors), lint (0 errors, 0 warnings), security tests (261/261 pass), and vitest suite (826/826 pass).
+
+---
+
 ## 2026-09-28 — Curriculum Clean Titles and Non-Redundant Subtitles Overhaul
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.

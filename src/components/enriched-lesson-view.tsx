@@ -237,10 +237,6 @@ export function EnrichedLessonView({
               <BookOpen size={13} />
               {modulePillText}
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/80 px-3 py-1 text-xs font-medium text-muted-fg">
-              <Sparkles size={12} className="text-primary" />
-              Next-Gen Interactive Edition
-            </span>
           </div>
         </div>
 

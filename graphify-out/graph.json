@@ -38647,7 +38647,7 @@
       "file_type": "code",
       "norm_label": "firstprogramview()",
       "source_file": "src/app/lesson/[id]/first-program-view.tsx",
-      "source_location": "L61"
+      "source_location": "L65"
     },
     {
       "id": "src_app_lesson_id_first_program_view_rendercodepills",
@@ -38659,7 +38659,7 @@
       "file_type": "code",
       "norm_label": "rendercodepills()",
       "source_file": "src/app/lesson/[id]/first-program-view.tsx",
-      "source_location": "L43"
+      "source_location": "L47"
     },
     {
       "id": "src_app_lesson_id_page_generatemetadata",
@@ -38707,7 +38707,7 @@
       "file_type": "code",
       "norm_label": "rendercodepills()",
       "source_file": "src/app/lesson/[id]/syntax-comments-view.tsx",
-      "source_location": "L43"
+      "source_location": "L47"
     },
     {
       "id": "src_app_lesson_id_syntax_comments_view_syntaxcommentsview",
@@ -38719,7 +38719,7 @@
       "file_type": "code",
       "norm_label": "syntaxcommentsview()",
       "source_file": "src/app/lesson/[id]/syntax-comments-view.tsx",
-      "source_location": "L61"
+      "source_location": "L65"
     },
     {
       "id": "src_app_lesson_id_what_is_python_view_rendercodepills",
@@ -38731,7 +38731,7 @@
       "file_type": "code",
       "norm_label": "rendercodepills()",
       "source_file": "src/app/lesson/[id]/what-is-python-view.tsx",
-      "source_location": "L56"
+      "source_location": "L59"
     },
     {
       "id": "src_app_lesson_id_what_is_python_view_whatispythonview",
@@ -38743,7 +38743,7 @@
       "file_type": "code",
       "norm_label": "whatispythonview()",
       "source_file": "src/app/lesson/[id]/what-is-python-view.tsx",
-      "source_location": "L74"
+      "source_location": "L77"
     },
     {
       "id": "src_components_blocks_blocks",
@@ -75064,6 +75064,18 @@
       "type": "external"
     },
     {
+      "id": "src_lib_xp_study_time_lessoncompletionxp",
+      "label": "src_lib_xp_study_time_lessoncompletionxp",
+      "_origin": "semantic",
+      "community": 15,
+      "community_name": "currentUser",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "src_lib_xp_study_time_lessoncompletionxp",
+      "source_file": "",
+      "type": "external"
+    },
+    {
       "id": "ref_node_url",
       "label": "ref_node_url",
       "_origin": "semantic",
@@ -75744,17 +75756,6 @@
       "external": true,
       "file_type": "concept",
       "norm_label": "src_lib_recovery_isplaceholderemail",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "src_lib_xp_study_time_lessoncompletionxp",
-      "label": "src_lib_xp_study_time_lessoncompletionxp",
-      "community": 15,
-      "community_name": "currentUser",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "src_lib_xp_study_time_lessoncompletionxp",
       "source_file": "",
       "type": "external"
     }
@@ -102433,7 +102434,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/lesson/[id]/first-program-view.tsx",
-      "source_location": "L1523",
+      "source_location": "L1596",
       "weight": 1.0
     },
     {
@@ -102445,7 +102446,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/lesson/[id]/first-program-view.tsx",
-      "source_location": "L503",
+      "source_location": "L555",
       "weight": 1.0
     },
     {
@@ -102601,7 +102602,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/lesson/[id]/syntax-comments-view.tsx",
-      "source_location": "L1516",
+      "source_location": "L1589",
       "weight": 1.0
     },
     {
@@ -102613,7 +102614,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/lesson/[id]/syntax-comments-view.tsx",
-      "source_location": "L522",
+      "source_location": "L587",
       "weight": 1.0
     },
     {
@@ -102625,7 +102626,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/lesson/[id]/what-is-python-view.tsx",
-      "source_location": "L1665",
+      "source_location": "L1734",
       "weight": 1.0
     },
     {
@@ -102637,7 +102638,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/app/lesson/[id]/what-is-python-view.tsx",
-      "source_location": "L1897",
+      "source_location": "L1966",
       "weight": 1.0
     },
     {
@@ -128738,7 +128739,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/first-program-view.tsx",
-      "source_location": "L34",
+      "source_location": "L38",
       "weight": 1.0
     },
     {
@@ -128750,7 +128751,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/first-program-view.tsx",
-      "source_location": "L35",
+      "source_location": "L39",
       "weight": 1.0
     },
     {
@@ -128762,7 +128763,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/first-program-view.tsx",
-      "source_location": "L36",
+      "source_location": "L40",
       "weight": 1.0
     },
     {
@@ -128774,7 +128775,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/first-program-view.tsx",
-      "source_location": "L38",
+      "source_location": "L42",
       "weight": 1.0
     },
     {
@@ -129110,7 +129111,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/syntax-comments-view.tsx",
-      "source_location": "L34",
+      "source_location": "L38",
       "weight": 1.0
     },
     {
@@ -129122,7 +129123,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/syntax-comments-view.tsx",
-      "source_location": "L35",
+      "source_location": "L39",
       "weight": 1.0
     },
     {
@@ -129134,7 +129135,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/syntax-comments-view.tsx",
-      "source_location": "L36",
+      "source_location": "L40",
       "weight": 1.0
     },
     {
@@ -129146,7 +129147,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/syntax-comments-view.tsx",
-      "source_location": "L38",
+      "source_location": "L42",
       "weight": 1.0
     },
     {
@@ -129158,7 +129159,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/what-is-python-view.tsx",
-      "source_location": "L41",
+      "source_location": "L44",
       "weight": 1.0
     },
     {
@@ -129170,7 +129171,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/what-is-python-view.tsx",
-      "source_location": "L42",
+      "source_location": "L45",
       "weight": 1.0
     },
     {
@@ -129182,7 +129183,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/what-is-python-view.tsx",
-      "source_location": "L43",
+      "source_location": "L46",
       "weight": 1.0
     },
     {
@@ -129194,7 +129195,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/what-is-python-view.tsx",
-      "source_location": "L45",
+      "source_location": "L48",
       "weight": 1.0
     },
     {
@@ -153956,7 +153957,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/first-program-view.tsx",
-      "source_location": "L34",
+      "source_location": "L38",
       "weight": 1.0
     },
     {
@@ -153968,44 +153969,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/first-program-view.tsx",
-      "source_location": "L35",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_lesson_id_first_program_view",
-      "target": "src_lib_assessment_contract",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/lesson/[id]/first-program-view.tsx",
-      "source_location": "L36",
-      "type_only": true,
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_lesson_id_first_program_view",
-      "target": "content_lessons_first_program",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/lesson/[id]/first-program-view.tsx",
-      "source_location": "L37",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_lesson_id_first_program_view",
-      "target": "src_lib_level_tiers",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/lesson/[id]/first-program-view.tsx",
-      "source_location": "L38",
+      "source_location": "L39",
       "weight": 1.0
     },
     {
@@ -154018,6 +153982,43 @@
       "context": "import",
       "source_file": "src/app/lesson/[id]/first-program-view.tsx",
       "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_lesson_id_first_program_view",
+      "target": "src_lib_assessment_contract",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/lesson/[id]/first-program-view.tsx",
+      "source_location": "L40",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_lesson_id_first_program_view",
+      "target": "content_lessons_first_program",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/lesson/[id]/first-program-view.tsx",
+      "source_location": "L41",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_lesson_id_first_program_view",
+      "target": "src_lib_level_tiers",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/lesson/[id]/first-program-view.tsx",
+      "source_location": "L42",
       "weight": 1.0
     },
     {
@@ -154294,7 +154295,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/syntax-comments-view.tsx",
-      "source_location": "L34",
+      "source_location": "L38",
       "weight": 1.0
     },
     {
@@ -154306,44 +154307,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/syntax-comments-view.tsx",
-      "source_location": "L35",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_lesson_id_syntax_comments_view",
-      "target": "src_lib_assessment_contract",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/lesson/[id]/syntax-comments-view.tsx",
-      "source_location": "L36",
-      "type_only": true,
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_lesson_id_syntax_comments_view",
-      "target": "content_lessons_syntax_comments",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/lesson/[id]/syntax-comments-view.tsx",
-      "source_location": "L37",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app_lesson_id_syntax_comments_view",
-      "target": "src_lib_level_tiers",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/app/lesson/[id]/syntax-comments-view.tsx",
-      "source_location": "L38",
+      "source_location": "L39",
       "weight": 1.0
     },
     {
@@ -154356,6 +154320,43 @@
       "context": "import",
       "source_file": "src/app/lesson/[id]/syntax-comments-view.tsx",
       "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_lesson_id_syntax_comments_view",
+      "target": "src_lib_assessment_contract",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/lesson/[id]/syntax-comments-view.tsx",
+      "source_location": "L40",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_lesson_id_syntax_comments_view",
+      "target": "content_lessons_syntax_comments",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/lesson/[id]/syntax-comments-view.tsx",
+      "source_location": "L41",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_lesson_id_syntax_comments_view",
+      "target": "src_lib_level_tiers",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/lesson/[id]/syntax-comments-view.tsx",
+      "source_location": "L42",
       "weight": 1.0
     },
     {
@@ -154403,7 +154404,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/what-is-python-view.tsx",
-      "source_location": "L41",
+      "source_location": "L44",
       "weight": 1.0
     },
     {
@@ -154415,7 +154416,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/what-is-python-view.tsx",
-      "source_location": "L42",
+      "source_location": "L45",
       "weight": 1.0
     },
     {
@@ -154427,7 +154428,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/what-is-python-view.tsx",
-      "source_location": "L43",
+      "source_location": "L46",
       "type_only": true,
       "weight": 1.0
     },
@@ -154440,7 +154441,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/what-is-python-view.tsx",
-      "source_location": "L44",
+      "source_location": "L47",
       "weight": 1.0
     },
     {
@@ -154452,7 +154453,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/app/lesson/[id]/what-is-python-view.tsx",
-      "source_location": "L45",
+      "source_location": "L48",
       "weight": 1.0
     },
     {
@@ -203651,7 +203652,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/lesson/[id]/first-program-view.tsx",
-      "source_location": "L43",
+      "source_location": "L47",
       "weight": 1.0
     },
     {
@@ -203662,7 +203663,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/lesson/[id]/first-program-view.tsx",
-      "source_location": "L61",
+      "source_location": "L65",
       "weight": 1.0
     },
     {
@@ -203706,7 +203707,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/lesson/[id]/syntax-comments-view.tsx",
-      "source_location": "L43",
+      "source_location": "L47",
       "weight": 1.0
     },
     {
@@ -203717,7 +203718,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/lesson/[id]/syntax-comments-view.tsx",
-      "source_location": "L61",
+      "source_location": "L65",
       "weight": 1.0
     },
     {
@@ -203728,7 +203729,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/lesson/[id]/what-is-python-view.tsx",
-      "source_location": "L56",
+      "source_location": "L59",
       "weight": 1.0
     },
     {
@@ -203739,7 +203740,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/app/lesson/[id]/what-is-python-view.tsx",
-      "source_location": "L74",
+      "source_location": "L77",
       "weight": 1.0
     },
     {
@@ -238897,5 +238898,5 @@
       "source_file": "docs/TESTING_EVIDENCE.md"
     }
   ],
-  "built_at_commit": "50774f97b00e71f3c3a33701dedf25d1cbaba674"
+  "built_at_commit": "3d6ece1f22d1b08a8328987a8ecfcd7b4d54d42b"
 }
