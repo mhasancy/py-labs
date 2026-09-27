@@ -7,9 +7,9 @@
   "lessons": [
     {
       "id": "operators",
-      "title": "Arithmetic, Assignment & Bitwise Operators: Complete Guide",
-      "summary": "Master arithmetic, assignment, comparison, logical, membership, and identity operators to perform calculations and evaluations.",
-      "minutes": 45,
+      "title": "Operators & Expressions",
+      "summary": "Perform calculations, evaluate comparisons, and check identity or membership across expressions.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "text",
@@ -612,9 +612,9 @@
     },
     {
       "id": "operator-precedence",
-      "title": "Operator Precedence & Evaluation Order: PEMDAS for Python",
-      "summary": "Master the PEMDAS order of operations in Python, short-circuit boolean logic, and truthy/falsy evaluation rules.",
-      "minutes": 45,
+      "title": "Operator Precedence & Evaluation",
+      "summary": "Master PEMDAS execution order, short-circuit boolean logic, and truthy versus falsy evaluations.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "text",
@@ -1179,9 +1179,9 @@
     },
     {
       "id": "input-output",
-      "title": "Input & Output (I/O): print(), input(), and File I/O Basics",
-      "summary": "Master program communication: format output using print(), sep, end, and f-strings, and capture user input safely.",
-      "minutes": 45,
+      "title": "Interactive Input & Output",
+      "summary": "Capture user terminal inputs, format dynamic strings with f-strings, and handle stream I/O.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "text",
@@ -1784,9 +1784,9 @@
     },
     {
       "id": "if-else",
-      "title": "Conditional Statements: if, elif, else - Making Decisions in Code",
-      "summary": "Direct program flow and make decisions using if, elif, and else conditional statements, chained comparisons, and truthiness.",
-      "minutes": 45,
+      "title": "Conditional Branching (if / elif / else)",
+      "summary": "Control decision branches, chain relational comparisons, and evaluate multi-condition logic.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "text",
@@ -2389,9 +2389,9 @@
     },
     {
       "id": "for-loop",
-      "title": "Definite Iteration: The for Loop and Iterating Over Sequences",
-      "summary": "Master definite iteration in Python: loop over sequences, generate number ranges with range(), calculate running totals, and explore nested loops.",
-      "minutes": 45,
+      "title": "Definite Iteration & for Loops",
+      "summary": "Traverse sequences and collections, generate indices with range(), and accumulate running values.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "text",
@@ -2994,9 +2994,9 @@
     },
     {
       "id": "while-break-continue",
-      "title": "Indefinite Loops: while, break, continue & Loop Control",
-      "summary": "Master indefinite repetition in Python: while loops, avoiding infinite loops, loop control with break and continue, pass placeholders, and loop else.",
-      "minutes": 45,
+      "title": "Indefinite Loops & Loop Control",
+      "summary": "Manage condition-driven repetition with while loops, short-circuit with break, and advance with continue.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "text",

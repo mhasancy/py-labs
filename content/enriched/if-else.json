@@ -1,7 +1,7 @@
 {
   "lesson_id": "if-else",
   "module_id": "flow",
-  "title": "Conditional Statements: if, elif, else - Making Decisions in Code",
+  "title": "Conditional Branching (if / elif / else)",
   "enriched_content": {
     "learning_objectives": [
       "Construct robust decision branching logic using if, elif, and else conditional structures with strict 4-space indentation.",

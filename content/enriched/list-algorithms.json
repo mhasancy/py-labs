@@ -1,7 +1,7 @@
 {
   "lesson_id": "list-algorithms",
   "module_id": "data-structures",
-  "title": "List Algorithms: Sorting, Searching, Copying, and Performance",
+  "title": "List Algorithms & Memory Models",
   "enriched_content": {
     "learning_objectives": [
       "Differentiate between in-place sequence sorting via list.sort() and non-destructive sorting via sorted(iterable), analyzing return values and memory allocation.",

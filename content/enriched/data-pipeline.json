@@ -1,6 +1,6 @@
 {
   "id": "data-pipeline",
-  "title": "ETL Data Pipelines: Extract, Transform, Load Patterns",
+  "title": "ETL Pipeline Architecture",
   "module": "files-data",
   "order": 6,
   "readingTime": 30,
@@ -89,7 +89,7 @@
       ]
     }
   ],
-  "summary": "Production data pipeline architecture organizes dirty, unstructured data into clean, actionable analytical datasets through five decoupled stages: ingestion, validation, sanitization, transformation, and loading. Fault-tolerant designs isolate corrupt records into dead-letter queues (DLQs) to prevent catastrophic process termination. Using lazy generator pipelines guarantees constant O(1) auxiliary memory consumption over unbounded datasets. Built-in functions like sum() and sorted() provide high-performance aggregation and ranking, while idempotent write strategies guarantee consistency across job retries.",
+  "summary": "Design clean data extraction, schema validation, record transformation, and loading pipelines.",
   "keyTakeaways": [
     "ETL stands for Extract (ingest), Transform (clean and calculate), and Load (persist).",
     "Never let a single corrupt row crash an entire batch; isolate bad records into a dead-letter queue (DLQ).",

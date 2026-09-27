@@ -1,6 +1,6 @@
 {
   "id": "random-module",
-  "title": "Pseudo-Randomness & Secrets: random, secrets, and Cryptographic Randomness",
+  "title": "Random Numbers & Cryptographic Secrets",
   "module": "stdlib-tools",
   "order": 5,
   "readingTime": 30,
@@ -73,7 +73,7 @@
       ]
     }
   ],
-  "summary": "Randomness in Python spans two domains: pseudorandom modeling for games and simulations via the random module, and cryptographically secure generation via the secrets module. By understanding PRNG seeding, sampling with/without replacement, and constant-time token verification, you can build secure, reliable applications.",
+  "summary": "Generate reproducible test distributions with random and produce secure tokens with the secrets module.",
   "keyTakeaways": [
     "Never use the random module for security-sensitive tokens, passwords, or keys.",
     "Use secrets (CSPRNG) for authentication tokens, API credentials, and cryptographic tasks.",

@@ -1,7 +1,7 @@
 {
   "id": "variable-arguments",
-  "title": "Function Arguments: *args, **kwargs, and Variadic Parameters",
-  "summary": "Master flexible function signatures in Python: variadic arguments, keyword dictionaries, keyword-only parameters, and argument unpacking.",
+  "title": "Variadic Arguments (*args & **kwargs)",
+  "summary": "Accept arbitrary positional and keyword parameters, unpack iterables, and enforce keyword-only boundaries.",
   "module": "functions",
   "moduleId": "functions",
   "estimatedMinutes": 25,

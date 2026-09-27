@@ -1,6 +1,6 @@
 {
   "id": "generators-yield",
-  "title": "Generator Functions: yield, yield from, and Lazy Evaluation",
+  "title": "Generator Functions & yield",
   "module": "protocols-advanced",
   "order": 2,
   "readingTime": 30,
@@ -74,7 +74,7 @@
       ]
     }
   ],
-  "summary": "Generators revolutionize Python performance by turning iterative calculations into stateful, memory-efficient streams. By mastering frame suspension, two-way communication via .send(), delegation with yield from, and resource reclamation with .close(), you can construct enterprise-grade asynchronous workflows.",
+  "summary": "Suspend execution states, stream infinite sequences lazily, and delegate streams with yield from.",
   "keyTakeaways": [
     "Calling a generator function returns a suspended generator object without executing statements.",
     "Local variables and frame pointers are preserved in heap memory during yield pauses.",

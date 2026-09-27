@@ -202,28 +202,28 @@ export default async function XpTrackerPage() {
             <div className="space-y-2.5 text-xs">
               <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-fg">Lessons</p>
+                  <p className="font-medium text-fg">Lessons &amp; Projects</p>
                   <p className="text-muted-fg leading-relaxed">
-                    Earn XP equal to the lesson&apos;s reading duration in minutes (e.g. 8 min reading = +8 XP upon completion).
+                    Earn +5 XP for each completed lesson, and +10 XP for each project completion.
                   </p>
                 </div>
-                <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+1 XP / min</Badge>
+                <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+5 / +10 XP</Badge>
               </div>
 
               <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
                 <div className="space-y-0.5">
                   <p className="font-medium text-fg">Cheat Sheets</p>
-                  <p className="text-muted-fg leading-relaxed">Awarded after completing 5 minutes of focused study.</p>
+                  <p className="text-muted-fg leading-relaxed">Awarded after completing 2 minutes of focused study.</p>
                 </div>
-                <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+5 XP</Badge>
+                <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+3 XP</Badge>
               </div>
 
               <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
                 <div className="space-y-0.5">
                   <p className="font-medium text-fg">Documentation</p>
-                  <p className="text-muted-fg leading-relaxed">Awarded after completing 10 minutes of active reading.</p>
+                  <p className="text-muted-fg leading-relaxed">Awarded after completing 2 minutes of active reading.</p>
                 </div>
-                <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+15 XP</Badge>
+                <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+5 XP</Badge>
               </div>
 
               <div className="flex items-center gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 p-2.5 text-2xs text-muted-fg">

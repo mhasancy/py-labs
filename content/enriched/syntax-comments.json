@@ -1,7 +1,7 @@
 {
   "lesson_id": "syntax-comments",
   "module_id": "basics",
-  "title": "Python Syntax, Indentation & Comments: Writing Clean Code",
+  "title": "Syntax, Indentation & Comments",
   "enriched_content": {
     "learning_objectives": [
       "Master Python's statement grammar, line-oriented execution model, and delimiter conventions.",

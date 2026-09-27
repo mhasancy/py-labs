@@ -1,7 +1,7 @@
 {
   "lesson_id": "what-is-python",
   "module_id": "basics",
-  "title": "What is Python and Why Learn It?",
+  "title": "What is Python?",
   "enriched_content": {
     "learning_objectives": [
       "Understand the origins, architectural design philosophy, and core tenets of Python (The Zen of Python).",

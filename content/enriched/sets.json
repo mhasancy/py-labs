@@ -1,7 +1,7 @@
 {
   "id": "sets",
-  "title": "Sets: Unordered Collections and Uniqueness",
-  "summary": "Harness hash-based set theory: deduplication, union, intersection, symmetric difference, and blazing-fast membership testing.",
+  "title": "Set Creation & Deduplication",
+  "summary": "Eliminate duplicate items, enforce element uniqueness, and achieve fast O(1) membership checks.",
   "module": "Module 4: Dictionaries & Sets",
   "moduleId": "dictionaries-sets",
   "estimatedMinutes": 20,

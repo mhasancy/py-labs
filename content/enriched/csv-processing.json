@@ -1,6 +1,6 @@
 {
   "id": "csv-processing",
-  "title": "CSV Processing: Reading, Writing, and Parsing Comma-Separated Values",
+  "title": "CSV Data Ingestion & Export",
   "module": "files-data",
   "order": 3,
   "readingTime": 25,
@@ -88,7 +88,7 @@
       ]
     }
   ],
-  "summary": "Python's csv module delivers high-performance, RFC 4180-compliant processing of tabular data. While naive string splitting fails on quoted commas and multi-line fields, csv.reader and csv.writer handle escaping transparently. csv.DictReader and csv.DictWriter provide schema-resilient mapping by binding rows directly to column header dictionaries. When writing CSV files, always specify newline='' on open() to prevent double carriage-return artifacts across Windows platforms. Because all CSV values arrive as strings, production data pipelines must enforce explicit type coercion and null-handling routines.",
+  "summary": "Parse, filter, and write tabular comma-separated records using csv.reader and csv.DictReader.",
   "keyTakeaways": [
     "Never use line.split(',') to parse CSV; always use the standard csv module.",
     "csv.DictReader maps rows directly to dictionaries keyed by header names, preventing column-order bugs.",

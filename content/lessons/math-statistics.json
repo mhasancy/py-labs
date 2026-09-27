@@ -1,6 +1,6 @@
 {
   "id": "math-statistics",
-  "title": "Math & Statistics: math module, statistics.mean(), median(), stdev()",
+  "title": "Math & Statistical Computations",
   "module": "stdlib-tools",
   "order": 6,
   "readingTime": 30,
@@ -76,7 +76,7 @@
       ]
     }
   ],
-  "summary": "Numerical computation in Python demands awareness of floating-point boundaries. By utilizing math.isclose() for float comparisons, decimal.Decimal for monetary calculations, the math module for foundational formulas, and the statistics module for data analysis, you can build accurate and resilient numerical software.",
+  "summary": "Perform precision math operations, analyze datasets with mean and median, and calculate variance.",
   "keyTakeaways": [
     "Never compare floating-point numbers with ==; use math.isclose(a, b).",
     "Use decimal.Decimal constructed from strings for financial and banking calculations.",

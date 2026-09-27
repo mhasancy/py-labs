@@ -1,6 +1,6 @@
 {
   "id": "dunder-methods",
-  "title": "Dunder Methods: __str__, __repr__, __len__, and Operator Overloading",
+  "title": "Special Dunder Methods",
   "module": "oop",
   "order": 6,
   "readingTime": 30,
@@ -76,7 +76,7 @@
       ]
     }
   ],
-  "summary": "Python's Data Model protocols empower user-defined classes to integrate natively with language syntax and built-in operations. By mastering __repr__, __str__, __len__, and operator overloading with NotImplemented, you create intuitive, expressive, and robust domain objects.",
+  "summary": "Implement Pythonic operator overloading, developer string representations with __repr__, and length checks.",
   "keyTakeaways": [
     "Dunder methods hook your classes into Python's native syntactic operators and built-in functions.",
     "Always implement __repr__ first: it serves as the foundation for debugging and the fallback for str().",

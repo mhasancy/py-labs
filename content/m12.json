@@ -7,8 +7,8 @@
   "lessons": [
     {
       "id": "project-guessing-game",
-      "title": "Project: Number Guessing Game - Random Numbers and User Input",
-      "summary": "Build a number guessing game that gives feedback and counts each attempt.",
+      "title": "Project: Number Guessing Game",
+      "summary": "Build an interactive terminal guessing challenge tracking player attempts and directional feedback.",
       "minutes": 35,
       "blocks": [
         {
@@ -376,8 +376,8 @@
     },
     {
       "id": "project-tip-calculator",
-      "title": "Project: Tip & Bill Splitter - Calculations and Formatting",
-      "summary": "Build a bill splitter with functions, rounded money, and an aligned results table.",
+      "title": "Project: Tip & Bill Splitter",
+      "summary": "Calculate meal taxes, tips, and equal per-person shares with clean currency rounding.",
       "minutes": 35,
       "blocks": [
         {
@@ -749,8 +749,8 @@
     },
     {
       "id": "project-todo-list",
-      "title": "Project: To-Do List Manager - Lists, Dictionaries, and File I/O",
-      "summary": "Build a small task manager with classes that add, complete, remove, and report tasks.",
+      "title": "Project: To-Do Task Manager",
+      "summary": "Create an interactive task organizer supporting task prioritization, completion toggles, and JSON persistence.",
       "minutes": 20,
       "blocks": [
         {
@@ -1081,8 +1081,8 @@
     },
     {
       "id": "project-word-stats",
-      "title": "Project: Text Word Statistics - String Methods and Counting",
-      "summary": "Build a text tool that counts lines and words, finds a longest word, and ranks frequencies.",
+      "title": "Project: Text Word Statistics",
+      "summary": "Analyze document complexity, calculate word frequencies, and rank vocabulary usage.",
       "minutes": 20,
       "blocks": [
         {
@@ -1413,8 +1413,8 @@
     },
     {
       "id": "project-caesar-cipher",
-      "title": "Project: Caesar Cipher - Character Encoding and Cryptography Basics",
-      "summary": "Build a classic cryptographic encryption and decryption engine using modular arithmetic, ASCII manipulation with ord and chr, and case preservation.",
+      "title": "Project: Caesar Cipher Engine",
+      "summary": "Encrypt and decrypt messages using modular ASCII rotation while preserving casing and punctuation.",
       "minutes": 20,
       "blocks": [
         {
@@ -1711,8 +1711,8 @@
     },
     {
       "id": "project-credit-card",
-      "title": "Project: Credit Card Validator (Luhn) - Algorithm Implementation",
-      "summary": "Build an authentic financial checksum validator using the Luhn Algorithm: string cleaning, digit doubling, modular checksum verification, and issuer identification.",
+      "title": "Project: Credit Card Validator",
+      "summary": "Implement the Luhn checksum algorithm to validate card numbers and identify payment network issuers.",
       "minutes": 20,
       "blocks": [
         {
@@ -2009,8 +2009,8 @@
     },
     {
       "id": "project-bank-account",
-      "title": "Project: OOP Bank Account - Classes, Encapsulation, and Methods",
-      "summary": "Architect a production banking domain model: account encapsulation, transaction ledger auditing, withdrawal validation, and interest calculation.",
+      "title": "Project: OOP Bank Account System",
+      "summary": "Architect an object-oriented account model with transaction ledgers, balance guards, and deposit audits.",
       "minutes": 20,
       "blocks": [
         {
@@ -2307,8 +2307,8 @@
     },
     {
       "id": "project-log-analyzer",
-      "title": "Project: Web Server Log Analyzer - File Parsing and Statistics",
-      "summary": "Build a command-line server log processor: parsing Nginx/Apache access logs with regex, computing HTTP error rates, and identifying top client IPs.",
+      "title": "Project: Server Log Analyzer",
+      "summary": "Parse HTTP server access logs with regex to compute error rates and identify top client traffic.",
       "minutes": 20,
       "blocks": [
         {
@@ -2605,8 +2605,8 @@
     },
     {
       "id": "project-password-generator",
-      "title": "Project: Password Generator - Random Strings and Security",
-      "summary": "Build a secure credential generator: character pools (letters, digits, symbols), using the secrets module for cryptographic randomness, and entropy verification.",
+      "title": "Project: Secure Password Generator",
+      "summary": "Generate high-entropy cryptographic passwords with custom symbol pools and strength scoring.",
       "minutes": 20,
       "blocks": [
         {
@@ -2903,8 +2903,8 @@
     },
     {
       "id": "project-expense-tracker",
-      "title": "Project: Personal Expense Tracker - Data Management and Reporting",
-      "summary": "Build a modular personal finance manager: category classification, expense records, running budgets, category summaries, and formatted expense reports.",
+      "title": "Project: Personal Expense Tracker",
+      "summary": "Build a budget management CLI with expense categorizations, summary aggregations, and monthly ledger exports.",
       "minutes": 20,
       "blocks": [
         {

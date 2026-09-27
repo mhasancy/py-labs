@@ -1,7 +1,7 @@
 {
   "lesson_id": "while-break-continue",
   "module_id": "flow",
-  "title": "Indefinite Loops: while, break, continue & Loop Control",
+  "title": "Indefinite Loops & Loop Control",
   "enriched_content": {
     "learning_objectives": [
       "Construct robust indefinite repetition structures using while condition: with mathematically guaranteed termination invariants.",

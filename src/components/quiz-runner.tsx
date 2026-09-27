@@ -70,7 +70,7 @@ export function QuizRunner({
         setPicked({});
         setIndex(0);
         setResult(null);
-        setSecondsLeft(response.data.questions.length * 30);
+        setSecondsLeft(response.data.questions.length * 15);
       } else setMessage(response.message);
     } catch {
       setMessage("Could not start the assessment. Check your connection and retry.");
@@ -117,8 +117,8 @@ export function QuizRunner({
       clearActiveTimerBar();
       return;
     }
-    // Cap at 3 minutes (180s) max for development
-    const totalSeconds = Math.min(attempt.questions.length * 30, 180);
+    // 15 seconds per question for assessment countdown and dev cap
+    const totalSeconds = attempt.questions.length * 15;
     // The countdown anchors on this device's monotonic clock, not on
     // expiresAt − Date.now(): a device clock running ahead of the server by
     // more than the quiz budget must never display an instant-expiry countdown
@@ -221,7 +221,7 @@ export function QuizRunner({
       {!attempt ? (
         <Card className="space-y-3 p-6 text-center" data-testid="quiz-start">
           <h2 className="text-xl font-semibold">{title}</h2>
-          <p>{questions.length} questions. You have 30 seconds per question. Answers and explanations appear after final submission.</p>
+          <p>{questions.length} questions. You have 15 seconds per question. Answers and explanations appear after final submission.</p>
           <p className="text-xs text-muted-fg">
             Scoring: <span className="font-medium text-good">+2 XP correct</span>,{" "}
             <span className="font-medium text-bad">-2 XP incorrect</span>,{" "}

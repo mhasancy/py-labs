@@ -1,7 +1,7 @@
 {
   "id": "functions",
-  "title": "Functions: Definition, Parameters, Return Values, and Scope",
-  "summary": "Master modular programming: define reusable functions, understand parameters vs arguments, return values vs printing, and docstrings.",
+  "title": "Functions & Modular Code",
+  "summary": "Package reusable logic with def, pass parameters, return values, and document with docstrings.",
   "module": "functions",
   "moduleId": "functions",
   "estimatedMinutes": 15,

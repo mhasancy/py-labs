@@ -1,7 +1,7 @@
 {
   "lesson_id": "dict-methods",
   "module_id": "dictionaries-sets",
-  "title": "Dictionary Methods & Merging: keys(), values(), items(), get()",
+  "title": "Dictionary Methods & Key Merging",
   "enriched_content": {
     "learning_objectives": [
       "Apply modern PEP 584 dictionary merge (|) and update (|=) operators, understanding conflict resolution and operand precedence.",

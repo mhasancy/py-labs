@@ -1,9 +1,9 @@
 {
   "id": "project-todo-list",
-  "title": "Project: To-Do List Manager - Lists, Dictionaries, and File I/O",
+  "title": "Project: To-Do Task Manager",
   "module": "projects",
   "moduleId": "projects",
-  "summary": "Build a small task manager with classes that add, complete, remove, and report tasks.",
+  "summary": "Create an interactive task organizer supporting task prioritization, completion toggles, and JSON persistence.",
   "minutes": 25,
   "references": [
     "list-append",

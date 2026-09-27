@@ -291,7 +291,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2.5">
                     <span className="text-3xs uppercase font-bold tracking-wider text-muted-fg block">Time Budget</span>
-                    <span className="font-semibold text-fg">30 sec / question</span>
+                    <span className="font-semibold text-fg">15 sec / question</span>
                   </div>
                   <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2.5">
                     <span className="text-3xs uppercase font-bold tracking-wider text-muted-fg block">Prerequisite</span>
@@ -322,7 +322,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                 </p>
 
                 <p className="text-2xs text-muted-fg bg-bg-subtle/50 rounded-lg p-2.5 border border-border/50">
-                  <strong className="text-fg">Auto-Submit:</strong> Quizzes automatically lock and grade on the server when the per-question countdown (30 seconds each) expires.
+                  <strong className="text-fg">Auto-Submit:</strong> Quizzes automatically lock and grade on the server when the per-question countdown (15 seconds each) expires.
                 </p>
               </div>
 
@@ -621,8 +621,8 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                 </div>
                 <div className="space-y-1.5 text-muted-fg">
                   <div className="flex justify-between items-center">
-                    <span>Lesson Reading:</span>
-                    <span className="font-semibold text-good tabular-nums">+1 XP / min</span>
+                    <span>Lesson Completion:</span>
+                    <span className="font-semibold text-good tabular-nums">+5 XP (+10 for projects)</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span>Cheat Sheet Study ({studyTimeLabel(CHEAT_SHEET_SECONDS)}):</span>

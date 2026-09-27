@@ -1,9 +1,9 @@
 {
   "id": "project-expense-tracker",
-  "title": "Project: Personal Expense Tracker - Data Management and Reporting",
+  "title": "Project: Personal Expense Tracker",
   "module": "projects",
   "moduleId": "projects",
-  "summary": "Build a modular personal finance manager: category classification, expense records, running budgets, category summaries, and formatted expense reports.",
+  "summary": "Build a budget management CLI with expense categorizations, summary aggregations, and monthly ledger exports.",
   "minutes": 35,
   "references": [],
   "exercise": {

@@ -1,6 +1,6 @@
 {
   "id": "itertools-tools",
-  "title": "itertools Power Tools: chain(), cycle(), islice(), groupby()",
+  "title": "Itertools Stream Combinators",
   "module": "protocols-advanced",
   "order": 4,
   "readingTime": 30,
@@ -75,7 +75,7 @@
       ]
     }
   ],
-  "summary": "The itertools module provides an essential toolkit for high-performance iteration in Python. By leveraging infinite generators (count, cycle), lazy slicing (islice), batch flattening (chain.from_iterable), consecutive grouping (groupby), and combinatoric generation, you can build elegant, C-speed streaming architectures.",
+  "summary": "Combine, slice, group, and cycle infinite or large data streams with zero memory duplication.",
   "keyTakeaways": [
     "Itertools functions run at compiled C speed inside CPython without Python loop overhead.",
     "count, cycle, and repeat generate infinite sequences that can be bounded with islice.",

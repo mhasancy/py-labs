@@ -78,6 +78,9 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
   const realWorld = (lessonData as any).real_world_examples || enriched.real_world_examples || [];
   const practiceTasks = (lessonData as any).practice_tasks || enriched.practice_tasks || [];
   const caseStudy = enriched.industry_case_study;
+  const guidedExercises = enriched.exercises || [];
+  const quizBooster = (lessonData as any).additional_quiz_questions || enriched.additional_quiz_questions || [];
+  const faqList = (lessonData as any).faq || enriched.faq || [];
 
   // --- Interactive UX State ---
   const [activeSection, setActiveSection] = useState<string>("foundations");
@@ -88,11 +91,27 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
   const [activeDimension, setActiveDimension] = useState<number>(0);
   const [systemFilter, setSystemFilter] = useState<number | "all">("all");
   const [revealedSolutions, setRevealedSolutions] = useState<Record<number, boolean>>({});
+  const [revealedExerciseSolutions, setRevealedExerciseSolutions] = useState<Record<number, boolean>>({});
+  const [revealedHints, setRevealedHints] = useState<Record<number, boolean>>({});
+  const [selectedQuizAnswers, setSelectedQuizAnswers] = useState<Record<number, number>>({});
+  const [activeQuizIndex, setActiveQuizIndex] = useState<number>(0);
   const [copiedSnippet, setCopiedSnippet] = useState<string | null>(null);
   const [isNavHidden, setIsNavHidden] = useState<boolean>(false);
 
   const toggleSolution = (idx: number) => {
     setRevealedSolutions((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+
+  const toggleExerciseSolution = (idx: number) => {
+    setRevealedExerciseSolutions((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+
+  const toggleHint = (idx: number) => {
+    setRevealedHints((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+
+  const handleSelectQuizAnswer = (qIdx: number, optIdx: number) => {
+    setSelectedQuizAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
   };
 
   // Pending "Copied!" confirmation timer; cleared on unmount so a settled
@@ -118,8 +137,10 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
       "pitfalls",
       "real-world",
       "case-study",
+      ...(guidedExercises.length ? ["guided-exercises"] : []),
       "practice-tasks",
       "key-takeaways",
+      ...(quizBooster.length ? ["quiz-booster"] : []),
       "study-guide",
     ];
 
@@ -165,7 +186,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
       window.removeEventListener("scroll", handleScroll);
       observer?.disconnect();
     };
-  }, []);
+  }, [guidedExercises.length, quizBooster.length]);
 
   // Only confirm "Copied!" after the clipboard write actually resolves, so the
   // control never announces a false success.
@@ -212,8 +233,10 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
     { id: "pitfalls", label: "Pitfalls" },
     { id: "real-world", label: "Real-World" },
     { id: "case-study", label: "Case Study" },
+    ...(guidedExercises.length ? [{ id: "guided-exercises", label: "Labs" }] : []),
     { id: "practice-tasks", label: "Tasks" },
     { id: "key-takeaways", label: "Takeaways" },
+    ...(quizBooster.length ? [{ id: "quiz-booster", label: "Quiz Booster" }] : []),
     { id: "study-guide", label: "Guide" },
   ];
 
@@ -2224,12 +2247,219 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
       ) : null}
 
       {/* -------------------------------------------------------------
-          12 / PRACTICE TASKS: 2 Open-Ended Coding Challenges
+          12 / GUIDED MINI-EXERCISES (3 Hands-On Labs from JSON)
+      ------------------------------------------------------------- */}
+      {guidedExercises.length > 0 ? (
+        <section id="guided-exercises" className="space-y-6 scroll-mt-28">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+            <Sparkles size={14} />
+            <span>12 / Guided Hands-on Labs</span>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                Step-by-Step Guided Coding Labs
+              </h2>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                <Sparkles size={12} />
+                3 Structured Challenges
+              </span>
+            </div>
+            <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+              Work through these guided challenges to reinforce your foundational Python skills. Follow the instructions, use hints if you get stuck, and compare your solution with the reference code:
+            </p>
+          </div>
+
+          <div className="space-y-8">
+            {guidedExercises.map((ex: any, idx: number) => {
+              const isSolutionRevealed = Boolean(revealedExerciseSolutions[idx]);
+              const areHintsRevealed = Boolean(revealedHints[idx]);
+              const tierBadge =
+                idx === 0
+                  ? { label: "Level 1 (Foundation)", dot: "bg-emerald-500", text: "text-emerald-700 dark:text-emerald-400", border: "border-emerald-500/25", bg: "bg-emerald-500/10" }
+                  : idx === 1
+                  ? { label: "Level 2 (Building Up)", dot: "bg-amber-500", text: "text-amber-700 dark:text-amber-400", border: "border-amber-500/25", bg: "bg-amber-500/10" }
+                  : { label: "Level 3 (Mastery Lab)", dot: "bg-rose-500", text: "text-rose-700 dark:text-rose-400", border: "border-rose-500/25", bg: "bg-rose-500/10" };
+
+              return (
+                <div
+                  key={idx}
+                  className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs"
+                >
+                  {/* Lab Header */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${tierBadge.bg} ${tierBadge.text} border ${tierBadge.border}`}>
+                          <span className={`h-2 w-2 rounded-full ${tierBadge.dot} shrink-0`} aria-hidden="true" />
+                          <span>{tierBadge.label}</span>
+                        </span>
+                        {ex.type ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-bg-subtle text-muted-fg border border-border">
+                            {ex.type}
+                          </span>
+                        ) : null}
+                      </div>
+                      <h3 className="text-lg sm:text-xl font-bold text-foreground">
+                        {ex.title}
+                      </h3>
+                    </div>
+                    {ex.xp_reward ? (
+                      <Badge tone="primary" className="text-xs font-mono">
+                        +{ex.xp_reward} XP REWARD
+                      </Badge>
+                    ) : null}
+                  </div>
+
+                  {/* Instructions */}
+                  <div className="rounded-2xl border border-border bg-bg-subtle/50 p-4 sm:p-5 space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
+                      <HelpCircle size={14} className="text-primary" /> Instructions &amp; Goal
+                    </span>
+                    <p className="text-sm text-foreground/90 leading-relaxed font-medium">
+                      {ex.instructions}
+                    </p>
+                  </div>
+
+                  {/* Expandable Hints */}
+                  {ex.hints?.length ? (
+                    <div className="space-y-2">
+                      <button
+                        type="button"
+                        onClick={() => toggleHint(idx)}
+                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 transition-all cursor-pointer ${focusRing}`}
+                      >
+                        <Lightbulb size={13} className="text-amber-500" />
+                        <span>
+                          {areHintsRevealed ? "Hide Hints" : `Need a hint? (${ex.hints.length} available)`}
+                        </span>
+                      </button>
+
+                      {areHintsRevealed && (
+                        <div className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4 space-y-2 text-xs sm:text-sm">
+                          <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                            Helpful Clues:
+                          </span>
+                          <ul className="space-y-1.5 list-disc pl-5 text-foreground/85">
+                            {ex.hints.map((hint: string, hIdx: number) => (
+                              <li key={hIdx} className="leading-relaxed">
+                                {renderCodePills(hint)}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  ) : null}
+
+                  {/* Runnable Starter Code */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs text-muted-fg">
+                      <span className="font-bold uppercase tracking-wider flex items-center gap-1.5">
+                        <Terminal size={14} className="text-primary" /> Interactive Workspace
+                      </span>
+                      <span className="text-2xs text-muted-fg">Edit &amp; click &ldquo;Run Code&rdquo; to test</span>
+                    </div>
+                    <CodeCard
+                      code={ex.starter_code}
+                      caption={`${ex.title.toLowerCase().replace(/[^a-z0-9]+/g, "_")}.py`}
+                      runnable={true}
+                    />
+                  </div>
+
+                  {/* Model Solution Toggle */}
+                  {ex.solution ? (
+                    <div className="space-y-3 pt-1 border-t border-border/60">
+                      <div className="flex items-center justify-between">
+                        <button
+                          type="button"
+                          onClick={() => toggleExerciseSolution(idx)}
+                          className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-border bg-bg-subtle/80 hover:bg-card text-xs font-semibold text-foreground transition-all cursor-pointer ${focusRing}`}
+                        >
+                          {isSolutionRevealed ? (
+                            <>
+                              <EyeOff size={13} className="text-muted-fg" />
+                              <span>Hide Reference Solution</span>
+                            </>
+                          ) : (
+                            <>
+                              <Eye size={13} className="text-primary" />
+                              <span>Reveal Reference Solution</span>
+                            </>
+                          )}
+                        </button>
+                        {isSolutionRevealed && (
+                          <span className="text-2xs text-muted-fg">
+                            Compare your approach with the verified solution
+                          </span>
+                        )}
+                      </div>
+
+                      {isSolutionRevealed && (
+                        <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-4 sm:p-5 space-y-3">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                              <CheckCircle2 size={14} /> Verified Reference Solution
+                            </span>
+                            <button
+                              type="button"
+                              aria-label="Copy solution code"
+                              onClick={() => handleCopy(ex.solution || "", `ex-sol-${idx}`)}
+                              className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-bg-subtle transition-colors ${focusRing}`}
+                            >
+                              {copiedSnippet === `ex-sol-${idx}` ? (
+                                <>
+                                  <Check size={12} className="text-good" />
+                                  <span>Copied!</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy size={12} />
+                                  <span>Copy code</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                          <CodeCard
+                            code={ex.solution}
+                            caption={`${ex.title.toLowerCase().replace(/[^a-z0-9]+/g, "_")}_solution.py`}
+                            runnable={true}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  ) : null}
+
+                  {/* Common Mistakes */}
+                  {ex.common_mistakes?.length ? (
+                    <div className="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-4 space-y-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+                        <AlertTriangle size={14} /> Common Pitfalls for This Lab:
+                      </span>
+                      <ul className="space-y-1 list-disc pl-5 text-xs text-foreground/85">
+                        {ex.common_mistakes.map((mistake: string, mIdx: number) => (
+                          <li key={mIdx} className="leading-relaxed">
+                            {renderCodePills(mistake)}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+
+      {/* -------------------------------------------------------------
+          13 / PRACTICE TASKS: 2 Open-Ended Coding Challenges
       ------------------------------------------------------------- */}
       <section id="practice-tasks" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
           <Terminal size={14} />
-          <span>12 / Practice Tasks</span>
+          <span>13 / Practice Tasks</span>
         </div>
 
         <div className="space-y-3">
@@ -2384,12 +2614,12 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
       </section>
 
       {/* -------------------------------------------------------------
-          13 / KEY TAKEAWAYS (Concept Review Checklist)
+          14 / KEY TAKEAWAYS (Concept Review Checklist)
       ------------------------------------------------------------- */}
       <section id="key-takeaways" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
           <CheckCircle2 size={14} />
-          <span>13 / Key Takeaways</span>
+          <span>14 / Key Takeaways</span>
         </div>
 
         <div className="space-y-3">
@@ -2414,14 +2644,215 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
       </section>
 
       {/* -------------------------------------------------------------
-          14 / LESSON FOOTNOTE, TIPS & REFERENCE HUB
+          15 / SELF-CHECK KNOWLEDGE QUIZ BOOSTER (7 Questions from JSON)
+      ------------------------------------------------------------- */}
+      {quizBooster.length > 0 ? (
+        <section id="quiz-booster" className="space-y-6 scroll-mt-28">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+            <HelpCircle size={14} />
+            <span>Interactive Knowledge Check</span>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                Self-Check Concept Booster
+              </h2>
+              <span className="text-xs font-mono px-3 py-1 rounded-full bg-primary/10 border border-primary/25 text-primary font-bold">
+                {Object.keys(selectedQuizAnswers).length} / {quizBooster.length} Answered
+              </span>
+            </div>
+            <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+              Test your understanding with these practice questions before moving to the scored exam. Select an answer to reveal instant feedback and detailed explanations:
+            </p>
+          </div>
+
+          {/* Stepper Tabs Bar for Questions */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+            {quizBooster.map((item: any, qIdx: number) => {
+              const hasAnswered = selectedQuizAnswers[qIdx] !== undefined;
+              const isCorrect = hasAnswered && selectedQuizAnswers[qIdx] === item.answer;
+              const isActive = activeQuizIndex === qIdx;
+
+              return (
+                <button
+                  key={qIdx}
+                  type="button"
+                  onClick={() => setActiveQuizIndex(qIdx)}
+                  className={`shrink-0 px-3.5 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${focusRing} ${
+                    isActive
+                      ? "border-primary bg-primary text-primary-fg shadow-xs"
+                      : hasAnswered
+                      ? isCorrect
+                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                        : "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                      : "border-border bg-card text-muted-fg hover:text-foreground"
+                  }`}
+                >
+                  Q{qIdx + 1}
+                  {hasAnswered && (isCorrect ? " ✓" : " ✗")}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Active Question Card */}
+          {(() => {
+            const currentQ = quizBooster[activeQuizIndex];
+            if (!currentQ) return null;
+            const selectedOpt = selectedQuizAnswers[activeQuizIndex];
+            const hasAnswered = selectedOpt !== undefined;
+            const isCorrect = hasAnswered && selectedOpt === currentQ.answer;
+
+            // Split prompt by <pre> tag if present
+            const preMatch = currentQ.q.match(/^(.*?)<pre>([\s\S]*?)<\/pre>$/);
+            const promptText = preMatch ? preMatch[1] : currentQ.q;
+            const promptCode = preMatch ? preMatch[2] : null;
+
+            return (
+              <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+                {/* Question Header */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-primary/10 text-primary font-mono text-xs font-bold border border-primary/25">
+                      {activeQuizIndex + 1}
+                    </span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+                      Question {activeQuizIndex + 1} of {quizBooster.length}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {currentQ.difficulty && (
+                      <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-bg-subtle text-muted-fg border border-border capitalize">
+                        {currentQ.difficulty}
+                      </span>
+                    )}
+                    {currentQ.kind && (
+                      <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 capitalize">
+                        {currentQ.kind.replace(/-/g, " ")}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Prompt */}
+                <div className="space-y-3">
+                  <h3 className="text-base sm:text-lg font-bold text-foreground leading-snug">
+                    {promptText}
+                  </h3>
+                  {promptCode ? (
+                    <div className="rounded-xl border border-border bg-bg-subtle p-3.5 font-mono text-xs text-foreground overflow-x-auto leading-relaxed">
+                      {promptCode}
+                    </div>
+                  ) : null}
+                </div>
+
+                {/* Options List */}
+                <div className="grid grid-cols-1 gap-2.5">
+                  {currentQ.options.map((opt: string, optIdx: number) => {
+                    const isSelected = selectedOpt === optIdx;
+                    const isTargetCorrect = optIdx === currentQ.answer;
+
+                    let btnClass = "border-border bg-bg-subtle/50 hover:bg-card hover:border-primary/40 text-foreground";
+                    if (hasAnswered) {
+                      if (isSelected) {
+                        btnClass = isCorrect
+                          ? "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold ring-2 ring-emerald-500/30"
+                          : "border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300 font-bold ring-2 ring-rose-500/30";
+                      } else if (isTargetCorrect) {
+                        btnClass = "border-emerald-500/70 bg-emerald-500/5 text-emerald-700 dark:text-emerald-300 font-semibold";
+                      } else {
+                        btnClass = "border-border/50 bg-bg-subtle/20 text-muted-fg opacity-60";
+                      }
+                    }
+
+                    return (
+                      <button
+                        key={optIdx}
+                        type="button"
+                        onClick={() => handleSelectQuizAnswer(activeQuizIndex, optIdx)}
+                        className={`flex items-start gap-3 p-3.5 sm:p-4 rounded-2xl border text-left text-xs sm:text-sm transition-all cursor-pointer ${focusRing} ${btnClass}`}
+                      >
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-card font-mono text-xs font-bold">
+                          {String.fromCharCode(65 + optIdx)}
+                        </span>
+                        <span className="pt-0.5 leading-relaxed flex-1">
+                          {renderCodePills(opt)}
+                        </span>
+                        {hasAnswered && isSelected && (
+                          <span className="shrink-0 mt-0.5">
+                            {isCorrect ? (
+                              <CheckCircle2 size={16} className="text-emerald-500" />
+                            ) : (
+                              <XCircle size={16} className="text-rose-500" />
+                            )}
+                          </span>
+                        )}
+                        {hasAnswered && !isSelected && isTargetCorrect && (
+                          <span className="shrink-0 mt-0.5 text-2xs font-bold text-emerald-600 dark:text-emerald-400">
+                            (Correct Answer)
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Explanation Callout */}
+                {hasAnswered && (
+                  <div
+                    className={`rounded-2xl border p-4 sm:p-5 space-y-2 transition-all ${
+                      isCorrect
+                        ? "border-emerald-500/30 bg-emerald-500/5 text-emerald-800 dark:text-emerald-200"
+                        : "border-primary/25 bg-primary/5 text-foreground"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 font-bold text-xs uppercase tracking-wider">
+                      <Lightbulb size={14} className="text-primary" />
+                      <span>{isCorrect ? "Correct! Explanation:" : "Concept Explanation:"}</span>
+                    </div>
+                    <p className="text-xs sm:text-sm leading-relaxed">
+                      {renderCodePills(currentQ.explain)}
+                    </p>
+                  </div>
+                )}
+
+                {/* Navigation Footer */}
+                <div className="flex items-center justify-between border-t border-border/70 pt-4">
+                  <button
+                    type="button"
+                    disabled={activeQuizIndex === 0}
+                    onClick={() => setActiveQuizIndex((prev) => Math.max(0, prev - 1))}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-foreground transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${focusRing}`}
+                  >
+                    ← Previous
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={activeQuizIndex === quizBooster.length - 1}
+                    onClick={() => setActiveQuizIndex((prev) => Math.min(quizBooster.length - 1, prev + 1))}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-primary/30 bg-primary/10 text-xs font-bold text-primary hover:bg-primary/15 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${focusRing}`}
+                  >
+                    Next Question →
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
+        </section>
+      ) : null}
+
+      {/* -------------------------------------------------------------
+          16 / LESSON FOOTNOTE, TIPS & REFERENCE HUB
       ------------------------------------------------------------- */}
       <section id="study-guide" className="space-y-6 pt-8 border-t border-border/80 scroll-mt-28">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
               <Compass size={14} />
-              <span>14 / Study Guide &amp; References</span>
+              <span>16 / Study Guide &amp; References</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
               How to Excel in This Lesson &amp; Beyond
@@ -2493,6 +2924,42 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
         </div>
+
+        {/* Topic-Specific Frequently Asked Questions (from Lesson JSON) */}
+        {faqList.length > 0 ? (
+          <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+              <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
+                <HelpCircle size={16} className="text-primary" />
+                <span>Frequently Asked Questions &amp; Concept Deep Dive</span>
+              </div>
+              <span className="text-xs text-muted-fg font-mono">Expert Answers</span>
+            </div>
+            <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+              Common architectural questions and nuances learners encounter when exploring this topic:
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {faqList.map((item: any, fIdx: number) => (
+                <div
+                  key={fIdx}
+                  className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 space-y-3 shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between"
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/25 mt-0.5">
+                      <HelpCircle size={15} />
+                    </div>
+                    <span className="text-xs sm:text-sm font-bold text-foreground leading-snug">
+                      {item.question}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-muted-fg leading-relaxed pl-10">
+                    {renderCodePills(item.answer)}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
 
         {/* Curated Google Search Cards */}
         <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-7 space-y-4 shadow-xs">

@@ -1,6 +1,6 @@
 {
   "id": "errors-exceptions",
-  "title": "Errors & Exceptions: Syntax Errors vs Runtime Exceptions",
+  "title": "Syntax Errors vs Runtime Exceptions",
   "module": "next-steps",
   "order": 1,
   "readingTime": 25,
@@ -88,7 +88,7 @@
       ]
     }
   ],
-  "summary": "Exception handling in Python provides structured control flow for detecting, intercepting, and resolving runtime anomalies. Exceptions are first-class class instances organized in a single-inheritance hierarchy under BaseException and Exception, where matching is governed by issubclass(). The complete try/except/else/finally construct enables narrow error trapping in try, error recovery in except, success-only actions in else, and guaranteed resource cleanup in finally. Custom domain exceptions should inherit from Exception and encapsulate structured recovery context.",
+  "summary": "Distinguish compile-time parser errors from runtime crashes and interpret traceback callstacks.",
   "keyTakeaways": [
     "SyntaxError occurs at compile time; runtime exceptions occur while evaluating bytecode.",
     "All standard application exceptions inherit from Exception, which inherits from BaseException.",

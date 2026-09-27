@@ -25,6 +25,97 @@ Template:
 
 ---
 
+## 2026-09-28 — Curriculum Clean Titles and Non-Redundant Subtitles Overhaul
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Clean up messy and duplicate titles and subtitles across all 72 lessons on the `/course` page (`http://localhost:3000/course`) per user-confirmed mapping. Keep titles unique and focused, and subtitles descriptive without repeating title words, method dumps, or redundant prefixes.
+- **Files changed:** `content/m1.json` through `content/m12.json`, 72 files in `content/lessons/*.json`, 72 files in `content/enriched/*.json`, `data/curriculum/enriched/*.json`, `script/update-lesson-titles.ts`, `src/content/bundle.json`, `src/app/course/page.tsx`, `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:**
+  1. **Title Uniqueness & Polish:** Removed trailing method dumps (e.g. `upper(), lower(), split(), join()`, `keys(), values(), items(), get()`, `re.search(), re.match()`) and repetitive prefixes (`Function Arguments:`, `Project: ... - ...`) from lesson titles across all 12 modules. Titles are now concise, professional, and unique.
+  2. **Non-redundant Subtitles:** Rewrote subtitles into clear single sentences that explain the core learning outcome and concepts without repeating the exact words of the title.
+  3. **Pipeline Synchronization:** Synchronized `NEW_TITLES` in `script/update-lesson-titles.ts` so future pipeline executions will not overwrite the new titles with legacy ones. Recompiled `src/content/bundle.json` using `node script/content.mjs`.
+  4. **Course Page Presentation:** Added `line-clamp-2` to `{lesson.summary}` in `src/app/course/page.tsx` ensuring uniform, clean card layouts across all viewport sizes.
+- **Risks:** None — data structures, quizzes, exercises, progress identifiers, and route parameters remain unchanged.
+- **Rollback:** `git revert HEAD`.
+- **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) for 2026-09-28 typecheck (0 errors), lint (0 errors, 0 warnings), security tests (261/261 pass), and full vitest suite (826/826 pass).
+
+---
+
+## 2026-09-28 — Reconfigure Study Timers, Quiz Budgets, and Lesson/Project Completion Economy
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Reconfigure study timers, quiz countdown budgets, lesson reading durations, and completion XP awards according to user requirements:
+  1. Cheat Sheet Study: 2 min production target, 30s dev/testing cap, +3 XP award.
+  2. Documentation Study: 2 min production target, 30s dev/testing cap, +5 XP award.
+  3. Quizzes & Module Exams: 15s per question countdown budget (and dev cap).
+  4. Non-project lessons: Reduced listed time from 45m to 15m across 20 curriculum lessons, 30s dev study timer cap, +5 XP for regular lesson completion, and +10 XP for project completion.
+- **Files changed:** `src/lib/xp/contracts.ts`, `src/lib/xp/study-time.ts`, `src/lib/assessment.ts`, `src/lib/xp/service.ts`, `src/app/actions/learn.ts`, `src/components/quiz-runner.tsx`, `src/components/cheatsheet-timer.tsx`, `src/components/docs-client.tsx`, `src/components/lesson-client.tsx`, `src/app/xp/page.tsx`, `content/m1.json`, `content/m2.json`, `content/m3.json`, `content/m4.json`, 20 files in `content/lessons/*.json`, `src/content/bundle.json`, `tests/quiz-economy.test.ts`, `tests/study-time.test.ts`, `tests/db/queries/timer-xp.test.ts`, `tests/lesson-xp.test.ts`, `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:**
+  1. **Cheat Sheet & Docs Timers:** Updated `XP_VALUES.CHEAT_SHEET_TIMER = 3`, `XP_VALUES.CHEAT_SHEET_MINUTES = 2`, `XP_VALUES.DOCS_TIMER = 5`, `XP_VALUES.DOCS_MINUTES = 2` in `contracts.ts`.
+  2. **Study Timer Dev Cap:** Updated `DEFAULT_STUDY_TIMER_MAX_SECONDS = 30` in `study-time.ts`. Replaced hardcoded "3m target reached" in `cheatsheet-timer.tsx` with dynamic `studyTimeLabel(REQUIRED_SECONDS)`.
+  3. **Quiz Timing:** Updated `attemptDurationMs` in `assessment.ts` to `Math.max(1, questionCount) * 15_000` (15s per question) and `quiz-runner.tsx` countdown timer and instructional copy to 15 seconds per question. Updated documentation copy in `docs-client.tsx` to 15 sec / question.
+  4. **Lesson Reading Minutes:** Scaled 20 lessons previously listed at 45m down to 15m in `content/m1.json` through `m4.json` and their respective `content/lessons/*.json` files; regenerated `bundle.json`.
+  5. **Completion XP Economy:** Defined `lessonCompletionXp(lessonId)` awarding +10 XP for projects (`project-*`) and +5 XP for regular lessons. Updated `recordLessonCompletionXp`, `touchLesson`, `lesson-client.tsx`, and `src/app/xp/page.tsx`.
+- **Risks:** None — all assessments, quizzes, exercises, progress persistence, and answer-key security boundaries remain strictly enforced.
+- **Rollback:** `git revert HEAD`.
+- **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) for 2026-09-28 typecheck (0 errors), lint (0 errors, 0 warnings), security tests (261/261 pass), and full vitest suite (826/826 pass).
+
+---
+
+## 2026-09-28 — Enrich Lessons 1–3 with Guided Labs, Interactive Quiz Booster, and Topic FAQs
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Update the first 3 lessons (`what-is-python`, `first-program`, `syntax-comments`) to incorporate each lesson's 4 topic-specific FAQ questions, the 3 Guided Mini-Exercises (`enriched_content.exercises`), and the 7 Additional Multiple-Choice Questions (`additional_quiz_questions`, q11–q17) as an interactive Self-Check Knowledge Quiz Booster, while strictly isolating lesson-specific content.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx`, `src/app/lesson/[id]/first-program-view.tsx`, `src/app/lesson/[id]/syntax-comments-view.tsx`, `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:**
+  1. **Topic-Specific FAQs:** Integrated each lesson's dedicated FAQ questions (e.g. quotes, commas vs plus, flush, production logging in Lesson 2; 2 vs 4 spaces, comments vs docstrings, tab mixing, comment execution speed in Lesson 3; interpreted vs compiled, AI/ML popularity, Python 2 vs 3, CPython vs PyPy in Lesson 1) as a 2x2 grid inside Section 16 Study Guide, replacing generic filler.
+  2. **Guided Mini-Exercises:** Added Section 12 Guided Hands-on Labs containing 3 structured coding exercises (Level 1 Foundation, Level 2 Building Up, Level 3 Mastery Lab) with instructions, expandable hints, interactive CodeCard with runnable starter code, revealable reference solutions with copy buttons, and common mistakes callouts. Placed before the open-ended practice tasks.
+  3. **Interactive Quiz Booster:** Added Section 15 Self-Check Knowledge Quiz Booster with a stepper tabs bar (`Q1`–`Q7`), instant visual selection feedback (green border with checkmark for correct, red border with ✗ for incorrect), code block rendering, and full concept explanations. Placed immediately after Key Takeaways.
+  4. **Emoji Removal & SVG Replacement:** Replaced raw `🟢`, `🟡`, `🔴` emoji characters with styled SVG round indicator dots (`h-2 w-2 rounded-full bg-emerald-500 / bg-amber-500 / bg-rose-500`) with matching semantic background and border tones across all lesson views.
+  5. **Isolation:** Maintained strict topic isolation with zero leakage of lesson-specific content across lessons.
+  6. **Security:** Preserved guest answer-key boundary invariants. Verified all 261 security tests pass.
+- **Risks:** None — all assessments, quizzes, exercises, progress persistence, and answer-key security boundaries remain strictly enforced.
+- **Rollback:** `git revert HEAD`.
+- **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) for 2026-09-28 typecheck, lint, security tests (261/261 pass), and full vitest suite (825/825 pass).
+
+---
+
+## 2026-09-27 — Dedicated Bespoke UI for Lesson: Python Syntax, Indentation & Comments
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Build a dedicated, bespoke interactive lesson view for `/lesson/syntax-comments` ("Python Syntax, Indentation & Comments: Writing Clean Code") matching the layout, visual hierarchy, theme palettes, and interactive component standards of `/lesson/what-is-python` and `/lesson/first-program`.
+- **Files changed:** `src/app/lesson/[id]/syntax-comments-view.tsx` (created), `src/app/lesson/[id]/page.tsx` (routed `syntax-comments` to `SyntaxCommentsView`), `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** The user requested that `syntax-comments` receive the exact high-fidelity UI treatment of "What is Python" and "Your First Program" (origin history with Peter van Rossum's indentation proposal & ABC language lineage, nested room/outline mental model, side-by-side C/Java/JS braces vs Python significant whitespace contrast, beginner's jargon decoder, clickable interactive syntax inspector for `if is_authorized:` block, 4-stage CPython PyTokenizer indentation stack stepper and complete flow diagram, layout rules matrix with card/table toggle, 6 essential syntax recipes, 3 sequential worked walkthroughs, 6 common pitfalls with side-by-side bug/fix cards, 4 real-world systems, Dropbox 4M-line Python codebase case study, 2 open-ended practice tasks with revealable solutions, concept review checklist, curated search hub with PEP 8/257 links, and practice/quiz action bridge).
+- **Risks:** None — all assessments, quizzes, exercises, progress persistence, and answer-key security boundaries remain unchanged.
+- **Rollback:** `git revert HEAD`.
+- **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) for 2026-09-27 typecheck, lint, security tests (261/261 pass), and vitest suite (825/825 pass).
+
+---
+
+## 2026-09-27 — Dedicated Bespoke UI for Lesson: Your First Python Program
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Build a dedicated, bespoke interactive lesson view for `/lesson/first-program` ("Your First Python Program: Hello World and Beyond") matching the layout, visual hierarchy, theme palettes, and interactive component standards of `/lesson/what-is-python`.
+- **Files changed:** `src/app/lesson/[id]/first-program-view.tsx` (created), `src/app/lesson/[id]/page.tsx` (routed `first-program` to `FirstProgramView`), `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** The user requested that "Your First Program" receive the exact high-fidelity UI treatment of "What is Python" (origin history, postal dispatch mental model, side-by-side Java/C++ vs Python contrast, clickable interactive syntax inspector for `print()`, 4-stage CPython execution stepper and connected flow diagram, output formatting matrix with card/table toggle, essential syntax recipes, 3 sequential worked walkthroughs, 7 common pitfalls with side-by-side bug/fix cards, 4 real-world systems, Netflix Titus case study, open-ended practice tasks with revealable solutions, concept review checklist, curated search hub, and practice/quiz action bridge) while omitting global topics specific to Lesson 1 (such as broad industry dominance and generic study tips).
+- **Risks:** None — all assessments, quizzes, exercises, progress persistence, and answer-key security boundaries remain unchanged.
+- **Rollback:** `git revert HEAD`.
+- **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) for 2026-09-27 typecheck and security tests (261/261 pass).
+
+---
+
+## 2026-09-27 — Generalize Enriched Lesson View Across All 71 Lessons
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Unify the visual presentation, themes, color palettes, Lucide icons, sticky ScrollSpy navigation, tiered worked examples (Level 1 🟢, Level 2 🟡, Level 3 🔴), danger-styled common pitfalls, real-world systems, practice challenges with toggleable model solutions, key takeaways, and FAQ cards across all 71 other curriculum lessons to match `/lesson/what-is-python`.
+- **Files changed:** `content/lessons/*.json` (deduplicated 19 files with duplicate prerequisite headers), `script/content.mjs` (enriched content bundling and HTML sanitization), `src/content/index.ts` (EnrichedContent types), `src/components/enriched-lesson-view.tsx` (created reusable enriched presentation component), `src/app/lesson/[id]/page.tsx` (routing to EnrichedLessonView), `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** Ponytail ultra approach: Rather than authoring 71 distinct components (~150,000 lines of code), we generalized the presentation into one reusable `EnrichedLessonView` driven by the structured `enriched_content` already authored in all 72 lesson JSON files. Pre-rendered and sanitized markdown into `bundle.json` at build time to preserve Cloudflare Worker compatibility without runtime filesystem access. Renamed practice task/worked example code keys to avoid collision with strict answer-key security leak rules.
+- **Risks:** Enriched content expands `bundle.json` by ~1.2 MB, well within Cloudflare Worker 25 MB bundle budget.
+- **Rollback:** `git revert HEAD`.
+- **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) for 2026-09-27 typecheck, lint, security tests (261/261 pass), and full vitest suite (825/825 pass).
+
+---
+
 ## 2026-09-27 — Move lesson-v3-view into co-located route file and delete from components/
 
 - **Agent:** Antigravity (Claude Opus 4.6), conversation `eb639176`.

@@ -1,6 +1,6 @@
 {
   "id": "generator-expressions",
-  "title": "Generator Expressions: Memory-Efficient Iteration",
+  "title": "Generator Expressions & Lazy Streaming",
   "module": "functional-python",
   "order": 5,
   "readingTime": 25,
@@ -87,7 +87,7 @@
       ]
     }
   ],
-  "summary": "Generator expressions provide the memory-efficient streaming counterpart to eager list comprehensions. Defined with parentheses (expr for item in iterable if condition), generators evaluate lazily, allocating a tiny O(1) constant memory footprint regardless of stream scale. Generators implement Python's Iterator Protocol (__iter__ and __next__), enabling step-by-step traversal with next() and safe default fallbacks. They integrate seamlessly with built-in reductions like sum(), min(), max(), and str.join() through parenthesis elision. Chaining generator expressions enables high-throughput streaming pipelines that filter and transform records without intermediate memory buffering, while developers must remain mindful of one-shot iterator exhaustion and the absence of indexing.",
+  "summary": "Process large sequence streams with O(1) memory overhead using lazy evaluation syntax.",
   "keyTakeaways": [
     "Generator expressions evaluate lazily in O(1) memory, preventing OOM errors on large datasets.",
     "Use parentheses (expr for item in iter) for generators, and square brackets [expr for item in iter] for lists.",

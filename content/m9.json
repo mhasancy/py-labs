@@ -7,8 +7,8 @@
   "lessons": [
     {
       "id": "oop-classes",
-      "title": "Classes & Objects: Blueprint and Instance Creation",
-      "summary": "You will create classes, objects, attributes, methods, and useful string output.",
+      "title": "Classes, Objects & Blueprints",
+      "summary": "Instantiate custom types, bind instance attributes, and define state-modifying behavior.",
       "minutes": 30,
       "blocks": [
         {
@@ -408,8 +408,8 @@
     },
     {
       "id": "init-self-attributes",
-      "title": "__init__ & self: Constructor Methods and Instance Attributes",
-      "summary": "Master object initialization: the __init__ constructor, the self binding convention, instance attributes vs class attributes, and mutable state traps.",
+      "title": "Constructors & the self Binding",
+      "summary": "Initialize instance state with __init__, distinguish class from instance attributes, and avoid mutable traps.",
       "minutes": 30,
       "blocks": [
         {
@@ -775,8 +775,8 @@
     },
     {
       "id": "methods-class-static",
-      "title": "Class/Static Methods: @classmethod, @staticmethod, and When to Use",
-      "summary": "Master Python's three method types: instance methods bound to self, class methods (@classmethod) with cls for alternative constructors, and utility @staticmethods.",
+      "title": "Class Methods vs Static Methods",
+      "summary": "Build alternative constructors with @classmethod and encapsulate pure helper routines with @staticmethod.",
       "minutes": 30,
       "blocks": [
         {
@@ -1137,8 +1137,8 @@
     },
     {
       "id": "inheritance",
-      "title": "Inheritance & Polymorphism: is-a Relationships and Method Overriding",
-      "summary": "You will reuse parent class code and call matching methods on different objects.",
+      "title": "Inheritance & Method Overriding",
+      "summary": "Extend base class capabilities, leverage super(), and implement polymorphic interfaces across subclasses.",
       "minutes": 30,
       "blocks": [
         {
@@ -1538,8 +1538,8 @@
     },
     {
       "id": "encapsulation-property",
-      "title": "@property Encapsulation: Getters, Setters, and Data Hiding",
-      "summary": "Protect class invariants with encapsulation: private naming conventions (_protected, __mangled), getters, setters, and Pythonic @property attributes.",
+      "title": "Encapsulation & @property Decorators",
+      "summary": "Protect internal class state with private conventions, validated getters, and setter mutation guards.",
       "minutes": 30,
       "blocks": [
         {
@@ -1901,8 +1901,8 @@
     },
     {
       "id": "dunder-methods",
-      "title": "Dunder Methods: __str__, __repr__, __len__, and Operator Overloading",
-      "summary": "Master Python's special double-underscore methods: string representations with __str__ and __repr__, arithmetic overloading, sequence indexing with __len__ and __getitem__.",
+      "title": "Special Dunder Methods",
+      "summary": "Implement Pythonic operator overloading, developer string representations with __repr__, and length checks.",
       "minutes": 30,
       "blocks": [
         {

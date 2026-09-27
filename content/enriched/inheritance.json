@@ -1,6 +1,6 @@
 {
   "id": "inheritance",
-  "title": "Inheritance & Polymorphism: is-a Relationships and Method Overriding",
+  "title": "Inheritance & Method Overriding",
   "module": "oop",
   "order": 4,
   "readingTime": 30,
@@ -76,7 +76,7 @@
       ]
     }
   ],
-  "summary": "Inheritance and polymorphism enable developers to build clean, extensible domain hierarchies. By leveraging method overriding, cooperative super() proxying, the C3 Linearization MRO, and runtime verification via isinstance() and issubclass(), Python balances dynamic duck typing with structured object architecture.",
+  "summary": "Extend base class capabilities, leverage super(), and implement polymorphic interfaces across subclasses.",
   "keyTakeaways": [
     "Method overriding allows subclasses to tailor parent behavior to specialized requirements.",
     "super() is a dynamic proxy that dispatches method calls to the next class in the runtime MRO.",

@@ -1,7 +1,7 @@
 {
   "lesson_id": "string-methods",
   "module_id": "data-structures",
-  "title": "String Methods & Text Processing: upper(), lower(), split(), join()",
+  "title": "String Methods & Text Sanitization",
   "enriched_content": {
     "learning_objectives": [
       "Distinguish and apply string classification predicates (.isdigit(), .isalpha(), .isalnum(), .isspace(), .isdecimal()) for input validation.",

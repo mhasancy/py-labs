@@ -7,8 +7,8 @@
   "lessons": [
     {
       "id": "iterators-generators",
-      "title": "Iterator Protocol: __iter__(), __next__(), and Iterables",
-      "summary": "You will get values one at a time with iterators and generators, then plan your next practice.",
+      "title": "The Iterator Protocol",
+      "summary": "Implement __iter__ and __next__, handle StopIteration signals, and make custom objects iterable.",
       "minutes": 30,
       "blocks": [
         {
@@ -408,8 +408,8 @@
     },
     {
       "id": "generators-yield",
-      "title": "Generator Functions: yield, yield from, and Lazy Evaluation",
-      "summary": "Master generator functions: state suspension with yield, building infinite sequences, memory-efficient data streaming, and generator methods.",
+      "title": "Generator Functions & yield",
+      "summary": "Suspend execution states, stream infinite sequences lazily, and delegate streams with yield from.",
       "minutes": 30,
       "blocks": [
         {
@@ -775,8 +775,8 @@
     },
     {
       "id": "context-managers",
-      "title": "Custom Context Managers: __enter__(), __exit__(), and Resource Management",
-      "summary": "Master deterministic resource management: the __enter__ and __exit__ protocol, exception handling in context managers, and contextlib.contextmanager.",
+      "title": "Custom Context Managers",
+      "summary": "Guarantee file and lock cleanup using the __enter__ and __exit__ protocol or contextlib decorators.",
       "minutes": 30,
       "blocks": [
         {
@@ -1110,8 +1110,8 @@
     },
     {
       "id": "itertools-tools",
-      "title": "itertools Power Tools: chain(), cycle(), islice(), groupby()",
-      "summary": "Process data streams efficiently with the standard itertools module: chain, islice, cycle, product, combinations, and cumulative accumulators.",
+      "title": "Itertools Stream Combinators",
+      "summary": "Combine, slice, group, and cycle infinite or large data streams with zero memory duplication.",
       "minutes": 30,
       "blocks": [
         {
@@ -1445,8 +1445,8 @@
     },
     {
       "id": "type-annotations",
-      "title": "Type Hints & Generics: Static Typing with mypy and typing module",
-      "summary": "Write self-documenting code with Python typing: primitive hints, Optional, Union / pipe syntax, collections typing, Callable signatures, and mypy verification.",
+      "title": "Type Hints & Static Verification",
+      "summary": "Annotate function signatures, express union generics, and validate codebase correctness with mypy.",
       "minutes": 30,
       "blocks": [
         {

@@ -1,9 +1,9 @@
 {
   "id": "project-word-stats",
-  "title": "Project: Text Word Statistics - String Methods and Counting",
+  "title": "Project: Text Word Statistics",
   "module": "projects",
   "moduleId": "projects",
-  "summary": "Build a text tool that counts lines and words, finds a longest word, and ranks frequencies.",
+  "summary": "Analyze document complexity, calculate word frequencies, and rank vocabulary usage.",
   "minutes": 22,
   "references": [
     "string-split",

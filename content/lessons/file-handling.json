@@ -1,6 +1,6 @@
 {
   "id": "file-handling",
-  "title": "File Handling: open(), with statement, and Context Managers",
+  "title": "Text File I/O & Context Managers",
   "module": "files-data",
   "order": 1,
   "readingTime": 25,
@@ -103,7 +103,7 @@
       ]
     }
   ],
-  "summary": "File handling in Python connects user programs to operating system persistent storage via file descriptors. Python's built-in open() supports distinct access modes (r, w, a, x, b, t) that govern truncation, cursor placement, and text vs binary streaming. The with context manager guarantees deterministic file descriptor release, eliminating resource leaks. For large files, line-by-line streaming (for line in file:) provides O(1) constant memory consumption, while seek() and tell() offer fine-grained byte-level cursor control. Specifying encoding='utf-8' explicitly is mandatory to prevent cross-platform UnicodeDecodeErrors.",
+  "summary": "Open, read, write, and append disk files safely using the with statement and automatic resource cleanup.",
   "keyTakeaways": [
     "Always wrap file I/O operations in a 'with open(...) as f:' block to guarantee file closure.",
     "Use 'w' with extreme caution: it immediately truncates the file to 0 bytes upon opening.",

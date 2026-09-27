@@ -1,7 +1,7 @@
 {
   "lesson_id": "operator-precedence",
   "module_id": "flow",
-  "title": "Operator Precedence & Evaluation Order: PEMDAS for Python",
+  "title": "Operator Precedence & Evaluation",
   "enriched_content": {
     "learning_objectives": [
       "Analyze and predict the exact evaluation order of complex expressions using Python's comprehensive operator precedence hierarchy.",

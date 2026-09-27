@@ -7,9 +7,9 @@
   "lessons": [
     {
       "id": "lists",
-      "title": "Python Lists: Creation, Indexing, Slicing, and Methods",
-      "summary": "Master ordered collections: indexing, slicing, in-place modification, essential methods, sorting, and avoiding alias traps.",
-      "minutes": 45,
+      "title": "Lists & Indexing Operations",
+      "summary": "Create ordered mutable sequences, access sub-ranges via slicing, and manage element mutations.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "text",
@@ -612,9 +612,9 @@
     },
     {
       "id": "list-algorithms",
-      "title": "List Algorithms: Sorting, Searching, Copying, and Performance",
-      "summary": "Master in-place sorting vs sorted(), custom key functions, memory references, and shallow vs deep copies.",
-      "minutes": 45,
+      "title": "List Algorithms & Memory Models",
+      "summary": "Compare in-place sorting vs sorted(), implement custom keys, and avoid shallow copying bugs.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "text",
@@ -1182,9 +1182,9 @@
     },
     {
       "id": "tuples",
-      "title": "Tuples: Immutable Sequences and When to Use Them",
-      "summary": "Master immutable sequences: create tuples, single-item tuple comma rules, tuple unpacking, and choosing between lists and tuples.",
-      "minutes": 45,
+      "title": "Tuples & Sequence Unpacking",
+      "summary": "Protect data integrity with immutable records, single-item syntax, and structural unpacking.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "text",
@@ -1783,9 +1783,9 @@
     },
     {
       "id": "strings",
-      "title": "Working with Strings: Creation, Indexing, and Immutability",
-      "summary": "Master text manipulation: indexing, slicing, immutability, essential string methods, search functions, and split/join workflows.",
-      "minutes": 45,
+      "title": "Strings & Text Representation",
+      "summary": "Understand unicode character indexing, slice extraction, and memory immutability constraints.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "text",
@@ -2388,9 +2388,9 @@
     },
     {
       "id": "string-methods",
-      "title": "String Methods & Text Processing: upper(), lower(), split(), join()",
-      "summary": "Harness Python's built-in string methods to clean, transform, search, and split text data like a professional.",
-      "minutes": 45,
+      "title": "String Methods & Text Sanitization",
+      "summary": "Clean and transform raw text data using casing transformations, whitespace trimming, and split-join pipelines.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "text",
@@ -2893,9 +2893,9 @@
     },
     {
       "id": "comprehensions",
-      "title": "List Comprehensions: Pythonic One-Liners for Transforming Data",
-      "summary": "Build lists, sets, and dictionaries concisely using Python comprehensions with conditions and transformations.",
-      "minutes": 45,
+      "title": "List Comprehensions",
+      "summary": "Transform collections with concise, idiomatic inline mapping, filtering, and nested iterations.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "text",

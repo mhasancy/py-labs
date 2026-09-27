@@ -1,5 +1,86 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-09-28 Curriculum Clean Titles and Non-Redundant Subtitles Overhaul (executed 2026-09-28)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 826 tests passed (100% pass) |
+| `node script/content.mjs` | 12 modules · 72 lessons · 1080 quiz questions · 120 exercises · 171 reference entries · 151 cheat sheet rows (bundle rebuilt) |
+| `graphify update .` | AST extraction: 815/815 uncached files, no topology drift detected, updated cleanly |
+| Curriculum Consistency | 72 lessons across `content/m1.json` through `m12.json`, `content/lessons/*.json`, `content/enriched/*.json`, `data/curriculum/enriched/*.json`, and `script/update-lesson-titles.ts` synchronized with unique, concise titles and non-redundant, descriptive subtitles. `src/app/course/page.tsx` styled with `line-clamp-2` for crisp, uncluttered card layouts on desktop and mobile. |
+
+## Addendum — 2026-09-28 Reconfigure Study Timers, Quiz Budgets, and Lesson/Project Completion Economy (executed 2026-09-28)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 826 tests passed (100% pass) |
+| `node script/content.mjs` | 12 modules · 72 lessons · 1080 quiz questions · 120 exercises · 171 reference entries · 151 cheat sheet rows (bundle rebuilt) |
+| `graphify update .` | Rebuilt: 6,243 nodes, 14,030 edges, 412 communities |
+| Verification Details | 1) Cheat Sheet study timer set to 2 min production target, 30s dev cap, +3 XP award.<br/>2) Docs study timer set to 2 min production target, 30s dev cap, +5 XP award.<br/>3) Quizzes and Module Exams set to 15s per question countdown timer and dev cap.<br/>4) 20 non-project lessons with 45m reduced to 15m; dev study timer cap set to 30s.<br/>5) Lesson completion awards +5 XP for regular lessons and +10 XP for project lessons. |
+
+## Addendum — 2026-09-28 Enrich Lessons 1–3 with Guided Labs, Interactive Quiz Booster, and Topic FAQs (executed 2026-09-28)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 825 tests passed (100% pass) |
+| `graphify update .` | Rebuilt: 6,241 nodes, 14,026 edges, 415 communities |
+| Interactive Verification | All 3 lessons (`what-is-python`, `first-program`, `syntax-comments`) verified with: <br/>1) 3 Guided Hands-on Labs with tier badges, instructions, expandable hints, runnable CodeCards, revealable model solutions with copy buttons, and common mistakes;<br/>2) Interactive 7-question Quiz Booster with Q1–Q7 stepper, instant correctness feedback, code snippets, and explanations;<br/>3) 4 topic-specific FAQ cards in Study Guide;<br/>4) Zero cross-lesson content leakage. |
+
+## Addendum — 2026-09-27 Dedicated Bespoke UI for Lesson: Python Syntax, Indentation & Comments (executed 2026-09-27)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 825 tests passed (100% pass) |
+| `graphify update .` | Rebuilt: 6,241 nodes, 14,026 edges, 415 communities |
+| Visual & Functional Verification | `/lesson/syntax-comments` renders the complete bespoke layout matching `/lesson/what-is-python`: Peter van Rossum/ABC lineage, nesting hierarchy mental model, C/Java vs Python significant whitespace contrast, interactive token inspector for block syntax & indentation, 4-stage CPython PyTokenizer stepper & flow diagram, layout matrix, 6 essential syntax recipes, 3 worked walkthroughs, 6 common pitfalls with side-by-side bug/fix cards, 4 real-world systems, Dropbox 4M-line codebase case study, 2 practice tasks, concept review, search & built-in docs hub, and action bridge |
+
+## Addendum — 2026-09-27 Dedicated Bespoke UI for Lesson: Your First Python Program (executed 2026-09-27)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 825 tests passed (100% pass) |
+| `graphify update .` | Rebuilt: 6,237 nodes, 14,008 edges, 424 communities |
+| Visual & Functional Verification | `/lesson/first-program` renders the complete bespoke layout matching `/lesson/what-is-python`: Postal dispatch mental model, Java/C++ vs Python contrast, interactive token inspector for `print()`, 4-stage CPython stepper & flow diagram, output matrix, 3 worked walkthroughs, 7 common pitfalls, 4 real-world systems, Netflix Titus case study, 2 practice tasks, concept review, search & built-in docs hub, and action bridge |
+
+## Addendum — 2026-09-27 Generalize Enriched Lesson View Across All 71 Lessons (executed 2026-09-27)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 825 tests passed (100% pass) |
+| `node script/content.mjs` | 12 modules · 72 lessons · 1080 quiz questions · 120 exercises · 171 reference entries · 151 cheat sheet rows (enriched bundled) |
+| `graphify update .` | 6,233 nodes, 13,989 edges, 424 communities updated |
+| Runtime Verification | Verified `/lesson/variables-constants`, `/lesson/lists`, and `/lesson/what-is-python` render theme, icons, badges, sticky nav, worked examples, common pitfalls, practice tasks, and FAQ identically |
+
 ## Addendum — 2026-09-27 Lesson V3 Canonicalization & V1/V2 Removal (executed 2026-09-27)
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.

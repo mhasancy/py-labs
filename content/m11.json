@@ -7,8 +7,8 @@
   "lessons": [
     {
       "id": "regex-basics",
-      "title": "Regular Expressions: re.search(), re.match(), and Pattern Matching",
-      "summary": "Master pattern matching fundamentals with re: raw string syntax, character classes, anchors, quantifiers, re.search(), and re.match().",
+      "title": "Regular Expression Fundamentals",
+      "summary": "Match character classes, set boundary anchors, and scan raw string patterns with re.search and re.match.",
       "minutes": 30,
       "blocks": [
         {
@@ -338,8 +338,8 @@
     },
     {
       "id": "regex-advanced",
-      "title": "Advanced Regex: re.sub(), Capture Groups, and Lookahead/Lookbehind",
-      "summary": "Master production text extraction and sanitization: re.findall, re.finditer, named groups (?P<name>), and text masking with re.sub.",
+      "title": "Advanced Regex & Group Substitution",
+      "summary": "Extract structured data with named capture groups, replace substrings with re.sub, and use lookarounds.",
       "minutes": 30,
       "blocks": [
         {
@@ -688,8 +688,8 @@
     },
     {
       "id": "datetime-dates",
-      "title": "Dates & Times: datetime, timedelta, and Timezone Handling",
-      "summary": "Master calendar data in Python: date, time, and datetime classes, extracting components, working with timestamps, and timezone awareness.",
+      "title": "Dates, Times & Timedeltas",
+      "summary": "Calculate calendar intervals, extract timestamp components, and handle UTC timezone offsets.",
       "minutes": 30,
       "blocks": [
         {
@@ -1022,8 +1022,8 @@
     },
     {
       "id": "datetime-parsing",
-      "title": "strptime/strftime: Parsing and Formatting Dates",
-      "summary": "Master time arithmetic and string formatting: timedelta operations, formatting dates with strftime, and parsing incoming API strings with strptime.",
+      "title": "Date Parsing & Formatting (strptime/strftime)",
+      "summary": "Convert raw timestamp strings into datetime objects and format dates for localized user display.",
       "minutes": 30,
       "blocks": [
         {
@@ -1357,8 +1357,8 @@
     },
     {
       "id": "random-module",
-      "title": "Pseudo-Randomness & Secrets: random, secrets, and Cryptographic Randomness",
-      "summary": "Master random generation: pseudo-random numbers with random, seeding for reproducible tests, shuffling, choices, and cryptographic security with secrets.",
+      "title": "Random Numbers & Cryptographic Secrets",
+      "summary": "Generate reproducible test distributions with random and produce secure tokens with the secrets module.",
       "minutes": 30,
       "blocks": [
         {
@@ -1692,8 +1692,8 @@
     },
     {
       "id": "math-statistics",
-      "title": "Math & Statistics: math module, statistics.mean(), median(), stdev()",
-      "summary": "Master numerical computation: math module functions, floating-point precision caveats, and summary statistics with statistics.mean, median, and stdev.",
+      "title": "Math & Statistical Computations",
+      "summary": "Perform precision math operations, analyze datasets with mean and median, and calculate variance.",
       "minutes": 30,
       "blocks": [
         {

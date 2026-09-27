@@ -1,7 +1,7 @@
 {
   "id": "lambda-builtins",
-  "title": "Lambda, Map, Filter, Reduce: Functional Programming Basics",
-  "summary": "Master concise anonymous lambda functions and high-powered Python built-ins: map, filter, sorted, min/max, any/all, and zip.",
+  "title": "Lambda Functions & Higher-Order Builtins",
+  "summary": "Write inline anonymous expressions and combine them with map(), filter(), zip(), and sorted().",
   "module": "Module 6: Functional Python and Modules",
   "moduleId": "functional-python",
   "estimatedMinutes": 15,

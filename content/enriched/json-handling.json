@@ -1,6 +1,6 @@
 {
   "id": "json-handling",
-  "title": "JSON Serialization: json.dumps(), json.loads(), and API Data",
+  "title": "JSON Serialization & API Payloads",
   "module": "files-data",
   "order": 4,
   "readingTime": 25,
@@ -88,7 +88,7 @@
       ]
     }
   ],
-  "summary": "Python's built-in json module provides robust RFC 8259 serialization and deserialization. In-memory strings are processed with json.loads() and json.dumps(), while file streams use json.load() and json.dump(). Output formatting can be customized using indent for human-readable output, separators for compact minification, sort_keys=True for deterministic hashing, and ensure_ascii=False for native UTF-8. Non-serializable types (sets, datetimes, dataclasses) are handled cleanly via the default serializer hook, while financial precision is preserved using parse_float=Decimal.",
+  "summary": "Encode and decode JSON objects, handle file streams, and convert complex custom types.",
   "keyTakeaways": [
     "json.loads() and json.dumps() work on in-memory strings; json.load() and json.dump() work on streams.",
     "Python True/False map to JSON true/false; None maps to JSON null.",
