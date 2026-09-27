@@ -1,5 +1,29 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-09-28 Sticky Sub-Nav, Stepper Overflow & Terminology Polish for Lessons 1–3 (executed 2026-09-28)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 826 tests passed (100% pass) |
+| `graphify update .` | Rebuilt: 6,243 nodes, 14,030 edges, 412 communities (graph.json and GRAPH_REPORT.md updated) |
+| UI/UX Verification | 1) **Stepper Overflow Fixed (Screenshot defect):** Replaced overflowing single-row flex layout with inline arrows (`flex-row items-center gap-2`) with an ergonomic 4-column responsive grid (`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3`) across all 3 views (`what-is-python-view.tsx`, `first-program-view.tsx`, and `syntax-comments-view.tsx`). Each stage is now completely contained within card borders with clear `Stage {n}` metadata, badge pills, and wrap-safe titles.<br/>2) **Sticky Sub-Nav Overhaul:** Added bidirectional scroll controls (`ChevronLeft`/`ChevronRight`), automatic centering (`scrollIntoView({ inline: "center" })`), and punchy concise labels preventing text clipping (`Guided l...`).<br/>3) **Foundation Cards Contrast Fix Across All 3 Lessons:** Upgraded the 3 foundation cards across all three lessons (`what-is-python-view.tsx`, `first-program-view.tsx`, and `syntax-comments-view.tsx`) from faint `bg-bg-subtle/50` to solid `bg-card border border-border shadow-xs` with distinct pill badges, icons (`Layers`, `Cpu`, `Terminal`), and crisp typography.<br/>4) **CPython & Lexer Execution Boxes Contrast Fix:** Upgraded CPython mechanism cards and Lexer stream transformation boxes with high-contrast card backgrounds, monospace containers, and crisp `INPUT` / `OUTPUT` badges conforming to WCAG AAA.<br/>5) **Empowering Terminology Overhaul:** Replaced condescending titles ("Beginner's Jargon Decoder") with professional, domain-tailored titles ("Core Architecture Glossary", "I/O & Streams Glossary", "Code Structure Lexicon"). Replaced "Common Beginner Mistake:" with "Common Pitfall:", "Beginner Takeaway:" with "Key Takeaway:", and "A Reassuring Note for Beginners" with "Growth Mindset: Intuition Builds in Layers". |
+
+
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 826 tests passed (100% pass) |
+| `graphify update .` | Rebuilt: 6,243 nodes, 14,030 edges, 412 communities (graph.json and GRAPH_REPORT.md updated) |
+| UI/UX Verification | 1) Estimated time synchronized with canonical `lesson.minutes` (15 min) in headers.<br/>2) XP potential corrected to `+{lesson.quizCount * 2 + 5} XP Potential` (reflecting actual +5 XP regular lesson completion).<br/>3) Sticky sub-nav overhauled with `role="tablist"` / `role="tab"`, `aria-selected`, `aria-controls`, and `justify-start gap-1` preventing mobile flex blowout.<br/>4) Guided labs and practice task drawers given `aria-expanded` and `aria-controls` attributes, and replaced misleading XP badges with accurate `~10-15 min practice` badges.<br/>5) Quiz booster upgraded with `role="tablist"` / `role="tab"`, semantic indicator dots, `role="radiogroup"` / `role="radio"` with `aria-checked`, and `aria-live="polite"` on explanation callouts. |
+
 ## Addendum — 2026-09-28 Curriculum Clean Titles and Non-Redundant Subtitles Overhaul (executed 2026-09-28)
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.

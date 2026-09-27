@@ -27,16 +27,19 @@ import {
   ArrowRight,
   Stethoscope,
   Play,
-  Sparkles,
   Copy,
   Check,
   Sliders,
   ArrowDown,
   XCircle,
+  Sparkles,
   ShieldAlert,
   ListChecks,
   Eye,
   EyeOff,
+  ChevronLeft,
+  ChevronRight,
+  Code,
 } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { CodeCard } from "@/components/code";
@@ -220,6 +223,23 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
     },
     [isNavHidden],
   );
+
+  const navScrollRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollNav = (direction: "left" | "right") => {
+    if (navScrollRef.current) {
+      const scrollAmount = direction === "left" ? -240 : 240;
+      navScrollRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
+    }
+  };
+
+  useEffect(() => {
+    if (!activeSection) return;
+    const activeBtn = document.getElementById(`nav-tab-${activeSection}`);
+    if (activeBtn) {
+      activeBtn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    }
+  }, [activeSection]);
 
   const quickNavItems = [
     { id: "foundations", label: "Foundations" },
@@ -408,10 +428,6 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
               <BookOpen size={13} />
               MODULE 01 · LESSON 01
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/80 px-3 py-1 text-xs font-medium text-muted-fg">
-              <Sparkles size={12} className="text-primary" />
-              Next-Gen Interactive Edition
-            </span>
           </div>
         </div>
 
@@ -476,7 +492,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
               {lesson.quizCount} Questions
             </div>
             <div className="text-xs text-muted-fg mt-0.5">
-              +{lesson.quizCount * 2 + 10} XP Potential
+              +{lesson.quizCount * 2 + 5} XP Potential
             </div>
           </div>
         </div>
@@ -484,7 +500,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
       </header>
 
       {/* -------------------------------------------------------------
-          Sticky Sub-Nav Bar (Clean Pill Buttons, Matched Shell Border, No Overflow)
+          Sticky Sub-Nav Bar (Clean Pill Buttons, Matched Shell Border, Smooth Scroll)
       ------------------------------------------------------------- */}
       <nav
         aria-label="Lesson Sections Navigation"
@@ -492,28 +508,59 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           isNavHidden ? "top-0" : "top-14"
         }`}
       >
-        <div className="pointer-events-auto rounded-2xl border border-border/80 bg-card/95 dark:bg-bg/95 backdrop-blur-md p-1 shadow-sm flex items-center justify-between gap-0.5 sm:gap-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          {quickNavItems.map((item) => {
-            const isActive = activeSection === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-current={isActive ? "true" : undefined}
-                onClick={() => {
-                  setActiveSection(item.id);
-                  scrollToSection(item.id);
-                }}
-                className={`shrink-0 px-2 py-1 rounded-md text-2xs sm:text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${focusRing} ${
-                  isActive
-                    ? "bg-primary text-primary-fg shadow-xs font-semibold"
-                    : "text-muted-fg hover:text-foreground hover:bg-bg-subtle/80"
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
+        <div className="relative flex items-center group pointer-events-auto">
+          {/* Scroll Left Button */}
+          <button
+            type="button"
+            aria-label="Scroll navigation left"
+            onClick={() => scrollNav("left")}
+            className="hidden sm:flex absolute -left-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border/80 bg-card/90 text-muted-fg shadow-xs backdrop-blur-md hover:bg-bg-subtle hover:text-foreground cursor-pointer transition-all"
+          >
+            <ChevronLeft size={14} />
+          </button>
+
+          {/* Scrollable Nav Track */}
+          <div
+            ref={navScrollRef}
+            role="tablist"
+            aria-label="Lesson sections"
+            className="w-full rounded-2xl border border-border/80 bg-card/90 dark:bg-card/80 backdrop-blur-md p-1.5 shadow-xs flex items-center justify-start gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth"
+          >
+            {quickNavItems.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  id={`nav-tab-${item.id}`}
+                  aria-controls={item.id}
+                  aria-selected={isActive}
+                  onClick={() => {
+                    setActiveSection(item.id);
+                    scrollToSection(item.id);
+                  }}
+                  className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap border ${focusRing} ${
+                    isActive
+                      ? "bg-primary text-primary-fg border-primary shadow-xs font-semibold"
+                      : "border-border/60 bg-bg-subtle/50 text-muted-fg hover:text-foreground hover:bg-bg-subtle hover:border-border"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Scroll Right Button */}
+          <button
+            type="button"
+            aria-label="Scroll navigation right"
+            onClick={() => scrollNav("right")}
+            className="hidden sm:flex absolute -right-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border/80 bg-card/90 text-muted-fg shadow-xs backdrop-blur-md hover:bg-bg-subtle hover:text-foreground cursor-pointer transition-all"
+          >
+            <ChevronRight size={14} />
+          </button>
         </div>
       </nav>
 
@@ -540,29 +587,49 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             <p>
               Technically, computer scientists describe Python as a <strong>dynamically typed, bytecode-compiled interpreted language</strong>. Here is what those three concepts actually mean in plain English:
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-              <div className="rounded-xl border border-border/80 bg-bg-subtle/50 p-3.5 space-y-1">
-                <span className="text-xs font-bold text-primary flex items-center gap-1.5">
-                  1. Dynamically Typed
-                </span>
-                <p className="text-xs text-foreground/80 leading-relaxed">
-                  You don&apos;t need to label data upfront (like telling the computer &ldquo;this is a whole number&rdquo; or &ldquo;this is text&rdquo;)—Python figures it out automatically as your code runs.
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-primary/40 transition-all">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-primary flex items-center gap-1.5">
+                    <Layers size={14} />
+                    1. Dynamically Typed
+                  </span>
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                    Runtime Types
+                  </span>
+                </div>
+                <p className="text-xs text-foreground/90 leading-relaxed font-medium">
+                  You don&apos;t need to label data upfront (like telling the computer &ldquo;this is a whole number&rdquo; or &ldquo;this is text&rdquo;)—Python infers types automatically as your code executes.
                 </p>
               </div>
-              <div className="rounded-xl border border-border/80 bg-bg-subtle/50 p-3.5 space-y-1">
-                <span className="text-xs font-bold text-violet-600 dark:text-violet-400 flex items-center gap-1.5">
-                  2. Bytecode-Compiled
-                </span>
-                <p className="text-xs text-foreground/80 leading-relaxed">
-                  Python quietly translates your English-like text into a quick, compact internal format (called <em>bytecode</em>) that runs fast on any computer.
+
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-violet-500/40 transition-all">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-violet-600 dark:text-violet-400 flex items-center gap-1.5">
+                    <Cpu size={14} />
+                    2. Bytecode-Compiled
+                  </span>
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-300 border border-violet-500/20">
+                    Portable .pyc
+                  </span>
+                </div>
+                <p className="text-xs text-foreground/90 leading-relaxed font-medium">
+                  Python compiles human-readable source into compact, platform-independent virtual instructions (<em>bytecode</em>) cached in <code className="font-mono text-2xs bg-bg-subtle px-1 py-0.5 rounded border border-border">__pycache__</code> for instant subsequent runs.
                 </p>
               </div>
-              <div className="rounded-xl border border-border/80 bg-bg-subtle/50 p-3.5 space-y-1">
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-                  3. Interpreted
-                </span>
-                <p className="text-xs text-foreground/80 leading-relaxed">
-                  An <em>interpreter</em> is simply the software engine that reads and executes your instructions line by line, so you can run scripts instantly without building complex <code className="font-mono text-2xs">.exe</code> files.
+
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-emerald-500/40 transition-all">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                    <Terminal size={14} />
+                    3. Interpreted
+                  </span>
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20">
+                    Virtual Machine
+                  </span>
+                </div>
+                <p className="text-xs text-foreground/90 leading-relaxed font-medium">
+                  The CPython virtual machine evaluates instructions line by line, enabling instant execution and rapid interactive prototyping without manual ahead-of-time compilation steps.
                 </p>
               </div>
             </div>
@@ -676,7 +743,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
               </span>
             </div>
             <p className="text-sm text-muted-fg">
-              Every instruction in Python has precise roles. Click each part of the code below to see what it does, why it matters, and common mistakes beginners avoid:
+              Every instruction in Python has precise roles. Click each part of the code below to see what it does, why it matters, and common pitfalls to avoid:
             </p>
           </div>
 
@@ -744,7 +811,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-sm font-bold text-primary bg-primary/10 px-2 py-0.5 rounded border border-primary/20">print</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-primary font-bold">command</strong> (Built-in Function)
+                       is the <strong className="text-primary font-bold">command</strong> (Built-in Function)
                     </span>
                   </div>
                   <Badge tone="primary" className="text-xs font-mono">Action / Verb</Badge>
@@ -755,7 +822,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                 <div className="rounded-xl border border-bad/20 bg-bad/5 p-3 text-xs text-foreground/80 flex items-start gap-2">
                   <AlertTriangle size={15} className="text-bad shrink-0 mt-0.5" />
                   <span>
-                    <strong>Common Beginner Mistake:</strong> Typing <code className="font-mono text-bad">Print()</code> with a capital &ldquo;P&rdquo;. Python is strictly case-sensitive and will show <code className="font-mono">NameError: name &apos;Print&apos; is not defined</code>.
+                    <strong>Common Pitfall:</strong> Typing <code className="font-mono text-bad">Print()</code> with a capital &ldquo;P&rdquo;. Python is strictly case-sensitive and will show <code className="font-mono">NameError: name &apos;Print&apos; is not defined</code>.
                   </span>
                 </div>
               </div>
@@ -778,7 +845,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                 <div className="rounded-xl border border-bad/20 bg-bad/5 p-3 text-xs text-foreground/80 flex items-start gap-2">
                   <AlertTriangle size={15} className="text-bad shrink-0 mt-0.5" />
                   <span>
-                    <strong>Common Beginner Mistake:</strong> Forgetting quotes like <code className="font-mono text-bad">print(Hello)</code>. Python thinks <code className="font-mono">Hello</code> is a variable name and throws <code className="font-mono">NameError</code>.
+                    <strong>Common Pitfall:</strong> Forgetting quotes like <code className="font-mono text-bad">print(Hello)</code>. Python thinks <code className="font-mono">Hello</code> is a variable name and throws <code className="font-mono">NameError</code>.
                   </span>
                 </div>
               </div>
@@ -801,7 +868,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                 <div className="rounded-xl border border-bad/20 bg-bad/5 p-3 text-xs text-foreground/80 flex items-start gap-2">
                   <AlertTriangle size={15} className="text-bad shrink-0 mt-0.5" />
                   <span>
-                    <strong>Common Beginner Mistake:</strong> Forgetting the closing parenthesis <code className="font-mono text-bad">print(&quot;Hello&quot;</code>. Python reports <code className="font-mono">SyntaxError: &apos;(&apos; was never closed</code>.
+                    <strong>Common Pitfall:</strong> Forgetting the closing parenthesis <code className="font-mono text-bad">print(&quot;Hello&quot;</code>. Python reports <code className="font-mono">SyntaxError: &apos;(&apos; was never closed</code>.
                   </span>
                 </div>
               </div>
@@ -878,14 +945,14 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* -----------------------------------------------------------
-            Beginner's Jargon Decoder: What Do These Words Actually Mean?
+            Core Architecture Glossary: Key Concepts Demystified
         ----------------------------------------------------------- */}
         <div className="rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/5 to-transparent p-5 sm:p-6 space-y-4 shadow-xs">
           <div className="flex items-center gap-2 text-primary font-bold text-sm tracking-wide uppercase">
-            <Zap size={16} /> Beginner&apos;s Jargon Decoder: What Do These Words Actually Mean?
+            <Zap size={16} /> Core Architecture Glossary: Key Concepts Demystified
           </div>
           <p className="text-sm text-muted-fg leading-relaxed">
-            When you hear developers talk about how Python works under the hood, you will hear a few key terms. Here is what they mean in plain, simple English:
+            Master the essential engineering terminology behind Python&apos;s runtime execution, memory model, and compilation pipeline:
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
@@ -1069,7 +1136,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             <div className="border-t border-border bg-bg-subtle/40 -mx-6 -mb-6 sm:-mx-8 sm:-mb-8 px-6 sm:px-8 py-3.5 text-xs sm:text-sm text-foreground/85 leading-relaxed rounded-b-3xl flex items-center gap-2">
               <Lightbulb className="text-sky-500 shrink-0" size={16} />
               <span>
-                <strong>Beginner Takeaway:</strong> Modern software combines both! In Python, you write clean, easy-to-read code, while high-performance libraries (like NumPy and PyTorch) run lightning-fast C code underneath for heavy calculations.
+                <strong>Key Architectural Takeaway:</strong> Modern software combines both! In Python, you write clean, expressive code, while high-performance libraries (like NumPy and PyTorch) run lightning-fast C code underneath for heavy calculations.
               </span>
             </div>
           </div>
@@ -1153,7 +1220,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             <div className="border-t border-border bg-bg-subtle/40 px-5 sm:px-6 py-3 text-xs sm:text-sm text-foreground/85 leading-relaxed rounded-b-2xl flex items-center gap-2">
               <Lightbulb className="text-sky-500 shrink-0" size={16} />
               <span>
-                <strong>Beginner Takeaway:</strong> You don&apos;t have to choose between &ldquo;fast&rdquo; or &ldquo;easy&rdquo;—modern software combines both! Python handles the orchestration, while C libraries handle heavy calculations underneath.
+                <strong>Key Architectural Takeaway:</strong> You don&apos;t have to choose between &ldquo;fast&rdquo; or &ldquo;ergonomic&rdquo;—modern software combines both! Python handles high-level orchestration, while C libraries execute heavy numerical calculations underneath.
               </span>
             </div>
           </div>
@@ -1179,7 +1246,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           </h2>
           <div className="text-sm sm:text-base text-foreground/85 leading-relaxed space-y-3">
             <p>
-              Many beginners believe Python is a purely &ldquo;interpreted&rdquo; language that reads plain text line-by-line in real time. In reality, modern Python (<strong>CPython</strong>, the official C-based reference implementation) is a <strong>bytecode-compiled language</strong> with a three-tier runtime model:
+              A common misconception is that Python is a purely &ldquo;interpreted&rdquo; language that reads plain text line-by-line in real time. In reality, modern Python (<strong>CPython</strong>, the official C-based reference implementation) is a <strong>bytecode-compiled language</strong> with a three-tier runtime model:
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
               <div className="rounded-xl border border-border bg-bg-subtle/40 p-3.5 space-y-1.5">
@@ -1212,20 +1279,20 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             </div>
           </div>
 
-          {/* Reassuring Note for Beginners */}
+          {/* Architecture Insight Note */}
           <div className="rounded-2xl border border-sky-500/25 bg-sky-500/5 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
             <Lightbulb className="text-sky-500 shrink-0 mt-0.5" size={18} />
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-                  Beginner Note · Good to Know
+                  Architecture Insight · Looking Ahead
                 </span>
                 <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-500/20">
                   Upcoming Concepts Preview
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
-                <strong>No worries if you don&apos;t understand this now;</strong> you can do it later once you are halfway through the course, or when you are ready to finish it. You don&apos;t need to memorize bytecode or virtual machines to write your first programs—this section is here so you know what is happening behind the scenes as your skills grow!
+                <strong>No worries if you don&apos;t memorize this today;</strong> you will revisit these execution mechanics naturally as you build larger applications. You don&apos;t need to master bytecode or virtual machines to write your first programs—this section provides the mental model for what Python does under the hood as your skills expand!
               </p>
             </div>
           </div>
@@ -1291,51 +1358,41 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
 
           {cpythonMode === "stepper" ? (
             <div className="space-y-6">
-              {/* Stepper Buttons with Flow Arrows */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                {cpythonStages.map((st, idx) => {
+              {/* Stepper Buttons with Responsive Grid Layout */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+                {cpythonStages.map((st) => {
                   const isActive = activeStage === st.step;
                   return (
-                    <React.Fragment key={st.step}>
-                      <button
-                        type="button"
-                        aria-pressed={isActive}
-                        onClick={() => setActiveStage(st.step)}
-                        className={`flex-1 p-3 sm:p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${focusRing} ${
-                          isActive ? st.btnActive : st.btnInactive
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-1">
-                          <span
-                            className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold font-mono shrink-0 ${
-                              isActive ? st.numActive : st.numInactive
-                            }`}
-                          >
-                            {st.step}
-                          </span>
-                          <span className={`text-3xs font-mono px-2 py-0.5 rounded-full truncate ${st.badgeClass}`}>
-                            {st.badge}
-                          </span>
+                    <button
+                      key={st.step}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => setActiveStage(st.step)}
+                      className={`p-3 sm:p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${focusRing} ${
+                        isActive ? st.btnActive : st.btnInactive
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1.5 w-full">
+                        <span
+                          className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold font-mono shrink-0 ${
+                            isActive ? st.numActive : st.numInactive
+                          }`}
+                        >
+                          {st.step}
+                        </span>
+                        <span className={`text-3xs font-mono px-2 py-0.5 rounded-full truncate max-w-[130px] ${st.badgeClass}`}>
+                          {st.badge}
+                        </span>
+                      </div>
+                      <div>
+                        <div className="text-2xs font-semibold uppercase tracking-wider text-muted-fg font-mono">
+                          Stage {st.step}
                         </div>
-                        <div className="mt-2 text-xs sm:text-sm font-bold text-foreground truncate">
+                        <div className="mt-0.5 text-xs sm:text-sm font-bold text-foreground leading-snug line-clamp-2">
                           {st.title}
                         </div>
-                      </button>
-
-                      {/* Flow Arrow Between Stages */}
-                      {idx < cpythonStages.length - 1 && (
-                        <div className="flex items-center justify-center shrink-0 text-muted-fg/70 py-1 sm:py-0">
-                          {/* Horizontal Arrow on Desktop / Tablet */}
-                          <div className="hidden sm:flex items-center justify-center w-5 h-5 rounded-full bg-bg-subtle/80 border border-border/80 shadow-2xs">
-                            <ArrowRight size={12} className="text-primary/70 shrink-0" />
-                          </div>
-                          {/* Vertical Arrow on Mobile */}
-                          <div className="flex sm:hidden items-center justify-center w-5 h-5 rounded-full bg-bg-subtle/80 border border-border/80 shadow-2xs">
-                            <ArrowDown size={12} className="text-primary/70 shrink-0" />
-                          </div>
-                        </div>
-                      )}
-                    </React.Fragment>
+                      </div>
+                    </button>
                   );
                 })}
               </div>
@@ -1378,21 +1435,29 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+                        <span className="text-xs font-bold uppercase tracking-wider text-foreground/80 flex items-center gap-1.5">
+                          <Cpu size={13} className="text-primary" />
                           Internal CPython Mechanism:
                         </span>
-                        <div className={`rounded-xl border ${cur.boxBg} p-3.5 text-xs sm:text-sm text-foreground/90 leading-relaxed font-medium`}>
+                        <div className="rounded-xl border border-border/80 bg-card p-4 text-xs sm:text-sm text-foreground leading-relaxed font-medium shadow-2xs">
                           {cur.internals}
                         </div>
                       </div>
 
                       <div className="space-y-1.5">
-                        <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+                        <span className="text-xs font-bold uppercase tracking-wider text-foreground/80 flex items-center gap-1.5">
+                          <Code size={13} className="text-primary" />
                           Data Transformation:
                         </span>
-                        <div className={`rounded-xl border ${cur.boxBg} p-3.5 font-mono text-xs space-y-1 overflow-x-auto`}>
-                          <div className="text-muted-fg text-2xs">Input: {cur.sampleInput}</div>
-                          <div className={`font-semibold ${cur.accentText}`}>Output: {cur.sampleOutput}</div>
+                        <div className="rounded-xl border border-border/80 bg-bg-subtle/80 dark:bg-card p-4 font-mono text-xs space-y-2 overflow-x-auto shadow-2xs">
+                          <div className="flex items-center gap-2">
+                            <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg bg-border/60 px-1.5 py-0.5 rounded">Input</span>
+                            <span className="text-foreground/90 font-medium">{cur.sampleInput}</span>
+                          </div>
+                          <div className="flex items-center gap-2 border-t border-border/40 pt-1.5">
+                            <span className="text-2xs font-bold uppercase tracking-wider text-primary bg-primary/10 px-1.5 py-0.5 rounded">Output</span>
+                            <span className="font-semibold text-foreground">{cur.sampleOutput}</span>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -1536,7 +1601,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             <Server size={16} /> Real-World Scale: How Netflix Uses Python
           </div>
           <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
-            At <strong>Netflix</strong>, Python automates regional cloud servers and powers the movie recommendations for over <strong>260 million subscribers</strong>. It proves that clean, beginner-friendly Python code can run the biggest and most reliable services on Earth!
+            At <strong>Netflix</strong>, Python automates regional cloud infrastructure and powers recommendation pipelines for over <strong>260 million subscribers</strong>. It demonstrates that clean, expressive Python architecture scales to power mission-critical services globally!
           </p>
         </div>
       </section>
@@ -1768,7 +1833,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             Worked Hands-on Walkthroughs
           </h2>
           <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
-            Progress step-by-step through all three hands-on walkthroughs, from beginner environment diagnostics to real-world data pipelines and internal bytecode disassembling:
+            Progress step-by-step through all three hands-on walkthroughs, from fundamental environment diagnostics to real-world data pipelines and internal bytecode disassembling:
           </p>
         </div>
 
@@ -2027,11 +2092,11 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           </p>
         </div>
 
-        {/* Beginner reassurance note */}
+        {/* Engineering context note */}
         <div className="rounded-2xl border border-sky-500/20 bg-sky-500/5 p-4 flex items-start gap-3 shadow-2xs">
           <Lightbulb size={16} className="text-sky-500 shrink-0 mt-0.5" />
           <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
-            <strong>Good to know for beginners:</strong> Don&apos;t worry about memorizing every line of production code here. These systems show how the exact concepts you&apos;re learning scale up to Mars rovers and financial markets.
+            <strong>Engineering Context:</strong> Don&apos;t worry about memorizing every line of production code here. These systems show how the exact concepts you&apos;re learning scale up to Mars rovers and financial markets.
           </p>
         </div>
 
@@ -2162,11 +2227,11 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             </Badge>
           </div>
 
-          {/* Reassuring Banner for Beginners */}
+          {/* Engineering Context Banner */}
           <div className="rounded-2xl border border-sky-500/20 bg-sky-500/5 p-4 flex items-start gap-3 shadow-2xs">
             <Lightbulb size={16} className="text-sky-500 shrink-0 mt-0.5" />
             <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
-              <strong>Good to know for beginners:</strong> You don&apos;t need to write enterprise C++ or complex machine learning code today! This case study is simply here to inspire you and show how Python scales up to run the biggest systems in tech.
+              <strong>Engineering Context:</strong> You don&apos;t need to write enterprise C++ or complex machine learning algorithms today! This case study demonstrates how Python scales into large distributed systems across high-performance engineering teams.
             </p>
           </div>
 
@@ -2305,11 +2370,9 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                         {ex.title}
                       </h3>
                     </div>
-                    {ex.xp_reward ? (
-                      <Badge tone="primary" className="text-xs font-mono">
-                        +{ex.xp_reward} XP REWARD
-                      </Badge>
-                    ) : null}
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">
+                      <Clock size={12} /> ~{ex.estimated_time_minutes || 10} min practice
+                    </span>
                   </div>
 
                   {/* Instructions */}
@@ -2327,6 +2390,8 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                     <div className="space-y-2">
                       <button
                         type="button"
+                        aria-expanded={areHintsRevealed}
+                        aria-controls={`lab-hints-${idx}`}
                         onClick={() => toggleHint(idx)}
                         className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 transition-all cursor-pointer ${focusRing}`}
                       >
@@ -2337,7 +2402,10 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                       </button>
 
                       {areHintsRevealed && (
-                        <div className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4 space-y-2 text-xs sm:text-sm">
+                        <div
+                          id={`lab-hints-${idx}`}
+                          className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4 space-y-2 text-xs sm:text-sm"
+                        >
                           <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
                             Helpful Clues:
                           </span>
@@ -2374,6 +2442,8 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                       <div className="flex items-center justify-between">
                         <button
                           type="button"
+                          aria-expanded={isSolutionRevealed}
+                          aria-controls={`lab-solution-${idx}`}
                           onClick={() => toggleExerciseSolution(idx)}
                           className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-border bg-bg-subtle/80 hover:bg-card text-xs font-semibold text-foreground transition-all cursor-pointer ${focusRing}`}
                         >
@@ -2550,6 +2620,8 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                     <div className="flex items-center justify-between">
                       <button
                         type="button"
+                        aria-expanded={isSolutionRevealed}
+                        aria-controls={`practice-solution-${idx}`}
                         onClick={() => toggleSolution(idx)}
                         className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-border bg-bg-subtle/80 hover:bg-card text-xs font-semibold text-foreground transition-all cursor-pointer ${focusRing}`}
                       >
@@ -2668,7 +2740,11 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Stepper Tabs Bar for Questions */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <div
+            role="tablist"
+            aria-label="Quiz booster questions"
+            className="flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          >
             {quizBooster.map((item: any, qIdx: number) => {
               const hasAnswered = selectedQuizAnswers[qIdx] !== undefined;
               const isCorrect = hasAnswered && selectedQuizAnswers[qIdx] === item.answer;
@@ -2678,8 +2754,19 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                 <button
                   key={qIdx}
                   type="button"
+                  role="tab"
+                  id={`quiz-tab-${qIdx}`}
+                  aria-controls={`quiz-panel-${qIdx}`}
+                  aria-selected={isActive}
+                  aria-label={`Question ${qIdx + 1}${
+                    hasAnswered
+                      ? isCorrect
+                        ? ", answered correctly"
+                        : ", answered incorrectly"
+                      : ", unanswered"
+                  }`}
                   onClick={() => setActiveQuizIndex(qIdx)}
-                  className={`shrink-0 px-3.5 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${focusRing} ${
+                  className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${focusRing} ${
                     isActive
                       ? "border-primary bg-primary text-primary-fg shadow-xs"
                       : hasAnswered
@@ -2689,8 +2776,15 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                       : "border-border bg-card text-muted-fg hover:text-foreground"
                   }`}
                 >
-                  Q{qIdx + 1}
-                  {hasAnswered && (isCorrect ? " ✓" : " ✗")}
+                  <span>Q{qIdx + 1}</span>
+                  {hasAnswered && (
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        isCorrect ? "bg-emerald-500" : "bg-rose-500"
+                      }`}
+                      aria-hidden="true"
+                    />
+                  )}
                 </button>
               );
             })}
@@ -2710,7 +2804,12 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             const promptCode = preMatch ? preMatch[2] : null;
 
             return (
-              <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+              <div
+                id={`quiz-panel-${activeQuizIndex}`}
+                role="tabpanel"
+                aria-labelledby={`quiz-tab-${activeQuizIndex}`}
+                className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs"
+              >
                 {/* Question Header */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
                   <div className="flex items-center gap-2">
@@ -2749,7 +2848,11 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                 </div>
 
                 {/* Options List */}
-                <div className="grid grid-cols-1 gap-2.5">
+                <div
+                  role="radiogroup"
+                  aria-label="Answer options"
+                  className="grid grid-cols-1 gap-2.5"
+                >
                   {currentQ.options.map((opt: string, optIdx: number) => {
                     const isSelected = selectedOpt === optIdx;
                     const isTargetCorrect = optIdx === currentQ.answer;
@@ -2771,6 +2874,8 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                       <button
                         key={optIdx}
                         type="button"
+                        role="radio"
+                        aria-checked={isSelected}
                         onClick={() => handleSelectQuizAnswer(activeQuizIndex, optIdx)}
                         className={`flex items-start gap-3 p-3.5 sm:p-4 rounded-2xl border text-left text-xs sm:text-sm transition-all cursor-pointer ${focusRing} ${btnClass}`}
                       >
@@ -2802,6 +2907,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                 {/* Explanation Callout */}
                 {hasAnswered && (
                   <div
+                    aria-live="polite"
                     className={`rounded-2xl border p-4 sm:p-5 space-y-2 transition-all ${
                       isCorrect
                         ? "border-emerald-500/30 bg-emerald-500/5 text-emerald-800 dark:text-emerald-200"
@@ -2863,14 +2969,14 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           </Badge>
         </div>
 
-        {/* Reassuring Banner for Beginners */}
+        {/* Growth Mindset Banner */}
         <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
           <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
             <Lightbulb size={20} className="text-sky-500 shrink-0" />
-            <span>A Reassuring Note for Beginners</span>
+            <span>Growth Mindset: Intuition Builds in Layers</span>
           </div>
           <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
-            Every master programmer was once a beginner staring at unfamiliar syntax. <strong>No worries if you don&apos;t understand this now; you can do it later once you are halfway through the course, or when you are ready to finish it.</strong> Programming intuition builds in layers—each time you run a snippet or see a function again in upcoming lessons, the pieces will naturally click together.
+            Every seasoned engineer once started by staring at unfamiliar syntax. <strong>No worries if you don&apos;t memorize every nuance right away; you will reinforce these concepts naturally throughout the course.</strong> Programming intuition builds in layers—each time you run a script or build an exercise, the architectural pieces will click firmly into place.
           </p>
         </div>
 
@@ -2968,10 +3074,10 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
               <Search size={16} className="text-primary" />
               <span>What Else You Can Search For &amp; Explore</span>
             </div>
-            <span className="text-xs text-muted-fg font-mono">Curated Beginner Searches</span>
+            <span className="text-xs text-muted-fg font-mono">Curated Deep-Dive Searches</span>
           </div>
           <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
-            Curious to dive deeper? Here are high-yield search terms that explain these exact concepts with beginner-friendly diagrams and tutorials:
+            Curious to dive deeper? Here are high-yield search terms that explain these exact concepts with clear visual diagrams and interactive tutorials:
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {[
@@ -2980,11 +3086,11 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                 desc: "Discover how to format terminal output with custom commas, tabs, and line endings without extra code.",
               },
               {
-                query: "The Zen of Python PEP 20 beginner guide",
+                query: "The Zen of Python PEP 20 practical guide",
                 desc: "Read the 19 core design aphorisms that shaped Python into the world's most readable language.",
               },
               {
-                query: "CPython vs PyPy simple explanation",
+                query: "CPython vs PyPy architectural comparison",
                 desc: "Learn why standard Python is built in C and how Just-In-Time (JIT) compilers optimize loop execution.",
               },
               {
@@ -2996,7 +3102,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
                 desc: "The timeless tutorial crafted by Python's creator Guido van Rossum and the core development team.",
               },
               {
-                query: "Understanding Python Traceback for beginners",
+                query: "Understanding Python Traceback step by step",
                 desc: "How to read stack traces from bottom to top to identify typos and logic bugs in seconds.",
               },
             ].map((item, idx) => (
