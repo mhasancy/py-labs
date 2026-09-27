@@ -1,6 +1,6 @@
 {
   "id": "custom-exceptions",
-  "title": "Custom Exceptions: Creating Your Own Exception Classes",
+  "title": "Custom Exception Hierarchies",
   "module": "next-steps",
   "order": 3,
   "readingTime": 25,
@@ -74,7 +74,7 @@
       ]
     }
   ],
-  "summary": "Custom exceptions allow developers to replace ambiguous built-in errors with descriptive, structured domain hierarchies. By subclassing Exception, enriching instances with attributes in __init__, chaining causal errors with raise from, and introspecting types with issubclass() and isinstance(), applications achieve enterprise-grade error observability.",
+  "summary": "Subclass Exception to architect domain-specific error trees and communicate actionable failure details.",
   "keyTakeaways": [
     "Always inherit from Exception, never directly from BaseException, to preserve control-signal handling.",
     "Establish a single subsystem base exception so callers can catch all domain-specific errors with a single except clause.",

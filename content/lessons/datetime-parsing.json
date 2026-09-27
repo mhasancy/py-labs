@@ -1,6 +1,6 @@
 {
   "id": "datetime-parsing",
-  "title": "strptime/strftime: Parsing and Formatting Dates",
+  "title": "Date Parsing & Formatting (strptime/strftime)",
   "module": "stdlib-tools",
   "order": 4,
   "readingTime": 30,
@@ -75,7 +75,7 @@
       ]
     }
   ],
-  "summary": "Date parsing and formatting are indispensable for production APIs and data ingestion. By mastering strftime and strptime directive tokens, taking advantage of high-speed C-level datetime.fromisoformat(), and guarding against format mismatch ValueErrors, you ensure seamless temporal data interoperability.",
+  "summary": "Convert raw timestamp strings into datetime objects and format dates for localized user display.",
   "keyTakeaways": [
     "strftime formats datetime objects into strings (output formatting).",
     "strptime parses text strings into datetime objects (input deserialization).",

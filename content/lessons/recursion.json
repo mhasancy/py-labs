@@ -1,7 +1,7 @@
 {
   "id": "recursion",
-  "title": "Recursion & Call Stack: Base Cases, Recursive Cases, and Stack Frames",
-  "summary": "Master recursive problem solving: base cases, recursive decomposition, the runtime call stack, stack limits, and divide-and-conquer algorithms.",
+  "title": "Recursion & the Call Stack",
+  "summary": "Solve self-referential problems with termination base cases, stack frame tracing, and recursion limits.",
   "module": "functions",
   "moduleId": "functions",
   "estimatedMinutes": 25,

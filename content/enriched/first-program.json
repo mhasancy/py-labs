@@ -1,7 +1,7 @@
 {
   "lesson_id": "first-program",
   "module_id": "basics",
-  "title": "Your First Python Program: Hello World and Beyond",
+  "title": "Your First Python Program",
   "enriched_content": {
     "learning_objectives": [
       "Construct and execute syntactically valid Python statements using the built-in print() function.",

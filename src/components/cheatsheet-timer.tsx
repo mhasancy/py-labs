@@ -56,7 +56,7 @@ export function CheatSheetTimer({ signedIn }: CheatSheetTimerProps) {
           <Clock size={16} className={isPaused ? "text-warn" : "text-primary"} />
           <span className="font-medium text-fg">Active Study Timer</span>
           <Badge tone={isCompleted ? "good" : "neutral"} className="text-xs">
-            {isCompleted ? "3m target reached" : `${formattedActive} / ${formattedRequired}`}
+            {isCompleted ? `${studyTimeLabel(REQUIRED_SECONDS)} target reached` : `${formattedActive} / ${formattedRequired}`}
           </Badge>
           {isPaused && (
             <Badge tone="warn" className="text-xs">Paused</Badge>

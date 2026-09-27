@@ -1,9 +1,9 @@
 {
   "id": "project-credit-card",
-  "title": "Project: Credit Card Validator (Luhn) - Algorithm Implementation",
+  "title": "Project: Credit Card Validator",
   "module": "projects",
   "moduleId": "projects",
-  "summary": "Build an authentic financial checksum validator using the Luhn Algorithm: string cleaning, digit doubling, modular checksum verification, and issuer identification.",
+  "summary": "Implement the Luhn checksum algorithm to validate card numbers and identify payment network issuers.",
   "minutes": 30,
   "references": [],
   "exercise": {

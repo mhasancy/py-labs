@@ -1,7 +1,7 @@
 {
   "lesson_id": "for-loop",
   "module_id": "flow",
-  "title": "Definite Iteration: The for Loop and Iterating Over Sequences",
+  "title": "Definite Iteration & for Loops",
   "enriched_content": {
     "learning_objectives": [
       "Master definite iteration using Python's for...in syntax across sequences (lists, strings, tuples, and dictionaries).",

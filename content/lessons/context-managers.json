@@ -1,6 +1,6 @@
 {
   "id": "context-managers",
-  "title": "Custom Context Managers: __enter__(), __exit__(), and Resource Management",
+  "title": "Custom Context Managers",
   "module": "protocols-advanced",
   "order": 3,
   "readingTime": 30,
@@ -75,7 +75,7 @@
       ]
     }
   ],
-  "summary": "Context managers provide guaranteed setup and teardown for finite resources. Whether implemented via the class protocol (__enter__ and __exit__), concise generators with @contextlib.contextmanager, or dynamic pools with ExitStack, context managers ensure robust, leak-free system operations.",
+  "summary": "Guarantee file and lock cleanup using the __enter__ and __exit__ protocol or contextlib decorators.",
   "keyTakeaways": [
     "Context managers eliminate resource leaks by coupling resource release to lexical block scope.",
     "__enter__() prepares the resource and returns the object bound to 'as target'.",

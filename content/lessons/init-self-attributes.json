@@ -1,6 +1,6 @@
 {
   "id": "init-self-attributes",
-  "title": "__init__ & self: Constructor Methods and Instance Attributes",
+  "title": "Constructors & the self Binding",
   "module": "oop",
   "order": 2,
   "readingTime": 30,
@@ -74,7 +74,7 @@
       ]
     }
   ],
-  "summary": "Object creation in Python combines raw instance allocation in __new__ with state initialization in __init__. By understanding explicit self binding, verifying unique memory address identity with id(), and enforcing constructor validation with type(), developers can architect secure and immutable domain models.",
+  "summary": "Initialize instance state with __init__, distinguish class from instance attributes, and avoid mutable traps.",
   "keyTakeaways": [
     "__new__ allocates the instance memory and passes it to __init__ as self.",
     "__init__ must always return None; returning any value causes a TypeError.",

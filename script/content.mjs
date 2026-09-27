@@ -5,6 +5,8 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { marked } from "marked";
+import sanitizeHtml from "sanitize-html";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -12,6 +14,13 @@ const contentDir = join(root, "content");
 const outFile = join(root, "src", "content", "bundle.json");
 
 const read = (...parts) => JSON.parse(readFileSync(join(contentDir, ...parts), "utf8"));
+const tryRead = (...parts) => {
+  try {
+    return read(...parts);
+  } catch {
+    return undefined;
+  }
+};
 const readOptional = (...parts) => {
   for (const part of parts) {
     try {
@@ -71,6 +80,38 @@ const modulePractice = readOptional("coding-practice.json");
 // stores entry ids rather than duplicate labels/descriptions, so a reference
 // edit is reflected everywhere it appears.
 
+const LESSON_HTML_CONFIG = {
+  allowedTags: [
+    "h1", "h2", "h3", "h4", "h5", "h6", "p", "ul", "ol", "li", "blockquote", "pre", "code",
+    "strong", "em", "hr", "br", "table", "thead", "tbody", "tr", "th", "td",
+    "a", "div", "span", "svg", "g", "rect", "circle", "text", "line", "path",
+    "marker", "defs", "linearGradient", "stop",
+  ],
+  allowedAttributes: {
+    "*": ["class", "id"],
+    a: ["href", "title"],
+    svg: ["viewBox", "width", "height", "xmlns"],
+    rect: ["x", "y", "width", "height", "rx", "fill", "stroke", "stroke-width", "opacity", "fill-opacity", "stroke-opacity"],
+    circle: ["cx", "cy", "r", "fill", "stroke", "stroke-width", "opacity", "fill-opacity", "stroke-opacity"],
+    text: ["x", "y", "fill", "font-size", "font-weight", "font-family", "text-anchor", "opacity"],
+    line: ["x1", "y1", "x2", "y2", "stroke", "stroke-width", "stroke-dasharray", "stroke-opacity", "opacity", "marker-end", "marker-start"],
+    path: ["d", "fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-opacity", "fill-opacity", "opacity"],
+    marker: ["id", "viewBox", "markerWidth", "markerHeight", "refX", "refY", "orient"],
+    th: ["align"],
+    td: ["align"],
+    linearGradient: ["id", "x1", "y1", "x2", "y2"],
+    stop: ["offset", "stop-color", "stop-opacity"],
+    g: ["fill", "stroke", "transform"],
+  },
+  allowedSchemes: ["http", "https", "mailto"],
+  allowVulnerableTags: false,
+};
+
+function sanitizeLessonHtml(html) {
+  if (!html) return "";
+  return sanitizeHtml(html, LESSON_HTML_CONFIG);
+}
+
 const moduleFiles = readdirSync(contentDir)
   .filter((file) => /^m\d+\.json$/.test(file))
   .sort((a, b) => parseInt(a.slice(1)) - parseInt(b.slice(1)));
@@ -86,7 +127,55 @@ for (const moduleFile of moduleFiles) {
         references: resolveReferences("lessons", lesson.id),
       };
     }
-    return { ...lesson, quiz: bank.questions };
+    const rawLesson = tryRead("lessons", `${lesson.id}.json`);
+    let enriched = undefined;
+    if (rawLesson) {
+      const ec = rawLesson.enriched_content || rawLesson;
+      const rawConcept = ec.concept_explanation || rawLesson.concept_explanation || "";
+      const rawSyntax = ec.syntax_reference || rawLesson.syntax_reference || "";
+      enriched = {
+        concept_html: sanitizeLessonHtml(marked.parse(rawConcept)),
+        syntax_reference: rawSyntax,
+        worked_examples: (ec.worked_examples || rawLesson.worked_examples || []).map((ex) => ({
+          title: ex.title || "Worked Example",
+          difficulty: ex.difficulty || "Beginner",
+          problem: ex.problem || "",
+          code: ex.solution || ex.code || "",
+          output: ex.output || "",
+          explanation: ex.explanation || "",
+        })),
+        common_pitfalls: (ec.common_pitfalls || rawLesson.common_pitfalls || []).map((pit) => ({
+          name: pit.name || pit.title || "Common Pitfall",
+          buggy_code: pit.buggy_code || "",
+          error_behavior: pit.error_behavior || "",
+          why_it_happens: pit.why_it_happens || "",
+          how_to_fix: pit.how_to_fix || "",
+        })),
+        real_world_examples: (ec.real_world_examples || rawLesson.real_world_examples || []).map((rw) => ({
+          title: rw.title || "Production System",
+          industry: rw.industry || "General",
+          company_context: rw.company_context || rw.scenario || "",
+          code: rw.code || "",
+          output: rw.output || "",
+          explanation: rw.explanation || "",
+        })),
+        practice_tasks: (ec.practice_tasks || rawLesson.practice_tasks || []).map((task) => ({
+          title: task.title || "Challenge",
+          description: task.description || "",
+          requirements: task.requirements || [],
+          starterCode: task.starter_code || "",
+          modelCode: task.solution || "",
+          time: task.estimated_time_minutes || 15,
+        })),
+        key_takeaways: ec.key_takeaways || rawLesson.key_takeaways || [],
+        faq: (ec.faq || rawLesson.faq || []).map((f) => ({
+          question: f.question || f.q || "",
+          answer: f.answer || f.a || "",
+        })),
+        industry_case_study: ec.industry_case_study || rawLesson.industry_case_study || null,
+      };
+    }
+    return { ...lesson, quiz: bank.questions, enriched };
   });
   modules.push({
     ...doc.module,

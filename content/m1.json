@@ -7,9 +7,9 @@
   "lessons": [
     {
       "id": "what-is-python",
-      "title": "What is Python and Why Learn It?",
-      "summary": "Discover what Python is, why millions of developers choose it, how the interpreter executes code, and run your first commands.",
-      "minutes": 45,
+      "title": "What is Python?",
+      "summary": "Discover Guido van Rossum's design philosophy, the CPython execution model, and Python's core advantages.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "text",
@@ -508,9 +508,9 @@
     },
     {
       "id": "first-program",
-      "title": "Your First Python Program: Hello World and Beyond",
-      "summary": "Master the print() function, understand strings vs calculations, quote styles, and customize output with sep and end arguments.",
-      "minutes": 45,
+      "title": "Your First Python Program",
+      "summary": "Write and run your first script, master console output formatting, quote syntax, and custom separators.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "text",
@@ -1140,9 +1140,9 @@
     },
     {
       "id": "syntax-comments",
-      "title": "Python Syntax, Indentation & Comments: Writing Clean Code",
-      "summary": "Understand statements, Python indentation rules, case sensitivity, single-line comments, docstrings, and line continuations.",
-      "minutes": 45,
+      "title": "Syntax, Indentation & Comments",
+      "summary": "Learn significant whitespace, block indentation, documentation conventions, and line continuations.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "text",
@@ -1773,9 +1773,9 @@
     },
     {
       "id": "variables-constants",
-      "title": "Variables & Dynamic Typing: Storing and Managing Data",
-      "summary": "Master variables as labeled memory containers, variable naming rules, reassignment, multiple assignment, and constants by convention.",
-      "minutes": 45,
+      "title": "Variables & Dynamic Typing",
+      "summary": "Understand memory reference tags, dynamic reassignment, multiple assignment, and naming conventions.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "text",
@@ -2378,9 +2378,9 @@
     },
     {
       "id": "data-types-conversion",
-      "title": "Core Data Types & Type Conversion: int, float, str, bool",
-      "summary": "Master foundational data types (int, float, str, bool), inspect types with type(), understand implicit type promotion, and cast types explicitly.",
-      "minutes": 45,
+      "title": "Core Data Types & Type Conversion",
+      "summary": "Work with integers, floats, strings, booleans, runtime inspection with type(), and explicit type casting.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "text",

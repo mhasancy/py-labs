@@ -1,7 +1,7 @@
 {
   "lesson_id": "comprehensions",
   "module_id": "data-structures",
-  "title": "List Comprehensions: Pythonic One-Liners for Transforming Data",
+  "title": "List Comprehensions",
   "enriched_content": {
     "learning_objectives": [
       "Construct idiomatic list, set, and dictionary comprehensions to transform and filter data structures declaratively.",

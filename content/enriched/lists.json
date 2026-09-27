@@ -1,7 +1,7 @@
 {
   "lesson_id": "lists",
   "module_id": "data-structures",
-  "title": "Python Lists: Creation, Indexing, Slicing, and Methods",
+  "title": "Lists & Indexing Operations",
   "enriched_content": {
     "learning_objectives": [
       "Construct and initialize Python lists using literal brackets [...], the list() constructor, and sequence multiplication with heterogeneous types.",

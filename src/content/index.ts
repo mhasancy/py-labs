@@ -75,6 +75,67 @@ export type ModulePractice = {
   references?: LessonReference[];
 };
 
+export type EnrichedWorkedExample = {
+  title: string;
+  difficulty?: string;
+  problem: string;
+  code: string;
+  output?: string;
+  explanation?: string;
+};
+
+export type EnrichedPitfall = {
+  name: string;
+  buggy_code?: string;
+  error_behavior?: string;
+  why_it_happens?: string;
+  how_to_fix?: string;
+};
+
+export type EnrichedRealWorld = {
+  title: string;
+  industry?: string;
+  company_context?: string;
+  code?: string;
+  output?: string;
+  explanation?: string;
+};
+
+export type EnrichedPracticeTask = {
+  title: string;
+  description?: string;
+  requirements?: string[];
+  starterCode?: string;
+  modelCode?: string;
+  time?: number;
+};
+
+export type EnrichedFaq = {
+  question: string;
+  answer: string;
+};
+
+export type EnrichedCaseStudy = {
+  scale?: string;
+  architecture_overview?: string;
+  code_pattern?: string;
+  key_takeaways?: string[];
+  company?: string;
+  how_they_use_it?: string;
+};
+
+export type EnrichedContent = {
+  concept_html: string;
+  syntax_reference?: string;
+  worked_examples: EnrichedWorkedExample[];
+  common_pitfalls: EnrichedPitfall[];
+  real_world_examples: EnrichedRealWorld[];
+  practice_tasks: EnrichedPracticeTask[];
+  key_takeaways: string[];
+  faq: EnrichedFaq[];
+  industry_case_study?: EnrichedCaseStudy | null;
+};
+
 export type Lesson = {
   id: string;
   title: string;
@@ -85,6 +146,7 @@ export type Lesson = {
   quiz: QuizQuestion[];
   exercise?: Exercise;
   practice?: PracticeSet;
+  enriched?: EnrichedContent;
 };
 
 export type Module = {

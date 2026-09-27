@@ -95,6 +95,14 @@ describe("lesson completion XP", () => {
     expect(res).toEqual({ awarded: true, xpAwarded: 12 });
   });
 
+  it("awards +5 XP for regular lesson and +10 XP for project completion", async () => {
+    const regularRes = await xpService.recordLessonCompletionXp(101, "for-loop");
+    expect(regularRes).toEqual({ awarded: true, xpAwarded: 5 });
+
+    const projectRes = await xpService.recordLessonCompletionXp(101, "project-todo-list");
+    expect(projectRes).toEqual({ awarded: true, xpAwarded: 10 });
+  });
+
   it("un-completing and completing again does not pay the timer award twice (F006)", async () => {
     const xp = () =>
       (sqlite.prepare("SELECT xp FROM user_learning_stats WHERE user_id = ?").get(testUser.id) as { xp: number }).xp;

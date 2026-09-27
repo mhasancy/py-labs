@@ -1,6 +1,6 @@
 {
   "id": "map-filter-reduce",
-  "title": "Functional Programming Patterns: Immutability and Pure Functions",
+  "title": "Functional Data Pipelines",
   "module": "functional-python",
   "order": 2,
   "readingTime": 25,
@@ -113,7 +113,7 @@
       ]
     }
   ],
-  "summary": "Python's functional primitives—map(), filter(), and functools.reduce()—provide expressive, memory-efficient building blocks for declarative data pipelines. Both map() and filter() evaluate lazily in Python 3, allowing unbounded data streams to be transformed and filtered with O(1) auxiliary memory. functools.reduce() aggregates sequences into a single accumulated summary, where providing an explicit initializer protects against empty-iterable TypeErrors and ensures output type consistency. When choosing between functional pipelines and comprehensions, favor comprehensions for idiomatic readability and expressions with Python-level lambdas, but leverage map/filter when passing existing C built-ins or processing multi-sequence streams in memory-constrained environments.",
+  "summary": "Build side-effect-free data transformations using pure functions, predicate filters, and functools.reduce.",
   "keyTakeaways": [
     "map(func, *iterables) returns a lazy iterator applying func to elements, stopping at the shortest iterable.",
     "filter(predicate, iterable) lazily yields items where predicate(item) is truthy; filter(None, iterable) strips falsy elements at C-speed.",

@@ -1,6 +1,6 @@
 {
   "id": "encodings-binary",
-  "title": "UTF-8 & Binary Data: Text Encoding, Decoding, and Binary Files",
+  "title": "Unicode Encodings & Raw Binary Files",
   "module": "files-data",
   "order": 5,
   "readingTime": 25,
@@ -89,7 +89,7 @@
       ]
     }
   ],
-  "summary": "Python 3 enforces a clean divide between Unicode text (str) and binary octets (bytes). The built-in str.encode() and bytes.decode() methods translate between human text and machine bytes, where UTF-8 serves as the universal variable-length standard. Production pipelines handle malformed input gracefully using error policies like replace and ignore. While bytes is immutable, bytearray provides mutable in-place binary modification, and memoryview enables zero-copy buffer slicing. Binary file I/O requires 'rb' and 'wb' modes, and file validation is securely achieved by inspecting magic byte signatures rather than relying on file extensions.",
+  "summary": "Manage bytes versus strings, encode UTF-8 text, handle binary byte buffers, and prevent decoding errors.",
   "keyTakeaways": [
     "str represents abstract Unicode code points; bytes represents raw 8-bit octets (0–255).",
     "Use .encode('utf-8') to produce bytes from text, and .decode('utf-8') to reconstruct text from bytes.",

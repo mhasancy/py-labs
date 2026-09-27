@@ -187,7 +187,7 @@ export default async function CoursePage() {
                           <span className="block font-medium">
                             {lesson.title}
                           </span>
-                          <span className="mt-0.5 block text-sm text-muted-fg">
+                          <span className="mt-0.5 block text-sm text-muted-fg line-clamp-2">
                             {lesson.summary}
                           </span>
                         </span>

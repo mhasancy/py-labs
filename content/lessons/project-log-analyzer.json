@@ -1,9 +1,9 @@
 {
   "id": "project-log-analyzer",
-  "title": "Project: Web Server Log Analyzer - File Parsing and Statistics",
+  "title": "Project: Server Log Analyzer",
   "module": "projects",
   "moduleId": "projects",
-  "summary": "Build a command-line server log processor: parsing Nginx/Apache access logs with regex, computing HTTP error rates, and identifying top client IPs.",
+  "summary": "Parse HTTP server access logs with regex to compute error rates and identify top client traffic.",
   "minutes": 35,
   "references": [],
   "exercise": {

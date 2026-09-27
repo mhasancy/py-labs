@@ -1,6 +1,6 @@
 {
   "id": "regex-advanced",
-  "title": "Advanced Regex: re.sub(), Capture Groups, and Lookahead/Lookbehind",
+  "title": "Advanced Regex & Group Substitution",
   "module": "stdlib-tools",
   "order": 2,
   "readingTime": 30,
@@ -74,7 +74,7 @@
       ]
     }
   ],
-  "summary": "Advanced regular expressions unlock industrial-grade text extraction and transformation. Using named groups (?P<name>...), stream processing with finditer(), callable substitutions via re.sub(), and self-documenting patterns with re.VERBOSE, you can handle intricate unstructured data challenges cleanly.",
+  "summary": "Extract structured data with named capture groups, replace substrings with re.sub, and use lookarounds.",
   "keyTakeaways": [
     "Named capture groups (?P<name>...) decouple group extraction from fragile numerical indices.",
     "match.groupdict() converts all named capture groups into a standard Python dictionary.",

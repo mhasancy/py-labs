@@ -9,7 +9,7 @@ import { MASTERED_BOX, schedule } from "@/lib/review";
 
 const issueSchema = z.object({scope:z.enum(["lesson","module","final"]),targetId:z.string().min(1).max(100)}).strict();
 export function attemptDurationMs(questionCount: number): number {
-  return Math.max(1, questionCount) * 30_000;
+  return Math.max(1, questionCount) * 15_000;
 }
 export const MAX_ATTEMPT_MS = 60 * 60_000;
 const storedRevisions = new Map<string, Promise<void>>();

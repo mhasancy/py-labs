@@ -1,7 +1,7 @@
 {
   "id": "function-arguments",
-  "title": "Function Arguments: Parameters, Positional & Keyword Arguments",
-  "summary": "Master flexible parameters: positional and keyword arguments, default parameters, the mutable default trap, *args, and **kwargs.",
+  "title": "Positional & Keyword Arguments",
+  "summary": "Configure required parameters, named keyword calls, default values, and avoid the mutable default trap.",
   "module": "functions",
   "moduleId": "functions",
   "estimatedMinutes": 15,

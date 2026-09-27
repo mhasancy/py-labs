@@ -42,10 +42,10 @@ describe("timer XP award boundary (SEC-1)", () => {
   });
   it("still awards each legitimate timer exactly once", async () => {
     signedIn = 3;
-    expect(await submitTimerCompletion("docs", 180)).toEqual({ ok: true, xpAwarded: 15 });
+    expect(await submitTimerCompletion("docs", 180)).toEqual({ ok: true, xpAwarded: 5 });
     expect(await submitTimerCompletion("docs", 180)).toEqual({ ok: true, xpAwarded: 0 });
-    expect(await submitTimerCompletion("cheatsheet", 180)).toEqual({ ok: true, xpAwarded: 5 });
+    expect(await submitTimerCompletion("cheatsheet", 180)).toEqual({ ok: true, xpAwarded: 3 });
     expect(await submitTimerCompletion("cheatsheet", 179)).toEqual({ ok: true, xpAwarded: 0 });
-    expect(await analytics.getUserTotalXP(3)).toBe(20);
+    expect(await analytics.getUserTotalXP(3)).toBe(8);
   });
 });

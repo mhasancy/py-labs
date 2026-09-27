@@ -1,7 +1,7 @@
 {
   "lesson_id": "input-output",
   "module_id": "flow",
-  "title": "Input & Output (I/O): print(), input(), and File I/O Basics",
+  "title": "Interactive Input & Output",
   "enriched_content": {
     "learning_objectives": [
       "Master the print() function's complete parameter signature including sep, end, file, and flush buffers.",

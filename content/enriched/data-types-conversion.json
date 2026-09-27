@@ -1,7 +1,7 @@
 {
   "lesson_id": "data-types-conversion",
   "module_id": "basics",
-  "title": "Core Data Types & Type Conversion: int, float, str, bool",
+  "title": "Core Data Types & Type Conversion",
   "enriched_content": {
     "learning_objectives": [
       "Master Python's foundational scalar types: int (arbitrary-precision integers), float (IEEE 754 64-bit double precision), str (immutable Unicode text), and bool (logical truth values).",

@@ -7,8 +7,8 @@
   "lessons": [
     {
       "id": "file-handling",
-      "title": "File Handling: open(), with statement, and Context Managers",
-      "summary": "You will write, read, append, and loop through text files safely.",
+      "title": "Text File I/O & Context Managers",
+      "summary": "Open, read, write, and append disk files safely using the with statement and automatic resource cleanup.",
       "minutes": 25,
       "blocks": [
         {
@@ -409,8 +409,8 @@
     },
     {
       "id": "pathlib-files",
-      "title": "Modern pathlib.Path: Object-Oriented Filesystem Paths",
-      "summary": "Master modern object-oriented file paths: pathlib.Path, cross-platform path building with the / operator, directory inspection, and globbing.",
+      "title": "Filesystem Navigation with Pathlib",
+      "summary": "Construct cross-platform directory paths, inspect file metadata, and pattern-match with glob.",
       "minutes": 25,
       "blocks": [
         {
@@ -785,8 +785,8 @@
     },
     {
       "id": "csv-processing",
-      "title": "CSV Processing: Reading, Writing, and Parsing Comma-Separated Values",
-      "summary": "Process structured comma-separated files: using Python's standard csv module, csv.reader, csv.writer, and production-grade csv.DictReader.",
+      "title": "CSV Data Ingestion & Export",
+      "summary": "Parse, filter, and write tabular comma-separated records using csv.reader and csv.DictReader.",
       "minutes": 25,
       "blocks": [
         {
@@ -1173,8 +1173,8 @@
     },
     {
       "id": "json-handling",
-      "title": "JSON Serialization: json.dumps(), json.loads(), and API Data",
-      "summary": "Master JavaScript Object Notation in Python: json.loads, json.dumps, working with files via json.load/dump, formatting, and custom serializing.",
+      "title": "JSON Serialization & API Payloads",
+      "summary": "Encode and decode JSON objects, handle file streams, and convert complex custom types.",
       "minutes": 25,
       "blocks": [
         {
@@ -1549,8 +1549,8 @@
     },
     {
       "id": "encodings-binary",
-      "title": "UTF-8 & Binary Data: Text Encoding, Decoding, and Binary Files",
-      "summary": "Master bytes vs text: UTF-8 encoding, decoding, handling binary file modes (rb/wb), bytearray, and preventing UnicodeDecodeError in production.",
+      "title": "Unicode Encodings & Raw Binary Files",
+      "summary": "Manage bytes versus strings, encode UTF-8 text, handle binary byte buffers, and prevent decoding errors.",
       "minutes": 25,
       "blocks": [
         {
@@ -1925,8 +1925,8 @@
     },
     {
       "id": "data-pipeline",
-      "title": "ETL Data Pipelines: Extract, Transform, Load Patterns",
-      "summary": "Build end-to-end data processing pipelines: ingestion, schema validation, data cleaning, transformation, and structured output formatting.",
+      "title": "ETL Pipeline Architecture",
+      "summary": "Design clean data extraction, schema validation, record transformation, and loading pipelines.",
       "minutes": 30,
       "blocks": [
         {

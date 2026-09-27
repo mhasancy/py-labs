@@ -1,6 +1,6 @@
 {
   "id": "decorators",
-  "title": "Decorators & Closures: Function Wrappers and Lexical Scoping",
+  "title": "Decorators & Function Wrappers",
   "module": "functional-python",
   "order": 4,
   "readingTime": 30,
@@ -101,7 +101,7 @@
       ]
     }
   ],
-  "summary": "Python decorators provide an elegant mechanism for non-invasive metaprogramming, separating cross-cutting concerns like logging, validation, timing, and caching from core business logic. Syntactically, @decorator desugars to func = decorator(func). High-quality production decorators use *args and **kwargs to maintain signature neutrality, return the wrapped result to prevent value swallowing, and employ @functools.wraps to preserve function metadata and expose the underlying __wrapped__ object. When stacking decorators, wrapping occurs from the bottom up, while execution flows from the top down. For configurable behaviors, three-tier decorator factories handle arguments, and class-based decorators with __call__ manage persistent state.",
+  "summary": "Intercept and enhance execution behavior using first-class closures, the @ syntax, and functools.wraps.",
   "keyTakeaways": [
     "A decorator wraps a callable, returning a new function with extended behavior (func = dec(func)).",
     "Always decorate inner wrappers with @functools.wraps(func) to preserve __name__, __doc__, and attach __wrapped__.",

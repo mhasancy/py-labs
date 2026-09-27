@@ -7,8 +7,8 @@
   "lessons": [
     {
       "id": "errors-exceptions",
-      "title": "Errors & Exceptions: Syntax Errors vs Runtime Exceptions",
-      "summary": "You will handle errors safely and create your own exception type.",
+      "title": "Syntax Errors vs Runtime Exceptions",
+      "summary": "Distinguish compile-time parser errors from runtime crashes and interpret traceback callstacks.",
       "minutes": 25,
       "blocks": [
         {
@@ -417,8 +417,8 @@
     },
     {
       "id": "try-except-blocks",
-      "title": "Advanced try/except/else/finally: Exception Handling Patterns",
-      "summary": "Master production exception flow: catching multiple errors, capturing exception instances, the else success clause, and guaranteed cleanup with finally.",
+      "title": "Exception Handling Patterns",
+      "summary": "Catch specific error hierarchies, isolate success paths with else, and ensure resource cleanup with finally.",
       "minutes": 25,
       "blocks": [
         {
@@ -785,8 +785,8 @@
     },
     {
       "id": "custom-exceptions",
-      "title": "Custom Exceptions: Creating Your Own Exception Classes",
-      "summary": "Design clear error architectures: subclassing Exception, building domain exception hierarchies, attaching custom error codes, and raising descriptive failures.",
+      "title": "Custom Exception Hierarchies",
+      "summary": "Subclass Exception to architect domain-specific error trees and communicate actionable failure details.",
       "minutes": 25,
       "blocks": [
         {
@@ -1152,8 +1152,8 @@
     },
     {
       "id": "assert-defensive",
-      "title": "Defensive Assertions: Debugging and Input Validation",
-      "summary": "Master defensive coding: internal invariant verification with assert, pre-conditions and post-conditions, and why assertions must never validate user inputs.",
+      "title": "Defensive Assertions & Invariants",
+      "summary": "Verify internal contract assumptions, check pre-conditions, and avoid dangerous assertion abuse.",
       "minutes": 25,
       "blocks": [
         {
@@ -1527,8 +1527,8 @@
     },
     {
       "id": "pattern-matching",
-      "title": "Structural Pattern Matching: match/case for Python 3.10+",
-      "summary": "Master modern Python 3.10+ match-case syntax: literal matching, sequence unpacking, mapping patterns, guard clauses with if, and wildcard fallbacks.",
+      "title": "Structural Pattern Matching",
+      "summary": "Branch cleanly on complex data shapes using match-case statements, sequence patterns, and guard clauses.",
       "minutes": 30,
       "blocks": [
         {

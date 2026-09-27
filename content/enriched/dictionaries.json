@@ -1,7 +1,7 @@
 {
   "lesson_id": "dictionaries",
   "module_id": "dictionaries-sets",
-  "title": "Dictionaries: Key-Value Stores and Hash Maps",
+  "title": "Dictionaries & Hash Maps",
   "enriched_content": {
     "learning_objectives": [
       "Construct dictionaries using diverse paradigms: literal syntax, dict() keyword constructor, zip() pairing, and dict.fromkeys().",

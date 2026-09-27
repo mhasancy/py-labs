@@ -1,6 +1,6 @@
 {
   "id": "regex-basics",
-  "title": "Regular Expressions: re.search(), re.match(), and Pattern Matching",
+  "title": "Regular Expression Fundamentals",
   "module": "stdlib-tools",
   "order": 1,
   "readingTime": 30,
@@ -75,7 +75,7 @@
       ]
     }
   ],
-  "summary": "Python's re module provides a robust regular expression engine. By writing raw strings r'...', selecting appropriate matching primitives (search, match, fullmatch), applying lazy quantifiers to prevent over-matching, and pre-compiling patterns with re.compile(), you can parse complex text efficiently.",
+  "summary": "Match character classes, set boundary anchors, and scan raw string patterns with re.search and re.match.",
   "keyTakeaways": [
     "Always use raw strings r'...' for regular expressions to prevent escape sequence corruption.",
     "re.search() scans the entire string; re.match() checks only the start; re.fullmatch() checks the entire string.",

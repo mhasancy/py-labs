@@ -1,9 +1,9 @@
 {
   "id": "project-bank-account",
-  "title": "Project: OOP Bank Account - Classes, Encapsulation, and Methods",
+  "title": "Project: OOP Bank Account System",
   "module": "projects",
   "moduleId": "projects",
-  "summary": "Architect a production banking domain model: account encapsulation, transaction ledger auditing, withdrawal validation, and interest calculation.",
+  "summary": "Architect an object-oriented account model with transaction ledgers, balance guards, and deposit audits.",
   "minutes": 35,
   "references": [],
   "exercise": {

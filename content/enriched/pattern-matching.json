@@ -1,6 +1,6 @@
 {
   "id": "pattern-matching",
-  "title": "Structural Pattern Matching: match/case for Python 3.10+",
+  "title": "Structural Pattern Matching",
   "module": "next-steps",
   "order": 5,
   "readingTime": 30,
@@ -74,7 +74,7 @@
       ]
     }
   ],
-  "summary": "Python 3.10+ structural pattern matching (match-case) is an expressive declarative tool for decomposing structured data. Supporting sequence destructuring, partial mapping patterns, conditional guards, and class patterns via __match_args__, match-case eliminates verbose nested condition trees.",
+  "summary": "Branch cleanly on complex data shapes using match-case statements, sequence patterns, and guard clauses.",
   "keyTakeaways": [
     "match-case is a structural destructuring system with no C-style fall-through behavior.",
     "Sequence patterns ([first, *rest]) allow head/tail destructuring and fixed-length matching.",

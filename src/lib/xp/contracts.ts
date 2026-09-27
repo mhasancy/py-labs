@@ -33,10 +33,12 @@ export const XP_VALUES = {
   ONE_TIME_REWARD: 5,
   WORKED_EXAMPLE: 1,
   NOTIFICATION_VIEW: 2,
-  CHEAT_SHEET_TIMER: 5,
-  CHEAT_SHEET_MINUTES: 5,
-  DOCS_TIMER: 15,
-  DOCS_MINUTES: 10,
+  CHEAT_SHEET_TIMER: 3,
+  CHEAT_SHEET_MINUTES: 2,
+  DOCS_TIMER: 5,
+  DOCS_MINUTES: 2,
+  LESSON_COMPLETION: 5,
+  PROJECT_COMPLETION: 10,
   // Quiz awards live in the atomic finalization statement (assessment.ts:
   // first completed attempt only — +2 per correct, -2 per incorrect floored
   // at zero, +10 first perfect) and reach user_learning_stats.xp through the
@@ -46,6 +48,13 @@ export const XP_VALUES = {
   NON_MEANINGFUL_NAME_PENALTY: -20,
   DAILY_NAME_PENALTY: -5,
 } as const;
+
+/** Calculates completion XP: +10 XP for projects, +5 XP for regular lessons. */
+export function lessonCompletionXp(lessonId: string): number {
+  return lessonId.startsWith("project-")
+    ? XP_VALUES.PROJECT_COMPLETION
+    : XP_VALUES.LESSON_COMPLETION;
+}
 
 export type ExerciseDifficulty = "easy" | "medium" | "hard" | "very_hard";
 

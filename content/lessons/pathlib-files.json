@@ -1,6 +1,6 @@
 {
   "id": "pathlib-files",
-  "title": "Modern pathlib.Path: Object-Oriented Filesystem Paths",
+  "title": "Filesystem Navigation with Pathlib",
   "module": "files-data",
   "order": 2,
   "readingTime": 25,
@@ -100,7 +100,7 @@
       ]
     }
   ],
-  "summary": "Python's pathlib module replaces legacy string-based path manipulation with an object-oriented, cross-platform architecture. Path objects chain intuitively with the / division operator and provide rich semantic properties (.name, .stem, .suffix, .suffixes, .parent, .parts). For lightweight file I/O, .read_text() and .write_text() eliminate context manager boilerplate. Directory trees can be created idempotently with .mkdir(parents=True, exist_ok=True) and traversed recursively with .rglob(). Path.resolve() canonicalizes routes and strips relative traversal artifacts.",
+  "summary": "Construct cross-platform directory paths, inspect file metadata, and pattern-match with glob.",
   "keyTakeaways": [
     "pathlib.Path provides an object-oriented, cross-platform interface for all filesystem paths.",
     "Use the / division operator to chain and build paths cleanly across operating systems.",

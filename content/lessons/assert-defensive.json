@@ -1,6 +1,6 @@
 {
   "id": "assert-defensive",
-  "title": "Defensive Assertions: Debugging and Input Validation",
+  "title": "Defensive Assertions & Invariants",
   "module": "next-steps",
   "order": 4,
   "readingTime": 25,
@@ -73,7 +73,7 @@
       ]
     }
   ],
-  "summary": "Assertions are developer-facing instruments for verifying internal software invariants and Design by Contract obligations. Because CPython eliminates assert statements when running under the -O optimization flag, assertions must never be used for security authorization or untrusted user data validation, must never induce side-effects, and must never be wrapped in parentheses as tuples.",
+  "summary": "Verify internal contract assumptions, check pre-conditions, and avoid dangerous assertion abuse.",
   "keyTakeaways": [
     "CPython translates 'assert test, msg' into 'if __debug__: if not test: raise AssertionError(msg)'.",
     "The -O and -OO flags set __debug__ to False and eliminate all assert statements from bytecode entirely.",

@@ -1,7 +1,7 @@
 {
   "id": "nested-data-structures",
-  "title": "Nested JSON Modeling: APIs, Config Files, and Complex Data",
-  "summary": "Model and navigate real-world data: lists of dictionaries, trees, complex nested structures, and deep copying nuances.",
+  "title": "Nested Data Structures",
+  "summary": "Navigate and construct multi-layered JSON trees, nested lists, and deep copying workflows.",
   "module": "Module 4: Dictionaries & Sets",
   "moduleId": "dictionaries-sets",
   "estimatedMinutes": 25,

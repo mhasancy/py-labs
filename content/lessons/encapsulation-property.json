@@ -1,6 +1,6 @@
 {
   "id": "encapsulation-property",
-  "title": "@property Encapsulation: Getters, Setters, and Data Hiding",
+  "title": "Encapsulation & @property Decorators",
   "module": "oop",
   "order": 5,
   "readingTime": 30,
@@ -74,7 +74,7 @@
       ]
     }
   ],
-  "summary": "Encapsulation in Python balances developer freedom with disciplined design. By adhering to visibility conventions (_protected and __mangled) and employing the @property descriptor lifecycle (getter, setter, deleter), developers can build intuitive interfaces that enforce rigorous domain invariants.",
+  "summary": "Protect internal class state with private conventions, validated getters, and setter mutation guards.",
   "keyTakeaways": [
     "Python relies on community visibility conventions (_attr) rather than hard compiler private access modifiers.",
     "Double-underscore attributes (__attr) trigger name mangling to prevent accidental subclass override collisions, not for security.",

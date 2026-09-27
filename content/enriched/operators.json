@@ -1,7 +1,7 @@
 {
   "lesson_id": "operators",
   "module_id": "flow",
-  "title": "Arithmetic, Assignment & Bitwise Operators: Complete Guide",
+  "title": "Operators & Expressions",
   "enriched_content": {
     "learning_objectives": [
       "Master the 7 Python arithmetic operators (+, -, *, /, //, %, **), understanding the critical distinction between true float division and integer floor division.",

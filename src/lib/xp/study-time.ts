@@ -1,4 +1,5 @@
-import { XP_VALUES, type TimerKey } from "./contracts";
+import { XP_VALUES, lessonCompletionXp, type TimerKey } from "./contracts";
+export { lessonCompletionXp };
 
 /**
  * Every study-timer duration, in one place. Browser timers, their labels and
@@ -7,16 +8,16 @@ import { XP_VALUES, type TimerKey } from "./contracts";
  * Full targets:
  * - a lesson asks for LESSON_ACTIVE_FRACTION of its listed `minutes` (set per
  *   lesson in the curriculum content);
- * - the cheat-sheet timer asks for XP_VALUES.CHEAT_SHEET_MINUTES;
- * - the docs timer asks for XP_VALUES.DOCS_MINUTES.
+ * - the cheat-sheet timer asks for XP_VALUES.CHEAT_SHEET_MINUTES (2 min);
+ * - the docs timer asks for XP_VALUES.DOCS_MINUTES (2 min).
  *
  * While lessons are being tested, every target is capped at
- * NEXT_PUBLIC_STUDY_TIMER_MAX_SECONDS (default 180). Set it to 0 to use the full
+ * NEXT_PUBLIC_STUDY_TIMER_MAX_SECONDS (default 30). Set it to 0 to use the full
  * targets. It is a build input, so the browser and the server read the same
  * value; rebuild after changing it.
  */
 export const LESSON_ACTIVE_FRACTION = 0.9;
-export const DEFAULT_STUDY_TIMER_MAX_SECONDS = 180;
+export const DEFAULT_STUDY_TIMER_MAX_SECONDS = 30;
 
 /** The configured cap in seconds, or null when the full targets apply. */
 export function studyTimerMaxSeconds(): number | null {

@@ -1,6 +1,6 @@
 {
   "id": "oop-classes",
-  "title": "Classes & Objects: Blueprint and Instance Creation",
+  "title": "Classes, Objects & Blueprints",
   "module": "oop",
   "order": 1,
   "readingTime": 30,
@@ -77,7 +77,7 @@
       ]
     }
   ],
-  "summary": "Classes in Python are dynamic, first-class runtime objects powered by the type metaclass. With separate namespaces for classes and instances (__dict__), attribute lookup resolution, dynamic reflection via getattr() and setattr(), and managed attributes with property(), Python provides an elegant and flexible object-oriented foundation.",
+  "summary": "Instantiate custom types, bind instance attributes, and define state-modifying behavior.",
   "keyTakeaways": [
     "Everything in Python is an object, and every class is an instance of the type metaclass.",
     "Class attributes are defined in the class body and shared; instance attributes are bound to self and unique per object.",

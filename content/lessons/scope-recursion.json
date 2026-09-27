@@ -1,7 +1,7 @@
 {
   "id": "scope-recursion",
-  "title": "Variable Scope & Closures: LEGB Rule and Nested Functions",
-  "summary": "Master variable visibility across local and global scopes, the global keyword, and solve complex problems with clean recursion.",
+  "title": "Variable Scope & the LEGB Rule",
+  "summary": "Navigate Local, Enclosing, Global, and Built-in namespaces, closures, and the nonlocal keyword.",
   "module": "functions",
   "moduleId": "functions",
   "estimatedMinutes": 15,

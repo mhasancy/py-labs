@@ -1,6 +1,6 @@
 {
   "id": "project-tip-calculator",
-  "title": "Project: Tip & Bill Splitter - Calculations and Formatting",
+  "title": "Project: Tip & Bill Splitter",
   "module": "projects",
   "order": 2,
   "readingTime": 35,
@@ -77,7 +77,7 @@
       ]
     }
   ],
-  "summary": "The Tip and Bill Splitter project combines fundamental numerical arithmetic with production software engineering principles. By formatting currency accurately, avoiding zero-division crashes, and resolving penny-rounding discrepancies through integer cents, you create professional financial tools.",
+  "summary": "Calculate meal taxes, tips, and equal per-person shares with clean currency rounding.",
   "keyTakeaways": [
     "Use round(amount, 2) to prevent binary floating point drift in financial math.",
     "Format currency outputs with f'${val:.2f}' to guarantee two decimal places.",

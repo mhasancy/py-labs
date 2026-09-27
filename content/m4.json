@@ -7,9 +7,9 @@
   "lessons": [
     {
       "id": "sets-dicts",
-      "title": "Set Algebra & Operations: Union, Intersection, Difference",
-      "summary": "Master key Python collections: sets for unique values and mathematical set operations, and dictionaries for key-value pair mapping.",
-      "minutes": 45,
+      "title": "Set Algebra & Venn Operations",
+      "summary": "Compute mathematical set unions, intersections, symmetric differences, and subset tests.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "text",
@@ -554,9 +554,9 @@
     },
     {
       "id": "dictionaries",
-      "title": "Dictionaries: Key-Value Stores and Hash Maps",
-      "summary": "Master associative arrays in Python: hash maps, fast O(1) key lookups, hashable keys, and dictionary iteration patterns.",
-      "minutes": 45,
+      "title": "Dictionaries & Hash Maps",
+      "summary": "Store associative key-value data with fast O(1) hash lookups and key immutability constraints.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "text",
@@ -1063,9 +1063,9 @@
     },
     {
       "id": "dict-methods",
-      "title": "Dictionary Methods & Merging: keys(), values(), items(), get()",
-      "summary": "Master production dictionary techniques: safe lookup with .get(), removal with .pop(), grouping with .setdefault(), and modern dictionary merging.",
-      "minutes": 45,
+      "title": "Dictionary Methods & Key Merging",
+      "summary": "Perform safe lookups with .get(), group data with .setdefault(), and merge maps with the pipe operator.",
+      "minutes": 15,
       "blocks": [
         {
           "type": "text",
@@ -1612,8 +1612,8 @@
     },
     {
       "id": "sets",
-      "title": "Sets: Unordered Collections and Uniqueness",
-      "summary": "Harness hash-based set theory: deduplication, union, intersection, symmetric difference, and blazing-fast membership testing.",
+      "title": "Set Creation & Deduplication",
+      "summary": "Eliminate duplicate items, enforce element uniqueness, and achieve fast O(1) membership checks.",
       "minutes": 20,
       "blocks": [
         {
@@ -1961,8 +1961,8 @@
     },
     {
       "id": "specialized-collections",
-      "title": "Specialized Collections: Counter, defaultdict, OrderedDict",
-      "summary": "Level up your data structures using Python's collections module: Counter for frequencies, defaultdict for zero-boilerplate grouping, and namedtuple for readable records.",
+      "title": "Collections Module Tools",
+      "summary": "Count frequencies with Counter, eliminate missing-key errors with defaultdict, and use namedtuples.",
       "minutes": 20,
       "blocks": [
         {
@@ -2322,8 +2322,8 @@
     },
     {
       "id": "nested-data-structures",
-      "title": "Nested JSON Modeling: APIs, Config Files, and Complex Data",
-      "summary": "Model and navigate real-world data: lists of dictionaries, trees, complex nested structures, and deep copying nuances.",
+      "title": "Nested Data Structures",
+      "summary": "Navigate and construct multi-layered JSON trees, nested lists, and deep copying workflows.",
       "minutes": 20,
       "blocks": [
         {

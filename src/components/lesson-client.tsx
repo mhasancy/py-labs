@@ -23,7 +23,7 @@ import { XpTimerBanner } from "@/components/xp-timer-banner";
 import { emitXpToast } from "@/components/xp-toast";
 import type { ClientExercise } from "@/lib/exercise-projection";
 import type { PublicQuestion } from "@/lib/assessment-contract";
-import { lessonRequiredSeconds, lessonStudyMinutes } from "@/lib/xp/study-time";
+import { lessonCompletionXp, lessonRequiredSeconds } from "@/lib/xp/study-time";
 
 type Props = {
   lessonId: string;
@@ -118,7 +118,7 @@ export function LessonClient({
     };
   }, [lessonId]);
 
-  const lessonXp = lessonStudyMinutes(requiredMinutes);
+  const lessonXp = lessonCompletionXp(lessonId);
   const requiredSeconds = lessonRequiredSeconds(requiredMinutes);
   const {
     progressPercent,

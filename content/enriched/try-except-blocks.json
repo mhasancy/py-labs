@@ -1,6 +1,6 @@
 {
   "id": "try-except-blocks",
-  "title": "Advanced try/except/else/finally: Exception Handling Patterns",
+  "title": "Exception Handling Patterns",
   "module": "next-steps",
   "order": 2,
   "readingTime": 25,
@@ -86,7 +86,7 @@
       ]
     }
   ],
-  "summary": "Advanced exception handling in Python combines four synchronized clauses: try encloses the minimal operation that may fail; except traps and remediates specific errors; else executes logic strictly dependent on successful completion; and finally guarantees resource cleanup across all outcomes. Exception matching evaluates handlers sequentially, requiring handlers to be arranged from most specific to least specific to prevent shadowing. When intermediate layers need to log anomalies without silencing them, a bare raise propagates the active error up the call stack losslessly.",
+  "summary": "Catch specific error hierarchies, isolate success paths with else, and ensure resource cleanup with finally.",
   "keyTakeaways": [
     "The else clause runs only if the try block succeeded without raising an exception.",
     "The finally clause runs unconditionally under all execution paths, including returns.",

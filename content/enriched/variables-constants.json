@@ -1,7 +1,7 @@
 {
   "lesson_id": "variables-constants",
   "module_id": "basics",
-  "title": "Variables & Dynamic Typing: Storing and Managing Data",
+  "title": "Variables & Dynamic Typing",
   "enriched_content": {
     "learning_objectives": [
       "Understand Python's object-reference memory model: variables as labeled references (pointers) to heap-allocated PyObjects rather than static memory boxes.",

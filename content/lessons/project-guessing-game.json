@@ -1,6 +1,6 @@
 {
   "id": "project-guessing-game",
-  "title": "Project: Number Guessing Game - Random Numbers and User Input",
+  "title": "Project: Number Guessing Game",
   "module": "projects",
   "order": 1,
   "readingTime": 35,
@@ -77,7 +77,7 @@
       ]
     }
   ],
-  "summary": "The Number Guessing Game project demonstrates how foundational programming constructs assemble into complete software systems. By structuring game loops, validating input defensively, and understanding binary search mechanics, you build reliable, testable applications.",
+  "summary": "Build an interactive terminal guessing challenge tracking player attempts and directional feedback.",
   "keyTakeaways": [
     "Use while loops with break conditions to coordinate dynamic game state lifecycles.",
     "Always wrap integer conversions in try/except ValueError to handle non-numeric input gracefully.",

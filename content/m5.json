@@ -7,8 +7,8 @@
   "lessons": [
     {
       "id": "functions",
-      "title": "Functions: Definition, Parameters, Return Values, and Scope",
-      "summary": "Master modular programming: define reusable functions, understand parameters vs arguments, return values vs printing, and docstrings.",
+      "title": "Functions & Modular Code",
+      "summary": "Package reusable logic with def, pass parameters, return values, and document with docstrings.",
       "minutes": 20,
       "blocks": [
         {
@@ -390,8 +390,8 @@
     },
     {
       "id": "function-arguments",
-      "title": "Function Arguments: Parameters, Positional & Keyword Arguments",
-      "summary": "Master flexible parameters: positional and keyword arguments, default parameters, the mutable default trap, *args, and **kwargs.",
+      "title": "Positional & Keyword Arguments",
+      "summary": "Configure required parameters, named keyword calls, default values, and avoid the mutable default trap.",
       "minutes": 20,
       "blocks": [
         {
@@ -773,8 +773,8 @@
     },
     {
       "id": "variable-arguments",
-      "title": "Function Arguments: *args, **kwargs, and Variadic Parameters",
-      "summary": "Master flexible function signatures in Python: variadic arguments, keyword dictionaries, keyword-only parameters, and argument unpacking.",
+      "title": "Variadic Arguments (*args & **kwargs)",
+      "summary": "Accept arbitrary positional and keyword parameters, unpack iterables, and enforce keyword-only boundaries.",
       "minutes": 20,
       "blocks": [
         {
@@ -1118,8 +1118,8 @@
     },
     {
       "id": "scope-recursion",
-      "title": "Variable Scope & Closures: LEGB Rule and Nested Functions",
-      "summary": "Master variable visibility across local and global scopes, the global keyword, and solve complex problems with clean recursion.",
+      "title": "Variable Scope & the LEGB Rule",
+      "summary": "Navigate Local, Enclosing, Global, and Built-in namespaces, closures, and the nonlocal keyword.",
       "minutes": 20,
       "blocks": [
         {
@@ -1505,8 +1505,8 @@
     },
     {
       "id": "recursion",
-      "title": "Recursion & Call Stack: Base Cases, Recursive Cases, and Stack Frames",
-      "summary": "Master recursive problem solving: base cases, recursive decomposition, the runtime call stack, stack limits, and divide-and-conquer algorithms.",
+      "title": "Recursion & the Call Stack",
+      "summary": "Solve self-referential problems with termination base cases, stack frame tracing, and recursion limits.",
       "minutes": 20,
       "blocks": [
         {
@@ -1862,8 +1862,8 @@
     },
     {
       "id": "introspection",
-      "title": "Introspection & Annotations: type hints, __doc__, __name__",
-      "summary": "Inspect Python code at runtime: examining __name__, __doc__, __annotations__, using callable() and isinstance(), and writing self-documenting code.",
+      "title": "Code Introspection & Metadata",
+      "summary": "Inspect live objects, docstrings, annotations, and module namespaces at runtime using built-in reflection.",
       "minutes": 20,
       "blocks": [
         {

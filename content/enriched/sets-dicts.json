@@ -1,7 +1,7 @@
 {
   "lesson_id": "sets-dicts",
   "module_id": "dictionaries-sets",
-  "title": "Set Algebra & Operations: Union, Intersection, Difference",
+  "title": "Set Algebra & Venn Operations",
   "enriched_content": {
     "learning_objectives": [
       "Contrast hash-based collections (sets, dictionaries) with sequence collections (lists, tuples) in terms of indexing, order, and O(1) lookup performance.",

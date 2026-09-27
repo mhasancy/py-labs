@@ -1,6 +1,6 @@
 {
   "id": "type-annotations",
-  "title": "Type Hints & Generics: Static Typing with mypy and typing module",
+  "title": "Type Hints & Static Verification",
   "module": "protocols-advanced",
   "order": 5,
   "readingTime": 30,
@@ -75,7 +75,7 @@
       ]
     }
   ],
-  "summary": "Type annotations bring clarity, maintainability, and tooling power to Python codebases. By adopting gradual typing, modern PEP 585/604 syntax, structural subtyping with Protocols, and static verification with mypy, developers achieve the speed of Python with the confidence of static type systems.",
+  "summary": "Annotate function signatures, express union generics, and validate codebase correctness with mypy.",
   "keyTakeaways": [
     "Python type hints are non-enforcing metadata verified by static analysis tools (mypy, pyright).",
     "Python 3.9+ supports built-in generic collections (list[int], dict[str, int]) without typing imports.",

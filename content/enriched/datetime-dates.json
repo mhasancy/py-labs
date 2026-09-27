@@ -1,6 +1,6 @@
 {
   "id": "datetime-dates",
-  "title": "Dates & Times: datetime, timedelta, and Timezone Handling",
+  "title": "Dates, Times & Timedeltas",
   "module": "stdlib-tools",
   "order": 3,
   "readingTime": 30,
@@ -73,7 +73,7 @@
       ]
     }
   ],
-  "summary": "Python's datetime module offers comprehensive support for calendar and clock time arithmetic. By mastering the core classes (date, datetime, timedelta), adhering to timezone-aware UTC best practices, and leveraging ISO 8601 formatting, you can architect reliable, globally synchronized systems.",
+  "summary": "Calculate calendar intervals, extract timestamp components, and handle UTC timezone offsets.",
   "keyTakeaways": [
     "Use date for calendar days, time for clock times, and datetime for specific temporal moments.",
     "timedelta models intervals and elapsed durations; use total_seconds() for unified calculations.",

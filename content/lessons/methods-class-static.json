@@ -1,6 +1,6 @@
 {
   "id": "methods-class-static",
-  "title": "Class/Static Methods: @classmethod, @staticmethod, and When to Use",
+  "title": "Class Methods vs Static Methods",
   "module": "oop",
   "order": 3,
   "readingTime": 30,
@@ -74,7 +74,7 @@
       ]
     }
   ],
-  "summary": "Python provides three specialized method types: instance methods for object state manipulation, @classmethod for class state and polymorphic alternative constructors, and @staticmethod for namespaced utility logic. Underpinned by Python's descriptor protocol, these tools enable clean and extensible object architecture.",
+  "summary": "Build alternative constructors with @classmethod and encapsulate pure helper routines with @staticmethod.",
   "keyTakeaways": [
     "Instance methods take self and operate on specific object instance state.",
     "Class methods (@classmethod) take cls and can mutate class state or serve as alternative constructors.",

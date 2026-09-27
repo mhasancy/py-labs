@@ -7,8 +7,8 @@
   "lessons": [
     {
       "id": "lambda-builtins",
-      "title": "Lambda, Map, Filter, Reduce: Functional Programming Basics",
-      "summary": "Master concise anonymous lambda functions and high-powered Python built-ins: map, filter, sorted, min/max, any/all, and zip.",
+      "title": "Lambda Functions & Higher-Order Builtins",
+      "summary": "Write inline anonymous expressions and combine them with map(), filter(), zip(), and sorted().",
       "minutes": 20,
       "blocks": [
         {
@@ -390,8 +390,8 @@
     },
     {
       "id": "map-filter-reduce",
-      "title": "Functional Programming Patterns: Immutability and Pure Functions",
-      "summary": "Master functional data pipelines in Python: lazy mapping, filtering with predicates, and cumulative folding with functools.reduce.",
+      "title": "Functional Data Pipelines",
+      "summary": "Build side-effect-free data transformations using pure functions, predicate filters, and functools.reduce.",
       "minutes": 25,
       "blocks": [
         {
@@ -758,8 +758,8 @@
     },
     {
       "id": "modules-packages",
-      "title": "Modules & Packages: Import, from ... import, and Package Structure",
-      "summary": "Master modular Python: import standard library modules, use aliases, understand third-party packages, and the __name__ == '__main__' pattern.",
+      "title": "Modules & Package Architecture",
+      "summary": "Organize multi-file projects, configure namespace imports, and use the __name__ == '__main__' entry point idiom.",
       "minutes": 25,
       "blocks": [
         {
@@ -1160,8 +1160,8 @@
     },
     {
       "id": "decorators",
-      "title": "Decorators & Closures: Function Wrappers and Lexical Scoping",
-      "summary": "Master metaprogramming with Python decorators: first-class closures, the @ syntax, preserving metadata with functools.wraps, and logging/timing wrappers.",
+      "title": "Decorators & Function Wrappers",
+      "summary": "Intercept and enhance execution behavior using first-class closures, the @ syntax, and functools.wraps.",
       "minutes": 30,
       "blocks": [
         {
@@ -1536,8 +1536,8 @@
     },
     {
       "id": "generator-expressions",
-      "title": "Generator Expressions: Memory-Efficient Iteration",
-      "summary": "Master memory-efficient stream processing: generator expressions vs list comprehensions, lazy consumption, and processing massive datasets in O(1) space.",
+      "title": "Generator Expressions & Lazy Streaming",
+      "summary": "Process large sequence streams with O(1) memory overhead using lazy evaluation syntax.",
       "minutes": 25,
       "blocks": [
         {

@@ -7,6 +7,7 @@ import {
   TIMER_KEYS,
   XP_VALUES,
   calculateExerciseAvailableXp,
+  lessonCompletionXp,
   validateNameMeaningfulness,
   type ExerciseDifficulty,
   type ExerciseSubmissionResult,
@@ -314,7 +315,7 @@ export async function recordWorkedExampleRun(
 }
 
 /**
- * Awards lesson completion XP (1:1 with required minutes) for a just-completed
+ * Awards lesson completion XP (+5 for lessons, +10 for projects) for a just-completed
  * transition. The caller must only invoke this after winning the atomic 0→1
  * completion write (markLessonViewed's conditional RETURNING); reading the flag
  * here would always observe the already-written 1 and deny every award.
@@ -326,9 +327,10 @@ export async function recordWorkedExampleRun(
 export async function recordLessonCompletionXp(
   userId: number,
   lessonId: string,
-  requiredMinutes: number,
+  xpAward?: number,
 ): Promise<{ awarded: boolean; xpAwarded: number }> {
-  const xpAmount = Math.max(1, requiredMinutes);
+  const xpAmount = Math.max(1, xpAward ?? lessonCompletionXp(lessonId));
+  const isProject = lessonId.startsWith("project-");
   const inserted = await rawRun(
     `INSERT INTO user_xp_events (user_id, amount, source, target_id, detail, created_at)
      SELECT ?, ?, 'lesson_timer', ?, ?, ?
@@ -338,7 +340,7 @@ export async function recordLessonCompletionXp(
     userId,
     xpAmount,
     lessonId,
-    `Lesson completed (${requiredMinutes} minutes required)`,
+    isProject ? "Project completed" : "Lesson completed",
     Date.now(),
     userId,
     lessonId,

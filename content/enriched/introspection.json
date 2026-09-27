@@ -1,7 +1,7 @@
 {
   "id": "introspection",
-  "title": "Introspection & Annotations: type hints, __doc__, __name__",
-  "summary": "Inspect Python code at runtime: examining __name__, __doc__, __annotations__, using callable() and isinstance(), and writing self-documenting code.",
+  "title": "Code Introspection & Metadata",
+  "summary": "Inspect live objects, docstrings, annotations, and module namespaces at runtime using built-in reflection.",
   "module": "Module 5: Functions and Scope",
   "moduleId": "functions",
   "estimatedMinutes": 20,

@@ -1,7 +1,7 @@
 {
   "id": "specialized-collections",
-  "title": "Specialized Collections: Counter, defaultdict, OrderedDict",
-  "summary": "Level up your data structures using Python's collections module: Counter for frequencies, defaultdict for zero-boilerplate grouping, and namedtuple for readable records.",
+  "title": "Collections Module Tools",
+  "summary": "Count frequencies with Counter, eliminate missing-key errors with defaultdict, and use namedtuples.",
   "module": "Module 4: Dictionaries & Sets",
   "moduleId": "dictionaries-sets",
   "estimatedMinutes": 25,

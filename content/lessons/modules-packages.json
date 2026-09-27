@@ -1,6 +1,6 @@
 {
   "id": "modules-packages",
-  "title": "Modules & Packages: Import, from ... import, and Package Structure",
+  "title": "Modules & Package Architecture",
   "module": "functional-python",
   "order": 3,
   "readingTime": 25,
@@ -115,7 +115,7 @@
       ]
     }
   ],
-  "summary": "Modules and packages form the structural backbone of scalable Python applications. Every Python file is a module whose top-level execution binds symbols to its private namespace dictionary (accessible via vars() and inspected with dir()). The Python import system checks sys.modules before traversing sys.path, ensuring each module is loaded and compiled only once per process. Packages organize modules into directory trees, using __init__.py to initialize package scope and __all__ to govern public API exports. The canonical if __name__ == '__main__': pattern distinguishes direct script execution from library imports, while disciplined project architecture and deferred imports prevent circular dependency deadlocks.",
+  "summary": "Organize multi-file projects, configure namespace imports, and use the __name__ == '__main__' entry point idiom.",
   "keyTakeaways": [
     "A module is an isolated file namespace; sys.modules caches loaded modules to ensure single-execution semantics.",
     "sys.path dictates the directory search order for importing modules and third-party packages.",

@@ -1,7 +1,7 @@
 {
   "lesson_id": "strings",
   "module_id": "data-structures",
-  "title": "Working with Strings: Creation, Indexing, and Immutability",
+  "title": "Strings & Text Representation",
   "enriched_content": {
     "learning_objectives": [
       "Navigate text sequences using positive and negative zero-based indexing, understanding Python strings as immutable sequences of Unicode code points.",

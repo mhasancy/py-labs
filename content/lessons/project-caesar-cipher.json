@@ -1,9 +1,9 @@
 {
   "id": "project-caesar-cipher",
-  "title": "Project: Caesar Cipher - Character Encoding and Cryptography Basics",
+  "title": "Project: Caesar Cipher Engine",
   "module": "projects",
   "moduleId": "projects",
-  "summary": "Build a classic cryptographic encryption and decryption engine using modular arithmetic, ASCII manipulation with ord and chr, and case preservation.",
+  "summary": "Encrypt and decrypt messages using modular ASCII rotation while preserving casing and punctuation.",
   "minutes": 30,
   "references": [],
   "exercise": {

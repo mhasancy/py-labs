@@ -29,10 +29,10 @@ describe("quiz economy copy matches the atomic finalization rules", () => {
     expect(docs).not.toContain("Per Improved");
     expect(docs).not.toContain("First Perfect</span>");
   });
-  it("states the real 30-second per-question budget", () => {
-    expect(runner).toContain("30 seconds per question");
+  it("states the real 15-second per-question budget", () => {
+    expect(runner).toContain("15 seconds per question");
     expect(runner).not.toContain("1 min per question");
-    expect(docs).toContain("30 sec / question");
+    expect(docs).toContain("15 sec / question");
     expect(docs).toContain("30 Qs");
     expect(docs).not.toContain("10-minute countdown");
     expect(docs).not.toContain("50 Qs");
