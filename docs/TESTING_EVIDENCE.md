@@ -1,5 +1,87 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-09-28 Module 5 Unified Layout Architecture: Complete 6-Lesson Implementation for Functions & Scopes (executed 2026-09-28)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 826 tests passed (100% pass) |
+| `graphify update .` | Rebuilt: 6,366 nodes, 14,461 edges, 422 communities (graph.json, graph.html and GRAPH_REPORT.md updated) |
+| Module 5 Complete Implementation | 1) **All 6 Lessons Completed with Bespoke 17-Point Structural Views:**<br/>- Lesson 1 (`functions`): `FunctionsView` (`src/app/lesson/[id]/functions-view.tsx`)<br/>- Lesson 2 (`function-arguments`): `FunctionArgumentsView` (`src/app/lesson/[id]/function-arguments-view.tsx`)<br/>- Lesson 3 (`variable-arguments`): `VariableArgumentsView` (`src/app/lesson/[id]/variable-arguments-view.tsx`)<br/>- Lesson 4 (`scope-recursion`): `ScopeRecursionView` (`src/app/lesson/[id]/scope-recursion-view.tsx`)<br/>- Lesson 5 (`recursion`): `RecursionView` (`src/app/lesson/[id]/recursion-view.tsx`)<br/>- Lesson 6 (`introspection`): `IntrospectionView` (`src/app/lesson/[id]/introspection-view.tsx`)<br/>2) **Page Dispatch Routing:** All 6 lessons cleanly dispatched in `src/app/lesson/[id]/page.tsx` with identical crumb navigation, lesson clients, note editors, practice sections, and next/prev footer controls.<br/>3) **Harmonized 17-Point Structure Across All Lessons:** Header with stat metric badges and tier indicator, standalone sticky sub-nav with scrollspy, deep foundations with mental model analogies and architecture visualizer, interactive syntax anatomy with common pitfall callouts, CPython execution architecture (stepper/flow), comprehensive comparison matrix (tabs/table), syntax reference tables, tiered code walkthroughs, interactive playground and simulators (variadic argument unpacker, LEGB resolution stepper, live call stack unwinding animator, tree recursion vs memoization analyzer, reflection workbench, and dynamic plugin dispatcher), common pitfalls & anti-patterns with bad/good code cards, compiler edge cases with boundary condition breakdowns, memory & performance trade-offs, step-by-step problem-solving workflow, real-world applications & production architecture, complete interactive quiz booster with instant option feedback, guided practice labs with runnable code and toggleable solutions, debugging post-mortem scenarios, and best practices, key takeaways, quick reference cheatsheet & FAQ.<br/>4) **Module 5 Milestone Achieved Banner:** Lesson 6 concludes with the celebratory "Milestone Achieved: Module 05 (Functions & Scopes) Completed" banner linking forward to Module 06 (`/module/functional-python`). |
+
+## Addendum — 2026-09-28 Module 4 Unified Layout Architecture: Complete 6-Lesson Implementation for Dictionaries and Sets (executed 2026-09-28)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 826 tests passed (100% pass) |
+| `graphify update .` | Rebuilt: 6,342 nodes, 14,373 edges, 421 communities (graph.json, graph.html and GRAPH_REPORT.md updated) |
+| Module 4 Complete Implementation | 1) **All 6 Lessons Completed with Bespoke 17-Point Structural Views:**<br/>- Lesson 1 (`sets-dicts`): `SetsDictsView` (`src/app/lesson/[id]/sets-dicts-view.tsx`)<br/>- Lesson 2 (`dictionaries`): `DictionariesView` (`src/app/lesson/[id]/dictionaries-view.tsx`)<br/>- Lesson 3 (`dict-methods`): `DictMethodsView` (`src/app/lesson/[id]/dict-methods-view.tsx`)<br/>- Lesson 4 (`sets`): `SetsView` (`src/app/lesson/[id]/sets-view.tsx`)<br/>- Lesson 5 (`specialized-collections`): `SpecializedCollectionsView` (`src/app/lesson/[id]/specialized-collections-view.tsx`)<br/>- Lesson 6 (`nested-data-structures`): `NestedDataStructuresView` (`src/app/lesson/[id]/nested-data-structures-view.tsx`)<br/>2) **Page Dispatch Routing:** All 6 lessons wired cleanly into `src/app/lesson/[id]/page.tsx` with identical crumb navigation, lesson clients, note editors, practice sections, and next/prev footer controls.<br/>3) **Harmonized 17-Point Structure Across All Lessons:** Header with stat metric badges and tier indicator, standalone sticky sub-nav with bidirectional scrolling and scrollspy, deep foundations with mental model analogies and architecture visualizer, interactive syntax anatomy with common pitfall callouts, 4-stage CPython execution architecture (stepper/flow), comprehensive comparison matrix (tabs/table), syntax reference table, 7 core code walkthroughs, interactive playground with runnable Pyodide sandboxes, common pitfalls & anti-patterns with bad/good code cards, edge cases with boundary condition breakdowns, memory & performance trade-offs, step-by-step problem-solving workflow, real-world applications & production architecture, complete interactive quiz booster with instant option feedback, guided practice labs with runnable code and toggleable solutions, debugging post-mortem scenarios, and best practices, key takeaways, quick reference cheatsheet & FAQ accordion.<br/>4) **Module 4 Milestone Achieved Banner:** Lesson 6 concludes with the celebratory "Milestone Achieved: Module 04 (Dictionaries & Sets) Completed" banner linking forward to Module 05 (`/module/functions`). |
+
+## Addendum — 2026-09-28 Module 3 Unified Layout Architecture: Complete 6-Lesson Implementation for Data Structures (executed 2026-09-28)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 826 tests passed (100% pass) |
+| `graphify update .` | Rebuilt: 6,318 nodes, 14,283 edges, 416 communities (graph.json, graph.html and GRAPH_REPORT.md updated) |
+| Module 3 Complete Implementation | 1) **All 6 Lessons Completed with Bespoke 17-Point Structural Views:**<br/>- Lesson 1 (`lists`): `ListsView` (`src/app/lesson/[id]/lists-view.tsx`)<br/>- Lesson 2 (`list-algorithms`): `ListAlgorithmsView` (`src/app/lesson/[id]/list-algorithms-view.tsx`)<br/>- Lesson 3 (`tuples`): `TuplesView` (`src/app/lesson/[id]/tuples-view.tsx`)<br/>- Lesson 4 (`strings`): `StringsView` (`src/app/lesson/[id]/strings-view.tsx`)<br/>- Lesson 5 (`string-methods`): `StringMethodsView` (`src/app/lesson/[id]/string-methods-view.tsx`)<br/>- Lesson 6 (`comprehensions`): `ComprehensionsView` (`src/app/lesson/[id]/comprehensions-view.tsx`)<br/>2) **Page Dispatch Routing:** All 6 lessons wired cleanly into `src/app/lesson/[id]/page.tsx` with identical crumb navigation, lesson clients, note editors, practice sections, and next/prev footer controls.<br/>3) **Harmonized 17-Point Structure Across All Lessons:** Header with 3-stat metric cards, standalone sticky sub-nav with bidirectional chevron scrolling and scrollspy, deep foundations with mental model analogies and comparative codecards, interactive syntax anatomy with common pitfall callouts, 4-stage CPython execution architecture (stepper/flow), comprehensive comparison matrix (tabs/table), 10–15 snippet syntax reference sandbox, 3 tiered walkthroughs with level badges and solution toggles, 6 production anti-pattern traps with buggy vs fixed cards, 4 real-world production systems with industry filters, industry architecture case study with runnable code patterns and 3 principles, 3 guided coding labs with runnable starter code and hints, 2 open-ended practice tasks with checklist requirements, key takeaways & core technical glossary, 7–17 question interactive quiz booster with instant option feedback, and study guide with 6 curated Google searches, 3 reference cards, and FAQ accordion.<br/>4) **Module 3 Milestone Achieved Banner:** Lesson 6 concludes with the celebratory "Milestone Achieved: Module 03 (Data Structures) Completed" banner linking forward to Module 04 (`/module/dictionaries-sets`). |
+
+## Addendum — 2026-09-28 Module 2 Unified Layout Architecture: Complete 6-Lesson Implementation for Operators & Control Flow (executed 2026-09-28)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 826 tests passed (100% pass) |
+| `graphify update .` | Rebuilt: 6,290 nodes, 14,185 edges, 413 communities (graph.json, graph.html and GRAPH_REPORT.md updated) |
+| Module 2 Complete Implementation | 1) **All 6 Lessons Completed with Bespoke 17-Point Structural Views:**<br/>- Lesson 1 (`operators`): `OperatorsView` (`src/app/lesson/[id]/operators-view.tsx`)<br/>- Lesson 2 (`operator-precedence`): `OperatorPrecedenceView` (`src/app/lesson/[id]/operator-precedence-view.tsx`)<br/>- Lesson 3 (`input-output`): `InputOutputView` (`src/app/lesson/[id]/input-output-view.tsx`)<br/>- Lesson 4 (`if-else`): `IfElseView` (`src/app/lesson/[id]/if-else-view.tsx`)<br/>- Lesson 5 (`for-loop`): `ForLoopView` (`src/app/lesson/[id]/for-loop-view.tsx`)<br/>- Lesson 6 (`while-break-continue`): `WhileBreakContinueView` (`src/app/lesson/[id]/while-break-continue-view.tsx`)<br/>2) **Page Dispatch Routing:** All 6 lessons wired cleanly into `src/app/lesson/[id]/page.tsx` with identical crumb navigation, lesson clients, note editors, practice sections, and next/prev footer controls.<br/>3) **Harmonized 17-Point Structure Across All Lessons:** Header with 3-stat metric cards, standalone sticky sub-nav with bidirectional chevron scrolling and scrollspy, deep foundations with mental model analogies and comparative codecards, interactive syntax anatomy with common pitfall callouts, 4-stage CPython execution architecture (stepper/flow), comprehensive comparison matrix (tabs/table), 10–15 snippet syntax reference sandbox, 3 tiered walkthroughs with level badges and solution toggles, 6 production anti-pattern traps with buggy vs fixed cards, 4 real-world production systems with industry filters, industry architecture case study with runnable code patterns and 3 principles, 3 guided coding labs with runnable starter code and hints, 2 open-ended practice tasks with checklist requirements, key takeaways & core technical glossary, 7-question interactive quiz booster with instant option feedback, and study guide with 6 curated Google searches, 3 reference cards, and FAQ accordion.<br/>4) **Module 2 Milestone Achieved Banner:** Lesson 6 concludes with the celebratory "Milestone Achieved: Module 02 Completed" banner linking forward to Module 03 (`/module/data-structures`). |
+
+## Addendum — 2026-09-28 Module 1 Unified Layout Architecture: Full Information Flow & Arrangement Harmonization for Lessons 4 & 5 (executed 2026-09-28)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 826 tests passed (100% pass) |
+| `pnpm test:integration` | 14 test files passed, 104 tests passed (100% pass) |
+| `pnpm test:coverage:check` | Pass across 101 application-logic modules (Lines: 82.39%, Functions: 88.83%, Branches: 73.56%, Statements: 79%, Password: 100%/100%/97.29%/98.21%) |
+| `node script/content.mjs` | 12 modules · 72 lessons · 1080 quiz questions · 120 exercises · 171 reference entries · 151 cheat sheet rows |
+| `graphify update .` | Rebuilt: 6,257 nodes, 14,075 edges, 405 communities (graph.json, graph.html and GRAPH_REPORT.md updated) |
+| Visual & Interactive Verification | 1) **Identical 17-Point Structure & Information Flow:** Both Lesson 4 (`/lesson/variables-constants`) and Lesson 5 (`/lesson/data-types-conversion`) now match the exact layout, content sequence, and visual polish of Lessons 2 & 3 (`FirstProgramView`, `SyntaxCommentsView`).<br/>2) **Header Metrics:** 3-Stat Metric Cards (`Estimated Time`, `Difficulty Level: Beginner Friendly`, `Knowledge Check: {quizCount} Questions`).<br/>3) **Standalone Sticky Sub-Nav:** Clean pill navigation outside `<header>` with left/right buttons, smooth scroll, and scrollspy tracking.<br/>4) **Foundations & Origins:** Mental model narrative, 3 pillar cards, **Analogy Callout Card** ("Think of it like this"), **Side-by-Side Language Contrast Card** (with runnable `CodeCard`), and **4-Card Architecture Glossary Grid** (`PyObject`, `Reference Count`, `typing.Final`, `LEGB Scope` in Lesson 4; `PyLongObject`, `IEEE 754 Float`, `Type Widening`, `Truthiness` in Lesson 5).<br/>5) **Syntax Anatomy Inspector:** Interactive token ribbon with **`AlertTriangle` Common Pitfall callouts on every token**, plus 5 summary action chips at the bottom.<br/>6) **Standardized Sections 03–13:** Identical tags and icons for `Execution Architecture`, `Comparison Matrix`, `Syntax Reference`, `Hands-on Walkthroughs`, `Common Anti-Patterns`, `Real-World Systems`, `Industry Architecture Case Study`, `Guided Coding Labs`, `Open-Ended Practice Tasks`, `Key Takeaways & Glossary`, and `Knowledge Assessment Quiz Booster` (stepper tabs Q1..Q7).<br/>7) **Section 14 Study Guide & Reference Hub:** Growth Mindset banner, FAQ 2-column grid, **6 Curated Google Search Cards**, **3 Built-in Reference Cards**, and **External Authoritative Documentation Links**.<br/>8) **Ready for Action & Milestone Banners:** Bottom practice bridge banner with smooth-scroll button and 3 value metric cards, followed by the Module 1 Completion Celebration Banner on Lesson 5. |
+
+## Addendum — 2026-09-28 Module 1 Unified Design & Interactive Upgrades: Lessons 4 & 5 and Shared EnrichedLessonView (executed 2026-09-28)
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` | Pass (0 warnings, 0 errors across all files) |
+| `pnpm test:security` | 18 test files passed, 261 tests passed (100% pass) |
+| `pnpm test` | 109 test files passed, 826 tests passed (100% pass) |
+| `node script/content.mjs` | 12 modules · 72 lessons · 1080 quiz questions · 120 exercises · 171 reference entries · 151 cheat sheet rows (bundle rebuilt with guided exercises & quiz booster mappings) |
+| `graphify update .` | Rebuilt: 6,247 nodes, 14,035 edges, 405 communities (graph.json, graph.html and GRAPH_REPORT.md updated) |
+| Visual & UI Verification | 1) **Sticky Sub-Nav Integration:** Both Lesson 4 (`/lesson/variables-constants`) and Lesson 5 (`/lesson/data-types-conversion`) display the horizontal scrolling segmented sub-nav with `Foundations`, `Syntax`, `Examples`, `Pitfalls`, `Real-World`, `Case Study`, `Guided Labs`, `Tasks`, `Quiz Booster`, `Takeaways`, and `Guide & FAQ`.<br/>2) **Guided Coding Labs Workspace:** Integrated 3 interactive mini-exercises per lesson with runnable starter templates in Pyodide, progressive hint toggles with `aria-expanded`, model solutions with copy buttons, and common pitfall callouts.<br/>3) **Self-Check Concept Booster:** Integrated 7 interactive quiz questions per lesson with question selector tabs (`Q1` to `Q7`), instant green/red option feedback with checkmark/cross icons, code block formatting, and detailed explanation callouts.<br/>4) **Syntax Reference Cleaning:** Removed stray markdown code block fences (` ```python `) from `syntax_reference` using `stripCodeFences()` so code displays cleanly and executes without syntax errors.<br/>5) **Empowering Terminology Overhaul:** Replaced patronizing "Beginner Note" and "Beginner Trap" badges with "Architecture Insight · Key Perspective", "Common Trap", "Level 1 · Foundation", "Level 2 · Applied", and "Level 3 · Architecture". |
+
 ## Addendum — 2026-09-28 Sticky Sub-Nav, Stepper Overflow & Terminology Polish for Lessons 1–3 (executed 2026-09-28)
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.

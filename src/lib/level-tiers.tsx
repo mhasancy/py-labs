@@ -19,11 +19,11 @@ export function parseTierHeading(raw: string): {
 
   // 1. Beginner / Level 1 / Simple Script / Foundation
   if (/^[🟢\u{1F7E2}]|\b(Simple Script|Level 1|Beginner Pitfall|Foundation)\b/iu.test(raw)) {
-    let label = "Beginner";
-    if (/Simple Script/i.test(raw)) label = "Simple Script · Beginner";
-    else if (/Level 1/i.test(raw)) label = "Level 1 · Beginner";
-    else if (/Beginner Pitfall/i.test(raw)) label = "Beginner Trap";
-    else if (/Foundation/i.test(raw)) label = "Foundation · Beginner";
+    let label = "Foundation";
+    if (/Simple Script/i.test(raw)) label = "Foundation Script";
+    else if (/Level 1/i.test(raw)) label = "Level 1 · Foundation";
+    else if (/Beginner Pitfall/i.test(raw)) label = "Common Trap";
+    else if (/Foundation/i.test(raw)) label = "Level 1 · Foundation";
 
     const cleanTitle = raw
       .replace(/^[🟢🟡🔴\u{1F7E2}\u{1F7E1}\u{1F534}]\s*/u, "")
@@ -43,12 +43,12 @@ export function parseTierHeading(raw: string): {
 
   // 2. Intermediate / Level 2 / Scaled Service / Core Mechanics / Building Up
   if (/^[🟡\u{1F7E1}]|\b(Scaled Service|Level 2|Intermediate Pitfall|Building Up|Core Mechanics)\b/iu.test(raw)) {
-    let label = "Intermediate";
-    if (/Scaled Service/i.test(raw)) label = "Scaled Service · Intermediate";
-    else if (/Level 2/i.test(raw)) label = "Level 2 · Intermediate";
-    else if (/Intermediate Pitfall/i.test(raw)) label = "Intermediate Trap";
-    else if (/Building Up/i.test(raw)) label = "Building Up · Intermediate";
-    else if (/Core Mechanics/i.test(raw)) label = "Core Mechanics · Intermediate";
+    let label = "Applied";
+    if (/Scaled Service/i.test(raw)) label = "Scaled Service · Applied";
+    else if (/Level 2/i.test(raw)) label = "Level 2 · Applied";
+    else if (/Intermediate Pitfall/i.test(raw)) label = "Subtle Trap";
+    else if (/Building Up/i.test(raw)) label = "Level 2 · Applied";
+    else if (/Core Mechanics/i.test(raw)) label = "Core Mechanics · Applied";
 
     const cleanTitle = raw
       .replace(/^[🟢🟡🔴\u{1F7E2}\u{1F7E1}\u{1F534}]\s*/u, "")
@@ -71,13 +71,13 @@ export function parseTierHeading(raw: string): {
 
   // 3. Advanced / Level 3 / Enterprise Production / Mastery / Under the Hood
   if (/^[🔴\u{1F534}]|\b(Enterprise Production|Level 3|Advanced Pitfall|Mastery|Peeking Under the Hood|Under the Hood)\b/iu.test(raw)) {
-    let label = "Advanced";
-    if (/Enterprise Production/i.test(raw)) label = "Enterprise · Advanced";
-    else if (/Peeking Under the Hood/i.test(raw)) label = "Peeking Under the Hood · Advanced";
-    else if (/Level 3/i.test(raw)) label = "Level 3 · Advanced";
-    else if (/Advanced Pitfall/i.test(raw)) label = "Advanced Trap";
-    else if (/Mastery/i.test(raw)) label = "Mastery · Advanced";
-    else if (/Under the Hood/i.test(raw)) label = "Under the Hood · Advanced";
+    let label = "Architecture";
+    if (/Enterprise Production/i.test(raw)) label = "Enterprise · Architecture";
+    else if (/Peeking Under the Hood/i.test(raw)) label = "Under the Hood · Deep Dive";
+    else if (/Level 3/i.test(raw)) label = "Level 3 · Architecture";
+    else if (/Advanced Pitfall/i.test(raw)) label = "Architecture Trap";
+    else if (/Mastery/i.test(raw)) label = "Mastery · Architecture";
+    else if (/Under the Hood/i.test(raw)) label = "Deep Dive · Architecture";
 
     const cleanTitle = raw
       .replace(/^[🟢🟡🔴\u{1F7E2}\u{1F7E1}\u{1F534}]\s*/u, "")

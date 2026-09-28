@@ -25,6 +25,152 @@ Template:
 
 ---
 
+## 2026-09-28 — Module 5 Unified Layout Architecture: Complete 6-Lesson Implementation for Functions & Scopes
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Build and wire bespoke views matching the complete 17-point structural pattern established in Modules 1–4 for all 6 lessons of Module 5 (`functions` — Functions & Scopes), concluding with the Module 5 milestone completion celebration banner on Lesson 6.
+- **Files changed:** `src/app/lesson/[id]/functions-view.tsx`, `src/app/lesson/[id]/function-arguments-view.tsx`, `src/app/lesson/[id]/variable-arguments-view.tsx`, `src/app/lesson/[id]/scope-recursion-view.tsx`, `src/app/lesson/[id]/recursion-view.tsx`, `src/app/lesson/[id]/introspection-view.tsx`, `src/app/lesson/[id]/page.tsx`, `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:**
+  1. **Complete Module 5 Curriculum Coverage:** Built bespoke client views for all 6 lessons in Module 5:
+     - `functions` (Lesson 1: Functions: Definitions, Return Values, and Scope)
+     - `function-arguments` (Lesson 2: Function Arguments: Positional, Keyword, and Defaults)
+     - `variable-arguments` (Lesson 3: Variable Arguments: *args and **kwargs)
+     - `scope-recursion` (Lesson 4: Variable Scope & the LEGB Rule)
+     - `recursion` (Lesson 5: Recursion & the Call Stack)
+     - `introspection` (Lesson 6: Code Introspection & Metadata — Module 05 Capstone)
+  2. **Harmonized 17-Point Bespoke Architecture:** Every view features the complete educational layout: header with stat metric badges and tier indicator, standalone sticky sub-nav with scrollspy, deep foundations with mental model analogies and architecture visualizer, interactive syntax anatomy with common pitfall callouts, CPython execution architecture (stepper/flow), comprehensive comparison matrix (tabs/table), syntax reference tables, tiered code walkthroughs, interactive playground and simulators (variadic argument unpacker, LEGB resolution stepper, live call stack unwinding animator, tree recursion vs memoization analyzer, reflection workbench, and dynamic plugin dispatcher), common pitfalls & anti-patterns with bad/good code cards, compiler edge cases with boundary condition breakdowns, memory & performance trade-offs, step-by-step problem-solving workflow, real-world applications & production architecture, complete interactive quiz booster with instant option feedback, guided practice labs with runnable code and toggleable solutions, debugging post-mortem scenarios, and best practices, key takeaways, quick reference cheatsheet & FAQ.
+  3. **Module 5 Milestone Achieved Banner:** Concludes Lesson 6 with the "Milestone Achieved: Module 05 (Functions & Scopes) Completed" celebratory banner linking forward to Module 06 (`/module/functional-python`).
+  4. **Page Dispatch Routing:** All 6 lessons cleanly dispatched in `src/app/lesson/[id]/page.tsx`.
+- **Risks:** Client-side hydration differences if browser extensions manipulate DOM nodes.
+- **Rollback:** `git checkout HEAD~1 -- src/app/lesson/[id]/functions-view.tsx src/app/lesson/[id]/function-arguments-view.tsx src/app/lesson/[id]/variable-arguments-view.tsx src/app/lesson/[id]/scope-recursion-view.tsx src/app/lesson/[id]/recursion-view.tsx src/app/lesson/[id]/introspection-view.tsx src/app/lesson/[id]/page.tsx`
+- **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md#addendum--2026-09-28-module-5-unified-layout-architecture-complete-6-lesson-implementation-for-functions--scopes-executed-2026-09-28).
+
+---
+
+## 2026-09-28 — Module 4 Unified Layout Architecture: Complete 6-Lesson Implementation for Dictionaries & Sets
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Build and wire bespoke views matching the complete 17-point structural pattern established in Modules 1–3 for all 6 lessons of Module 4 (`dictionaries-sets` — Dictionaries and Sets), concluding with the Module 4 milestone completion celebration banner on Lesson 6.
+- **Files changed:** `src/app/lesson/[id]/sets-dicts-view.tsx`, `src/app/lesson/[id]/dictionaries-view.tsx`, `src/app/lesson/[id]/dict-methods-view.tsx`, `src/app/lesson/[id]/sets-view.tsx`, `src/app/lesson/[id]/specialized-collections-view.tsx`, `src/app/lesson/[id]/nested-data-structures-view.tsx`, `src/app/lesson/[id]/page.tsx`, `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:**
+  1. **Complete Module 4 Curriculum Coverage:** Built bespoke client views for all 6 lessons in Module 4:
+     - `sets-dicts` (Lesson 1: Sets and Dictionaries Overview)
+     - `dictionaries` (Lesson 2: Dictionaries: Keys, Values, and Hash Tables)
+     - `dict-methods` (Lesson 3: Dictionary Methods and Patterns)
+     - `sets` (Lesson 4: Sets: Mathematical Collections & Deduplication)
+     - `specialized-collections` (Lesson 5: Specialized Collections: Counter, defaultdict, deque)
+     - `nested-data-structures` (Lesson 6: Nested Data Structures & JSON Modeling)
+  2. **Harmonized 17-Point Bespoke Architecture:** Every view features the complete educational layout: header with stat metric cards and tier indicators, standalone sticky sub-nav with bidirectional chevron scrolling and scrollspy, deep foundations with mental model analogies and architecture visualizer, interactive syntax anatomy with common pitfall callouts, 4-stage CPython execution architecture (stepper/flow), comprehensive comparison matrix (tabs/table), syntax reference tables, core code walkthroughs, interactive playground with runnable Pyodide sandboxes, common pitfalls & anti-patterns with bad/good code cards, edge cases with boundary condition breakdowns, memory & performance trade-offs, step-by-step problem-solving workflow, real-world applications & production architecture, complete interactive quiz booster with instant option feedback, guided practice labs with runnable code and toggleable solutions, debugging post-mortem scenarios, and best practices, key takeaways, quick reference cheatsheet & FAQ accordion.
+  3. **Module 4 Milestone Achieved Banner:** Concludes Lesson 6 with the "Milestone Achieved: Module 04 (Dictionaries & Sets) Completed" celebratory banner linking forward to Module 05 (`/module/functions`).
+  4. **Page Dispatch Routing:** All 6 lessons cleanly dispatched in `src/app/lesson/[id]/page.tsx`.
+- **Risks:** Client-side hydration differences if browser extensions manipulate DOM nodes.
+- **Rollback:** `git checkout HEAD~1 -- src/app/lesson/[id]/sets-dicts-view.tsx src/app/lesson/[id]/dictionaries-view.tsx src/app/lesson/[id]/dict-methods-view.tsx src/app/lesson/[id]/sets-view.tsx src/app/lesson/[id]/specialized-collections-view.tsx src/app/lesson/[id]/nested-data-structures-view.tsx src/app/lesson/[id]/page.tsx`
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md#addendum--2026-09-28-module-4-unified-layout-architecture-complete-6-lesson-implementation-for-dictionaries-and-sets-executed-2026-09-28)
+
+---
+
+## 2026-09-28 — Module 3 Unified Layout Architecture: Complete 6-Lesson Implementation for Data Structures
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Build and wire bespoke views matching the complete 17-point structural pattern established in Module 1 for all 6 lessons of Module 3 (`data-structures` — Data Structures), including the Module 3 completion celebration banner on Lesson 6.
+- **Files changed:** `src/app/lesson/[id]/lists-view.tsx`, `src/app/lesson/[id]/list-algorithms-view.tsx`, `src/app/lesson/[id]/tuples-view.tsx`, `src/app/lesson/[id]/strings-view.tsx`, `src/app/lesson/[id]/string-methods-view.tsx`, `src/app/lesson/[id]/comprehensions-view.tsx`, `src/app/lesson/[id]/page.tsx`, `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:**
+  1. **Complete Module 3 Curriculum Coverage:** Built bespoke client views for all 6 lessons in Module 3:
+     - `lists` (Lesson 1: Lists & Dynamic Array Operations)
+     - `list-algorithms` (Lesson 2: List Algorithms & Memory Models)
+     - `tuples` (Lesson 3: Tuples & Sequence Unpacking)
+     - `strings` (Lesson 4: Strings & Text Representation)
+     - `string-methods` (Lesson 5: String Methods & Text Sanitization)
+     - `comprehensions` (Lesson 6: List Comprehensions)
+  2. **Harmonized 17-Point Bespoke Architecture:** Every view features the complete educational layout: header with 3-stat metric cards, standalone sticky sub-nav with bidirectional chevron scrolling and scrollspy, deep foundations with mental model analogies and comparative codecards, interactive syntax anatomy with common pitfall callouts, 4-stage CPython execution architecture (stepper/flow), comprehensive comparison matrix (tabs/table), 10–15 snippet syntax reference sandbox, 3 tiered walkthroughs with level badges and solution toggles, 6 production anti-pattern traps with buggy vs fixed cards, 4 real-world production systems with industry filters, industry architecture case study with runnable code patterns and 3 principles, 3 guided coding labs with runnable starter code and hints, 2 open-ended practice tasks with checklist requirements, key takeaways & core technical glossary, 7–17 question interactive quiz booster with instant option feedback, and study guide with 6 curated Google searches, 3 reference cards, and FAQ accordion.
+  3. **Module 3 Milestone Achieved Banner:** Concludes Lesson 6 with the "Milestone Achieved: Module 03 (Data Structures) Completed" celebratory banner linking forward to Module 04 (`/module/dictionaries-sets`).
+  4. **Page Dispatch Routing:** All 6 lessons cleanly dispatched in `src/app/lesson/[id]/page.tsx`.
+- **Risks:** Client-side hydration differences if browser extensions manipulate DOM nodes.
+- **Rollback:** `git checkout HEAD~1 -- src/app/lesson/[id]/lists-view.tsx src/app/lesson/[id]/list-algorithms-view.tsx src/app/lesson/[id]/tuples-view.tsx src/app/lesson/[id]/strings-view.tsx src/app/lesson/[id]/string-methods-view.tsx src/app/lesson/[id]/comprehensions-view.tsx src/app/lesson/[id]/page.tsx`
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md#addendum--2026-09-28-module-3-unified-layout-architecture-complete-6-lesson-implementation-for-data-structures-executed-2026-09-28)
+
+---
+
+## 2026-09-28 — Module 2 Unified Layout Architecture: Complete 6-Lesson Implementation for Operators & Control Flow
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Build and wire bespoke views matching the complete 17-point structural pattern established in Module 1 for all 6 lessons of Module 2 (`flow` — Operators and Control Flow), including the Module 2 completion celebration banner on Lesson 6.
+- **Files changed:** `src/app/lesson/[id]/operators-view.tsx`, `src/app/lesson/[id]/operator-precedence-view.tsx`, `src/app/lesson/[id]/input-output-view.tsx`, `src/app/lesson/[id]/if-else-view.tsx`, `src/app/lesson/[id]/for-loop-view.tsx`, `src/app/lesson/[id]/while-break-continue-view.tsx`, `src/app/lesson/[id]/page.tsx`, `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:**
+  1. **Complete Module 2 Curriculum Coverage:** Built bespoke client views for all 6 lessons in Module 2:
+     - `operators` (Lesson 1: Operators & Expressions)
+     - `operator-precedence` (Lesson 2: Operator Precedence & Evaluation Order)
+     - `input-output` (Lesson 3: Interactive Input & Output)
+     - `if-else` (Lesson 4: Conditional Branching & Pattern Matching)
+     - `for-loop` (Lesson 5: Definite Iteration & for Loops)
+     - `while-break-continue` (Lesson 6: Indefinite Loops & Loop Control)
+  2. **Strict Adherence to 17-Point Structural Pattern:** Every single lesson incorporates:
+     - Standardized Header with 3-stat metric cards (time estimate, difficulty, quiz count) and quick jump action buttons.
+     - Standalone sticky sub-nav outside `<header>` with bidirectional chevron scrolling and scrollspy tracking.
+     - Foundations & Origins with mental model analogies, comparative paradigm CodeCards, and CPython internal mechanics.
+     - Interactive Syntax Anatomy with deep-dive token details and `AlertTriangle` pitfall callouts.
+     - 4-Stage CPython Execution Engine with Stepper/Flow view toggles.
+     - Architectural Comparison Matrix with Tabs/Table view toggles.
+     - Syntax Sandbox featuring 10–15 executable code patterns with instant output preview and one-click copy.
+     - 3-Tiered Hands-on Walkthroughs (Foundation, Building Up, Mastery) with collapsible solution reveals.
+     - 6 Production Anti-Pattern Traps with buggy code, symptom analysis, root-cause explanations, and battle-tested fixes.
+     - 4 Production Real-World Systems with industry filter tabs.
+     - Industry Architecture Case Study (Stripe Radar, NASA JPL, AWS SDK) with code patterns and 3 principles.
+     - 3 Guided Coding Labs with starter code, hints, verified solutions, and expected outputs.
+     - 2 Open-Ended Practice Tasks with checklists, requirements, and reference solutions.
+     - Key Takeaways & Core Glossary with clear domain terminology definitions.
+     - Knowledge Assessment Quiz Booster with 7 exam-level questions, radio options, and instant feedback.
+     - Study Guide & FAQ featuring 6 curated Google searches with intent badges, 3 built-in reference cards, and FAQ accordion.
+     - Next Steps Bridge and celebratory Milestone Achieved banner on Lesson 6 linking to Module 3 (`/module/data-structures`).
+  3. **Verification & Quality Gates:** Zero TypeScript errors, zero ESLint warnings, 100% security test pass rate, 100% unit/integration pass rate, and synchronized knowledge graph.
+- **Risks:** None — all views are pure client components consuming statically validated lesson content without runtime schema mutations or database side-effects.
+- **Rollback:** `git revert HEAD`.
+- **Evidence:** See [TESTING_EVIDENCE.md addendum](TESTING_EVIDENCE.md#addendum--2026-09-28-module-2-unified-layout-architecture-complete-6-lesson-implementation-for-operators--control-flow-executed-2026-09-28).
+
+---
+
+## 2026-09-28 — Module 1 Unified Layout Architecture: Full Information Flow & Arrangement Harmonization for Lessons 4 & 5
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Harmonize the remaining lessons of Module 1 (`variables-constants` and `data-types-conversion`) to 100% structurally match the exact sequential content structure, information flow, and UI arrangement of Lessons 2 & 3 (`FirstProgramView` and `SyntaxCommentsView`).
+- **Files changed:** `src/app/lesson/[id]/variables-constants-view.tsx`, `src/app/lesson/[id]/data-types-conversion-view.tsx`, `src/app/lesson/[id]/page.tsx`, `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:**
+  1. **Exact 17-Point Structural Harmonization:**
+     - **Standardized Header:** 3-Stat Metric Cards (`Estimated Time`, `Difficulty Level: Beginner Friendly`, `Knowledge Check: {lesson.quizCount} Questions`).
+     - **Standalone Sticky Sub-Nav:** Positioned outside `<header>` with left/right chevron buttons, smooth horizontal scroll, and scrollspy tracking.
+     - **01 / Foundations:** Narrative origins/mental model prose, 3 foundational pillars, domain **Analogy Callout Card** ("Think of it like this"), **Side-by-Side Language Contrast Card** with runnable `CodeCard`, and **4-Card Domain Architecture Glossary Grid** (`PyObject`, `Reference Count`, `typing.Final`, `LEGB Scope` in Lesson 4; `PyLongObject`, `IEEE 754 Float`, `Type Widening`, `Truthiness` in Lesson 5).
+     - **02 / Syntax Anatomy:** Interactive token ribbon, active token deep-dive card with **`AlertTriangle` Common Pitfall callout box on every single token**, and **5 Summary Action Chips** at the bottom.
+     - **Sections 03–13 Standardized Tags:** `03 / Execution Architecture`, `04 / Architectural Comparison Matrix`, `05 / Syntax Reference`, `06 / Hands-on Walkthroughs`, `07 / Common Anti-Patterns`, `08 / Real-World Systems`, `09 / Industry Architecture Case Study`, `10 / Guided Coding Labs`, `11 / Open-Ended Practice Tasks`, `12 / Key Takeaways & Glossary`, `13 / Knowledge Assessment Quiz Booster`.
+     - **12 / Key Takeaways & Glossary:** Includes 4-card architecture glossary grid and key review points with `CheckCircle2`.
+     - **13 / Quiz Booster:** Stepper tabs bar for questions (`Q1`, `Q2`...) with indicator dots, prompt with `<pre>` code formatting, radio options with `A, B, C, D` badges, green/red feedback cards, and previous/next buttons.
+     - **14 / Study Guide & FAQ:** Growth Mindset banner, FAQ 2-column grid, **6 Curated Google Search Cards**, **3 Built-in Reference Cards** (`id()`, `type()`, `globals()` in Lesson 4; `int()`, `float()`, `bool()` in Lesson 5), and **External Authoritative Documentation Links**.
+     - **Ready for Action: Bridge to Practice & Quiz Banner:** Sticky bottom banner with smooth-scroll button and 3 value metric cards.
+     - **Module 1 Completion Celebration Banner (Lesson 5):** Milestone achieved banner with link to Module 2 (`/module/control-flow`).
+  2. **Page Integration:** Integrated `VariablesConstantsView` and `DataTypesConversionView` cleanly into `src/app/lesson/[id]/page.tsx`, bringing the entire 5-lesson curriculum of Module 1 to a unified visual and interactive standard.
+  3. **Quality Gates:** Verified zero TypeScript errors (`pnpm typecheck`), zero linter warnings (`pnpm lint --max-warnings=0`), 100% security test pass rate (18 files, 261 tests), 100% unit/integration pass rate (109 files, 826 tests), and updated graph (`graphify update .`).
+- **Risks:** None — all changes are pure presentation components and route dispatchers using existing client-side and server-side contracts.
+- **Rollback:** `git revert HEAD`.
+- **Evidence:** See [TESTING_EVIDENCE.md addendum](TESTING_EVIDENCE.md#addendum--2026-09-28-module-1-unified-layout-architecture-bespoke-14-section-interactive-views-for-lessons-4--5-executed-2026-09-28).
+
+---
+
+## 2026-09-28 — Module 1 Unified Design & Interactive Upgrades: Lessons 4 & 5 and Shared EnrichedLessonView
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
+- **Goal:** Update the remaining lessons of Module 1 (`variables-constants` and `data-types-conversion`) to match the design, implementation, interactive features, and tone established in Lessons 1–3, elevating the shared `EnrichedLessonView` with Guided Coding Labs, Self-Check Quiz Booster, non-clipping responsive stepper layouts, and professional, empowering terminology.
+- **Files changed:** `src/components/enriched-lesson-view.tsx`, `script/content.mjs`, `src/content/index.ts`, `src/lib/level-tiers.tsx`, `src/content/bundle.json`, `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:**
+  1. **Shared Enriched View Elevation (`EnrichedLessonView`):** Lessons 4 (`variables-constants`) and 5 (`data-types-conversion`) are rendered via `EnrichedLessonView`. Upgrading this shared component brings the exact visual fidelity, sticky sub-navigation, WCAG AA/AAA contrast, and responsive layout of Lessons 1–3 to both lessons and all future enriched lessons across the curriculum.
+  2. **Step-by-Step Guided Coding Labs Integration:** Connected `guided_exercises` in `script/content.mjs` and typed them in `src/content/index.ts`. Added the interactive Guided Coding Labs workspace into `EnrichedLessonView`, complete with runnable starter code in Pyodide, progressive hint reveals (`aria-expanded`), verified model solutions with copy affordances, and common mistake warnings.
+  3. **Self-Check Concept Booster Integration:** Connected `additional_quiz_questions` into `EnrichedLessonView`, rendering tabbed question switcher buttons (`Q1` to `Q7`), instantaneous feedback with accessible emerald/rose indicators, question code snippets, detailed explanation callouts, and step-through pagination.
+  4. **Clean Code & Syntax Reference Normalization:** Resolved markdown code-fence encapsulation (` ```python `) in `syntax_reference` by implementing root-cause sanitizer `stripCodeFences()` in both `script/content.mjs` and `EnrichedLessonView`, ensuring clean, executable Python syntax displays.
+  5. **Empowering, Professional Vocabulary:** Upgraded `parseTierHeading()` in `src/lib/level-tiers.tsx` to replace degrading "Beginner Trap" labels with empowering engineering terminology ("Common Trap", "Level 1 · Foundation", "Level 2 · Applied", "Level 3 · Architecture"). Modernized notes in `EnrichedLessonView` to "Architecture Insight · Key Perspective", "Production Systems Context", and "Growth Mindset: Intuition Solidifies with Hands-on Execution".
+- **Risks:** None — all changes adhere strictly to OpenNext Cloudflare Workers invariants, passing full typechecking, zero-warning linting, security suites, and vitest unit tests.
+- **Rollback:** `git revert HEAD`.
+- **Evidence:** See [TESTING_EVIDENCE.md addendum](TESTING_EVIDENCE.md#addendum--2026-09-28-module-1-unified-design--interactive-upgrades-lessons-4--5-and-shared-enrichedlessonview-executed-2026-09-28).
+
+---
+
 ## 2026-09-28 — Sticky Sub-Nav, Stepper Overflow & Terminology Polish for Lessons 1–3
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.

@@ -17,6 +17,36 @@ import { SaveButton } from "@/components/save-button";
 import { WhatIsPythonView } from "./what-is-python-view";
 import { FirstProgramView } from "./first-program-view";
 import { SyntaxCommentsView } from "./syntax-comments-view";
+import { VariablesConstantsView } from "./variables-constants-view";
+import { DataTypesConversionView } from "./data-types-conversion-view";
+import { OperatorsView } from "./operators-view";
+import { OperatorPrecedenceView } from "./operator-precedence-view";
+import { InputOutputView } from "./input-output-view";
+import { IfElseView } from "./if-else-view";
+import { ForLoopView } from "./for-loop-view";
+import { WhileBreakContinueView } from "./while-break-continue-view";
+import { ListsView } from "./lists-view";
+import { ListAlgorithmsView } from "./list-algorithms-view";
+import { TuplesView } from "./tuples-view";
+import { StringsView } from "./strings-view";
+import { StringMethodsView } from "./string-methods-view";
+import { ComprehensionsView } from "./comprehensions-view";
+import { SetsDictsView } from "./sets-dicts-view";
+import { DictionariesView } from "./dictionaries-view";
+import { DictMethodsView } from "./dict-methods-view";
+import { SetsView } from "./sets-view";
+import { SpecializedCollectionsView } from "./specialized-collections-view";
+import { NestedDataStructuresView } from "./nested-data-structures-view";
+import { FunctionsView } from "./functions-view";
+import { FunctionArgumentsView } from "./function-arguments-view";
+import { VariableArgumentsView } from "./variable-arguments-view";
+import { ScopeRecursionView } from "./scope-recursion-view";
+import { RecursionView } from "./recursion-view";
+import { IntrospectionView } from "./introspection-view";
+import { LambdaBuiltinsView } from "./lambda-builtins-view";
+import { MapFilterReduceView } from "./map-filter-reduce-view";
+import { ModulesPackagesView } from "./modules-packages-view";
+import { DecoratorsView } from "./decorators-view";
 import { EnrichedLessonView } from "@/components/enriched-lesson-view";
 import { Badge, ButtonLink } from "@/components/ui";
 import {
@@ -264,6 +294,2445 @@ export default async function LessonPage({
 
         <div className="mt-6">
           <SyntaxCommentsView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "variables-constants") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <VariablesConstantsView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "data-types-conversion") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <DataTypesConversionView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "operators") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <OperatorsView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "operator-precedence") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <OperatorPrecedenceView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "input-output") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <InputOutputView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "if-else") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <IfElseView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "for-loop") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <ForLoopView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "while-break-continue") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <WhileBreakContinueView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "lists") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <ListsView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "list-algorithms") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <ListAlgorithmsView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "tuples") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <TuplesView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "strings") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <StringsView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "string-methods") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <StringMethodsView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "comprehensions") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <ComprehensionsView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/module/dictionaries-sets">
+              <span>Next: Module 04 (Dictionaries & Sets)</span>
+              <ArrowRight size={16} className="shrink-0 ml-1.5" />
+            </ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "sets-dicts") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <SetsDictsView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "dictionaries") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <DictionariesView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "dict-methods") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <DictMethodsView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "sets") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <SetsView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "specialized-collections") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <SpecializedCollectionsView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "nested-data-structures") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <NestedDataStructuresView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/module/functions">Advance to Module 05: Functions</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "functions") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <FunctionsView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "function-arguments") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <FunctionArgumentsView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "variable-arguments") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <VariableArgumentsView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "scope-recursion") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <ScopeRecursionView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "recursion") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <RecursionView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "introspection") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <IntrospectionView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "lambda-builtins") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <LambdaBuiltinsView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "map-filter-reduce") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <MapFilterReduceView lesson={lessonSummary(lesson)} />
+        </div>
+
+        {lesson.practice ? (
+          <div className="mt-12">
+            <PracticeSection practice={lesson.practice} lessonId={lesson.id} showReferences={false} />
+          </div>
+        ) : null}
+
+        <NoteEditor
+          lessonId={lesson.id}
+          initialNote={initialNote}
+          signedIn={Boolean(user)}
+        />
+
+        <LessonClient
+          key={lesson.id}
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleId={courseModule.id}
+          signedIn={Boolean(user)}
+          exercise={lesson.exercise ? clientExercise(lesson.id, lesson.exercise) : undefined}
+          exercisePassed={Boolean(exerciseState?.passed)}
+          exerciseEarnedXp={exerciseState?.xpEarned}
+          exerciseInitialStatus={exerciseState?.status}
+          requiredMinutes={lesson.minutes}
+          questions={lesson.quiz.map(publicQuestion)}
+          quizBest={
+            quizBest ? { best: quizBest.best, total: quizBest.total } : null
+          }
+          completed={Boolean(lessonState?.completed)}
+          hasCheatSheet={Boolean(getCheatSheet(courseModule.id))}
+          moduleLessonIds={courseModule.lessons.map((item) => item.id)}
+          initialModuleCompleted={courseModule.lessons.filter(
+            (item) => progress.lessons[item.id]?.completed,
+          ).length}
+        />
+
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {prev ? (
+            <ButtonLink
+              href={`/lesson/${prev.id}`}
+              variant="outline"
+              className="max-w-[45%]"
+              data-testid="button-prev-lesson"
+            >
+              <ArrowLeft size={16} className="shrink-0" />
+              <span className="truncate">{prev.title}</span>
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <ButtonLink
+              href={`/lesson/${next.id}`}
+              className="max-w-[52%]"
+              data-testid="button-next-lesson"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight size={16} className="shrink-0" />
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+          )}
+        </nav>
+      </article>
+    );
+  }
+
+  if (lesson.id === "modules-packages") {
+    return (
+      <article className="mx-auto max-w-[960px]">
+        <Crumbs
+          items={[
+            { label: "Course", href: "/course" },
+            {
+              label: courseModule.title,
+              href: `/module/${courseModule.id}`,
+            },
+            { label: lesson.title },
+          ]}
+        />
+
+        <div className="mt-6">
+          <ModulesPackagesView lesson={lessonSummary(lesson)} />
         </div>
 
         {lesson.practice ? (
