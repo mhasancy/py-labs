@@ -124,6 +124,29 @@ export type EnrichedCaseStudy = {
   how_they_use_it?: string;
 };
 
+export type EnrichedGuidedExercise = {
+  title: string;
+  type?: string;
+  difficulty?: string;
+  xp_reward?: number;
+  starter_code?: string;
+  instructions?: string;
+  hints?: string[];
+  solution?: string;
+  expected_output?: string;
+  common_mistakes?: string[];
+};
+
+export type EnrichedQuizQuestion = {
+  id: string;
+  q: string;
+  options: string[];
+  answer: number;
+  explain?: string;
+  difficulty?: string;
+  kind?: string;
+};
+
 export type EnrichedContent = {
   concept_html: string;
   syntax_reference?: string;
@@ -134,6 +157,8 @@ export type EnrichedContent = {
   key_takeaways: string[];
   faq: EnrichedFaq[];
   industry_case_study?: EnrichedCaseStudy | null;
+  guided_exercises?: EnrichedGuidedExercise[];
+  additional_quiz_questions?: EnrichedQuizQuestion[];
 };
 
 export type Lesson = {

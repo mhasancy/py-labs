@@ -112,6 +112,16 @@ function sanitizeLessonHtml(html) {
   return sanitizeHtml(html, LESSON_HTML_CONFIG);
 }
 
+function stripCodeFences(code) {
+  if (!code) return "";
+  let c = code.trim();
+  if (c.startsWith("```python")) c = c.slice(9);
+  else if (c.startsWith("```py")) c = c.slice(5);
+  else if (c.startsWith("```")) c = c.slice(3);
+  if (c.endsWith("```")) c = c.slice(0, -3);
+  return c.trim();
+}
+
 const moduleFiles = readdirSync(contentDir)
   .filter((file) => /^m\d+\.json$/.test(file))
   .sort((a, b) => parseInt(a.slice(1)) - parseInt(b.slice(1)));
@@ -132,7 +142,7 @@ for (const moduleFile of moduleFiles) {
     if (rawLesson) {
       const ec = rawLesson.enriched_content || rawLesson;
       const rawConcept = ec.concept_explanation || rawLesson.concept_explanation || "";
-      const rawSyntax = ec.syntax_reference || rawLesson.syntax_reference || "";
+      const rawSyntax = stripCodeFences(ec.syntax_reference || rawLesson.syntax_reference || "");
       enriched = {
         concept_html: sanitizeLessonHtml(marked.parse(rawConcept)),
         syntax_reference: rawSyntax,
@@ -173,6 +183,27 @@ for (const moduleFile of moduleFiles) {
           answer: f.answer || f.a || "",
         })),
         industry_case_study: ec.industry_case_study || rawLesson.industry_case_study || null,
+        guided_exercises: (ec.exercises || rawLesson.exercises || []).map((ex) => ({
+          title: ex.title || "Guided Exercise",
+          type: ex.type || "Coding Practice",
+          difficulty: ex.difficulty || "Beginner",
+          xp_reward: ex.xp_reward || 5,
+          starter_code: ex.starter_code || "",
+          instructions: ex.instructions || "",
+          hints: ex.hints || [],
+          solution: ex.solution || "",
+          expected_output: ex.expected_output || "",
+          common_mistakes: ex.common_mistakes || [],
+        })),
+        additional_quiz_questions: (ec.additional_quiz_questions || rawLesson.additional_quiz_questions || []).map((q) => ({
+          id: q.id || "",
+          q: q.q || "",
+          options: q.options || [],
+          answer: typeof q.answer === "number" ? q.answer : 0,
+          explain: q.explain || "",
+          difficulty: q.difficulty || "medium",
+          kind: q.kind || "concept",
+        })),
       };
     }
     return { ...lesson, quiz: bank.questions, enriched };
