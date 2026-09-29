@@ -46,6 +46,7 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 |---|---|
 | `updateRole` | `(userId,role)` |
 | `setLessonTimer` | `(userId,lessonId,timerOn)`: administrator turns one learner's study timer off or on for one lesson |
+| `setLessonTimers` | `(userId,lessonIds,timerOn)`: same, for many lessons at once (one module or all) |
 | `updateActive` | `(userId,active)` |
 | `removeUser` | `(userId)` |
 | `adminDeleteFile` | `(fileId)` |

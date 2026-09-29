@@ -1,6 +1,6 @@
 /** Server-only learning data access. See docs/ARCHITECTURE.md for consistency boundaries. */
 import "server-only";
-import { getDb, rawGet, rawRun, rawAll } from "@/db/client";
+import { getDb, rawGet, rawRun, rawAll, rawBatch } from "@/db/client";
 import { activity, notes, bookmarks, achievements } from "@/db/schema";
 import type { QuizAttempt } from "@/lib/scoring";
 import { and, eq, desc } from "drizzle-orm";
@@ -329,4 +329,19 @@ export async function setLessonTimerOff(userId: number, lessonId: string, off: b
   } else {
     await rawRun(`DELETE FROM user_lesson_timer_off WHERE user_id = ? AND lesson_id = ?`, userId, lessonId);
   }
+}
+
+/** Bulk form of setLessonTimerOff; bounded atomic batches of one statement per lesson. */
+export async function setLessonTimersOff(userId: number, lessonIds: readonly string[], off: boolean): Promise<void> {
+  const ts = now();
+  const statements = lessonIds.map((lessonId) =>
+    off
+      ? {
+          sql: `INSERT INTO user_lesson_timer_off (user_id, lesson_id, created_at) VALUES (?, ?, ?)
+                ON CONFLICT(user_id, lesson_id) DO NOTHING`,
+          params: [userId, lessonId, ts],
+        }
+      : { sql: `DELETE FROM user_lesson_timer_off WHERE user_id = ? AND lesson_id = ?`, params: [userId, lessonId] },
+  );
+  for (let i = 0; i < statements.length; i += 100) await rawBatch(statements.slice(i, i + 100));
 }

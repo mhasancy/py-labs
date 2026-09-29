@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { AdminLessonTimerToggle } from "@/components/admin-lesson-timer-toggle";
+import { AdminLessonTimers } from "@/components/admin-lesson-timer-toggle";
 import { Crumbs } from "@/components/crumbs";
-import { ButtonLink, Card, PageHeader } from "@/components/ui";
+import { ButtonLink, PageHeader } from "@/components/ui";
 import { MODULES } from "@/content";
 import { getUserById } from "@/db/queries/users";
 import { lessonTimerOffIds } from "@/db/queries/learning";
@@ -27,7 +27,7 @@ export default async function AdminLessonTimersPage({ params }: { params: Promis
   if (!Number.isInteger(userId)) notFound();
   const user = await getUserById(userId);
   if (!user) notFound();
-  const off = new Set(await lessonTimerOffIds(userId));
+  const off = await lessonTimerOffIds(userId);
 
   return (
     <div className="w-full space-y-6">
@@ -50,24 +50,15 @@ export default async function AdminLessonTimersPage({ params }: { params: Promis
           </ButtonLink>
         }
       />
-      {MODULES.map((courseModule) => (
-        <Card key={courseModule.id} className="min-w-0 p-5 sm:p-6">
-          <h2 className="text-lg font-semibold">{courseModule.title}</h2>
-          <ul className="mt-3 divide-y divide-border" role="list">
-            {courseModule.lessons.map((lesson) => (
-              <li key={lesson.id} className="flex items-center justify-between gap-3 py-2.5">
-                <span className="min-w-0 truncate text-sm">{lesson.title}</span>
-                <AdminLessonTimerToggle
-                  userId={userId}
-                  lessonId={lesson.id}
-                  lessonTitle={lesson.title}
-                  initialOn={!off.has(lesson.id)}
-                />
-              </li>
-            ))}
-          </ul>
-        </Card>
-      ))}
+      <AdminLessonTimers
+        userId={userId}
+        initialOffIds={off}
+        modules={MODULES.map((m) => ({
+          id: m.id,
+          title: m.title,
+          lessons: m.lessons.map((l) => ({ id: l.id, title: l.title })),
+        }))}
+      />
     </div>
   );
 }
