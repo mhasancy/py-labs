@@ -1,35 +1,35 @@
 {
   "release": "1.9.0",
   "label": "current",
-  "measuredAt": "2026-09-28T18:26:38.669Z",
+  "measuredAt": "2026-09-29T19:11:30.556Z",
   "source": "local generated artifacts; not a hosted latency benchmark",
   "worker": {
-    "bytes": 26510391,
+    "bytes": 28745090,
     "limitBytes": 67108864,
-    "remainingBytes": 40598473,
+    "remainingBytes": 38363774,
     "files": 1,
     "largest": [
       {
         "path": "custom-worker.js",
-        "bytes": 26510391
+        "bytes": 28745090
       }
     ]
   },
   "openNext": {
-    "totalBytes": 69642111,
-    "files": 1678,
+    "totalBytes": 76160473,
+    "files": 1685,
     "largest": [
       {
         "path": "server-functions/default/handler.mjs",
-        "bytes": 22137809
+        "bytes": 24246594
       },
       {
-        "path": "assets/_next/static/chunks/04kubrh4losqx.js",
-        "bytes": 5566041
+        "path": "assets/_next/static/chunks/0-xlc3geyzw02.js",
+        "bytes": 7806994
       },
       {
-        "path": "server-functions/default/.next/server/chunks/ssr/_1dgl14w._.js",
-        "bytes": 5233715
+        "path": "server-functions/default/.next/server/chunks/ssr/_13yr3bb._.js",
+        "bytes": 7284014
       },
       {
         "path": "server-functions/default/node_modules/.pnpm/next@16.3.6_@babel+core@7.2_358b6e02b4516681edafc0fc80d9ba5a/node_modules/next/dist/server/capsize-font-metrics.json",
@@ -45,7 +45,7 @@
       },
       {
         "path": "server-functions/default/handler.mjs.meta.json",
-        "bytes": 808679
+        "bytes": 814545
       },
       {
         "path": "server-functions/default/node_modules/.pnpm/next@16.3.6_@babel+core@7.2_358b6e02b4516681edafc0fc80d9ba5a/node_modules/next/dist/compiled/@edge-runtime/primitives/load.js",
@@ -62,8 +62,8 @@
     ]
   },
   "browser": {
-    "allEmittedJavaScriptBytes": 7943058,
-    "allEmittedJavaScriptGzipBytes": 2035813,
+    "allEmittedJavaScriptBytes": 10184446,
+    "allEmittedJavaScriptGzipBytes": 2468617,
     "note": "Sum of all emitted chunks, not the initial payload of one route."
   },
   "limitSource": "https://developers.cloudflare.com/workers/platform/limits/#worker-size"
