@@ -229,7 +229,7 @@ describe("Python execution isolation", () => {
     await expect(bridge.executeInWorker({ code: "x".repeat(MAX_CODE_BYTES + 1), timeoutMs: 5000 })).rejects.toThrow("exceeds");
     fake.visibility("hidden"); fake.visibility("visible"); fake.page("pageshow");
     await vi.advanceTimersByTimeAsync(PREPARED_IDLE_MS * 2);
-    expect(fake.frames).toHaveLength(0);
+    expect(fake.frames).toHaveLength(1); // only the mount-time warm-up; rejected requests add none
   });
 
   it("returns actionable configuration errors without leaking the configured URL and permits manual retry", async () => {
@@ -263,12 +263,12 @@ describe("Python execution isolation", () => {
   it("redacts iframe creation failures and does not automatically retry a failed Run", async () => {
     const fake = browser(); const create = vi.spyOn(document, "createElement").mockImplementation(() => { throw new Error("private-internal-detail"); });
     const observer = vi.fn(); warm(observer);
-    expect(observer).toHaveBeenLastCalledWith("idle");
-    expect(create).not.toHaveBeenCalled();
+    expect(observer).toHaveBeenLastCalledWith("error"); // mount-time warm-up failed
+    expect(create).toHaveBeenCalledOnce();
     const failed = await bridge.executeInWorker({ code: "print(1)", timeoutMs: 5000 });
     expect(failed).toMatchObject({ exitCode: 1 }); expect(failed.stderr).not.toContain("private-internal-detail");
     fake.visibility("hidden"); fake.visibility("visible"); fake.page("pageshow");
-    expect(create).toHaveBeenCalledOnce();
+    expect(create).toHaveBeenCalledTimes(2); // the deliberate Run retried once; no automatic retry after it
     create.mockRestore();
     const retry = bridge.executeInWorker({ code: "print(2)", timeoutMs: 5000 });
     fake.handshake(); fake.start(); fake.finish(); expect((await retry).exitCode).toBe(0);
@@ -309,26 +309,27 @@ describe("Python execution isolation", () => {
     expect(await deliberate).toMatchObject({ exitCode: 1 });
   });
 
-  it("creates no runner, asset request or preparation timer on mounting, revisiting or becoming visible before Run", async () => {
+  it("warms exactly one runner on mounting and creates no more on revisiting or becoming visible", async () => {
     const fake = browser(); const observer = vi.fn();
     const firstRelease = warm(observer); const secondRelease = warm();
-    expect(observer).toHaveBeenLastCalledWith("idle");
+    expect(observer).toHaveBeenLastCalledWith("loading");
+    expect(fake.frames).toHaveLength(1);
     expect(bridge.isPythonPrepared()).toBe(false);
     for (let visit = 0; visit < 3; visit++) {
       fake.visibility("hidden"); fake.page("pagehide"); fake.visibility("visible"); fake.page("pageshow");
       await vi.advanceTimersByTimeAsync(PREPARED_IDLE_MS * 2);
     }
-    expect(fake.frames).toHaveLength(0);
+    expect(fake.frames).toHaveLength(1); // pagehide resets activation; BFCache return does not rewarm
     expect(vi.getTimerCount()).toBe(0);
     firstRelease(); secondRelease();
     warm(); fake.page("pageshow"); await vi.advanceTimersByTimeAsync(STARTUP_TIMEOUT_MS + 1001);
-    expect(fake.frames).toHaveLength(0);
+    expect(fake.frames).toHaveLength(2); // a fresh mount warms once, then fails closed on timeout
   });
 
-  it("shares one interpreter after Run and sends no learner data in preparation messages", async () => {
+  it("shares one interpreter across editors and sends no learner data in preparation messages", async () => {
     const fake = browser(); const observer = vi.fn();
     const firstRelease = warm(observer); const secondRelease = warm();
-    expect(fake.frames).toHaveLength(0);
+    expect(fake.frames).toHaveLength(1);
     const frame = await prepareAfterRun(fake);
     expect(fake.frames).toHaveLength(1);
     expect(frame.sent.map((message) => message.kind)).toEqual(["init", "execute", "prepare"]);
@@ -400,15 +401,15 @@ describe("Python execution isolation", () => {
     release(); expect(await pending).toMatchObject({ cancelled: true });
     warm(); fake.page("pageshow"); fake.visibility("hidden"); fake.visibility("visible");
     await vi.advanceTimersByTimeAsync(PREPARED_IDLE_MS * 2);
-    expect(fake.frames).toHaveLength(1);
+    expect(fake.frames).toHaveLength(2); // the new mount warmed once, then timed out
     const next = bridge.executeInWorker({ code: "next visit", timeoutMs: 5000 });
-    expect(fake.frames).toHaveLength(2); fake.page("pagehide"); expect(fake.frames[1].removed).toBe(true);
+    expect(fake.frames).toHaveLength(3); fake.page("pagehide"); expect(fake.frames[2].removed).toBe(true);
     expect(await next).toMatchObject({ cancelled: true });
     fake.page("pageshow"); fake.visibility("hidden"); fake.visibility("visible");
     await vi.advanceTimersByTimeAsync(PREPARED_IDLE_MS * 2);
-    expect(fake.frames).toHaveLength(2);
-    const resumed = bridge.executeInWorker({ code: "explicit Run after return", timeoutMs: 5000 });
     expect(fake.frames).toHaveLength(3);
+    const resumed = bridge.executeInWorker({ code: "explicit Run after return", timeoutMs: 5000 });
+    expect(fake.frames).toHaveLength(4);
     fake.handshake(); fake.start(); fake.finish(); expect((await resumed).exitCode).toBe(0);
   });
 
@@ -418,9 +419,9 @@ describe("Python execution isolation", () => {
     fake.handshake(); fake.start(); fake.finish(); await pending;
     await vi.advanceTimersByTimeAsync(REPLENISH_DELAY_MS + 1);
     expect(fake.frames[0].sent.filter((message) => message.kind === "prepare")).toHaveLength(0);
-    warm(); fake.page("pageshow");
+    warm(); fake.page("pageshow"); // mounting an editor now warms the still-open runner once
     await vi.advanceTimersByTimeAsync(REPLENISH_DELAY_MS + 1);
-    expect(fake.frames[0].sent.filter((message) => message.kind === "prepare")).toHaveLength(0);
+    expect(fake.frames[0].sent.filter((message) => message.kind === "prepare")).toHaveLength(1);
   });
 
   it("contains failing UI callbacks and still enforces execution deadlines", async () => {

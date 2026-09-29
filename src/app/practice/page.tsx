@@ -17,6 +17,7 @@ import {
 } from "@/content";
 import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
+import { lessonTimerOffIds } from "@/db/queries/learning";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 
 export const metadata: Metadata = {
@@ -28,6 +29,7 @@ export const metadata: Metadata = {
 export default async function PracticePage() {
   const user = await currentUser();
   const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
+  const timerOff = user ? await lessonTimerOffIds(user.id) : [];
   const allExerciseIds = MODULES.flatMap(exerciseIdsForModule);
   const totalPassed = allExerciseIds.filter(
     (exerciseId) => progress.exercises[exerciseId]?.passed,
@@ -92,8 +94,8 @@ export default async function PracticePage() {
                   <div className="flex-1 p-5">
                     {(() => {
                       const isLocked = Boolean(user) && (
-                        courseModule.lessons.some((l) => !progress.lessons[l.id]?.completed) ||
-                        courseModule.lessons.some((l) => !progress.quizzes[`lesson:${l.id}`])
+                        courseModule.lessons.some((l) => !timerOff.includes(l.id) && !progress.lessons[l.id]?.completed) ||
+                        courseModule.lessons.some((l) => !timerOff.includes(l.id) && !progress.quizzes[`lesson:${l.id}`])
                       );
                       return (
                         <>
@@ -146,8 +148,8 @@ export default async function PracticePage() {
                   </div>
                   <div className="border-t border-border p-4">
                     {Boolean(user) && (
-                      courseModule.lessons.some((l) => !progress.lessons[l.id]?.completed) ||
-                      courseModule.lessons.some((l) => !progress.quizzes[`lesson:${l.id}`])
+                      courseModule.lessons.some((l) => !timerOff.includes(l.id) && !progress.lessons[l.id]?.completed) ||
+                      courseModule.lessons.some((l) => !timerOff.includes(l.id) && !progress.quizzes[`lesson:${l.id}`])
                     ) ? (
                       <ButtonLink
                         href={`/practice/${courseModule.id}`}

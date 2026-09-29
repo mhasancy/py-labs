@@ -1,69 +1,69 @@
 {
-  "release": "1.9",
+  "release": "1.9.0",
   "label": "current",
-  "measuredAt": "2026-09-14T00:10:14.510Z",
+  "measuredAt": "2026-09-28T18:26:38.669Z",
   "source": "local generated artifacts; not a hosted latency benchmark",
   "worker": {
-    "bytes": 14028031,
+    "bytes": 26510391,
     "limitBytes": 67108864,
-    "remainingBytes": 53080833,
+    "remainingBytes": 40598473,
     "files": 1,
     "largest": [
       {
         "path": "custom-worker.js",
-        "bytes": 14028031
+        "bytes": 26510391
       }
     ]
   },
   "openNext": {
-    "totalBytes": 39388357,
-    "files": 1677,
+    "totalBytes": 69642111,
+    "files": 1678,
     "largest": [
       {
         "path": "server-functions/default/handler.mjs",
-        "bytes": 9971841
+        "bytes": 22137809
       },
       {
-        "path": "server-functions/default/node_modules/.pnpm/next@16.3.4_@babel+core@7.2_b17f8d5ca6c16a49f5986038a2fbf921/node_modules/next/dist/server/capsize-font-metrics.json",
+        "path": "assets/_next/static/chunks/04kubrh4losqx.js",
+        "bytes": 5566041
+      },
+      {
+        "path": "server-functions/default/.next/server/chunks/ssr/_1dgl14w._.js",
+        "bytes": 5233715
+      },
+      {
+        "path": "server-functions/default/node_modules/.pnpm/next@16.3.6_@babel+core@7.2_358b6e02b4516681edafc0fc80d9ba5a/node_modules/next/dist/server/capsize-font-metrics.json",
         "bytes": 4301622
       },
       {
-        "path": "server-functions/default/handler.mjs.meta.json",
-        "bytes": 806840
-      },
-      {
-        "path": "server-functions/default/node_modules/.pnpm/next@16.3.4_@babel+core@7.2_b17f8d5ca6c16a49f5986038a2fbf921/node_modules/next/dist/compiled/@edge-runtime/primitives/load.js",
-        "bytes": 800754
-      },
-      {
-        "path": "server-functions/default/node_modules/.pnpm/next@16.3.4_@babel+core@7.2_b17f8d5ca6c16a49f5986038a2fbf921/node_modules/next/dist/compiled/next-server/app-page-turbo-experimental.runtime.prod.js",
-        "bytes": 704675
-      },
-      {
-        "path": "server-functions/default/node_modules/.pnpm/next@16.3.4_@babel+core@7.2_b17f8d5ca6c16a49f5986038a2fbf921/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js",
-        "bytes": 695655
-      },
-      {
-        "path": "server-functions/default/node_modules/.pnpm/next@16.3.4_@babel+core@7.2_b17f8d5ca6c16a49f5986038a2fbf921/node_modules/next/dist/compiled/edge-runtime/index.js",
-        "bytes": 525791
-      },
-      {
         "path": "server-functions/default/.next/server/chunks/ssr/src_content_20kbil2._.js",
-        "bytes": 415748
+        "bytes": 3775082
       },
       {
         "path": "server-functions/default/.next/server/chunks/src_content_0wqrn5-._.js",
-        "bytes": 413520
+        "bytes": 3772854
       },
       {
-        "path": "middleware/handler.mjs",
-        "bytes": 406747
+        "path": "server-functions/default/handler.mjs.meta.json",
+        "bytes": 808679
+      },
+      {
+        "path": "server-functions/default/node_modules/.pnpm/next@16.3.6_@babel+core@7.2_358b6e02b4516681edafc0fc80d9ba5a/node_modules/next/dist/compiled/@edge-runtime/primitives/load.js",
+        "bytes": 800754
+      },
+      {
+        "path": "server-functions/default/node_modules/.pnpm/next@16.3.6_@babel+core@7.2_358b6e02b4516681edafc0fc80d9ba5a/node_modules/next/dist/compiled/next-server/app-page-turbo-experimental.runtime.prod.js",
+        "bytes": 704689
+      },
+      {
+        "path": "server-functions/default/node_modules/.pnpm/next@16.3.6_@babel+core@7.2_358b6e02b4516681edafc0fc80d9ba5a/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js",
+        "bytes": 695669
       }
     ]
   },
   "browser": {
-    "allEmittedJavaScriptBytes": 2246281,
-    "allEmittedJavaScriptGzipBytes": 680373,
+    "allEmittedJavaScriptBytes": 7943058,
+    "allEmittedJavaScriptGzipBytes": 2035813,
     "note": "Sum of all emitted chunks, not the initial payload of one route."
   },
   "limitSource": "https://developers.cloudflare.com/workers/platform/limits/#worker-size"

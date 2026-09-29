@@ -158,6 +158,8 @@ export async function recordExerciseAttempt(
     code: string;
     passed: boolean;
     difficulty?: ExerciseDifficulty;
+    /** An admin turned the timer off for this work: it is recorded but earns 0 XP. */
+    noXp?: boolean;
   },
 ): Promise<ExerciseSubmissionResult> {
   const existing = await getExerciseRecord(userId, params.exerciseId);
@@ -165,7 +167,7 @@ export async function recordExerciseAttempt(
   const startingXp = EXERCISE_BASE_XP[difficulty] ?? 15;
   const hintsUsed = Math.max(params.hintsUsed ?? 0, existing?.hintsUsed ?? 0);
   const solutionViewed = params.solutionViewed || Boolean(existing?.solutionRevealed);
-  const availableXp = calculateExerciseAvailableXp(startingXp, hintsUsed, solutionViewed);
+  const availableXp = params.noXp ? 0 : calculateExerciseAvailableXp(startingXp, hintsUsed, solutionViewed);
 
   // If already solved, return immutable achieved state
   if (existing?.solved) {

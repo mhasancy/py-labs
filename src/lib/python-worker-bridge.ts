@@ -12,8 +12,8 @@ type Pending = {
 };
 let coordinator: Coordinator | undefined;
 let backgroundFailed = false;
-// Registering an editor is not consent to download an interpreter. A valid Run
-// activates preparation only for the currently mounted editor lifetime.
+// Mounting an editor (or a valid Run) activates preparation for the currently
+// mounted editor lifetime; final unmount and pagehide reset it.
 let activated = false;
 let lifecycleAttached = false;
 const leases = new Map<symbol, ((state: PreparationState) => void) | undefined>();
@@ -281,13 +281,15 @@ function obtain(): Coordinator {
   try { created.mount(); } catch (error) { created.close(); throw error; }
   return created;
 }
-/** Register an editor lease without network I/O. Preparation begins only after
- * a valid Run in this mounted editor lifetime; release on editor/lesson unmount. */
+/** Register an editor lease. Preparation begins as soon as this editor is
+ * mounted, so the interpreter is warm by the time a learner clicks Run;
+ * release on editor/lesson unmount. */
 export function prewarmInWorker(onState?: (state: PreparationState) => void): () => void {
   if (typeof window === "undefined") return () => {};
   const lease = Symbol("python-preparation");
   leases.set(lease, onState);
   attachLifecycle();
+  activated = true;
   if (coordinator?.prepared) safely(onState, "ready");
   else {
     safely(onState, backgroundFailed ? "error" : "idle");

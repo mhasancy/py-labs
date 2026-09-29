@@ -25,6 +25,99 @@ Template:
 
 ---
 
+
+## 2026-09-29 — Admin per-learner, per-lesson study timer switch
+
+- **Agent:** Claude Code (Sonnet 5.5), main working tree
+- **Goal:** Admin page to turn a learner's lesson timer on/off per lesson; off = no wait, quiz open, no lesson XP.
+- **Files changed:** migrations/0028_lesson_timer_off.sql; src/db/queries/learning.ts (lessonTimerOffIds, setLessonTimerOff); src/app/actions/admin.ts (setLessonTimer); src/app/actions/learn.ts (touchLesson skips XP); src/app/admin/users/[id]/timers/page.tsx; src/components/admin-lesson-timer-toggle.tsx; src/components/lesson-client.tsx and src/app/lesson/[id]/page.tsx (timerOff prop); admin learner page link.
+- **Rationale:** A row-per-off table (default on) keeps existing learners unchanged and cascades on erasure. XP is withheld server-side in touchLesson, not only hidden in the UI.
+- **Risks:** Not executed or tested yet. Follow-up in the same change: a timer-off lesson counts as complete for the lesson-quiz start, lab, module-exam and final-exam locks (withTimerOff in src/lib/practice-lock.ts, isLessonCompleted, lessonsAndQuizzesComplete, beginQuiz, practice/module/exam pages), with no completion row and no XP. Revised: the final exam stays locked (real progress). Labs open when a module's lessons are complete or timer-off (a timer-off lesson also waives its quiz attempt); lab/exercise work tied to a timer-off lesson is saved with 0 XP (recordExerciseAttempt noXp). Module exam still treats timer-off lessons as complete.
+- **Rollback:** Revert the change; the 0028 table is harmless if left in place.
+- **Evidence:** none yet.
+
+## 2026-09-28 — Module 7 Lessons 5–6 (encodings-binary, data-pipeline) bespoke views
+
+- **Agent:** Claude Code, Sonnet 5, main branch session.
+- **Goal:** Build bespoke, hand-tuned views for the final two Module 7 lessons — `encodings-binary` and `data-pipeline` — completing bespoke coverage for all six Module 7 lessons (`file-handling`, `pathlib-files`, `csv-processing`, `json-handling`, `encodings-binary`, `data-pipeline`) so none fall through to `EnrichedLessonView`.
+- **Files changed:** new `src/app/lesson/[id]/encodings-binary-view.tsx`, new `src/app/lesson/[id]/data-pipeline-view.tsx`; `src/app/lesson/[id]/page.tsx` (two imports + two new `lesson.id === "..."` route branches, mirrored from the `json-handling` branch).
+- **Rationale:** Both lessons' `enriched_content` (3 worked examples, 3 pitfalls, 3 real-world examples, 7 key takeaways each) is reused verbatim for data-driven sections. Bespoke widgets hand-built per lesson: `encodings-binary` gets a live UTF-8 byte inspector (type text, see live character/byte counts and per-byte hex breakdown) and a magic-bytes file-signature detector (PNG/PDF/ZIP/JPEG/unknown, showing Python bytes literal + hex + explanation); `data-pipeline` gets a dead-letter-queue stream simulator (step through a raw event feed, watch valid records flow to "processed" and malformed ones quarantine to the DLQ with their error reason) and a group-by/aggregate/sort playground (departmental totals via `dict.get()` accumulation, ranked with a live ascending/descending `sorted()` toggle). `practice_tasks`/`faq`/`exercises`/`additional_quiz_questions` are empty in both source JSONs, so case-study, guided-exercises, practice-tasks, and quiz-booster sections are gated off, matching the established guard pattern.
+- **Risks:** `common_pitfalls[1]` (mutable default arg) and `real_world_examples[1..2]` (generic backend/stream handlers) in both source JSONs are verbatim-identical boilerplate reused across all 6 Module 7 lessons now — a confirmed content-generation gap, not a code risk. Full AGENTS.md release/verification gate (`pnpm test`, `test:security`, `test:integration`, `test:coverage:check`, `build:cf`, `test:worker`, `test:a11y`, `test:runner`, etc.) has not been run this session — only scoped `pnpm typecheck` and `npx eslint` on changed files. No commit has been made and nothing has been deployed.
+- **Rollback:** `git rm src/app/lesson/[id]/encodings-binary-view.tsx src/app/lesson/[id]/data-pipeline-view.tsx`; revert the four edits in `src/app/lesson/[id]/page.tsx`.
+- **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md#addendum--2026-09-28-module-7-lessons-56-encodings-binary-data-pipeline-views).
+
+---
+
+## 2026-09-28 — Module 7 Lesson 4 (json-handling) bespoke view
+
+- **Agent:** Claude Code, Sonnet 5, main branch session.
+- **Goal:** Build a bespoke, hand-tuned view for the `json-handling` lesson matching the depth/interactivity of `file-handling-view.tsx`/`pathlib-files-view.tsx`/`csv-processing-view.tsx`, continuing the per-lesson bespoke treatment the user requires for all of Module 7.
+- **Files changed:** new `src/app/lesson/[id]/json-handling-view.tsx`; `src/app/lesson/[id]/page.tsx` (import + `lesson.id === "json-handling"` route branch, mirrored from the `csv-processing` branch).
+- **Rationale:** `content/lessons/json-handling.json`'s `enriched_content` (3 worked examples, 3 pitfalls, 3 real-world examples, 7 key takeaways) is reused verbatim for data-driven sections. Two bespoke interactive widgets were hand-built from the lesson's own concepts: a Python↔JSON type-mapping explorer (select a Python type — dict/list/str/int-float/bool/None — and see its exact JSON serialization and gotcha note), and a live formatting playground with indent/minify/sort_keys/ensure_ascii toggles that reformat a sample object in real time, plus a supporting in-memory (`loads`/`dumps`) vs streaming (`load`/`dump`) API matrix. `practice_tasks`/`faq`/`exercises`/`additional_quiz_questions` are empty in the source JSON, so case-study, guided-exercises, practice-tasks, and quiz-booster sections are gated off, matching the established guard pattern.
+- **Risks:** `common_pitfalls[1]` (mutable default arg) and `real_world_examples[1..2]` (generic backend/stream handlers, no JSON-specific usage) in the source JSON are verbatim-identical boilerplate reused from `pathlib-files.json` and `csv-processing.json` — same content-quality gap already flagged across three lessons now, not a code risk. Remaining 2 Module 7 lessons (`encodings-binary`, `data-pipeline`) still need the same bespoke treatment.
+- **Rollback:** `git rm src/app/lesson/[id]/json-handling-view.tsx`; revert the two edits in `src/app/lesson/[id]/page.tsx`.
+- **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md#addendum--2026-09-28-module-7-lesson-4-json-handling-view).
+
+---
+
+## 2026-09-28 — Module 7 Lesson 3 (csv-processing) bespoke view
+
+- **Agent:** Claude Code, Sonnet 5, main branch session.
+- **Goal:** Build a bespoke, hand-tuned view for the `csv-processing` lesson matching the depth/interactivity of `file-handling-view.tsx`/`pathlib-files-view.tsx`, continuing the per-lesson bespoke treatment the user requires for all of Module 7.
+- **Files changed:** new `src/app/lesson/[id]/csv-processing-view.tsx`; `src/app/lesson/[id]/page.tsx` (import + `lesson.id === "csv-processing"` route branch, mirrored from the `pathlib-files` branch).
+- **Rationale:** `content/lessons/csv-processing.json`'s `enriched_content` (3 worked examples, 3 pitfalls, 3 real-world examples, 7 key takeaways) is reused verbatim for data-driven sections. Two bespoke interactive widgets were hand-built from the lesson's own concepts: a naive-`split(',')`-vs-`csv.reader` live comparator that parses `"Doe, Jane",Engineer,"Austin, TX",95000` and shows the corrupted vs correct field list side by side, and an API matrix contrasting the positional `reader`/`writer` family against the schema-aware `DictReader`/`DictWriter` family, with card/table toggle (same interaction pattern as pathlib-files' method matrix, but a distinct CSV-specific taxonomy). `practice_tasks`/`faq`/`exercises`/`additional_quiz_questions` are empty in the source JSON, so case-study, guided-exercises, practice-tasks, and quiz-booster sections are gated off, matching the established guard pattern.
+- **Risks:** `common_pitfalls[1]` (mutable default arg) and `real_world_examples[1..2]` (generic backend/stream handlers, no CSV usage) in the source JSON are verbatim-identical boilerplate reused from `pathlib-files.json` — same content-quality gap already flagged, not a code risk. Remaining 3 Module 7 lessons (`json-handling`, `encodings-binary`, `data-pipeline`) still need the same bespoke treatment.
+- **Rollback:** `git rm src/app/lesson/[id]/csv-processing-view.tsx`; revert the two edits in `src/app/lesson/[id]/page.tsx`.
+- **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md#addendum--2026-09-28-module-7-lesson-3-csv-processing-view).
+
+---
+
+## 2026-09-28 — Module 7 Lesson 2 (pathlib-files) bespoke view
+
+- **Agent:** Claude Code, Sonnet 5, main branch session.
+- **Goal:** Build a bespoke, hand-tuned view for the `pathlib-files` lesson matching the depth/interactivity of `file-handling-view.tsx`, after the user explicitly rejected the generic `EnrichedLessonView` fallback that all 5 remaining Module 7 lessons were falling through to.
+- **Files changed:** new `src/app/lesson/[id]/pathlib-files-view.tsx`; `src/app/lesson/[id]/page.tsx` (import + `lesson.id === "pathlib-files"` route branch, mirrored from the `file-handling` branch).
+- **Rationale:** `content/lessons/pathlib-files.json`'s `enriched_content` (3 worked examples, 3 pitfalls, 3 real-world examples, 7 key takeaways) is reused verbatim for data-driven sections. Two bespoke interactive widgets were hand-built from the lesson's own concepts: an attribute decomposer for `Path('var')/'backups'/'database_2026.tar.gz'` (`.name`/`.stem`/`.suffix`/`.suffixes`/`.parent`/`.parts`), and a method-category matrix (I/O vs directory vs traversal methods) with card/table toggle. `practice_tasks`/`faq`/`exercises`/`additional_quiz_questions` are empty in the source JSON, so case-study, guided-exercises, practice-tasks, and quiz-booster sections are gated off, matching the `file-handling` guard pattern.
+- **Risks:** `common_pitfalls[1]` (mutable default arg) and `real_world_examples[1..2]` (generic backend/stream handlers, no `Path` usage) in the source JSON are not pathlib-specific — same content-quality gap flagged for `file-handling`, not a code risk. Remaining 4 Module 7 lessons (`csv-processing`, `json-handling`, `encodings-binary`, `data-pipeline`) still need the same bespoke treatment.
+- **Rollback:** `git rm src/app/lesson/[id]/pathlib-files-view.tsx`; revert the two edits in `src/app/lesson/[id]/page.tsx`.
+- **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md#addendum--2026-09-28-module-7-lesson-2-pathlib-files-view).
+
+---
+
+## 2026-09-28 — Module 7 Lesson 1 (file-handling) view
+
+- **Agent:** Claude Code, Sonnet 5, main branch session.
+- **Goal:** Build the first Module 7 lesson (`file-handling`) using Module 1 lessons 2–3 (`first-program`, `syntax-comments`) as the structural template, converging Module 7 content onto Module 1's `enriched_content` schema.
+- **Files changed:** new `src/app/lesson/[id]/file-handling-view.tsx`; `src/app/lesson/[id]/page.tsx` (import + `lesson.id === "file-handling"` route branch, mirrored from the `first-program` branch).
+- **Rationale:** `content/lessons/file-handling.json` already carried a populated `enriched_content` block (worked examples, pitfalls, real-world, key takeaways), so the data-driven sections were reused verbatim from the `first-program-view.tsx` template rather than hand-authored. Three bespoke interactive sections (file-mode inspector, with-statement lifecycle stepper, reading-strategy matrix) were built from the lesson's own `sections[]` HTML content instead of fabricated copy. Case-study/guided-exercises/quiz-booster sections are gated off since that JSON data is empty, per the template's existing guard pattern.
+- **Risks:** `enriched_content.common_pitfalls[1]` and `.real_world_examples[1..2]` in the source JSON are generic/templated (not file-I/O-specific) — content quality follow-up, not a code risk. Remaining 5 Module 7 lessons still need the same treatment.
+- **Rollback:** `git rm src/app/lesson/[id]/file-handling-view.tsx`; revert the two edits in `src/app/lesson/[id]/page.tsx`.
+- **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md#addendum--2026-09-28-module-7-lesson-1-file-handling-view).
+
+---
+
+## 2026-09-28 — Enable RTK for Claude Code
+
+- **Agent:** GitHub Copilot, VS Code agent session.
+- **Goal:** Enable repository-local RTK guidance for Claude Code while preserving existing project and user settings.
+- **Files changed:** `CLAUDE.md`, `.rtk/filters.toml`, `docs/AGENT_LOG.md`, and `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** RTK's global Claude hook was already installed, but its local diagnostic reported this project was not configured. Ran the local initializer without trusting custom filters, then documented the verified Windows wrapper limitations.
+- **Risks:** RTK wrappers that depend on external Unix-style binaries remain unavailable until those binaries are installed or added to PATH.
+- **Rollback:** Remove the RTK-managed section and Windows note from `CLAUDE.md`, delete `.rtk/filters.toml`, and remove this log entry and its linked evidence addendum.
+- **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md#addendum--2026-09-28-enable-rtk-for-claude-code).
+
+---
+
+## 2026-09-28 — Refresh graphify project graph
+
+- **Agent:** GitHub Copilot, VS Code agent session.
+- **Goal:** Incrementally update the graph for the current project after the user confirmed proceeding across the full corpus. All detected structural files were processed; no changed Go files were present.
+- **Files changed:** `graphify-out/graph.json`, `graphify-out/graph.html`, `graphify-out/GRAPH_REPORT.md`, `graphify-out/.graphify_labels.json`, graphify manifest/cache files, `docs/AGENT_LOG.md`, and `docs/TESTING_EVIDENCE.md`. Existing unrelated edits in `src/app/lesson/[id]/page.tsx`, `.claude/`, and `.serena/` were left untouched.
+- **Rationale:** Used graphify's incremental manifest, structural extraction, semantic cache, merge, and community export workflow so changed sources replace stale graph nodes without rebuilding unchanged sources.
+- **Risks:** Integrity diagnostics found 34 self-loop edges. AST extraction partially parsed `src/app/lesson/[id]/strings-view.tsx`. Host-agent token usage was not available from the agent result; recorded graphify token counters remain zero.
+- **Rollback:** Restore the prior `graphify-out` graph, report, visualization, labels, manifest, and cache index together from the repository's pre-update backup; do not restore only `graph.json` against a newer manifest.
+- **Evidence:** See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md#addendum--2026-09-28-graphify-incremental-update).
+
 ## 2026-09-28 — Module 5 Unified Layout Architecture: Complete 6-Lesson Implementation for Functions & Scopes
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch `main`.
