@@ -26,6 +26,16 @@ Template:
 ---
 
 
+## 2026-09-30 — Tail Worker to collect 3 days of request logs
+
+- **Agent:** Claude Code (Sonnet 5.5), main working tree
+- **Goal:** Collect 3 days of per-invocation summaries (path, outcome, CPU) into a database to diagnose Error 1102 / "Exceeded CPU Limit".
+- **Files changed:** new tail-logger/ (wrangler.jsonc, schema.sql, src/index.js); wrangler.jsonc (`tail_consumers`).
+- **Rationale:** A separate Tail Worker with its own D1 (`pylabs-logs`) keeps the app's D1 budget, migrations and bindings untouched. Only pathname (no query), outcome, status, timings and a truncated exception are stored, per the log allowlist rules.
+- **Risks:** Not deployed or run. Deploy order matters: the tail Worker must exist before the app deploy or the app deploy fails. Tail Workers may require the Workers Paid plan (unverified). Delivery is best effort; each request costs about 3 D1 row writes.
+- **Rollback:** Remove `tail_consumers` from wrangler.jsonc and redeploy; `npx wrangler delete --name pylabs-tail-logger`; `npx wrangler d1 delete pylabs-logs`.
+- **Evidence:** none.
+
 ## 2026-09-30 — Fix 8 failing `pnpm test` cases
 
 - **Agent:** Claude Code (Sonnet 5.5), main working tree
