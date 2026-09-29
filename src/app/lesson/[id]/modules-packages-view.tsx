@@ -1,14 +1,13 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import Link from "next/link";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Clock,
   Terminal,
-  Layers,
   CheckCircle2,
   AlertTriangle,
-  Zap,
   Server,
   Bug,
   Lightbulb,
@@ -16,17 +15,13 @@ import {
   ListChecks,
   Eye,
   EyeOff,
-  Cpu,
   Boxes,
   FileText,
-  ShieldCheck,
   Workflow,
   ArrowRight,
   FolderTree,
   FileCode,
   Folder,
-  Play,
-  RotateCcw,
   Search,
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
@@ -72,7 +67,6 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
 
   // Section 06 Namespace Lab state
   const [importStyle, setImportStyle] = useState<"direct" | "specific" | "alias" | "wildcard">("direct");
-  const [targetModule, setTargetModule] = useState<"math" | "random">("math");
 
   // Section 07 Package Tree Explorer state
   const [selectedFile, setSelectedFile] = useState<"init" | "core" | "models" | "utils">("init");
@@ -243,7 +237,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
           </h2>
         </div>
 
-        <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground">
+        <div className="prose-lesson text-muted-foreground">
           <p>
             In Python, every single <code>.py</code> source file is an independent <strong className="text-foreground">module</strong>.
             Modules encapsulate variables, functions, and classes within their own isolated global namespace, preventing name
@@ -438,7 +432,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
           </h2>
         </div>
 
-        <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground">
+        <div className="prose-lesson text-muted-foreground">
           <p>
             The standard library numerical modules provide rock-solid C-level math and pseudo-random numbers.
             Using <code className="text-primary font-mono">random.seed()</code> sets the internal Mersenne Twister state,
@@ -711,7 +705,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
           </h2>
         </div>
 
-        <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground">
+        <div className="prose-lesson text-muted-foreground">
           <p>
             Inside a module or package, defining <code className="text-primary font-mono font-semibold">__all__ = [&apos;sym1&apos;, &apos;sym2&apos;]</code> dictates
             the exact explicit list of symbols exported when another module executes <code>from my_package import *</code>.
@@ -836,7 +830,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
           </h2>
         </div>
 
-        <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground">
+        <div className="prose-lesson text-muted-foreground">
           <p>
             A <strong className="text-foreground">circular import</strong> occurs when Module A imports Module B, and Module B
             simultaneously imports Module A. Because Python creates the module object in <code>sys.modules</code> before its top-level
@@ -1021,7 +1015,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
           </h2>
         </div>
 
-        <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground">
+        <div className="prose-lesson text-muted-foreground">
           <p>
             In large distributed systems, strict package boundaries isolate business logic, database connectors,
             and HTTP controllers. Modules never import across horizontal boundaries (e.g. controllers never directly
@@ -1128,7 +1122,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
                       Question {qIdx + 1} of {quizList.length} • {qItem.kind || "concept"} ({qItem.difficulty || "medium"})
                     </span>
                     <div
-                      className="text-sm font-semibold text-foreground prose prose-neutral dark:prose-invert max-w-none"
+                      className="text-sm font-semibold text-foreground prose-lesson"
                       dangerouslySetInnerHTML={{ __html: qItem.q }}
                     />
                   </div>
@@ -1210,7 +1204,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             <div
-              className="text-xs leading-relaxed text-muted-foreground prose prose-neutral dark:prose-invert max-w-none"
+              className="text-xs leading-relaxed text-muted-foreground prose-lesson"
               dangerouslySetInnerHTML={{ __html: lessonData.exercise.prompt }}
             />
 
@@ -1324,13 +1318,13 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
               Master higher-order decorators, closure scopes, functools.wraps metadata preservation, and parametrized decorators.
             </p>
           </div>
-          <a
+          <Link
             href="/lesson/decorators"
             className={`flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90 transition-all shrink-0 ${focusRing}`}
           >
             <span>Continue to Decorators</span>
             <ArrowRight className="size-4" />
-          </a>
+          </Link>
         </div>
       </section>
     </div>
