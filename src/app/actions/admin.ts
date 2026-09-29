@@ -14,7 +14,7 @@ import { deleteSessionsForUser } from "@/db/queries/auth";
 import { logActivity } from "@/db/queries/learning";
 import { approveAdminRecoveryRequest, rejectAdminRecoveryRequest } from "@/db/queries/auth";
 import { setLeaderboardOverride } from "@/db/queries/admin";
-import { setLessonTimerOff } from "@/db/queries/learning";
+import { setLessonTimerOff, setLessonTimersOff } from "@/db/queries/learning";
 import { getLesson } from "@/content";
 import { normalizeDisplayName } from "@/lib/names";
 import {
@@ -551,4 +551,25 @@ export async function setLessonTimer(
   revalidatePath(`/admin/users/${userId}/timers`);
   revalidatePath(`/lesson/${lessonId}`);
   return { ok: true, message: timerOn ? "Timer turned on." : "Timer turned off." };
+}
+
+/** Bulk form of setLessonTimer: one learner, many lessons (a module or every lesson). */
+export async function setLessonTimers(
+  userId: number,
+  lessonIds: string[],
+  timerOn: boolean,
+): Promise<ActionResult> {
+  const me = await requireAdmin();
+  const limited = await adminBudget(me.id);
+  if (limited) return limited;
+  const ids = [...new Set(lessonIds)];
+  if (ids.length === 0 || ids.length > 1000 || !ids.every((id) => getLesson(id)))
+    return { ok: false, message: "Unknown lesson." };
+  if (!await getUserById(userId)) return { ok: false, message: "That user no longer exists." };
+
+  await setLessonTimersOff(userId, ids, !timerOn);
+  await logActivity(me.id, "admin-lesson-timer", `${userId} ${ids.length} lessons → ${timerOn ? "on" : "off"}`);
+  revalidatePath(`/admin/users/${userId}/timers`);
+  for (const id of ids) revalidatePath(`/lesson/${id}`);
+  return { ok: true, message: timerOn ? "Timers turned on." : "Timers turned off." };
 }

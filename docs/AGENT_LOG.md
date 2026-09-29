@@ -36,6 +36,16 @@ Template:
 - **Rollback:** Remove `tail_consumers` from wrangler.jsonc and redeploy; `npx wrangler delete --name pylabs-tail-logger`; `npx wrangler d1 delete pylabs-logs`.
 - **Evidence:** none.
 
+## 2026-09-30 — Bulk study-timer switches (per module and all)
+
+- **Agent:** Claude Code (Sonnet 5.5), main working tree
+- **Goal:** Let an admin turn a learner's lesson timers on/off for a whole module (right of module title) or every module (top of page).
+- **Files changed:** src/components/admin-lesson-timer-toggle.tsx (now one client panel with shared state), src/app/admin/users/[id]/timers/page.tsx, src/app/actions/admin.ts (`setLessonTimers`), src/db/queries/learning.ts (`setLessonTimersOff`, batched by 100), openapi.yaml, docs/API_REFERENCE.md.
+- **Rationale:** Shared client state so bulk switches update the per-lesson pills without a refresh; reused the same table and single-lesson semantics.
+- **Risks:** Bulk action revalidates one path per lesson; not run or tested yet.
+- **Rollback:** Revert the listed files.
+- **Evidence:** none recorded; typecheck/lint not run.
+
 ## 2026-09-30 — Fix 8 failing `pnpm test` cases
 
 - **Agent:** Claude Code (Sonnet 5.5), main working tree
