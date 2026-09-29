@@ -52,6 +52,7 @@ describe("answer-key boundary for guest pages", () => {
       const page = (await LessonPage({ params: Promise.resolve({ id: "what-is-python" }) })) as ReactElement;
       expect(leaksIn(page)).toEqual([]);
     },
+    30_000, // cold import of the lesson graph exceeds 5s when 100+ files run in parallel
   );
 
   it("reveals one flashcard answer on request and rejects unknown cards", async () => {

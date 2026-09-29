@@ -41,6 +41,8 @@ type Props = {
   hasCheatSheet: boolean;
   moduleLessonIds: string[];
   initialModuleCompleted: number;
+  /** An admin turned this learner's study timer off for this lesson: no wait, no lesson XP. */
+  timerOff?: boolean;
 };
 
 export function LessonClient({
@@ -48,11 +50,11 @@ export function LessonClient({
   lessonTitle,
   moduleId,
   signedIn,
+  timerOff = false,
   exercise,
   exercisePassed,
   exerciseEarnedXp,
   exerciseInitialStatus,
-  requiredMinutes = 5,
   questions,
   quizBest,
   completed,
@@ -87,6 +89,8 @@ export function LessonClient({
         if (awarded > 0) {
           emitXpToast(awarded, "Lesson completed");
           setNote(null);
+        } else if (timerOff) {
+          setNote(null);
         } else {
           // The transition was already recorded (e.g. a retried click after a
           // slow response): sync the UI without claiming fresh XP.
@@ -105,7 +109,7 @@ export function LessonClient({
     } finally {
       setSaving(false);
     }
-  }, [signedIn, lessonId, moduleLessonIds]);
+  }, [signedIn, lessonId, moduleLessonIds, timerOff]);
 
   const exerciseSave = useRef({ sequence: 0 });
   const mounted = useRef(true);
@@ -118,8 +122,8 @@ export function LessonClient({
     };
   }, [lessonId]);
 
-  const lessonXp = lessonCompletionXp(lessonId);
-  const requiredSeconds = lessonRequiredSeconds(requiredMinutes);
+  const lessonXp = timerOff ? 0 : lessonCompletionXp(lessonId);
+  const requiredSeconds = lessonRequiredSeconds();
   const {
     progressPercent,
     isCompleted: timerCompleted,
@@ -134,7 +138,7 @@ export function LessonClient({
     // A completed lesson must not tick or publish the global study timer.
     // Reopening a finished lesson previously kept "Lesson active study" on the
     // active-timer bar and fought with the quiz's own active-timer entry.
-    enabled: signedIn && !done,
+    enabled: signedIn && !done && !timerOff,
     // Reaching the study target completes the lesson by itself: learners asked
     // why waiting out the timer did nothing until they found the button.
     onComplete: () => {
@@ -257,7 +261,7 @@ export function LessonClient({
             scope="lesson"
             targetId={lessonId}
             signedIn={signedIn}
-            lessonCompleted={done}
+            lessonCompleted={done || timerOff}
             lessonUrl={`/lesson/${lessonId}`}
           />
         </div>
@@ -272,7 +276,7 @@ export function LessonClient({
         data-testid="lesson-completion-panel"
         aria-live="polite"
       >
-        {!done && signedIn && (
+        {!done && signedIn && !timerOff && (
           <div className="mb-4">
             <XpTimerBanner isPaused={isPaused} reason={pauseReason} />
             <div className="mt-3 rounded-lg border border-border/80 bg-bg-subtle/50 p-3 text-xs">
@@ -307,10 +311,12 @@ export function LessonClient({
             </div>
             <p className="mt-1 text-sm text-muted-fg">
               {done
-                ? `Saved to your progress. You earned ${lessonXp} XP for this lesson.`
+                ? `Saved to your progress.${timerOff ? "" : ` You earned ${lessonXp} XP for this lesson.`}`
                 : signedIn
-                  ? !timerCompleted
+                  ? !timerCompleted && !timerOff
                     ? `Study for ${formattedRequired} active time to unlock completion.`
+                    : timerOff
+                    ? "No study timer for this lesson. Completing it earns no lesson XP."
                     : "Required study time reached! You can now mark this lesson complete."
                   : "Create an ID or sign in to save lesson completion across devices."}
             </p>
@@ -319,15 +325,17 @@ export function LessonClient({
             <Button
               type="button"
               onClick={markComplete}
-              disabled={saving || !timerCompleted}
+              disabled={saving || (!timerCompleted && !timerOff)}
               data-testid="button-complete"
             >
               <CircleCheck size={16} />
               {saving
                 ? "Saving…"
-                : !timerCompleted
+                : !timerCompleted && !timerOff
                 ? `Study ${formattedRequired} (${formattedActive})`
-                : `Mark lesson complete (+${lessonXp} XP)`}
+                : timerOff
+                  ? "Mark lesson complete"
+                  : `Mark lesson complete (+${lessonXp} XP)`}
             </Button>
           ) : (
             <ButtonLink

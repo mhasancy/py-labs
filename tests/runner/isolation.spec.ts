@@ -138,7 +138,7 @@ test("follow-up grading shares the external deadline and output is bounded", asy
   expect(large.exitCode).toBe(0);
 });
 
-test("mounting and returning to the page send no runner request before an explicit Run", async ({ page }) => {
+test("mounting the editor warms the interpreter before an explicit Run", async ({ page }) => {
   const runnerRequests: string[] = [];
   page.on("request", (request) => {
     if (new URL(request.url()).origin === "http://127.0.0.1:8788") runnerRequests.push(request.url());
@@ -149,42 +149,30 @@ test("mounting and returning to the page send no runner request before an explic
     window.dispatchEvent(new PageTransitionEvent("pageshow"));
     document.dispatchEvent(new Event("visibilitychange"));
   });
-  await page.waitForTimeout(750);
-  await expect(page.locator("iframe")).toHaveCount(0);
-  expect(runnerRequests).toEqual([]);
-  expect((await run(page, "print('explicit Run')")).stdout).toBe("explicit Run\n");
+  await page.waitForFunction(() => (window as unknown as Harness).isWarm());
   expect(runnerRequests.length).toBeGreaterThan(0);
+  expect((await run(page, "print('explicit Run')")).stdout).toBe("explicit Run\n");
+  await page.evaluate(() => (window as unknown as Harness).disposePrewarm?.());
   // Exercise the persisted page lifecycle handlers directly: BFCache retains
   // editor leases and module state even though the previous visit has ended.
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true })));
-  runnerRequests.length = 0;
   await page.evaluate(() => {
+    const harness = window as unknown as Harness;
+    harness.disposePrewarm = harness.prewarm();
     window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
     document.dispatchEvent(new Event("visibilitychange"));
   });
-  await page.waitForTimeout(750);
-  await expect(page.locator("iframe")).toHaveCount(0);
-  expect(runnerRequests).toEqual([]);
+  await page.waitForFunction(() => (window as unknown as Harness).isWarm());
   expect((await run(page, "print('Run after return')")).stdout).toBe("Run after return\n");
   await page.evaluate(() => (window as unknown as Harness).disposePrewarm?.());
-  runnerRequests.length = 0;
-  await page.evaluate(() => {
-    const harness = window as unknown as Harness;
-    harness.disposePrewarm = harness.prewarm();
-    window.dispatchEvent(new PageTransitionEvent("pageshow"));
-    document.dispatchEvent(new Event("visibilitychange"));
-  });
-  await page.waitForTimeout(750);
-  await expect(page.locator("iframe")).toHaveCount(0);
-  expect(runnerRequests).toEqual([]);
 });
 
-test("after Run, prewarming prepares an unused interpreter and reuses only the iframe between runs", async ({ page }) => {
+test("prewarming prepares an unused interpreter and reuses only the iframe between runs", async ({ page }) => {
   await page.evaluate(() => {
     const harness = window as unknown as Harness;
     harness.disposePrewarm = harness.prewarm();
   });
-  await expect(page.locator("iframe")).toHaveCount(0);
+  await page.waitForFunction(() => (window as unknown as Harness).isWarm());
   expect((await run(page, "pass")).exitCode).toBe(0);
   await page.waitForFunction(() => (window as unknown as Harness).isWarm());
   await expect(page.locator("iframe")).toHaveCount(1);

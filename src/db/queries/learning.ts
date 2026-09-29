@@ -98,20 +98,24 @@ export async function isLessonCompleted(userId: number, lessonId: string): Promi
     "SELECT completed FROM lesson_progress WHERE user_id = ? AND lesson_id = ?",
     userId, lessonId,
   );
-  return row?.completed === 1;
+  return row?.completed === 1 || (await lessonTimerOffIds(userId)).includes(lessonId);
 }
 
 export async function lessonsAndQuizzesComplete(userId: number, lessonIds: readonly string[]): Promise<boolean> {
   if (lessonIds.length === 0) return true;
   if (lessonIds.length > 40) throw new RangeError("Too many lessons for one check");
-  const marks = lessonIds.map(() => "?").join(",");
+  // Timer-off lessons waive both the completion and the quiz requirement.
+  const off = new Set(await lessonTimerOffIds(userId));
+  const needCompleted = lessonIds.filter((id) => !off.has(id));
+  if (needCompleted.length === 0) return true;
+  const marks = needCompleted.map(() => "?").join(",");
   const row = await rawGet<{ lessons: number; quizzes: number }>(
     `SELECT
        (SELECT COUNT(DISTINCT lesson_id) FROM lesson_progress WHERE user_id = ? AND completed = 1 AND lesson_id IN (${marks})) AS lessons,
        (SELECT COUNT(*) FROM learning_quiz_best WHERE user_id = ? AND scope = 'lesson' AND target_id IN (${marks})) AS quizzes`,
-    userId, ...lessonIds, userId, ...lessonIds,
+    userId, ...needCompleted, userId, ...needCompleted,
   );
-  return row?.lessons === lessonIds.length && row?.quizzes === lessonIds.length;
+  return row?.lessons === needCompleted.length && row?.quizzes === needCompleted.length;
 }
 
 export async function getNote(userId: number, lessonId: string): Promise<string> {
@@ -300,4 +304,29 @@ export async function syncAchievements(userId: number): Promise<string[]> {
 
 export async function achievementStatsFor(userId: number) {
   return { earned: await listAchievements(userId), all: ACHIEVEMENTS };
+}
+
+/* ------------------------------------------------------- admin timer switch */
+
+/** Lesson ids whose study timer an admin turned off for this learner. */
+export async function lessonTimerOffIds(userId: number): Promise<string[]> {
+  const rows = await rawAll<{ lesson_id: string }>(
+    `SELECT lesson_id FROM user_lesson_timer_off WHERE user_id = ?`,
+    userId,
+  );
+  return rows.map((row) => row.lesson_id);
+}
+
+export async function setLessonTimerOff(userId: number, lessonId: string, off: boolean): Promise<void> {
+  if (off) {
+    await rawRun(
+      `INSERT INTO user_lesson_timer_off (user_id, lesson_id, created_at) VALUES (?, ?, ?)
+       ON CONFLICT(user_id, lesson_id) DO NOTHING`,
+      userId,
+      lessonId,
+      now(),
+    );
+  } else {
+    await rawRun(`DELETE FROM user_lesson_timer_off WHERE user_id = ? AND lesson_id = ?`, userId, lessonId);
+  }
 }

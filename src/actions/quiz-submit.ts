@@ -6,7 +6,8 @@ import type { AssessmentScope, AssessmentResult, IssuedAssessment } from "@/lib/
 import type { ActionResult } from "@/lib/scoring";
 import { revalidatePath } from "next/cache";
 import { invalidateLeaderboardCache, progressSnapshot } from "@/db/queries/analytics";
-import { isLessonCompleted, syncAchievements } from "@/db/queries/learning";
+import { isLessonCompleted, lessonTimerOffIds, syncAchievements } from "@/db/queries/learning";
+import { withTimerOff } from "@/lib/practice-lock";
 import { getModule, MODULES, exerciseIdsForModule } from "@/content";
 
 export async function beginQuiz(scope:AssessmentScope,targetId:string):Promise<ActionResult<IssuedAssessment>> {
@@ -20,7 +21,7 @@ export async function beginQuiz(scope:AssessmentScope,targetId:string):Promise<A
   } else if (scope === "module") {
     const courseModule = getModule(targetId);
     if (!courseModule) return { ok: false, message: "Module not found." };
-    const progress = await progressSnapshot(user.id);
+    const progress = withTimerOff(await progressSnapshot(user.id), await lessonTimerOffIds(user.id));
     const incompleteLessons = courseModule.lessons.filter((l) => !progress.lessons[l.id]?.completed);
     if (incompleteLessons.length > 0) {
       return { ok: false, message: "You must complete all lessons in this module before taking the module exam." };

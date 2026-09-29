@@ -14,6 +14,8 @@ import { deleteSessionsForUser } from "@/db/queries/auth";
 import { logActivity } from "@/db/queries/learning";
 import { approveAdminRecoveryRequest, rejectAdminRecoveryRequest } from "@/db/queries/auth";
 import { setLeaderboardOverride } from "@/db/queries/admin";
+import { setLessonTimerOff } from "@/db/queries/learning";
+import { getLesson } from "@/content";
 import { normalizeDisplayName } from "@/lib/names";
 import {
   USERNAME_PATTERN,
@@ -531,3 +533,22 @@ export async function adminToggleForceNameChange(
   };
 }
 
+
+/** Turns one learner's study timer off (or back on) for one lesson. Off = no wait, no lesson XP. */
+export async function setLessonTimer(
+  userId: number,
+  lessonId: string,
+  timerOn: boolean,
+): Promise<ActionResult> {
+  const me = await requireAdmin();
+  const limited = await adminBudget(me.id);
+  if (limited) return limited;
+  if (!getLesson(lessonId)) return { ok: false, message: "Unknown lesson." };
+  if (!await getUserById(userId)) return { ok: false, message: "That user no longer exists." };
+
+  await setLessonTimerOff(userId, lessonId, !timerOn);
+  await logActivity(me.id, "admin-lesson-timer", `${userId} ${lessonId} → ${timerOn ? "on" : "off"}`);
+  revalidatePath(`/admin/users/${userId}/timers`);
+  revalidatePath(`/lesson/${lessonId}`);
+  return { ok: true, message: timerOn ? "Timer turned on." : "Timer turned off." };
+}

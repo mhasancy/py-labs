@@ -22,8 +22,7 @@ export function useXpTimer({
   resetOnReload = false,
   enabled = true,
 }: UseXpTimerProps) {
-  // Cap at 3 minutes (180s) max for development
-  const requiredSeconds = Math.min(rawRequiredSeconds, 180);
+  const requiredSeconds = rawRequiredSeconds;
   const [activeSeconds, setActiveSeconds] = useState(resetOnReload ? 0 : initialSeconds);
   const [isPaused, setIsPaused] = useState(false);
   const [pauseReason, setPauseReason] = useState<TimerPauseReason>("none");

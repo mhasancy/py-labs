@@ -12,6 +12,7 @@ export function createOutputBuffer(runId: string, send: (chunk: OutputChunk) => 
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
   const queued: Record<Stream, string[]> = { stdout: [], stderr: [] };
+  const seenFirstWrite: Record<Stream, boolean> = { stdout: false, stderr: false };
   let characters = 0;
   let sequence = 0;
   let lastFlush = 0;
@@ -45,8 +46,12 @@ export function createOutputBuffer(runId: string, send: (chunk: OutputChunk) => 
     queued[stream].push(text);
     characters += text.length;
     // UTF-16 length is a cheap conservative flush threshold; flush enforces
-    // the actual UTF-8 byte limit on each wire message.
-    if (sequence === 0 || characters >= MAX_OUTPUT_CHUNK_BYTES || performance.now() - lastFlush >= OUTPUT_FLUSH_INTERVAL_MS) {
+    // the actual UTF-8 byte limit on each wire message. A stream's own first
+    // write flushes immediately even if the other stream already advanced
+    // the shared wire sequence counter.
+    const firstWriteOnThisStream = !seenFirstWrite[stream];
+    seenFirstWrite[stream] = true;
+    if (firstWriteOnThisStream || characters >= MAX_OUTPUT_CHUNK_BYTES || performance.now() - lastFlush >= OUTPUT_FLUSH_INTERVAL_MS) {
       flush();
     } else if (timer === undefined) {
       timer = setTimeout(flush, OUTPUT_FLUSH_INTERVAL_MS);

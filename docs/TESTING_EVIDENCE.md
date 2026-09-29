@@ -1,5 +1,86 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-09-28 Module 7 Lessons 5–6 (encodings-binary, data-pipeline) views
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` (scoped to the four changed files via `npx eslint`) | Pass, 0 errors/warnings, after removing one unused `Sliders` icon import from `encodings-binary-view.tsx` |
+| Visual & Functional Verification | Dev server: `GET /lesson/encodings-binary` returns 200; rendered HTML contains "Byte Inspector" and "Magic Bytes" bespoke headings. `GET /lesson/data-pipeline` returns 200; rendered HTML contains "Dead-Letter Queue Simulator", "DLQ Simulator", and "Group & Sort" bespoke headings. Confirms `page.tsx` routes both lessons to `EncodingsBinaryView`/`DataPipelineView` and both render without runtime errors |
+| Full suite (`pnpm test`, `pnpm test:security`, `pnpm verify`, etc.) | Not run this session — scoped to typecheck/lint/dev-render verification of the four changed files only |
+
+## Addendum — 2026-09-28 Module 7 Lesson 4 (json-handling) view
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` (scoped to the two changed files via `npx eslint`) | Pass, 0 errors/warnings |
+| Visual & Functional Verification | Dev server: `GET /lesson/json-handling` returns 200; rendered HTML contains the bespoke section headings "Interactive Explorer: Python ↔ JSON Type Mapping", "Live Formatting Playground", and "In-Memory vs Streaming API Matrix", confirming `page.tsx` routes to the new `JsonHandlingView` and it renders without a runtime error |
+| Full suite (`pnpm test`, `pnpm test:security`, `pnpm verify`, etc.) | Not run this session — scoped to typecheck/lint/dev-render verification of the two changed files only |
+
+## Addendum — 2026-09-28 Module 7 Lesson 3 (csv-processing) view
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs), after fixing one `Badge tone="danger"` → `tone="bad"` type error |
+| `pnpm lint --max-warnings=0` (scoped to the two changed files via `npx eslint`) | Pass, 0 errors/warnings |
+| Visual & Functional Verification | Dev server: `GET /lesson/csv-processing` returns 200; rendered HTML contains the bespoke section headings "Interactive Comparator: Parsing...", "API Matrix", and "Positional Rows vs Schema-Aware Dictionaries", confirming `page.tsx` routes to the new `CsvProcessingView` and it renders without a runtime error |
+| Full suite (`pnpm test`, `pnpm test:security`, `pnpm verify`, etc.) | Not run this session — scoped to typecheck/lint/dev-render verification of the two changed files only |
+
+## Addendum — 2026-09-28 Module 7 Lesson 2 (pathlib-files) view
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` (scoped to the two changed files via `npx eslint`) | Pass, 0 errors/warnings after removing 3 unused lucide-react icon imports |
+| Visual & Functional Verification | Dev server: `GET /lesson/pathlib-files` returns 200; rendered HTML contains the bespoke section headings "Interactive Decomposer", "Method Matrix", and "Path Anatomy", confirming `page.tsx` routes to the new `PathlibFilesView` and it renders without a runtime error |
+| Full suite (`pnpm test`, `pnpm test:security`, `pnpm verify`, etc.) | Not run this session — scoped to typecheck/lint/dev-render verification of the two changed files only |
+
+## Addendum — 2026-09-28 Module 7 Lesson 1 (file-handling) view
+
+Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass (0 errors across app and worker tsconfigs) |
+| `pnpm lint --max-warnings=0` (scoped to the two changed files) | Pass after fixing one unused variable and two unescaped-entity errors |
+| Visual & Functional Verification | Dev server: `GET /lesson/file-handling` returns 200; rendered HTML contains the "MODULE 07 · LESSON 01" hero badge and the four bespoke section headings (File Access Modes, Resource Lifecycle, Reading Strategies, Key Takeaways), confirming `page.tsx` routes to the new `FileHandlingView` and it renders without a runtime error |
+| Full suite (`pnpm test`, `pnpm test:security`, `pnpm verify`, etc.) | Not run this session — scoped to typecheck/lint/dev-render verification of the two changed files only |
+
+## Addendum — 2026-09-28 Enable RTK for Claude Code
+
+Windows, project root `.`. This verifies assistant tooling configuration only; no application tests were run.
+
+| Check | Result |
+|---|---|
+| `rtk init --no-trust-filters` | Added RTK instructions to the existing project `CLAUDE.md` and created the default `.rtk/filters.toml` template. Existing Claude settings were left unchanged. |
+| `rtk init --show` | Pass: global Claude hook, global `RTK.md`, global reference, project-local RTK instructions, and hook settings all reported `[ok]`. |
+| `rtk read package.json` | Pass: RTK's built-in file reader returned the project manifest. |
+| `rtk git status --short` | Pass: RTK's Git wrapper returned the current worktree status. |
+| `rtk ls src/lib`, `rtk rg --files src/lib` | Failed as expected on this Windows PATH: external `ls` and `rg` binaries were not found. The project instructions now direct Claude to PowerShell listing/search commands in that case. |
+
+## Addendum — 2026-09-28 Graphify Incremental Update
+
+Windows, project root `.`. This records the incremental graph workflow, not an application test run.
+
+| Check | Result |
+|---|---|
+| Changed corpus | 216 files: 213 structural and 3 semantic; 1 sensitive file was skipped by graphify. No changed `.go` files were detected. |
+| Semantic extraction | 29 nodes, 24 edges, 1 hyperedge; 3 semantic cache entries saved. Gemini was not configured. The agent result exposed no usage field, so graphify's recorded token counters are `0 / 0`, not a measurement of host-agent token consumption. |
+| Incremental graph diff | 46 new nodes, 102 new edges, 25 nodes removed, 150 edges removed. Final graph: 6,387 nodes, 14,413 edges, 413 communities. |
+| Graph health | No dangling or missing endpoints and no collapsed edge pairs; 34 self-loop edges flagged for review. |
+| AST extraction | 213 files processed; one TSX file reported a syntax error at line 195 and was partially extracted (3 symbols). |
+| HTML export | `graph.html` generated in aggregated mode: 413 community nodes and 1,097 cross-community edges. |
+| Scope | Final graph JSON/report and HTML were validated. No application test suite was run for this generated-data refresh. |
+
 ## Addendum — 2026-09-28 Module 5 Unified Layout Architecture: Complete 6-Lesson Implementation for Functions & Scopes (executed 2026-09-28)
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
