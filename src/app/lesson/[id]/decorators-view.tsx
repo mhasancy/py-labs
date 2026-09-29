@@ -1,14 +1,13 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import Link from "next/link";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Clock,
   Terminal,
-  Layers,
   CheckCircle2,
   AlertTriangle,
-  Zap,
   Server,
   Bug,
   Lightbulb,
@@ -17,13 +16,9 @@ import {
   Eye,
   EyeOff,
   Cpu,
-  Boxes,
   FileText,
-  ShieldCheck,
   Workflow,
   ArrowRight,
-  Play,
-  RotateCcw,
   Sparkle,
   Sliders,
 } from "lucide-react";
@@ -241,7 +236,7 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
           </h2>
         </div>
 
-        <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground">
+        <div className="prose-lesson text-muted-foreground">
           <p>
             In Python, functions are first-class citizens: they can be passed as arguments, assigned to variables,
             and returned from other functions. A <strong className="text-foreground">closure</strong> is an inner
@@ -292,7 +287,7 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
           </h2>
         </div>
 
-        <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground">
+        <div className="prose-lesson text-muted-foreground">
           <p>
             Real-world decorators must wrap any function regardless of its positional and keyword parameters.
             Always define the inner wrapper as <code className="text-primary font-mono font-semibold">def wrapper(*args, **kwargs):</code>,
@@ -338,7 +333,7 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
           </h2>
         </div>
 
-        <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground">
+        <div className="prose-lesson text-muted-foreground">
           <p>
             When a function is wrapped, the variable name now points to the inner <code>wrapper</code> function.
             Without intervention, critical introspection attributes (like <code>__name__</code> and <code>__doc__</code>)
@@ -554,7 +549,7 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
           </h2>
         </div>
 
-        <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground">
+        <div className="prose-lesson text-muted-foreground">
           <p>
             When a decorator needs configuration arguments (e.g. <code>@repeat(num_times=3)</code>),
             the standard two-layer decorator signature cannot accept them. You must construct a{" "}
@@ -676,7 +671,7 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
           </h2>
         </div>
 
-        <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground">
+        <div className="prose-lesson text-muted-foreground">
           <p>
             When a decorator needs to maintain internal state across multiple calls (such as hit counts, caches, or circuit breakers),
             writing a Python class implementing the <code className="text-primary font-mono font-semibold">__call__</code> dunder method
@@ -709,7 +704,7 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
           </h2>
         </div>
 
-        <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground">
+        <div className="prose-lesson text-muted-foreground">
           <p>
             The built-in <code className="text-primary font-mono font-semibold">callable(object)</code> returns <code>True</code> if
             the object supports the call syntax <code>()</code>. This includes functions, lambdas, classes, and class instances defining <code>__call__</code>.
@@ -927,7 +922,7 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
                       Question {qIdx + 1} of {quizList.length} • {qItem.kind || "concept"} ({qItem.difficulty || "medium"})
                     </span>
                     <div
-                      className="text-sm font-semibold text-foreground prose prose-neutral dark:prose-invert max-w-none"
+                      className="text-sm font-semibold text-foreground prose-lesson"
                       dangerouslySetInnerHTML={{ __html: qItem.q }}
                     />
                   </div>
@@ -1009,7 +1004,7 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             <div
-              className="text-xs leading-relaxed text-muted-foreground prose prose-neutral dark:prose-invert max-w-none"
+              className="text-xs leading-relaxed text-muted-foreground prose-lesson"
               dangerouslySetInnerHTML={{ __html: lessonData.exercise.prompt }}
             />
 
@@ -1170,13 +1165,13 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
               Master the Python iterator protocol (__iter__, __next__), infinite streams, and memory-efficient streaming pipelines.
             </p>
           </div>
-          <a
+          <Link
             href="/lesson/generator-expressions"
             className={`flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90 transition-all shrink-0 ${focusRing}`}
           >
             <span>Continue to Capstone</span>
             <ArrowRight className="size-4" />
-          </a>
+          </Link>
         </div>
       </section>
     </div>

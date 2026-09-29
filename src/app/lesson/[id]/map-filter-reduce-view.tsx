@@ -1,11 +1,11 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import Link from "next/link";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Clock,
   Terminal,
-  Layers,
   CheckCircle2,
   AlertTriangle,
   Zap,
@@ -276,7 +276,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           </h2>
         </div>
 
-        <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground">
+        <div className="prose-lesson text-muted-foreground">
           <p>
             Functional programming is a declarative paradigm that treats computation as the evaluation
             of mathematical functions, avoiding mutable state and side effects. A function is considered{" "}
@@ -340,7 +340,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           </h2>
         </div>
 
-        <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground">
+        <div className="prose-lesson text-muted-foreground">
           <p>
             The built-in function <code className="text-primary font-mono font-semibold">map(func, *iterables)</code> transforms
             elements by applying a callable <code>func</code> to each item from one or more iterables.
@@ -408,7 +408,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           </h2>
         </div>
 
-        <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground">
+        <div className="prose-lesson text-muted-foreground">
           <p>
             The built-in function <code className="text-primary font-mono font-semibold">filter(predicate, iterable)</code> constructs
             an iterator yielding only those elements for which <code>predicate(item)</code> evaluates to a truthy value.
@@ -471,7 +471,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           </h2>
         </div>
 
-        <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground">
+        <div className="prose-lesson text-muted-foreground">
           <p>
             While <code>map()</code> produces a stream of transformed items (1-to-1) and <code>filter()</code> produces
             a subset of matching items (N-to-M), <strong>folding</strong> collapses an entire sequence into a single
@@ -904,7 +904,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           </h2>
         </div>
 
-        <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground">
+        <div className="prose-lesson text-muted-foreground">
           <p>
             Whenever you pass a lambda like <code>lambda a, b: a + b</code> to <code>reduce()</code> or <code>sorted()</code>,
             Python spins up a full Python stack frame for every single invocation. Python&apos;s standard{" "}
@@ -1078,7 +1078,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           </h2>
         </div>
 
-        <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground">
+        <div className="prose-lesson text-muted-foreground">
           <p>
             In production data engineering, functional pipelines enable composable streaming over millions of records.
             By connecting lazy <code>filter()</code> and <code>map()</code> iterators before a final <code>reduce()</code> fold,
@@ -1179,7 +1179,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                       Question {qIdx + 1} of {quizList.length} • {qItem.kind || "concept"} ({qItem.difficulty || "medium"})
                     </span>
                     <div
-                      className="text-sm font-semibold text-foreground prose prose-neutral dark:prose-invert max-w-none"
+                      className="text-sm font-semibold text-foreground prose-lesson"
                       dangerouslySetInnerHTML={{ __html: qItem.q }}
                     />
                   </div>
@@ -1261,7 +1261,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             <div
-              className="text-xs leading-relaxed text-muted-foreground prose prose-neutral dark:prose-invert max-w-none"
+              className="text-xs leading-relaxed text-muted-foreground prose-lesson"
               dangerouslySetInnerHTML={{ __html: lessonData.exercise.prompt }}
             />
 
@@ -1422,13 +1422,13 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
               Master Python&apos;s module import resolution, __init__.py package structuring, and namespace isolation.
             </p>
           </div>
-          <a
+          <Link
             href="/lesson/modules-packages"
             className={`flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90 transition-all shrink-0 ${focusRing}`}
           >
             <span>Continue to Modules &amp; Packages</span>
             <ArrowRight className="size-4" />
-          </a>
+          </Link>
         </div>
       </section>
     </div>

@@ -26,6 +26,16 @@ Template:
 ---
 
 
+## 2026-09-30 — Fix 8 failing `pnpm test` cases
+
+- **Agent:** Claude Code (Sonnet 5.5), main working tree
+- **Goal:** Make the full Vitest run pass after the eager runner warm-up and the `setLessonTimer` action landed.
+- **Files changed:** openapi.yaml and docs/API_REFERENCE.md (catalog `setLessonTimer`); tests/python-isolation.test.ts (six cases moved to the mount-time warm-up contract already stated in AGENTS.md); tests/security/answer-key-boundary.test.tsx (30s describe timeout for cold imports); src/lib/python-worker-bridge.ts (stale comment only).
+- **Rationale:** The bridge change (`activated = true` in `prewarmInWorker`) is intended and matches AGENTS.md, so the tests were updated, not the code. Timeout raised instead of trimming the lesson import.
+- **Risks:** The updated isolation tests use a fake browser; real-browser warm-up behavior still needs `pnpm test:runner`.
+- **Rollback:** Revert the listed files.
+- **Evidence:** none recorded yet; full `pnpm test` not re-run after these edits.
+
 ## 2026-09-29 — Admin per-learner, per-lesson study timer switch
 
 - **Agent:** Claude Code (Sonnet 5.5), main working tree

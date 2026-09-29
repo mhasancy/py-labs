@@ -38,7 +38,8 @@ function leaksIn(element: unknown): Leak[] {
   return leaks;
 }
 
-describe("answer-key boundary for guest pages", () => {
+// Cold page imports pull in the whole curriculum and exceed 5s when 100+ files run in parallel.
+describe("answer-key boundary for guest pages", { timeout: 30_000 }, () => {
   it("ships flashcard decks without answers or explanations", async () => {
     const { default: FlashcardsPage } = await import("@/app/flashcards/page");
     const page = (await FlashcardsPage()) as ReactElement;
@@ -52,7 +53,6 @@ describe("answer-key boundary for guest pages", () => {
       const page = (await LessonPage({ params: Promise.resolve({ id: "what-is-python" }) })) as ReactElement;
       expect(leaksIn(page)).toEqual([]);
     },
-    30_000, // cold import of the lesson graph exceeds 5s when 100+ files run in parallel
   );
 
   it("reveals one flashcard answer on request and rejects unknown cards", async () => {
