@@ -1627,8 +1627,8 @@
   },
   "docs/evidence/sbom.all.cdx.json": {
     "mtime": 1790620300.2155354,
-    "seen": 1790710284.7943535,
-    "ast_hash": "",
+    "seen": 1790713968.8555176,
+    "ast_hash": "e46b01edb7a184ab1a6c12bb29e01e31",
     "semantic_hash": ""
   },
   "docs/evidence/sbom.cdx.json": {
@@ -1645,8 +1645,8 @@
   },
   "docs/evidence/v171-accessibility-results.json": {
     "mtime": 1790273983.1746283,
-    "seen": 1790710284.7943575,
-    "ast_hash": "",
+    "seen": 1790713968.8555229,
+    "ast_hash": "89f5db1e12cac4095fe21c411c8d7de6",
     "semantic_hash": ""
   },
   "docs/evidence/v171-bundle.json": {
@@ -3745,8 +3745,8 @@
   },
   "src/content/bundle.json": {
     "mtime": 1790709027.792717,
-    "seen": 1790710284.7948503,
-    "ast_hash": "",
+    "seen": 1790713968.8562095,
+    "ast_hash": "a61d87b51e479c1505e989265184b772",
     "semantic_hash": ""
   },
   "src/content/changelog.backup.json": {
@@ -5838,9 +5838,9 @@
     "semantic_hash": "18087794253dd16d48b804d1f0cfb2b2"
   },
   "docs/AGENT_LOG.md": {
-    "mtime": 1790712391.1684628,
-    "seen": 1790713144.827609,
-    "ast_hash": "f993e4604b1ae2b7293648f5d5185dbc",
+    "mtime": 1790713863.7723415,
+    "seen": 1790713968.85653,
+    "ast_hash": "6da56d140f083aedf54a086b0debb98a",
     "semantic_hash": ""
   },
   "docs/DESIGN_SYSTEM.md": {
@@ -6282,9 +6282,9 @@
     "semantic_hash": ""
   },
   "src/components/admin-lesson-timer-toggle.tsx": {
-    "mtime": 1790710431.7202084,
-    "seen": 1790713144.827241,
-    "ast_hash": "25d9514ddf788c2f2de463d270997ed4",
+    "mtime": 1790713751.6585352,
+    "seen": 1790713968.856097,
+    "ast_hash": "19cadd7dfcde64b8121e9fd6c4c35bea",
     "semantic_hash": ""
   },
   ".claude/skills/find-skills/SKILL.md": {
@@ -6444,9 +6444,9 @@
     "semantic_hash": ""
   },
   "tail-logger/src/index.js": {
-    "mtime": 1790712391.1252742,
-    "seen": 1790713144.8274362,
-    "ast_hash": "67a79f993b11ffba3449bc5cfa8a3893",
+    "mtime": 1790713806.7749453,
+    "seen": 1790713968.8563337,
+    "ast_hash": "ef3f046d9413b2094211f16b88cb9c1d",
     "semantic_hash": ""
   }
 }
