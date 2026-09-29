@@ -1628,7 +1628,7 @@
   "docs/evidence/sbom.all.cdx.json": {
     "mtime": 1790620300.2155354,
     "seen": 1790710284.7943535,
-    "ast_hash": "e46b01edb7a184ab1a6c12bb29e01e31",
+    "ast_hash": "",
     "semantic_hash": ""
   },
   "docs/evidence/sbom.cdx.json": {
@@ -1646,7 +1646,7 @@
   "docs/evidence/v171-accessibility-results.json": {
     "mtime": 1790273983.1746283,
     "seen": 1790710284.7943575,
-    "ast_hash": "89f5db1e12cac4095fe21c411c8d7de6",
+    "ast_hash": "",
     "semantic_hash": ""
   },
   "docs/evidence/v171-bundle.json": {
@@ -3746,7 +3746,7 @@
   "src/content/bundle.json": {
     "mtime": 1790709027.792717,
     "seen": 1790710284.7948503,
-    "ast_hash": "a61d87b51e479c1505e989265184b772",
+    "ast_hash": "",
     "semantic_hash": ""
   },
   "src/content/changelog.backup.json": {
