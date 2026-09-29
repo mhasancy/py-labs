@@ -1,5 +1,5 @@
 // Tail Worker: stores a summary row per pylabs invocation for 3 days. Own D1, no app code/bindings.
-export default {
+const worker = {
   async tail(events, env) {
     const ins = env.LOGDB.prepare(
       "INSERT INTO req_log(ts,outcome,method,path,status,cpu_ms,wall_ms,error) VALUES(?,?,?,?,?,?,?,?)");
@@ -18,3 +18,5 @@ export default {
     await env.LOGDB.prepare("DELETE FROM req_log WHERE ts < ?").bind(Date.now() - 3 * 864e5).run();
   },
 };
+
+export default worker;

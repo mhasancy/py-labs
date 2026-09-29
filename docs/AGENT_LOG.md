@@ -26,6 +26,16 @@ Template:
 ---
 
 
+## 2026-09-30 — Pre-deploy lint fixes
+
+- **Agent:** Claude Code (Sonnet 5.5), main working tree
+- **Goal:** Clear the two `--max-warnings=0` lint warnings before a production deploy.
+- **Files changed:** src/components/admin-lesson-timer-toggle.tsx (ternary statement to if/else); tail-logger/src/index.js (named `worker` const before default export).
+- **Rationale:** Behavior-neutral; no rule was disabled.
+- **Risks:** None known beyond the unchanged deploy risks.
+- **Rollback:** Revert the two files.
+- **Evidence:** none recorded in TESTING_EVIDENCE.md.
+
 ## 2026-09-30 — Tail Worker to collect 3 days of request logs
 
 - **Agent:** Claude Code (Sonnet 5.5), main working tree

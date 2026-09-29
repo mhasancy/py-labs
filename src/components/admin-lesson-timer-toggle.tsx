@@ -28,7 +28,10 @@ export function AdminLessonTimers({
     const before = off;
     setOff((cur) => {
       const next = new Set(cur);
-      for (const id of ids) (on ? next.delete(id) : next.add(id));
+      for (const id of ids) {
+        if (on) next.delete(id);
+        else next.add(id);
+      }
       return next;
     });
     startTransition(async () => {
