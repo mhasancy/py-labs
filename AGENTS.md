@@ -93,6 +93,10 @@ This is the operating manual for the hardened source release. The implementation
 - Use semantic controls, associated labels, bounded aria-live status, focus-visible styles and keyboard exit. Preserve drafts on Escape. Test browser and assistive-technology behavior without claiming unmeasured compliance.
 - Privacy/terms must match implemented retention and supported learner ages. Do not invent a verified guardian-consent flow, an institutional agreement, a mailbox or regulatory compliance. Preserve a published support channel that remains usable after account deletion.
 
+## Branches
+
+- Never commit to main. Work on a branch and merge through a PR with green CI; the e2e job runs only on PRs. script/git-hooks/pre-commit enforces this locally (install once per clone: `cp script/git-hooks/pre-commit .git/hooks/pre-commit`); graphify-out/-only commits are allowed. Do not bypass it with --no-verify.
+
 ## Agent change log
 
 - Every agent session that changes files appends one entry to docs/AGENT_LOG.md in the same change, newest first, using its template.
