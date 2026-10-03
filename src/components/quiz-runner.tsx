@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Clock, Lock, Play, RotateCcw, Trophy } from "lucide-react";
 import { beginQuiz, submitQuiz } from "@/actions/quiz-submit";
+import { withTimeout } from "@/lib/with-timeout";
 import { QuizOptionButton, QuizReview, QuizXpAward } from "@/components/quiz";
 import { Button, ButtonLink, Card, Progress, Badge } from "@/components/ui";
 import { optionId, FINAL_PASS_RATIO } from "@/lib/assessment-contract";
@@ -64,7 +65,7 @@ export function QuizRunner({
     setBusy(true);
     setMessage(null);
     try {
-      const response = await beginQuiz(scope, targetId);
+      const response = await withTimeout(beginQuiz(scope, targetId));
       if (response.ok) {
         setAttempt(response.data);
         setPicked({});
@@ -86,13 +87,13 @@ export function QuizRunner({
     setBusy(true);
     setMessage(null);
     try {
-      const response = await submitQuiz({
+      const response = await withTimeout(submitQuiz({
         attemptId: attempt.attemptId,
         selections: Object.entries(picked).map(([questionId, chosen]) => ({
           questionId,
           chosenOptionId: optionId(questionId, chosen),
         })),
-      });
+      }));
       if (response.ok) {
         setResult(response.data);
         clearActiveTimerBar();
@@ -101,7 +102,7 @@ export function QuizRunner({
         }
       } else setMessage(response.message);
     } catch {
-      setMessage("Could not confirm your result. Retry submission; this attempt is saved at most once.");
+      setMessage("Could not confirm your result in time. Press Finish again; this attempt is saved at most once.");
     } finally {
       requestPending.current = false;
       setBusy(false);

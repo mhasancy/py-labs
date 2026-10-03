@@ -1,6 +1,7 @@
 // OpenNext's documented custom entrypoint preserves fetch and adds real Cron handling.
 import handler from "./.open-next/worker.js";
 import { runInDatabaseRequest } from "./src/lib/database-request-context.ts";
+import { isScannerPath } from "./src/lib/scanner-paths.ts";
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-next/worker.js";
 
 function syncProcessEnv(env) {
@@ -14,6 +15,20 @@ function syncProcessEnv(env) {
 
 const worker = {
   async fetch(request, env, ctx) {
+    const { pathname } = new URL(request.url);
+    // Scanner probes never reach Next: a cold Next start alone can exceed the free-plan CPU limit.
+    if (isScannerPath(pathname)) return new Response("Not found", { status: 404, headers: { "cache-control": "private, no-store" } });
+    // robots.txt is identical for everyone; serve it from the edge cache instead of rendering it.
+    if (pathname === "/robots.txt" && request.method === "GET" && !request.headers.has("x-robots-internal")) {
+      const cached = await caches.default.match(request);
+      if (cached) return cached;
+      const fresh = await worker.fetch(new Request(request.url, { headers: { "x-robots-internal": "1" } }), env, ctx);
+      if (!fresh.ok) return fresh;
+      // Public response: only content-type, no request ID, CSP nonce or cookies.
+      const response = new Response(fresh.body, { headers: { "content-type": fresh.headers.get("content-type") ?? "text/plain", "cache-control": "public, max-age=3600" } });
+      ctx.waitUntil(caches.default.put(request, response.clone()));
+      return response;
+    }
     syncProcessEnv(env);
     // Cheap public liveness/catalog can respond without D1. Data operations
     // still fail closed in the driver if the production binding is missing.

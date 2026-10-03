@@ -1,35 +1,35 @@
 {
   "release": "1.9.0",
   "label": "current",
-  "measuredAt": "2026-09-29T19:11:30.556Z",
+  "measuredAt": "2026-09-29T20:37:29.147Z",
   "source": "local generated artifacts; not a hosted latency benchmark",
   "worker": {
-    "bytes": 28745090,
+    "bytes": 28749454,
     "limitBytes": 67108864,
-    "remainingBytes": 38363774,
+    "remainingBytes": 38359410,
     "files": 1,
     "largest": [
       {
         "path": "custom-worker.js",
-        "bytes": 28745090
+        "bytes": 28749454
       }
     ]
   },
   "openNext": {
-    "totalBytes": 76160473,
+    "totalBytes": 76168827,
     "files": 1685,
     "largest": [
       {
         "path": "server-functions/default/handler.mjs",
-        "bytes": 24246594
+        "bytes": 24250194
       },
       {
-        "path": "assets/_next/static/chunks/0-xlc3geyzw02.js",
-        "bytes": 7806994
+        "path": "assets/_next/static/chunks/1gzde78wovpy_.js",
+        "bytes": 7806995
       },
       {
         "path": "server-functions/default/.next/server/chunks/ssr/_13yr3bb._.js",
-        "bytes": 7284014
+        "bytes": 7284013
       },
       {
         "path": "server-functions/default/node_modules/.pnpm/next@16.3.6_@babel+core@7.2_358b6e02b4516681edafc0fc80d9ba5a/node_modules/next/dist/server/capsize-font-metrics.json",
@@ -45,7 +45,7 @@
       },
       {
         "path": "server-functions/default/handler.mjs.meta.json",
-        "bytes": 814545
+        "bytes": 814546
       },
       {
         "path": "server-functions/default/node_modules/.pnpm/next@16.3.6_@babel+core@7.2_358b6e02b4516681edafc0fc80d9ba5a/node_modules/next/dist/compiled/@edge-runtime/primitives/load.js",
@@ -62,8 +62,8 @@
     ]
   },
   "browser": {
-    "allEmittedJavaScriptBytes": 10184446,
-    "allEmittedJavaScriptGzipBytes": 2468617,
+    "allEmittedJavaScriptBytes": 10186331,
+    "allEmittedJavaScriptGzipBytes": 2469315,
     "note": "Sum of all emitted chunks, not the initial payload of one route."
   },
   "limitSource": "https://developers.cloudflare.com/workers/platform/limits/#worker-size"

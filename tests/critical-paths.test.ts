@@ -356,6 +356,10 @@ describe("complete critical application paths", () => {
     expect(await google.exchangeCode(exchange)).toMatchObject({ email: "oauth@example.invalid", name: "Google Learner", emailVerified: true });
     const response = await start.GET(request("/api/auth/google?next=https://attacker.example"));
     expect(response.headers.get("location")).toContain("code_challenge_method=S256");
+    // Linking while signed out redirects to sign-in instead of throwing a 500.
+    const signedOutLink = await start.GET(request("/api/auth/google?mode=link"));
+    expect(signedOutLink.status).toBe(307);
+    expect(signedOutLink.headers.get("location")).toContain("/signin?next=%2Faccount");
     const pending = JSON.parse(boundary.values.get(google.GOOGLE_STATE_COOKIE)!) as { state: string; nonce: string; next: string };
     expect(pending.next).toBe("/dashboard");
     token = await sign({ nonce: pending.nonce, email: "oauth@example.invalid", email_verified: true });

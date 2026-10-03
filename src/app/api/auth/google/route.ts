@@ -7,7 +7,7 @@ import { withApiContext } from "@/lib/api-context";
  * life, because they only need to survive the round trip to Google.
  */
 import { safeInternalDestination } from "@/lib/auth-navigation";
-import { currentSessionToken, requireUser, requireRecentAuthentication } from "@/lib/session";
+import { currentSessionToken, currentUser, signInPath, requireRecentAuthentication } from "@/lib/session";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
@@ -40,7 +40,9 @@ const handleGET = async function GET(request: NextRequest) {
   let linkUserId: number | undefined;
   let linkBinding: string | undefined;
   if (mode === "link") {
-    const me = await requireUser();
+    // Signed-out visitors get the sign-in page, not an UNAUTHENTICATED 500.
+    const me = await currentUser();
+    if (!me) return NextResponse.redirect(new URL(await signInPath("/account"), origin));
     await requireRecentAuthentication();
     linkUserId = me.id;
     linkBinding = oauthLinkBinding((await currentSessionToken())!);
