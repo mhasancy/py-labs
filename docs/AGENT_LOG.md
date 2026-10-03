@@ -25,6 +25,18 @@ Template:
 
 ---
 
+## 2026-10-03 — Dependency audit gate blocking production deploy
+
+- **Agent:** Claude Code (Sonnet 5.5), main working tree
+- **Goal:** `pnpm deploy:cf` stopped at `audit:deps` with 11 high/moderate advisories. Apply what can be fixed without weakening the gate.
+- **Files changed:** pnpm-workspace.yaml (three `brace-expansion` overrides to 1.1.21, 2.1.7 and 5.0.12; `braces` audit exception), pnpm-lock.yaml.
+- **Rationale:** The `brace-expansion` advisories have patched releases, so an override fixes them. `braces` <=3.0.3 (via eslint-config-next, build-time only) has no patched release, so no override can fix it; the owner approved an `auditConfig.ignoreGhsas` exception for GHSA-vfj7-8cjw-p6xm (lint-time only, never in the Worker bundle) in pnpm-workspace.yaml. The earlier first deploy attempt also failed `cf:types:check`; regenerating cloudflare-env.d.ts was committed separately.
+- **Risks:** Overrides are uncommitted and untested beyond `pnpm install` and `pnpm audit`; `typecheck`, `lint` and `test` were not re-run after them. The deploy has not happened.
+- **Rollback:** Remove the three overrides and the `auditConfig` block from pnpm-workspace.yaml and run `pnpm install`.
+- **Evidence:** none recorded in TESTING_EVIDENCE.md.
+
+---
+
 ## 2026-10-03 — "Python runner configuration is missing or invalid" after deploys
 
 - **Agent:** Claude Code (Sonnet 5.5), main working tree
