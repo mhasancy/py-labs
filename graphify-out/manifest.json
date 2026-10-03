@@ -1584,9 +1584,9 @@
     "semantic_hash": "add694dcda83ab8fc2f6f6200cc61416"
   },
   "docs/evidence/p2-bundle-after.json": {
-    "mtime": 1790714249.3115938,
-    "seen": 1791019599.1642752,
-    "ast_hash": "610bbc818e1b1d6414c33c53eb33c6d7",
+    "mtime": 1791032988.0356314,
+    "seen": 1791033581.0706825,
+    "ast_hash": "56624b4aebb2c03f07652370ad578a61",
     "semantic_hash": ""
   },
   "docs/evidence/p2-bundle-before.json": {
@@ -1628,7 +1628,7 @@
   "docs/evidence/sbom.all.cdx.json": {
     "mtime": 1790620300.2155354,
     "seen": 1791027224.6750424,
-    "ast_hash": "e46b01edb7a184ab1a6c12bb29e01e31",
+    "ast_hash": "",
     "semantic_hash": ""
   },
   "docs/evidence/sbom.cdx.json": {
@@ -1646,7 +1646,7 @@
   "docs/evidence/v171-accessibility-results.json": {
     "mtime": 1790273983.1746283,
     "seen": 1791027224.6750455,
-    "ast_hash": "89f5db1e12cac4095fe21c411c8d7de6",
+    "ast_hash": "",
     "semantic_hash": ""
   },
   "docs/evidence/v171-bundle.json": {
@@ -3744,9 +3744,9 @@
     "semantic_hash": "103ed292cca401d5b93c6037bf85add4"
   },
   "src/content/bundle.json": {
-    "mtime": 1791019396.8072772,
-    "seen": 1791027224.6754997,
-    "ast_hash": "a61d87b51e479c1505e989265184b772",
+    "mtime": 1791028911.290408,
+    "seen": 1791033581.0711198,
+    "ast_hash": "",
     "semantic_hash": ""
   },
   "src/content/changelog.backup.json": {
@@ -5052,16 +5052,16 @@
     "semantic_hash": "c26f589da21030793418a1e4f2d5c9c1"
   },
   "AGENTS.md": {
-    "mtime": 1790629877.7472975,
-    "seen": 1790706784.43086,
+    "mtime": 1791035068.5618045,
+    "seen": 1791035093.3934617,
     "ast_hash": "4691820925a9468064410d664f10077d",
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1790398040.9385183,
-    "seen": 1790398724.8086123,
+    "mtime": 1791035068.5635457,
+    "seen": 1791035093.3934643,
     "ast_hash": "2e0d58222543af71bc6113c73e5c6d83",
-    "semantic_hash": "2e0d58222543af71bc6113c73e5c6d83"
+    "semantic_hash": ""
   },
   "CLAUDE.md": {
     "mtime": 1790619255.8097594,
@@ -5640,9 +5640,9 @@
     "semantic_hash": ""
   },
   "pnpm-workspace.yaml": {
-    "mtime": 1790714312.5799596,
-    "seen": 1791019599.2178373,
-    "ast_hash": "f6dd3c64a5f4000f81af58c92d75b644",
+    "mtime": 1791028474.8779438,
+    "seen": 1791033581.071496,
+    "ast_hash": "0ee9c7823d37eacff2f435330d242110",
     "semantic_hash": ""
   },
   "public/llms.txt": {
@@ -5838,9 +5838,9 @@
     "semantic_hash": "18087794253dd16d48b804d1f0cfb2b2"
   },
   "docs/AGENT_LOG.md": {
-    "mtime": 1791027073.8008468,
-    "seen": 1791027224.6757772,
-    "ast_hash": "5f8dbe75a03e79355c51361c5b43ff75",
+    "mtime": 1791035068.5635457,
+    "seen": 1791035093.393915,
+    "ast_hash": "23ada0ff9a30e4af64682251ca2031f3",
     "semantic_hash": ""
   },
   "docs/DESIGN_SYSTEM.md": {
