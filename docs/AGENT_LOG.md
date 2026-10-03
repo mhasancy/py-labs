@@ -25,6 +25,18 @@ Template:
 
 ---
 
+## 2026-10-03 — Block direct commits to main
+
+- **Agent:** Claude Code (Opus 5.5), branch chore/main-branch-guard
+- **Goal:** About 20 commits after PR #16 went straight to main, skipping the PR-only e2e job; make every change go through a PR.
+- **Files changed:** new script/git-hooks/pre-commit; AGENTS.md (Branches section); CHANGELOG.md. The hook was also copied into this clone's .git/hooks (local, not versioned).
+- **Rationale:** The repo is private on GitHub Free, so server-side branch protection is unavailable; a local hook stops the agents and tools that commit in this checkout. graphify-out/-only commits stay allowed so the graph refresh keeps working. core.hooksPath was not changed because that would disable graphify's post-commit/post-checkout hooks.
+- **Risks:** Local only: a new clone needs the copy step, and `--no-verify` or ALLOW_MAIN_COMMIT=1 bypasses it. Merging a PR on GitHub is unaffected.
+- **Rollback:** Delete .git/hooks/pre-commit and revert this commit.
+- **Evidence:** none recorded in TESTING_EVIDENCE.md; the hook's four cases (main code, main graphify-only, bypass, feature branch) were checked by hand in a scratch repo.
+
+---
+
 ## 2026-10-03 — Dependency audit gate blocking production deploy
 
 - **Agent:** Claude Code (Sonnet 5.5), main working tree
