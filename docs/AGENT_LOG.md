@@ -25,6 +25,50 @@ Template:
 
 ---
 
+## 2026-10-03 — "Python runner configuration is missing or invalid" after deploys
+
+- **Agent:** Claude Code (Sonnet 5.5), main working tree
+- **Goal:** Stop the Python runner configuration error appearing on deployed builds.
+- **Files changed:** new script/with-wrangler-env.mjs; package.json (`build:cf` runs OpenNext through the wrapper).
+- **Rationale:** `NEXT_PUBLIC_PYTHON_RUNNER_URL` is inlined into the browser bundle at build time, but wrangler.jsonc `vars` exist only at runtime. Only `pnpm deploy:cf` (script/deploy.mjs) copied them into the build environment. Any other build path (plain `build:cf`, Workers Builds) inlined the gitignored .env.local loopback URL, which `runnerUrl` rejects on an HTTPS app origin, or inlined nothing. The wrapper fills the two NEXT_PUBLIC_* values from wrangler.jsonc (staging block when `CLOUDFLARE_ENV=staging`) unless the shell already sets them, so e2e/local harnesses keep their own values.
+- **Risks:** Not deployed, and no full `build:cf` was run. The wrapper uses wrangler.jsonc as the source of truth, so a Workers Builds dashboard variable with a different value is ignored only if it is unset in the build environment.
+- **Rollback:** Restore the `build:cf` line in package.json and delete script/with-wrangler-env.mjs.
+- **Evidence:** none recorded in TESTING_EVIDENCE.md; only the wrapper's three output values were checked by hand.
+
+---
+
+## 2026-10-03 — Worker exceeded resource limits (Error 1102) on the free plan
+
+- **Agent:** Claude Code (Sonnet 5.5), main working tree
+- **Goal:** Learners and visitors intermittently got Cloudflare Error 1102. Find the cause from the `pylabs-logs` D1 database and reduce free-plan CPU use.
+- **Files changed:** new src/lib/scanner-paths.ts (`isScannerPath`); custom-worker.mjs (early 404 for scanner paths before the Next handler; `/robots.txt` served from `caches.default` for one hour, response stripped to content-type and cache-control); new tests/scanner-paths.test.ts; docs/TESTING_EVIDENCE.md addendum.
+- **Rationale:** The log table showed 1,273 `exceededCpu` requests, nearly all in three scanner bursts (`/.env`, `/v1/graphql`, `/tmp/…`, `/api/proc/…`). A cold start of the 24 MB Next bundle is the likely cost, so probes are answered before it loads. Rejected: edge-caching public HTML, because middleware sets a per-response CSP nonce and AGENTS.md forbids caching nonce-bearing HTML; lowering PBKDF2 below 100,000, which the code rejects and weakens security. Read-only queries were run against the remote `pylabs-logs` database; nothing was written.
+- **Risks:** The cold-start cause is inferred, not measured. A real route added later under an unlisted `/api/<name>` would be answered 404 until added to `API_ROOTS` in scanner-paths.ts. The robots.txt cache can serve a stale file for up to an hour after a change. Not deployed.
+- **Manual steps (Cloudflare dashboard, not in code):** WAF custom rule blocking the same scanner paths; rate-limit rule on `/signin` and `/signup`; Security → Bots → Bot Fight Mode on.
+- **Rollback:** Revert custom-worker.mjs and delete scanner-paths.ts and its test; the dashboard rules can be disabled individually.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) addendum dated 2026-10-03, "Scanner-path early 404 and robots.txt edge cache".
+
+---
+
+## 2026-10-03 — Practice save error and stuck quiz/lesson-complete buttons
+
+- **Agent:** Claude Code (Sonnet 5.5), main working tree
+- **Goal:** Learners saw "Practice save limit reached" on every Python exercise run; quiz Save/time-up and timer-complete buttons loaded forever.
+- **Files changed:** src/lib/assessment.ts (`recordPractice` treats `written < 1` as the cap instead of `!== 1`); new src/lib/with-timeout.ts; src/components/quiz-runner.tsx and src/components/lesson-client.tsx (20 s timeout around `beginQuiz`, `submitQuiz`, `touchLesson(…, true)`).
+- **Rationale:** `exercise_attempts` has summary triggers, and D1 `meta.changes` includes trigger writes (as the comment in `markLessonViewed` already notes), so a successful insert reported 2 and was treated as the 120/hour cap. The rows were saved anyway (production shows retries seconds apart). The infinite spinner was not reproduced: server logs show these POSTs returning 200 in under 4 s, so the timeout is a guard, not a proven root-cause fix.
+- **Risks:** Not deployed. The quiz/timer hang may have another cause. A timed-out submit may already be committed; retry returns the stored result.
+- **Rollback:** Revert the four files and delete with-timeout.ts.
+- **Evidence:** none recorded in TESTING_EVIDENCE.md.
+
+## 2026-10-03 — Signed-out Google link 500 and lesson cold-start chunking
+
+- **Agent:** Claude Code (Sonnet 5.5), main working tree
+- **Goal:** Tail-logger data showed ~20 HTTP 500s on `/api/auth/google` and 500–1500 ms CPU on about 10% of lesson requests (cold starts; 77% were under 50 ms). A live `?mode=link` request while signed out reproduced the 500.
+- **Files changed:** src/app/api/auth/google/route.ts (use `currentUser()` and redirect to `signInPath("/account")` instead of throwing `UNAUTHENTICATED`); tests/critical-paths.test.ts (signed-out link assertion); new src/app/lesson/[id]/lazy-views.tsx (client file wrapping each lesson view in `next/dynamic`); src/app/lesson/[id]/page.tsx (61 static view imports replaced by one import from it).
+- **Rationale:** The route is a plain GET, so an auth failure should redirect, not throw. Next does not code-split `next/dynamic` called from a Server Component, hence the client wrapper file. The build no longer has the 6.9 MB SSR chunk holding all views.
+- **Risks:** Not deployed. The cold-start benefit is unmeasured; total handler size is unchanged (about 24 MB), so compare tail-logger CPU after deploy. The 500 burst may also have had another cause.
+- **Rollback:** Revert the four files and delete lazy-views.tsx.
+- **Evidence:** none recorded in TESTING_EVIDENCE.md.
 
 ## 2026-09-30 — Pre-deploy lint fixes
 

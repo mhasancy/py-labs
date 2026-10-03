@@ -996,3 +996,14 @@ The available old local Git history correctly reports three historical credentia
 No hosted 1,000/10,000-active-learner ramp/soak test, replica enablement/lag measurement, real provider delivery, live resource provisioning, installed monitor/alert delivery or rollback/restore drill was performed. No manual screen-reader/zoom/supported-browser conformance certification or legal compliance opinion is claimed. Local tests do not prove D1 queue capacity, Worker CPU cost, school-NAT limits, physical mobile memory behavior, R2 billing reconciliation or regional latency.
 
 Complete `DEPLOYMENT_CHECKLIST.md` with those operating results before making a launch-capacity decision. The archive includes a per-file SHA-256 manifest; verify the exact ZIP after download rather than relying on a prior package's checksum.
+
+## 2026-10-03 — Scanner-path early 404 and robots.txt edge cache
+
+| Check | Result |
+|---|---|
+| `pnpm test tests/scanner-paths.test.ts` | Pass, 23 tests (11 scanner paths blocked, 12 real routes allowed) |
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` | Pass |
+| Worker behavior (`pnpm build:cf`, `pnpm test:worker`), hosted CPU, edge-cache hit rate | Not run. The custom-worker.mjs change is unexecuted in workerd and unmeasured on the hosted Worker. |
+
+Source for the change: 15,217 rows of the `pylabs-logs` D1 `req_log` table (30 Sep to 3 Oct 2026): 1,273 `exceededCpu` outcomes, 1,200 of them in three scanner bursts on 2 Oct.

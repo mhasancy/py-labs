@@ -129,7 +129,7 @@ export async function recordPractice(userId:number,input:unknown):Promise<void> 
   const written = await rawRun(`INSERT INTO exercise_attempts(user_id,lesson_id,passed,hints_used,code,created_at,practice_only,practice_completed,reported_output)
     SELECT ?,?,0,?,?,?,1,?,? WHERE (SELECT COUNT(*) FROM exercise_attempts WHERE user_id=? AND created_at>?) < 120`,
     userId,lessonId,hintsUsed,code,stamp,completed?1:0,reportedOutput,userId,stamp-3600_000);
-  if (written!==1) throw new AssessmentError("Practice save limit reached. Please try later.");
+  if (written<1) throw new AssessmentError("Practice save limit reached. Please try later.");
 }
 
 type ReviewRow={id:number;lesson_id:string;question_id:string|null;question_index:number;curriculum_revision:string|null;revision:number;box:number;lapses:number;reviews:number;due_at:number};

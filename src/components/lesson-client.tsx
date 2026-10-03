@@ -9,6 +9,7 @@
  * quiz state machine. Results go straight to server actions; there is no fetch
  * wrapper, no API client and no token handling anywhere in the browser.
  */
+import { withTimeout } from "@/lib/with-timeout";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Circle, CircleCheck, Code2, ScrollText } from "lucide-react";
@@ -82,7 +83,7 @@ export function LessonClient({
     }
     setSaving(true);
     try {
-      const res = await touchLesson(lessonId, true);
+      const res = await withTimeout(touchLesson(lessonId, true));
       if (res?.ok) {
         setDone(true);
         const awarded = res.data?.xpAwarded ?? 0;
