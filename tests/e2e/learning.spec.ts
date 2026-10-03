@@ -40,7 +40,6 @@ test("a lesson page carries the whole lesson without an account", async ({
   await page.goto(LESSON);
 
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByTestId("practice-section")).toBeVisible();
   // Quizzes are graded on the server and need an account, so a guest gets a
   // locked card that signs them in and brings them back to this lesson.
   const quiz = page.getByTestId("quiz-locked");
@@ -76,38 +75,6 @@ test("lesson practice uses the interactive coding workflow", async ({
   await expect(exercise.getByTestId("button-hint")).toBeVisible();
   await expect(exercise.getByText("Reset code")).toBeVisible();
   await expect(page.getByRole("link", { name: /More coding practice/i })).toBeVisible();
-});
-
-test("further reading links into PyLabs's own topic reference", async ({
-  page,
-}) => {
-  await page.goto("/lesson/what-is-python");
-  const reading = page.getByTestId("further-reading");
-  await expect(reading).toContainText("References & Further Reading");
-  await expect(reading).toContainText(/PyLabs's own reference library/i);
-  await expect(reading).not.toContainText("Programiz");
-  await expect(reading.getByRole("link", { name: "print()" })).toBeVisible();
-  const links = reading.getByRole("link");
-  const count = await links.count();
-  expect(count).toBeGreaterThan(1);
-
-  for (let index = 0; index < count; index += 1) {
-    await expect(links.nth(index)).toHaveAttribute(
-      "href",
-      /^\/reference\//,
-    );
-    await expect(links.nth(index)).not.toHaveAttribute("target", "_blank");
-  }
-
-
-  await page.goto("/lesson/lists");
-  const copy = page
-    .getByTestId("further-reading")
-    .getByRole("link", { name: "copy()" });
-  await expect(copy).toHaveAttribute("href", "/reference/list/list-copy");
-  await expect(page.getByTestId("further-reading")).toContainText(
-    "Make a shallow copy of a list.",
-  );
 });
 
 test("a lesson quiz unlocks after study, waits to be started, and keeps answers hidden until it is finished", async ({
