@@ -25,6 +25,30 @@ Template:
 
 ---
 
+## 2026-10-03 — Block direct commits to main
+
+- **Agent:** Claude Code (Opus 5.5), branch chore/main-branch-guard
+- **Goal:** About 20 commits after PR #16 went straight to main, skipping the PR-only e2e job; make every change go through a PR.
+- **Files changed:** new script/git-hooks/pre-commit; AGENTS.md (Branches section); CHANGELOG.md. The hook was also copied into this clone's .git/hooks (local, not versioned).
+- **Rationale:** The repo is private on GitHub Free, so server-side branch protection is unavailable; a local hook stops the agents and tools that commit in this checkout. graphify-out/-only commits stay allowed so the graph refresh keeps working. core.hooksPath was not changed because that would disable graphify's post-commit/post-checkout hooks.
+- **Risks:** Local only: a new clone needs the copy step, and `--no-verify` or ALLOW_MAIN_COMMIT=1 bypasses it. Merging a PR on GitHub is unaffected.
+- **Rollback:** Delete .git/hooks/pre-commit and revert this commit.
+- **Evidence:** none recorded in TESTING_EVIDENCE.md; the hook's four cases (main code, main graphify-only, bypass, feature branch) were checked by hand in a scratch repo.
+
+---
+
+## 2026-10-03 — Bookmark button missing on bespoke lessons
+
+- **Agent:** Claude Code (Opus 5.5), branch fix/lesson-bookmark-regression
+- **Goal:** Three critical e2e tests failed in CI (learning.spec.ts: guest lesson page, further reading, bookmark toggle). Fix the regression and the stale tests.
+- **Files changed:** src/app/lesson/[id]/page.tsx (61 copy-pasted bespoke-lesson branches replaced by a `BESPOKE_VIEWS` map and one layout, 5,495 → 466 lines; that layout now renders `SaveButton` for signed-in learners); tests/e2e/learning.spec.ts (guest test no longer expects `practice-section`; "further reading links into PyLabs's own topic reference" removed).
+- **Rationale:** The bookmark button lived only in the generic layout, and none of the 61 duplicated bespoke branches had it, so bookmarks silently disappeared as lessons moved to bespoke views. One shared layout means the next shared control is added once. The branches were verified identical apart from the view component; two (comprehensions, nested-data-structures) had a different "no next lesson" fallback that cannot render because both lessons have a next lesson. Bespoke and enriched lessons deliberately pass `showReferences={false}` (commit 387e202) and every lesson is one or the other, so no lesson page shows further reading; the test was removed rather than the feature turned back on. Module practice pages still show it (practice.spec.ts covers that).
+- **Risks:** The bookmark sits in a new row under the breadcrumbs on bespoke lessons, not in the header as on the generic layout; not visually checked against screenshot baselines.
+- **Rollback:** Revert this commit.
+- **Evidence:** none recorded in TESTING_EVIDENCE.md; run locally: typecheck, eslint on the two files, `pnpm test` (848 passed), `pnpm test:e2e:critical` (73 passed).
+
+---
+
 ## 2026-10-03 — Dependency audit gate blocking production deploy
 
 - **Agent:** Claude Code (Sonnet 5.5), main working tree
