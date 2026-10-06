@@ -24,7 +24,7 @@ Three samples per mode used native Chromium 151 with pinned assets served on loo
 | Run to execution started | 1,953.9 ms | 0.5 ms |
 | Run to result | 2,013.2 ms | 36.1 ms |
 
-Preparation moves work before the click; it does not remove interpreter initialization or accelerate arbitrary Python computations by this ratio. These are local samples, not guarantees for Windows, hosted networks or all learner devices. Raw samples and limitations are in [evidence/python-startup-v1.7.1.json](evidence/python-startup-v1.7.1.json). The runner browser suite, `pnpm test:runner`, contains the reproducible startup fixture and boundary checks; exact executed results belong in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md).
+Preparation moves work before the click; it does not remove interpreter initialization or accelerate arbitrary Python computations by this ratio. These are local samples, not guarantees for Windows, hosted networks or all learner devices. Raw samples and limitations are in [evidence/python-startup-v1.7.1.json](evidence/python-startup-v1.7.1.json). The runner browser suite, `pnpm test:runner`, contains the reproducible startup fixture and boundary checks; exact executed results belong in [TESTING_EVIDENCE.md](../TESTING_EVIDENCE.md).
 
 ## D1 read-budget changes
 
@@ -46,7 +46,7 @@ The native local D1 benchmark uses 15 synthetic learners and actual `D1Result.me
 
 The larger fixture has 150,000 learning attempts, separate playground history and 15,000 notifications. An unchanged exact unread badge reads **9,002 rows** in that stress fixture. At that particular cost, 556 badge queries alone would exceed five million reads. Exact rank, dismissed histories, administration and background maintenance also retain variable costs. No live Cloudflare account metrics were available, and no universal 15-user quota guarantee is justified.
 
-Run `pnpm benchmark:d1:reads` for disposable local native D1 measurements. Read [D1_READ_QUOTA_STATUS.md](D1_READ_QUOTA_STATUS.md) for fixture details, write costs, current limits and hosted Row Metrics checks. Python initialization/execution itself is browser work; recording authenticated learning/playground activity can still consume D1 reads and writes.
+Run `pnpm benchmark:d1:reads` for disposable local native D1 measurements. Read [D1_READ_QUOTA_STATUS.md](../D1_READ_QUOTA_STATUS.md) for fixture details, write costs, current limits and hosted Row Metrics checks. Python initialization/execution itself is browser work; recording authenticated learning/playground activity can still consume D1 reads and writes.
 
 ## Files and compatibility
 
@@ -58,7 +58,7 @@ Run `pnpm benchmark:d1:reads` for disposable local native D1 measurements. Read 
 | Notification reads | `src/db/queries/notifications.ts` | Exact counts and permissions are preserved; preview SQL changes without an API contract change. |
 | Reproducible read-cost evidence | `script/benchmark-d1-reads.mjs`, `script/fixtures/d1-read-queries.json`, `docs/evidence/d1-row-reads.json` | Local synthetic data only; does not measure the operator's hosted account. |
 
-The source ZIP contains complete files. [CHANGED_FILES.md](CHANGED_FILES.md) and [COMPLETE_UPDATED_FILES.md](COMPLETE_UPDATED_FILES.md) are generated complete-file companions; their baseline is the earlier P0/P1 source, so they include retained P2 changes as well as this patch. No new secret, third-party service, or Python asset version is required by v1.7.1.
+The source ZIP contains complete files. [CHANGED_FILES.md](../CHANGED_FILES.md) and [COMPLETE_UPDATED_FILES.md](../COMPLETE_UPDATED_FILES.md) are generated complete-file companions; their baseline is the earlier P0/P1 source, so they include retained P2 changes as well as this patch. No new secret, third-party service, or Python asset version is required by v1.7.1.
 
 ## Install locally
 
@@ -70,7 +70,7 @@ pnpm db:migrate:local
 pnpm runner:assets
 ```
 
-For an existing database, the migration command applies only missing migrations, including 0016 after 0015. Do not renumber, overwrite or manually rerun already recorded migrations. Review [MIGRATION_ROLLBACK.md](MIGRATION_ROLLBACK.md) and take a consistent backup before upgrading valuable data. Initial installation also requires the `.env.example` configuration and password validation described in [README.md](../README.md).
+For an existing database, the migration command applies only missing migrations, including 0016 after 0015. Do not renumber, overwrite or manually rerun already recorded migrations. Review [MIGRATION_ROLLBACK.md](../MIGRATION_ROLLBACK.md) and take a consistent backup before upgrading valuable data. Initial installation also requires the `.env.example` configuration and password validation described in [README.md](../../README.md).
 
 Use these exact local public values when opening the app at `http://127.0.0.1:3000`:
 
@@ -83,7 +83,7 @@ Run `pnpm runner:dev` in one terminal and `pnpm dev` in another. Both must be re
 
 ## Deploy and verify
 
-Use the [deployment checklist](DEPLOYMENT_CHECKLIST.md) and environment-specific build values. Apply migrations first, then promote matching runner/app versions in the same change window:
+Use the [deployment checklist](../DEPLOYMENT_CHECKLIST.md) and environment-specific build values. Apply migrations first, then promote matching runner/app versions in the same change window:
 
 ```bash
 pnpm db:migrate:d1:staging

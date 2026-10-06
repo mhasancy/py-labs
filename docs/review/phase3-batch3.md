@@ -1,0 +1,11 @@
+# Phase 3 batch3 task list
+- [x] functions
+- [x] generators-yield
+- [x] if-else
+- [x] inheritance
+- [x] init-self-attributes
+- [x] input-output
+- [x] introspection
+- [x] iterators-generators
+- [x] itertools-tools
+- [x] json-handling

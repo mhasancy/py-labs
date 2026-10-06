@@ -1,0 +1,11 @@
+# Phase 3 batch4 task list
+- [x] lambda-builtins
+- [x] list-algorithms
+- [x] lists
+- [x] map-filter-reduce
+- [x] math-statistics
+- [x] methods-class-static
+- [x] modules-packages
+- [x] nested-data-structures
+- [x] oop-classes
+- [x] operator-precedence

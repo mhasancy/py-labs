@@ -4,7 +4,7 @@ Use the current implementation and measured evidence for decisions. Historical a
 
 | Area | Current references |
 |---|---|
-| Release overview and copyable source | [README](../README.md), [release notes since v1.5](RELEASE_NOTES_SINCE_1_5.md), [developer guide](DEVELOPER_GUIDE.md), [v1.9.0 update](V1_9_0_UPDATE.md), [v1.7.6 update](V1_7_6_UPDATE.md), [v1.7.3 update](V1_7_3_UPDATE.md), [manifest](../MANIFEST.md), [P2 implementation](P2_IMPLEMENTATION.md), [complete files](COMPLETE_UPDATED_FILES.md) |
+| Release overview and copyable source | [README](../README.md), [release notes since v1.5](RELEASE_NOTES_SINCE_1_5.md), [developer guide](DEVELOPER_GUIDE.md), [v1.9.0 update](archive/V1_9_0_UPDATE.md), [v1.7.6 update](archive/V1_7_6_UPDATE.md), [v1.7.3 update](archive/V1_7_3_UPDATE.md), [manifest](../MANIFEST.md), [P2 implementation](P2_IMPLEMENTATION.md), [complete files](COMPLETE_UPDATED_FILES.md) |
 | Audit status, decisions and governance | [2026-09-24 audit tracker](audit/production-readiness-audit-2026-09-24.md), [decision log](decision-log.md), [changelog](../CHANGELOG.md), [agent log](AGENT_LOG.md), [contributing](../.github/CONTRIBUTING.md), [security policy](../.github/SECURITY.md) |
 | Architecture and developer rules | [Architecture](ARCHITECTURE.md), [design system](DESIGN_SYSTEM.md), [AGENTS](../AGENTS.md), [developer guide](DEVELOPER_GUIDE.md), [domain refactoring](P2_DOMAIN_REFACTOR.md) |
 | Database, sessions and performance | [Database performance](DATABASE_PERFORMANCE.md), [D1 read replication](D1_READ_REPLICAS.md), [migration runbook](MIGRATION_RUNBOOK.md), [rollback procedures](MIGRATION_ROLLBACK.md) |

@@ -1,9 +1,21 @@
 {
+  "ANTHROPIC_BASE_URL": {
+    "original": null,
+    "holders": [
+      {
+        "pid": 33448,
+        "start_src": null,
+        "start_time": null,
+        "port": 8787,
+        "inherited": false
+      }
+    ]
+  },
   "ENABLE_TOOL_SEARCH": {
     "original": "true",
     "holders": [
       {
-        "pid": 18268,
+        "pid": 33448,
         "start_src": null,
         "start_time": null,
         "port": null,

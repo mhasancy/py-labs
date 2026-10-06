@@ -130,6 +130,12 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `updateDailyGoal` | `(goal:integer1..10)` |
 | `logPlaygroundRun` | `()` |
 
+### src/app/actions/lesson-reveal.ts
+
+| Action | Arguments |
+|---|---|
+| `revealLessonSecret` | `(lessonId, paths: 1..6 dotted paths such as exercises.0.solution)`: signed in; `learning` rate budget; returns the requested hint, solution, test or quiz-answer values from the server-only `lesson-secrets.json`, `null` for a path with nothing to reveal, and fails for an unknown lesson. Records no XP or progress |
+
 ### src/app/actions/notifications.ts
 
 | Action | Arguments |

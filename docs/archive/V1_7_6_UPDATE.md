@@ -35,7 +35,7 @@ button/link passes recorded in the v1.7.6 work log.
   covers every destination.
 - This patch does not claim WCAG certification, per-device visual sign-off or hosted
   performance results. Browser and assistive-technology acceptance remain operator
-  gates described in [DEPLOYMENT_CHECKLIST.md](DEPLOYMENT_CHECKLIST.md).
+  gates described in [DEPLOYMENT_CHECKLIST.md](../DEPLOYMENT_CHECKLIST.md).
 
 ## Deferred (tracked, not done in v1.7.6)
 
@@ -93,7 +93,7 @@ Executed in this workspace on Node 24 / pnpm 11.19.0 with the locked dependencie
 | `pnpm typecheck` | Passed (app and Worker TypeScript projects). |
 | `pnpm lint --max-warnings=0` (application `src/`) | Passed with zero errors and zero warnings. |
 | `pnpm test` | **666 tests in 79 files passed.** |
-| `pnpm docs:validate` | See [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md). |
+| `pnpm docs:validate` | See [TESTING_EVIDENCE.md](../TESTING_EVIDENCE.md). |
 
 One existing contrast regression test was updated to assert the new `--input-bg` token
 and `text-good` badge instead of the retired hex/emerald literals; the behaviour it

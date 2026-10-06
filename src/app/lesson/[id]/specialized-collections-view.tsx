@@ -31,11 +31,10 @@ import {
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
-import lessonData from "../../../../content/lessons/specialized-collections.json";
+import lessonData from "@/content/lessons-public/specialized-collections.json";
 import { parseTierHeading } from "@/lib/level-tiers";
-
-const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+import { useLessonSecrets } from "./use-lesson-secrets";
+import { focusRing, RevealNotice } from "./shared";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "01 / Foundations" },
@@ -54,13 +53,17 @@ const NAV_ITEMS = [
   { id: "faq-reference", label: "14 / Study Guide" },
 ];
 
-export function SpecializedCollectionsView({ lesson }: { lesson: LessonSummary }) {
+export function SpecializedCollectionsView({ lesson, signedIn = false }: { lesson: LessonSummary; signedIn?: boolean }) {
+  const secrets = useLessonSecrets(lesson.id, signedIn);
   const enriched = (lessonData as any).enriched_content || {};
   const workedExamples = enriched.worked_examples || (lessonData as any).worked_examples || (lessonData as any).code_examples || [];
   const pitfalls = (lessonData as any).common_pitfalls || enriched.common_pitfalls || [];
   const realWorld = (lessonData as any).real_world_examples || (lessonData as any).real_world_applications || [];
   const guidedExercises = (lessonData as any).practice_exercises || enriched.exercises || [];
   const additionalQuizzes = (lessonData as any).interactive_quiz || enriched.quiz_questions || [];
+  // Secret paths mirror the arrays rendered above.
+  const labsPath = (lessonData as any).practice_exercises ? "practice_exercises" : "enriched_content.exercises";
+  const quizPath = (lessonData as any).interactive_quiz ? "interactive_quiz" : "enriched_content.quiz_questions";
 
   // SubNav Active Spy
   const [activeSection, setActiveSection] = useState("foundations");
@@ -109,8 +112,14 @@ export function SpecializedCollectionsView({ lesson }: { lesson: LessonSummary }
 
   // Solution display state
   const [revealedSolutions, setRevealedSolutions] = useState<Record<string, boolean>>({});
-  const toggleSolution = (id: string) => {
+  const toggleSolution = async (id: string, idx: number) => {
+    if (!revealedSolutions[id] && !(await secrets.reveal(`${labsPath}.${idx}.solution_code`, `${labsPath}.${idx}.tests`))) return;
     setRevealedSolutions((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+  const [revealedHints, setRevealedHints] = useState<Record<string, boolean>>({});
+  const toggleHint = async (id: string, idx: number) => {
+    if (!revealedHints[id] && !(await secrets.reveal(`${labsPath}.${idx}.hint`))) return;
+    setRevealedHints((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   // Interactive Quiz State
@@ -122,7 +131,8 @@ export function SpecializedCollectionsView({ lesson }: { lesson: LessonSummary }
     setSelectedAnswers((prev) => ({ ...prev, [qId]: optIdx }));
   };
 
-  const handleCheckQuiz = (qId: string) => {
+  const handleCheckQuiz = async (qId: string, qIdx: number) => {
+    if (!(await secrets.reveal(`${quizPath}.${qIdx}.answer`, `${quizPath}.${qIdx}.explain`))) return;
     setQuizSubmitted((prev) => ({ ...prev, [qId]: true }));
   };
 
@@ -946,9 +956,13 @@ print("SSL (from File):        ", cfg["ssl"])`}
           </h2>
         </div>
 
+        <RevealNotice message={secrets.noticeFor(labsPath)} />
         <div className="space-y-6">
           {guidedExercises.map((ex: any, idx: number) => {
             const isRevealed = revealedSolutions[ex.id] || false;
+            const isHintShown = revealedHints[ex.id] || false;
+            const labHint = secrets.get<string>(`${labsPath}.${idx}.hint`);
+            const labTests = secrets.get<string>(`${labsPath}.${idx}.tests`);
             return (
               <div
                 key={ex.id || idx}
@@ -971,13 +985,13 @@ print("SSL (from File):        ", cfg["ssl"])`}
                 </p>
 
                 {/* Hints */}
-                {ex.hint && (
+                {isHintShown && labHint && (
                   <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 space-y-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                       <Lightbulb className="h-3.5 w-3.5" />
                       Implementation Hint
                     </span>
-                    <p className="text-xs text-muted-foreground">{ex.hint}</p>
+                    <p className="text-xs text-muted-foreground">{labHint}</p>
                   </div>
                 )}
 
@@ -993,13 +1007,13 @@ print("SSL (from File):        ", cfg["ssl"])`}
                 </div>
 
                 {/* Test Verification */}
-                {ex.tests && (
+                {isRevealed && labTests && (
                   <div className="rounded-xl border border-border/60 bg-muted/20 p-4 space-y-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       Verification Test Cases
                     </span>
                     <pre className="text-xs font-mono text-muted-foreground overflow-x-auto">
-                      {ex.tests}
+                      {labTests}
                     </pre>
                   </div>
                 )}
@@ -1007,7 +1021,14 @@ print("SSL (from File):        ", cfg["ssl"])`}
                 {/* Solution Toggle */}
                 <div className="pt-2">
                   <button
-                    onClick={() => toggleSolution(ex.id)}
+                    onClick={() => toggleHint(ex.id, idx)}
+                    className={`mr-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border/70 bg-card hover:bg-accent text-xs font-semibold text-foreground transition-colors ${focusRing}`}
+                  >
+                    <Lightbulb className="h-3.5 w-3.5" />
+                    {isHintShown ? "Hide Hint" : "Show Hint"}
+                  </button>
+                  <button
+                    onClick={() => toggleSolution(ex.id, idx)}
                     className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border/70 bg-card hover:bg-accent text-xs font-semibold text-foreground transition-colors ${focusRing}`}
                   >
                     {isRevealed ? (
@@ -1029,7 +1050,7 @@ print("SSL (from File):        ", cfg["ssl"])`}
                         Production Reference Implementation
                       </span>
                       <CodeCard
-                        code={ex.solution_code || ex.solution}
+                        code={secrets.get<string>(`${labsPath}.${idx}.solution_code`) ?? ""}
                         caption={`Lab ${idx + 1} Solution`}
                         runnable={true}
                         lessonId="specialized-collections"
@@ -1166,11 +1187,14 @@ print("SSL (from File):        ", cfg["ssl"])`}
           </div>
         </div>
 
+        <RevealNotice message={secrets.noticeFor(quizPath)} />
         <div className="space-y-6">
           {additionalQuizzes.map((qItem: any, qIdx: number) => {
             const isSubmitted = quizSubmitted[qItem.id] || false;
             const selectedOpt = selectedAnswers[qItem.id];
-            const isCorrect = selectedOpt === qItem.answer;
+            const quizAnswer = secrets.get<number>(`${quizPath}.${qIdx}.answer`);
+            const quizExplain = secrets.get<string>(`${quizPath}.${qIdx}.explain`);
+            const isCorrect = selectedOpt === quizAnswer;
 
             return (
               <div
@@ -1204,7 +1228,7 @@ print("SSL (from File):        ", cfg["ssl"])`}
                       "border-border/60 hover:border-primary/50 hover:bg-accent/40 text-foreground";
 
                     if (isSubmitted) {
-                      if (optIdx === qItem.answer) {
+                      if (optIdx === quizAnswer) {
                         optStyle = "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold";
                       } else if (isSelected) {
                         optStyle = "border-rose-500 bg-rose-500/10 text-rose-600 dark:text-rose-400 font-semibold";
@@ -1234,7 +1258,7 @@ print("SSL (from File):        ", cfg["ssl"])`}
                 <div className="flex items-center justify-between pt-2">
                   {!isSubmitted ? (
                     <button
-                      onClick={() => handleCheckQuiz(qItem.id)}
+                      onClick={() => handleCheckQuiz(qItem.id, qIdx)}
                       disabled={selectedOpt === undefined}
                       className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${focusRing} ${
                         selectedOpt !== undefined
@@ -1273,10 +1297,10 @@ print("SSL (from File):        ", cfg["ssl"])`}
                   )}
                 </div>
 
-                {isSubmitted && qItem.explain && (
+                {isSubmitted && quizExplain && (
                   <div className="rounded-xl border border-border/60 bg-muted/40 p-3 text-xs text-muted-foreground leading-relaxed">
                     <strong className="text-foreground">Explanation: </strong>
-                    {qItem.explain}
+                    {quizExplain}
                   </div>
                 )}
               </div>
