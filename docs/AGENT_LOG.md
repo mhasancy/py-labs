@@ -25,6 +25,19 @@ Template:
 
 ---
 
+## 2026-10-06 — Restore lesson-public support files deleted by 7eeed44
+
+- **Agent:** Claude Code (Sonnet 5.5), branch codebase-architecture
+- **Goal:** Fix CI: `pnpm typecheck` and `pnpm test:e2e:critical` failed because commit 7eeed44 deleted files the lesson views and `script/content.mjs` still import.
+- **Tasks:** [x] restore deleted code from 18f4e67; [x] typecheck and `node script/content.mjs` locally; [ ] owner commits and pushes.
+- **Files changed:** `script/lesson-public.mjs`, `script/verify-client-secrets.mjs`, `src/app/actions/lesson-reveal.ts`, `src/app/lesson/[id]/shared.tsx`, `src/app/lesson/[id]/use-lesson-secrets.ts`, `src/content/lesson-secrets.json`, `src/content/lessons-public/*`, `tests/lesson-public.test.ts`, `tests/lesson-reveal.test.ts`, `tests/page-smoke.test.tsx` (checked out from 18f4e67). The docs/archive and docs/review deletions in 7eeed44 were left alone.
+- **Rationale:** The views and content script were not reverted, so restoring the support files is the smallest consistent fix; the alternative of reverting all views was rejected as larger.
+- **Risks:** Full test suite and e2e not run locally.
+- **Rollback:** `git revert` the commit.
+- **Evidence:** none added.
+
+---
+
 ## 2026-10-05 — Phase 2 cleanup: graphify untrack, archive old evidence and version docs, stale lines
 
 - **Agent:** Claude Code (Sonnet 5.5), branch codebase-architecture (not committed)
