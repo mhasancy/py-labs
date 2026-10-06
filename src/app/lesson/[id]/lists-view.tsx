@@ -32,29 +32,10 @@ import {
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
-import lessonData from "../../../../content/lessons/lists.json";
+import lessonData from "@/content/lessons-public/lists.json";
 import { parseTierHeading } from "@/lib/level-tiers";
-
-const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
-
-function renderCodePills(text: string): React.ReactNode {
-  const parts = text.split(/(`[^`]+`)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("`") && part.endsWith("`")) {
-      const code = part.slice(1, -1);
-      return (
-        <code
-          key={i}
-          className="mx-0.5 inline-block rounded-md border border-border/80 bg-bg-subtle/80 dark:bg-card/90 px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
-        >
-          {code}
-        </code>
-      );
-    }
-    return <React.Fragment key={i}>{part}</React.Fragment>;
-  });
-}
+import { useLessonSecrets } from "./use-lesson-secrets";
+import { renderCodePills, focusRing, RevealNotice } from "./shared";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "01 / Foundations" },
@@ -73,7 +54,8 @@ const NAV_ITEMS = [
   { id: "faq-reference", label: "14 / Study Guide" },
 ];
 
-export function ListsView({ lesson }: { lesson: LessonSummary }) {
+export function ListsView({ lesson, signedIn = false }: { lesson: LessonSummary; signedIn?: boolean }) {
+  const secrets = useLessonSecrets(lesson.id, signedIn);
   const enriched = (lessonData as any).enriched_content || {};
   const workedExamples = enriched.worked_examples || [];
   const pitfalls = enriched.common_pitfalls || [];
@@ -82,6 +64,9 @@ export function ListsView({ lesson }: { lesson: LessonSummary }) {
   const caseStudy = enriched.industry_case_study;
   const guidedExercises = enriched.exercises || (lessonData as any).exercises || [];
   const additionalQuizzes = enriched.additional_quiz_questions || [];
+  // Hints, solutions and quiz answers are not in the public JSON; they come from revealLessonSecret.
+  const labsPath = enriched.exercises ? "enriched_content.exercises" : "exercises";
+  const quizPath = "enriched_content.additional_quiz_questions";
 
   // SubNav Active Spy
   const [activeSection, setActiveSection] = useState("foundations");
@@ -140,6 +125,17 @@ export function ListsView({ lesson }: { lesson: LessonSummary }) {
 
   // Section 10 Guided Labs
   const [revealedSolutions, setRevealedSolutions] = useState<Record<number, boolean>>({});
+  const [revealedHints, setRevealedHints] = useState<Record<number, boolean>>({});
+
+  const toggleSolution = async (idx: number) => {
+    if (!revealedSolutions[idx] && !(await secrets.reveal(`${labsPath}.${idx}.solution`, `${labsPath}.${idx}.expected_output`))) return;
+    setRevealedSolutions((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+
+  const toggleHints = async (idx: number) => {
+    if (!revealedHints[idx] && !(await secrets.reveal(`${labsPath}.${idx}.hints`))) return;
+    setRevealedHints((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
 
   // Section 13 Quiz Booster State
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
@@ -150,8 +146,9 @@ export function ListsView({ lesson }: { lesson: LessonSummary }) {
     setQuizAnswers((prev) => ({ ...prev, [qId]: optIdx }));
   };
 
-  const handleQuizSubmit = (qId: string) => {
+  const handleQuizSubmit = async (qId: string, qIdx: number) => {
     if (quizAnswers[qId] !== undefined) {
+      if (!(await secrets.reveal(`${quizPath}.${qIdx}.answer`, `${quizPath}.${qIdx}.explain`))) return;
       setQuizSubmitted((prev) => ({ ...prev, [qId]: true }));
     }
   };
@@ -1050,8 +1047,11 @@ PyListObject now has 8 allocated 64-bit slots:
           Step-by-step programming tasks to cement list slicing, front eviction, and 2D matrix transformations.
         </p>
 
+        <RevealNotice message={secrets.noticeFor(labsPath)} />
         <div className="space-y-6">
-          {guidedExercises.map((ex: any, idx: number) => (
+          {guidedExercises.map((ex: any, idx: number) => {
+            const labExpected = secrets.get<string>(`${labsPath}.${idx}.expected_output`);
+            return (
             <div
               key={idx}
               className="rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
@@ -1090,27 +1090,32 @@ PyListObject now has 8 allocated 64-bit slots:
                 </div>
               )}
 
-              {ex.hints && ex.hints.length > 0 && (
+              {ex.hintCount > 0 && (
                 <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 space-y-1">
-                  <span className="font-mono text-xs font-bold text-amber-600 dark:text-amber-400 uppercase">
-                    Hints & Guardrails
-                  </span>
-                  <ul className="list-disc pl-4 text-xs text-muted-foreground space-y-0.5">
-                    {ex.hints.map((hint: string, hIdx: number) => (
-                      <li key={hIdx}>{renderCodePills(hint)}</li>
-                    ))}
-                  </ul>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-bold text-amber-600 dark:text-amber-400 uppercase">
+                      Hints & Guardrails
+                    </span>
+                    <button
+                      onClick={() => toggleHints(idx)}
+                      className={`rounded-md border border-border/80 bg-bg-subtle px-2 py-0.5 font-mono text-xs font-semibold text-foreground hover:bg-border/60 ${focusRing}`}
+                    >
+                      {revealedHints[idx] ? "Hide Hints" : `Show Hints (${ex.hintCount})`}
+                    </button>
+                  </div>
+                  {revealedHints[idx] && (
+                    <ul className="list-disc pl-4 text-xs text-muted-foreground space-y-0.5">
+                      {(secrets.get<string[]>(`${labsPath}.${idx}.hints`) ?? []).map((hint: string, hIdx: number) => (
+                        <li key={hIdx}>{renderCodePills(hint)}</li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               )}
 
               <div className="flex items-center justify-between border-t border-border/70 pt-3">
                 <button
-                  onClick={() =>
-                    setRevealedSolutions((prev) => ({
-                      ...prev,
-                      [idx]: !prev[idx],
-                    }))
-                  }
+                  onClick={() => toggleSolution(idx)}
                   className={`inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-bg-subtle px-3 py-1.5 font-mono text-xs font-semibold text-foreground hover:bg-border/60 ${focusRing}`}
                 >
                   {revealedSolutions[idx] ? (
@@ -1124,7 +1129,7 @@ PyListObject now has 8 allocated 64-bit slots:
                   )}
                 </button>
 
-                {ex.expected_output && (
+                {labExpected && (
                   <span className="font-mono text-xs text-muted-foreground">
                     Expected output verified
                   </span>
@@ -1137,22 +1142,23 @@ PyListObject now has 8 allocated 64-bit slots:
                     Verified Reference Solution
                   </span>
                   <pre className="overflow-x-auto rounded bg-card p-3 font-mono text-xs text-foreground border border-border/80">
-                    {ex.solution}
+                    {secrets.get<string>(`${labsPath}.${idx}.solution`)}
                   </pre>
-                  {ex.expected_output && (
+                  {labExpected && (
                     <div className="space-y-1">
                       <span className="font-mono text-[10px] font-semibold text-muted-foreground uppercase">
                         Standard Output
                       </span>
                       <pre className="overflow-x-auto rounded bg-bg-subtle p-2 font-mono text-[11px] text-muted-foreground border border-border/60">
-                        {ex.expected_output}
+                        {labExpected}
                       </pre>
                     </div>
                   )}
                 </div>
               )}
             </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -1266,12 +1272,13 @@ PyListObject now has 8 allocated 64-bit slots:
           Validate your understanding of pointer aliasing, slice stepping, dynamic resizing, and in-place sorting return values.
         </p>
 
+        <RevealNotice message={secrets.noticeFor(quizPath)} />
         <div className="space-y-6">
           {additionalQuizzes.map((q: any, idx: number) => {
             const isAnswered = quizAnswers[q.id] !== undefined;
             const isSubmitted = quizSubmitted[q.id];
             const selectedIdx = quizAnswers[q.id];
-            const isCorrect = selectedIdx === q.answer;
+            const isCorrect = selectedIdx === secrets.get<number>(`${quizPath}.${idx}.answer`);
 
             return (
               <div
@@ -1309,7 +1316,7 @@ PyListObject now has 8 allocated 64-bit slots:
                       "border-border/70 bg-bg-subtle/50 text-foreground hover:bg-border/60";
 
                     if (isSubmitted) {
-                      if (optIdx === q.answer) {
+                      if (optIdx === secrets.get<number>(`${quizPath}.${idx}.answer`)) {
                         optStyle = "border-emerald-500/50 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold";
                       } else if (isSelected) {
                         optStyle = "border-rose-500/50 bg-rose-500/10 text-rose-600 dark:text-rose-400";
@@ -1339,7 +1346,7 @@ PyListObject now has 8 allocated 64-bit slots:
                 <div className="flex items-center justify-between border-t border-border/70 pt-3">
                   {!isSubmitted ? (
                     <button
-                      onClick={() => handleQuizSubmit(q.id)}
+                      onClick={() => handleQuizSubmit(q.id, idx)}
                       disabled={!isAnswered}
                       className={`rounded-lg bg-primary px-4 py-1.5 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 ${focusRing}`}
                     >
@@ -1348,7 +1355,7 @@ PyListObject now has 8 allocated 64-bit slots:
                   ) : (
                     <div className="space-y-1">
                       <span className="font-mono text-xs font-bold text-foreground">Explanation:</span>
-                      <p className="text-xs text-muted-foreground">{q.explain}</p>
+                      <p className="text-xs text-muted-foreground">{secrets.get<string>(`${quizPath}.${idx}.explain`)}</p>
                     </div>
                   )}
                 </div>

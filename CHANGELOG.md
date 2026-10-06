@@ -37,7 +37,7 @@ Apply **0026** and **0027** in order before running this code; 0026 cannot be un
 - Study timers gated strictly to authenticated learners; floating controls clear mobile gesture bars with 44px touch targets.
 - Server D1 and CPU optimization: memoized font preferences, throttled activity updates, client-side Python execution preserved.
 
-See [V1_9_0_UPDATE.md](docs/V1_9_0_UPDATE.md). No migration, dependency, secret, runner-protocol or data-contract change. Executed checks are recorded in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md).
+See [V1_9_0_UPDATE.md](docs/archive/V1_9_0_UPDATE.md). No migration, dependency, secret, runner-protocol or data-contract change. Executed checks are recorded in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md).
 
 ## [1.8.0] - 2026-09-13
 
@@ -56,7 +56,7 @@ No migration, dependency, secret, runner-protocol or data-contract change. Execu
 - Responsive fixes for phones and tablets: the admin mobile drawer locks body scroll and keeps its nav scrollable, the course module meta wraps instead of colliding, the primary nav collapses to icon-only at tablet width, search is reachable from the mobile drawer, text inputs use a 16px mobile size (no iOS focus zoom), long notification/feedback text wraps, and admin learner pagination wraps.
 - Route hand-rolled notifications CTAs through `ButtonLink`, add missing `aria-label`s, and tokenize the leaderboard visibility toggle.
 
-See [V1_7_6_UPDATE.md](docs/V1_7_6_UPDATE.md). This is a UI/theming patch: no migration, dependency, secret, runner-protocol or data-contract change. Executed checks are recorded in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md); unmeasured browser/assistive-technology acceptance remains an operator gate.
+See [V1_7_6_UPDATE.md](docs/archive/V1_7_6_UPDATE.md). This is a UI/theming patch: no migration, dependency, secret, runner-protocol or data-contract change. Executed checks are recorded in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md); unmeasured browser/assistive-technology acceptance remains an operator gate.
 
 ## [1.7.5] - 2026-09-08
 
@@ -66,7 +66,7 @@ See [V1_7_6_UPDATE.md](docs/V1_7_6_UPDATE.md). This is a UI/theming patch: no mi
 - Stop practice saves from revalidating the active page. Refresh dirty progress on subsequent navigation or Back/Forward, with bounded same-tab metadata and stale-response guards.
 - Bound CodeMirror rendering for long snippets and clear error highlights by line identity rather than walking the document.
 
-See [V1_7_5_UPDATE.md](docs/V1_7_5_UPDATE.md). Rebuild/restart or deploy both runner and app; the emitted runner now includes `output-buffer.mjs`. No new migration, dependency, secret, or Python engine change. Preserve outstanding migration 0017 and earlier security fixes. Node output-message measurements and unexecuted browser acceptance are distinguished in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md).
+See [V1_7_5_UPDATE.md](docs/archive/V1_7_5_UPDATE.md). Rebuild/restart or deploy both runner and app; the emitted runner now includes `output-buffer.mjs`. No new migration, dependency, secret, or Python engine change. Preserve outstanding migration 0017 and earlier security fixes. Node output-message measurements and unexecuted browser acceptance are distinguished in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md).
 
 ## [1.7.4] - 2026-09-08
 
@@ -76,7 +76,7 @@ See [V1_7_5_UPDATE.md](docs/V1_7_5_UPDATE.md). Rebuild/restart or deploy both ru
 - Serialize/coalesce editor saves, protect a switched document from delayed responses, and refresh dirty same-tab Drive data only when Drive is active, including a cached Back/Forward return.
 - Move the administrator collapse/expand control below its header, inside the sidebar and clear of the site navigation; improve keyboard state and mobile drawer focus behavior.
 
-See [V1_7_4_UPDATE.md](docs/V1_7_4_UPDATE.md). Apply **0017_quiz_xp_awards.sql before the app**, preserve configuration/database/uploads, restart both components and hard-refresh clients. No administrator reseeding is required. Protocol v3, the pinned Python/WebAssembly engine and existing execution/storage/security limits are retained. Browser visual execution remains an operator verification gate; current executed evidence is in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md).
+See [V1_7_4_UPDATE.md](docs/archive/V1_7_4_UPDATE.md). Apply **0017_quiz_xp_awards.sql before the app**, preserve configuration/database/uploads, restart both components and hard-refresh clients. No administrator reseeding is required. Protocol v3, the pinned Python/WebAssembly engine and existing execution/storage/security limits are retained. Browser visual execution remains an operator verification gate; current executed evidence is in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md).
 
 ## [1.7.3] - 2026-09-08
 
@@ -87,7 +87,7 @@ See [V1_7_4_UPDATE.md](docs/V1_7_4_UPDATE.md). Apply **0017_quiz_xp_awards.sql b
 - Preserve an already running/waiting program across a brief hidden-tab interval within its deadlines; do not initialize Python on a hidden page. Final unmount/pagehide still stop execution and reset activation.
 - Record an authenticated playground run once on actual execution start, with no extra activity writes for input answers. Preserve all 56 upload types, no Python downloads before first Run and the pinned extensionless standard-library resource.
 
-See [V1_7_3_UPDATE.md](docs/V1_7_3_UPDATE.md). Deploy/restart both components with protocol `pylabs-python-v3` and hard-refresh clients. No new migration, dependency version or environment variable is required; migration 0016 remains necessary. Existing admin accounts do not need reseeding. Actual checks belong in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md); no unmeasured browser compatibility or numerical speedup is claimed.
+See [V1_7_3_UPDATE.md](docs/archive/V1_7_3_UPDATE.md). Deploy/restart both components with protocol `pylabs-python-v3` and hard-refresh clients. No new migration, dependency version or environment variable is required; migration 0016 remains necessary. Existing admin accounts do not need reseeding. Actual checks belong in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md); no unmeasured browser compatibility or numerical speedup is claimed.
 
 ## [1.7.2] - 2026-09-08
 
@@ -97,7 +97,7 @@ See [V1_7_3_UPDATE.md](docs/V1_7_3_UPDATE.md). Deploy/restart both components wi
 - Check or install pinned assets before `runner:dev` starts, and provide actionable startup-error guidance.
 - Preserve all 56 upload formats and v1.7.1 D1 improvements. No new migration, secret, dependency version or protocol version; migration 0016 remains required.
 
-See [V1_7_2_UPDATE.md](docs/V1_7_2_UPDATE.md). Restart/deploy both app and runner, with the runner first, and hard-reload old tabs. Current executed checks and blocked browser validation are recorded separately from historical evidence in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md).
+See [V1_7_2_UPDATE.md](docs/archive/V1_7_2_UPDATE.md). Restart/deploy both app and runner, with the runner first, and hard-reload old tabs. Current executed checks and blocked browser validation are recorded separately from historical evidence in [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md).
 
 ## [1.7.1] - 2026-09-08
 
@@ -108,7 +108,7 @@ See [V1_7_2_UPDATE.md](docs/V1_7_2_UPDATE.md). Restart/deploy both app and runne
 - Preserve all 56 requested upload extensions and loopback development support.
 - Include reproducible native local D1 row-read measurements and browser startup samples. These do not establish hosted daily quota usage or 10,000-user capacity.
 
-See [V1_7_1_UPDATE.md](docs/V1_7_1_UPDATE.md), [D1_READ_QUOTA_STATUS.md](docs/D1_READ_QUOTA_STATUS.md) and [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md). Apply migration 0016 after the existing migrations; no existing migration is edited.
+See [V1_7_1_UPDATE.md](docs/archive/V1_7_1_UPDATE.md), [D1_READ_QUOTA_STATUS.md](docs/D1_READ_QUOTA_STATUS.md) and [TESTING_EVIDENCE.md](docs/TESTING_EVIDENCE.md). Apply migration 0016 after the existing migrations; no existing migration is edited.
 
 ## [1.7.0] - 2026-09-07
 

@@ -38,31 +38,13 @@ import {
 import { Badge } from "@/components/ui";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
-import lessonData from "../../../../content/lessons/syntax-comments.json";
+import lessonData from "@/content/lessons-public/syntax-comments.json";
 import { parseTierHeading } from "@/lib/level-tiers";
+import { useLessonSecrets } from "./use-lesson-secrets";
+import { renderCodePills, focusRing, RevealNotice } from "./shared";
 
-const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
-
-function renderCodePills(text: string): React.ReactNode {
-  const parts = text.split(/(`[^`]+`)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("`") && part.endsWith("`")) {
-      const code = part.slice(1, -1);
-      return (
-        <code
-          key={i}
-          className="mx-0.5 inline-block rounded-md border border-border/80 bg-bg-subtle/80 dark:bg-card/90 px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
-        >
-          {code}
-        </code>
-      );
-    }
-    return <React.Fragment key={i}>{part}</React.Fragment>;
-  });
-}
-
-export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
+export function SyntaxCommentsView({ lesson, signedIn = false }: { lesson: LessonSummary; signedIn?: boolean }) {
+  const secrets = useLessonSecrets(lesson.id, signedIn);
   const enriched = (lessonData as any).enriched_content || {};
   const workedExamples = enriched.worked_examples || [];
   const pitfalls = enriched.common_pitfalls || [];
@@ -72,6 +54,10 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
   const guidedExercises = (lessonData as any).exercises || enriched.exercises || [];
   const quizBooster = (lessonData as any).additional_quiz_questions || enriched.additional_quiz_questions || [];
   const faqList = (lessonData as any).faq || enriched.faq || [];
+  // Secret paths mirror the arrays rendered above.
+  const labsPath = (lessonData as any).exercises ? "exercises" : "enriched_content.exercises";
+  const tasksPath = (lessonData as any).practice_tasks ? "practice_tasks" : "enriched_content.practice_tasks";
+  const boosterPath = (lessonData as any).additional_quiz_questions ? "additional_quiz_questions" : "enriched_content.additional_quiz_questions";
 
   // --- Interactive UX State ---
   const [activeSection, setActiveSection] = useState<string>("foundations");
@@ -89,19 +75,23 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
   const [copiedSnippet, setCopiedSnippet] = useState<string | null>(null);
   const [isNavHidden, setIsNavHidden] = useState<boolean>(false);
 
-  const toggleSolution = (idx: number) => {
+  const toggleSolution = async (idx: number) => {
+    if (!revealedSolutions[idx] && !(await secrets.reveal(`${tasksPath}.${idx}.solution`, `${tasksPath}.${idx}.test_cases`))) return;
     setRevealedSolutions((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
-  const toggleExerciseSolution = (idx: number) => {
+  const toggleExerciseSolution = async (idx: number) => {
+    if (!revealedExerciseSolutions[idx] && !(await secrets.reveal(`${labsPath}.${idx}.solution`, `${labsPath}.${idx}.expected_output`, `${labsPath}.${idx}.test_cases`))) return;
     setRevealedExerciseSolutions((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
-  const toggleHint = (idx: number) => {
+  const toggleHint = async (idx: number) => {
+    if (!revealedHints[idx] && !(await secrets.reveal(`${labsPath}.${idx}.hints`))) return;
     setRevealedHints((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
-  const handleSelectQuizAnswer = (qIdx: number, optIdx: number) => {
+  const handleSelectQuizAnswer = async (qIdx: number, optIdx: number) => {
+    if (!(await secrets.reveal(`${boosterPath}.${qIdx}.answer`, `${boosterPath}.${qIdx}.explain`))) return;
     setSelectedQuizAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
   };
 
@@ -2048,10 +2038,13 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
+          <RevealNotice message={secrets.noticeFor(labsPath)} />
           <div className="space-y-8">
             {guidedExercises.map((ex: any, idx: number) => {
               const isSolutionRevealed = Boolean(revealedExerciseSolutions[idx]);
               const areHintsRevealed = Boolean(revealedHints[idx]);
+              const labSolution = secrets.get<string>(`${labsPath}.${idx}.solution`);
+                const labHints = secrets.get<string[]>(`${labsPath}.${idx}.hints`) ?? [];
               const tierBadge =
                 idx === 0
                   ? { label: "Level 1 (Foundation)", dot: "bg-emerald-500", text: "text-emerald-700 dark:text-emerald-400", border: "border-emerald-500/25", bg: "bg-emerald-500/10" }
@@ -2098,7 +2091,7 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
                   </div>
 
                   {/* Expandable Hints */}
-                  {ex.hints?.length ? (
+                  {ex.hintCount ? (
                     <div className="space-y-2">
                       <button
                         type="button"
@@ -2109,7 +2102,7 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
                       >
                         <Lightbulb size={13} className="text-amber-500" />
                         <span>
-                          {areHintsRevealed ? "Hide Hints" : `Need a hint? (${ex.hints.length} available)`}
+                          {areHintsRevealed ? "Hide Hints" : `Need a hint? (${ex.hintCount} available)`}
                         </span>
                       </button>
 
@@ -2122,7 +2115,7 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
                             Helpful Clues:
                           </span>
                           <ul className="space-y-1.5 list-disc pl-5 text-foreground/85">
-                            {ex.hints.map((hint: string, hIdx: number) => (
+                            {labHints.map((hint: string, hIdx: number) => (
                               <li key={hIdx} className="leading-relaxed">
                                 {renderCodePills(hint)}
                               </li>
@@ -2149,7 +2142,7 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
                   </div>
 
                   {/* Model Solution Toggle */}
-                  {ex.solution ? (
+                  {(
                     <div className="space-y-3 pt-1 border-t border-border/60">
                       <div className="flex items-center justify-between">
                         <button
@@ -2187,7 +2180,7 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
                             <button
                               type="button"
                               aria-label="Copy solution code"
-                              onClick={() => handleCopy(ex.solution || "", `ex-sol-${idx}`)}
+                              onClick={() => handleCopy(labSolution ?? "", `ex-sol-${idx}`)}
                               className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-bg-subtle transition-colors ${focusRing}`}
                             >
                               {copiedSnippet === `ex-sol-${idx}` ? (
@@ -2204,14 +2197,14 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
                             </button>
                           </div>
                           <CodeCard
-                            code={ex.solution}
+                            code={(labSolution ?? "")}
                             caption={`${ex.title.toLowerCase().replace(/[^a-z0-9]+/g, "_")}_solution.py`}
                             runnable={true}
                           />
                         </div>
                       )}
                     </div>
-                  ) : null}
+                  )}
 
                   {/* Common Mistakes */}
                   {ex.common_mistakes?.length ? (
@@ -2253,9 +2246,11 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
           </p>
         </div>
 
+        <RevealNotice message={secrets.noticeFor(tasksPath)} />
         <div className="space-y-8">
           {practiceTasks.map((task: any, idx: number) => {
             const isSolutionRevealed = Boolean(revealedSolutions[idx]);
+            const taskSolution = secrets.get<string>(`${tasksPath}.${idx}.solution`);
 
             return (
               <div
@@ -2322,7 +2317,7 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
                   />
                 </div>
 
-                {task.solution ? (
+                {(
                   <div className="space-y-3 pt-1 border-t border-border/60">
                     <div className="flex items-center justify-between">
                       <button
@@ -2361,7 +2356,7 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
                             type="button"
                             aria-label="Copy solution code"
                             aria-live="polite"
-                            onClick={() => handleCopy(task.solution, `sol-${idx}`)}
+                            onClick={() => handleCopy((taskSolution ?? ""), `sol-${idx}`)}
                             className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-bg-subtle transition-colors ${focusRing}`}
                           >
                             {copiedSnippet === `sol-${idx}` ? (
@@ -2378,14 +2373,14 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
                           </button>
                         </div>
                         <CodeCard
-                          code={task.solution}
+                          code={(taskSolution ?? "")}
                           caption={`${task.title.toLowerCase().replace(/[^a-z0-9]+/g, "_")}_solution.py`}
                           runnable={true}
                         />
                       </div>
                     )}
                   </div>
-                ) : null}
+                )}
               </div>
             );
           })}
@@ -2447,6 +2442,7 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Stepper Tabs Bar for Questions */}
+          <RevealNotice message={secrets.noticeFor(boosterPath)} />
           <div
             role="tablist"
             aria-label="Quiz booster questions"
@@ -2454,7 +2450,7 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
           >
             {quizBooster.map((item: any, qIdx: number) => {
               const hasAnswered = selectedQuizAnswers[qIdx] !== undefined;
-              const isCorrect = hasAnswered && selectedQuizAnswers[qIdx] === item.answer;
+              const isCorrect = hasAnswered && selectedQuizAnswers[qIdx] === secrets.get<number>(`${boosterPath}.${qIdx}.answer`);
               const isActive = activeQuizIndex === qIdx;
 
               return (
@@ -2503,7 +2499,9 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
             if (!currentQ) return null;
             const selectedOpt = selectedQuizAnswers[activeQuizIndex];
             const hasAnswered = selectedOpt !== undefined;
-            const isCorrect = hasAnswered && selectedOpt === currentQ.answer;
+            const quizAnswer = secrets.get<number>(`${boosterPath}.${activeQuizIndex}.answer`);
+            const quizExplain = secrets.get<string>(`${boosterPath}.${activeQuizIndex}.explain`);
+            const isCorrect = hasAnswered && selectedOpt === quizAnswer;
 
             // Split prompt by <pre> tag if present
             const preMatch = currentQ.q.match(/^(.*?)<pre>([\s\S]*?)<\/pre>$/);
@@ -2562,7 +2560,7 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
                 >
                   {currentQ.options.map((opt: string, optIdx: number) => {
                     const isSelected = selectedOpt === optIdx;
-                    const isTargetCorrect = optIdx === currentQ.answer;
+                    const isTargetCorrect = optIdx === quizAnswer;
 
                     let btnClass = "border-border bg-bg-subtle/50 hover:bg-card hover:border-primary/40 text-foreground";
                     if (hasAnswered) {
@@ -2626,7 +2624,7 @@ export function SyntaxCommentsView({ lesson }: { lesson: LessonSummary }) {
                       <span>{isCorrect ? "Correct! Explanation:" : "Concept Explanation:"}</span>
                     </div>
                     <p className="text-xs sm:text-sm leading-relaxed">
-                      {renderCodePills(currentQ.explain)}
+                      {renderCodePills(quizExplain ?? "")}
                     </p>
                   </div>
                 )}

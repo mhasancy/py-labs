@@ -7,3 +7,6 @@
   Access-Control-Allow-Origin: *
   Timing-Allow-Origin: *
   Cross-Origin-Resource-Policy: cross-origin
+
+/codemirror/5.65.16/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -25,9 +25,8 @@ export default async function AdminLessonTimersPage({ params }: { params: Promis
   }
   const userId = Number(id);
   if (!Number.isInteger(userId)) notFound();
-  const user = await getUserById(userId);
+  const [user, off] = await Promise.all([getUserById(userId), lessonTimerOffIds(userId)]);
   if (!user) notFound();
-  const off = await lessonTimerOffIds(userId);
 
   return (
     <div className="w-full space-y-6">

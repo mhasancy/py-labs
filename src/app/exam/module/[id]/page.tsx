@@ -44,7 +44,9 @@ export default async function ModuleExamPage({
   const courseModule = getModule(id);
   if (!courseModule) notFound();
   const user = await currentUser();
-  const progress = user ? withTimerOff(await progressSnapshot(user.id), await lessonTimerOffIds(user.id)) : null;
+  const progress = user
+    ? withTimerOff(...(await Promise.all([progressSnapshot(user.id), lessonTimerOffIds(user.id)])))
+    : null;
   const best = progress ? (progress.quizzes[`module:${courseModule.id}`] ?? null) : null;
 
   let locked = false;

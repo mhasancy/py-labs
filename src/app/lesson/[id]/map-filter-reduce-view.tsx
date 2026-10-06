@@ -30,11 +30,10 @@ import {
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
-import lessonData from "../../../../content/lessons/map-filter-reduce.json";
+import lessonData from "@/content/lessons-public/map-filter-reduce.json";
 import { parseTierHeading } from "@/lib/level-tiers";
-
-const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+import { useLessonSecrets } from "./use-lesson-secrets";
+import { focusRing, RevealNotice } from "./shared";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "01 / Foundations" },
@@ -56,7 +55,8 @@ const NAV_ITEMS = [
   { id: "takeaways-cheatsheet", label: "17 / Cheatsheet & Next" },
 ];
 
-export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
+export function MapFilterReduceView({ lesson, signedIn = false }: { lesson: LessonSummary; signedIn?: boolean }) {
+  const secrets = useLessonSecrets(lesson.id, signedIn);
   const enriched = (lessonData as any).enriched_content || {};
   const workedExamples =
     (lessonData as any).worked_examples || enriched.worked_examples || [];
@@ -82,6 +82,9 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
 
   // Quiz Booster state
   const quizList: any[] = (lessonData as any).quiz || [];
+  // Hints, the solution and quiz answers are not in the public JSON; they come from revealLessonSecret.
+  const quizPath = "quiz";
+  const exercisePath = "exercise";
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [revealedExplanations, setRevealedExplanations] = useState<
     Record<number, boolean>
@@ -1161,11 +1164,13 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           </p>
         </div>
 
+        <RevealNotice message={secrets.noticeFor(quizPath)} />
         <div className="space-y-6">
           {quizList.map((qItem: any, qIdx: number) => {
             const selectedOpt = quizAnswers[qIdx];
             const isAnswered = selectedOpt !== undefined;
-            const isCorrect = selectedOpt === qItem.answer;
+            const quizAnswer = secrets.get<number>(`${quizPath}.${qIdx}.answer`);
+            const isCorrect = selectedOpt === quizAnswer;
             const showExplanation = revealedExplanations[qIdx];
 
             return (
@@ -1190,7 +1195,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                     const isCurrentSelected = selectedOpt === optIdx;
                     let optStyle = "border-border bg-card hover:bg-muted/50 text-foreground";
                     if (isAnswered) {
-                      if (optIdx === qItem.answer) {
+                      if (optIdx === quizAnswer) {
                         optStyle = "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-semibold";
                       } else if (isCurrentSelected) {
                         optStyle = "border-red-500 bg-red-500/10 text-red-700 dark:text-red-300";
@@ -1201,14 +1206,15 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                       <button
                         key={optIdx}
                         type="button"
-                        onClick={() => {
+                        onClick={async () => {
+                          if (!(await secrets.reveal(`${quizPath}.${qIdx}.answer`, `${quizPath}.${qIdx}.explain`))) return;
                           setQuizAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
                           setRevealedExplanations((prev) => ({ ...prev, [qIdx]: true }));
                         }}
                         className={`flex items-center justify-between rounded-lg border p-3 text-left text-xs transition-all ${optStyle} ${focusRing}`}
                       >
                         <span>{opt}</span>
-                        {isAnswered && optIdx === qItem.answer && (
+                        {isAnswered && optIdx === quizAnswer && (
                           <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
                         )}
                       </button>
@@ -1225,7 +1231,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                     <div className="font-bold mb-1">
                       {isCorrect ? "✓ Correct!" : "✗ Incorrect"}
                     </div>
-                    {qItem.explain}
+                    {secrets.get<string>(`${quizPath}.${qIdx}.explain`)}
                   </div>
                 )}
               </div>
@@ -1251,13 +1257,16 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
 
         {lessonData.exercise && (
           <div className="rounded-2xl border border-primary/30 bg-card p-6 shadow-sm space-y-4">
+            <RevealNotice message={secrets.noticeFor(exercisePath)} />
             <div className="flex items-center justify-between border-b border-border/60 pb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
                 <Terminal className="size-4" /> Official Lesson Challenge
               </span>
+              {secrets.get<string>(`${exercisePath}.expectedOutput`) !== undefined && (
               <span className="text-xs font-medium text-muted-foreground">
-                Target Output: <code className="font-mono text-foreground font-bold">{lessonData.exercise.expectedOutput}</code>
+                Target Output: <code className="font-mono text-foreground font-bold">{secrets.get<string>(`${exercisePath}.expectedOutput`)}</code>
               </span>
+              )}
             </div>
 
             <div
@@ -1268,7 +1277,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
             <div className="mt-2">
               <CodeCard
                 code={lessonData.exercise.starter}
-                expectedOutput={lessonData.exercise.expectedOutput}
+                expectedOutput={secrets.get<string>(`${exercisePath}.expectedOutput`)}
                 runnable={true}
                 lessonId={lesson.id}
                 caption="Write your functional pipeline in the interactive editor."
@@ -1278,9 +1287,10 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <button
                 type="button"
-                onClick={() =>
-                  setRevealedHints((prev) => ({ ...prev, [99]: !prev[99] }))
-                }
+                onClick={async () => {
+                  if (!revealedHints[99] && !(await secrets.reveal(`${exercisePath}.hints`))) return;
+                  setRevealedHints((prev) => ({ ...prev, [99]: !prev[99] }));
+                }}
                 className={`flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-all ${focusRing}`}
               >
                 <Lightbulb className="size-3.5 text-amber-500" />
@@ -1289,12 +1299,13 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
 
               <button
                 type="button"
-                onClick={() =>
+                onClick={async () => {
+                  if (!revealedSolutions[99] && !(await secrets.reveal(`${exercisePath}.solution`, `${exercisePath}.expectedOutput`))) return;
                   setRevealedSolutions((prev) => ({
                     ...prev,
                     [99]: !prev[99],
-                  }))
-                }
+                  }));
+                }}
                 className={`flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-all ${focusRing}`}
               >
                 {revealedSolutions[99] ? (
@@ -1310,7 +1321,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
               <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-xs space-y-1 text-muted-foreground">
                 <span className="font-bold text-amber-600 dark:text-amber-400">Hints:</span>
                 <ul className="list-disc pl-4 space-y-1">
-                  {lessonData.exercise.hints.map((hint, hIdx) => (
+                  {(secrets.get<string[]>(`${exercisePath}.hints`) ?? []).map((hint, hIdx) => (
                     <li key={hIdx}>{hint}</li>
                   ))}
                 </ul>
@@ -1323,7 +1334,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                   Model Solution:
                 </span>
                 <div className="font-mono text-xs text-foreground bg-background p-3 rounded-lg border border-border">
-                  <pre className="whitespace-pre-wrap">{lessonData.exercise.solution}</pre>
+                  <pre className="whitespace-pre-wrap">{secrets.get<string>(`${exercisePath}.solution`)}</pre>
                 </div>
               </div>
             )}
