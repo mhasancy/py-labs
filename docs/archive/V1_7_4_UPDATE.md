@@ -57,12 +57,12 @@ pnpm db:migrate:local
 
 Start `pnpm runner:dev` and `pnpm dev` in separate terminals, then hard-refresh the app with **Ctrl+Shift+R**. Existing administrators do **not** need reseeding or a password reset. This patch adds no secret, environment variable or dependency requirement. The runner remains on `pylabs-python-v3`; retain a matched app/runner pair and refresh old clients during rollout.
 
-For hosted staging, run `pnpm db:migrate:d1:staging` before `pnpm runner:deploy:staging` and `pnpm deploy:cf:staging`. After acceptance, use the corresponding production migration and deployment commands from [DEPLOYMENT_CHECKLIST.md](DEPLOYMENT_CHECKLIST.md). Running a deployment command alone does not apply D1 migrations.
+For hosted staging, run `pnpm db:migrate:d1:staging` before `pnpm runner:deploy:staging` and `pnpm deploy:cf:staging`. After acceptance, use the corresponding production migration and deployment commands from [DEPLOYMENT_CHECKLIST.md](../DEPLOYMENT_CHECKLIST.md). Running a deployment command alone does not apply D1 migrations.
 
-For code rollback, keep the additive nullable column and roll back to a compatible hardened app/runner pair. Older writers can omit the receipt; those attempts remain unavailable in the award display. Do not rewrite historical totals or remove recorded receipts. Schema recovery is documented in [MIGRATION_ROLLBACK.md](MIGRATION_ROLLBACK.md).
+For code rollback, keep the additive nullable column and roll back to a compatible hardened app/runner pair. Older writers can omit the receipt; those attempts remain unavailable in the award display. Do not rewrite historical totals or remove recorded receipts. Schema recovery is documented in [MIGRATION_ROLLBACK.md](../MIGRATION_ROLLBACK.md).
 
 ## Verification scope
 
-Executed checks belong in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md). The targeted browser specifications cover quiz selection/review/XP, terminal stability and administrator control positioning at desktop/mobile sizes. Browser execution was unavailable in this workspace; collected test cases and source inspection are not a visual pass. Validate the reported Windows/browser behavior, light/dark themes, keyboard operation, repeated runs, live prompts and autosave before promotion.
+Executed checks belong in [TESTING_EVIDENCE.md](../TESTING_EVIDENCE.md). The targeted browser specifications cover quiz selection/review/XP, terminal stability and administrator control positioning at desktop/mobile sizes. Browser execution was unavailable in this workspace; collected test cases and source inspection are not a visual pass. Validate the reported Windows/browser behavior, light/dark themes, keyboard operation, repeated runs, live prompts and autosave before promotion.
 
 No hosted D1 daily-quota measurement, numerical execution-speed claim or 10,000-learner capacity result is introduced by this patch. Existing measured read-cost evidence and outstanding deployment gates still apply.

@@ -1,5 +1,39 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-10-05 Lesson answer-key projection, all 61 bespoke views
+
+Branch `codebase-architecture`, Windows, Node 24. Run by the agent. Supersedes the pilot-only addendum below. Scope: local build and a disposable local server (`script/e2e-server.mjs`, temp database); nothing hosted.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | 113 files, 875 tests pass |
+| `pnpm test:security` / `pnpm test:integration` | 21 files, 288 tests / 15 files, 120 tests pass |
+| `pnpm test:coverage:check` | Pass; lines 82.16%, branches 73.23%, functions 88.32% |
+| `pnpm docs:validate`, `pnpm verify` | Pass (verify includes the boundary guard: 157 client graphs, no raw lesson JSON import) |
+| Boundary guard negative control | Temporarily importing the raw JSON from `for-loop-view` made it fail naming that file; restored |
+| `pnpm build` then `node script/verify-client-secrets.mjs` | Pass: 2,035 secret strings (>= 12 chars, not also public) absent from 149 files in `.next/static`. Before the change the same check found 889 leaking strings across 61 lessons |
+| Shape scan of `.next/static` | 0 `"answer":N`, 0 `"explain":"`, 0 `"hints":[`, 0 `"expected_output":"`, 0 `"test_cases":"`. Remaining `solution` fields in the public lesson JSON are only `worked_examples[].solution` (216), public by owner decision |
+| Playwright click-through, guest, 61 lessons (local server) | No secret text appears after clicking the reveal controls. Two flagged fragments were reviewed by hand and are false positives (an example line hardcoded in the view; the exercise prompt text itself) |
+| Playwright click-through, signed in, 61 lessons | 0 failures: no sign-in, rate-limit or unknown-item notices, no page errors; secret text appears after reveals |
+| Not run | `pnpm test:a11y`, `pnpm test:runner`, `pnpm build:cf`, `verify:bundle`, mobile viewport, assistive technology; any hosted check. The leak scan covers `.next/static` only, not rendered HTML. For the 11 lessons without a bespoke view (`EnrichedLessonView`, data passed as props) I inspected the bundled data instead: 0 guided-exercise solutions, 0 booster questions, 0 practice-task model solutions, but no HTML was scanned |
+
+## Addendum — 2026-10-05 Lesson answer-key projection, pilot view (operators)
+
+Branch `codebase-architecture`, Windows, Node 24. Run by the agent. Scope: the generator, the `revealLessonSecret` action, the build guard and ONE migrated view (`operators`); the other 60 views still import the raw lesson JSON and still ship their answer keys and solutions.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | 113 files, 873 tests pass |
+| `pnpm test:security` (now includes `tests/lesson-public.test.ts`, `tests/lesson-reveal.test.ts`) | 21 files, 286 tests pass |
+| `pnpm test:integration` | 15 files, 120 tests pass |
+| `pnpm test:coverage:check` | Pass; lines 82.16%, branches 73.23%, functions 88.32% |
+| `pnpm docs:validate` | openapi.yaml valid |
+| `node script/verify-assessment-boundary.mjs` | Pass on the clean tree; fails (checked by temporarily reverting operators to the raw import) naming operators-view.tsx |
+| `pnpm build` then scan of `.next/static/chunks` | The operators chunk contains 0 `"explain":`, 0 `"answer":N`, 0 hint arrays and `hintCount` instead; the other lesson chunks still contain answer keys and solutions (not yet migrated) |
+| Not run | Browser check of the reveal buttons as a signed-in learner and a guest; `pnpm test:a11y`, `pnpm test:runner`, `pnpm build:cf`, `pnpm verify` as a whole; hosted behaviour |
+
 ## Addendum — 2026-09-28 Module 7 Lessons 5–6 (encodings-binary, data-pipeline) views
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
@@ -657,15 +691,15 @@ Executed 2026-09-08 on Node 24.19.0 / pnpm 11.19.0 with the locked dependencies.
 
 ## Actual output-message comparison
 
-The same pinned Pyodide harness ran the emitted current runtime and the v1.7.4 runtime extracted from the previous ZIP: **512 → 30 output messages**, and **4,498 → 58,890 bytes streamed before the final result**, for a 58,890-byte, 6,000-line expected transcript. Both final results match exactly; only the current runtime streams all text before finalization. The current runtime SHA-256 and historical runtime hash appear in `evidence/v175-runner-input-native.json`. Historical source ZIP identity and implementation details are in [V1_7_5_UPDATE.md](V1_7_5_UPDATE.md).
+The same pinned Pyodide harness ran the emitted current runtime and the v1.7.4 runtime extracted from the previous ZIP: **512 → 30 output messages**, and **4,498 → 58,890 bytes streamed before the final result**, for a 58,890-byte, 6,000-line expected transcript. Both final results match exactly; only the current runtime streams all text before finalization. The current runtime SHA-256 and historical runtime hash appear in `archive/evidence/v175-runner-input-native.json`. Historical source ZIP identity and implementation details are in [V1_7_5_UPDATE.md](V1_7_5_UPDATE.md).
 
-These are actual Node/Pyodide message counts. They are not browser rendering measurements or a whole-application speedup. Scheduling affects batch counts; the raw single-sample initialization/execution times must not be promoted as a device or hosted latency guarantee. Initial Run still initializes the interpreter. The separate helper report `evidence/v175-output-batching.json` explicitly describes its synthetic frame clock and excludes React/browser rendering.
+These are actual Node/Pyodide message counts. They are not browser rendering measurements or a whole-application speedup. Scheduling affects batch counts; the raw single-sample initialization/execution times must not be promoted as a device or hosted latency guarantee. Initial Run still initializes the interpreter. The separate helper report `archive/evidence/v175-output-batching.json` explicitly describes its synthetic frame clock and excludes React/browser rendering.
 
 ## Final build and native Worker
 
-The final production Next/OpenNext build passed using the configured production app and runner origins. The bundle verifier checked **1,690 files**, with no native addon, S3 client or R2 credential path. Independent analysis of the actual Wrangler dry-run artifact passed: **13,053,910 bytes (12.45 MiB)**. All emitted browser JavaScript totals **2,020,394 bytes** (**609,717 gzip**), not one route's initial payload. See `evidence/v175-bundle.json`.
+The final production Next/OpenNext build passed using the configured production app and runner origins. The bundle verifier checked **1,690 files**, with no native addon, S3 client or R2 credential path. Independent analysis of the actual Wrangler dry-run artifact passed: **13,053,910 bytes (12.45 MiB)**. All emitted browser JavaScript totals **2,020,394 bytes** (**609,717 gzip**), not one route's initial payload. See `archive/evidence/v175-bundle.json`.
 
-The actual generated Worker passed **15 native Miniflare/workerd checks with all 17 migrations**, D1/R2/ASSETS, protected readiness, private/public headers, request bookmarks, authorized maintenance and hourly/midnight Cron dispatch. `evidence/v175-worker-smoke.json` records the exact tested bundle hash.
+The actual generated Worker passed **15 native Miniflare/workerd checks with all 17 migrations**, D1/R2/ASSETS, protected readiness, private/public headers, request bookmarks, authorized maintenance and hourly/midnight Cron dispatch. `archive/evidence/v175-worker-smoke.json` records the exact tested bundle hash.
 
 Wrangler produced complete local dry-run output and printed its completion message; the command wrapper subsequently reported a cancelled network-approval wait. Independent artifact analysis and native Worker smoke both completed with exit code zero. This evidence describes local checks, not a deployment or a successful remote API call.
 
@@ -680,7 +714,7 @@ Wrangler produced complete local dry-run output and printed its completion messa
 | Password lines/functions | 100% / 100% | 95% each |
 | Password statements/branches | 98.21% / 97.29% | 95% each |
 
-Coverage scope is the explicit application-logic inventory in [COVERAGE_POLICY.md](COVERAGE_POLICY.md), not React rendering or the Pyodide VM. Runner source/unit and native-runtime checks are separate layers. Portable reports include `evidence/v175-coverage-summary.json`, `evidence/v175-coverage-html.zip` (extract and open `coverage/index.html`), runner, bundle, Worker, dependency-audit and output-batching reports. Raw logs, private maps, databases and test accounts are excluded from the release.
+Coverage scope is the explicit application-logic inventory in [COVERAGE_POLICY.md](COVERAGE_POLICY.md), not React rendering or the Pyodide VM. Runner source/unit and native-runtime checks are separate layers. Portable reports include `archive/evidence/v175-coverage-summary.json`, `archive/evidence/v175-coverage-html.zip` (extract and open `coverage/index.html`), runner, bundle, Worker, dependency-audit and output-batching reports. Raw logs, private maps, databases and test accounts are excluded from the release.
 
 ## Unexecuted browser acceptance and reproduction
 
@@ -690,7 +724,7 @@ No browser/Windows visual pass, zero-lag guarantee, Programiz-identical behavior
 
 Reproduce using `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm exec vitest run --coverage --coverage.thresholds.autoUpdate=false --maxWorkers=2`, `node --import tsx script/analyze-coverage.ts`, `pnpm test:security --maxWorkers=2`, `pnpm test:integration --maxWorkers=2`, `pnpm verify`, `pnpm docs:validate`, `pnpm runner:build`, `pnpm test:runner:assets`, `pnpm test:runner:input`, `pnpm benchmark:execution`, `pnpm build:cf`, `pnpm verify:bundle`, `pnpm analyze:bundle` and `pnpm test:worker`. Browser execution uses the configured Playwright harness after installation. Tests/builds sharing output directories must run sequentially.
 
-The final current-source scanner passed on 664 source/evidence files with zero findings and four exact reviewed synthetic URI fixtures, using pinned Gitleaks 8.30.1 and TruffleHog 3.97.4. See `evidence/v175-release-scan.json`; the release command also verifies every ZIP entry and its SHA-256 manifest. These checks do not cover old Git history or hosted credential rotation. Historical results below retain their original versions and scope.
+The final current-source scanner passed on 664 source/evidence files with zero findings and four exact reviewed synthetic URI fixtures, using pinned Gitleaks 8.30.1 and TruffleHog 3.97.4. See `archive/evidence/v175-release-scan.json`; the release command also verifies every ZIP entry and its SHA-256 manifest. These checks do not cover old Git history or hosted credential rotation. Historical results below retain their original versions and scope.
 
 ---
 
@@ -716,13 +750,13 @@ Executed 2026-09-08 on Node 24.19.0 / pnpm 11.19.0 with the locked dependencies.
 
 ## Built Worker and packaging
 
-The production Next/OpenNext build passed with the configured production app and runner origins. The bundle verifier checked **1,686 files**, with no native addon, S3 client or R2 credential path. Independent analysis of the actual Wrangler dry-run Worker passed: **13,028,812 bytes (12.43 MiB)**. All emitted browser JavaScript totals **2,013,071 bytes** (**607,381 gzip**), which is not one route's initial payload. See `evidence/v174-bundle.json`.
+The production Next/OpenNext build passed with the configured production app and runner origins. The bundle verifier checked **1,686 files**, with no native addon, S3 client or R2 credential path. Independent analysis of the actual Wrangler dry-run Worker passed: **13,028,812 bytes (12.43 MiB)**. All emitted browser JavaScript totals **2,013,071 bytes** (**607,381 gzip**), which is not one route's initial payload. See `archive/evidence/v174-bundle.json`.
 
-The actual generated Worker passed **15 native Miniflare/workerd checks with all 17 migrations**, D1/R2/ASSETS, protected readiness, private/public headers, request bookmarks, authorized maintenance and hourly/midnight Cron dispatch. The tested bundle's hash is recorded in `evidence/v174-worker-smoke.json`.
+The actual generated Worker passed **15 native Miniflare/workerd checks with all 17 migrations**, D1/R2/ASSETS, protected readiness, private/public headers, request bookmarks, authorized maintenance and hourly/midnight Cron dispatch. The tested bundle's hash is recorded in `archive/evidence/v174-worker-smoke.json`.
 
 Wrangler reported its generated environment types up to date and produced complete dry-run output. The command wrapper subsequently reported a cancelled network-approval wait. The independent artifact analyzer and native Worker smoke both completed with exit code zero; the results above describe those local checks, not a deployment or a successful remote API call.
 
-The final current-source scanner result is in `evidence/v174-release-scan.json`; packaging also validates every ZIP entry and its complete SHA-256 manifest. Neither scan covers old Git history or performs hosted credential verification.
+The final current-source scanner result is in `archive/evidence/v174-release-scan.json`; packaging also validates every ZIP entry and its complete SHA-256 manifest. Neither scan covers old Git history or performs hosted credential verification.
 
 ## Measured application-logic coverage
 
@@ -735,7 +769,7 @@ The final current-source scanner result is in `evidence/v174-release-scan.json`;
 | Password lines/functions | 100% / 100% | 95% each |
 | Password statements/branches | 98.21% / 97.29% | 95% each |
 
-Portable current evidence: `evidence/v174-coverage-summary.json`, `evidence/v174-coverage-html.zip` (extract and open `coverage/index.html`), `evidence/v174-runner-input-native.json`, `evidence/v174-runner-assets.json`, `evidence/v174-dependency-audit.json`, and the build/scan reports listed above. Source and evidence are included in the repository ZIP; raw diagnostic logs and private build maps are excluded.
+Portable current evidence: `archive/evidence/v174-coverage-summary.json`, `archive/evidence/v174-coverage-html.zip` (extract and open `coverage/index.html`), `archive/evidence/v174-runner-input-native.json`, `archive/evidence/v174-runner-assets.json`, `archive/evidence/v174-dependency-audit.json`, and the build/scan reports listed above. Source and evidence are included in the repository ZIP; raw diagnostic logs and private build maps are excluded.
 
 ## Current limits and reproduction
 
@@ -769,7 +803,7 @@ Executed 2026-09-08 on Node 24.19.0 / pnpm 11.19.0 with the pinned dependencies.
 | `pnpm verify` / `pnpm docs:validate` | Passed: 131 async query exports, six pinned editor assets plus license, 78 client dependency graphs and valid OpenAPI. |
 | `pnpm audit --json` | Zero known advisories at all severities at verification time across the locked runtime/development inventory. Unknown vulnerabilities are outside this result. |
 | `pnpm sbom:generate` | CycloneDX 1.7 validation passed: 260 production components and 1,033 full components, tagged v1.7.3. |
-| `pnpm scan:secrets` | Pinned Gitleaks 8.30.1 and TruffleHog 3.97.4 current-source scan passed with zero findings and four exact reviewed synthetic URI fixture occurrences. No broader exclusion; no Git-history or hosted credential verification. See `evidence/v173-release-scan.json`. |
+| `pnpm scan:secrets` | Pinned Gitleaks 8.30.1 and TruffleHog 3.97.4 current-source scan passed with zero findings and four exact reviewed synthetic URI fixture occurrences. No broader exclusion; no Git-history or hosted credential verification. See `archive/evidence/v173-release-scan.json`. |
 
 The first production-build attempt compiled and typechecked but failed with `ENOTEMPTY` while cleaning a generated standalone directory. A clean, isolated retry completed, and that successful output was used for bundle analysis and native Worker smoke. An initial 579-test coverage run preceded the additional cancellation regression; the final complete run above contains 580 passing tests. Commands used installed Node entry points where appropriate.
 
@@ -784,7 +818,7 @@ The first production-build attempt compiled and typechecked but failed with `ENO
 | Password lines/functions | 100% / 100% | 95% each |
 | Password statements/branches | 98.21% / 97.29% | 95% each |
 
-Portable evidence: `evidence/v173-coverage-summary.json`, `evidence/v173-coverage-html.zip` (extract and open `coverage/index.html`), `evidence/v173-runner-input-native.json`, `evidence/v173-runner-assets.json`, `evidence/v173-worker-smoke.json`, `evidence/v173-bundle.json`, `evidence/v173-dependency-audit.json` and `evidence/v173-release-scan.json`. Coverage scope remains defined in [COVERAGE_POLICY.md](COVERAGE_POLICY.md); React rendering, browser behavior and native execution are separate validation layers.
+Portable evidence: `archive/evidence/v173-coverage-summary.json`, `archive/evidence/v173-coverage-html.zip` (extract and open `coverage/index.html`), `archive/evidence/v173-runner-input-native.json`, `archive/evidence/v173-runner-assets.json`, `archive/evidence/v173-worker-smoke.json`, `archive/evidence/v173-bundle.json`, `archive/evidence/v173-dependency-audit.json` and `archive/evidence/v173-release-scan.json`. Coverage scope remains defined in [COVERAGE_POLICY.md](COVERAGE_POLICY.md); React rendering, browser behavior and native execution are separate validation layers.
 
 ## Browser and operational limits
 
@@ -834,7 +868,7 @@ Commands were executed using their installed Node entry points where appropriate
 | Password lines/functions | 100% / 100% | 95% each |
 | Password statements/branches | 98.21% / 97.29% | 95% each |
 
-Portable reports: `evidence/v172-coverage-summary.json`, `evidence/v172-coverage-html.zip` (extract and open `coverage/index.html`), `evidence/v172-runner-assets.json`, `evidence/v172-worker-smoke.json`, `evidence/v172-bundle.json` and `evidence/v172-release-scan.json`. Global coverage covers the application-logic inventory in `COVERAGE_POLICY.md`; runner response tests and native/Python execution are distinct evidence layers.
+Portable reports: `archive/evidence/v172-coverage-summary.json`, `archive/evidence/v172-coverage-html.zip` (extract and open `coverage/index.html`), `archive/evidence/v172-runner-assets.json`, `archive/evidence/v172-worker-smoke.json`, `archive/evidence/v172-bundle.json` and `archive/evidence/v172-release-scan.json`. Global coverage covers the application-logic inventory in `COVERAGE_POLICY.md`; runner response tests and native/Python execution are distinct evidence layers.
 
 ## Browser and operational limits
 
@@ -886,10 +920,10 @@ The version assertion initially named v1.7.0 and was updated for v1.7.1 before t
 
 The inventory includes every behavior module selected by `COVERAGE_POLICY.md`; thresholds/exclusions were not relaxed. React rendering and browser/native execution have separate checks. Portable evidence:
 
-- `evidence/v171-coverage-summary.json` and `evidence/v171-coverage-html.zip` (extract and open `coverage/index.html`).
-- `evidence/v171-accessibility-results.json`, `evidence/v171-worker-smoke.json` and `evidence/v171-bundle.json`.
+- `archive/evidence/v171-coverage-summary.json` and `archive/evidence/v171-coverage-html.zip` (extract and open `coverage/index.html`).
+- `archive/evidence/v171-accessibility-results.json`, `archive/evidence/v171-worker-smoke.json` and `archive/evidence/v171-bundle.json`.
 - `evidence/python-startup-v1.7.1.json` and `evidence/d1-row-reads.json`.
-- `evidence/v171-release-scan.json`, plus the current production/build SBOM files.
+- `archive/evidence/v171-release-scan.json`, plus the current production/build SBOM files.
 
 Python median Run-to-result was **2,013.2 ms unprepared versus 36.1 ms prepared**, three local samples each. Preparation itself took a median 2,041.8 ms before Run. Asset caches may already have been warm; this shifts initialization earlier and does not claim faster arbitrary computation or hosted/Windows performance.
 

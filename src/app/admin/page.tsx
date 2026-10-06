@@ -50,9 +50,11 @@ export default async function AdminPage() {
     );
   }
 
-  const overview = await adminOverview();
-  const storage = await adminStorageTotals();
-  const globalStatus = await globalStorageStatus();
+  const [overview, storage, globalStatus] = await Promise.all([
+    adminOverview(),
+    adminStorageTotals(),
+    globalStorageStatus(),
+  ]);
 
   return (
     <div className="space-y-6">
