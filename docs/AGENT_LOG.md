@@ -25,6 +25,18 @@ Template:
 
 ---
 
+## 2026-10-06 — Clear new audit advisories (proxy-addr, source-map-js, sharp)
+
+- **Agent:** Claude Code (Sonnet 5.5), branch codebase-architecture, PR 19 Auto-fix
+- **Goal:** `verify` failed at `pnpm audit:deps` on new high/critical advisories.
+- **Files changed:** `pnpm-workspace.yaml` (overrides: proxy-addr 2.0.8, source-map-js 1.2.2, sharp 0.35.5), `pnpm-lock.yaml`.
+- **Rationale:** Patched releases exist; overrides follow the existing sharp pattern.
+- **Risks:** Transitive bumps untested beyond a local audit; CI rerun is the check.
+- **Rollback:** `git revert` the commit.
+- **Evidence:** none added.
+
+---
+
 ## 2026-10-06 — Restore lesson-public support files deleted by 7eeed44
 
 - **Agent:** Claude Code (Sonnet 5.5), branch codebase-architecture
