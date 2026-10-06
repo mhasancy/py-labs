@@ -32,11 +32,10 @@ import {
 } from "lucide-react";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
-import lessonData from "../../../../content/lessons/nested-data-structures.json";
+import lessonData from "@/content/lessons-public/nested-data-structures.json";
 import { parseTierHeading } from "@/lib/level-tiers";
-
-const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+import { useLessonSecrets } from "./use-lesson-secrets";
+import { focusRing, RevealNotice } from "./shared";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "01 / Foundations" },
@@ -58,7 +57,8 @@ const NAV_ITEMS = [
   { id: "milestone-banner", label: "17 / Milestone Banner" },
 ];
 
-export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) {
+export function NestedDataStructuresView({ lesson, signedIn = false }: { lesson: LessonSummary; signedIn?: boolean }) {
+  const secrets = useLessonSecrets(lesson.id, signedIn);
   const enriched = (lessonData as any).enriched_content || {};
   const workedExamples =
     (lessonData as any).code_examples || enriched.worked_examples || [];
@@ -73,6 +73,9 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
     (lessonData as any).practice_exercises || enriched.exercises || [];
   const additionalQuizzes =
     (lessonData as any).interactive_quiz || enriched.quiz_questions || [];
+  // Hints and quiz answers are not in the public JSON; they come from revealLessonSecret.
+  const labsPath = (lessonData as any).practice_exercises ? "practice_exercises" : "enriched_content.exercises";
+  const quizPath = (lessonData as any).interactive_quiz ? "interactive_quiz" : "enriched_content.quiz_questions";
   const bestPractices = (lessonData as any).best_practices || [];
   const keyTakeaways =
     (lessonData as any).key_takeaways || enriched.key_takeaways || [];
@@ -147,8 +150,9 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
     Record<number, boolean>
   >({});
 
-  const handleQuizSelect = (qIdx: number, optIdx: number) => {
+  const handleQuizSelect = async (qIdx: number, optIdx: number) => {
     if (selectedAnswers[qIdx] !== undefined) return;
+    if (!(await secrets.reveal(`${quizPath}.${qIdx}.answer`, `${quizPath}.${qIdx}.explain`))) return;
     setSelectedAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
     setRevealedExplanations((prev) => ({ ...prev, [qIdx]: true }));
   };
@@ -159,15 +163,21 @@ export function NestedDataStructuresView({ lesson }: { lesson: LessonSummary }) 
   };
 
   const quizScore = Object.entries(selectedAnswers).filter(
-    ([qIdx, ans]) => additionalQuizzes[Number(qIdx)]?.answer === ans
+    ([qIdx, ans]) => secrets.get<number>(`${quizPath}.${qIdx}.answer`) === ans
   ).length;
 
   // Section 14 Guided Exercises Revealed Solutions
   const [revealedSolutions, setRevealedSolutions] = useState<
     Record<number, boolean>
   >({});
-  const toggleSolution = (idx: number) => {
+  const toggleSolution = async (idx: number) => {
+    if (!revealedSolutions[idx] && !(await secrets.reveal(`${labsPath}.${idx}.solution_code`, `${labsPath}.${idx}.tests`))) return;
     setRevealedSolutions((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+  const [revealedHints, setRevealedHints] = useState<Record<number, boolean>>({});
+  const toggleHint = async (idx: number) => {
+    if (!revealedHints[idx] && !(await secrets.reveal(`${labsPath}.${idx}.hint`))) return;
+    setRevealedHints((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
   // Section 16 FAQ State
@@ -1285,11 +1295,13 @@ isolated_user["roles"].append("auditor")`}
           </div>
         </div>
 
+        <RevealNotice message={secrets.noticeFor(quizPath)} />
         <div className="space-y-4">
           {additionalQuizzes.map((quizItem: any, qIdx: number) => {
             const userChoice = selectedAnswers[qIdx];
             const isAnswered = userChoice !== undefined;
-            const isCorrect = userChoice === quizItem.answer;
+            const quizAnswer = secrets.get<number>(`${quizPath}.${qIdx}.answer`);
+            const isCorrect = userChoice === quizAnswer;
 
             return (
               <div
@@ -1318,7 +1330,7 @@ isolated_user["roles"].append("auditor")`}
                     let optStyle =
                       "border-border/70 bg-bg-subtle/50 text-foreground hover:bg-bg-subtle";
                     if (isAnswered) {
-                      if (optIdx === quizItem.answer) {
+                      if (optIdx === quizAnswer) {
                         optStyle =
                           "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold";
                       } else if (optIdx === userChoice) {
@@ -1337,12 +1349,12 @@ isolated_user["roles"].append("auditor")`}
                         className={`flex items-center justify-between rounded-lg border p-3 text-left font-mono text-xs transition-all ${optStyle} ${focusRing}`}
                       >
                         <span>{opt}</span>
-                        {isAnswered && optIdx === quizItem.answer && (
+                        {isAnswered && optIdx === quizAnswer && (
                           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
                         )}
                         {isAnswered &&
                           optIdx === userChoice &&
-                          optIdx !== quizItem.answer && (
+                          optIdx !== quizAnswer && (
                             <AlertTriangle className="h-4 w-4 shrink-0 text-red-500" />
                           )}
                       </button>
@@ -1359,7 +1371,7 @@ isolated_user["roles"].append("auditor")`}
                     }`}
                   >
                     <strong>{isCorrect ? "Correct!" : "Explanation:"}</strong>{" "}
-                    {quizItem.explain}
+                    {secrets.get<string>(`${quizPath}.${qIdx}.explain`)}
                   </div>
                 )}
               </div>
@@ -1377,9 +1389,11 @@ isolated_user["roles"].append("auditor")`}
           </h2>
         </div>
 
+        <RevealNotice message={secrets.noticeFor(labsPath)} />
         <div className="space-y-6">
           {guidedExercises.map((exercise: any, idx: number) => {
             const isRevealed = revealedSolutions[idx];
+            const labTests = secrets.get<string>(`${labsPath}.${idx}.tests`);
             return (
               <div
                 key={exercise.id || idx}
@@ -1403,14 +1417,22 @@ isolated_user["roles"].append("auditor")`}
                   {exercise.problem}
                 </p>
 
-                {exercise.hint && (
+                {revealedHints[idx] ? (
                   <div className="flex items-start gap-2 rounded-lg bg-bg-subtle/80 p-3 text-xs text-muted-foreground border border-border/70">
                     <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
                     <span>
                       <strong>Hint: </strong>
-                      {exercise.hint}
+                      {secrets.get<string>(`${labsPath}.${idx}.hint`)}
                     </span>
                   </div>
+                ) : (
+                  <button
+                    onClick={() => toggleHint(idx)}
+                    className={`flex items-center gap-1.5 rounded-md border border-border/80 bg-bg-subtle px-3 py-1 font-mono text-xs font-semibold text-foreground hover:bg-card ${focusRing}`}
+                  >
+                    <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
+                    <span>Show Hint</span>
+                  </button>
                 )}
 
                 <div className="space-y-2">
@@ -1439,7 +1461,7 @@ isolated_user["roles"].append("auditor")`}
                   <CodeCard
                     code={
                       isRevealed
-                        ? exercise.solution_code || exercise.solution || ""
+                        ? secrets.get<string>(`${labsPath}.${idx}.solution_code`) || ""
                         : exercise.starter_code || ""
                     }
                     caption={
@@ -1452,13 +1474,13 @@ isolated_user["roles"].append("auditor")`}
                   />
                 </div>
 
-                {exercise.tests && (
+                {isRevealed && labTests && (
                   <div className="space-y-1">
                     <span className="font-mono text-[11px] font-bold text-muted-foreground">
                       Verification Test Assertions:
                     </span>
                     <pre className="rounded bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground border border-border/70 overflow-x-auto">
-                      {exercise.tests}
+                      {labTests}
                     </pre>
                   </div>
                 )}

@@ -46,6 +46,8 @@ jobs:
       - run: pnpm audit:deps
       - run: pnpm build:cf
       - run: pnpm verify:bundle
+      # No hint, solution, expected output, test or quiz answer from lesson-secrets.json may ship in .next/static.
+      - run: pnpm verify:client-secrets
       # `wrangler deploy --dry-run` needs no Cloudflare credentials; nothing is deployed.
       - run: pnpm test:worker
 
