@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Layers3 } from "lucide-react";
 import { FlashcardDeck } from "@/components/flashcard-deck";
 import { Badge, Card, PageHeader } from "@/components/ui";
-import { MODULES } from "@/content";
+import { MODULES, moduleQuestions } from "@/content";
 import { currentUser } from "@/lib/session";
 import { publicQuestion } from "@/lib/assessment-contract";
 
@@ -13,13 +13,13 @@ export const metadata: Metadata = {
 
 export default async function FlashcardsPage() {
   const user = await currentUser();
-  const decks = MODULES.map((courseModule) => ({
+  const decks = await Promise.all(MODULES.map(async (courseModule) => ({
     id: courseModule.id,
     title: courseModule.title,
     // Answers are revealed per flipped card by a server action; the exam
     // question bank is never shipped with its keys.
-    questions: courseModule.lessons.flatMap((lesson) => lesson.quiz.map(publicQuestion)),
-  }));
+    questions: (await moduleQuestions(courseModule.id)).map(publicQuestion),
+  })));
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">

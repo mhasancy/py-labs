@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui";
-import { STATS } from "@/content";
+import { STATS } from "@/content/stats";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 
 type Item = { icon: LucideIcon; title: string; body: string; short?: string };

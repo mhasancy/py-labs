@@ -112,7 +112,7 @@ export default async function QuizzesPage() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 stagger-grid">
           {MODULES.map((courseModule, index) => {
             const questionCount = courseModule.lessons.reduce(
-              (sum, lesson) => sum + lesson.quiz.length,
+              (sum, lesson) => sum + lesson.quizCount,
               0,
             );
             const best = progress.quizzes[`module:${courseModule.id}`];
@@ -220,7 +220,7 @@ export default async function QuizzesPage() {
                             {lesson.title}
                           </p>
                           <p className="text-xs text-muted-fg">
-                            {lesson.quiz.length}-question practice quiz
+                            {lesson.quizCount}-question practice quiz
                           </p>
                         </div>
                       </div>

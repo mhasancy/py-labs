@@ -1,4 +1,5 @@
 import bundle from "./bundle.json";
+import { LESSON_LOADERS } from "./lesson-loaders";
 
 /* ----------------------------------------------------------------- types */
 
@@ -161,11 +162,23 @@ export type EnrichedContent = {
   additional_quiz_questions?: EnrichedQuizQuestion[];
 };
 
-export type Lesson = {
+/**
+ * List-level lesson data, always in memory. The heavy body (text, quiz, exercise,
+ * enriched pack) is loaded per lesson with loadLesson() so a cold start does not
+ * parse the whole course.
+ */
+export type LessonMeta = {
   id: string;
   title: string;
   summary: string;
   minutes: number;
+  hasExercise: boolean;
+  quizCount: number;
+  /** SHA-256 of JSON.stringify(quiz); lets review code match stored rows without loading the body. */
+  quizRevision: string;
+};
+
+export type LessonBody = {
   blocks: Block[];
   keyPoints?: string[];
   quiz: QuizQuestion[];
@@ -174,11 +187,13 @@ export type Lesson = {
   enriched?: EnrichedContent;
 };
 
+export type Lesson = LessonMeta & LessonBody;
+
 export type Module = {
   id: string;
   title: string;
   blurb: string;
-  lessons: Lesson[];
+  lessons: LessonMeta[];
   practice?: ModulePractice;
 };
 
@@ -241,7 +256,7 @@ export const STATS: CourseStats = data.stats;
 
 /* --------------------------------------------------------------- indexes */
 
-export const LESSONS: Lesson[] = MODULES.flatMap(
+export const LESSONS: LessonMeta[] = MODULES.flatMap(
   (courseModule) => courseModule.lessons,
 );
 
@@ -258,7 +273,24 @@ const referenceById = new Map(
   ),
 );
 
+/** Light lesson record (no body). Use loadLesson() when blocks, quiz or exercise are needed. */
 export const getLesson = (id: string) => lessonById.get(id);
+
+const lessonBodies = new Map<string, Promise<LessonBody>>();
+/** Full lesson, loading its body chunk on first use. Undefined for an unknown id. */
+export async function loadLesson(id: string): Promise<Lesson | undefined> {
+  const meta = lessonById.get(id);
+  const loader = meta && LESSON_LOADERS[id];
+  if (!meta || !loader) return undefined;
+  let body = lessonBodies.get(id);
+  if (!body) {
+    body = loader();
+    lessonBodies.set(id, body);
+    // A failed chunk load must stay retryable.
+    body.catch(() => lessonBodies.delete(id));
+  }
+  return { ...meta, ...(await body) };
+}
 export const getModule = (id: string) =>
   MODULES.find((courseModule) => courseModule.id === id);
 export const moduleForLesson = (id: string) => moduleOfLesson.get(id);
@@ -284,7 +316,7 @@ export const practiceLabProgressId = (labId: string) => `practice:${labId}`;
 export function exerciseIdsForModule(courseModule: Module): string[] {
   return [
     ...courseModule.lessons
-      .filter((lesson) => Boolean(lesson.exercise))
+      .filter((lesson) => lesson.hasExercise)
       .map((lesson) => lesson.id),
     ...(courseModule.practice?.labs ?? []).map((lab) =>
       practiceLabProgressId(lab.id),
@@ -297,11 +329,31 @@ export const isExerciseProgressId = (id: string) =>
   exerciseProgressIds.has(id);
 
 /** All quiz questions for a module, used by module exams. */
-export const moduleQuestions = (moduleId: string): QuizQuestion[] => {
+export const moduleQuestions = async (moduleId: string): Promise<QuizQuestion[]> => {
   const courseModule = getModule(moduleId);
   if (!courseModule) return [];
-  return courseModule.lessons.flatMap((lesson) => lesson.quiz);
+  const lessons = await Promise.all(courseModule.lessons.map((lesson) => loadLesson(lesson.id)));
+  return lessons.flatMap((lesson) => lesson?.quiz ?? []);
 };
+
+/** Every quiz question in the course (loads all lesson bodies; exam/finalization paths only). */
+export const allQuestions = async (): Promise<QuizQuestion[]> => {
+  const lessons = await Promise.all(LESSONS.map((lesson) => loadLesson(lesson.id)));
+  return lessons.flatMap((lesson) => lesson?.quiz ?? []);
+};
+
+/**
+ * One quiz question by id. Question ids start with their lesson id, so only
+ * lessons whose id prefixes it are loaded (longest first) instead of the whole bank.
+ */
+export async function findQuestion(questionId: string): Promise<QuizQuestion | undefined> {
+  const candidates = LESSONS.filter((lesson) => questionId.startsWith(lesson.id)).sort((a, b) => b.id.length - a.id.length);
+  for (const candidate of candidates) {
+    const question = (await loadLesson(candidate.id))?.quiz.find((q) => q.id === questionId);
+    if (question) return question;
+  }
+  return undefined;
+}
 
 /** Deterministic-ish shuffle so an exam feels fresh on each attempt. */
 export function sampleQuestions(
@@ -336,84 +388,64 @@ type SearchDoc = {
   haystack: string;
 };
 
-let cachedSearchDocs: SearchDoc[] | undefined;
+let cachedSearchDocs: Promise<SearchDoc[]> | undefined;
 
-function getSearchDocs(): SearchDoc[] {
-  if (cachedSearchDocs) return cachedSearchDocs;
-
-  cachedSearchDocs = [
-    ...LESSONS.map((lesson) => ({
-      kind: "lesson" as const,
-      id: lesson.id,
-      href: `/lesson/${lesson.id}`,
-      title: lesson.title,
-      subtitle: moduleOfLesson.get(lesson.id)?.title ?? "Lesson",
-      haystack: [
-        lesson.title,
-        lesson.summary,
-        ...(lesson.keyPoints ?? []),
-        ...lesson.blocks.map((block) => {
-          if (block.type === "text" || block.type === "note")
-            return stripTags(block.html);
-          if (block.type === "heading") return block.text;
-          if (block.type === "code" || block.type === "syntax") return block.code;
-          if (block.type === "table")
-            return [...block.headers, ...block.rows.flat()].join(" ");
-          return "";
-        }),
-      ]
-        .join(" ")
-        .toLowerCase(),
-    })),
-    ...REFERENCE.flatMap((group) =>
-      group.entries.map((entry) => ({
-        kind: "reference" as const,
-        id: entry.id,
-        href: `/reference/${group.category}/${entry.id}`,
-        title: entry.name,
-        subtitle: group.label,
+/** Lesson text comes from a prebuilt index loaded only when someone searches. */
+function getSearchDocs(): Promise<SearchDoc[]> {
+  cachedSearchDocs ??= (async () => {
+    const lessonDocs = (await import("./search-lessons.json")).default as unknown as Array<{
+      id: string; title: string; subtitle: string; haystack: string;
+    }>;
+    return [
+      ...lessonDocs.map((lesson) => ({
+        kind: "lesson" as const,
+        id: lesson.id,
+        href: `/lesson/${lesson.id}`,
+        title: lesson.title,
+        subtitle: lesson.subtitle,
+        haystack: lesson.haystack,
+      })),
+      ...REFERENCE.flatMap((group) =>
+        group.entries.map((entry) => ({
+          kind: "reference" as const,
+          id: entry.id,
+          href: `/reference/${group.category}/${entry.id}`,
+          title: entry.name,
+          subtitle: group.label,
+          haystack: [entry.name, entry.signature, entry.summary, stripTags(entry.description), entry.example]
+            .join(" ")
+            .toLowerCase(),
+        })),
+      ),
+      ...CHEATSHEETS.map((sheet) => ({
+        kind: "cheatsheet" as const,
+        id: sheet.moduleId,
+        href: `/cheatsheet/${sheet.moduleId}`,
+        title: sheet.title,
+        subtitle: "Cheat sheet",
         haystack: [
-          entry.name,
-          entry.signature,
-          entry.summary,
-          stripTags(entry.description),
-          entry.example,
+          sheet.title,
+          sheet.intro,
+          ...sheet.sections.flatMap((section) => [section.heading, ...section.rows.flatMap((row) => [row.code, row.note])]),
         ]
           .join(" ")
           .toLowerCase(),
       })),
-    ),
-    ...CHEATSHEETS.map((sheet) => ({
-      kind: "cheatsheet" as const,
-      id: sheet.moduleId,
-      href: `/cheatsheet/${sheet.moduleId}`,
-      title: sheet.title,
-      subtitle: "Cheat sheet",
-      haystack: [
-        sheet.title,
-        sheet.intro,
-        ...sheet.sections.flatMap((section) => [
-          section.heading,
-          ...section.rows.flatMap((row) => [row.code, row.note]),
-        ]),
-      ]
-        .join(" ")
-        .toLowerCase(),
-    })),
-  ];
-
+    ];
+  })();
+  cachedSearchDocs.catch(() => { cachedSearchDocs = undefined; });
   return cachedSearchDocs;
 }
 
 export type SearchResult = SearchDoc & { score: number; snippet: string };
 
-export function searchContent(query: string, limit = 24): SearchResult[] {
+export async function searchContent(query: string, limit = 24): Promise<SearchResult[]> {
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (terms.length === 0) return [];
   const phrase = query.toLowerCase().trim();
 
   const results: SearchResult[] = [];
-  for (const doc of getSearchDocs()) {
+  for (const doc of await getSearchDocs()) {
     if (!terms.every((term) => doc.haystack.includes(term))) continue;
     let score = 0;
     if (doc.title.toLowerCase().includes(phrase)) score += 40;

@@ -1,7 +1,12 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const bundle = readFileSync(new URL("../src/content/bundle.json", import.meta.url), "utf8");
+// The index plus every lazily loaded lesson body: splitting must not shrink what this guard scans.
+const contentDir = new URL("../src/content/", import.meta.url);
+const bundle = [
+  readFileSync(new URL("bundle.json", contentDir), "utf8"),
+  ...readdirSync(new URL("lessons/", contentDir)).map((file) => readFileSync(new URL(`lessons/${file}`, contentDir), "utf8")),
+].join("\n");
 const converter = readFileSync(
   new URL("../script/convert-enriched-to-blocks.ts", import.meta.url),
   "utf8",

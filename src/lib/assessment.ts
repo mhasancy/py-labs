@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { rawAll, rawGet, rawRun } from "@/db/client";
-import { LESSONS, MODULE_EXAM_SIZE, FINAL_EXAM_SIZE, getLesson, getModule, moduleQuestions, sampleQuestions, MODULES } from "@/content";
+import { LESSONS, MODULE_EXAM_SIZE, FINAL_EXAM_SIZE, allQuestions, getModule, loadLesson, moduleQuestions, sampleQuestions, MODULES } from "@/content";
 import type { QuizQuestion } from "@/content";
 import { publicQuestion, optionId, quizSubmissionSchema } from "@/lib/assessment-contract";
 import type { AssessmentScope, IssuedAssessment, AssessmentResult, QuizSubmission } from "@/lib/assessment-contract";
@@ -18,15 +18,15 @@ export async function sha256(value: string): Promise<string> {
   const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
   return Array.from(bytes, byte => byte.toString(16).padStart(2,"0")).join("");
 }
-function poolFor(scope: AssessmentScope, targetId: string): QuizQuestion[] {
-  if (scope === "lesson") return getLesson(targetId)?.quiz ?? [];
-  if (scope === "module") return getModule(targetId) ? moduleQuestions(targetId) : [];
-  return targetId === "all" ? LESSONS.flatMap(lesson => lesson.quiz) : [];
+async function poolFor(scope: AssessmentScope, targetId: string): Promise<QuizQuestion[]> {
+  if (scope === "lesson") return (await loadLesson(targetId))?.quiz ?? [];
+  if (scope === "module") return getModule(targetId) ? await moduleQuestions(targetId) : [];
+  return targetId === "all" ? await allQuestions() : [];
 }
 export async function createQuizAttempt(userId: number, scope: AssessmentScope, targetId: string): Promise<IssuedAssessment> {
   const parsed = issueSchema.safeParse({scope,targetId});
   if (!parsed.success) throw new AssessmentError("Unknown assessment.");
-  const pool = poolFor(scope,targetId);
+  const pool = await poolFor(scope,targetId);
   if (!pool.length) throw new AssessmentError("Unknown assessment.");
   const questions = scope === "lesson" ? pool : sampleQuestions(pool,scope === "final" ? FINAL_EXAM_SIZE : MODULE_EXAM_SIZE);
   if (questions.length > 100 || new Set(questions.map(q=>q.id)).size !== questions.length) throw new Error("Invalid curriculum question IDs");
@@ -121,7 +121,7 @@ export async function recordPractice(userId:number,input:unknown):Promise<void> 
   const parsed = practiceSubmissionSchema.safeParse(input);
   if (!parsed.success) throw new AssessmentError("Invalid practice attempt.");
   const {lessonId,code,reportedOutput,hintsUsed} = parsed.data;
-  const exercise = getLesson(lessonId)?.exercise ?? MODULES.flatMap(m=>m.practice?.labs??[]).find(lab=>`practice:${lab.id}`===lessonId);
+  const exercise = (await loadLesson(lessonId))?.exercise ?? MODULES.flatMap(m=>m.practice?.labs??[]).find(lab=>`practice:${lab.id}`===lessonId);
   if (!exercise) throw new AssessmentError("Unknown coding exercise.");
   // Output comparison is feedback only: browser output can be forged. Never award verified mastery or execution XP.
   const completed = exercise.expectedOutput !== undefined && reportedOutput.trim() === exercise.expectedOutput.trim();
@@ -136,8 +136,8 @@ type ReviewRow={id:number;lesson_id:string;question_id:string|null;question_inde
 export type DueReviewCard = {id:number;lessonId:string;questionId:string;revision:number;curriculumRevision:string;question:ReturnType<typeof publicQuestion>};
 let revisionMap: Promise<string> | undefined;
 function currentRevisionMap(): Promise<string> {
-  revisionMap ??= Promise.all(LESSONS.map(async lesson => [lesson.id, await sha256(JSON.stringify(lesson.quiz))] as const))
-    .then(entries => JSON.stringify(Object.fromEntries(entries)));
+  // Digests are precomputed by script/content.mjs, so no lesson body is loaded here.
+  revisionMap ??= Promise.resolve(JSON.stringify(Object.fromEntries(LESSONS.map(lesson => [lesson.id, lesson.quizRevision]))));
   return revisionMap;
 }
 /** Retired/positional and changed curriculum rows remain historical, never due. */
@@ -155,19 +155,21 @@ export async function dueAssessmentReviews(userId:number):Promise<DueReviewCard[
   const rows=await rawAll<ReviewRow>(`SELECT r.* FROM review_items r
     JOIN json_each(?) curriculum ON curriculum.key=r.lesson_id AND curriculum.value=r.curriculum_revision
     WHERE r.user_id=? AND r.due_at<=? AND r.question_id IS NOT NULL ORDER BY r.due_at LIMIT 20`,await currentRevisionMap(),userId,Date.now());
-  return rows.flatMap(row=>{
-    const question=getLesson(row.lesson_id)?.quiz.find(q=>q.id===row.question_id);
+  const cards=await Promise.all(rows.map(async row=>{
+    const question=(await loadLesson(row.lesson_id))?.quiz.find(q=>q.id===row.question_id);
     return question&&row.curriculum_revision ? [{id:row.id,lessonId:row.lesson_id,questionId:question.id,revision:row.revision,curriculumRevision:row.curriculum_revision,question:publicQuestion(question)}] : [];
-  });
+  }));
+  return cards.flat();
 }
 /** Maps each question id to its owning lesson and position within that quiz. */
 async function questionOwners(): Promise<Map<string,{lessonId:string;questionIndex:number;revision:string}>> {
   const revisions = JSON.parse(await currentRevisionMap()) as Record<string,string>;
   const owners = new Map<string,{lessonId:string;questionIndex:number;revision:string}>();
-  for (const lesson of LESSONS) {
-    const revision = revisions[lesson.id];
+  for (const meta of LESSONS) {
+    const revision = revisions[meta.id];
     if (!revision) continue;
-    lesson.quiz.forEach((question, questionIndex) => owners.set(question.id, { lessonId: lesson.id, questionIndex, revision }));
+    const lesson = await loadLesson(meta.id);
+    lesson?.quiz.forEach((question, questionIndex) => owners.set(question.id, { lessonId: meta.id, questionIndex, revision }));
   }
   return owners;
 }
@@ -205,7 +207,7 @@ export const reviewSubmissionSchema=z.object({id:z.number().int().positive(),que
   const value=parsed.data,stamp=Date.now();
   const row=await rawGet<ReviewRow>("SELECT * FROM review_items WHERE id=? AND user_id=?",value.id,userId);
   if(!row||row.due_at>stamp||row.revision!==value.revision||row.question_id!==value.questionId||row.curriculum_revision!==value.curriculumRevision) throw new AssessmentError("This review changed or is no longer due. Refresh the page.");
-  const lesson=getLesson(row.lesson_id),question=lesson?.quiz.find(q=>q.id===value.questionId);
+  const lesson=await loadLesson(row.lesson_id),question=lesson?.quiz.find(q=>q.id===value.questionId);
   if(!lesson||!question||await sha256(JSON.stringify(lesson.quiz))!==value.curriculumRevision) throw new AssessmentError("This question changed. Retake the lesson quiz.");
   const chosen=question.options.findIndex((_,i)=>optionId(question.id,i)===value.chosenOptionId);
   if(chosen<0) throw new AssessmentError("Invalid answer option.");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LESSONS } from "../src/content";
+import { FULL_LESSONS as LESSONS } from "./helpers/lessons";
 import { XP } from "../src/lib/scoring";
 import { renderQuizOptionText } from "../src/components/quiz";
 import fs from "node:fs";

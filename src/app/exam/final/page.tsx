@@ -4,7 +4,7 @@ import { Award } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
 import { QuizRunner } from "@/components/quiz-runner";
 import { ButtonLink } from "@/components/ui";
-import { FINAL_EXAM_SIZE, LESSONS, MODULES, exerciseIdsForModule, sampleQuestions } from "@/content";
+import { FINAL_EXAM_SIZE, MODULES, allQuestions, exerciseIdsForModule, sampleQuestions } from "@/content";
 import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
 
@@ -69,7 +69,7 @@ export default async function FinalExamPage() {
   }
 
   const questions = sampleQuestions(
-    LESSONS.flatMap((lesson) => lesson.quiz),
+    await allQuestions(),
     FINAL_EXAM_SIZE,
   );
   return (

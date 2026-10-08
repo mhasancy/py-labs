@@ -56,7 +56,7 @@ describe("answer-key boundary for guest pages", { timeout: 30_000 }, () => {
   );
 
   it("reveals one flashcard answer on request and rejects unknown cards", async () => {
-    const { LESSONS } = await import("@/content");
+    const { FULL_LESSONS: LESSONS } = await import("../helpers/lessons");
     const question = LESSONS[0].quiz[0];
     const rateLimit = await import("@/lib/rate-limit");
     const spy = vi.spyOn(rateLimit, "enforceRateLimit").mockResolvedValue(true);

@@ -1,7 +1,7 @@
 /** Server-only learning data access. See docs/ARCHITECTURE.md for consistency boundaries. */
 import "server-only";
 import { getDb, rawGet, rawRun, rawAll, rawBatch } from "@/db/client";
-import { activity, notes, bookmarks, achievements } from "@/db/schema";
+import { notes, bookmarks, achievements } from "@/db/schema";
 import type { QuizAttempt } from "@/lib/scoring";
 import { and, eq, desc } from "drizzle-orm";
 import { assessmentReviewStats } from "@/lib/assessment";
@@ -27,13 +27,7 @@ const moduleIdForLesson = (lessonId: string): string =>
 
 /* --------------------------------------------------------------- activity */
 
-export async function logActivity(
-  userId: number | null,
-  kind: string,
-  detail = "",
-): Promise<void> {
-  await (await getDb()).insert(activity).values({ userId, kind, detail, createdAt: now() }).run();
-}
+export { logActivity } from "./activity";
 
 /* --------------------------------------------------------------- progress */
 

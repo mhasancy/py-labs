@@ -61,6 +61,12 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `adminUpdateUserName` | `(userId,firstName,lastName)`: normalized full name 2–80 characters. `{ok,message,name?}` |
 | `adminToggleForceNameChange` | `(userId,force:boolean)`: sets the learner's force-name-change flag. `{ok,message,forced}` |
 
+### src/app/actions/sign-out.ts
+
+| Action | Arguments |
+|---|---|
+| `signOut` | `()`: lean copy used by the shared nav; `auth.ts` `signOut` delegates to it |
+
 ### src/app/actions/auth.ts
 
 | Action | Arguments |

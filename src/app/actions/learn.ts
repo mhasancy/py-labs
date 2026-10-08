@@ -24,10 +24,10 @@ import { setDailyGoal } from "@/db/queries/users";
 import type { BookmarkKind } from "@/db/queries/learning";
 import { currentUser } from "@/lib/session";
 import {
+  findQuestion,
   getLesson,
-  LESSONS,
+  loadLesson,
   moduleForLesson,
-  type QuizQuestion,
 } from "@/content";
 import {
   awardOneTimeReward,
@@ -121,7 +121,7 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
     // ignored, and hint/solution reveals recorded by the server still apply.
     await recordPractice(me.id, input);
     const difficulty = exerciseDifficulty(raw.lessonId);
-    const exercise = findExercise(raw.lessonId);
+    const exercise = await findExercise(raw.lessonId);
     const passed = Boolean(exercise && exercise.expectedOutput !== undefined && raw.reportedOutput?.trim() === exercise.expectedOutput.trim());
 
     const xpResult = await recordExerciseAttempt(me.id, {
@@ -165,7 +165,7 @@ export async function revealExerciseHint(
   if (!me) return { ok: false, message: "Sign in to view exercise hints." };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
   const id = exerciseIdSchema.safeParse(exerciseId);
-  const exercise = id.success ? findExercise(id.data) : undefined;
+  const exercise = id.success ? await findExercise(id.data) : undefined;
   const position = z.number().int().min(0).max(9).safeParse(index);
   if (!id.success || !exercise || !position.success || position.data >= exercise.hints.length) {
     return { ok: false, message: "Unknown hint." };
@@ -182,19 +182,12 @@ export async function revealExerciseSolution(
   if (!me) return { ok: false, message: "Sign in to reveal solutions." };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
   const id = exerciseIdSchema.safeParse(exerciseId);
-  const exercise = id.success ? findExercise(id.data) : undefined;
+  const exercise = id.success ? await findExercise(id.data) : undefined;
   if (!id.success || !exercise) return { ok: false, message: "Unknown exercise." };
   await recordExerciseSolutionReveal(me.id, id.data);
   return { ok: true, data: { solution: exercise.solution } };
 }
 
-const questionsById = new Map<string, QuizQuestion>();
-function findQuizQuestion(questionId: string): QuizQuestion | undefined {
-  if (questionsById.size === 0) {
-    for (const lesson of LESSONS) for (const question of lesson.quiz) questionsById.set(question.id, question);
-  }
-  return questionsById.get(questionId);
-}
 
 /**
  * Reveals one flashcard's answer when it is flipped. Answer keys are never
@@ -210,7 +203,7 @@ export async function revealFlashcardAnswer(
   if (!await enforceRateLimit("flashcards", me ? String(me.id) : undefined)) {
     return { ok: false, message: "Too many cards flipped. Please try again later." };
   }
-  const question = findQuizQuestion(parsed.data);
+  const question = await findQuestion(parsed.data);
   if (!question) return { ok: false, message: "Unknown card." };
   return { ok: true, data: { answer: question.options[question.answer], explain: question.explain } };
 }
@@ -220,11 +213,11 @@ export async function revealFlashcardAnswer(
  * Blocks gives each runnable code block. Only an ID naming a real runnable
  * block may earn it; otherwise every invented string would be a fresh award.
  */
-function isWorkedExampleId(id: unknown): id is string {
+async function isWorkedExampleId(id: unknown): Promise<boolean> {
   if (typeof id !== "string" || id.length > 300) return false;
   const hash = id.indexOf("#");
   if (hash < 1) return false;
-  const lesson = getLesson(id.slice(0, hash));
+  const lesson = await loadLesson(id.slice(0, hash));
   const key = id.slice(hash + 1);
   return Boolean(lesson?.blocks.some((block, index) =>
     block.type === "code" && block.runnable !== false && String(block.caption ?? index) === key));
@@ -240,7 +233,7 @@ export async function submitWorkedExample(input: {
 }): Promise<ActionResult<{ awarded: boolean; xpAwarded: number }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
-  if (!isWorkedExampleId(input?.lessonId)) return { ok: false, message: "Unknown example." };
+  if (!await isWorkedExampleId(input?.lessonId)) return { ok: false, message: "Unknown example." };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
   const res = await recordWorkedExampleRun(me.id, input);
   if (res.awarded) {
