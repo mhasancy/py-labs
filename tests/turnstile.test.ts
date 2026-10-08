@@ -81,3 +81,18 @@ describe("Turnstile gate", () => {
     expect(on.match(/script-src [^;]*/)![0]).not.toContain("unsafe-");
   });
 });
+
+describe("Turnstile CSP reaches pages visitors navigate from", () => {
+  it("allows the challenge origin on non-auth pages while a site key is set (client navigation keeps the first page's CSP)", async () => {
+    const { NextRequest } = await import("next/server");
+    const { middleware } = await import("../src/middleware");
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://app.example");
+    vi.stubEnv("TURNSTILE_SITE_KEY", KEY);
+    for (const path of ["/", "/course", "/signin"]) {
+      const csp = middleware(new NextRequest(`https://app.example${path}`)).headers.get("content-security-policy") ?? "";
+      expect(csp, path).toContain("frame-src https://challenges.cloudflare.com");
+    }
+    vi.stubEnv("TURNSTILE_SITE_KEY", "");
+    expect(middleware(new NextRequest("https://app.example/")).headers.get("content-security-policy")).not.toContain("challenges.cloudflare.com");
+  });
+});

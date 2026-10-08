@@ -18,8 +18,11 @@ export function middleware(request: NextRequest) {
     embedOrigins: ["/playground", "/reference", "/cheatsheets"].some(path => request.nextUrl.pathname === path || request.nextUrl.pathname.startsWith(`${path}/`))
       ? process.env.PUBLIC_EMBED_ORIGINS : undefined,
     webAnalytics: Boolean(webAnalyticsToken(process.env.CF_WEB_ANALYTICS_TOKEN)),
-    // The challenge frame and script are allowed on the two forms that render it, nowhere else.
-    turnstile: Boolean(turnstileSiteKey()) && ["/signin", "/signup"].includes(request.nextUrl.pathname),
+    // A document keeps the CSP it was first loaded with, and Next navigates client-side. Opening
+    // /signin from any other page therefore runs under THAT page's policy, so the challenge origin
+    // must be allowed everywhere while a site key is configured (restricting it to /signin and
+    // /signup left a blank widget and a dead button for anyone arriving by link).
+    turnstile: Boolean(turnstileSiteKey()),
   });
   const headers = new Headers(request.headers);
   // Ignore user-supplied trace IDs/nonces; establish a fresh request boundary.
