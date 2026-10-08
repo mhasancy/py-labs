@@ -75,6 +75,9 @@ export function AuthForm({
   const widgetBox = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | undefined>(undefined);
   const [verified, setVerified] = useState(!turnstileSiteKey);
+  // Why the check is not usable (script blocked, timeout, widget error). Without this the form shows an empty box and a dead button.
+  const [checkError, setCheckError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   // Explicit render: the script is added once, then one widget lives inside the form so its token is posted with it.
   useEffect(() => {
     if (!turnstileSiteKey) return;
@@ -83,11 +86,23 @@ export function AuthForm({
       if (cancelled || !widgetBox.current || !window.turnstile || widgetId.current) return;
       widgetId.current = window.turnstile.render(widgetBox.current, {
         sitekey: turnstileSiteKey,
-        callback: () => setVerified(true),
+        callback: () => {
+          setVerified(true);
+          setCheckError(null);
+        },
         "expired-callback": () => setVerified(false),
-        "error-callback": () => setVerified(false),
+        "timeout-callback": () => setVerified(false),
+        "error-callback": (code?: unknown) => {
+          setVerified(false);
+          setCheckError(String(code ?? "widget-error"));
+          return true;
+        },
       });
     };
+    // A blocked or slow script never reaches mount(); say so instead of leaving an empty box.
+    const timer = window.setTimeout(() => {
+      if (!widgetId.current) setCheckError("not-loaded");
+    }, 12_000);
     if (window.turnstile) mount();
     else {
       let script = document.querySelector<HTMLScriptElement>(`script[src="${TURNSTILE_SRC}"]`);
@@ -98,13 +113,19 @@ export function AuthForm({
         document.head.appendChild(script);
       }
       script.addEventListener("load", mount);
+      script.addEventListener("error", () => {
+        // A failed tag must not stay in the page, or Retry would wait on it forever.
+        script?.remove();
+        setCheckError("script-blocked");
+      });
     }
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
       if (widgetId.current) window.turnstile?.remove(widgetId.current);
       widgetId.current = undefined;
     };
-  }, [turnstileSiteKey]);
+  }, [turnstileSiteKey, attempt]);
   // A token is single use: after every answer from the server, ask for a fresh one.
   useEffect(() => {
     if (state && widgetId.current) {
@@ -304,6 +325,29 @@ export function AuthForm({
         ) : null}
 
         {turnstileSiteKey ? <div ref={widgetBox} data-testid="turnstile-widget" className="min-h-[65px]" /> : null}
+        {turnstileSiteKey && checkError && !verified ? (
+          <div
+            role="alert"
+            className="space-y-2 rounded-lg border border-warn/35 bg-warn/10 px-3 py-2 text-sm"
+            data-testid="turnstile-error"
+          >
+            <p>
+              The security check could not load, so sign-in is paused. Turn off any ad or tracking blocker for this site, or try
+              another browser{googleEnabled ? ", or continue with Google below" : ""}. (Code: {checkError})
+            </p>
+            <button
+              type="button"
+              className="font-semibold text-primary underline underline-offset-2"
+              onClick={() => {
+                setCheckError(null);
+                if (widgetId.current) window.turnstile?.reset(widgetId.current);
+                else setAttempt((n) => n + 1);
+              }}
+            >
+              Try the check again
+            </button>
+          </div>
+        ) : null}
 
         <Button
           type="submit"
