@@ -69,7 +69,7 @@ Turnstile on sign-in and sign-up is opt-in. With `TURNSTILE_SITE_KEY` empty, the
 
 1. In the Cloudflare dashboard (Turnstile), create one widget per environment for the exact hostnames. Use the "Managed" mode.
 2. Put the public site key in the `TURNSTILE_SITE_KEY` var of that environment in `wrangler.jsonc`. Store the secret with `pnpm exec wrangler secret put TURNSTILE_SECRET_KEY [--env staging]`.
-3. Once a site key is set, a missing secret, a missing token, a network error or a four-second timeout all refuse the attempt (fail closed). The check runs after the per-account rate limit and before any password hashing. The CSP opens `https://challenges.cloudflare.com` for `/signin` and `/signup` only.
+3. Once a site key is set, a missing secret, a missing token, a network error or a four-second timeout all refuse the attempt (fail closed). The check runs after the per-account rate limit and before any password hashing. The CSP opens `https://challenges.cloudflare.com` (frame, connect, script host) on every page while a site key is set, because client-side navigation keeps the policy of the page the visit started on; with no site key the policy is unchanged.
 4. Verify in staging: the widget renders, the submit button stays disabled until it passes, and a replayed or empty token is refused.
 
 Edge rules cost the Worker nothing because they run before it. Create them yourself in the dashboard (Security, WAF, Custom rules); a code change cannot and should not toggle account security settings. Suggested block expression for paths no route serves:

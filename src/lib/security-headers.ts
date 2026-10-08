@@ -25,7 +25,7 @@ export function contentSecurityPolicy(nonce: string, options: {
   appOrigin: string;
   embedOrigins?: string;
   webAnalytics?: boolean;
-  /** Only the sign-in and sign-up pages pass true, and only when a Turnstile site key is configured. */
+  /** True on every page while a Turnstile site key is configured: client-side navigation keeps the first document's policy. */
   turnstile?: boolean;
 }): string {
   if (!/^[A-Za-z0-9+/=_-]{20,128}$/.test(nonce)) throw new Error("Invalid CSP nonce");
