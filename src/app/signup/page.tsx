@@ -6,6 +6,7 @@ import { signUp } from "@/app/actions/auth";
 import { currentUser } from "@/lib/session";
 import { googleEnabled } from "@/lib/google";
 import { safeInternalDestination } from "@/lib/auth-navigation";
+import { turnstileSiteKey } from "@/lib/turnstile";
 
 export const metadata: Metadata = {
   title: "Create your ID",
@@ -35,6 +36,7 @@ export default async function SignUpPage({
             action={signUp}
             next={next}
             googleEnabled={googleEnabled()}
+            turnstileSiteKey={turnstileSiteKey()}
             error={error}
           />
         </div>

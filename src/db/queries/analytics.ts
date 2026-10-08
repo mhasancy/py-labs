@@ -184,6 +184,34 @@ export async function leaderboard(limit = 50): Promise<LeaderboardRow[]> {
   }));
 }
 
+export const LEADERBOARD_REFRESH_MS = 2 * 3_600_000;
+export const LEADERBOARD_TOP = 20;
+let boardSnapshot: { bucket: number; rows: LeaderboardRow[] } | null = null;
+
+/**
+ * Top-20 order and XP are frozen per UTC 2-hour window to skip the ranking sort.
+ * Eligibility and names are re-read on primary for just those rows, so exclusion
+ * and erasure still apply immediately. Snapshot is per isolate; ponytail: windows
+ * can differ slightly between isolates, move it to D1/KV if exact sync matters.
+ */
+export async function leaderboardSnapshot(now = Date.now()) {
+  const bucket = Math.floor(now / LEADERBOARD_REFRESH_MS);
+  if (boardSnapshot?.bucket !== bucket) boardSnapshot = { bucket, rows: await leaderboard(LEADERBOARD_TOP) };
+  const { rows } = boardSnapshot;
+  const live = rows.length
+    ? await rawAll<{ userId: number; name: string }>(
+        `SELECT user_id AS userId, name FROM user_learning_stats WHERE eligible=1 AND xp>0 AND user_id IN (${rows.map(() => "?").join(",")})`,
+        ...rows.map((row) => row.userId))
+    : [];
+  const names = new Map(live.map((row) => [row.userId, row.name] as const));
+  return {
+    rows: rows.filter((row) => names.has(row.userId)).map((row) => ({ ...row, name: names.get(row.userId)! })),
+    updatedAt: bucket * LEADERBOARD_REFRESH_MS,
+    nextRefreshAt: (bucket + 1) * LEADERBOARD_REFRESH_MS,
+    msUntilRefresh: (bucket + 1) * LEADERBOARD_REFRESH_MS - now,
+  };
+}
+
 /** Indexed rank over summaries includes learners beyond the first 1,000 rows. */
 export async function rankForUser(userId: number): Promise<number | null> {
   // Match the primary leaderboard, including immediate exclusion and erasure.

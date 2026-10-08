@@ -25,6 +25,23 @@ Template:
 
 ---
 
+## 2026-10-08 — Cut Free-plan CPU: lazy course content, top-20 leaderboard, Turnstile
+
+- **Agent:** Claude Code (Sonnet 5.5), branch perf/free-plan-cpu
+- **Goal:** Reduce Workers Free-plan 10 ms CPU kills seen in the pylabs-logs tail data (SSR pages, leaderboard, scanner probes), fix the tail-logger retention cron, and add opt-in bot protection on sign-in and sign-up without weakening the CSP or caching rules.
+- **Files changed:**
+  - Cold start: `src/app/actions/sign-out.ts` (new), `actions/auth.ts`, `nav.tsx`, `user-nav-dropdown.tsx`, `account/page.tsx`; `src/db/queries/activity.ts` (new, re-exported by learning.ts), `queries/admin.ts` (lazy import); `src/content/stats.ts` and `stats.json`, `signup-benefits.tsx`, `achievements.ts`.
+  - Content split: `script/content.mjs` now writes a small `src/content/bundle.json` index, one `src/content/lessons/<id>.json` per lesson, `lesson-loaders.ts` and `search-lessons.json`; `src/content/index.ts` adds `LessonMeta`/`LessonBody`, `loadLesson`, `findQuestion`, `allQuestions`, async `moduleQuestions`/`searchContent`; callers in `lib/assessment.ts`, `lib/exercise-projection.ts`, `actions/learn.ts` and the lesson, quiz, module, course, practice, exam, flashcards, quizzes and search pages; tests use `tests/helpers/lessons.ts`; `tests/content-sanitizer.test.ts` scans the index and every lesson file; new `tests/content-split.test.ts`.
+  - Leaderboard and probes: `queries/analytics.ts`, `leaderboard/page.tsx`, `lib/scanner-paths.ts`, `tail-logger/src/index.js`.
+  - Turnstile: `src/lib/turnstile.ts`, `security-headers.ts`, `middleware.ts`, `auth-form.tsx`, `signin/page.tsx`, `signup/page.tsx`, `actions/auth.ts`, `wrangler.jsonc`, `.env.example`, `cloudflare-env.d.ts` (regenerated), `package.json` (test:security list), `tests/turnstile.test.ts`, `docs/CLOUDFLARE_DEPLOYMENT.md`.
+  - API catalog: `openapi.yaml`, `docs/API_REFERENCE.md`.
+- **Rationale:** The shared layout reached the 3.7 MB course bundle through nav, actions/auth and feedback, so every cold start parsed the whole course. Those edges are cut and lesson bodies now load one chunk at a time (confirmed in the emitted `.next/server/chunks`). Quiz revision digests are precomputed at build time and checked equal to the old runtime digest. Leaderboard order and XP are frozen per UTC 2-hour window per isolate, while eligibility and names are re-read on primary so exclusion and erasure stay immediate. Turnstile is opt-in and fails closed once enabled; the CSP opens the challenge origin on /signin and /signup only. Rejected: caching nonce-bearing HTML at the edge (conflicts with AGENTS.md); a nonce-free static auth shell (needs the experimental Next SRI feature and duplicate auth endpoints), deferred until post-deploy numbers justify it.
+- **Risks:** Leaderboard windows can differ slightly between isolates. The tail-logger delete fix is a hypothesis until deployed and observed. Turnstile is untested against the live widget; a mistyped site key or missing secret blocks all password sign-ins and sign-ups (by design, fail closed). The WAF rules and Bot Fight Mode are operator steps and are not applied. Nothing is deployed and no hosted CPU result exists.
+- **Rollback:** `git revert` the branch commits; redeploy the app and, separately, `wrangler deploy` from `tail-logger/`. Turnstile alone can be disabled by emptying `TURNSTILE_SITE_KEY`.
+- **Evidence:** local gates only; not yet recorded in TESTING_EVIDENCE.md.
+
+---
+
 ## 2026-10-03 — Block direct commits to main
 
 - **Agent:** Claude Code (Opus 5.5), branch chore/main-branch-guard

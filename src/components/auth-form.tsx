@@ -10,7 +10,7 @@
  * A fresh document request guarantees the signed-in server layout is rendered
  * instead of leaving a stale anonymous shell after a hydrated action response.
  */
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Loader2, LogIn } from "lucide-react";
 import { Button, buttonClass, Card, Field, Input } from "@/components/ui";
@@ -22,6 +22,18 @@ import {
 import type { AuthActionResult } from "@/lib/scoring";
 
 type Action = (prev: unknown, formData: FormData) => Promise<AuthActionResult>;
+
+type TurnstileApi = {
+  render: (el: HTMLElement, options: Record<string, unknown>) => string;
+  reset: (id?: string) => void;
+  remove: (id?: string) => void;
+};
+declare global {
+  interface Window {
+    turnstile?: TurnstileApi;
+  }
+}
+const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 const ERRORS: Record<string, string> = {
   "google-unconfigured":
@@ -43,12 +55,15 @@ export function AuthForm({
   action,
   next,
   googleEnabled = false,
+  turnstileSiteKey,
   error,
 }: {
   mode: "signin" | "signup";
   action: Action;
   next?: string;
   googleEnabled?: boolean;
+  /** When set, the form shows a Cloudflare Turnstile check and sends its token. */
+  turnstileSiteKey?: string;
   error?: string;
 }) {
   const [state, submit, pending] = useActionState<
@@ -57,6 +72,46 @@ export function AuthForm({
   >(action, null);
   const isSignup = mode === "signup";
   const navigating = state?.ok === true;
+  const widgetBox = useRef<HTMLDivElement>(null);
+  const widgetId = useRef<string | undefined>(undefined);
+  const [verified, setVerified] = useState(!turnstileSiteKey);
+  // Explicit render: the script is added once, then one widget lives inside the form so its token is posted with it.
+  useEffect(() => {
+    if (!turnstileSiteKey) return;
+    let cancelled = false;
+    const mount = () => {
+      if (cancelled || !widgetBox.current || !window.turnstile || widgetId.current) return;
+      widgetId.current = window.turnstile.render(widgetBox.current, {
+        sitekey: turnstileSiteKey,
+        callback: () => setVerified(true),
+        "expired-callback": () => setVerified(false),
+        "error-callback": () => setVerified(false),
+      });
+    };
+    if (window.turnstile) mount();
+    else {
+      let script = document.querySelector<HTMLScriptElement>(`script[src="${TURNSTILE_SRC}"]`);
+      if (!script) {
+        script = document.createElement("script");
+        script.src = TURNSTILE_SRC;
+        script.async = true;
+        document.head.appendChild(script);
+      }
+      script.addEventListener("load", mount);
+    }
+    return () => {
+      cancelled = true;
+      if (widgetId.current) window.turnstile?.remove(widgetId.current);
+      widgetId.current = undefined;
+    };
+  }, [turnstileSiteKey]);
+  // A token is single use: after every answer from the server, ask for a fresh one.
+  useEffect(() => {
+    if (state && widgetId.current) {
+      window.turnstile?.reset(widgetId.current);
+      setVerified(false);
+    }
+  }, [state]);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   // React resets the form after a server action returns, which empties any
@@ -248,11 +303,13 @@ export function AuthForm({
           </p>
         ) : null}
 
+        {turnstileSiteKey ? <div ref={widgetBox} data-testid="turnstile-widget" className="min-h-[65px]" /> : null}
+
         <Button
           type="submit"
           size="lg"
           className="w-full"
-          disabled={pending || navigating}
+          disabled={pending || navigating || !verified}
           data-testid="button-submit-auth"
         >
           {pending || navigating ? (
