@@ -19,9 +19,13 @@ minimumReleaseAgeExclude:
 overrides:
   esbuild: ">=0.25.0"
   # GHSA-g89c-p67h-r497 / GHSA-2jg2-4ch7-h545: miniflare (via wrangler) pinned a
-  # vulnerable sharp. next already resolves the patched 0.35.4; force the same
+  # vulnerable sharp. next already resolves the patched build; force the same
   # patched build for every consumer so `pnpm audit --audit-level=high` passes.
-  sharp@<0.35.4: "0.35.4"
+  sharp@<0.35.5: "0.35.5"
+  # GHSA proxy-addr IPv4-mapped IPv6 trust-subnet spoofing (via express in @opennextjs/aws) and
+  # source-map-js indexed source-map DoS (via tailwind): patched releases, same API.
+  proxy-addr@<2.0.8: "2.0.8"
+  source-map-js@<1.2.2: "1.2.2"
   brace-expansion@<1.1.20: "1.1.21"
   brace-expansion@>=2.0.0 <2.1.6: "2.1.7"
   brace-expansion@>=4.0.0 <5.0.11: "5.0.12"
