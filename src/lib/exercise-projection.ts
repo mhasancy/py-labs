@@ -4,7 +4,7 @@ import "server-only";
  * reference solution or hints; those are revealed through actions that record
  * the XP penalty first, so a learner cannot read them and still claim full XP.
  */
-import { getLesson, MODULES, moduleForLesson, type CodingLab, type Exercise } from "@/content";
+import { getLesson, loadLesson, MODULES, moduleForLesson, type CodingLab, type Exercise } from "@/content";
 import { EXERCISE_BASE_XP, type ExerciseDifficulty } from "@/lib/xp/contracts";
 
 /** What an exercise editor may know before any reveal. */
@@ -17,12 +17,12 @@ export type ClientExercise = Pick<Exercise, "prompt" | "starter" | "expectedOutp
 const PRACTICE_PREFIX = "practice:";
 
 /** Resolves a lesson exercise or a `practice:<labId>` module lab. */
-export function findExercise(exerciseId: string): Exercise | undefined {
+export async function findExercise(exerciseId: string): Promise<Exercise | undefined> {
   if (exerciseId.startsWith(PRACTICE_PREFIX)) {
     const labId = exerciseId.slice(PRACTICE_PREFIX.length);
     return MODULES.flatMap((courseModule) => courseModule.practice?.labs ?? []).find((lab) => lab.id === labId);
   }
-  return getLesson(exerciseId)?.exercise;
+  return (await loadLesson(exerciseId))?.exercise;
 }
 
 /** The module that owns a `practice:<labId>` lab; undefined for a lesson exercise. */

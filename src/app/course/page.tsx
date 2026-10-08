@@ -82,7 +82,7 @@ export default async function CoursePage() {
             0,
           );
           const questions = courseModule.lessons.reduce(
-            (total, lesson) => total + lesson.quiz.length,
+            (total, lesson) => total + lesson.quizCount,
             0,
           );
           const sheet = CHEATSHEETS.find(
@@ -195,7 +195,7 @@ export default async function CoursePage() {
                           <Clock3 size={13} /> {lesson.minutes} min
                         </span>
                         <span className="hidden shrink-0 items-center gap-1 text-xs text-muted-fg md:flex">
-                          <ListChecks size={13} /> {lesson.quiz.length}
+                          <ListChecks size={13} /> {lesson.quizCount}
                         </span>
                       </Link>
                     </li>

@@ -23,7 +23,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { Button, ButtonLink, Card, PageHeader } from "@/components/ui";
-import { signOut } from "@/app/actions/auth";
+import { signOut } from "@/app/actions/sign-out";
 import { ChangePasswordForm } from "@/components/change-password-form";
 import { DeleteAccountForm } from "@/components/delete-account-form";
 import { PhoneForm } from "@/components/phone-form";

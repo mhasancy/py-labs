@@ -6,7 +6,7 @@
  * everything, and insert only what is missing. No badge has its own bespoke
  * event plumbing, which is what keeps this list cheap to extend.
  */
-import { STATS } from "@/content";
+import { STATS } from "@/content/stats";
 
 export type AchievementStats = {
   lessonsCompleted: number;

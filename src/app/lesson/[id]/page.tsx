@@ -23,6 +23,7 @@ import {
   LESSONS,
   MODULES,
   getLesson,
+  loadLesson,
   moduleForLesson,
   nextLesson,
   previousLesson,
@@ -129,8 +130,7 @@ export default async function LessonPage({
 }) {
   const { id } = await params;
 
-
-  const lesson = getLesson(id);
+  const lesson = await loadLesson(id);
   const courseModule = lesson ? moduleForLesson(lesson.id) : undefined;
   if (!lesson || !courseModule) notFound();
 

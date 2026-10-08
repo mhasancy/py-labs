@@ -36,7 +36,7 @@ import { UserNavDropdown } from "./user-nav-dropdown";
 import { ThemeToggle } from "./theme-toggle";
 import { SearchTypewriter } from "./search-typewriter";
 import { ButtonLink, buttonClass } from "./ui";
-import { signOut } from "@/app/actions/auth";
+import { signOut } from "@/app/actions/sign-out";
 import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
 import { isPlaceholderEmail } from "@/lib/recovery";

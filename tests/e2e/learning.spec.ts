@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { LESSONS } from "../../src/content";
+import { FULL_LESSONS as LESSONS } from "../helpers/lessons";
 import { GOOD_PASSWORD, signUp, studyLesson, uniqueUsername } from "./helpers";
 
 /**

@@ -82,7 +82,7 @@ export default async function ModuleExamPage({
   }
 
   const questions = sampleQuestions(
-    moduleQuestions(courseModule.id),
+    await moduleQuestions(courseModule.id),
     MODULE_EXAM_SIZE,
   );
 

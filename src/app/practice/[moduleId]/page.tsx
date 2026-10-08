@@ -12,6 +12,7 @@ import { ButtonLink, Card, PageHeader, Progress } from "@/components/ui";
 import {
   exerciseIdsForModule,
   getModule,
+  loadLesson,
   MODULES,
   practiceLabProgressId,
 } from "@/content";
@@ -62,18 +63,23 @@ export default async function PracticeModulePage({
   const { incompleteLessons, incompleteQuizzes, locked } = modulePracticeLock(courseModule, progress, user ? await lessonTimerOffIds(user.id) : []);
   const isPracticeLocked = Boolean(user) && locked;
 
-  const lessonItems: ExerciseCollectionItem[] = courseModule.lessons.flatMap(
-    (lesson, index) =>
-      lesson.exercise
-        ? [
-            {
-              progressId: lesson.id,
-              title: `Lesson ${index + 1}: ${lesson.title}`,
-              exercise: clientExercise(lesson.id, lesson.exercise),
-            },
-          ]
-        : [],
-  );
+  // Only lessons that have an exercise load their body.
+  const lessonItems: ExerciseCollectionItem[] = (
+    await Promise.all(
+      courseModule.lessons.map(async (meta, index) => {
+        const lesson = meta.hasExercise ? await loadLesson(meta.id) : undefined;
+        return lesson?.exercise
+          ? [
+              {
+                progressId: lesson.id,
+                title: `Lesson ${index + 1}: ${lesson.title}`,
+                exercise: clientExercise(lesson.id, lesson.exercise),
+              },
+            ]
+          : [];
+      }),
+    )
+  ).flat();
   const lessonPassed = Object.fromEntries(
     lessonItems.map((item) => [
       item.progressId,

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { getModule } from "../../src/content";
+import { FULL_LESSONS } from "../helpers/lessons";
 import { GOOD_PASSWORD, signUp, studyLesson, uniqueUsername } from "./helpers";
 
 const PYTHON_TIMEOUT = 180_000;
@@ -10,7 +11,8 @@ const PYTHON_TIMEOUT = 180_000;
  * before sign-up, for `studyLesson`.
  */
 async function completeModule(page: Page, moduleId: string): Promise<void> {
-  for (const lesson of getModule(moduleId)!.lessons) {
+  for (const meta of getModule(moduleId)!.lessons) {
+    const lesson = FULL_LESSONS.find((item) => item.id === meta.id)!;
     await page.goto(`/lesson/${lesson.id}`);
     await studyLesson(page);
     await page.goto(`/quiz/${lesson.id}`);

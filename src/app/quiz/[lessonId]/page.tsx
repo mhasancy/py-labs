@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Crumbs } from "@/components/crumbs";
 import { QuizRunner } from "@/components/quiz-runner";
-import { LESSONS, getLesson, moduleForLesson } from "@/content";
+import { LESSONS, getLesson, loadLesson, moduleForLesson } from "@/content";
 import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
 
@@ -32,7 +32,7 @@ export default async function LessonQuizPage({
   params: Promise<{ lessonId: string }>;
 }) {
   const { lessonId } = await params;
-  const lesson = getLesson(lessonId);
+  const lesson = await loadLesson(lessonId);
   const courseModule = lesson ? moduleForLesson(lesson.id) : undefined;
   if (!lesson || !courseModule) notFound();
 

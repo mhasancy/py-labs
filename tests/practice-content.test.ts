@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   exerciseIdsForModule,
   isExerciseProgressId,
-  LESSONS,
   MODULES,
   practiceLabProgressId,
   STATS,
 } from "../src/content";
+import { FULL_LESSONS as LESSONS } from "./helpers/lessons";
 
 describe("interactive practice content", () => {
   it("provides one lesson exercise plus multiple labs in every module", () => {

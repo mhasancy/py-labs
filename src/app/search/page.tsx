@@ -45,7 +45,7 @@ export default async function SearchPage({
     lowerQuery === "my bookmarks" ||
     lowerQuery === "saved items";
 
-  const results = query ? searchContent(query) : [];
+  const results = query ? await searchContent(query) : [];
 
   // If query is specifically about bookmarks, also surface all user bookmarked items
   const extraBookmarkResults: SearchResult[] = [];

@@ -21,7 +21,7 @@ import {
   LogOut,
   ChevronDown,
 } from "lucide-react";
-import { signOut } from "@/app/actions/auth";
+import { signOut } from "@/app/actions/sign-out";
 import { cn } from "@/lib/utils";
 
 export interface UserNavDropdownProps {

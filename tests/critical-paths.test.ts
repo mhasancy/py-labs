@@ -8,7 +8,8 @@ import { NextRequest } from "next/server";
 import { revalidatePath } from "next/cache";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { applyLocalMigrations } from "../script/migrations";
-import { LESSONS, MODULES, exerciseIdsForModule, type QuizQuestion } from "@/content";
+import { MODULES, exerciseIdsForModule, type QuizQuestion } from "@/content";
+import { FULL_LESSONS as LESSONS } from "./helpers/lessons";
 import { optionId } from "@/lib/assessment-contract";
 
 const boundary = vi.hoisted(() => ({

@@ -124,7 +124,7 @@ describe("native D1 integration",()=>{
  it("records the actual application's per-attempt awards atomically on native D1",async()=>{
   const {runWithDatabaseBinding}=await import("@/db/client");
   const {createQuizAttempt,finalizeQuizAttempt}=await import("@/lib/assessment");
-  const {LESSONS}=await import("@/content");
+  const {FULL_LESSONS:LESSONS}=await import("./helpers/lessons");
   const {optionId}=await import("@/lib/assessment-contract");
   await query("INSERT INTO users(id,email,username,name,password_hash,created_at) VALUES(201,'awards@example.invalid','awards','Award Learner','',0)");
   const inserts:{rowsRead:number;changes:number}[]=[];

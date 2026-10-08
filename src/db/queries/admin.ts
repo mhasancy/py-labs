@@ -3,7 +3,6 @@ import "server-only";
 import { rawRun, rawGet, rawAll, getDb } from "@/db/client";
 import { quizAttempts, lessonProgress, files, users, fileShares, exerciseAttempts, activity, sessions, feedback } from "@/db/schema";
 import { eq, desc, and, count } from "drizzle-orm";
-import { MODULES } from "@/content";
 import { invalidateLeaderboardCache, xpForUser, streakForUser, progressSnapshot, dailyGoalProgress, activityHeatmap } from "./analytics";
 import { now, DAY } from "./shared";
 import { getUserById, toAuthUser } from "./users";
@@ -328,6 +327,8 @@ export async function adminLearnerProfile(userId: number) {
 
   const snapshot = await progressSnapshot(userId);
   const storage = await fileStorageSummary(userId);
+  // Lazy: a static import drags the 3.7 MB course bundle into every page that reaches this module (e.g. via feedback).
+  const { MODULES } = await import("@/content");
   const modules = MODULES.map((courseModule) => {
     const done = courseModule.lessons.filter(
       (lesson) => snapshot.lessons[lesson.id]?.completed,

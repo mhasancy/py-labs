@@ -109,7 +109,7 @@ describe("lesson completion XP", () => {
     const timerEvents = (lessonId: string) =>
       (sqlite.prepare("SELECT COUNT(*) AS n FROM user_xp_events WHERE user_id = ? AND source = 'lesson_timer' AND target_id = ?")
         .get(testUser.id, lessonId) as { n: number }).n;
-    const { LESSONS } = await import("@/content");
+    const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
     const lessonId = LESSONS.find((item) => !["what-is-python", "variables-constants"].includes(item.id))!.id;
     const start = xp();
     const first = await learn.touchLesson(lessonId, true);
@@ -132,7 +132,7 @@ describe("exercise XP is server-authoritative", () => {
   const easyLesson = "what-is-python";
   const expectedOutputFor = async (id: string) => {
     const { findExercise } = await import("@/lib/exercise-projection");
-    return findExercise(id)!.expectedOutput!;
+    return (await findExercise(id))!.expectedOutput!;
   };
   const xpEvents = (exerciseId: string) =>
     sqlite.prepare("SELECT amount FROM user_xp_events WHERE user_id = ? AND source = 'exercise' AND target_id = ?")
@@ -157,10 +157,10 @@ describe("exercise XP is server-authoritative", () => {
   it("charges hints recorded by the server even when the client reports none", async () => {
     const { findExercise, clientExercise } = await import("@/lib/exercise-projection");
     const { calculateExerciseAvailableXp } = await import("@/lib/xp/contracts");
-    const { LESSONS } = await import("@/content");
+    const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
     const lesson = LESSONS.find((item) => item.id !== easyLesson && (item.exercise?.hints.length ?? 0) >= 2)!;
     const hint = await learn.revealExerciseHint(lesson.id, 1);
-    expect(hint).toEqual({ ok: true, data: { hint: findExercise(lesson.id)!.hints[1] } });
+    expect(hint).toEqual({ ok: true, data: { hint: (await findExercise(lesson.id))!.hints[1] } });
     expect((await learn.revealExerciseHint(lesson.id, 99)).ok).toBe(false);
     expect((await learn.revealExerciseHint("invented", 0)).ok).toBe(false);
     const result = await learn.submitExercise({
@@ -174,7 +174,7 @@ describe("exercise XP is server-authoritative", () => {
   });
 
   it("awards nothing after a server-recorded solution reveal, whatever the client claims", async () => {
-    const { LESSONS } = await import("@/content");
+    const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
     const lesson = LESSONS.filter((item) => item.exercise && item.id !== easyLesson).at(-1)!;
     const revealed = await learn.revealExerciseSolution(lesson.id);
     expect(revealed).toEqual({ ok: true, data: { solution: lesson.exercise!.solution } });
@@ -190,7 +190,8 @@ describe("exercise XP is server-authoritative", () => {
 
   it("never ships solutions or hint text in the client projection", async () => {
     const { clientExercise, clientLab } = await import("@/lib/exercise-projection");
-    const { LESSONS, MODULES } = await import("@/content");
+    const { MODULES } = await import("@/content");
+    const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
     const lesson = LESSONS.find((item) => item.exercise)!;
     const projected = clientExercise(lesson.id, lesson.exercise!);
     expect(projected).not.toHaveProperty("solution");
@@ -209,7 +210,7 @@ describe("worked-example XP (F005)", () => {
     learn.submitWorkedExample({ lessonId, originalCode: "print(1)", currentCode: "print(2)", output: "2\n" });
 
   it("refuses IDs that do not name a runnable code block of a real lesson", async () => {
-    const { LESSONS } = await import("@/content");
+    const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
     const lesson = LESSONS.find((item) => item.blocks.some((block) => block.type === "code" && block.runnable !== false))!;
     const before = workedCount();
     for (const forged of ["not-a-lesson#0", `${lesson.id}#no-such-block`, lesson.id, "#0", `invented-${Date.now()}`]) {
@@ -220,7 +221,7 @@ describe("worked-example XP (F005)", () => {
   });
 
   it("awards a real worked example once", async () => {
-    const { LESSONS } = await import("@/content");
+    const { FULL_LESSONS: LESSONS } = await import("./helpers/lessons");
     const lesson = LESSONS.find((item) => item.blocks.some((block) => block.type === "code" && block.runnable !== false))!;
     const index = lesson.blocks.findIndex((block) => block.type === "code" && block.runnable !== false);
     const block = lesson.blocks[index] as { caption?: string };

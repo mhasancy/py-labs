@@ -71,7 +71,7 @@ export default async function ModulePage({
     (lesson) => progress.lessons[lesson.id]?.completed,
   ).length;
   const questions = courseModule.lessons.reduce(
-    (total, lesson) => total + lesson.quiz.length,
+    (total, lesson) => total + lesson.quizCount,
     0,
   );
   const minutes = courseModule.lessons.reduce(
@@ -214,7 +214,7 @@ export default async function ModulePage({
                         <Clock3 size={13} /> {lesson.minutes} min
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <ListChecks size={13} /> {lesson.quiz.length} questions
+                        <ListChecks size={13} /> {lesson.quizCount} questions
                       </span>
                     </span>
                   </span>
