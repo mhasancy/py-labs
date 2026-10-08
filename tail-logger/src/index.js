@@ -15,7 +15,9 @@ const worker = {
     if (rows.length) await env.LOGDB.batch(rows);
   },
   async scheduled(_controller, env) {
-    await env.LOGDB.prepare("DELETE FROM req_log WHERE ts < ?").bind(Date.now() - 3 * 864e5).run();
+    // Bounded: one huge DELETE (3 indexes) can exceed D1 limits and then fail every hour, never catching up.
+    await env.LOGDB.prepare("DELETE FROM req_log WHERE rowid IN (SELECT rowid FROM req_log WHERE ts < ? LIMIT 800)")
+      .bind(Date.now() - 3 * 864e5).run();
   },
 };
 

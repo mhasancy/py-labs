@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Award, Crown, Medal } from "lucide-react";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui";
-import { leaderboard } from "@/db/queries/analytics";
+import { LEADERBOARD_TOP, leaderboardSnapshot, rankForUser } from "@/db/queries/analytics";
 import { currentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -14,13 +14,24 @@ const iconFor = (position: number) =>
 /** "1 lesson" reads better than "1 lessons" on the podium cards. */
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
+/** "1 h 23 min" / "45 min"; never below 1 min. */
+function untilLabel(ms: number) {
+  const minutes = Math.max(1, Math.ceil(ms / 60_000));
+  return minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`;
+}
+const utcClock = (ms: number) => `${new Date(ms).toISOString().slice(11, 16)} UTC`;
+
 export default async function LeaderboardPage() {
   const user = await currentUser();
-  const rows = (await leaderboard()).map((row, index) => ({
+  const board = await leaderboardSnapshot();
+  const rows = board.rows.map((row, index) => ({
     ...row,
     position: index + 1,
     isYou: row.userId === user?.id,
   }));
+  const refreshNote = `Top ${LEADERBOARD_TOP}, refreshed every 2 hours. Last updated ${utcClock(board.updatedAt)}; next refresh in ${untilLabel(board.msUntilRefresh)} (${utcClock(board.nextRefreshAt)}).`;
+  // Outside the top 20 a learner would otherwise never see their own standing.
+  const yourRank = user && !rows.some((row) => row.isYou) ? await rankForUser(user.id) : null;
 
   if (!rows.length)
     return (
@@ -44,6 +55,10 @@ export default async function LeaderboardPage() {
         title="Leaderboard"
         lead="Ranked by XP, then lessons completed and learner name."
       />
+      <p className="text-sm text-muted-fg" data-testid="leaderboard-refresh-note">
+        {refreshNote}
+        {yourRank ? ` Your current rank: #${yourRank.toLocaleString()}.` : ""}
+      </p>
 
       <section className="grid gap-4 sm:grid-cols-3" aria-label="Top learners">
         {rows.slice(0, 3).map((row) => {

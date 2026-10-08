@@ -12,7 +12,9 @@
  */
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { verifyTurnstile } from "@/lib/turnstile";
+import { signOut as leanSignOut } from "./sign-out";
 import { eraseOwnAccount } from "@/lib/account-erasure";
 import { errorCode, logEvent } from "@/lib/observability";
 import { normalizeDisplayName } from "@/lib/names";
@@ -65,7 +67,7 @@ import {
 import { deleteOtherSessionsForUser } from "@/db/queries/sessions";
 import {
   logActivity,
-} from "@/db/queries/learning";
+} from "@/db/queries/activity";
 import {
   hashPassword,
   passwordHashNeedsUpgrade,
@@ -135,11 +137,19 @@ export async function deleteAccount(_previous: unknown, formData: FormData): Pro
  * New accounts are always learners — only ADMIN_EMAIL may hold the admin role,
  * and that account is provisioned by the seed script or Google linking.
  */
+const TURNSTILE_FAILED: AuthActionResult = { ok: false, message: "Please complete the verification check and try again." };
+/** Bot check; a no-op unless a Turnstile site key is configured. Runs after the cheap rate limit, before any hashing. */
+async function turnstilePassed(formData: FormData): Promise<boolean> {
+  const ip = (await headers()).get("cf-connecting-ip") ?? undefined;
+  return verifyTurnstile(formData.get("cf-turnstile-response"), ip);
+}
+
 export async function signUp(
   _prev: unknown,
   formData: FormData,
 ): Promise<AuthActionResult> {
   if (!await enforceRateLimit("signup", String(formData.get("username") ?? ""))) return { ok: false, message: "Please wait before trying again." };
+  if (!await turnstilePassed(formData)) return TURNSTILE_FAILED;
   try {
     const parsed = signupSchema.safeParse({
       username: formData.get("username"),
@@ -214,6 +224,7 @@ export async function signIn(
     // Keyed on the resolved account, so aliases share one budget. Checked
     // before the password hash is computed.
     if (!await enforceRateLimit("login", accountRateKey(user, parsed.data.identity))) return { ok: false, message: "Please wait before trying again." };
+    if (!await turnstilePassed(formData)) return TURNSTILE_FAILED;
     // One message for both branches: revealing whether an identifier exists
     // would let anyone probe which usernames are registered.
     if (
@@ -272,12 +283,9 @@ export async function signIn(
   }
 }
 
+/** Implementation is in ./sign-out so the shared nav does not import this module. */
 export async function signOut(): Promise<void> {
-  const store = await cookies();
-  store.delete("pylabs_require_password_upgrade");
-  await endSession();
-  revalidatePath("/", "layout");
-  redirect("/");
+  await leanSignOut();
 }
 
 export async function changePassword(

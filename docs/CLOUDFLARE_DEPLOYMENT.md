@@ -63,6 +63,23 @@ pnpm exec wrangler secret put HEALTH_CHECK_TOKEN --env staging
 
 Use separate production secrets and provider callback configurations. Never paste secret values into commands/history, docs, CI logs or screenshots. Validate the 600,000-round password target with `pnpm password:probe` and a hosted CPU rehearsal before setting the matching `PBKDF2_VALIDATED_ITERATIONS`. Review [CREDENTIAL_ROTATION.md](CREDENTIAL_ROTATION.md) for emergency rotation and session revocation.
 
+### Bot protection: Turnstile and edge rules (operator steps)
+
+Turnstile on sign-in and sign-up is opt-in. With `TURNSTILE_SITE_KEY` empty, the gate is off and the pages are unchanged.
+
+1. In the Cloudflare dashboard (Turnstile), create one widget per environment for the exact hostnames. Use the "Managed" mode.
+2. Put the public site key in the `TURNSTILE_SITE_KEY` var of that environment in `wrangler.jsonc`. Store the secret with `pnpm exec wrangler secret put TURNSTILE_SECRET_KEY [--env staging]`.
+3. Once a site key is set, a missing secret, a missing token, a network error or a four-second timeout all refuse the attempt (fail closed). The check runs after the per-account rate limit and before any password hashing. The CSP opens `https://challenges.cloudflare.com` for `/signin` and `/signup` only.
+4. Verify in staging: the widget renders, the submit button stays disabled until it passes, and a replayed or empty token is refused.
+
+Edge rules cost the Worker nothing because they run before it. Create them yourself in the dashboard (Security, WAF, Custom rules); a code change cannot and should not toggle account security settings. Suggested block expression for paths no route serves:
+
+```
+(http.request.uri.path in {"/console" "/account/login" "/admin/login" "/v1/graphql"}) or (http.request.uri.path contains "/.env") or (http.request.uri.path contains "/.git/") or (http.request.uri.path contains "wp-login") or (http.request.uri.path contains ".php")
+```
+
+Optionally turn on Bot Fight Mode (Security, Bots). It can challenge legitimate automation such as monitors and the E2E suite, so exempt those first. Record what was enabled in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) only after observing it.
+
 ## Staging deployment and acceptance
 
 Take/rehearse consistent database and R2 recovery records. Apply migrations explicitly (`pnpm db:migrate:d1:staging`); deployment does not imply schema application. `script/deploy.mjs` now refuses to deploy when `wrangler d1 migrations list` reports unapplied migrations for the target, or when tracked files are uncommitted. Every app route other than `NEXT_PUBLIC_APP_URL` must be listed in `ALIAS_HOSTS`; middleware sends those hosts to the canonical origin with a 308, because uploads and telemetry accept only that origin (production: `mahadi.net` → `pylabs.mahadi.net`). The production runner serves only `runner.mahadi.net` (`workers_dev: false`) and allows only `https://pylabs.mahadi.net`; the preflight rejects a configuration that breaks either rule. For a legacy database reconcile real bucket inventory and billing before unpausing storage. Deploy the independent runner, then the matching application (`pnpm runner:deploy:staging`, `pnpm deploy:cf:staging`). These commands change hosted resources and require the operator's provisioned account/environment.
