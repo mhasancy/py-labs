@@ -28,11 +28,26 @@ describe("Free Plan CPU Budget & Route Protection (10ms limit)", () => {
       "/v1/graphql",
       "/console",
       "/.env",
+      "/api",
+      "/api/auth",
+      "/api/auth/session",
+      "/auth/login",
+      "/admin/login",
+      "/account/login",
+      "/auth",
+      "/app",
       "/api/proc/self/environ",
       "/api/config",
       "/@fs/app/.env.local",
       "/__vite_rsc_findSourceMapURL",
       "/dist/manifest.json",
+      "/docker-compose.yml",
+      "/serverless.yml",
+      "/terraform.tfstate",
+      "/keys/service-account.json",
+      "/firebase.json",
+      "/inngest",
+      "/elmah.axd",
     ];
 
     it.each(productionCpuExceededProbes)(
@@ -84,7 +99,7 @@ describe("Free Plan CPU Budget & Route Protection (10ms limit)", () => {
       expect(existsSync(resolve(publicDir, "icon.svg"))).toBe(true);
     });
 
-    it("redirects legacy auth aliases (/login, /sign-in, /register) at the edge in <0.5ms", async () => {
+    it("redirects legacy auth aliases (/login, /sign-in, /register, /forgot-password, /reset-password) at the edge in <0.5ms", async () => {
       const { middleware } = await import("@/middleware");
       const { NextRequest } = await import("next/server");
 
@@ -97,6 +112,16 @@ describe("Free Plan CPU Budget & Route Protection (10ms limit)", () => {
       const resRegister = middleware(reqRegister);
       expect(resRegister.status).toBe(308);
       expect(resRegister.headers.get("location")).toBe("https://pylabs.mahadi.net/signup");
+
+      const reqForgot = new NextRequest("https://pylabs.mahadi.net/forgot-password");
+      const resForgot = middleware(reqForgot);
+      expect(resForgot.status).toBe(308);
+      expect(resForgot.headers.get("location")).toBe("https://pylabs.mahadi.net/forgot");
+
+      const reqReset = new NextRequest("https://pylabs.mahadi.net/reset-password");
+      const resReset = middleware(reqReset);
+      expect(resReset.status).toBe(308);
+      expect(resReset.headers.get("location")).toBe("https://pylabs.mahadi.net/forgot");
     });
 
     it("performs 100 curriculum and reference metadata lookups in <5ms CPU", async () => {

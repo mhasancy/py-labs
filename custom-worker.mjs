@@ -18,6 +18,22 @@ const worker = {
     const { pathname } = new URL(request.url);
     // Scanner probes never reach Next: a cold Next start alone can exceed the free-plan CPU limit.
     if (isScannerPath(pathname)) return new Response("Not found", { status: 404, headers: { "cache-control": "private, no-store" } });
+    // Fast-path legacy auth aliases and password recovery at the edge before OpenNext loads
+    if (pathname === "/login" || pathname === "/sign-in") {
+      const dest = new URL("/signin", request.url);
+      dest.search = new URL(request.url).search;
+      return Response.redirect(dest.toString(), 308);
+    }
+    if (pathname === "/register") {
+      const dest = new URL("/signup", request.url);
+      dest.search = new URL(request.url).search;
+      return Response.redirect(dest.toString(), 308);
+    }
+    if (pathname === "/forgot-password" || pathname === "/reset-password") {
+      const dest = new URL("/forgot", request.url);
+      dest.search = new URL(request.url).search;
+      return Response.redirect(dest.toString(), 308);
+    }
     // Fast-path favicon.ico so it never triggers full Next SSR on cold instances
     if (pathname === "/favicon.ico" && request.method === "GET") {
       return new Response(null, { status: 204, headers: { "cache-control": "public, max-age=86400" } });

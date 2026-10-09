@@ -16,6 +16,9 @@ export function middleware(request: NextRequest) {
   if (pathname === "/register") {
     return NextResponse.redirect(new URL("/signup", request.nextUrl.origin), 308);
   }
+  if (pathname === "/forgot-password" || pathname === "/reset-password") {
+    return NextResponse.redirect(new URL("/forgot", request.nextUrl.origin), 308);
+  }
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24))));
   const policy = contentSecurityPolicy(nonce, {
     development: process.env.NODE_ENV !== "production",

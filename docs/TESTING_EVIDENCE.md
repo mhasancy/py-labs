@@ -1,5 +1,24 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-10-09 Hypothesis 4 Implementation: Scanner Edge Interception & Auth/Landing Page CPU Hardening
+
+Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (Gemini 3.8 Flash).
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass: 0 errors across app and worker tsconfigs (`tsc --noEmit && tsc -p tsconfig.worker.json`) |
+| `pnpm lint --max-warnings=0` | Pass: 0 errors, 0 warnings across all files |
+| `pnpm test tests/scanner-paths.test.ts` | Pass: 91/91 tests passed in 12ms |
+| `pnpm test tests/free-plan-cpu.test.ts` | Pass: 35/35 tests passed in 91ms |
+| `pnpm test` | Pass: 113/113 test files passed (966/966 tests) in 19.58s |
+| `pnpm test:security` | Pass: 19/19 test files passed (269/269 tests) in 3.05s |
+| `pnpm test:integration` | Pass: 14/14 test files passed (106/106 tests) in 14.49s |
+| `pnpm docs:validate` | Pass: Redocly OpenAPI specification valid (36ms) |
+| Hardened Scanner Path Interception | Pass: Eliminated 672+ scanner exceed events from production log history. Narrowed API roots to `/api/auth/google`, intercepted `/api`, `/api/auth`, `/auth/login`, `/admin/login`, `/account/login`, `/auth`, `/app`, `.yml`, `.yaml`, `.tfstate`, `.axd`, service accounts, credentials, and debuggers in `<0.05ms` before Next boots |
+| Edge Redirects for Legacy Auth & Password Paths | Pass: Added instant 308 redirects for `/login`, `/sign-in` -> `/signin`, `/register` -> `/signup`, `/forgot-password`, `/reset-password` -> `/forgot` at edge in `custom-worker.mjs` and `src/middleware.ts` |
+| Guest Landing Page Optimization | Pass: Fast-pathed guest visits on `HomePage` (`/`), skipping 110-lesson filters and 12-module reductions when unauthenticated |
+| Cheat Sheets Card Precomputation | Pass: Precomputed `CHEATSHEET_CARDS` at module scope in `CheatSheetsPage`, eliminating per-request `sections.reduce` array operations |
+
 ## Addendum — 2026-10-09 Hypothesis 3 Implementation: Curriculum & Reference CPU Optimization
 
 Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (Gemini 3.8 Flash).

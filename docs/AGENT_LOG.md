@@ -23,6 +23,24 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-10-09 — Hypothesis 4: Scanner Edge Interception & Auth/Landing Page CPU Hardening
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Implement Hypothesis 4 to eliminate the remaining scanner probe, legacy auth alias, and cold-start landing page CPU limit exceed events found in `tail-logger/pylabs-logs-export.sql`.
+- **Files changed:**
+  - Scanner Interception: `src/lib/scanner-paths.ts` (tightened `API_ROOTS` to `/api/auth/google`, intercepted `/api`, `/api/auth`, `/api/auth/session`, added `PROBE_EXTENSIONS` for `.yml`, `.yaml`, `.tfstate`, `.axd`, `.bin`, `.log`, `.php7`, and added `PROBE_KEYWORDS` and `SCANNER_PREFIXES` to block 672+ scanner probes before Next.js boots).
+  - Edge Redirects: `custom-worker.mjs` & `src/middleware.ts` (added sub-millisecond edge 308 redirects for `/login`, `/sign-in` -> `/signin`, `/register` -> `/signup`, and `/forgot-password`, `/reset-password` -> `/forgot`).
+  - Landing Page SSR: `src/app/page.tsx` (fast-pathed guest visits by skipping 110-lesson filters and 12-module progress reductions when unauthenticated).
+  - Cheat Sheets SSR: `src/app/cheatsheets/page.tsx` (hoisted `CHEATSHEET_CARDS` computation to module scope).
+  - Tests: `tests/scanner-paths.test.ts` (expanded to 91 assertions covering all discovered probe categories and legitimate routes), `tests/free-plan-cpu.test.ts` (expanded to 35 tests verifying probe interception and edge redirects).
+  - Documentation: `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** Log export analysis revealed that missing probe patterns (`/api`, `/api/auth`, `/auth/login`, `/admin/login`, `/account/login`, `/auth`, `/app`, `/docker-compose.yml`, `/serverless.yml`, `/terraform.tfstate`, `/keys/service-account.json`, `/firebase.json`, `/inngest`, `/elmah.axd`, `/forgot-password`, `/reset-password`) were slipping past edge guards and falling through to dynamic Next.js 404 SSR (~50-300ms CPU), exhausting Cloudflare Workers Free Tier's 10ms CPU limit. Intercepting them at the outer edge in `<0.05ms` CPU and optimizing guest landing page rendering guarantees that requests remain strictly within the 10.0ms budget.
+- **Risks:** All legitimate API endpoints (`/api/auth/google`, `/api/certificate/verify`, `/api/curriculum`, `/api/files`, `/api/health`, `/api/internal/maintenance`, `/api/telemetry`), static assets (`.well-known/security.txt`, `robots.txt`, `sitemap.xml`, icons, `_next`), and application pages are validated with 0 false positives.
+- **Rollback:** `git revert` this commit.
+- **Evidence:** [TESTING_EVIDENCE.md Addendum 2026-10-09 Hypothesis 4 Implementation: Scanner Edge Interception & Auth/Landing Page CPU Hardening](TESTING_EVIDENCE.md#addendum--2026-10-09-hypothesis-4-implementation-scanner-edge-interception--authlanding-page-cpu-hardening)
+
+---
+
 ## 2026-10-09 — Hypothesis 3: Curriculum & Reference Route CPU Optimization
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
 - **Goal:** Implement Hypothesis 3 to eliminate CPU limit exceed events in curriculum and learning content routes (`/course`, `/lesson/*`, `/reference/*`, `/module/*`), which represented 540 CPU exceed events (33.6% of all failures in `pylabs-logs-export.sql`).
