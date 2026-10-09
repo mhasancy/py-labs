@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-10-03T13:44:53.635800+00:00",
+  "generated_at": "2026-10-09T02:48:19.080230+00:00",
   "nodes": {
     "_serena_project_project_configuration": {
-      "code_fingerprint": "fd873bc0a3991751ad5821d3d3e8d2ec9f343b086ef513ecfbbe60f1b134a1eb",
+      "code_fingerprint": "c281309544c351c768e18c44fd717ef321e7fa8a17947466d736e66ba28a8a5b",
       "label": "Serena Project Configuration",
       "last": "2026-09-28T14:31:14.008944+00:00",
       "provenance": [
@@ -12,13 +12,13 @@
           "q": "who installed serena and why did I need this?"
         }
       ],
-      "score": 0.891561367,
+      "score": 0.784369055,
       "source_file": ".serena/project.yml",
       "status": "tentative",
       "uses": 1
     },
     "_serena_project_typescript_language_server": {
-      "code_fingerprint": "fd873bc0a3991751ad5821d3d3e8d2ec9f343b086ef513ecfbbe60f1b134a1eb",
+      "code_fingerprint": "c281309544c351c768e18c44fd717ef321e7fa8a17947466d736e66ba28a8a5b",
       "label": "TypeScript Language Server",
       "last": "2026-09-28T14:31:14.008944+00:00",
       "provenance": [
@@ -28,13 +28,13 @@
           "q": "who installed serena and why did I need this?"
         }
       ],
-      "score": 0.891561367,
+      "score": 0.784369055,
       "source_file": ".serena/project.yml",
       "status": "tentative",
       "uses": 1
     },
     "_serena_project_workspace_indexing": {
-      "code_fingerprint": "fd873bc0a3991751ad5821d3d3e8d2ec9f343b086ef513ecfbbe60f1b134a1eb",
+      "code_fingerprint": "c281309544c351c768e18c44fd717ef321e7fa8a17947466d736e66ba28a8a5b",
       "label": "Serena Workspace Indexing",
       "last": "2026-09-28T14:31:14.008944+00:00",
       "provenance": [
@@ -44,7 +44,7 @@
           "q": "who installed serena and why did I need this?"
         }
       ],
-      "score": 0.891561367,
+      "score": 0.784369055,
       "source_file": ".serena/project.yml",
       "status": "tentative",
       "uses": 1

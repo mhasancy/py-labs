@@ -5064,9 +5064,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1791472279.8553832,
-    "seen": 1791512286.4325237,
-    "ast_hash": "306e590b77dcab5353682377400c1f12",
+    "mtime": 1791513758.2626066,
+    "seen": 1791513803.0690084,
+    "ast_hash": "0264452e9033cfcb666bf877148a6139",
     "semantic_hash": ""
   },
   "CONVERSION_REPORT.md": {
@@ -5376,9 +5376,9 @@
     "semantic_hash": "b4e83d452512e61cd0e6f016dfb48c79"
   },
   "docs/TESTING_EVIDENCE.md": {
-    "mtime": 1791510629.6062274,
-    "seen": 1791512286.4354734,
-    "ast_hash": "50a954841d5e2d312e13629a223af9ca",
+    "mtime": 1791512314.4955518,
+    "seen": 1791513803.0732722,
+    "ast_hash": "c28a4608d3588cee555a5c9db26bf81c",
     "semantic_hash": ""
   },
   "docs/THIRD_PARTY_EDITOR_ASSETS.md": {
@@ -5838,9 +5838,9 @@
     "semantic_hash": "18087794253dd16d48b804d1f0cfb2b2"
   },
   "docs/AGENT_LOG.md": {
-    "mtime": 1791510639.323046,
-    "seen": 1791512286.4327986,
-    "ast_hash": "ac244792c0948a6310bbb47f30832d7a",
+    "mtime": 1791513775.0650358,
+    "seen": 1791513803.069364,
+    "ast_hash": "4fd61c284075427be790011bb0038ed9",
     "semantic_hash": ""
   },
   "docs/DESIGN_SYSTEM.md": {
@@ -7035,6 +7035,24 @@
     "mtime": 1791508563.277668,
     "seen": 1791512286.4383721,
     "ast_hash": "faeb3bc18c7f04037d34b0397fe60e91",
+    "semantic_hash": ""
+  },
+  "GLOSSARY.md": {
+    "mtime": 1791513135.3591797,
+    "seen": 1791513803.0690706,
+    "ast_hash": "f7fc9de2d97d49cfafa088a5e31cbf2f",
+    "semantic_hash": ""
+  },
+  "docs/agents/domain.md": {
+    "mtime": 1791513745.5224304,
+    "seen": 1791513803.075052,
+    "ast_hash": "00bededcb4486406f018b39e9902c610",
+    "semantic_hash": ""
+  },
+  "docs/agents/issue-tracker.md": {
+    "mtime": 1791513734.7557323,
+    "seen": 1791513803.0750535,
+    "ast_hash": "aaec1d0f81dfdaba25218bff55839463",
     "semantic_hash": ""
   }
 }
