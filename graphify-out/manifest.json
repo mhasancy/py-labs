@@ -1627,8 +1627,8 @@
   },
   "docs/evidence/sbom.all.cdx.json": {
     "mtime": 1790620300.2155354,
-    "seen": 1791523175.4468262,
-    "ast_hash": "",
+    "seen": 1791523845.2767153,
+    "ast_hash": "e46b01edb7a184ab1a6c12bb29e01e31",
     "semantic_hash": ""
   },
   "docs/evidence/sbom.cdx.json": {
@@ -1645,8 +1645,8 @@
   },
   "docs/evidence/v171-accessibility-results.json": {
     "mtime": 1791472279.8774095,
-    "seen": 1791523175.4468298,
-    "ast_hash": "",
+    "seen": 1791523845.276719,
+    "ast_hash": "89f5db1e12cac4095fe21c411c8d7de6",
     "semantic_hash": ""
   },
   "docs/evidence/v171-bundle.json": {
@@ -7057,8 +7057,8 @@
   },
   "src/content/search-lessons.json": {
     "mtime": 1791517795.843549,
-    "seen": 1791523175.4473403,
-    "ast_hash": "",
+    "seen": 1791523845.277247,
+    "ast_hash": "7428a6e24915357e77f250c8e2a1c730",
     "semantic_hash": ""
   },
   "tests/free-plan-cpu.test.ts": {
