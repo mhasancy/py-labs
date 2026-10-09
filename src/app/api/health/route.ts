@@ -36,9 +36,11 @@ const handleGET = async function GET(request: Request): Promise<Response> {
     await rawGet("SELECT 1 FROM daily_activity_stats LIMIT 1");
     await rawGet("SELECT 1 FROM leaderboard_cache LIMIT 1");
     if (process.env.NODE_ENV === "production" && process.env.ALLOW_LOCAL_STORAGE !== "true" && !await resolveR2()) throw new Error("Missing R2");
-    const metrics = await getOperationalMetrics();
-    const storage = await rawGet<{ retainedBytes: number }>("SELECT retained_bytes AS retainedBytes FROM storage_accounts WHERE scope='global'");
-    const cleanup = await rawGet<{ pending: number; failed: number; oldestDue: number | null }>("SELECT COUNT(*) AS pending, COALESCE(SUM(failed),0) AS failed, MIN(next_retry_at) AS oldestDue FROM (SELECT failed,next_retry_at FROM orphan_cleanup_queue WHERE reconciled=0 ORDER BY next_retry_at LIMIT 1000)");
+    const [metrics, storage, cleanup] = await Promise.all([
+      getOperationalMetrics(),
+      rawGet<{ retainedBytes: number }>("SELECT retained_bytes AS retainedBytes FROM storage_accounts WHERE scope='global'"),
+      rawGet<{ pending: number; failed: number; oldestDue: number | null }>("SELECT COUNT(*) AS pending, COALESCE(SUM(failed),0) AS failed, MIN(next_retry_at) AS oldestDue FROM (SELECT failed,next_retry_at FROM orphan_cleanup_queue WHERE reconciled=0 ORDER BY next_retry_at LIMIT 1000)"),
+    ]);
     const serverErrors = metrics.reportsLast15Minutes.find((row) => row.event === "server_error")?.count ?? 0;
     // A burst of failed requests makes the scheduled monitor alert, not just storage trouble.
     const degraded = serverErrors >= SERVER_ERROR_ALERT || (cleanup?.failed ?? 0) > 0 || ((cleanup?.oldestDue ?? Date.now()) < Date.now() - 86_400_000) || (storage?.retainedBytes ?? 0) >= 9_310_000_000;

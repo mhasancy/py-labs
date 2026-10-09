@@ -8,12 +8,17 @@ import {
   Terminal,
   Trophy,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { Badge, ButtonLink, Card, Progress } from "@/components/ui";
 import { Logo } from "@/components/logo";
 import { SignupBenefits } from "@/components/signup-benefits";
 import { CreateIdBenefitsLink } from "@/components/create-id-benefits-link";
-import { CodeRain } from "@/components/code-rain";
 import { TerminalTyping } from "@/components/terminal-typing";
+
+const CodeRain = dynamic(
+  () => import("@/components/code-rain").then((m) => m.CodeRain),
+  { ssr: false }
+);
 import { TypewriterHeading } from "@/components/typewriter-heading";
 import { MODULES, STATS, LESSONS } from "@/content";
 import { currentUser } from "@/lib/session";

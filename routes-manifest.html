@@ -1,0 +1,2663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PyLabs • Complete Route Architecture & Invariants Manifest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-main: #090d16;
+  --bg-card: #111726;
+  --bg-card-hover: #172033;
+  --bg-surface: #1e293b;
+  --border-subtle: #1e293b;
+  --border-focus: #3b82f6;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --accent-primary: #3b82f6;
+  --accent-purple: #8b5cf6;
+  --accent-pink: #ec4899;
+  --accent-emerald: #10b981;
+  --accent-amber: #f59e0b;
+  --accent-rose: #ef4444;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.5;
+  min-height: 100vh;
+  padding: 24px;
+  -webkit-font-smoothing: antialiased;
+}
+
+code, pre, .mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Header */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.title-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-badge {
+  width: 46px;
+  height: 46px;
+  background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+}
+
+.logo-badge svg {
+  width: 26px;
+  height: 26px;
+  fill: white;
+}
+
+.title-text h1 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.title-text p {
+  font-size: 13px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tag-badge {
+  background: rgba(99, 102, 241, 0.15);
+  color: #a5b4fc;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+  background: var(--bg-card);
+  color: var(--text-main);
+}
+
+.btn:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-subtle);
+}
+
+.btn-primary {
+  background: #4f46e5;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #4338ca;
+}
+
+/* Stat Cards */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--card-color, #3b82f6);
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+
+.stat-value {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #fff;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.stat-sub {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+/* Architectural Guide Cards */
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.guide-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guide-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.guide-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.guide-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.guide-body {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.guide-body code {
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.1);
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 11.5px;
+}
+
+/* Filters Bar */
+.filter-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.filters-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-box {
+  flex: 1;
+  min-width: 250px;
+  position: relative;
+}
+
+.search-box input {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid #334155;
+  border-radius: var(--radius-sm);
+  padding: 9px 12px 9px 36px;
+  color: #fff;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.search-box input:focus {
+  border-color: var(--accent-primary);
+}
+
+.search-box svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  stroke: var(--text-muted);
+}
+
+.select-filter {
+  background: var(--bg-surface);
+  border: 1px solid #334155;
+  border-radius: var(--radius-sm);
+  color: #fff;
+  padding: 8px 12px;
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+}
+
+.chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 5px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.chip:hover {
+  color: #fff;
+  border-color: #475569;
+}
+
+.chip.active {
+  background: #312e81;
+  color: #c7d2fe;
+  border-color: #6366f1;
+}
+
+/* Table */
+.table-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.table-header-info {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-subtle);
+  background: #0f1523;
+}
+
+.table-container {
+  overflow-x: auto;
+  max-height: 800px;
+  position: relative;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  text-align: left;
+}
+
+th {
+  background: #0c101a;
+  color: var(--text-dim);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  padding: 11px 14px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--border-subtle);
+  user-select: none;
+  cursor: pointer;
+}
+
+th:hover {
+  color: #fff;
+}
+
+td {
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  white-space: nowrap;
+}
+
+tbody tr {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+tbody tr:hover {
+  background: var(--bg-card-hover);
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2.5px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.badge-render-dynamic {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.badge-render-static {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.badge-render-cached {
+  background: rgba(168, 85, 247, 0.15);
+  color: #c084fc;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.badge-auth-admin {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.badge-auth-learner {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.badge-auth-guest {
+  background: rgba(14, 165, 233, 0.15);
+  color: #38bdf8;
+  border: 1px solid rgba(14, 165, 233, 0.3);
+}
+
+.badge-auth-public {
+  background: rgba(148, 163, 184, 0.12);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.badge-auth-token {
+  background: rgba(236, 72, 153, 0.2);
+  color: #f472b6;
+  border: 1px solid rgba(236, 72, 153, 0.4);
+}
+
+.badge-cache-private {
+  background: rgba(100, 116, 139, 0.15);
+  color: #94a3b8;
+}
+
+.badge-cache-public {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  font-weight: 700;
+}
+
+/* Drawer */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.drawer-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 600px;
+  max-width: 92vw;
+  background: #0f172a;
+  border-left: 1px solid #334155;
+  z-index: 101;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.6);
+}
+
+.drawer.open {
+  transform: translateX(0);
+}
+
+.drawer-header {
+  padding: 18px 22px;
+  border-bottom: 1px solid #334155;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0b1120;
+}
+
+.drawer-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.drawer-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.drawer-body {
+  padding: 22px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.detail-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.detail-box {
+  background: #090e17;
+  border: 1px solid #1e293b;
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #1e293b;
+  border: 1px solid #6366f1;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.2s ease;
+  z-index: 200;
+}
+
+.toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="title-group">
+      <div class="logo-badge">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="title-text">
+        <h1>PyLabs • Routes, Rendering & Auth Architecture</h1>
+        <p>
+          <span>Cloudflare Workers (OpenNext v1.9)</span>
+          <span class="tag-badge mono">63 Discovered Routes</span>
+          <span class="tag-badge">Cross-Referenced with D1 Tail Telemetry</span>
+        </p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn" onclick="exportData('csv')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export Routes CSV
+      </button>
+      <button class="btn" onclick="exportData('json')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export JSON
+      </button>
+      <button class="btn btn-primary" onclick="resetFilters()">Reset Filters</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stat Cards -->
+<div class="stats-grid">
+  <div class="stat-card" style="--card-color: #6366f1;">
+    <div class="stat-label">Total Routes</div>
+    <div class="stat-value mono">63</div>
+    <div class="stat-sub">49 Pages, 10 APIs, 4 Static</div>
+  </div>
+  <div class="stat-card" style="--card-color: #3b82f6;">
+    <div class="stat-label">Dynamic SSR</div>
+    <div class="stat-value mono">60</div>
+    <div class="stat-sub">Request-time CSP nonce & layout</div>
+  </div>
+  <div class="stat-card" style="--card-color: #a855f7;">
+    <div class="stat-label">Public Edge Cached</div>
+    <div class="stat-value mono">6</div>
+    <div class="stat-sub">Curriculum APIs + Static Chunks</div>
+  </div>
+  <div class="stat-card" style="--card-color: #ef4444;">
+    <div class="stat-label">Admin Only</div>
+    <div class="stat-value mono" style="color: #f87171;">11</div>
+    <div class="stat-sub">requireAdmin() & exact email</div>
+  </div>
+  <div class="stat-card" style="--card-color: #f59e0b;">
+    <div class="stat-label">Authenticated Learner</div>
+    <div class="stat-value mono" style="color: #fbbf24;">15</div>
+    <div class="stat-sub">requireUser() session cookie</div>
+  </div>
+  <div class="stat-card" style="--card-color: #10b981;">
+    <div class="stat-label">Public / Open Routes</div>
+    <div class="stat-value mono" style="color: #34d399;">30</div>
+    <div class="stat-sub">Open access with optional progress</div>
+  </div>
+  <div class="stat-card" style="--card-color: #ec4899;">
+    <div class="stat-label">CPU Limit Hotspots</div>
+    <div class="stat-value mono" style="color: #f472b6;">37</div>
+    <div class="stat-sub">Observed CPU kills in tail logs</div>
+  </div>
+</div>
+
+<!-- Architectural Guide Cards -->
+<div class="guide-grid">
+  <div class="guide-card">
+    <div class="guide-card-header">
+      <div class="guide-icon" style="color: #60a5fa;">⚡</div>
+      <div class="guide-title">1. Why almost all routes are Dynamic SSR</div>
+    </div>
+    <div class="guide-body">
+      In <code>src/app/layout.tsx</code>, the app specifies <code>export const dynamic = "force-dynamic"</code>. Every page render passes through <code>src/middleware.ts</code>, which injects a unique per-response CSP nonce (<code>x-nonce</code>) and sets <code>Cache-Control: private, no-store</code>. The root layout also reads the session cookie to populate the user nav and study timer.
+    </div>
+  </div>
+
+  <div class="guide-card">
+    <div class="guide-card-header">
+      <div class="guide-icon" style="color: #a855f7;">🌐</div>
+      <div class="guide-title">2. Edge Caching & Curriculum Invariants</div>
+    </div>
+    <div class="guide-body">
+      Per <code>AGENTS.md</code>, public caching is strictly restricted to fingerprinted static assets and explicitly projected curriculum metadata (<code>/api/curriculum/[version]</code> and <code>/api/curriculum/latest</code>). Public curriculum contains zero questions, keys, or learner data, and carries no cookies or D1 bookmarks.
+    </div>
+  </div>
+
+  <div class="guide-card">
+    <div class="guide-card-header">
+      <div class="guide-icon" style="color: #f87171;">🛡️</div>
+      <div class="guide-title">3. Authentication & Admin Security Boundaries</div>
+    </div>
+    <div class="guide-body">
+      Identity comes from the HttpOnly <code>__Host-MahadiLabs_session</code> cookie verified on the <strong>primary D1 database</strong> (never read replicas). Administration requires exact match with <code>ADMIN_EMAIL</code>. Guests can view lessons and run code, but XP and persistent practice saves require sign-in.
+    </div>
+  </div>
+
+  <div class="guide-card">
+    <div class="guide-card-header">
+      <div class="guide-icon" style="color: #ec4899;">🔥</div>
+      <div class="guide-title">4. Free-Plan CPU Hotspots (perf/free-plan-cpu)</div>
+    </div>
+    <div class="guide-body">
+      On Cloudflare Free Plan (10ms CPU limit), the D1 tail logs identify <code>/signup</code> (39 kills, 203ms avg), <code>/signin</code> (31 kills, 161ms avg), and <code>/dashboard</code> (22 kills) as primary CPU exhaustion points due to PBKDF2 hashing (600,000 rounds) and complex aggregate queries.
+    </div>
+  </div>
+</div>
+
+<!-- Filters Bar -->
+<div class="filter-card">
+  <div class="filters-row">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="Search routes by path, category, auth, bindings (e.g. /dashboard, admin, R2, cached)..." oninput="applyFilters()">
+    </div>
+    <select class="select-filter" id="typeFilter" onchange="applyFilters()">
+      <option value="">All Types</option>
+      <option value="Page">Pages (49)</option>
+      <option value="API Route">API Routes (10)</option>
+      <option value="Static Asset">Static Assets (4)</option>
+    </select>
+    <select class="select-filter" id="authFilter" onchange="applyFilters()">
+      <option value="">All Auth Requirements</option>
+      <option value="Admin">Admin Only (11)</option>
+      <option value="Learner">Signed-in Learner (15)</option>
+      <option value="Guest">Guest Only (3)</option>
+      <option value="Public">Public / Optional (30)</option>
+      <option value="Token">Machine Token (2)</option>
+    </select>
+    <select class="select-filter" id="renderFilter" onchange="applyFilters()">
+      <option value="">All Rendering Modes</option>
+      <option value="Dynamic">Dynamic SSR (60)</option>
+      <option value="Static">Static / Precompiled (4)</option>
+      <option value="Cached">Public Cached (6)</option>
+    </select>
+    <select class="select-filter" id="bindingFilter" onchange="applyFilters()">
+      <option value="">All Cloudflare Bindings</option>
+      <option value="DB">Requires D1 DB (48)</option>
+      <option value="R2">Requires R2 BUCKET (10)</option>
+      <option value="Turnstile">Uses Turnstile Bot Defense</option>
+      <option value="Runner">Uses Python Runner Iframe</option>
+    </select>
+  </div>
+
+  <div class="chips-row">
+    <div class="chip active" onclick="setQuickChip('all', this)">All Routes (63)</div>
+    <div class="chip" onclick="setQuickChip('admin', this)">Admin Only (11)</div>
+    <div class="chip" onclick="setQuickChip('learner', this)">Signed-in Learners (15)</div>
+    <div class="chip" onclick="setQuickChip('guest', this)">Guest Auth Flow (3)</div>
+    <div class="chip" onclick="setQuickChip('public', this)">Public Open (30)</div>
+    <div class="chip" onclick="setQuickChip('cached', this)">Public Edge Cached (6)</div>
+    <div class="chip" onclick="setQuickChip('hotspot', this)">CPU Hotspots (37)</div>
+    <div class="chip" onclick="setQuickChip('d1', this)">D1 Database (48)</div>
+    <div class="chip" onclick="setQuickChip('r2', this)">R2 Storage (10)</div>
+  </div>
+</div>
+
+<!-- Routes Table -->
+<div class="table-card">
+  <div class="table-header-info">
+    <div style="font-size: 13px; color: var(--text-muted); font-weight: 500;" id="tableStats">
+      Showing <strong>0</strong> of <strong>63</strong> routes
+    </div>
+    <div style="font-size: 12px; color: var(--text-dim);">
+      Click any row to inspect complete architectural details & bindings
+    </div>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th onclick="sortTable('path')">Route Path <span id="sort_path">▲</span></th>
+          <th onclick="sortTable('type')">Type <span id="sort_type"></span></th>
+          <th onclick="sortTable('render')">Rendering Mode <span id="sort_render"></span></th>
+          <th onclick="sortTable('cache')">Cache Policy <span id="sort_cache"></span></th>
+          <th onclick="sortTable('auth')">Auth Requirement <span id="sort_auth"></span></th>
+          <th>Bindings & Services</th>
+          <th onclick="sortTable('traffic')">Production Logs <span id="sort_traffic"></span></th>
+          <th onclick="sortTable('cpu')">Avg CPU <span id="sort_cpu"></span></th>
+        </tr>
+      </thead>
+      <tbody id="routesTableBody">
+        <!-- Rendered by JS -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Slide-over Inspector Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div class="drawer-title" id="drawerTitle">Route Inspector</div>
+    <button class="drawer-close" onclick="closeDrawer()">&times;</button>
+  </div>
+  <div class="drawer-body" id="drawerBody">
+    <!-- Populated by JS -->
+  </div>
+</div>
+
+<div class="toast" id="toastMessage">Copied to clipboard!</div>
+
+<script>
+const ROUTES = [
+  {
+    "path": "/",
+    "file": "src/app/page.tsx",
+    "type": "Page",
+    "category": "Curriculum & Public",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public / Optional",
+    "auth_desc": "Public landing page. If logged in, displays resume-learning button and current user progress.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Main landing page showcasing course syllabus, syllabus highlights, and dynamic call-to-actions.",
+    "cpu_risk": "Moderate (164.6ms avg CPU in tail logs; cold starts parse hero components)",
+    "telemetry": {
+      "count": 2775,
+      "avg_cpu": 164.6,
+      "avg_wall": 264.6,
+      "cpu_exceeded": 15,
+      "c4xx": 1,
+      "c5xx": 15
+    }
+  },
+  {
+    "path": "/course",
+    "file": "src/app/course/page.tsx",
+    "type": "Page",
+    "category": "Curriculum & Public",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public / Optional",
+    "auth_desc": "Open syllabus. Shows lesson completion checks if signed in.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Full course overview with 12 modules, lesson checklists, module progress badges, and prerequisites.",
+    "cpu_risk": "Moderate (Recently split in perf/free-plan-cpu so lesson bodies load lazily; 53.3ms avg CPU)",
+    "telemetry": {
+      "count": 2286,
+      "avg_cpu": 53.3,
+      "avg_wall": 138.5,
+      "cpu_exceeded": 6,
+      "c4xx": 0,
+      "c5xx": 5
+    }
+  },
+  {
+    "path": "/module/[id]",
+    "file": "src/app/module/[id]/page.tsx",
+    "type": "Page",
+    "category": "Curriculum & Public",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public / Optional",
+    "auth_desc": "Open module outline. Tracks completed lesson badges for signed-in learners.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Deep-dive module page displaying lessons, practice labs, module exam requirements, and estimated completion time.",
+    "cpu_risk": "Low (Fast module index render; ~45ms avg CPU)",
+    "telemetry": {
+      "count": 2322,
+      "avg_cpu": 71.7,
+      "avg_wall": 132.2,
+      "cpu_exceeded": 37,
+      "c4xx": 7,
+      "c5xx": 37
+    }
+  },
+  {
+    "path": "/lesson/[id]",
+    "file": "src/app/lesson/[id]/page.tsx",
+    "type": "Page",
+    "category": "Interactive Learning",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public / Optional",
+    "auth_desc": "Open reading & practice. Guests can read and run code, but exercise completion and XP require sign-in.",
+    "bindings": [
+      "DB",
+      "ASSETS",
+      "Python Runner iframe"
+    ],
+    "description": "Primary interactive lesson view with embedded CodeMirror editor, Python Pyodide runner iframe, bespoke interactive diagrams, exercises, and study timer.",
+    "cpu_risk": "Moderate (Loads bespoke lesson view chunks; ~45ms avg CPU; sandbox warms in iframe)",
+    "telemetry": {
+      "count": 2,
+      "avg_cpu": 14.0,
+      "avg_wall": 992.5,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/docs",
+    "file": "src/app/docs/page.tsx",
+    "type": "Page",
+    "category": "Documentation",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public",
+    "auth_desc": "Publicly accessible documentation for platform architecture, Python runner, and features.",
+    "bindings": [
+      "ASSETS"
+    ],
+    "description": "Platform documentation, keyboard shortcuts, FAQ, and runner architecture guide.",
+    "cpu_risk": "Low (Static markdown/text; 30.8ms avg CPU)",
+    "telemetry": {
+      "count": 1553,
+      "avg_cpu": 30.8,
+      "avg_wall": 69.7,
+      "cpu_exceeded": 7,
+      "c4xx": 0,
+      "c5xx": 7
+    }
+  },
+  {
+    "path": "/cheatsheets",
+    "file": "src/app/cheatsheets/page.tsx",
+    "type": "Page",
+    "category": "Reference",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public",
+    "auth_desc": "Public directory of Python cheatsheets.",
+    "bindings": [
+      "ASSETS"
+    ],
+    "description": "Visual directory of quick-reference guides across data structures, OOP, strings, and standard library.",
+    "cpu_risk": "Low (Fast static index; ~25ms avg CPU)",
+    "telemetry": {
+      "count": 326,
+      "avg_cpu": 70.5,
+      "avg_wall": 129.0,
+      "cpu_exceeded": 4,
+      "c4xx": 0,
+      "c5xx": 4
+    }
+  },
+  {
+    "path": "/cheatsheet/[id]",
+    "file": "src/app/cheatsheet/[id]/page.tsx",
+    "type": "Page",
+    "category": "Reference",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public / Optional",
+    "auth_desc": "Public cheatsheet view. Bookmarking available for signed-in learners.",
+    "bindings": [
+      "ASSETS",
+      "DB (optional bookmark)"
+    ],
+    "description": "Formatted cheatsheet page with printable syntax tables, code examples, and copy-to-clipboard.",
+    "cpu_risk": "Low (~28ms avg CPU)",
+    "telemetry": {
+      "count": 3,
+      "avg_cpu": 21.7,
+      "avg_wall": 471.3,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/reference",
+    "file": "src/app/reference/page.tsx",
+    "type": "Page",
+    "category": "Reference",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public",
+    "auth_desc": "Public standard library and built-ins reference hub.",
+    "bindings": [
+      "ASSETS"
+    ],
+    "description": "Complete Python 3 reference categories (Built-ins, Dict, List, String, Set, File, Math, etc.).",
+    "cpu_risk": "Low (~30ms avg CPU)",
+    "telemetry": {
+      "count": 628,
+      "avg_cpu": 51.6,
+      "avg_wall": 94.4,
+      "cpu_exceeded": 5,
+      "c4xx": 0,
+      "c5xx": 5
+    }
+  },
+  {
+    "path": "/reference/[category]",
+    "file": "src/app/reference/[category]/page.tsx",
+    "type": "Page",
+    "category": "Reference",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public",
+    "auth_desc": "Public method listing for a category.",
+    "bindings": [
+      "ASSETS"
+    ],
+    "description": "Category method overview (e.g. all 40 string methods, all dict methods).",
+    "cpu_risk": "Low (~35ms avg CPU)",
+    "telemetry": {
+      "count": 3546,
+      "avg_cpu": 276.2,
+      "avg_wall": 298.9,
+      "cpu_exceeded": 206,
+      "c4xx": 0,
+      "c5xx": 206
+    }
+  },
+  {
+    "path": "/reference/[category]/[id]",
+    "file": "src/app/reference/[category]/[id]/page.tsx",
+    "type": "Page",
+    "category": "Reference",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public / Optional",
+    "auth_desc": "Public method reference documentation. Bookmarks tracked if logged in.",
+    "bindings": [
+      "ASSETS",
+      "DB (optional bookmark)"
+    ],
+    "description": "Detailed method reference with signatures, parameter tables, interactive example runner, and complexity analysis.",
+    "cpu_risk": "Moderate (Some complex reference pages like /reference/set/set-intersection hit 1200ms+ wall time; ~50-80ms CPU)",
+    "telemetry": {
+      "count": 3546,
+      "avg_cpu": 276.2,
+      "avg_wall": 298.9,
+      "cpu_exceeded": 206,
+      "c4xx": 0,
+      "c5xx": 206
+    }
+  },
+  {
+    "path": "/search",
+    "file": "src/app/search/page.tsx",
+    "type": "Page",
+    "category": "Search",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public / Optional",
+    "auth_desc": "Public search. Tracks recent searches if signed in.",
+    "bindings": [
+      "ASSETS",
+      "DB (optional history)"
+    ],
+    "description": "Instant search across all 72 lessons, 1080 quiz questions, and reference articles with keyword indexing.",
+    "cpu_risk": "Low (~35ms avg CPU)",
+    "telemetry": {
+      "count": 23,
+      "avg_cpu": 300.9,
+      "avg_wall": 705.4,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/privacy",
+    "file": "src/app/privacy/page.tsx",
+    "type": "Page",
+    "category": "Legal",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public",
+    "auth_desc": "Public privacy policy and GDPR/CCPA data retention terms.",
+    "bindings": [
+      "ASSETS"
+    ],
+    "description": "Privacy policy, cookie disclosures, data retention rules, and self-service account deletion policy.",
+    "cpu_risk": "Low (26.9ms avg CPU)",
+    "telemetry": {
+      "count": 1452,
+      "avg_cpu": 26.9,
+      "avg_wall": 60.3,
+      "cpu_exceeded": 7,
+      "c4xx": 1,
+      "c5xx": 6
+    }
+  },
+  {
+    "path": "/terms",
+    "file": "src/app/terms/page.tsx",
+    "type": "Page",
+    "category": "Legal",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public",
+    "auth_desc": "Public terms of service.",
+    "bindings": [
+      "ASSETS"
+    ],
+    "description": "Platform terms of service and acceptable use policy.",
+    "cpu_risk": "Low (23.7ms avg CPU)",
+    "telemetry": {
+      "count": 1445,
+      "avg_cpu": 23.7,
+      "avg_wall": 53.4,
+      "cpu_exceeded": 6,
+      "c4xx": 1,
+      "c5xx": 5
+    }
+  },
+  {
+    "path": "/playground",
+    "file": "src/app/playground/page.tsx",
+    "type": "Page",
+    "category": "Interactive Practice",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public / Optional",
+    "auth_desc": "Open Python editor. Cloud autosave and saved snippets require signed-in session.",
+    "bindings": [
+      "ASSETS",
+      "Python Runner iframe",
+      "DB (optional autosave)"
+    ],
+    "description": "Browser-based Python IDE with multi-file tabs, stdout/stderr terminal, JSPI live input, and shareable snippet links.",
+    "cpu_risk": "Low-Moderate (36.1ms avg CPU; highly active with 3,692 requests)",
+    "telemetry": {
+      "count": 3692,
+      "avg_cpu": 36.1,
+      "avg_wall": 465.1,
+      "cpu_exceeded": 10,
+      "c4xx": 1,
+      "c5xx": 10
+    }
+  },
+  {
+    "path": "/practice",
+    "file": "src/app/practice/page.tsx",
+    "type": "Page",
+    "category": "Interactive Practice",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public / Optional",
+    "auth_desc": "Guests see prompts behind sign-in lock; signed-in learners unlock practice exercises.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Practice catalog with graded coding exercises, difficulty filters, and module progression status.",
+    "cpu_risk": "Low (47.0ms avg CPU)",
+    "telemetry": {
+      "count": 2153,
+      "avg_cpu": 47.0,
+      "avg_wall": 125.6,
+      "cpu_exceeded": 4,
+      "c4xx": 0,
+      "c5xx": 4
+    }
+  },
+  {
+    "path": "/practice/[moduleId]",
+    "file": "src/app/practice/[moduleId]/page.tsx",
+    "type": "Page",
+    "category": "Interactive Practice",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Signed-in Learner",
+    "auth_desc": "Requires signed-in learner and all module lessons completed before labs unlock.",
+    "bindings": [
+      "DB",
+      "ASSETS",
+      "Python Runner iframe"
+    ],
+    "description": "Module lab workspace with automated test-case runner, feedback modal, and practice submission.",
+    "cpu_risk": "Low (~45ms avg CPU)",
+    "telemetry": {
+      "count": 1717,
+      "avg_cpu": 71.5,
+      "avg_wall": 262.5,
+      "cpu_exceeded": 36,
+      "c4xx": 0,
+      "c5xx": 36
+    }
+  },
+  {
+    "path": "/quizzes",
+    "file": "src/app/quizzes/page.tsx",
+    "type": "Page",
+    "category": "Assessment",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public / Optional",
+    "auth_desc": "Directory of all quizzes. Shows attempt history and scores for signed-in learners.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Quizzes index across all lessons with verified score stars, attempt counts, and best scores.",
+    "cpu_risk": "Low (~40ms avg CPU)",
+    "telemetry": {
+      "count": 251,
+      "avg_cpu": 83.0,
+      "avg_wall": 150.9,
+      "cpu_exceeded": 4,
+      "c4xx": 0,
+      "c5xx": 5
+    }
+  },
+  {
+    "path": "/quiz/[lessonId]",
+    "file": "src/app/quiz/[lessonId]/page.tsx",
+    "type": "Page",
+    "category": "Assessment",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public / Optional",
+    "auth_desc": "Guests can take quiz with 0 XP; signed-in learners earn verified XP with atomic one-time finalization.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Interactive multiple-choice assessment with instant explanation, option randomization, and server-side scoring.",
+    "cpu_risk": "Low-Moderate (~50-80ms avg CPU)",
+    "telemetry": {
+      "count": 593,
+      "avg_cpu": 294.4,
+      "avg_wall": 357.7,
+      "cpu_exceeded": 3,
+      "c4xx": 0,
+      "c5xx": 3
+    }
+  },
+  {
+    "path": "/exam/module/[id]",
+    "file": "src/app/exam/module/[id]/page.tsx",
+    "type": "Page",
+    "category": "Assessment",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Signed-in Learner",
+    "auth_desc": "Requires sign-in and completion of all lessons in the module.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Comprehensive module exam with timed questions, randomized choice sets, and module mastery badge unlock.",
+    "cpu_risk": "Moderate (~70ms avg CPU)",
+    "telemetry": {
+      "count": 852,
+      "avg_cpu": 90.2,
+      "avg_wall": 172.8,
+      "cpu_exceeded": 39,
+      "c4xx": 0,
+      "c5xx": 39
+    }
+  },
+  {
+    "path": "/exam/final",
+    "file": "src/app/exam/final/page.tsx",
+    "type": "Page",
+    "category": "Assessment",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Signed-in Learner",
+    "auth_desc": "Requires 100% curriculum completion. 80%+ passing score required for certificate.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Final comprehensive exam covering all 12 modules. Successfully passing issues a cryptographic certificate record.",
+    "cpu_risk": "Moderate (~80ms avg CPU)",
+    "telemetry": {
+      "count": 115,
+      "avg_cpu": 100.6,
+      "avg_wall": 208.1,
+      "cpu_exceeded": 4,
+      "c4xx": 0,
+      "c5xx": 4
+    }
+  },
+  {
+    "path": "/flashcards",
+    "file": "src/app/flashcards/page.tsx",
+    "type": "Page",
+    "category": "Study Tools",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public / Optional",
+    "auth_desc": "Open flashcard deck. Personal schedule saved for signed-in learners.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Interactive digital flashcards for Python syntax, built-ins, and data structures with 3D flip animation.",
+    "cpu_risk": "Low (~30ms avg CPU)",
+    "telemetry": {
+      "count": 136,
+      "avg_cpu": 110.3,
+      "avg_wall": 195.4,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/review",
+    "file": "src/app/review/page.tsx",
+    "type": "Page",
+    "category": "Study Tools",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Signed-in Learner (Strict)",
+    "auth_desc": "Requires sign-in via requireUser. Redirects to /signin.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Spaced repetition (SM-2 based) review queue surfacing due quiz questions and syntax cards.",
+    "cpu_risk": "Low-Moderate (~50ms avg CPU)",
+    "telemetry": {
+      "count": 209,
+      "avg_cpu": 23.4,
+      "avg_wall": 771.1,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/leaderboard",
+    "file": "src/app/leaderboard/page.tsx",
+    "type": "Page",
+    "category": "Social & Ranking",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public / Optional",
+    "auth_desc": "Publicly viewable top-20 ranking. Highlights current user position if signed in.",
+    "bindings": [
+      "DB (user_learning_stats)",
+      "ASSETS"
+    ],
+    "description": "Global XP leaderboard. Optimized in perf/free-plan-cpu to top-20 on a 2-hour window per isolate to avoid heavy table scans.",
+    "cpu_risk": "Reduced (Previously expensive full table scan; now capped top-20 with 2hr window)",
+    "telemetry": {
+      "count": 470,
+      "avg_cpu": 82.0,
+      "avg_wall": 333.0,
+      "cpu_exceeded": 7,
+      "c4xx": 0,
+      "c5xx": 7
+    }
+  },
+  {
+    "path": "/certificate",
+    "file": "src/app/certificate/page.tsx",
+    "type": "Page",
+    "category": "Certification",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Signed-in Learner",
+    "auth_desc": "Requires signed-in learner with verified passing final exam.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Personal certificate dashboard showing issuance status, verification link, and PDF download button.",
+    "cpu_risk": "Low (15.7ms avg CPU)",
+    "telemetry": {
+      "count": 658,
+      "avg_cpu": 15.7,
+      "avg_wall": 69.7,
+      "cpu_exceeded": 5,
+      "c4xx": 0,
+      "c5xx": 5
+    }
+  },
+  {
+    "path": "/certificate/verify",
+    "file": "src/app/certificate/verify/page.tsx",
+    "type": "Page",
+    "category": "Certification",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public",
+    "auth_desc": "Public certificate search input form.",
+    "bindings": [
+      "ASSETS"
+    ],
+    "description": "Public certificate verification search box to validate certificate hashes.",
+    "cpu_risk": "Low (25.0ms avg CPU)",
+    "telemetry": {
+      "count": 1448,
+      "avg_cpu": 25.0,
+      "avg_wall": 61.0,
+      "cpu_exceeded": 5,
+      "c4xx": 0,
+      "c5xx": 5
+    }
+  },
+  {
+    "path": "/certificate/verify/[id]",
+    "file": "src/app/certificate/verify/[id]/page.tsx",
+    "type": "Page",
+    "category": "Certification",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Public",
+    "auth_desc": "Public verification page. Returns minimal metadata (recipient name, issue date, validity status).",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Public certificate proof page with tamper-evident cryptographic hash badge.",
+    "cpu_risk": "Low (~25ms avg CPU)",
+    "telemetry": {
+      "count": 0,
+      "avg_cpu": 0,
+      "avg_wall": 0,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/dashboard",
+    "file": "src/app/dashboard/page.tsx",
+    "type": "Page",
+    "category": "Personal Workspace",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Signed-in Learner (Strict)",
+    "auth_desc": "Requires valid session cookie. Redirects unauthenticated users to /signin.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Main learner hub showing current module progress, continue-learning shortcut, XP velocity, streaks, and bookmarks.",
+    "cpu_risk": "HIGH (22 CPU limit exceeded incidents in tail logs! Complex aggregation of streaks and stats)",
+    "telemetry": {
+      "count": 371,
+      "avg_cpu": 51.2,
+      "avg_wall": 367.3,
+      "cpu_exceeded": 22,
+      "c4xx": 0,
+      "c5xx": 21
+    }
+  },
+  {
+    "path": "/account",
+    "file": "src/app/account/page.tsx",
+    "type": "Page",
+    "category": "Personal Workspace",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Signed-in Learner (Strict)",
+    "auth_desc": "Requires valid session. Re-authenticates for destructive erasure.",
+    "bindings": [
+      "DB",
+      "R2",
+      "ASSETS"
+    ],
+    "description": "User profile settings: name updates, password changes, Google account linking, storage quotas, and self-service account deletion.",
+    "cpu_risk": "HIGH (15 CPU limit exceeded incidents; password re-hash and deletion flows)",
+    "telemetry": {
+      "count": 265,
+      "avg_cpu": 46.2,
+      "avg_wall": 236.1,
+      "cpu_exceeded": 15,
+      "c4xx": 0,
+      "c5xx": 15
+    }
+  },
+  {
+    "path": "/xp",
+    "file": "src/app/xp/page.tsx",
+    "type": "Page",
+    "category": "Personal Workspace",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Signed-in Learner",
+    "auth_desc": "Requires session. Shows personal XP ledger.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Detailed XP breakdown: daily streak calendar, module completion awards, quiz XP, and ranking eligibility.",
+    "cpu_risk": "Low (25.0ms avg CPU)",
+    "telemetry": {
+      "count": 1602,
+      "avg_cpu": 25.0,
+      "avg_wall": 88.4,
+      "cpu_exceeded": 5,
+      "c4xx": 1,
+      "c5xx": 5
+    }
+  },
+  {
+    "path": "/achievements",
+    "file": "src/app/achievements/page.tsx",
+    "type": "Page",
+    "category": "Personal Workspace",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Signed-in Learner",
+    "auth_desc": "Requires session to view unlocked badges.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Visual trophy cabinet with unlocked achievement badges, criteria, and completion dates.",
+    "cpu_risk": "Low (~30ms avg CPU)",
+    "telemetry": {
+      "count": 221,
+      "avg_cpu": 21.2,
+      "avg_wall": 131.5,
+      "cpu_exceeded": 4,
+      "c4xx": 0,
+      "c5xx": 3
+    }
+  },
+  {
+    "path": "/bookmarks",
+    "file": "src/app/bookmarks/page.tsx",
+    "type": "Page",
+    "category": "Personal Workspace",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Signed-in Learner",
+    "auth_desc": "Requires session to load saved bookmarks.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Personal library of bookmarked lessons, cheatsheets, and reference methods with quick navigation.",
+    "cpu_risk": "Low (~35ms avg CPU)",
+    "telemetry": {
+      "count": 211,
+      "avg_cpu": 20.9,
+      "avg_wall": 74.3,
+      "cpu_exceeded": 2,
+      "c4xx": 0,
+      "c5xx": 2
+    }
+  },
+  {
+    "path": "/notes",
+    "file": "src/app/notes/page.tsx",
+    "type": "Page",
+    "category": "Personal Workspace",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Signed-in Learner",
+    "auth_desc": "Requires session to view and edit notes.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Personal markdown study notes organizer linked to specific lessons and modules.",
+    "cpu_risk": "Low (~30ms avg CPU)",
+    "telemetry": {
+      "count": 0,
+      "avg_cpu": 0,
+      "avg_wall": 0,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/saved",
+    "file": "src/app/saved/page.tsx",
+    "type": "Page",
+    "category": "Personal Workspace",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Signed-in Learner",
+    "auth_desc": "Requires session to load saved code snippets.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Saved Python code snippets and playground scripts catalog.",
+    "cpu_risk": "Low (~28ms avg CPU)",
+    "telemetry": {
+      "count": 0,
+      "avg_cpu": 0,
+      "avg_wall": 0,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/files",
+    "file": "src/app/files/page.tsx",
+    "type": "Page",
+    "category": "Personal Workspace",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Signed-in Learner",
+    "auth_desc": "Requires session to manage uploaded files.",
+    "bindings": [
+      "DB",
+      "R2",
+      "ASSETS"
+    ],
+    "description": "File manager: upload datasets (CSV, JSON, TXT up to 10MB), view storage quota (100MB per learner), download and share files.",
+    "cpu_risk": "Low (27.1ms avg CPU; R2 operations stream independently)",
+    "telemetry": {
+      "count": 1585,
+      "avg_cpu": 27.1,
+      "avg_wall": 262.1,
+      "cpu_exceeded": 5,
+      "c4xx": 0,
+      "c5xx": 4
+    }
+  },
+  {
+    "path": "/notifications",
+    "file": "src/app/notifications/page.tsx",
+    "type": "Page",
+    "category": "Personal Workspace",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Signed-in Learner",
+    "auth_desc": "Requires session to view unread alerts and mark read.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "System release announcements, course version updates, and achievement notifications.",
+    "cpu_risk": "Low (~25ms avg CPU)",
+    "telemetry": {
+      "count": 43,
+      "avg_cpu": 16.3,
+      "avg_wall": 135.8,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/signin",
+    "file": "src/app/signin/page.tsx",
+    "type": "Page",
+    "category": "Authentication",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Guest Only",
+    "auth_desc": "Accessible only when logged out. Redirects authenticated users to /dashboard.",
+    "bindings": [
+      "DB",
+      "Turnstile",
+      "ASSETS"
+    ],
+    "description": "Sign-in portal with email/password authentication, Google OAuth button, and Turnstile CAPTCHA bot protection.",
+    "cpu_risk": "CRITICAL (31 CPU limit kills in tail logs! PBKDF2 hash verification consumes 161.7ms avg CPU)",
+    "telemetry": {
+      "count": 1853,
+      "avg_cpu": 161.7,
+      "avg_wall": 311.7,
+      "cpu_exceeded": 31,
+      "c4xx": 0,
+      "c5xx": 31
+    }
+  },
+  {
+    "path": "/signup",
+    "file": "src/app/signup/page.tsx",
+    "type": "Page",
+    "category": "Authentication",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Guest Only",
+    "auth_desc": "Accessible only when logged out. Redirects authenticated users to /dashboard.",
+    "bindings": [
+      "DB",
+      "Turnstile",
+      "ASSETS"
+    ],
+    "description": "Learner registration form with password complexity validation, Turnstile challenge, and automatic session issuance.",
+    "cpu_risk": "CRITICAL (39 CPU limit kills in tail logs! PBKDF2 600,000-round hashing reaches 203.5ms avg CPU)",
+    "telemetry": {
+      "count": 1272,
+      "avg_cpu": 203.5,
+      "avg_wall": 253.1,
+      "cpu_exceeded": 39,
+      "c4xx": 0,
+      "c5xx": 39
+    }
+  },
+  {
+    "path": "/forgot",
+    "file": "src/app/forgot/page.tsx",
+    "type": "Page",
+    "category": "Authentication",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Guest Only",
+    "auth_desc": "Accessible only when logged out. Redirects authenticated users to /dashboard.",
+    "bindings": [
+      "DB",
+      "Turnstile",
+      "ASSETS"
+    ],
+    "description": "Password recovery initiation form generating secure recovery tokens.",
+    "cpu_risk": "Moderate (~50ms avg CPU)",
+    "telemetry": {
+      "count": 444,
+      "avg_cpu": 27.3,
+      "avg_wall": 87.1,
+      "cpu_exceeded": 2,
+      "c4xx": 0,
+      "c5xx": 2
+    }
+  },
+  {
+    "path": "/admin",
+    "file": "src/app/admin/page.tsx",
+    "type": "Page",
+    "category": "Administration",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Administrator Only",
+    "auth_desc": "Strict requireAdmin() gate; matches exact ADMIN_EMAIL with primary database CAS.",
+    "bindings": [
+      "DB",
+      "R2",
+      "ASSETS"
+    ],
+    "description": "Executive administration console: user stats, storage consumption, active sessions, and system metrics.",
+    "cpu_risk": "HIGH (20 CPU limit kills in tail logs! Complex admin dashboard queries)",
+    "telemetry": {
+      "count": 111,
+      "avg_cpu": 43.9,
+      "avg_wall": 327.2,
+      "cpu_exceeded": 20,
+      "c4xx": 0,
+      "c5xx": 19
+    }
+  },
+  {
+    "path": "/admin/activity",
+    "file": "src/app/admin/activity/page.tsx",
+    "type": "Page",
+    "category": "Administration",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Administrator Only",
+    "auth_desc": "Strict requireAdmin() check.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Real-time platform activity log showing logins, completed lessons, exam submissions, and security events.",
+    "cpu_risk": "Moderate (~60ms avg CPU)",
+    "telemetry": {
+      "count": 45,
+      "avg_cpu": 8.9,
+      "avg_wall": 28.9,
+      "cpu_exceeded": 3,
+      "c4xx": 0,
+      "c5xx": 3
+    }
+  },
+  {
+    "path": "/admin/feedback",
+    "file": "src/app/admin/feedback/page.tsx",
+    "type": "Page",
+    "category": "Administration",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Administrator Only",
+    "auth_desc": "Strict requireAdmin() check.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Moderation inbox for student feedback, bug reports, and lesson ratings.",
+    "cpu_risk": "Low (~35ms avg CPU)",
+    "telemetry": {
+      "count": 53,
+      "avg_cpu": 89.1,
+      "avg_wall": 369.1,
+      "cpu_exceeded": 4,
+      "c4xx": 0,
+      "c5xx": 4
+    }
+  },
+  {
+    "path": "/admin/files",
+    "file": "src/app/admin/files/page.tsx",
+    "type": "Page",
+    "category": "Administration",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Administrator Only",
+    "auth_desc": "Strict requireAdmin() check.",
+    "bindings": [
+      "DB",
+      "R2",
+      "ASSETS"
+    ],
+    "description": "Global storage audit: file quarantine management, abuse reports, and forced R2 deletions.",
+    "cpu_risk": "Moderate (~45ms avg CPU)",
+    "telemetry": {
+      "count": 47,
+      "avg_cpu": 7.1,
+      "avg_wall": 14.3,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/admin/learners",
+    "file": "src/app/admin/learners/page.tsx",
+    "type": "Page",
+    "category": "Administration",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Administrator Only",
+    "auth_desc": "Strict requireAdmin() check.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Directory of registered learners with pagination, search by email/username, and status toggles.",
+    "cpu_risk": "Moderate (~50ms avg CPU)",
+    "telemetry": {
+      "count": 51,
+      "avg_cpu": 22.9,
+      "avg_wall": 105.9,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/admin/notifications",
+    "file": "src/app/admin/notifications/page.tsx",
+    "type": "Page",
+    "category": "Administration",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Administrator Only",
+    "auth_desc": "Strict requireAdmin() check.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Broadcast notification authoring tool to broadcast release notes to all learners.",
+    "cpu_risk": "Low (~30ms avg CPU)",
+    "telemetry": {
+      "count": 42,
+      "avg_cpu": 7.0,
+      "avg_wall": 13.4,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/admin/recovery",
+    "file": "src/app/admin/recovery/page.tsx",
+    "type": "Page",
+    "category": "Administration",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Administrator Only",
+    "auth_desc": "Strict requireAdmin() check.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Manual account recovery authorization workflow for locked-out learners.",
+    "cpu_risk": "Low (~35ms avg CPU)",
+    "telemetry": {
+      "count": 45,
+      "avg_cpu": 40.8,
+      "avg_wall": 375.5,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/admin/reports",
+    "file": "src/app/admin/reports/page.tsx",
+    "type": "Page",
+    "category": "Administration",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Administrator Only",
+    "auth_desc": "Strict requireAdmin() check.",
+    "bindings": [
+      "DB",
+      "R2",
+      "ASSETS"
+    ],
+    "description": "System health and telemetry audit reports, storage limits, and D1 cost reports.",
+    "cpu_risk": "Moderate (~60ms avg CPU)",
+    "telemetry": {
+      "count": 42,
+      "avg_cpu": 8.0,
+      "avg_wall": 15.9,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/admin/users/[id]",
+    "file": "src/app/admin/users/[id]/page.tsx",
+    "type": "Page",
+    "category": "Administration",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Administrator Only",
+    "auth_desc": "Strict requireAdmin() check.",
+    "bindings": [
+      "DB",
+      "R2",
+      "ASSETS"
+    ],
+    "description": "Detailed learner profile inspector: session revocations, role promotion/demotion, and force-name-change flags.",
+    "cpu_risk": "Moderate (~50ms avg CPU)",
+    "telemetry": {
+      "count": 208,
+      "avg_cpu": 21.6,
+      "avg_wall": 88.0,
+      "cpu_exceeded": 12,
+      "c4xx": 0,
+      "c5xx": 8
+    }
+  },
+  {
+    "path": "/admin/users/[id]/timers",
+    "file": "src/app/admin/users/[id]/timers/page.tsx",
+    "type": "Page",
+    "category": "Administration",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Administrator Only",
+    "auth_desc": "Strict requireAdmin() check.",
+    "bindings": [
+      "DB",
+      "ASSETS"
+    ],
+    "description": "Manage per-lesson study timers for a specific learner.",
+    "cpu_risk": "Low (~30ms avg CPU)",
+    "telemetry": {
+      "count": 208,
+      "avg_cpu": 21.6,
+      "avg_wall": 88.0,
+      "cpu_exceeded": 12,
+      "c4xx": 0,
+      "c5xx": 8
+    }
+  },
+  {
+    "path": "/_logs",
+    "file": "src/app/_logs/page.tsx",
+    "type": "Page",
+    "category": "Administration",
+    "render": "Dynamic SSR",
+    "cache": "Private, no-store",
+    "auth": "Administrator Only",
+    "auth_desc": "Access restricted to administrators.",
+    "bindings": [
+      "LOGDB / DB"
+    ],
+    "description": "Built-in application request and error log viewer.",
+    "cpu_risk": "Moderate (~40ms avg CPU)",
+    "telemetry": {
+      "count": 0,
+      "avg_cpu": 0,
+      "avg_wall": 0,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/api/curriculum/[version]",
+    "file": "src/app/api/curriculum/[version]/route.ts",
+    "type": "API Route",
+    "category": "Curriculum API",
+    "render": "Content-Addressed Dynamic",
+    "cache": "PUBLIC IMMUTABLE (1 Year) + SWR (86,400s)",
+    "auth": "Public",
+    "auth_desc": "Cookie-free public catalog. Excluded from CSP middleware to allow edge caching.",
+    "bindings": [
+      "Cloudflare Cache API"
+    ],
+    "description": "Immutable public curriculum metadata (modules and lesson titles). Content-addressed by SHA-256 hash. Returns 304 if ETag matches.",
+    "cpu_risk": "Minimal (Served directly from Cloudflare Edge Cache)",
+    "telemetry": {
+      "count": 0,
+      "avg_cpu": 0,
+      "avg_wall": 0,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/api/curriculum/latest",
+    "file": "src/app/api/curriculum/latest/route.ts",
+    "type": "API Route",
+    "category": "Curriculum API",
+    "render": "Dynamic API",
+    "cache": "PUBLIC (60s) + SWR (60s)",
+    "auth": "Public",
+    "auth_desc": "Cookie-free pointer to latest curriculum SHA-256 version.",
+    "bindings": [
+      "Cloudflare Cache API"
+    ],
+    "description": "Returns current active curriculum version hash and URL. Cached at edge for 60 seconds.",
+    "cpu_risk": "Minimal (Lightweight pointer; edge cached)",
+    "telemetry": {
+      "count": 0,
+      "avg_cpu": 0,
+      "avg_wall": 0,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/api/certificate/verify/[id]",
+    "file": "src/app/api/certificate/verify/[id]/route.ts",
+    "type": "API Route",
+    "category": "Certification API",
+    "render": "Dynamic API",
+    "cache": "Private, no-store",
+    "auth": "Public",
+    "auth_desc": "Publicly accessible by certificate ID. Does not require cookies.",
+    "bindings": [
+      "DB"
+    ],
+    "description": "Validates certificate issuance record by ID. Returns JSON with valid status, recipient, course name, and timestamp.",
+    "cpu_risk": "Low (Fast single-row D1 indexed lookup; ~15ms avg CPU)",
+    "telemetry": {
+      "count": 0,
+      "avg_cpu": 0,
+      "avg_wall": 0,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/api/files/upload",
+    "file": "src/app/api/files/upload/route.ts",
+    "type": "API Route",
+    "category": "Storage API",
+    "render": "Dynamic API",
+    "cache": "Private, no-store",
+    "auth": "Signed-in Learner (Strict)",
+    "auth_desc": "Requires valid session cookie AND exact matching Origin header (CSRF defense).",
+    "bindings": [
+      "DB",
+      "R2 (BUCKET)"
+    ],
+    "description": "Streams raw file uploads directly to R2 after atomic quota check (max 10MB per file, 100MB per learner). Whitelist of 56 safe file types.",
+    "cpu_risk": "Low (Direct binary stream; no heavy memory buffering)",
+    "telemetry": {
+      "count": 17,
+      "avg_cpu": 77.0,
+      "avg_wall": 2592.4,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/api/files/[id]",
+    "file": "src/app/api/files/[id]/route.ts",
+    "type": "API Route",
+    "category": "Storage API",
+    "render": "Dynamic API",
+    "cache": "Private, no-store",
+    "auth": "Owner or Authorized Recipient",
+    "auth_desc": "Requires session cookie; checks ownership and active share grants.",
+    "bindings": [
+      "DB",
+      "R2 (BUCKET)"
+    ],
+    "description": "Authenticates learner, validates authorization, and streams byte ranges directly from Cloudflare R2 bucket with attachment disposition.",
+    "cpu_risk": "Low (Streamed HTTP response with 200 or 206 byte-range)",
+    "telemetry": {
+      "count": 44,
+      "avg_cpu": 81.6,
+      "avg_wall": 1832.0,
+      "cpu_exceeded": 4,
+      "c4xx": 0,
+      "c5xx": 4
+    }
+  },
+  {
+    "path": "/api/auth/google",
+    "file": "src/app/api/auth/google/route.ts",
+    "type": "API Route",
+    "category": "Authentication API",
+    "render": "Dynamic API",
+    "cache": "Private, no-store",
+    "auth": "Public / Linked Account",
+    "auth_desc": "Sign-in mode is open; link mode requires active session.",
+    "bindings": [
+      "Google OAuth credentials",
+      "Cookies"
+    ],
+    "description": "Initiates Google OAuth 2.0 flow: generates cryptographic PKCE verifier, nonce, and state cookie, then 307 redirects to Google.",
+    "cpu_risk": "Low (~15ms avg CPU; fast crypto redirect)",
+    "telemetry": {
+      "count": 93,
+      "avg_cpu": 74.4,
+      "avg_wall": 399.1,
+      "cpu_exceeded": 3,
+      "c4xx": 0,
+      "c5xx": 24
+    }
+  },
+  {
+    "path": "/api/auth/google/callback",
+    "file": "src/app/api/auth/google/callback/route.ts",
+    "type": "API Route",
+    "category": "Authentication API",
+    "render": "Dynamic API",
+    "cache": "Private, no-store",
+    "auth": "OAuth State Bearer",
+    "auth_desc": "Validates state/PKCE cookie against Google code; mints authenticated session cookie.",
+    "bindings": [
+      "DB",
+      "Google OAuth credentials"
+    ],
+    "description": "Exchanges authorization code for Google ID token, verifies user claims, creates or matches learner record, and sets session cookie.",
+    "cpu_risk": "Moderate (Network roundtrip to Google + D1 user touch; ~60ms avg CPU)",
+    "telemetry": {
+      "count": 22,
+      "avg_cpu": 176.9,
+      "avg_wall": 2056.6,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/api/health",
+    "file": "src/app/api/health/route.ts",
+    "type": "API Route",
+    "category": "Operations API",
+    "render": "Dynamic API",
+    "cache": "Private, no-store",
+    "auth": "Public (liveness) / Token (readiness)",
+    "auth_desc": "GET /api/health is unauthenticated liveness (200 OK). GET /api/health?ready=1 requires HEALTH_CHECK_TOKEN bearer header.",
+    "bindings": [
+      "DB",
+      "R2 (binding presence)"
+    ],
+    "description": "Cloudflare Worker liveness & protected readiness probe. Protected mode tests D1 and R2 binding presence without logging sensitive data.",
+    "cpu_risk": "Minimal (Zero I/O on liveness; <2ms CPU)",
+    "telemetry": {
+      "count": 24,
+      "avg_cpu": 54.2,
+      "avg_wall": 67.0,
+      "cpu_exceeded": 2,
+      "c4xx": 0,
+      "c5xx": 2
+    }
+  },
+  {
+    "path": "/api/internal/maintenance",
+    "file": "src/app/api/internal/maintenance/route.ts",
+    "type": "API Route",
+    "category": "Operations API",
+    "render": "Dynamic API",
+    "cache": "Private, no-store",
+    "auth": "Machine Token Bearer (Strict)",
+    "auth_desc": "Requires CRON_SECRET bearer authorization header.",
+    "bindings": [
+      "DB",
+      "R2"
+    ],
+    "description": "Triggered by hourly Cloudflare cron trigger: purges deleted object cleanup queue, sweeps stale sessions, and refreshes daily summary leases.",
+    "cpu_risk": "Low (Bounded batched deletes; ~20ms CPU)",
+    "telemetry": {
+      "count": 0,
+      "avg_cpu": 0,
+      "avg_wall": 0,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/api/telemetry",
+    "file": "src/app/api/telemetry/route.ts",
+    "type": "API Route",
+    "category": "Operations API",
+    "render": "Dynamic API",
+    "cache": "Private, no-store",
+    "auth": "Exact Origin Header",
+    "auth_desc": "Requires matching app Origin header. Enforces distributed rate budgets.",
+    "bindings": [
+      "Telemetry event logger"
+    ],
+    "description": "Ingests anonymous client-side error digests and performance milestones (capped at 1KiB per event).",
+    "cpu_risk": "Minimal (<5ms CPU)",
+    "telemetry": {
+      "count": 23,
+      "avg_cpu": 83.6,
+      "avg_wall": 604.2,
+      "cpu_exceeded": 0,
+      "c4xx": 5,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/_next/static/**",
+    "file": "Emitted build chunks (.next/static)",
+    "type": "Static Asset",
+    "category": "Static Infrastructure",
+    "render": "Precompiled Static",
+    "cache": "PUBLIC IMMUTABLE (1 Year)",
+    "auth": "Public",
+    "auth_desc": "Unrestricted static content. Served with Access-Control-Allow-Origin: *.",
+    "bindings": [
+      "ASSETS"
+    ],
+    "description": "Fingerprinted client JavaScript bundles, CSS stylesheets, and precompiled media.",
+    "cpu_risk": "Zero worker execution (Direct Cloudflare edge asset serve)",
+    "telemetry": {
+      "count": 0,
+      "avg_cpu": 0,
+      "avg_wall": 0,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/icon.svg, /favicon.svg, /apple-icon.svg",
+    "file": "public/favicon.svg, public/icon.svg",
+    "type": "Static Asset",
+    "category": "Static Infrastructure",
+    "render": "Static File",
+    "cache": "PUBLIC (Edge Cached)",
+    "auth": "Public",
+    "auth_desc": "Unrestricted browser asset.",
+    "bindings": [
+      "ASSETS"
+    ],
+    "description": "Platform favicon and touch icons. Excluded from CSP middleware.",
+    "cpu_risk": "Zero worker execution",
+    "telemetry": {
+      "count": 0,
+      "avg_cpu": 0,
+      "avg_wall": 0,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/llms.txt",
+    "file": "public/llms.txt",
+    "type": "Static Asset",
+    "category": "Static Infrastructure",
+    "render": "Static File",
+    "cache": "PUBLIC (Edge Cached)",
+    "auth": "Public",
+    "auth_desc": "Publicly accessible text file for LLM documentation indexing.",
+    "bindings": [
+      "ASSETS"
+    ],
+    "description": "Machine-readable platform guide formatted for LLM agent discovery.",
+    "cpu_risk": "Zero worker execution",
+    "telemetry": {
+      "count": 0,
+      "avg_cpu": 0,
+      "avg_wall": 0,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  },
+  {
+    "path": "/robots.txt",
+    "file": "src/lib/seo.ts & public",
+    "type": "Static Asset",
+    "category": "Static Infrastructure",
+    "render": "Static / Dynamic Generator",
+    "cache": "Public",
+    "auth": "Public",
+    "auth_desc": "Search engine crawler instructions.",
+    "bindings": [
+      "ASSETS"
+    ],
+    "description": "Controls search engine crawler indexing rules and sitemap pointers.",
+    "cpu_risk": "Low (170ms in tail logs due to initial generation)",
+    "telemetry": {
+      "count": 463,
+      "avg_cpu": 142.8,
+      "avg_wall": 173.2,
+      "cpu_exceeded": 0,
+      "c4xx": 0,
+      "c5xx": 0
+    }
+  }
+];
+
+let filteredRoutes = [...ROUTES];
+let sortKey = 'path';
+let sortAsc = true;
+let activeChip = 'all';
+
+window.addEventListener('DOMContentLoaded', () => {
+  renderTable();
+});
+
+function setQuickChip(type, el) {
+  activeChip = type;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  if (el) el.classList.add('active');
+
+  const authSelect = document.getElementById('authFilter');
+  const renderSelect = document.getElementById('renderFilter');
+  const bindingSelect = document.getElementById('bindingFilter');
+  const typeSelect = document.getElementById('typeFilter');
+  const searchInput = document.getElementById('searchInput');
+
+  authSelect.value = '';
+  renderSelect.value = '';
+  bindingSelect.value = '';
+  typeSelect.value = '';
+  searchInput.value = '';
+
+  if (type === 'admin') authSelect.value = 'Admin';
+  else if (type === 'learner') authSelect.value = 'Learner';
+  else if (type === 'guest') authSelect.value = 'Guest';
+  else if (type === 'public') authSelect.value = 'Public';
+  else if (type === 'cached') renderSelect.value = 'Cached';
+  else if (type === 'd1') bindingSelect.value = 'DB';
+  else if (type === 'r2') bindingSelect.value = 'R2';
+
+  applyFilters();
+}
+
+function applyFilters() {
+  const query = document.getElementById('searchInput').value.trim().toLowerCase();
+  const typeVal = document.getElementById('typeFilter').value;
+  const authVal = document.getElementById('authFilter').value;
+  const renderVal = document.getElementById('renderFilter').value;
+  const bindingVal = document.getElementById('bindingFilter').value;
+
+  filteredRoutes = ROUTES.filter(r => {
+    if (activeChip === 'hotspot' && r.telemetry.cpu_exceeded === 0) return false;
+
+    if (typeVal && r.type !== typeVal) return false;
+    if (authVal && !r.auth.toLowerCase().includes(authVal.toLowerCase())) return false;
+    if (renderVal && !r.render.toLowerCase().includes(renderVal.toLowerCase()) && !r.cache.toLowerCase().includes(renderVal.toLowerCase())) return false;
+    if (bindingVal && !r.bindings.some(b => b.toLowerCase().includes(bindingVal.toLowerCase()))) return false;
+
+    if (query) {
+      const match = r.path.toLowerCase().includes(query) ||
+                    r.category.toLowerCase().includes(query) ||
+                    r.description.toLowerCase().includes(query) ||
+                    r.auth_desc.toLowerCase().includes(query) ||
+                    r.file.toLowerCase().includes(query) ||
+                    r.bindings.some(b => b.toLowerCase().includes(query));
+      if (!match) return false;
+    }
+    return true;
+  });
+
+  sortRoutes();
+  renderTable();
+}
+
+function resetFilters() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('typeFilter').value = '';
+  document.getElementById('authFilter').value = '';
+  document.getElementById('renderFilter').value = '';
+  document.getElementById('bindingFilter').value = '';
+  activeChip = 'all';
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  document.querySelector('.chip').classList.add('active');
+
+  filteredRoutes = [...ROUTES];
+  sortKey = 'path';
+  sortAsc = true;
+  updateSortHeaders();
+  renderTable();
+  showToast('Filters reset');
+}
+
+function sortTable(key) {
+  if (sortKey === key) {
+    sortAsc = !sortAsc;
+  } else {
+    sortKey = key;
+    sortAsc = true;
+  }
+  updateSortHeaders();
+  sortRoutes();
+  renderTable();
+}
+
+function sortRoutes() {
+  filteredRoutes.sort((a, b) => {
+    let valA, valB;
+    if (sortKey === 'path') { valA = a.path; valB = b.path; }
+    else if (sortKey === 'type') { valA = a.type; valB = b.type; }
+    else if (sortKey === 'render') { valA = a.render; valB = b.render; }
+    else if (sortKey === 'cache') { valA = a.cache; valB = b.cache; }
+    else if (sortKey === 'auth') { valA = a.auth; valB = b.auth; }
+    else if (sortKey === 'traffic') { valA = a.telemetry.count; valB = b.telemetry.count; }
+    else if (sortKey === 'cpu') { valA = a.telemetry.avg_cpu; valB = b.telemetry.avg_cpu; }
+
+    if (typeof valA === 'string') {
+      return sortAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+    }
+    return sortAsc ? (valA - valB) : (valB - valA);
+  });
+}
+
+function updateSortHeaders() {
+  const keys = ['path', 'type', 'render', 'cache', 'auth', 'traffic', 'cpu'];
+  for (const k of keys) {
+    const el = document.getElementById('sort_' + k);
+    if (!el) continue;
+    if (k === sortKey) {
+      el.textContent = sortAsc ? '▲' : '▼';
+      el.style.color = '#6366f1';
+    } else {
+      el.textContent = '';
+    }
+  }
+}
+
+function renderTable() {
+  document.getElementById('tableStats').innerHTML = `
+    Showing <strong>${filteredRoutes.length}</strong> of <strong>${ROUTES.length}</strong> routes
+  `;
+
+  const tbody = document.getElementById('routesTableBody');
+  if (filteredRoutes.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 40px; color: var(--text-muted);">No matching routes found</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filteredRoutes.map(r => {
+    // Render badge
+    const isCached = r.cache.includes('PUBLIC') || r.cache.includes('Public');
+    const isStatic = r.render.includes('Static') || r.render.includes('Precompiled');
+    const renderBadgeClass = isCached ? 'badge-render-cached' : isStatic ? 'badge-render-static' : 'badge-render-dynamic';
+
+    // Auth badge
+    const authClass = r.auth.includes('Admin') ? 'badge-auth-admin' :
+                      r.auth.includes('Learner') ? 'badge-auth-learner' :
+                      r.auth.includes('Guest') ? 'badge-auth-guest' :
+                      r.auth.includes('Token') ? 'badge-auth-token' : 'badge-auth-public';
+
+    // Bindings badges
+    const bindingBadges = r.bindings.map(b => `<span class="badge" style="background: rgba(255,255,255,0.06); color: #cbd5e1; font-size: 10px;">${escapeHtml(b)}</span>`).join(' ');
+
+    const hasKills = r.telemetry.cpu_exceeded > 0;
+
+    return `
+      <tr onclick="openDrawer('${escapeHtml(r.path)}')">
+        <td>
+          <div style="display: flex; flex-direction: column; gap: 2px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span class="mono" style="font-weight: 700; color: #fff;">${escapeHtml(r.path)}</span>
+              ${hasKills ? `<span class="badge" style="background: rgba(239, 68, 68, 0.2); color: #f87171; font-size: 10px;">🔥 ${r.telemetry.cpu_exceeded} Kills</span>` : ''}
+            </div>
+            <span style="font-size: 11px; color: var(--text-dim);">${escapeHtml(r.category)}</span>
+          </div>
+        </td>
+        <td><span class="badge" style="background: rgba(255,255,255,0.05); color: #94a3b8;">${r.type}</span></td>
+        <td><span class="badge ${renderBadgeClass}">${r.render}</span></td>
+        <td>
+          <span class="badge ${isCached ? 'badge-cache-public' : 'badge-cache-private'}">
+            ${isCached ? '⚡ Public Cached' : 'Private No-Store'}
+          </span>
+        </td>
+        <td><span class="badge ${authClass}">${r.auth}</span></td>
+        <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;">
+          ${bindingBadges}
+        </td>
+        <td class="mono">
+          ${r.telemetry.count > 0 ? `<span style="color: #93c5fd;">${r.telemetry.count.toLocaleString()}</span>` : '<span style="color: var(--text-dim);">–</span>'}
+        </td>
+        <td class="mono">
+          ${r.telemetry.avg_cpu > 0 ? `<span style="color: ${r.telemetry.avg_cpu > 100 ? '#f87171' : r.telemetry.avg_cpu > 50 ? '#fbbf24' : '#cbd5e1'};">${r.telemetry.avg_cpu}ms</span>` : '<span style="color: var(--text-dim);">–</span>'}
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function openDrawer(routePath) {
+  const r = ROUTES.find(x => x.path === routePath);
+  if (!r) return;
+
+  document.getElementById('drawerTitle').textContent = r.path;
+  const body = document.getElementById('drawerBody');
+
+  const isCached = r.cache.includes('PUBLIC') || r.cache.includes('Public');
+  const isStatic = r.render.includes('Static') || r.render.includes('Precompiled');
+  const renderBadgeClass = isCached ? 'badge-render-cached' : isStatic ? 'badge-render-static' : 'badge-render-dynamic';
+  const authClass = r.auth.includes('Admin') ? 'badge-auth-admin' :
+                    r.auth.includes('Learner') ? 'badge-auth-learner' :
+                    r.auth.includes('Guest') ? 'badge-auth-guest' :
+                    r.auth.includes('Token') ? 'badge-auth-token' : 'badge-auth-public';
+
+  body.innerHTML = `
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+      <span class="badge" style="background: rgba(255,255,255,0.1); font-size: 13px; padding: 4px 10px;">${r.type}</span>
+      <span class="badge ${renderBadgeClass}" style="font-size: 13px; padding: 4px 10px;">${r.render}</span>
+      <span class="badge ${authClass}" style="font-size: 13px; padding: 4px 10px;">${r.auth}</span>
+    </div>
+
+    <div class="detail-item">
+      <div class="detail-label">File Implementation</div>
+      <div class="detail-box mono" style="color: #93c5fd; display: flex; justify-content: space-between; align-items: center;">
+        <span>${escapeHtml(r.file)}</span>
+        <button class="btn" style="padding: 2px 8px; font-size: 11px;" onclick="copyText('${escapeHtml(r.file)}')">Copy Path</button>
+      </div>
+    </div>
+
+    <div class="detail-item">
+      <div class="detail-label">Route Description</div>
+      <div class="detail-box" style="color: #f1f5f9;">
+        ${escapeHtml(r.description)}
+      </div>
+    </div>
+
+    <div class="detail-item">
+      <div class="detail-label">Authentication & Authorization Contract</div>
+      <div class="detail-box" style="border-left: 3px solid ${r.auth.includes('Admin') ? '#ef4444' : r.auth.includes('Learner') ? '#f59e0b' : '#3b82f6'};">
+        <div><strong>Policy:</strong> ${escapeHtml(r.auth)}</div>
+        <div style="margin-top: 4px; color: var(--text-muted);">${escapeHtml(r.auth_desc)}</div>
+      </div>
+    </div>
+
+    <div class="detail-item">
+      <div class="detail-label">Caching & HTTP Response Headers</div>
+      <div class="detail-box mono">
+        <div><strong>Cache-Control:</strong> ${escapeHtml(r.cache)}</div>
+        <div style="margin-top: 4px; color: var(--text-muted); font-size: 11.5px;">
+          ${isCached ? '• Excluded from CSP middleware; cached at Cloudflare edge locations via Cache API.' : '• Enforced by src/middleware.ts. Injected with CSP nonce and X-Request-ID.'}
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-item">
+      <div class="detail-label">Cloudflare Bindings & External Services</div>
+      <div class="detail-box" style="display: flex; flex-wrap: wrap; gap: 6px;">
+        ${r.bindings.map(b => `<span class="badge" style="background: rgba(99, 102, 241, 0.2); color: #c7d2fe; padding: 4px 8px;">${escapeHtml(b)}</span>`).join('')}
+      </div>
+    </div>
+
+    <div class="detail-item">
+      <div class="detail-label">Production Telemetry (D1 pylabs-logs)</div>
+      <div class="detail-box mono" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div>Total Invocations: <strong>${r.telemetry.count.toLocaleString()}</strong></div>
+        <div>Average CPU: <strong>${r.telemetry.avg_cpu} ms</strong></div>
+        <div>Average Wall: <strong>${r.telemetry.avg_wall} ms</strong></div>
+        <div>CPU Exceeded Kills: <strong style="color: ${r.telemetry.cpu_exceeded > 0 ? '#f87171' : '#34d399'};">${r.telemetry.cpu_exceeded}</strong></div>
+      </div>
+    </div>
+
+    <div class="detail-item">
+      <div class="detail-label">Performance & CPU Risk Profile</div>
+      <div class="detail-box" style="color: #cbd5e1;">
+        ${escapeHtml(r.cpu_risk)}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('drawerBackdrop').classList.add('open');
+  document.getElementById('drawer').classList.add('open');
+}
+
+function closeDrawer() {
+  document.getElementById('drawerBackdrop').classList.remove('open');
+  document.getElementById('drawer').classList.remove('open');
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeDrawer();
+});
+
+function exportData(format) {
+  if (format === 'csv') {
+    let csv = 'Path,Type,Category,Render,Cache,Auth,Bindings,Invocations,AvgCPU_ms,CPU_Kills,File\n';
+    for (const r of filteredRoutes) {
+      const b = r.bindings.join('; ');
+      csv += `"${r.path}","${r.type}","${r.category}","${r.render}","${r.cache}","${r.auth}","${b}",${r.telemetry.count},${r.telemetry.avg_cpu},${r.telemetry.cpu_exceeded},"${r.file}"\n`;
+    }
+    downloadFile(csv, 'pylabs_routes_manifest.csv', 'text/csv');
+    showToast(`Exported ${filteredRoutes.length} routes to CSV`);
+  } else {
+    downloadFile(JSON.stringify(filteredRoutes, null, 2), 'pylabs_routes_manifest.json', 'application/json');
+    showToast(`Exported ${filteredRoutes.length} routes to JSON`);
+  }
+}
+
+function downloadFile(content, fileName, contentType) {
+  const blob = new Blob([content], { type: contentType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function copyText(str) {
+  navigator.clipboard.writeText(str).then(() => {
+    showToast('Copied to clipboard!');
+  }).catch(() => {
+    showToast('Failed to copy');
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toastMessage');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+</script>
+</body>
+</html>

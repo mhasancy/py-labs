@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
     // Large files use the authenticated raw streaming route. Keep the shared
     // Server Action parser bounded; stale clients must reload for large uploads.
     serverActions: { bodySizeLimit: "1mb" },
+    // Direct transform for barrel imports (Vercel React Best Practices: bundle-barrel-imports)
+    optimizePackageImports: ["lucide-react"],
   },
 
   headers() {

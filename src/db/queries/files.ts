@@ -280,8 +280,10 @@ export async function fileStorageSummary(userId: number) {
 }
 
 export async function adminStorageTotals() {
-  const row = await rawGet(`SELECT COUNT(*) AS count, COALESCE(SUM(size), 0) AS bytes FROM files`) as { count: number; bytes: number };
-  const shared = await rawGet("SELECT COUNT(*) AS count FROM file_shares WHERE share_key = 'admin'") as { count: number };
+  const [row, shared] = await Promise.all([
+    rawGet(`SELECT COUNT(*) AS count, COALESCE(SUM(size), 0) AS bytes FROM files`) as Promise<{ count: number; bytes: number }>,
+    rawGet("SELECT COUNT(*) AS count FROM file_shares WHERE share_key = 'admin'") as Promise<{ count: number }>,
+  ]);
   return {
     count: row?.count ?? 0,
     bytes: row?.bytes ?? 0,
@@ -491,13 +493,15 @@ export function storageBackendLabel(
  */
 export async function globalStorageStatus(incomingBytes = 0): Promise<GlobalStorageStatus> {
   const resetInfo = getMonthlyResetInfo();
-  const monthlyBytes = await monthlyUploadBytes(resetInfo.startMs);
-  const classAOps = await monthlyClassAOperationsCount(resetInfo.startMs);
-  const totals = await adminStorageTotals();
-  const inventory = await rawGet<{ retained_bytes: number }>("SELECT retained_bytes FROM storage_accounts WHERE scope='global'");
+  const [monthlyBytes, classAOps, totals, inventory, baseline] = await Promise.all([
+    monthlyUploadBytes(resetInfo.startMs),
+    monthlyClassAOperationsCount(resetInfo.startMs),
+    adminStorageTotals(),
+    rawGet<{ retained_bytes: number }>("SELECT retained_bytes FROM storage_accounts WHERE scope='global'"),
+    rawGet<{ baseline_verified: number }>("SELECT baseline_verified FROM storage_policy_state WHERE id=1"),
+  ]);
   totals.bytes = inventory?.retained_bytes ?? totals.bytes;
   const emergencyPaused = isEmergencyStoragePaused();
-  const baseline = await rawGet<{ baseline_verified: number }>("SELECT baseline_verified FROM storage_policy_state WHERE id=1");
   const baselinePending = baseline?.baseline_verified !== 1;
 
   // Dual Storage Ceiling Check:

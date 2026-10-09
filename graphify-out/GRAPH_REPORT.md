@@ -1,27 +1,27 @@
-# Graph Report - py-labs-production  (2026-10-03)
+# Graph Report - py-labs  (2026-10-09)
 
 ## Corpus Check
-- 1033 files · ~2,763,822 words
+- 1127 files · ~3,234,234 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 28 file(s) not represented in the graph (top: (none) 8, .zip 6, .jsonc 4)
 
 ## Summary
-- 6759 nodes · 15396 edges · 449 communities (209 shown, 240 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 385 edges (avg confidence: 0.9)
+- 6851 nodes · 15596 edges · 464 communities (221 shown, 243 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 387 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4fc8e6d1`
+- Built from commit: `008026a0`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - cloudflare-env.d.ts
-- react
-- dialog.tsx
+- parseTierHeading
+- lucide-react
 - codemirror.js
-- flashcard-deck.tsx
-- playground-client.tsx
+- FlashcardDeck
+- python.ts
 - actions/auth.ts
 - scripts
 - vitest
@@ -29,57 +29,57 @@
 - registerEventHandlers
 - middleware.ts
 - Pos
-- use-xp-timer.ts
+- docs-client.tsx
 - queries/auth.ts
 - d1-sessions.test.ts
 - getLine
 - nav.tsx
 - cmp
 - content/index.ts
-- quiz.tsx
-- EventTarget
+- assessment-contract.ts
+- account/page.tsx
 - actions/admin.ts
 - cn
-- learning.ts
-- Console
-- scan-secrets.py
+- users/[id]/page.tsx
 - benchmark-d1-reads.mjs
-- nav-tooltip.tsx
+- scan-secrets.py
+- what-is-python-view.tsx
+- code.tsx
 - skeleton.tsx
 - elt
-- currentUser
+- callback/route.ts
 - frame.mjs
 - smoke-worker.mjs
 - Coords Char Inner
 - fixture.ts
-- TESTING_EVIDENCE.md
+- INDEX.md
 - Changelog
 - defineOptions
 - storage.ts
 - ui-preferences-timer.test.ts
 - package.json
 - protocol.ts
-- SubtleCrypto
+- P2 implementation — v1.7.0
 - v1.9.0 verification evidence
 - devDependencies
 - actions/files.ts
 - verify-assessment-boundary.mjs
-- learning-schema.ts
+- progressSnapshot
 - Event
 - python-worker-bridge.ts
 - actions/notifications.ts
-- assessment-contract.ts
+- achievements/page.tsx
 - import-sqlite.ts
-- rate-limit.ts
+- scoring.ts
 - queries/files.ts
-- upload/route.ts
+- critical-paths.test.ts
 - 0001_initial_schema.sql
 - rawRun
-- version.ts
-- summary-queries.ts
+- queries/certificates.ts
+- analytics.ts
 - users
 - RTK Commands by Workflow
-- SqlStorageCursor
+- assessment.ts
 - ci.yml
 - benchmark-database.ts
 - Find Skills
@@ -90,38 +90,38 @@
 - monitor.yml
 - openapi.yaml
 - python-code.tsx
-- radix-ui
+- SubtleCrypto
 - app/layout.tsx
 - URL
 - PyLabs — Internal Version History & Platform Log (v1.0 – v1.9)
 - operation
 - Find Skills
-- file-uploader.tsx
+- leaderboard/page.tsx
 - service.ts
 - operator-precedence-view.tsx
 - PyLabs production audit remediation
-- PyLabs / PyLabs — developer quick reference
+- Domain Glossary: PyLabs
 - compilerOptions
 - TransformStream
-- frame.ts
+- nav-tooltip.tsx
 - llms.txt
 - getContextBefore
 - coverage-gate.test.ts
-- accessibility.test.ts
+- session.ts
 - helpers.ts
 - DocumentSaveQueue
 - sbom.cdx.json
 - components.json
 - verify-worker-bundle.mjs
-- error-reporting.ts
+- logEvent
 - csv-processing-view.tsx
-- read-budget.test.ts
+- DurableObjectTransaction
 - Find Skills
 - Find Skills
 - PyLabs Developer & Engineering Guide
 - 0022_backup_and_reset_progress.sql
 - URLSearchParams
-- custom-exceptions-view.tsx
+- version.ts
 - files
 - quiz_attempts
 - postUpdateDisplay
@@ -149,7 +149,7 @@
 - Architecture
 - WorkflowInstance
 - Observability and alert ownership
-- Complete updated files � v1.9.0
+- docs/page.tsx
 - v1.7.6 Update
 - collect-sourcemaps.mjs
 - if-else-view.tsx
@@ -159,8 +159,8 @@
 - Deployment checklist — v1.9.0
 - PyLabs modernization plan
 - 0009_auth_security.sql
-- scoring.ts
-- admin/page.tsx
+- learning.ts
+- admin-charts.tsx
 - Find Skills
 - compilerOptions
 - StreamError
@@ -170,9 +170,9 @@
 - Historical v1.7.1 verification evidence
 - notifications
 - client.ts
-- [1.1.0] - 2026-09-02
-- api-context.ts
-- assessment.ts
+- output-batcher.ts
+- cache-strategy.test.ts
+- currentUser
 - Flagship
 - R2Bucket
 - R2ObjectBody
@@ -194,22 +194,22 @@
 - TimerCoordinator
 - Security policy
 - pages.spec.ts
-- editor.ts
+- python-client.test.ts
 - DurableObjectNamespace
 - Vectorize
 - MessagePort
-- INDEX.md
+- Data retention and erasure
 - dependabot.yml
 - ServiceWorkerGlobalScope
 - recent-auth.test.ts
 - encodings-binary-view.tsx
-- P2 implementation — v1.7.0
-- [1.2.0] - 2026-09-02
-- Authentication implementation (audit §4, plus §2/§10)
+- Complete updated files � v1.9.0
+- rate-limit.ts
+- Storage Implementation
 - Ai
 - AiSearchNamespace
 - Disposable
-- quiz-feedback.spec.ts
+- HTMLRewriterElementContentHandlers
 - ReadableStreamBYOBReader
 - VectorizeIndex
 - theme-toggle.tsx
@@ -217,9 +217,9 @@
 - pull_request_template.md
 - matchbrackets.js
 - verify-readiness.mjs
-- queries/certificates.ts
+- AbortSignal
 - execution-smoothness.spec.ts
-- benchmark-output-batching.ts
+- runtime.ts
 - Serena Project Configuration
 - AiSearchItem
 - AiSearchItems
@@ -235,15 +235,15 @@
 - TextDecoder
 - Cloudflare deployment — v1.7.3 operations
 - D1 read-quota status — v1.7.1
-- admin/files/page.tsx
+- Issue tracker: GitHub
 - D1PreparedStatement
-- drive-refresh.tsx
+- deploy-preflight.mjs
 - AiGateway
 - Comment
 - DurableObjectFacets
 - ForwardableEmailMessage
 - HostedImagesBinding
-- HTMLRewriter
+- EventTarget
 - HTMLRewriterDocumentContentHandlers
 - next-config.test.ts
 - ReadableStreamBYOBRequest
@@ -258,15 +258,15 @@
 - tracing
 - TransformStreamDefaultController
 - Workflow
-- learning-refresh.ts
+- WebSocket
 - Coverage gate badge
 - data-pipeline-view.tsx
 - GOOD_PASSWORD
 - active-line.js
 - manifest.json
 - Apple App Icon
-- logEvent
-- AbortSignal
+- list-algorithms-view.tsx
+- tuples-view.tsx
 - AbortController
 - AiSearchJob
 - AiSearchJobs
@@ -390,44 +390,59 @@
 - Unit Test Run
 - API catalog validation
 - terminal-typing.tsx
-- Database performance and summary maintenance
-- [1.3.0] - 2026-09-03
-- [1.5.0] - 2026-09-07
-- src/worker.ts
+- D1 read replication and consistency
+- Domain Docs
+- dunder-methods-view.tsx
+- python-isolation.test.ts
 - input-output-view.tsx
 - json-handling-view.tsx
-- [1.7.0] - 2026-09-07
-- WebSocket
-- Production-readiness and security audit — 2026-09-24
+- errors-exceptions-view.tsx
+- AiSearchInstance
+- file-handling-view.tsx
 - Content and learning engine
-- Privacy Feedback and Notification Hardening
-- Post-launch validation procedure
+- regex-basics-view.tsx
+- Built Worker runtime verification
 - src_components_ui_badge
-- Database Integrity and Migration Implementation
+- syntax-comments-view.tsx
 - src_components_ui_button
 - src_components_ui_card
 - Q: who installed serena and why did I need this?
+- active-timer-bar.tsx
+- Production-readiness and security audit — 2026-09-24
+- 2. Prerequisites & Local Environment
+- while-break-continue-view.tsx
 - Historical v1.7.2 verification evidence
 - Database migration and recovery runbook
+- backup-sqlite.ts
+- validate-sbom.mjs
+- generators-yield-view.tsx
 - schema.sql
 - Base_Ai_Cf_Google_Gemma_4_26B_A4B_It
+- accessibility-tokens.test.ts
 - index.js
+- account-erasure-action.test.ts
+- try-except-blocks-view.tsx
+- editor-loader.test.ts
 - drive.spec.ts
 - next_dev_types_root_params_d
 - next_dev_types_routes_d
+- read-budget.test.ts
+- pylabs-logs-export.sql
+- Addendum — Phase A+B UI/SEO follow-up: back-to-top, canonicals, noindex, llms.txt, debounced search, link check, Lighthouse (executed 2026-09-18)
 - src_db_queries_auth_deletesessionsforuser
 - src_db_queries_users_getuserbyid
+- pre-commit
 
 ## God Nodes (most connected - your core abstractions)
 1. `lucide-react` - 168 edges
-2. `react` - 164 edges
-3. `next` - 148 edges
+2. `react` - 165 edges
+3. `next` - 150 edges
 4. `parseTierHeading()` - 131 edges
-5. `vitest` - 112 edges
+5. `vitest` - 114 edges
 6. `currentUser` - 110 edges
 7. `cn()` - 87 edges
 8. `rawRun()` - 84 edges
-9. `getDb()` - 80 edges
+9. `getDb()` - 81 edges
 10. `scripts` - 74 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -461,123 +476,131 @@
 - **Privacy, storage and deletion controls** — docs_p2_privacy_and_operations_account_erasure, docs_privacy_impact_assessment_privacy_impact_assessment, docs_storage_and_r2_storage_and_r2, docs_upload_formats_update_authoritative_upload_policy [INFERRED 0.85]
 - **PyLabs release validation and runtime boundaries** — docs_post_launch_validation_post_launch_validation_procedure, docs_worker_runtime_smoke_built_worker_runtime_verification, docs_readiness_report_production_readiness_report, docs_storage_and_r2_storage_and_r2 [INFERRED 0.85]
 
-## Communities (449 total, 240 thin omitted)
+## Communities (464 total, 243 thin omitted)
 
 ### Community 0 - "cloudflare-env.d.ts"
 Cohesion: 0.00
 Nodes (927): AgentMemoryGetSummaryOptions, AgentMemoryGetSummaryResponse, AgentMemoryIncomingMemory, AgentMemoryIngestOptions, AgentMemoryListMemoriesOptions, AgentMemoryListMemoriesResult, AgentMemoryMemory, AgentMemoryMemoryListEntry (+919 more)
 
-### Community 1 - "react"
+### Community 1 - "parseTierHeading"
 Cohesion: 0.02
-Nodes (224): content_lessons_assert_defensive, content_lessons_comprehensions, content_lessons_context_managers, content_lessons_datetime_dates, content_lessons_datetime_parsing, content_lessons_decorators, content_lessons_dict_methods, content_lessons_dictionaries (+216 more)
+Nodes (168): content_lessons_assert_defensive, content_lessons_comprehensions, content_lessons_context_managers, content_lessons_custom_exceptions, content_lessons_datetime_dates, content_lessons_datetime_parsing, content_lessons_decorators, content_lessons_dict_methods (+160 more)
 
-### Community 2 - "dialog.tsx"
-Cohesion: 0.17
-Nodes (20): UsernameAvailabilityResult, AdminConfirmModalProps, AdminEditUsernameModal(), AdminEditUsernameModalProps, AdminFeedbackImage(), AdminFeedbackImageProps, AdminFeedbackSolutionModalProps, ConfirmModalProps (+12 more)
+### Community 2 - "lucide-react"
+Cohesion: 0.11
+Nodes (35): lucide-react, radix-ui, react, AdminConfirmModal(), AdminConfirmModalProps, AdminEditUsernameModal(), AdminEditUsernameModalProps, AdminFeedbackImageProps (+27 more)
 
 ### Community 3 - "codemirror.js"
 Cohesion: 0.05
 Nodes (71): addEditorMethods(), addToScrollTop(), adjustScrollWhenAboveVisible(), buildToken(), clearCaches(), clearEmptySpans(), clearLineMeasurementCache(), clearLineMeasurementCacheFor() (+63 more)
 
-### Community 4 - "flashcard-deck.tsx"
-Cohesion: 0.23
-Nodes (9): CardBack, Deck, emptySubscribe(), FlashcardDeck(), handleCardKeys(), moveCard(), FlashcardDeckProps, shuffle() (+1 more)
+### Community 4 - "FlashcardDeck"
+Cohesion: 0.40
+Nodes (4): FlashcardDeck(), handleCardKeys(), moveCard(), shuffle()
 
-### Community 5 - "playground-client.tsx"
-Cohesion: 0.10
-Nodes (33): listPlaygroundFiles(), metadata, PlaygroundPage(), ExerciseCard(), RuntimeChip(), useEditor(), formatByteSize(), PlaygroundClient() (+25 more)
+### Community 5 - "python.ts"
+Cohesion: 0.17
+Nodes (15): cleanTraceback(), errorLine(), gradeExercise(), GradeResult, InputRequest, listeners, normalizeOutput(), PYTHON_VERSION (+7 more)
 
 ### Community 6 - "actions/auth.ts"
-Cohesion: 0.05
-Nodes (92): src/app/actions/auth.ts, bcryptjs, ref_node_crypto, changePassword(), confirmAdminRecovery(), confirmPhoneVerification(), confirmRecovery(), confirmSecurityRecovery() (+84 more)
+Cohesion: 0.06
+Nodes (67): src/app/actions/auth.ts, ref_node_crypto, server-only, confirmAdminRecovery(), confirmPhoneVerification(), confirmRecovery(), confirmSecurityRecovery(), PhoneVerificationStart (+59 more)
 
 ### Community 7 - "scripts"
 Cohesion: 0.03
 Nodes (74): scripts, analyze:bundle, audit:dependencies, audit:deps, benchmark:d1:reads, benchmark:database, benchmark:execution, build (+66 more)
 
 ### Community 8 - "vitest"
-Cohesion: 0.07
-Nodes (44): better-sqlite3, ref_node_os, ref_node_path, vitest, database, adoptLegacyLedger(), applyLocalMigrations(), migrationFiles() (+36 more)
+Cohesion: 0.08
+Nodes (39): better-sqlite3, ref_node_os, ref_node_path, vitest, database, adoptLegacyLedger(), applyLocalMigrations(), migrationFiles() (+31 more)
 
 ### Community 9 - "ui.tsx"
 Cohesion: 0.04
-Nodes (99): UI kit, Where styling lives, lucide-react, next, AdminActivityPage(), metadata, AdminLearnersPage(), metadata (+91 more)
+Nodes (77): [1.7.6] - 2026-09-12, UI kit, Components, Where styling lives, next, AdminActivityPage(), metadata, AdminNotificationsPage() (+69 more)
 
 ### Community 10 - "registerEventHandlers"
 Cohesion: 0.07
 Nodes (46): addClass(), addModifierNames(), clearDragCursor(), CodeMirror(), delayBlurEvent(), dispatchKey(), dispatchKeyInner(), doHandleBinding() (+38 more)
 
 ### Community 11 - "middleware.ts"
-Cohesion: 0.17
-Nodes (14): CanonicalUrl(), aliasRedirect(), contentSecurityPolicy(), exactOrigin(), webAnalyticsToken(), canonicalUrl(), FALLBACK_APP_URL, isNoIndexPath() (+6 more)
+Cohesion: 0.11
+Nodes (19): HTMLRewriter, CanonicalUrl(), aliasRedirect(), contentSecurityPolicy(), exactOrigin(), WEB_ANALYTICS_BEACON, webAnalyticsToken(), canonicalUrl() (+11 more)
 
 ### Community 12 - "Pos"
 Cohesion: 0.06
 Nodes (56): addChangeToHistory(), addSelectionToHistory(), adjustForChange(), attachLocalSpans(), badPos(), changeEnd(), cleanUpLine(), clearSelectionEvents() (+48 more)
 
-### Community 13 - "use-xp-timer.ts"
-Cohesion: 0.13
-Nodes (18): Addendum — v1.9.0 server optimization, centering & device accessibility (executed 2026-09-14), Focus: Server Optimization, Scroll-Safe Viewport Centering, High-Fidelity Skeletons & Device Accessibility, [v1.9.0] — 2026-09-14, ActiveTimerBar(), ActiveTimerData, formatCompactRemaining(), formatRemaining(), NormalizedActiveTimerData (+10 more)
+### Community 13 - "docs-client.tsx"
+Cohesion: 0.14
+Nodes (23): src/app/actions/timer.ts, checkTimerSession(), submitTimerCompletion(), updateActiveTimerBar(), CheatSheetTimer(), CheatSheetTimerProps, REQUIRED_SECONDS, CHEAT_SHEET_SECONDS (+15 more)
 
 ### Community 14 - "queries/auth.ts"
-Cohesion: 0.05
-Nodes (89): drizzle-orm, server-only, checkUsernameAvailability(), updateUserUsername(), signOut(), EditUsernameForm(), rateLimitBuckets, getDb() (+81 more)
+Cohesion: 0.08
+Nodes (61): getDb(), runAtomic(), activeAdminRecoveryState(), adminRecoveryGrantMatches(), AdminRecoveryStatus, burnPhoneVerificationCode(), burnRecoveryCode(), clearSecurityRecoveryFailures() (+53 more)
 
 ### Community 15 - "d1-sessions.test.ts"
 Cohesion: 0.09
-Nodes (20): ref_node_async_hooks, Db, getReadDb(), getRequestDatabaseSession(), runWithDatabaseBinding(), withDatabaseSession(), D1Binding, createDatabaseSession() (+12 more)
+Nodes (21): ref_node_async_hooks, Db, getReadDb(), getRequestDatabaseSession(), resolveD1Binding(), runWithDatabaseBinding(), withDatabaseSession(), D1Binding (+13 more)
 
 ### Community 16 - "getLine"
 Cohesion: 0.08
 Nodes (48): addLineWidget(), addMarkedSpan(), attachMarkedSpans(), changeLine(), collapsedSpanAtEnd(), collapsedSpanAtSide(), collapsedSpanAtStart(), compareCollapsedMarkers() (+40 more)
 
 ### Community 17 - "nav.tsx"
-Cohesion: 0.10
-Nodes (21): HomeLogoLink(), Logo(), MobileMenu(), DrawerSection, getDrawerSections(), LINK_ACHIEVEMENTS, LINK_BOOKMARKS, LINK_CERTIFICATE (+13 more)
+Cohesion: 0.09
+Nodes (23): HomeLogoLink(), Logo(), MobileMenu(), DrawerSection, NavDropdown(), NavDropdownItem, LINK_ACHIEVEMENTS, LINK_BOOKMARKS (+15 more)
 
 ### Community 18 - "cmp"
 Cohesion: 0.09
 Nodes (33): activeElt(), bidiSimplify(), clickRepeat(), cmp(), contains(), deleteNearSelection(), drawSelectionRange(), e_button() (+25 more)
 
 ### Community 19 - "content/index.ts"
-Cohesion: 0.04
-Nodes (58): BookmarksPage(), GROUPS, metadata, SavedItem, CheatSheetPage(), generateMetadata(), generateMetadata(), ReferenceEntryPage() (+50 more)
+Cohesion: 0.05
+Nodes (42): PracticeSection(), src_content_bundle, Block, Bundle, CheatSheet, CodingLab, data, EnrichedCaseStudy (+34 more)
 
-### Community 20 - "quiz.tsx"
-Cohesion: 0.12
-Nodes (19): react-dom, DIFFICULTY_TONE, formatClock(), KIND_LABEL, OPTION_TONES, Quiz(), QuizAnswer, QuizOptionButton() (+11 more)
+### Community 20 - "assessment-contract.ts"
+Cohesion: 0.10
+Nodes (27): metadata, CardBack, Deck, emptySubscribe(), FlashcardDeckProps, useIsClient(), DIFFICULTY_TONE, formatClock() (+19 more)
+
+### Community 21 - "account/page.tsx"
+Cohesion: 0.06
+Nodes (43): AccountPage(), memberSince(), metadata, changePassword(), RecoveryCodeStart, RecoveryStart, removeMyPhone(), updateMyProfile() (+35 more)
 
 ### Community 22 - "actions/admin.ts"
-Cohesion: 0.08
-Nodes (64): [Unreleased], Complete Server Action inventory, src/actions/quiz-submit.ts, src/app/actions/admin.ts, src/app/actions/feedback.ts, Known debt, Implemented controls, adminBudget() (+56 more)
+Cohesion: 0.11
+Nodes (58): [Unreleased], src/app/actions/admin.ts, Known debt, Implemented controls, adminBudget(), adminDeleteFile(), adminDeleteFileCompletely(), adminLiftQuarantine() (+50 more)
 
 ### Community 23 - "cn"
-Cohesion: 0.07
-Nodes (41): DashboardSectionSkeleton(), FontSizeControl(), FontSizeControlProps, useFontSize(), ICON_MAP, NavDropdown(), NavDropdownItem, NavDropdownProps (+33 more)
+Cohesion: 0.06
+Nodes (43): class-variance-authority, CoursePage(), DashboardSectionSkeleton(), ICON_MAP, NavDropdownProps, Badge(), badgeVariants, Card() (+35 more)
 
-### Community 24 - "learning.ts"
+### Community 24 - "users/[id]/page.tsx"
+Cohesion: 0.04
+Nodes (75): AdminFeedbackPage(), dateLabel(), metadata, ParsedFeedback, parseFeedbackMessage(), AdminFilesPage(), dateLabel(), metadata (+67 more)
+
+### Community 25 - "benchmark-d1-reads.mjs"
 Cohesion: 0.05
-Nodes (54): AccountPage(), memberSince(), metadata, achievementProgressStats(), AchievementsPage(), DashboardPage(), metadata, percent() (+46 more)
+Nodes (18): Console, SqlStorageCursor, batch(), evidence, fromWrangler, insertRange(), measure(), migrations (+10 more)
 
 ### Community 26 - "scan-secrets.py"
-Cohesion: 0.08
-Nodes (38): argparse, collections, check_quizzes(), check_reference(), main(), Validate PyLabs quiz banks and reference entries. - quizzes/<lessonId>.json :…, run_python(), hashlib (+30 more)
+Cohesion: 0.07
+Nodes (43): argparse, collections, check_quizzes(), check_reference(), main(), Validate PyLabs quiz banks and reference entries. - quizzes/<lessonId>.json :…, run_python(), datetime (+35 more)
 
-### Community 27 - "benchmark-d1-reads.mjs"
-Cohesion: 0.13
-Nodes (16): batch(), evidence, fromWrangler, insertRange(), measure(), migrations, { Miniflare, convertV4MiniflareOptions }, queries (+8 more)
+### Community 27 - "what-is-python-view.tsx"
+Cohesion: 0.50
+Nodes (4): content_lessons_what_is_python, WhatIsPythonView, renderCodePills(), WhatIsPythonView()
 
-### Community 28 - "nav-tooltip.tsx"
-Cohesion: 0.27
-Nodes (8): AdminSidebar(), AdminSidebarProps, emptySubscribe(), NavItem, Tooltip(), TooltipContent(), TooltipProvider(), TooltipTrigger()
+### Community 28 - "code.tsx"
+Cohesion: 0.06
+Nodes (48): content_lessons_data_types_conversion, content_lessons_methods_class_static, content_lessons_operators, content_lessons_variables_constants, DataTypesConversionView(), renderCodePills(), stripCodeFences(), DataTypesConversionView (+40 more)
 
 ### Community 30 - "elt"
 Cohesion: 0.09
 Nodes (37): buildCollapsedSpan(), buildLineContent(), buildLineElement(), buildTokenBadBidi(), classTest(), Display(), elt(), eltP() (+29 more)
 
-### Community 31 - "currentUser"
-Cohesion: 0.06
-Nodes (73): src/app/actions/learn.ts, jose, exerciseIdSchema, findQuizQuestion(), isWorkedExampleId(), logPlaygroundRun(), questionsById, recordPageVisit() (+65 more)
+### Community 31 - "callback/route.ts"
+Cohesion: 0.15
+Nodes (23): GET, handleGET(), Pending, GET, handleGET(), metadata, SignInPage(), metadata (+15 more)
 
 ### Community 32 - "frame.mjs"
 Cohesion: 0.13
@@ -593,39 +616,39 @@ Nodes (38): boxIsAfter(), charCoords(), charWidth(), cmpCoords(), coordsBidiPart
 
 ### Community 35 - "fixture.ts"
 Cohesion: 0.12
-Nodes (12): fixture, fixture, fixture, fixture, fixture, queryFixture(), fixture, fixture (+4 more)
+Nodes (11): fixture, fixture, fixture, fixture, fixture, queryFixture(), fixture, fixture (+3 more)
 
-### Community 36 - "TESTING_EVIDENCE.md"
-Cohesion: 0.14
-Nodes (30): Accessibility acceptance, PyLabs current state phase 0 discovery, Architecture audit, Performance audit, Security audit, UI UX and accessibility audit, Authentication and security, Complete cumulative change index � v1.9.0 (+22 more)
+### Community 36 - "INDEX.md"
+Cohesion: 0.10
+Nodes (42): This is NOT the Next.js you know, PyLabs Content Specification v3, Accessibility acceptance, Agent Change Log, PyLabs current state phase 0 discovery, Architecture audit, Performance audit, Security audit (+34 more)
 
 ### Community 37 - "Changelog"
-Cohesion: 0.12
-Nodes (17): [1.0.0] - 2026-09-01, [1.4.0] - 2026-09-06, [1.6.0] - 2026-09-07, [1.7.1] - 2026-09-08, [1.7.2] - 2026-09-08, [1.7.3] - 2026-09-08, [1.7.4] - 2026-09-08, [1.7.5] - 2026-09-08 (+9 more)
+Cohesion: 0.05
+Nodes (37): [1.0.0] - 2026-09-01, [1.1.0] - 2026-09-02, [1.2.0] - 2026-09-02, [1.3.0] - 2026-09-03, [1.4.0] - 2026-09-06, [1.5.0] - 2026-09-07, [1.6.0] - 2026-09-07, [1.7.0] - 2026-09-07 (+29 more)
 
 ### Community 38 - "defineOptions"
 Cohesion: 0.08
 Nodes (33): adjustView(), alignHorizontally(), attachDoc(), bind(), buildViewArray(), compensateForHScroll(), configureMouse(), countDirtyView() (+25 more)
 
 ### Community 39 - "storage.ts"
-Cohesion: 0.13
-Nodes (17): StorageError, writeFileWithReservation(), ALLOWED, deleteObject(), getStorageBackendName(), isEmergencyStoragePaused(), isR2Configured(), localPaths() (+9 more)
+Cohesion: 0.07
+Nodes (42): Complete Server Action inventory, src/actions/quiz-submit.ts, src/app/actions/playground.ts, src/app/actions/sign-out.ts, ref_node_stream, listPlaygroundFiles(), loadPlaygroundFile(), savePlaygroundFile() (+34 more)
 
 ### Community 40 - "ui-preferences-timer.test.ts"
 Cohesion: 0.14
-Nodes (28): src/app/actions/font-size.ts, getAccountFontPreferences(), getAccountFontPreferencesCached, getServerFontScale(), saveFontPreferencesAction(), RootLayout(), FontSizeContext, FontSizeContextType (+20 more)
+Nodes (28): src/app/actions/font-size.ts, getAccountFontPreferences(), getAccountFontPreferencesCached, getServerFontScale(), saveFontPreferencesAction(), FontSizeContext, FontSizeContextType, FontSizeProvider() (+20 more)
 
 ### Community 41 - "package.json"
 Cohesion: 0.06
-Nodes (32): eslintConfig, engines, node, name, packageManager, private, version, ajv (+24 more)
+Nodes (34): eslintConfig, engines, node, name, packageManager, private, version, ajv (+26 more)
 
 ### Community 42 - "protocol.ts"
-Cohesion: 0.08
-Nodes (33): createOutputBuffer(), OUTPUT_FLUSH_INTERVAL_MS, Stream, ExecuteRequest, InputAnswer, InputPrompt, MAX_CODE_BYTES, MAX_INPUT_REQUESTS (+25 more)
+Cohesion: 0.16
+Nodes (28): allowed, armActive(), dispose(), fail(), finish(), heartbeat(), Owner, prepare() (+20 more)
 
-### Community 43 - "SubtleCrypto"
+### Community 43 - "P2 implementation — v1.7.0"
 Cohesion: 0.05
-Nodes (24): SubtleCrypto, Coverage policy, Dependency management and secret detection, Reproducible inventory, Reviewed exclusions, Two independent secret detectors, Updating dependencies, P2-8 — tests and quality gates (§9, §11) (+16 more)
+Nodes (36): Coverage policy, Dependency management and secret detection, Reproducible inventory, Reviewed exclusions, Two independent secret detectors, Updating dependencies, Current platform choices checked against primary documentation, P2-10 — dependencies and secrets (§4, §9, §11) (+28 more)
 
 ### Community 44 - "v1.9.0 verification evidence"
 Cohesion: 0.06
@@ -636,80 +659,84 @@ Cohesion: 0.06
 Nodes (33): devDependencies, ajv, ajv-formats, ajv-formats-draft2019, @axe-core/playwright, babel-plugin-react-compiler, better-sqlite3, @cyclonedx/cyclonedx-library (+25 more)
 
 ### Community 46 - "actions/files.ts"
-Cohesion: 0.24
-Nodes (22): src/app/actions/files.ts, ActionResult, filesBudget(), removeFile(), renameOwnFile(), reportFile(), revokeOwnFileShare(), shareOwnFileWithAdmin() (+14 more)
+Cohesion: 0.10
+Nodes (39): src/app/actions/files.ts, 3. R2 storage, uploads and sharing, ActionResult, filesBudget(), removeFile(), renameOwnFile(), reportFile(), revokeOwnFileShare() (+31 more)
 
 ### Community 47 - "verify-assessment-boundary.mjs"
-Cohesion: 0.07
-Nodes (25): ref_node_http, ref_node_stream, typescript, root, bridge, root, server, env (+17 more)
+Cohesion: 0.08
+Nodes (21): ref_node_http, typescript, root, bridge, root, server, env, root (+13 more)
 
-### Community 48 - "learning-schema.ts"
-Cohesion: 0.18
-Nodes (10): learningQuizBest, userExerciseRecords, userLearningStats, userNamePenalties, userNotificationXp, userOneTimeRewards, userTimerRecords, userWorkedExampleRecords (+2 more)
+### Community 48 - "progressSnapshot"
+Cohesion: 0.12
+Nodes (34): beginQuiz(), CheatSheetsPage(), targetLabel(), FinalExamPage(), generateMetadata(), ModuleExamPage(), generateMetadata(), ModulePage() (+26 more)
 
 ### Community 49 - "Event"
 Cohesion: 0.05
 Nodes (12): CloseEvent, CustomEvent, EmailEvent, ErrorEvent, Event, ExtendableEvent, FetchEvent, MessageEvent (+4 more)
 
 ### Community 50 - "python-worker-bridge.ts"
-Cohesion: 0.20
-Nodes (17): ExecuteResponse, runnerUrl(), attachLifecycle(), backgroundPrepare(), BridgeOptions, Coordinator, detachUnusedLifecycle(), leases (+9 more)
+Cohesion: 0.19
+Nodes (19): MAX_TIMEOUT_MS, runnerUrl(), attachLifecycle(), backgroundPrepare(), BridgeOptions, Coordinator, detachUnusedLifecycle(), executeInWorker() (+11 more)
 
 ### Community 51 - "actions/notifications.ts"
-Cohesion: 0.12
-Nodes (38): src/app/actions/notifications.ts, ActionResult, adminDeleteNotificationAction(), adminSendFeedbackSolutionAction(), adminSendNotificationAction(), clearAllNotificationsAction(), clearNotificationAction(), failed() (+30 more)
+Cohesion: 0.13
+Nodes (34): src/app/actions/notifications.ts, ActionResult, adminDeleteNotificationAction(), adminSendFeedbackSolutionAction(), adminSendNotificationAction(), clearAllNotificationsAction(), clearNotificationAction(), failed() (+26 more)
 
-### Community 52 - "assessment-contract.ts"
-Cohesion: 0.07
-Nodes (33): content_lessons_data_types_conversion, content_lessons_operators, content_lessons_variables_constants, ACHIEVEMENT_ICONS, AchievementCard(), AchievementIconName, formatDate(), metadata (+25 more)
+### Community 52 - "achievements/page.tsx"
+Cohesion: 0.09
+Nodes (28): ACHIEVEMENT_ICONS, AchievementCard(), AchievementIconName, achievementProgressStats(), AchievementsPage(), formatDate(), metadata, percentage() (+20 more)
 
 ### Community 53 - "import-sqlite.ts"
 Cohesion: 0.09
-Nodes (23): ref_node_util, columnNames(), identifier(), literal(), main(), outputFile, sourceFile, TABLE_ORDER (+15 more)
+Nodes (22): ref_node_util, columnNames(), identifier(), literal(), main(), outputFile, sourceFile, TABLE_ORDER (+14 more)
 
-### Community 54 - "rate-limit.ts"
-Cohesion: 0.14
-Nodes (20): src/app/actions/playground.ts, loadPlaygroundFile(), savePlaygroundFile(), SavePlaygroundFileResult, saveSchema, ACTIVE_TYPES, GET, handleGET() (+12 more)
+### Community 54 - "scoring.ts"
+Cohesion: 0.10
+Nodes (24): Activity, approvedAdminResetSchema, ExerciseAttempt, exerciseSchema, identifierSchema, LessonProgress, Login, loginSchema (+16 more)
 
 ### Community 55 - "queries/files.ts"
-Cohesion: 0.10
-Nodes (36): AdminFilesPage(), AdminLayout(), FileReportsPage(), FilesPage(), formatDate(), metadata, SharedFileList(), adminFeedbackCount() (+28 more)
+Cohesion: 0.09
+Nodes (36): AdminLayout(), AdminPage(), metadata, targetLabel(), titleCase(), FilesPage(), formatDate(), metadata (+28 more)
 
-### Community 56 - "upload/route.ts"
-Cohesion: 0.11
-Nodes (16): 3. R2 storage, uploads and sharing, handlePOST(), POST, StorageWrite, describeExtension(), extensionOf(), MAX_FILE_BYTES, uploadPolicy() (+8 more)
+### Community 56 - "critical-paths.test.ts"
+Cohesion: 0.15
+Nodes (9): boundary, directory, form(), signup(), visit(), tests_db_queries_legacy_export_contract, result(), body() (+1 more)
 
 ### Community 57 - "0001_initial_schema.sql"
 Cohesion: 0.11
 Nodes (28): achievements, achievements_unique, admin_recovery_requests, admin_recovery_status_idx, admin_recovery_user_idx, bookmarks, bookmarks_unique, exercise_attempts (+20 more)
 
 ### Community 58 - "rawRun"
-Cohesion: 0.15
-Nodes (33): Architecture quick reference, Database boundary and read sessions, Scheduled maintenance, SQL owned outside the query domains, dynamic, POST, measuredD1(), rawAll() (+25 more)
+Cohesion: 0.14
+Nodes (29): Scheduled maintenance, SQL owned outside the query domains, dynamic, POST, rawBatch(), rawRun(), resolveNode(), rowsWritten() (+21 more)
 
-### Community 59 - "version.ts"
-Cohesion: 0.24
-Nodes (8): sitemap(), src_content_changelog, APP_VERSION, CHANGELOG, ChangelogEntry, DISPLAY_VERSION, getLatestRelease(), getVersionDetails()
+### Community 59 - "queries/certificates.ts"
+Cohesion: 0.08
+Nodes (32): GET, handleGET(), dynamic, headers, POST, metadata, VerifyPage(), canonical() (+24 more)
 
-### Community 60 - "summary-queries.ts"
-Cohesion: 0.21
-Nodes (11): getUserCompletedLessons(), DailyActivityStats, getActivityDayCounts(), getCurrentStreak(), getDailyGoalCount(), getDailyStats(), getLeaderboardSnapshot(), getUserLearningTotals() (+3 more)
+### Community 60 - "analytics.ts"
+Cohesion: 0.12
+Nodes (32): Architecture quick reference, Database boundary and read sessions, measuredD1(), rawAll(), rawGet(), rawReadAll(), rawReadGet(), toSql() (+24 more)
 
 ### Community 61 - "users"
 Cohesion: 0.10
 Nodes (25): security_recovery_limits, users, users_email_unique, users_username_unique, users_verified_phone_unique, leaderboard_overrides, learning_exercise_summary, user_practice_totals (+17 more)
 
 ### Community 62 - "RTK Commands by Workflow"
-Cohesion: 0.12
-Nodes (16): Analysis & Debug (70-90% savings), Build & Compile (80-90% savings), Files & Search (60-75% savings), Git (59-80% savings), GitHub (26-87% savings), Golden Rule, graphify, Infrastructure (85% savings) (+8 more)
+Cohesion: 0.08
+Nodes (24): Agent skills, Analysis & Debug (70-90% savings), Build & Compile (80-90% savings), Commands, Common tasks — where things go, Critical reminders, Domain docs, Files & Search (60-75% savings) (+16 more)
+
+### Community 63 - "assessment.ts"
+Cohesion: 0.10
+Nodes (31): zod, submitQuiz(), submitQuiz(), clearActiveTimerBar(), QuizRunner(), finish(), start(), ReviewSession() (+23 more)
 
 ### Community 64 - "ci.yml"
 Cohesion: 0.07
 Nodes (26): branches, cache, cancel-in-progress, concurrency, contents, - cron, group, jobs (+18 more)
 
 ### Community 65 - "benchmark-database.ts"
-Cohesion: 0.15
-Nodes (14): addExercise, addLesson, addUser, after, before, database, measure(), migrateStarted (+6 more)
+Cohesion: 0.09
+Nodes (24): ref_node_perf_hooks, addExercise, addLesson, addUser, after, before, database, measure() (+16 more)
 
 ### Community 66 - "Find Skills"
 Cohesion: 0.14
@@ -724,8 +751,8 @@ Cohesion: 0.10
 Nodes (23): ref_child_process, ref_fs, ref_path, ref_url, ref_util, CONTENT_DIR, __dirname, ENRICHED_DIR (+15 more)
 
 ### Community 69 - "content.mjs"
-Cohesion: 0.09
-Nodes (21): cheatsheetsDoc, contentDir, here, LESSON_HTML_CONFIG, lessonExercises, lessonIndex, moduleFiles, modulePractice (+13 more)
+Cohesion: 0.07
+Nodes (28): cheatsheetsDoc, contentDir, here, indexModules, LESSON_HTML_CONFIG, lessonExercises, lessonIndex, lessonsDir (+20 more)
 
 ### Community 70 - "link-integrity.test.ts"
 Cohesion: 0.17
@@ -740,20 +767,12 @@ Cohesion: 0.08
 Nodes (23): /api/auth/google, contact, description, get, in, info, invented REST endpoints, name (+15 more)
 
 ### Community 73 - "python-code.tsx"
-Cohesion: 0.15
-Nodes (20): BUILTINS, CONSTANTS, decodeEntities(), ENTITIES, hasBalancedQuotes(), highlightPython(), INLINE_CODE_PART, INLINE_CODE_SPLIT (+12 more)
-
-### Community 74 - "radix-ui"
-Cohesion: 0.36
-Nodes (6): class-variance-authority, radix-ui, Badge(), badgeVariants, Button(), buttonVariants
+Cohesion: 0.14
+Nodes (21): react-dom, BUILTINS, CONSTANTS, decodeEntities(), ENTITIES, hasBalancedQuotes(), highlightPython(), INLINE_CODE_PART (+13 more)
 
 ### Community 75 - "app/layout.tsx"
-Cohesion: 0.12
-Nodes (14): src_app_globals, dynamic, jsonLd, metadata, viewport, BACK_TO_TOP_AFTER_PX, BackToTop(), ForceNameChangeBanner() (+6 more)
-
-### Community 76 - "URL"
 Cohesion: 0.09
-Nodes (3): redirect(), URL, Addendum — Phase A+B UI/SEO follow-up: back-to-top, canonicals, noindex, llms.txt, debounced search, link check, Lighthouse (executed 2026-09-18)
+Nodes (22): src_app_globals, dynamic, jsonLd, metadata, RootLayout(), viewport, BACK_TO_TOP_AFTER_PX, BackToTop() (+14 more)
 
 ### Community 77 - "PyLabs — Internal Version History & Platform Log (v1.0 – v1.9)"
 Cohesion: 0.10
@@ -767,25 +786,25 @@ Nodes (14): applyTextInput(), copyableRanges(), disableBrowserMagic(), docMethod
 Cohesion: 0.14
 Nodes (13): Common Skill Categories, Find Skills, How to Help Users Find Skills, Step 1: Understand What They Need, Step 2: Check the Leaderboard First, Step 3: Search for Skills, Step 4: Verify Quality Before Recommending, Step 5: Present Options to the User (+5 more)
 
-### Community 80 - "file-uploader.tsx"
-Cohesion: 0.29
-Nodes (6): extensionOf(), FileUploader(), FileUploaderProps, formatSize(), PHRASES, TypewriterHeading()
+### Community 80 - "leaderboard/page.tsx"
+Cohesion: 0.27
+Nodes (11): 2. Database layer: D1 and Drizzle, iconFor(), LeaderboardPage(), metadata, plural(), untilLabel(), utcClock(), leaderboard() (+3 more)
 
 ### Community 81 - "service.ts"
-Cohesion: 0.05
-Nodes (55): src/app/actions/timer.ts, zod, checkTimerSession(), submitTimerCompletion(), timerSubmissionSchema, DocsPage(), faqJsonLd, metadata (+47 more)
+Cohesion: 0.08
+Nodes (38): timerSubmissionSchema, XpTrackerPage(), markAllNotificationsAsRead(), BLOCKED_ANIMALS_AND_BIRDS, BLOCKED_ANIME_AND_CARTOON_NAMES, BLOCKED_ENGLISH_DICTIONARY_WORDS, BLOCKED_PLACE_NAMES, BLOCKED_PROGRAMMING_WORDS (+30 more)
 
 ### Community 82 - "operator-precedence-view.tsx"
 Cohesion: 0.38
 Nodes (6): content_lessons_operator_precedence, OperatorPrecedenceView, NAV_ITEMS, OperatorPrecedenceView(), renderCodePills(), stripCodeFences()
 
 ### Community 83 - "PyLabs production audit remediation"
-Cohesion: 0.08
-Nodes (26): 10. Learning integrity, privacy, accessibility and operations, 11. Documentation and maintainability, 1. Edge architecture and Worker runtime, 2. Database layer: D1 and Drizzle, 4. Authentication and session security, 5. CSP, security headers, CORS and validation, 6. Pyodide and browser execution, 7. Performance and capacity (+18 more)
+Cohesion: 0.10
+Nodes (21): 10. Learning integrity, privacy, accessibility and operations, 11. Documentation and maintainability, 1. Edge architecture and Worker runtime, 4. Authentication and session security, 5. CSP, security headers, CORS and validation, 6. Pyodide and browser execution, 7. Performance and capacity, 8. Observability and monitoring (+13 more)
 
-### Community 84 - "PyLabs / PyLabs — developer quick reference"
-Cohesion: 0.40
-Nodes (5): Commands, Common tasks — where things go, Critical reminders, PyLabs / PyLabs — developer quick reference, Testing
+### Community 84 - "Domain Glossary: PyLabs"
+Cohesion: 0.17
+Nodes (11): Domain Glossary: PyLabs, Identity & Session Domain, Learner Progress Engine, Learning & Progress Domain, Request Session, Reservation Lease, Retained Storage, Storage Admission (+3 more)
 
 ### Community 85 - "compilerOptions"
 Cohesion: 0.10
@@ -795,9 +814,9 @@ Nodes (20): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModu
 Cohesion: 0.10
 Nodes (7): CompressionStream, DecompressionStream, FixedLengthStream, IdentityTransformStream, TextDecoderStream, TextEncoderStream, TransformStream
 
-### Community 87 - "frame.ts"
-Cohesion: 0.28
-Nodes (19): allowed, armActive(), dispose(), fail(), finish(), heartbeat(), Owner, prepare() (+11 more)
+### Community 87 - "nav-tooltip.tsx"
+Cohesion: 0.26
+Nodes (9): AdminSidebar(), AdminSidebarProps, emptySubscribe(), NavItem, NavTooltip(), Tooltip(), TooltipContent(), TooltipProvider() (+1 more)
 
 ### Community 88 - "llms.txt"
 Cohesion: 0.10
@@ -811,17 +830,17 @@ Nodes (15): callBlankLine(), copyState(), countColumn(), findStartLine(), save()
 Cohesion: 0.16
 Nodes (14): Counter, main(), Metric, metrics, parseSummary(), Summary, COVERAGE_EXCLUDE, COVERAGE_INCLUDE (+6 more)
 
-### Community 91 - "accessibility.test.ts"
-Cohesion: 0.33
-Nodes (4): Route map, @axe-core/playwright, runtimeErrors, theme()
+### Community 91 - "session.ts"
+Cohesion: 0.17
+Nodes (21): bcryptjs, firstIssue(), signIn(), signUp(), turnstilePassed(), createSession(), changePasswordConditionally(), constantTimeEqual() (+13 more)
 
 ### Community 92 - "helpers.ts"
-Cohesion: 0.26
-Nodes (15): makeLearner(), ADMIN, assignFreshEdgeAddress(), fillFullName(), readSmsCode(), requestRecoveryCode(), savePhone(), signIn() (+7 more)
+Cohesion: 0.22
+Nodes (14): makeLearner(), ADMIN, assignFreshEdgeAddress(), fillFullName(), readSmsCode(), requestRecoveryCode(), savePhone(), signIn() (+6 more)
 
 ### Community 93 - "DocumentSaveQueue"
-Cohesion: 0.16
-Nodes (4): DocumentSaveContext, DocumentSaveQueue, Entry, Work
+Cohesion: 0.12
+Nodes (5): Message, DocumentSaveContext, DocumentSaveQueue, Entry, Work
 
 ### Community 94 - "sbom.cdx.json"
 Cohesion: 0.11
@@ -835,17 +854,13 @@ Nodes (17): aliases, components, hooks, lib, ui, utils, iconLibrary, rsc (+9 mor
 Cohesion: 0.33
 Nodes (5): failures, files, handler, nativeFiles, walk()
 
-### Community 97 - "error-reporting.ts"
-Cohesion: 0.27
-Nodes (11): ErrorPage(), GlobalError(), reportClientError(), sent, CLIENT_ERROR_EVENTS, ClientErrorReport, parseClientErrorReport(), routeClass() (+3 more)
+### Community 97 - "logEvent"
+Cohesion: 0.13
+Nodes (24): Observability, dynamic, GET, handleGET(), handlePOST(), ErrorPage(), GlobalError(), onRequestError() (+16 more)
 
 ### Community 98 - "csv-processing-view.tsx"
 Cohesion: 0.50
 Nodes (4): content_lessons_csv_processing, CsvProcessingView(), renderCodePills(), CsvProcessingView
-
-### Community 99 - "read-budget.test.ts"
-Cohesion: 0.12
-Nodes (5): DurableObjectTransaction, debounce(), table, count(), directory
 
 ### Community 100 - "Find Skills"
 Cohesion: 0.14
@@ -856,16 +871,16 @@ Cohesion: 0.14
 Nodes (13): Common Skill Categories, Find Skills, How to Help Users Find Skills, Step 1: Understand What They Need, Step 2: Check the Leaderboard First, Step 3: Search for Skills, Step 4: Verify Quality Before Recommending, Step 5: Present Options to the User (+5 more)
 
 ### Community 102 - "PyLabs Developer & Engineering Guide"
-Cohesion: 0.12
-Nodes (17): 1. Architecture Overview, 2. Prerequisites & Local Environment, 3. Database & Migrations, 4. Key Subsystems, 5. Testing & Verification, 6. Production Deployment to Cloudflare Workers, A. Python Execution Sandbox, B. Font Size & Accessibility Engine (+9 more)
+Cohesion: 0.17
+Nodes (12): 1. Architecture Overview, 3. Database & Migrations, 4. Key Subsystems, 5. Testing & Verification, 6. Production Deployment to Cloudflare Workers, A. Python Execution Sandbox, B. Font Size & Accessibility Engine, C. Feedback & Telemetry Engine (+4 more)
 
 ### Community 103 - "0022_backup_and_reset_progress.sql"
 Cohesion: 0.12
 Nodes (16): backup_achievements, backup_certificate_issuance, backup_exercise_attempts, backup_leaderboard_cache, backup_learning_quiz_best, backup_lesson_progress, backup_quiz_attempts, backup_review_items (+8 more)
 
-### Community 105 - "custom-exceptions-view.tsx"
-Cohesion: 0.50
-Nodes (4): content_lessons_custom_exceptions, CustomExceptionsView(), renderCodePills(), CustomExceptionsView
+### Community 105 - "version.ts"
+Cohesion: 0.24
+Nodes (8): sitemap(), src_content_changelog, APP_VERSION, CHANGELOG, ChangelogEntry, DISPLAY_VERSION, getLatestRelease(), getVersionDetails()
 
 ### Community 106 - "files"
 Cohesion: 0.15
@@ -884,8 +899,8 @@ Cohesion: 0.17
 Nodes (14): buildLadderCommonPitfalls(), buildLadderConceptExplanation(), buildLadderRealWorldExamples(), buildLadderWorkedExamples(), CURRICULUM_DIR, __dirname, ENRICHED_DIR, LESSON_METADATA (+6 more)
 
 ### Community 110 - "feedback.ts"
-Cohesion: 0.10
-Nodes (17): AiSearchInstance, FeedbackResult, submitFeedback(), Popover(), PopoverContent(), PopoverDescription(), PopoverHeader(), PopoverTitle() (+9 more)
+Cohesion: 0.21
+Nodes (12): src/app/actions/feedback.ts, FeedbackResult, submitFeedback(), FEEDBACK_MAX_MESSAGE_CHARS, FEEDBACK_MAX_SCREENSHOT_BYTES, FEEDBACK_RETENTION_DAYS, FeedbackClientMeta, feedbackRoute() (+4 more)
 
 ### Community 113 - "Find Skills"
 Cohesion: 0.14
@@ -900,7 +915,7 @@ Cohesion: 0.14
 Nodes (14): dependencies, bcryptjs, class-variance-authority, clsx, drizzle-orm, jose, lucide-react, next (+6 more)
 
 ### Community 118 - "@playwright/test"
-Cohesion: 0.16
+Cohesion: 0.20
 Nodes (3): PORT, @playwright/test, scrollBy()
 
 ### Community 119 - "python.js"
@@ -928,8 +943,8 @@ Cohesion: 0.14
 Nodes (13): Common Skill Categories, Find Skills, How to Help Users Find Skills, Step 1: Understand What They Need, Step 2: Check the Leaderboard First, Step 3: Search for Skills, Step 4: Verify Quality Before Recommending, Step 5: Present Options to the User (+5 more)
 
 ### Community 130 - "Architecture"
-Cohesion: 0.10
-Nodes (10): WorkerEntrypoint, WorkerEntrypointBranded, Architecture, Browser and execution boundary, Change and regression gates, Content pipeline, Deployment shape, Request path (+2 more)
+Cohesion: 0.11
+Nodes (9): WorkerEntrypoint, WorkerEntrypointBranded, Architecture, Browser and execution boundary, Change and regression gates, Content pipeline, Deployment shape, Request path (+1 more)
 
 ### Community 131 - "WorkflowInstance"
 Cohesion: 0.15
@@ -939,9 +954,9 @@ Nodes (5): WorkflowInstance, Alert rules and deployment setup, Cloudflare dashbo
 Cohesion: 0.33
 Nodes (6): Incident procedure, Initial alert rules, Inspect the supported operational signals, Observability and alert ownership, Operator-run readiness probe, Provision and verify monitoring
 
-### Community 133 - "Complete updated files � v1.9.0"
-Cohesion: 0.25
-Nodes (8): Complete updated files � v1.9.0, [NEW FILE] `.gitleaks.toml`, [UPDATED] `AGENTS.md`, [UPDATED] `CHANGELOG.md`, [UPDATED] `CLAUDE.md`, [UPDATED] `cloudflare-env.d.ts`, [UPDATED] `.env.example`, [UPDATED] `.github/workflows/ci.yml`
+### Community 133 - "docs/page.tsx"
+Cohesion: 0.22
+Nodes (8): DocsPage(), faqJsonLd, metadata, FAQ_ITEMS, FaqItem, crumbs, docsClient, docsPage
 
 ### Community 134 - "v1.7.6 Update"
 Cohesion: 0.17
@@ -975,13 +990,13 @@ Nodes (12): Async D1 data layer, Isolated Pyodide browser runner, Native R2 stor
 Cohesion: 0.18
 Nodes (11): phone_verification_codes, phone_verification_user_idx, recovery_codes, recovery_user_idx, sessions, sessions_user_idx, phone_verification_user_unique, rate_limit_buckets (+3 more)
 
-### Community 143 - "scoring.ts"
-Cohesion: 0.04
-Nodes (56): deleteAccount(), RecoveryCodeStart, RecoveryStart, updateMyProfile(), Action, ERRORS, ChangePasswordForm(), initialState (+48 more)
+### Community 143 - "learning.ts"
+Cohesion: 0.03
+Nodes (69): Server data domains, drizzle-orm, DashboardPage(), percent(), metadata, rateLimitBuckets, learningQuizBest, userExerciseRecords (+61 more)
 
-### Community 144 - "admin/page.tsx"
-Cohesion: 0.13
-Nodes (13): recharts, AdminPage(), metadata, targetLabel(), titleCase(), ActivityPoint, AdminCharts(), axis (+5 more)
+### Community 144 - "admin-charts.tsx"
+Cohesion: 0.17
+Nodes (7): recharts, ActivityPoint, AdminCharts(), axis, SignupPoint, StorageQuotaPoint, tooltipStyle
 
 ### Community 145 - "Find Skills"
 Cohesion: 0.14
@@ -1017,27 +1032,27 @@ Nodes (9): notification_reads, notification_reads_user_idx, notifications, notif
 
 ### Community 153 - "client.ts"
 Cohesion: 0.06
-Nodes (34): AtomicWriteResult, closeLocalDb(), d1Handles, DrizzleD1, globalCache, initializeNode(), insertedRowId(), isD1Active() (+26 more)
+Nodes (33): GET, AtomicWriteResult, closeLocalDb(), d1Handles, DrizzleD1, globalCache, initializeNode(), insertedRowId() (+25 more)
 
-### Community 154 - "[1.1.0] - 2026-09-02"
-Cohesion: 0.50
-Nodes (4): [1.1.0] - 2026-09-02, Added, Changed, Fixed
+### Community 154 - "output-batcher.ts"
+Cohesion: 0.36
+Nodes (5): MAX_OUTPUT_BYTES, OutputBatcher, OutputScheduler, scheduleOutputFrame(), events()
 
-### Community 155 - "api-context.ts"
-Cohesion: 0.09
-Nodes (35): GET, handleGET(), dynamic, GET, dynamic, GET, Module, ApiContextOptions (+27 more)
+### Community 155 - "cache-strategy.test.ts"
+Cohesion: 0.17
+Nodes (19): dynamic, GET, dynamic, GET, Module, curriculumPurgeUrls(), invalidateCurriculumCache(), PurgeConfig (+11 more)
 
-### Community 156 - "assessment.ts"
-Cohesion: 0.06
-Nodes (69): Validation, results and safe retries, beginQuiz(), submitQuiz(), submitQuiz(), submitReview(), CheatSheetsPage(), CoursePage(), FinalExamPage() (+61 more)
+### Community 156 - "currentUser"
+Cohesion: 0.08
+Nodes (59): src/app/actions/learn.ts, Validation, results and safe retries, deleteAccount(), exerciseIdSchema, isWorkedExampleId(), logPlaygroundRun(), recordPageVisit(), revealExerciseHint() (+51 more)
 
 ### Community 160 - "migrations/0014_performance_indexes.sql"
 Cohesion: 0.22
 Nodes (8): activity, activity_created_idx, lesson_progress, lesson_progress_unique, activity_user_recent, file_shares_recipient_file, lesson_user_completion_time, users_created_recent
 
 ### Community 162 - "PyLabs — v1.9 security and operations invariants"
-Cohesion: 0.22
-Nodes (9): Agent change log, Authentication and assessment trust, Database consistency, P2 database, caching and module ownership, PyLabs — v1.9 security and operations invariants, Python and browser boundaries, Release and verification, Runtime and deployment (+1 more)
+Cohesion: 0.20
+Nodes (10): Agent change log, Authentication and assessment trust, Branches, Database consistency, P2 database, caching and module ownership, PyLabs — v1.9 security and operations invariants, Python and browser boundaries, Release and verification (+2 more)
 
 ### Community 164 - "ByteLengthQueuingStrategy"
 Cohesion: 0.22
@@ -1048,32 +1063,32 @@ Cohesion: 0.29
 Nodes (8): Application-Logic Coverage Policy, Automated Verification Gates, Browser and Accessibility Acceptance, D1 Row-Read Measurement, Hosted Operational Acceptance, Native Cloudflare Worker Validation, v1.9.0 Verification, Verification Evidence
 
 ### Community 171 - "Design system"
-Cohesion: 0.18
-Nodes (10): [1.7.6] - 2026-09-12, Accessibility baseline, Changing styles safely, Color tokens, Components, Design system, Effects catalog, Known debt (+2 more)
+Cohesion: 0.25
+Nodes (8): Accessibility baseline, Changing styles safely, Color tokens, Design system, Effects catalog, Known debt, Shape, type and elevation, Themes
 
 ### Community 172 - "walk"
 Cohesion: 0.33
 Nodes (6): getMode(), domTextBetween(), addText(), close(), recognizeMarker(), walk()
 
 ### Community 174 - "ref_node_fs"
-Cohesion: 0.04
-Nodes (34): @cyclonedx/cyclonedx-library, ref_node_fs, destination, manifest, root, changelogPath, packageJsonPath, outputPath (+26 more)
+Cohesion: 0.06
+Nodes (25): ref_node_fs, destination, manifest, root, changelogPath, packageJsonPath, storageUploadsDir, expected (+17 more)
 
 ### Community 176 - "Security policy"
 Cohesion: 0.22
 Nodes (9): Assets, Hardening checklist, Main threats and where the mitigations are documented, Reporting a vulnerability, Security policy, Supported versions, Threat model summary, Trust boundaries (+1 more)
 
 ### Community 177 - "pages.spec.ts"
-Cohesion: 0.29
-Nodes (6): ADMIN, capture(), LEARNER, PUBLIC, snapshotName(), THEMES
+Cohesion: 0.15
+Nodes (10): Route map, runtimeErrors, theme(), ADMIN, capture(), LEARNER, PUBLIC, signedIn() (+2 more)
 
-### Community 178 - "editor.ts"
+### Community 178 - "python-client.test.ts"
 Cohesion: 0.12
-Nodes (15): assetLoads, CmEditor, CmLineHandle, CodeMirrorFactory, loadAsset(), cleanup(), failed(), loaded() (+7 more)
+Nodes (13): ExecuteRequest, ExecuteResponse, InputPrompt, loadAsset(), cleanup(), failed(), loaded(), run() (+5 more)
 
-### Community 182 - "INDEX.md"
-Cohesion: 0.11
-Nodes (26): This is NOT the Next.js you know, PyLabs Content Specification v3, Agent Change Log, D1 read replication and consistency, Data retention and erasure, Durable cleanup outbox, Self-service deletion sequence, Decision Log (+18 more)
+### Community 182 - "Data retention and erasure"
+Cohesion: 0.18
+Nodes (12): Data retention and erasure, Durable cleanup outbox, Self-service deletion sequence, Privacy Feedback and Notification Hardening, Privacy-Minimized Feedback and Retention, Account erasure, P2 API, operational documentation and privacy implementation, Isolated runner origin (+4 more)
 
 ### Community 183 - "dependabot.yml"
 Cohesion: 0.25
@@ -1087,29 +1102,29 @@ Nodes (6): admin, adminWrites, auth, feedback, files, notifications
 Cohesion: 0.31
 Nodes (8): content_lessons_encodings_binary, EncodingsBinaryView(), MagicKey, magicSignatures, renderCodePills(), utf8ByteLength(), utf8Bytes(), EncodingsBinaryView
 
-### Community 187 - "P2 implementation — v1.7.0"
-Cohesion: 0.14
-Nodes (13): Current platform choices checked against primary documentation, P2-10 — dependencies and secrets (§4, §9, §11), P2-11 — domain refactor (§11), P2-12 — privacy and retention (§10 privacy, §11), P2-1 — database performance (§2, §7), P2-2 — D1 read distribution and consistency (§2, §7), P2-3 — React Compiler and bundles (§7), P2-4 — caching (§5, §7) (+5 more)
+### Community 187 - "Complete updated files � v1.9.0"
+Cohesion: 0.25
+Nodes (8): Complete updated files � v1.9.0, [NEW FILE] `.gitleaks.toml`, [UPDATED] `AGENTS.md`, [UPDATED] `CHANGELOG.md`, [UPDATED] `CLAUDE.md`, [UPDATED] `cloudflare-env.d.ts`, [UPDATED] `.env.example`, [UPDATED] `.github/workflows/ci.yml`
 
-### Community 188 - "[1.2.0] - 2026-09-02"
-Cohesion: 0.50
-Nodes (4): [1.2.0] - 2026-09-02, Added, Changed, Fixed
+### Community 188 - "rate-limit.ts"
+Cohesion: 0.20
+Nodes (10): FlashcardsPage(), checkRateLimit(), keyFor(), policies, RateLimitAction, RateLimitConfig, RateLimitResult, findLeaks() (+2 more)
 
-### Community 189 - "Authentication implementation (audit §4, plus §2/§10)"
-Cohesion: 0.40
-Nodes (4): Authentication implementation (audit §4, plus §2/§10), Configuration and rollout, Migration rollback, Tests and limits of evidence
+### Community 189 - "Storage Implementation"
+Cohesion: 0.19
+Nodes (8): Authentication implementation (audit §4, plus §2/§10), Configuration and rollout, Migration rollback, Tests and limits of evidence, Database Integrity and Migration Implementation, Primary D1 Consistency and Bounded Queries, Storage Implementation, Durable Storage Accounting and Outbox
 
 ### Community 192 - "Disposable"
 Cohesion: 0.29
 Nodes (4): Disposable, HyperdriveDynamic, StubBase, WorkflowInstanceSubscription
 
 ### Community 196 - "theme-toggle.tsx"
-Cohesion: 0.33
-Nodes (8): src/app/actions/theme.ts, setThemeCookieAction(), toggleTheme(), ThemeToggle(), ThemeToggleProps, getTheme(), Theme, THEME_COOKIE
+Cohesion: 0.38
+Nodes (7): src/app/actions/theme.ts, setThemeCookieAction(), toggleTheme(), ThemeToggle(), ThemeToggleProps, Theme, THEME_COOKIE
 
 ### Community 197 - "seed-d1.ts"
-Cohesion: 0.21
-Nodes (13): main(), required(), sqlString(), Bundle, seedSyntheticLearners(), main(), requireSeedPassword(), SeedEnvironment (+5 more)
+Cohesion: 0.22
+Nodes (12): main(), required(), sqlString(), Bundle, seedSyntheticLearners(), main(), requireSeedPassword(), SeedEnvironment (+4 more)
 
 ### Community 198 - "pull_request_template.md"
 Cohesion: 0.29
@@ -1123,45 +1138,37 @@ Nodes (5): bracketRegex(), doMatchBrackets(), findMatchingBracket(), matchBracke
 Cohesion: 0.22
 Nodes (7): clientSource, failures, packageJson, queryFiles, querySource, storageSource, wrangler
 
-### Community 201 - "queries/certificates.ts"
-Cohesion: 0.27
-Nodes (9): VerifyPage(), canonical(), certificateForUser(), CertificateRecord, CertificateVerification, issueCertificate(), verifyCertificate(), COURSE_ID (+1 more)
-
 ### Community 202 - "execution-smoothness.spec.ts"
 Cohesion: 0.29
 Nodes (3): BURST_OUTPUT, ObservedWindow, PaintObservation
 
-### Community 203 - "benchmark-output-batching.ts"
-Cohesion: 0.14
-Nodes (15): ref_node_perf_hooks, MAX_OUTPUT_BYTES, measure(), Measurement, output, outputIndex, report, results (+7 more)
+### Community 203 - "runtime.ts"
+Cohesion: 0.20
+Nodes (13): createOutputBuffer(), OUTPUT_FLUSH_INTERVAL_MS, Stream, MAX_OUTPUT_CHUNK_BYTES, MAX_OUTPUT_MESSAGES, MAX_PROMPT_BYTES, OutputChunk, execute() (+5 more)
 
 ### Community 204 - "Serena Project Configuration"
 Cohesion: 0.33
 Nodes (6): Gitignore-Based File Exclusion, Serena Project Configuration, py-labs-production Project, TypeScript Language Server, UTF-8 Project Encoding, Serena Workspace Indexing
 
 ### Community 217 - "Cloudflare deployment — v1.7.3 operations"
-Cohesion: 0.33
-Nodes (6): Cloudflare deployment — v1.7.3 operations, Environments and bindings, Pre-deployment gates, Production and first 24 hours, Secrets and policy settings, Staging deployment and acceptance
+Cohesion: 0.29
+Nodes (7): Bot protection: Turnstile and edge rules (operator steps), Cloudflare deployment — v1.7.3 operations, Environments and bindings, Pre-deployment gates, Production and first 24 hours, Secrets and policy settings, Staging deployment and acceptance
 
 ### Community 218 - "D1 read-quota status — v1.7.1"
 Cohesion: 0.33
 Nodes (6): Check the actual deployed status, D1 read-quota status — v1.7.1, Native local D1 measurements, Remaining costs and limits, What changed in v1.7.1, Why a few active learners could exhaust the old allowance
 
-### Community 219 - "admin/files/page.tsx"
-Cohesion: 0.05
-Nodes (55): AdminFeedbackPage(), dateLabel(), metadata, ParsedFeedback, parseFeedbackMessage(), dateLabel(), metadata, dateLabel() (+47 more)
+### Community 219 - "Issue tracker: GitHub"
+Cohesion: 0.29
+Nodes (6): Conventions, Issue tracker: GitHub, Pull requests as a triage surface, Wayfinding operations, When a skill says "fetch the relevant ticket", When a skill says "publish to the issue tracker"
 
 ### Community 220 - "D1PreparedStatement"
 Cohesion: 0.17
 Nodes (3): D1NativeSession, D1PreparedStatement, D1Result
 
-### Community 221 - "drive-refresh.tsx"
+### Community 221 - "deploy-preflight.mjs"
 Cohesion: 0.29
-Nodes (5): Message, DriveRefresh(), listeners, refreshDriveIfDirty(), subscribeDriveChanges()
-
-### Community 242 - "learning-refresh.ts"
-Cohesion: 0.36
-Nodes (5): LearningRefresh(), createLearningNavigationRefresh(), learningPath(), progressPages, refreshedRoutes
+Nodes (6): aliases, failures, iterations, root, runnerAllowed, runnerRoot
 
 ### Community 243 - "Coverage gate badge"
 Cohesion: 0.40
@@ -1172,8 +1179,8 @@ Cohesion: 0.25
 Nodes (8): content_lessons_data_pipeline, DataPipelineView(), RawEvent, rawEventFeed, renderCodePills(), Transaction, transactionFeed, DataPipelineView
 
 ### Community 245 - "GOOD_PASSWORD"
-Cohesion: 0.32
-Nodes (4): GOOD_PASSWORD, studyLesson(), completeModule(), stats()
+Cohesion: 0.29
+Nodes (4): GOOD_PASSWORD, studyLesson(), uniqueUsername(), completeModule()
 
 ### Community 246 - "active-line.js"
 Cohesion: 0.70
@@ -1187,9 +1194,13 @@ Nodes (4): assets, license, name, version
 Cohesion: 0.40
 Nodes (5): Apple App Icon, Coding Interface, Cyan Gradient Border, Dark Rounded Square Background, Terminal Prompt Glyph
 
-### Community 249 - "logEvent"
-Cohesion: 0.10
-Nodes (24): Observability, dynamic, GET, handleGET(), dynamic, handlePOST(), headers, POST (+16 more)
+### Community 249 - "list-algorithms-view.tsx"
+Cohesion: 0.40
+Nodes (5): content_lessons_list_algorithms, ListAlgorithmsView, ListAlgorithmsView(), NAV_ITEMS, renderCodePills()
+
+### Community 250 - "tuples-view.tsx"
+Cohesion: 0.40
+Nodes (5): content_lessons_tuples, TuplesView, NAV_ITEMS, renderCodePills(), TuplesView()
 
 ### Community 273 - "PBKDF2 Runtime Probe"
 Cohesion: 0.50
@@ -1235,21 +1246,21 @@ Nodes (3): PyLabs favicon, Cyan code identity, Terminal prompt symbol
 Cohesion: 0.29
 Nodes (6): BUILTINS, highlightPythonLine(), KEYWORDS, Snippet, SNIPPETS, TerminalTyping()
 
-### Community 414 - "Database performance and summary maintenance"
+### Community 414 - "D1 read replication and consistency"
 Cohesion: 0.25
-Nodes (8): Primary authorization authority, Read-after-write barrier, Request-owned D1 sessions, Request-scoped D1 sessions, Database performance and summary maintenance, Bounded daily aggregation, Incremental learning summaries, Leased summary publication
+Nodes (9): D1 read replication and consistency, Primary authorization authority, Read-after-write barrier, Request-owned D1 sessions, Request-scoped D1 sessions, Database performance and summary maintenance, Bounded daily aggregation, Incremental learning summaries (+1 more)
 
-### Community 415 - "[1.3.0] - 2026-09-03"
-Cohesion: 0.50
-Nodes (4): [1.3.0] - 2026-09-03, Added, Changed, Fixed
-
-### Community 416 - "[1.5.0] - 2026-09-07"
-Cohesion: 0.50
-Nodes (4): [1.5.0] - 2026-09-07, Added, Changed, Fixed
-
-### Community 417 - "src/worker.ts"
+### Community 415 - "Domain Docs"
 Cohesion: 0.33
-Nodes (3): Environment, runnerWorker, bytes
+Nodes (5): Before exploring, read these, Domain Docs, File structure, Flag ADR conflicts, Use the glossary's vocabulary
+
+### Community 416 - "dunder-methods-view.tsx"
+Cohesion: 0.50
+Nodes (4): content_lessons_dunder_methods, DunderMethodsView(), renderCodePills(), DunderMethodsView
+
+### Community 417 - "python-isolation.test.ts"
+Cohesion: 0.14
+Nodes (8): MAX_CODE_BYTES, REPLENISH_DELAY_MS, Environment, runnerWorker, browser(), releases, Sent, bytes
 
 ### Community 418 - "input-output-view.tsx"
 Cohesion: 0.38
@@ -1259,29 +1270,49 @@ Nodes (6): content_lessons_input_output, InputOutputView(), NAV_ITEMS, renderCod
 Cohesion: 0.33
 Nodes (6): content_lessons_json_handling, JsonHandlingView(), PyKey, renderCodePills(), typeMap, JsonHandlingView
 
-### Community 420 - "[1.7.0] - 2026-09-07"
+### Community 420 - "errors-exceptions-view.tsx"
 Cohesion: 0.50
-Nodes (4): [1.7.0] - 2026-09-07, Added, Changed, Verification and deployment
+Nodes (4): content_lessons_errors_exceptions, ErrorsExceptionsView(), renderCodePills(), ErrorsExceptionsView
 
-### Community 422 - "Production-readiness and security audit — 2026-09-24"
-Cohesion: 0.40
-Nodes (5): Decision, Findings and status, Operator follow-up: certificate review (F003), Production-readiness and security audit — 2026-09-24, Unknowns (not evidenced by this audit)
+### Community 422 - "file-handling-view.tsx"
+Cohesion: 0.50
+Nodes (4): content_lessons_file_handling, FileHandlingView(), renderCodePills(), FileHandlingView
 
 ### Community 423 - "Content and learning engine"
-Cohesion: 0.40
+Cohesion: 0.33
 Nodes (5): Assessments, Content and learning engine, Python and coding practice, Review schedule, XP and certificates
 
-### Community 425 - "Post-launch validation procedure"
-Cohesion: 0.67
-Nodes (3): Post-launch validation procedure, Staged release gates, Safe local sample data
+### Community 424 - "regex-basics-view.tsx"
+Cohesion: 0.50
+Nodes (4): content_lessons_regex_basics, RegexBasicsView, RegexBasicsView(), renderCodePills()
 
-### Community 427 - "Database Integrity and Migration Implementation"
-Cohesion: 0.67
-Nodes (3): Database Integrity and Migration Implementation, Primary D1 Consistency and Bounded Queries, Durable Storage Accounting and Outbox
+### Community 425 - "Built Worker runtime verification"
+Cohesion: 0.40
+Nodes (5): Post-launch validation procedure, Staged release gates, Safe local sample data, Built Worker runtime verification, Native Worker boundary verification
+
+### Community 427 - "syntax-comments-view.tsx"
+Cohesion: 0.50
+Nodes (4): content_lessons_syntax_comments, SyntaxCommentsView, renderCodePills(), SyntaxCommentsView()
 
 ### Community 430 - "Q: who installed serena and why did I need this?"
 Cohesion: 0.40
 Nodes (4): Answer, Outcome, Q: who installed serena and why did I need this?, Source Nodes
+
+### Community 431 - "active-timer-bar.tsx"
+Cohesion: 0.14
+Nodes (16): Addendum — v1.9.0 server optimization, centering & device accessibility (executed 2026-09-14), Focus: Server Optimization, Scroll-Safe Viewport Centering, High-Fidelity Skeletons & Device Accessibility, [v1.9.0] — 2026-09-14, ActiveTimerBar(), ActiveTimerData, formatCompactRemaining(), formatRemaining(), NormalizedActiveTimerData (+8 more)
+
+### Community 432 - "Production-readiness and security audit — 2026-09-24"
+Cohesion: 0.40
+Nodes (5): Decision, Findings and status, Operator follow-up: certificate review (F003), Production-readiness and security audit — 2026-09-24, Unknowns (not evidenced by this audit)
+
+### Community 433 - "2. Prerequisites & Local Environment"
+Cohesion: 0.40
+Nodes (5): 2. Prerequisites & Local Environment, Local Configuration, Required Software, Addendum — Phase 4 local evidence: browser suites + operator procedure (executed 2026-09-19), pnpm()
+
+### Community 434 - "while-break-continue-view.tsx"
+Cohesion: 0.40
+Nodes (5): content_lessons_while_break_continue, WhileBreakContinueView, NAV_ITEMS, renderCodePills(), WhileBreakContinueView()
 
 ### Community 435 - "Historical v1.7.2 verification evidence"
 Cohesion: 0.50
@@ -1291,37 +1322,69 @@ Nodes (4): Browser and operational limits, Coverage, Current patch results, Hist
 Cohesion: 0.50
 Nodes (4): Database migration and recovery runbook, Ordered application, Recovery targets and drill, Rollback per migration
 
+### Community 437 - "backup-sqlite.ts"
+Cohesion: 0.40
+Nodes (3): outputPath, [sourceArgument, outputArgument], sourcePath
+
+### Community 438 - "validate-sbom.mjs"
+Cohesion: 0.50
+Nodes (3): @cyclonedx/cyclonedx-library, files, validate()
+
+### Community 439 - "generators-yield-view.tsx"
+Cohesion: 0.50
+Nodes (4): content_lessons_generators_yield, GeneratorsYieldView(), renderCodePills(), GeneratorsYieldView
+
 ### Community 440 - "schema.sql"
 Cohesion: 0.83
 Nodes (3): req_log, req_log_outcome, req_log_ts
 
+### Community 442 - "accessibility-tokens.test.ts"
+Cohesion: 0.67
+Nodes (3): contrast(), css, luminance()
+
+### Community 445 - "try-except-blocks-view.tsx"
+Cohesion: 0.50
+Nodes (4): content_lessons_try_except_blocks, TryExceptBlocksView, renderCodePills(), TryExceptBlocksView()
+
+### Community 446 - "editor-loader.test.ts"
+Cohesion: 0.70
+Nodes (3): Asset, browser(), LinkAsset
+
 ### Community 447 - "drive.spec.ts"
 Cohesion: 0.50
 Nodes (3): chooseFile(), upload(), payload()
+
+### Community 450 - "read-budget.test.ts"
+Cohesion: 0.29
+Nodes (4): debounce(), table, count(), directory
+
+### Community 451 - "pylabs-logs-export.sql"
+Cohesion: 0.83
+Nodes (3): req_log, req_log_outcome, req_log_ts
 
 ## Ambiguous Edges - Review These
 - `PyLabs modernization plan` → `Workspace dependency policy`  [AMBIGUOUS]
   pnpm-workspace.yaml · relation: references
 
 ## Knowledge Gaps
-- **2420 isolated node(s):** `Cloudflare`, `GlobalProps`, `StagingEnv`, `NodeJS`, `WorkerGlobalScopeEventMap` (+2415 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3515 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **240 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **2451 isolated node(s):** `Cloudflare`, `GlobalProps`, `StagingEnv`, `NodeJS`, `WorkerGlobalScopeEventMap` (+2446 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3555 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **243 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `PyLabs modernization plan` and `Workspace dependency policy`?**
   _Edge tagged AMBIGUOUS (relation: references) - confidence is low._
-- **Why does `vitest` connect `vitest` to `actions/auth.ts`, `nav-scroll-hide.test.ts`, `middleware.ts`, `queries/auth.ts`, `d1-sessions.test.ts`, `scoring.ts`, `content/index.ts`, `quiz.tsx`, `custom-worker.mjs`, `actions/admin.ts`, `xp-ledger.test.ts`, `client.ts`, `api-context.ts`, `R2Bucket`, `currentUser`, `src/worker.ts`, `fixture.ts`, `ui-preferences-timer.test.ts`, `package.json`, `protocol.ts`, `ref_node_fs`, `verify-assessment-boundary.mjs`, `editor.ts`, `assessment-contract.ts`, `import-sqlite.ts`, `upload/route.ts`, `recent-auth.test.ts`, `version.ts`, `seed-d1.ts`, `link-integrity.test.ts`, `python-code.tsx`, `app/layout.tsx`, `benchmark-output-batching.ts`, `service.ts`, `coverage-gate.test.ts`, `admin/files/page.tsx`, `drive-refresh.tsx`, `DocumentSaveQueue`, `error-reporting.ts`, `read-budget.test.ts`, `next-config.test.ts`, `feedback.ts`, `learning-refresh.ts`, `logEvent`, `analyze-bundle.ts`?**
-  _High betweenness centrality (0.080) - this node is a cross-community bridge._
-- **Why does `[1.7.6] - 2026-09-12` connect `Design system` to `ui.tsx`, `cmp`, `dialog.tsx`, `Changelog`?**
+- **Why does `vitest` connect `vitest` to `docs/page.tsx`, `actions/auth.ts`, `nav-scroll-hide.test.ts`, `middleware.ts`, `docs-client.tsx`, `queries/auth.ts`, `d1-sessions.test.ts`, `xp-ledger.test.ts`, `assessment-contract.ts`, `custom-worker.mjs`, `actions/admin.ts`, `client.ts`, `output-batcher.ts`, `cache-strategy.test.ts`, `R2Bucket`, `callback/route.ts`, `python-isolation.test.ts`, `fixture.ts`, `ui-preferences-timer.test.ts`, `package.json`, `protocol.ts`, `ref_node_fs`, `verify-assessment-boundary.mjs`, `actions/files.ts`, `python-client.test.ts`, `achievements/page.tsx`, `import-sqlite.ts`, `scoring.ts`, `critical-paths.test.ts`, `recent-auth.test.ts`, `rawRun`, `accessibility-tokens.test.ts`, `queries/certificates.ts`, `account-erasure-action.test.ts`, `editor-loader.test.ts`, `rate-limit.ts`, `read-budget.test.ts`, `seed-d1.ts`, `link-integrity.test.ts`, `python-code.tsx`, `app/layout.tsx`, `runtime.ts`, `service.ts`, `coverage-gate.test.ts`, `session.ts`, `DocumentSaveQueue`, `logEvent`, `next-config.test.ts`, `version.ts`, `feedback.ts`, `analyze-bundle.ts`?**
+  _High betweenness centrality (0.110) - this node is a cross-community bridge._
+- **Why does `off()` connect `registerEventHandlers` to `middleware.ts`, `cmp`, `codemirror.js`, `Pos`?**
+  _High betweenness centrality (0.098) - this node is a cross-community bridge._
+- **Why does `next` connect `ui.tsx` to `parseTierHeading`, `lucide-react`, `docs/page.tsx`, `actions/auth.ts`, `if-else-view.tsx`, `nav-scroll-hide.test.ts`, `vitest`, `middleware.ts`, `docs-client.tsx`, `learning.ts`, `nav.tsx`, `content/index.ts`, `assessment-contract.ts`, `account/page.tsx`, `actions/admin.ts`, `cn`, `users/[id]/page.tsx`, `what-is-python-view.tsx`, `currentUser`, `code.tsx`, `callback/route.ts`, `input-output-view.tsx`, `json-handling-view.tsx`, `errors-exceptions-view.tsx`, `file-handling-view.tsx`, `storage.ts`, `ui-preferences-timer.test.ts`, `package.json`, `syntax-comments-view.tsx`, `actions/files.ts`, `progressSnapshot`, `while-break-continue-view.tsx`, `actions/notifications.ts`, `achievements/page.tsx`, `queries/files.ts`, `critical-paths.test.ts`, `encodings-binary-view.tsx`, `rate-limit.ts`, `try-except-blocks-view.tsx`, `theme-toggle.tsx`, `app/layout.tsx`, `leaderboard/page.tsx`, `operator-precedence-view.tsx`, `nav-tooltip.tsx`, `session.ts`, `logEvent`, `csv-processing-view.tsx`, `next-config.test.ts`, `feedback.ts`, `data-pipeline-view.tsx`, `list-algorithms-view.tsx`, `tuples-view.tsx`?**
   _High betweenness centrality (0.076) - this node is a cross-community bridge._
-- **Why does `URL` connect `URL` to `cloudflare-env.d.ts`?**
-  _High betweenness centrality (0.075) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `parseTierHeading()` (e.g. with `Findings and status` and `Addendum — 2026-09-24 audit, Phase 1 remediation (executed 2026-09-24)`) actually correct?**
   _`parseTierHeading()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Cloudflare`, `GlobalProps`, `StagingEnv` to the rest of the system?**
-  _2420 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _2451 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `cloudflare-env.d.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.002150537634408602 - nodes in this community are weakly interconnected._

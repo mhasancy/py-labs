@@ -83,8 +83,10 @@ const handleGET = async function GET(request: NextRequest) {
 
     if (pending.mode === "link") {
       // Link only into the session that started this round trip.
-      const me = await currentUser();
-      const token = await currentSessionToken();
+      const [me, token] = await Promise.all([
+        currentUser(),
+        currentSessionToken(),
+      ]);
       if (!me || !token || me.id !== pending.linkUserId || pending.linkBinding !== oauthLinkBinding(token)) {
         return fail("/signin", "google-expired");
       }

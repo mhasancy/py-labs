@@ -22,8 +22,10 @@ function untilLabel(ms: number) {
 const utcClock = (ms: number) => `${new Date(ms).toISOString().slice(11, 16)} UTC`;
 
 export default async function LeaderboardPage() {
-  const user = await currentUser();
-  const board = await leaderboardSnapshot();
+  const [user, board] = await Promise.all([
+    currentUser(),
+    leaderboardSnapshot(),
+  ]);
   const rows = board.rows.map((row, index) => ({
     ...row,
     position: index + 1,

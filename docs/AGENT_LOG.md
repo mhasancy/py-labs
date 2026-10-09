@@ -23,6 +23,67 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-10-09 — Configure Matt Pocock Engineering Skills
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Execute `setup-matt-pocock-skills` to configure repository issue tracker, triage label vocabulary, and domain doc layout conventions.
+- **Files changed:**
+  - Agent Configuration: `CLAUDE.md` (added `## Agent skills` block).
+  - Issue Tracker & Domain Docs: `docs/agents/issue-tracker.md` (GitHub issue conventions via `gh` CLI), `docs/agents/domain.md` (single-context domain docs conventions).
+  - Documentation: `docs/AGENT_LOG.md`.
+- **Rationale:** The repository uses GitHub (`mhasancy/py-labs`) with authenticated `gh` CLI and a single-context domain architecture (`GLOSSARY.md` at root). Triage skill is not installed so triage label mapping was omitted.
+- **Risks:** None; markdown guidance files only.
+- **Rollback:** `rm -rf docs/agents/` and revert `CLAUDE.md`.
+- **Evidence:** Clean execution of `npx skills use "https://github.com/mattpocock/skills" --skill "setup-matt-pocock-skills"`.
+
+---
+
+## 2026-10-09 — Vercel React Best Practices Performance Hardening
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Execute `vercel-react-best-practices` skill, auditing and optimizing the codebase against Vercel's prioritized rules (waterfall elimination, bundle optimization, dynamic imports, and query parallelization).
+- **Files changed:**
+  - Build & Config: `next.config.ts` (configured `experimental.optimizePackageImports: ["lucide-react"]` per `bundle-barrel-imports`).
+  - Page Waterfalls (`async-parallel`): `src/app/account/page.tsx` (consolidated 6 independent queries + `searchParams`), `src/app/admin/page.tsx` (parallelized overview/storage/status), `src/app/admin/files/page.tsx` (parallelized file/totals/status), `src/app/leaderboard/page.tsx` (parallelized user/leaderboard).
+  - Database Query Layer (`async-parallel`): `src/db/queries/files.ts` (parallelized `adminStorageTotals` and 5 sub-queries in `globalStorageStatus`), `src/db/queries/admin.ts` (parallelized `adminLearnerProfile` with dynamic content import).
+  - Route Handlers & Server Actions: `src/app/api/health/route.ts` (parallelized metrics/storage/cleanup), `src/app/api/auth/google/callback/route.ts` (parallelized `currentUser`/`currentSessionToken`), `src/app/actions/auth.ts` (parallelized `requireUser`/`currentSessionToken` in `signOutOtherDevices`).
+  - Bundle & Dynamic Loading (`bundle-dynamic-imports`): `src/app/page.tsx` (dynamically loaded client-only canvas particle component `CodeRain` with `ssr: false`).
+  - Documentation & Tracking: `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** Cloudflare Workers Free-plan enforces a strict 10 ms CPU limit. Profiling revealed barrel-import parsing of 1,583 `lucide-react` icons during cold starts, alongside sequential database waterfalls. Applying `optimizePackageImports` and `Promise.all` collapses multi-roundtrip network latencies and cold start CPU overhead.
+- **Risks:** High database concurrency across multiple `Promise.all` calls could theoretically hit D1 connection or statement parameter limits; verified within budget (D1 queries run independently with bounded arguments).
+- **Rollback:** `git revert HEAD` or restore modified files via `git checkout -- next.config.ts src/app/ src/db/`.
+- **Evidence:** [TESTING_EVIDENCE.md Addendum 2026-10-09 Vercel React Best Practices Performance Hardening](TESTING_EVIDENCE.md#addendum--2026-10-09-vercel-react-best-practices-performance-hardening)
+
+---
+
+## 2026-10-09 — Catalog all available routes & build interactive HTML architectural manifest
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Catalog all 63 available routes across PyLabs (49 pages, 10 API routes, 4 static/infra assets), categorize their rendering strategies (Dynamic SSR vs Static vs Edge-Cached), cache policies, authentication requirements, required Cloudflare bindings, and correlate them with real D1 tail-logger telemetry into a standalone interactive HTML manifest.
+- **Files changed:**
+  - Manifest Generator: `scripts/build_routes_manifest.py`, `scripts/generate_routes_dashboard.py`, `scripts/inspect_dependencies.py`.
+  - Output dashboards: `pylabs-routes.html`, `routes-manifest.html`.
+  - Documentation: `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** The user asked for a comprehensive breakdown and HTML viewer showing all routes, distinguishing static vs cached vs dynamic, auth requirements, and dependencies. Generated `pylabs-routes.html` with interactive filters, real CPU/traffic telemetry from the earlier D1 export, and an inspector drawer for deep architectural guidance.
+- **Risks:** Route list is static to current source tree; adding/deleting routes requires re-running `scripts/generate_routes_dashboard.py`.
+- **Rollback:** Delete generated `pylabs-routes.html` and `routes-manifest.html`.
+- **Evidence:** [TESTING_EVIDENCE.md Addendum 2026-10-09 Routes Manifest](TESTING_EVIDENCE.md#addendum--2026-10-09-routes-architecture-manifest--interactive-viewer)
+
+---
+
+## 2026-10-09 — Export pylabs-logs D1 data & build interactive HTML viewer
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Export all 52,684 records from Cloudflare D1 database `pylabs-logs` (`a897245d-59c1-4e15-8f7e-f84d0b8bc7d7`) and generate a standalone, interactive HTML analytics and log explorer file.
+- **Files changed:**
+  - Data & Generator: `tail-logger/pylabs-logs-export.sql` (downloaded via wrangler d1 export), `scripts/analyze_logs.py`, `scripts/generate_html_dashboard.py`.
+  - Output dashboards: `pylabs-logs.html`, `tail-logger/pylabs-logs.html`.
+  - Documentation: `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** The user requested to bring all logs from `pylabs-logs/a897245d-59c1-4e15-8f7e-f84d0b8bc7d7` into an HTML file. A self-contained single HTML file with embedded compact JSON (3.2 MB) avoids needing an external server or DB connection, runs completely offline, loads instantly, and provides interactive analytics (KPIs, hourly volume timeline, CPU limit hotspots, top paths, full search, pagination, and slide-over row inspector).
+- **Risks:** 3.2 MB HTML file contains static snapshot of the 52,684 records up to 2026-10-09 01:06 UTC; future logs require re-running `scripts/generate_html_dashboard.py`.
+- **Rollback:** Delete generated `pylabs-logs.html` and `tail-logger/pylabs-logs.html`.
+- **Evidence:** [TESTING_EVIDENCE.md Addendum 2026-10-09](TESTING_EVIDENCE.md#addendum--2026-10-09-d1-pylabs-logs-export--interactive-dashboard-viewer)
+
 ---
 
 ## 2026-10-08 — Cut Free-plan CPU: lazy course content, top-20 leaderboard, Turnstile

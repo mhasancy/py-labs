@@ -325,10 +325,12 @@ export async function adminLearnerProfile(userId: number) {
   const user = await getUserById(userId);
   if (!user) return null;
 
-  const snapshot = await progressSnapshot(userId);
-  const storage = await fileStorageSummary(userId);
   // Lazy: a static import drags the 3.7 MB course bundle into every page that reaches this module (e.g. via feedback).
-  const { MODULES } = await import("@/content");
+  const [snapshot, storage, { MODULES }] = await Promise.all([
+    progressSnapshot(userId),
+    fileStorageSummary(userId),
+    import("@/content"),
+  ]);
   const modules = MODULES.map((courseModule) => {
     const done = courseModule.lessons.filter(
       (lesson) => snapshot.lessons[lesson.id]?.completed,
