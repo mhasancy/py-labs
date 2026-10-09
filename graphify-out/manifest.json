@@ -1627,7 +1627,7 @@
   },
   "docs/evidence/sbom.all.cdx.json": {
     "mtime": 1790620300.2155354,
-    "seen": 1791527147.552035,
+    "seen": 1791541141.735727,
     "ast_hash": "",
     "semantic_hash": ""
   },
@@ -1645,7 +1645,7 @@
   },
   "docs/evidence/v171-accessibility-results.json": {
     "mtime": 1791472279.8774095,
-    "seen": 1791527147.5520394,
+    "seen": 1791541141.735731,
     "ast_hash": "",
     "semantic_hash": ""
   },
@@ -2922,9 +2922,9 @@
     "semantic_hash": ""
   },
   "src/app/lesson/[id]/page.tsx": {
-    "mtime": 1791477087.8418481,
-    "seen": 1791512286.4101284,
-    "ast_hash": "6d576b4d022be109f150c1f824cfe227",
+    "mtime": 1791542027.5816002,
+    "seen": 1791542520.847765,
+    "ast_hash": "28844de9645100e5dbc7bffa7d8bd7ce",
     "semantic_hash": ""
   },
   "src/app/module/[id]/page.tsx": {
@@ -5376,9 +5376,9 @@
     "semantic_hash": "b4e83d452512e61cd0e6f016dfb48c79"
   },
   "docs/TESTING_EVIDENCE.md": {
-    "mtime": 1791535394.5986712,
-    "seen": 1791535661.6696231,
-    "ast_hash": "501eb56f1960e4b106a60e59b79039af",
+    "mtime": 1791560233.3519173,
+    "seen": 1791560295.4389412,
+    "ast_hash": "175711bbe330ef134f5e5acef2949ff7",
     "semantic_hash": ""
   },
   "docs/THIRD_PARTY_EDITOR_ASSETS.md": {
@@ -5838,9 +5838,9 @@
     "semantic_hash": "18087794253dd16d48b804d1f0cfb2b2"
   },
   "docs/AGENT_LOG.md": {
-    "mtime": 1791535678.8580823,
-    "seen": 1791536128.5490706,
-    "ast_hash": "67801bc000bf02fe6f4721ceb1680005",
+    "mtime": 1791560928.4442613,
+    "seen": 1791564034.5436652,
+    "ast_hash": "211bdbb1da187c58b26f874390974d45",
     "semantic_hash": ""
   },
   "docs/DESIGN_SYSTEM.md": {
@@ -5856,10 +5856,10 @@
     "semantic_hash": "907f9e3fee63bffcde227316d2af1ab3"
   },
   "src/app/lesson/[id]/what-is-python-view.tsx": {
-    "mtime": 1791472280.13339,
-    "seen": 1791512286.4101484,
-    "ast_hash": "1cc91814c25fce28ec90b1f7d816118f",
-    "semantic_hash": "1cc91814c25fce28ec90b1f7d816118f"
+    "mtime": 1791563960.4469268,
+    "seen": 1791564034.512705,
+    "ast_hash": "e216747b2ee8e7baf4ddbae50c80afe0",
+    "semantic_hash": ""
   },
   "src/components/enriched-lesson-view.tsx": {
     "mtime": 1790554307.7594874,
@@ -7056,8 +7056,8 @@
     "semantic_hash": ""
   },
   "src/content/search-lessons.json": {
-    "mtime": 1791517795.843549,
-    "seen": 1791527147.5529146,
+    "mtime": 1791534620.8155406,
+    "seen": 1791541141.7362266,
     "ast_hash": "",
     "semantic_hash": ""
   },
