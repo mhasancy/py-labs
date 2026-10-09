@@ -932,8 +932,10 @@ export async function signOutAllDevices(): Promise<void> {
  */
 export async function signOutOtherDevices(): Promise<{ ok: boolean; count?: number; message?: string }> {
   try {
-    const me = await requireUser();
-    const token = await currentSessionToken();
+    const [me, token] = await Promise.all([
+      requireUser(),
+      currentSessionToken(),
+    ]);
     if (!token) {
       return { ok: false, message: "No active session found." };
     }

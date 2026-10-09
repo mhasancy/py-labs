@@ -37,6 +37,16 @@
 | Runner/Python sandbox change | `runner/` — remember it cannot import app code or hold app credentials |
 | Cloudflare env/bindings | `cloudflare-env.d.ts` (regenerate via `pnpm cf:types`, never hand-edit) |
 
+## Agent skills
+
+### Issue tracker
+
+GitHub issues tracked via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context layout (`GLOSSARY.md` at root, ADRs in `docs/adr/`). See `docs/agents/domain.md`.
+
 ## Testing
 
 - `pnpm test` runs the full Vitest suite; scope to one file with `pnpm test <path-or-pattern>` (e.g. `pnpm test tests/db/queries/users.test.ts`) or by name with `pnpm test -t "<test name>"`.

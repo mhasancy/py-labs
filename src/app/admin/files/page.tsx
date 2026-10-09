@@ -60,9 +60,11 @@ export default async function AdminFilesPage() {
       </div>
     );
   }
-  const files = await adminFiles(200);
-  const totals = await adminStorageTotals();
-  const globalStatus = await globalStorageStatus();
+  const [files, totals, globalStatus] = await Promise.all([
+    adminFiles(200),
+    adminStorageTotals(),
+    globalStorageStatus(),
+  ]);
 
   return (
     <div className="space-y-6">

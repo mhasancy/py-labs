@@ -1,30 +1,30 @@
 {
   "release": "1.9.0",
   "label": "current",
-  "measuredAt": "2026-10-08T16:42:54.883Z",
+  "measuredAt": "2026-10-08T18:25:50.128Z",
   "source": "local generated artifacts; not a hosted latency benchmark",
   "worker": {
-    "bytes": 31683141,
+    "bytes": 31753150,
     "limitBytes": 67108864,
-    "remainingBytes": 35425723,
+    "remainingBytes": 35355714,
     "files": 1,
     "largest": [
       {
         "path": "custom-worker.js",
-        "bytes": 31683141
+        "bytes": 31753150
       }
     ]
   },
   "openNext": {
-    "totalBytes": 81831521,
-    "files": 2011,
+    "totalBytes": 81960571,
+    "files": 2012,
     "largest": [
       {
         "path": "server-functions/default/handler.mjs",
-        "bytes": 27042024
+        "bytes": 27078326
       },
       {
-        "path": "server-functions/default/node_modules/.pnpm/next@16.3.6_@babel+core@7.2_358b6e02b4516681edafc0fc80d9ba5a/node_modules/next/dist/server/capsize-font-metrics.json",
+        "path": "server-functions/default/node_modules/.pnpm/next@16.3.8_@babel+core@7.2_140aaf390ea47956479bf5d9d62b6521/node_modules/next/dist/server/capsize-font-metrics.json",
         "bytes": 4301622
       },
       {
@@ -37,33 +37,33 @@
       },
       {
         "path": "server-functions/default/handler.mjs.meta.json",
-        "bytes": 1053443
+        "bytes": 1061701
       },
       {
-        "path": "server-functions/default/node_modules/.pnpm/next@16.3.6_@babel+core@7.2_358b6e02b4516681edafc0fc80d9ba5a/node_modules/next/dist/compiled/@edge-runtime/primitives/load.js",
+        "path": "server-functions/default/node_modules/.pnpm/next@16.3.8_@babel+core@7.2_140aaf390ea47956479bf5d9d62b6521/node_modules/next/dist/compiled/@edge-runtime/primitives/load.js",
         "bytes": 800754
       },
       {
-        "path": "server-functions/default/node_modules/.pnpm/next@16.3.6_@babel+core@7.2_358b6e02b4516681edafc0fc80d9ba5a/node_modules/next/dist/compiled/next-server/app-page-turbo-experimental.runtime.prod.js",
-        "bytes": 704689
+        "path": "server-functions/default/node_modules/.pnpm/next@16.3.8_@babel+core@7.2_140aaf390ea47956479bf5d9d62b6521/node_modules/next/dist/compiled/next-server/app-page-turbo-experimental.runtime.prod.js",
+        "bytes": 710186
       },
       {
-        "path": "server-functions/default/node_modules/.pnpm/next@16.3.6_@babel+core@7.2_358b6e02b4516681edafc0fc80d9ba5a/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js",
-        "bytes": 695669
+        "path": "server-functions/default/node_modules/.pnpm/next@16.3.8_@babel+core@7.2_140aaf390ea47956479bf5d9d62b6521/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js",
+        "bytes": 701166
       },
       {
-        "path": "server-functions/default/node_modules/.pnpm/next@16.3.6_@babel+core@7.2_358b6e02b4516681edafc0fc80d9ba5a/node_modules/next/dist/compiled/edge-runtime/index.js",
+        "path": "server-functions/default/node_modules/.pnpm/next@16.3.8_@babel+core@7.2_140aaf390ea47956479bf5d9d62b6521/node_modules/next/dist/compiled/edge-runtime/index.js",
         "bytes": 525791
       },
       {
         "path": "middleware/handler.mjs",
-        "bytes": 410371
+        "bytes": 428282
       }
     ]
   },
   "browser": {
-    "allEmittedJavaScriptBytes": 10249920,
-    "allEmittedJavaScriptGzipBytes": 2579934,
+    "allEmittedJavaScriptBytes": 10251429,
+    "allEmittedJavaScriptGzipBytes": 2580381,
     "note": "Sum of all emitted chunks, not the initial payload of one route."
   },
   "limitSource": "https://developers.cloudflare.com/workers/platform/limits/#worker-size"

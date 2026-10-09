@@ -1,5 +1,39 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-10-09 Vercel React Best Practices Performance Hardening
+
+Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass: 0 errors across app and worker tsconfigs (`tsc --noEmit && tsc -p tsconfig.worker.json`) |
+| `pnpm lint --max-warnings=0` | Pass: 0 errors, 0 warnings across all project files |
+| `pnpm test` | Pass: 112/112 test files passed (864/864 tests) in 24.92s |
+| `pnpm test:security` & `pnpm test:integration` | Pass: 14/14 test files passed (104/104 tests) in 14.61s |
+| `pnpm test:coverage:check` | Pass: lines 81.89% (min 70%), functions 87.68% (min 70%), branches 73.19% (min 60%), statements 78.4% (min 70%), password module 97.29% - 100% (min 95%) |
+| `pnpm docs:validate` | Pass: Redocly OpenAPI specification valid |
+| `graphify update .` | Pass: AST re-extracted for 976 files; 6,823 nodes, 15,570 edges, 465 communities updated |
+
+
+## Addendum — 2026-10-09 Routes architecture manifest & interactive viewer
+
+Branch `perf/free-plan-cpu`, Windows, Node 24, Python 3.14. Run by the agent.
+
+| Check | Result |
+|---|---|
+| Complete Route Cataloging (`scripts/generate_routes_dashboard.py`) | Pass: 63 total routes cataloged (49 pages, 10 API routes, 4 static/infra assets) with render modes, caching tiers, auth contracts, Cloudflare bindings, and production telemetry from `pylabs-logs`. Output: `pylabs-routes.html` and `routes-manifest.html` (81 KB). |
+| Browser verification (`browser_subagent`) | Pass: Loaded `file:///f:/production%20build/py-labs/pylabs-routes.html` in browser. Verified 0 console errors, all 63 routes rendered with filter chips, tested `/dashboard` search filter, and clicked to open the inspector drawer displaying full binding & CPU telemetry details. Screenshot: `dashboard_drawer_verification_1791510608527.png`. |
+
+## Addendum — 2026-10-09 D1 pylabs-logs export & interactive dashboard viewer
+
+Branch `perf/free-plan-cpu`, Windows, Node 24, Python 3.14. Run by the agent.
+
+| Check | Result |
+|---|---|
+| D1 remote export (`wrangler d1 export pylabs-logs --remote`) | Pass: 52,684 rows fetched from database `a897245d-59c1-4e15-8f7e-f84d0b8bc7d7` across 8 days (2026-10-01 to 2026-10-09). Complete snapshot downloaded to `tail-logger/pylabs-logs-export.sql` (8.3 MB) |
+| Dashboard generation (`scripts/generate_html_dashboard.py`) | Pass: Generated self-contained HTML log viewer (`pylabs-logs.html` & `tail-logger/pylabs-logs.html`, 3.2 MB) embedding all 52,684 records and analytics |
+| Browser verification (`browser_subagent`) | Pass: Loaded `file:///f:/production%20build/py-labs/pylabs-logs.html` in browser. Verified 0 console errors, stat cards render 52,684 invocations, timeline canvas renders 184 hourly buckets, filter pills and search work, and click-to-inspect drawer displays full invocation metadata and formatted error text |
+
 ## Addendum — 2026-09-28 Module 7 Lessons 5–6 (encodings-binary, data-pipeline) views
 
 Branch `main`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
