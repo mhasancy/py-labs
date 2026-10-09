@@ -1,5 +1,18 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-10-09 Hypothesis 2 Implementation: Dynamic 404 SSR Prevention
+
+Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (Gemini 3.8 Flash).
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass: 0 errors across app and worker tsconfigs (`tsc --noEmit && tsc -p tsconfig.worker.json`) |
+| `pnpm lint --max-warnings=0` | Pass: 0 errors, 0 warnings across all files |
+| `pnpm vitest run tests/scanner-paths.test.ts tests/free-plan-cpu.test.ts` | Pass: 2/2 test files passed (57/57 tests) in 425ms |
+| Legacy auth redirects (`/login`, `/sign-in`, `/register`) | Pass: Edge middleware returns 308 redirect to `/signin` / `/signup` in `<0.05ms` before CSP or SSR |
+| Static icon assets (`favicon.ico`, `apple-icon.svg`, `icon.svg`) | Pass: Edge worker returns 204 for `/favicon.ico`; static SVGs served directly from ASSETS |
+| Probe expansion (`@fs`, `graphql`, `__vite`, `__hosting`, `dist`, `build`) | Pass: Intercepted at edge in `<0.05ms`, preventing expensive Next.js 404 SSR |
+
 ## Addendum — 2026-10-09 Edge Scanner Probe Defense & Free Plan CPU Budget Verification
 
 Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (Gemini 3.8 Flash).

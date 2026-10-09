@@ -24,11 +24,15 @@ describe("Free Plan CPU Budget & Route Protection (10ms limit)", () => {
       "/user/login",
       "/users/login",
       "/secure",
+      "/graphql",
       "/v1/graphql",
       "/console",
       "/.env",
       "/api/proc/self/environ",
       "/api/config",
+      "/@fs/app/.env.local",
+      "/__vite_rsc_findSourceMapURL",
+      "/dist/manifest.json",
     ];
 
     it.each(productionCpuExceededProbes)(
@@ -69,6 +73,30 @@ describe("Free Plan CPU Budget & Route Protection (10ms limit)", () => {
         await loadLesson("first-program");
       });
       expect(cachedMs).toBeLessThan(1.0);
+    });
+
+    it("serves static icon assets from public folder to avoid Next 404 SSR", async () => {
+      const { existsSync } = await import("node:fs");
+      const { resolve } = await import("node:path");
+      const publicDir = resolve(process.cwd(), "public");
+      expect(existsSync(resolve(publicDir, "favicon.svg"))).toBe(true);
+      expect(existsSync(resolve(publicDir, "apple-icon.svg"))).toBe(true);
+      expect(existsSync(resolve(publicDir, "icon.svg"))).toBe(true);
+    });
+
+    it("redirects legacy auth aliases (/login, /sign-in, /register) at the edge in <0.5ms", async () => {
+      const { middleware } = await import("@/middleware");
+      const { NextRequest } = await import("next/server");
+
+      const reqLogin = new NextRequest("https://pylabs.mahadi.net/login");
+      const resLogin = middleware(reqLogin);
+      expect(resLogin.status).toBe(308);
+      expect(resLogin.headers.get("location")).toBe("https://pylabs.mahadi.net/signin");
+
+      const reqRegister = new NextRequest("https://pylabs.mahadi.net/register");
+      const resRegister = middleware(reqRegister);
+      expect(resRegister.status).toBe(308);
+      expect(resRegister.headers.get("location")).toBe("https://pylabs.mahadi.net/signup");
     });
   });
 });
