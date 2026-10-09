@@ -32,6 +32,7 @@ import { NavScrollHide } from "./nav-scroll-hide";
 import { NavTooltip } from "./nav-tooltip";
 import { NavDropdown } from "./nav-dropdown";
 import type { NavDropdownItem } from "./nav-dropdown";
+import { NavXpBadge } from "./nav-xp-badge";
 import { UserNavDropdown } from "./user-nav-dropdown";
 import { ThemeToggle } from "./theme-toggle";
 import { SearchTypewriter } from "./search-typewriter";
@@ -274,16 +275,7 @@ export async function Nav() {
 
           {user ? (
             <>
-              <NavTooltip label={`${userXp.toLocaleString()} total XP earned — View XP Tracker`}>
-                <Link
-                  href="/xp"
-                  className="hidden shrink-0 whitespace-nowrap items-center gap-1 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary transition hover:bg-primary/20 sm:flex"
-                  aria-label={`${userXp.toLocaleString()} XP — View XP Tracker`}
-                >
-                  <Zap size={11} className="fill-primary text-primary" />
-                  <span>{userXp.toLocaleString()}</span>
-                </Link>
-              </NavTooltip>
+              <NavXpBadge key={userXp} initialXp={userXp} />
 
               <NotificationBell
                 initialNotifications={userNotifications}

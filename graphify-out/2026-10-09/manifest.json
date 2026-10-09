@@ -1627,7 +1627,7 @@
   },
   "docs/evidence/sbom.all.cdx.json": {
     "mtime": 1790620300.2155354,
-    "seen": 1791525525.367661,
+    "seen": 1791527147.552035,
     "ast_hash": "",
     "semantic_hash": ""
   },
@@ -1645,7 +1645,7 @@
   },
   "docs/evidence/v171-accessibility-results.json": {
     "mtime": 1791472279.8774095,
-    "seen": 1791525525.3676658,
+    "seen": 1791527147.5520394,
     "ast_hash": "",
     "semantic_hash": ""
   },
@@ -3450,9 +3450,9 @@
     "semantic_hash": "4f7f3ef20f9bf81f0de044669bb7a915"
   },
   "src/components/nav.tsx": {
-    "mtime": 1791474998.0682597,
-    "seen": 1791512286.4150603,
-    "ast_hash": "2a7122442593b5f3850c1514f048aad3",
+    "mtime": 1791533497.2447762,
+    "seen": 1791533826.8863752,
+    "ast_hash": "edebdb7e29409e521a45b2989a95c50f",
     "semantic_hash": ""
   },
   "src/components/navigation-progress.tsx": {
@@ -3738,10 +3738,10 @@
     "semantic_hash": "ffdba30c91227e0647ca2dad5dd85e75"
   },
   "src/components/xp-toast.tsx": {
-    "mtime": 1790273983.351778,
-    "seen": 1790398724.808404,
-    "ast_hash": "103ed292cca401d5b93c6037bf85add4",
-    "semantic_hash": "103ed292cca401d5b93c6037bf85add4"
+    "mtime": 1791533478.7556684,
+    "seen": 1791533826.889454,
+    "ast_hash": "3449d1fccc2586979acbba28744e247f",
+    "semantic_hash": ""
   },
   "src/content/bundle.json": {
     "mtime": 1791517795.8360372,
@@ -5838,9 +5838,9 @@
     "semantic_hash": "18087794253dd16d48b804d1f0cfb2b2"
   },
   "docs/AGENT_LOG.md": {
-    "mtime": 1791527087.180521,
-    "seen": 1791527111.7929115,
-    "ast_hash": "4ba70e700bed174fdbf04bf704dc8293",
+    "mtime": 1791532246.8846245,
+    "seen": 1791533826.9158535,
+    "ast_hash": "b0ed60967adca1d0d3bd4d43444889ee",
     "semantic_hash": ""
   },
   "docs/DESIGN_SYSTEM.md": {
@@ -7057,7 +7057,7 @@
   },
   "src/content/search-lessons.json": {
     "mtime": 1791517795.843549,
-    "seen": 1791525525.3681648,
+    "seen": 1791527147.5529146,
     "ast_hash": "",
     "semantic_hash": ""
   },
@@ -7077,6 +7077,18 @@
     "mtime": 1790273983.2653902,
     "seen": 1791523821.5538034,
     "ast_hash": "a12b84f884df994702b515fc1350df97",
+    "semantic_hash": ""
+  },
+  "src/components/nav-xp-badge.tsx": {
+    "mtime": 1791533650.6736178,
+    "seen": 1791533826.886372,
+    "ast_hash": "fb1545788a6f2474dfcda0dbf4cd48d8",
+    "semantic_hash": ""
+  },
+  "tests/nav-xp-badge.test.tsx": {
+    "mtime": 1791533557.066943,
+    "seen": 1791533826.9094012,
+    "ast_hash": "7d1e0e4ddc7fe8db83000d20a80a0b7d",
     "semantic_hash": ""
   }
 }

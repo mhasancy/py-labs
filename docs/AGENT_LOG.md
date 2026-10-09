@@ -23,6 +23,58 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-10-09 — Improve button contrast and hover states
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Fix low-contrast and faint button states across the app, specifically outline, danger-outline, filter tabs, and empty state action buttons.
+- **Files changed:** `src/components/ui/button.tsx` (strengthened outline and danger-outline normal and hover fills), `src/components/notifications-page-client.tsx` (styled inactive filter tabs with border and card background; switched empty-state button to outline variant).
+- **Rationale:** Outline and danger-outline previously had 5% opacity background and 40% border with barely noticeable hover states. Strengthening default border and background tint, filling on hover, and giving inactive tabs borders and solid card surfaces makes controls distinct and accessible.
+- **Risks:** None. Tested with typecheck and lint clean.
+- **Rollback:** `git revert` this commit.
+- **Evidence:** `pnpm typecheck` and `pnpm lint --max-warnings=0` clean.
+
+---
+
+## 2026-10-09 — Hide redundant close cross icon on notification detail modal
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Remove redundant `✕` close button from top-right of notification detail modal where it overlapped the date stamp.
+- **Files changed:** `src/components/notification-bell.tsx` (passed `showCloseButton={false}` to `DialogContent`).
+- **Rationale:** `DialogContent` in `src/components/ui/dialog.tsx` already supports `showCloseButton={false}`; the modal already includes an explicit footer "Close" button.
+- **Risks:** None. Closing via Escape key, overlay backdrop click, and footer "Close" button remain fully intact.
+- **Rollback:** Remove `showCloseButton={false}` from `<DialogContent>` in `src/components/notification-bell.tsx`.
+- **Evidence:** `pnpm typecheck` and `pnpm lint --max-warnings=0` clean.
+
+---
+
+## 2026-10-09 — Fix double-counted XP in navbar badge
+
+- **Agent:** Claude Code (Sonnet 5.5), branch perf/free-plan-cpu
+- **Goal:** Apply review findings to the NavXpBadge island: same-tab double count, dead cleanup, hand-rolled prop reset.
+- **Files changed:** `src/components/nav-xp-badge.tsx` (BroadcastChannel-only listener, bump animation removed), `src/components/xp-toast.tsx` (exports `XP_CHANNEL`; event name unexported again), `src/components/nav.tsx` (`key={userXp}`), `tests/nav-xp-badge.test.tsx`, new `tests/nav-xp-badge-mounted.test.tsx` (jsdom), `package.json`/`pnpm-lock.yaml` (dev deps `jsdom`, `@testing-library/react`).
+- **Rationale:** A channel object also receives messages posted by other objects in the same tab, so the CustomEvent listener plus the channel counted twice. Mounted tests use a per-file `@vitest-environment jsdom` docblock so the suite default stays node.
+- **Risks:** Browsers without BroadcastChannel update only on reload. The revalidation double-count was probed once against `next dev` with a real lesson completion (0 -> 15, matching a reload); other award paths and the production build were not probed.
+- **Rollback:** `git revert` this commit.
+- **Evidence:** Not added to TESTING_EVIDENCE.md; only typecheck, lint and the one test file were run.
+
+## 2026-10-09 — Real-time Navbar XP Island & Cross-Tab Broadcast Integration
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Transform the static server-rendered navbar XP pill into a reactive client island that updates in real time on XP awards (same tab and cross-tab) without triggering page reloads, layout shifts, or extra D1 database queries.
+- **Files changed:**
+  - `src/components/nav-xp-badge.tsx`: Created new `NavXpBadge` client component with zero layout shift (receives server-rendered `initialXp`), listening to `pylabs_xp_toast_event` and `BroadcastChannel("pylabs_xp")`.
+  - `src/components/xp-toast.tsx`: Exported `XP_TOAST_EVENT_NAME` constant and added `BroadcastChannel("pylabs_xp")` postMessage inside `emitXpToast`.
+  - `src/components/nav.tsx`: Replaced static server-rendered XP link with `<NavXpBadge initialXp={userXp} />`.
+  - `tests/nav-xp-badge.test.tsx`: Added unit test suite covering initial rendering, accessibility, CustomEvent dispatching, and cross-tab BroadcastChannel integration.
+  - `docs/TESTING_EVIDENCE.md`: Added verification evidence addendum.
+  - `docs/AGENT_LOG.md`: Added session changelog entry.
+- **Rationale:** The navbar previously rendered a static string for `userXp`. During client-side navigation (which preserves the root layout), earning XP in quizzes or exercises did not update the navbar without a full reload or `router.refresh()`. Implementing a lightweight client island hooked into the existing `emitXpToast` event pipeline and `BroadcastChannel` provides instant, reactive updates across all open tabs while keeping zero layout shift and incurring zero additional D1 database reads.
+- **Risks:** Older browsers lacking `BroadcastChannel` gracefully fall back to local `CustomEvent` listening.
+- **Rollback:** `git revert` this commit.
+- **Evidence:** [TESTING_EVIDENCE.md Addendum 2026-10-09 Real-time Navbar XP Island & Cross-Tab Broadcast Integration](TESTING_EVIDENCE.md#addendum--2026-10-09-real-time-navbar-xp-island--cross-tab-broadcast-integration)
+
+---
+
 ## 2026-10-09 — Hypothesis 4: Scanner Edge Interception & Auth/Landing Page CPU Hardening
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
