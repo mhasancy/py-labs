@@ -23,6 +23,23 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-10-09 — Hypothesis 3: Curriculum & Reference Route CPU Optimization
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Implement Hypothesis 3 to eliminate CPU limit exceed events in curriculum and learning content routes (`/course`, `/lesson/*`, `/reference/*`, `/module/*`), which represented 540 CPU exceed events (33.6% of all failures in `pylabs-logs-export.sql`).
+- **Files changed:**
+  - Curriculum Indexes: `src/content/index.ts` (lazy `referenceById`, lazy `referenceGroupByCategory`, lazy `cheatSheetByModuleId`, O(1) `moduleById`, precomputed `lessonIndexMap` for O(1) `nextLesson`/`previousLesson`, lazy `exerciseProgressIds`).
+  - Reference Library: `src/app/reference/page.tsx` (hoisted A–Z letter index and sorted letters outside component scope to run once per isolate rather than allocating 171 arrays per request).
+  - Reference Entry Page: `src/app/reference/[category]/[id]/page.tsx` (switched entry category validation from O(N) `group.entries.some(...)` to O(1) `found.group.category === category`; removed redundant `getReferenceGroup` lookups).
+  - Course Overview: `src/app/course/page.tsx` (precomputed module minutes, question counts, and cheat sheet presence outside component scope; eliminated 22 array reductions and 11 array scans on every render).
+  - Benchmark Tests: `tests/free-plan-cpu.test.ts` (added microbenchmark asserting 100 rounds of multi-index lookups complete in `<5ms` CPU).
+  - Documentation: `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** Log export analysis revealed 540 CPU exceed events in curriculum paths (e.g. `/course` up to 117ms, `/lesson/first-program` 21 events at 10-12ms, `/reference/...` dozens of events at 10-17ms). Profiling showed cold-start and SSR CPU exhaustion from eager `new Map(REFERENCE.flatMap(...))` execution across 171 entries, repeated reductions on every `/course` request, and repeated A–Z group indexing on `/reference`. Making indexing lazy/O(1) and hoisting static derivations keeps request CPU well below the 10.0ms limit.
+- **Risks:** All public query functions retain identical signatures and return values; backward-compatibility and existing tests are fully preserved.
+- **Rollback:** `git revert` this commit.
+- **Evidence:** [TESTING_EVIDENCE.md Addendum 2026-10-09 Hypothesis 3 Implementation: Curriculum & Reference CPU Optimization](TESTING_EVIDENCE.md#addendum--2026-10-09-hypothesis-3-implementation-curriculum--reference-cpu-optimization)
+
+---
+
 ## 2026-10-09 — Hypothesis 2: Dynamic 404 SSR Prevention & Edge Fast-Paths
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu

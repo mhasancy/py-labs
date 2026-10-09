@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, Lightbulb } from "lucide-react";
 import { Badge, ButtonLink } from "@/components/ui";
 import { CodeCard } from "@/components/code";
 import { highlightPython } from "@/components/python-code";
-import { getReferenceEntry, getReferenceGroup, REFERENCE } from "@/content";
+import { getReferenceEntry, REFERENCE } from "@/content";
 import { Crumbs } from "@/components/crumbs";
 import { SaveButton } from "@/components/save-button";
 import { currentUser } from "@/lib/session";
@@ -23,9 +23,8 @@ export async function generateMetadata({
   params: Promise<{ category: string; id: string }>;
 }): Promise<Metadata> {
   const { category, id } = await params;
-  const group = getReferenceGroup(category);
   const found = getReferenceEntry(id);
-  if (!group || !found || !group.entries.some((entry) => entry.id === id))
+  if (!found || found.group.category !== category)
     return { title: "Reference entry not found" };
   return {
     title: `${found.entry.name} reference`,
@@ -39,12 +38,11 @@ export default async function ReferenceEntryPage({
   params: Promise<{ category: string; id: string }>;
 }) {
   const { category, id } = await params;
-  const group = getReferenceGroup(category);
   const found = getReferenceEntry(id);
-  if (!group || !found || !group.entries.some((entry) => entry.id === id))
+  if (!found || found.group.category !== category)
     notFound();
 
-  const { entry } = found;
+  const { entry, group } = found;
   const position = group.entries.findIndex((item) => item.id === entry.id);
   const prev = group.entries[position - 1];
   const next = group.entries[position + 1];

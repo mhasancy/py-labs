@@ -11,16 +11,21 @@ export const metadata: Metadata = {
     "A searchable reference for Python built-ins and common methods, with runnable examples.",
 };
 
-export default function ReferencePage() {
-  const byLetter = new Map<string, (typeof REFERENCE)[number]["entries"]>();
-  for (const group of REFERENCE) {
-    for (const entry of group.entries) {
-      const letter = entry.name.slice(0, 1).toUpperCase();
-      byLetter.set(letter, [...(byLetter.get(letter) ?? []), entry]);
+const byLetter = new Map<string, (typeof REFERENCE)[number]["entries"]>();
+for (const group of REFERENCE) {
+  for (const entry of group.entries) {
+    const letter = entry.name.slice(0, 1).toUpperCase();
+    const existing = byLetter.get(letter);
+    if (existing) {
+      existing.push(entry);
+    } else {
+      byLetter.set(letter, [entry]);
     }
   }
-  const letters = [...byLetter.keys()].sort();
+}
+const letters = [...byLetter.keys()].sort();
 
+export default function ReferencePage() {
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       <PageHeader

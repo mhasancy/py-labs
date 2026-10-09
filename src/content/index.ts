@@ -261,17 +261,44 @@ export const LESSONS: LessonMeta[] = MODULES.flatMap(
 );
 
 const lessonById = new Map(LESSONS.map((lesson) => [lesson.id, lesson]));
+const lessonIndexMap = new Map(LESSONS.map((lesson, idx) => [lesson.id, idx]));
+const moduleById = new Map(MODULES.map((courseModule) => [courseModule.id, courseModule]));
 const moduleOfLesson = new Map<string, Module>();
 for (const courseModule of MODULES) {
   for (const lesson of courseModule.lessons) {
     moduleOfLesson.set(lesson.id, courseModule);
   }
 }
-const referenceById = new Map(
-  REFERENCE.flatMap((group) =>
-    group.entries.map((entry) => [entry.id, { entry, group }]),
-  ),
-);
+
+let referenceById: Map<string, { entry: ReferenceEntry; group: ReferenceGroup }> | undefined;
+function getReferenceByIdMap(): Map<string, { entry: ReferenceEntry; group: ReferenceGroup }> {
+  if (!referenceById) {
+    const map = new Map<string, { entry: ReferenceEntry; group: ReferenceGroup }>();
+    for (const group of REFERENCE) {
+      for (const entry of group.entries) {
+        map.set(entry.id, { entry, group });
+      }
+    }
+    referenceById = map;
+  }
+  return referenceById;
+}
+
+let referenceGroupByCategory: Map<string, ReferenceGroup> | undefined;
+function getReferenceGroupMap(): Map<string, ReferenceGroup> {
+  if (!referenceGroupByCategory) {
+    referenceGroupByCategory = new Map(REFERENCE.map((group) => [group.category, group]));
+  }
+  return referenceGroupByCategory;
+}
+
+let cheatSheetByModuleId: Map<string, CheatSheet> | undefined;
+function getCheatSheetMap(): Map<string, CheatSheet> {
+  if (!cheatSheetByModuleId) {
+    cheatSheetByModuleId = new Map(CHEATSHEETS.map((sheet) => [sheet.moduleId, sheet]));
+  }
+  return cheatSheetByModuleId;
+}
 
 /** Light lesson record (no body). Use loadLesson() when blocks, quiz or exercise are needed. */
 export const getLesson = (id: string) => lessonById.get(id);
@@ -291,19 +318,21 @@ export async function loadLesson(id: string): Promise<Lesson | undefined> {
   }
   return { ...meta, ...(await body) };
 }
-export const getModule = (id: string) =>
-  MODULES.find((courseModule) => courseModule.id === id);
+export const getModule = (id: string) => moduleById.get(id);
 export const moduleForLesson = (id: string) => moduleOfLesson.get(id);
-export const getCheatSheet = (moduleId: string) =>
-  CHEATSHEETS.find((sheet) => sheet.moduleId === moduleId);
-export const getReferenceEntry = (id: string) => referenceById.get(id);
-export const getReferenceGroup = (category: string) =>
-  REFERENCE.find((group) => group.category === category);
+export const getCheatSheet = (moduleId: string) => getCheatSheetMap().get(moduleId);
+export const getReferenceEntry = (id: string) => getReferenceByIdMap().get(id);
+export const getReferenceGroup = (category: string) => getReferenceGroupMap().get(category);
 
-export const lessonPosition = (id: string) =>
-  LESSONS.findIndex((lesson) => lesson.id === id);
-export const nextLesson = (id: string) => LESSONS[lessonPosition(id) + 1];
-export const previousLesson = (id: string) => LESSONS[lessonPosition(id) - 1];
+export const lessonPosition = (id: string) => lessonIndexMap.get(id) ?? -1;
+export const nextLesson = (id: string) => {
+  const pos = lessonPosition(id);
+  return pos >= 0 ? LESSONS[pos + 1] : undefined;
+};
+export const previousLesson = (id: string) => {
+  const pos = lessonPosition(id);
+  return pos > 0 ? LESSONS[pos - 1] : undefined;
+};
 
 /**
  * Module labs share the exercise-attempt table with lesson exercises. Prefixing
@@ -324,9 +353,11 @@ export function exerciseIdsForModule(courseModule: Module): string[] {
   ];
 }
 
-const exerciseProgressIds = new Set(MODULES.flatMap(exerciseIdsForModule));
-export const isExerciseProgressId = (id: string) =>
-  exerciseProgressIds.has(id);
+let exerciseProgressIds: Set<string> | undefined;
+export const isExerciseProgressId = (id: string) => {
+  exerciseProgressIds ??= new Set(MODULES.flatMap(exerciseIdsForModule));
+  return exerciseProgressIds.has(id);
+};
 
 /** All quiz questions for a module, used by module exams. */
 export const moduleQuestions = async (moduleId: string): Promise<QuizQuestion[]> => {
