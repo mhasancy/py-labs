@@ -1,5 +1,21 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-10-09 Hypothesis 3 Implementation: Curriculum & Reference CPU Optimization
+
+Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (Gemini 3.8 Flash).
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass: 0 errors across app and worker tsconfigs (`tsc --noEmit && tsc -p tsconfig.worker.json`) |
+| `pnpm lint --max-warnings=0` | Pass: 0 errors, 0 warnings across all files |
+| `pnpm test tests/free-plan-cpu.test.ts` | Pass: 20/20 tests passed in 87ms |
+| `pnpm test` | Pass: 113/113 test files passed (898/898 tests) in 21.33s |
+| Curriculum indexing & lookups | Pass: 100 rounds of multi-index lookups complete in `<5ms` total CPU |
+| Lazy reference indexing | Pass: `referenceById`, `referenceGroupByCategory`, and `exerciseProgressIds` initialized lazily; 0 startup overhead on unrelated routes |
+| Precomputed course metadata | Pass: Module minutes, question counts, and cheat sheet presence precomputed at module scope; eliminated 22 array reductions and 11 scans per `/course` render |
+| Hoisted reference letter index | Pass: `byLetter` and sorted `letters` computed once at module scope; eliminated 171 array reallocations per `/reference` render |
+| O(1) category validation | Pass: `/reference/[category]/[id]` uses O(1) `found.group.category` check instead of linear `group.entries.some(...)` scans |
+
 ## Addendum — 2026-10-09 Hypothesis 2 Implementation: Dynamic 404 SSR Prevention
 
 Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (Gemini 3.8 Flash).

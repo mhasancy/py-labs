@@ -98,5 +98,47 @@ describe("Free Plan CPU Budget & Route Protection (10ms limit)", () => {
       expect(resRegister.status).toBe(308);
       expect(resRegister.headers.get("location")).toBe("https://pylabs.mahadi.net/signup");
     });
+
+    it("performs 100 curriculum and reference metadata lookups in <5ms CPU", async () => {
+      const {
+        getLesson,
+        getModule,
+        getCheatSheet,
+        getReferenceEntry,
+        getReferenceGroup,
+        lessonPosition,
+        nextLesson,
+        previousLesson,
+        isExerciseProgressId,
+      } = await import("@/content");
+
+      // Verify correctness
+      expect(getLesson("first-program")?.id).toBe("first-program");
+      expect(getModule("basics")?.id).toBe("basics");
+      expect(getCheatSheet("basics")?.moduleId).toBe("basics");
+      expect(getReferenceGroup("builtin")?.category).toBe("builtin");
+      expect(getReferenceEntry("builtin-print")?.entry.name).toBe("print()");
+      expect(lessonPosition("first-program")).toBeGreaterThanOrEqual(0);
+      expect(nextLesson("first-program")).toBeDefined();
+      expect(isExerciseProgressId("first-program")).toBe(true);
+
+      // Measure 100 rounds of multiple lookups
+      const ms = measureMs(() => {
+        for (let i = 0; i < 100; i++) {
+          getLesson("first-program");
+          getModule("basics");
+          getCheatSheet("basics");
+          getReferenceEntry("builtin-print");
+          getReferenceGroup("builtin");
+          lessonPosition("first-program");
+          nextLesson("first-program");
+          previousLesson("first-program");
+          isExerciseProgressId("first-program");
+        }
+      }) as number;
+
+      // 100 iterations of 9 lookups (= 900 lookups) must complete well under 10ms (ideal budget < 5ms)
+      expect(ms).toBeLessThan(5.0);
+    });
   });
 });

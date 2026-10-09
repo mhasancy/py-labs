@@ -24,6 +24,25 @@ export const metadata: Metadata = {
     "Browse all PyLabs modules, lessons, cheat sheets and module exams.",
 };
 
+const MODULE_METAS = new Map(
+  MODULES.map((courseModule) => [
+    courseModule.id,
+    {
+      minutes: courseModule.lessons.reduce(
+        (total, lesson) => total + lesson.minutes,
+        0,
+      ),
+      questions: courseModule.lessons.reduce(
+        (total, lesson) => total + lesson.quizCount,
+        0,
+      ),
+      hasSheet: CHEATSHEETS.some(
+        (item) => item.moduleId === courseModule.id,
+      ),
+    },
+  ]),
+);
+
 export default async function CoursePage() {
   const user = await currentUser();
   const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
@@ -74,20 +93,11 @@ export default async function CoursePage() {
 
       <ol className="grid gap-6 lg:grid-cols-2">
         {MODULES.map((courseModule, moduleIndex) => {
+          const meta = MODULE_METAS.get(courseModule.id)!;
           const done = courseModule.lessons.filter(
             (lesson) => progress.lessons[lesson.id]?.completed,
           ).length;
-          const minutes = courseModule.lessons.reduce(
-            (total, lesson) => total + lesson.minutes,
-            0,
-          );
-          const questions = courseModule.lessons.reduce(
-            (total, lesson) => total + lesson.quizCount,
-            0,
-          );
-          const sheet = CHEATSHEETS.find(
-            (item) => item.moduleId === courseModule.id,
-          );
+          const { minutes, questions, hasSheet } = meta;
 
           return (
             <li key={courseModule.id} className={`float-up float-up-${(moduleIndex % 9) + 1}`}>
@@ -213,7 +223,7 @@ export default async function CoursePage() {
                     >
                       <Code2 size={14} /> Practice
                     </ButtonLink>
-                    {sheet ? (
+                    {hasSheet ? (
                       <ButtonLink
                         href={`/cheatsheet/${courseModule.id}`}
                         variant="outline"
