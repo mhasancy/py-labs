@@ -23,6 +23,18 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-10-09 — Make What Is Python lesson static, beginner-first and interactive
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Transform Lesson 1 ("What is Python?") into a non-intimidating, static-cacheable, interactive guide for Grade 6 onwards learners, including the foundational definition ("Python is an open-source, high-level, general-purpose programming language"), matching the platform header background and card theme from the curriculum design screenshot. Streamlined with /ponytail: removed bloated under-the-hood bytecode accordion, eliminated redundant FAQ (keeping clean mythbusters), removed built-in reference cards from Lesson 1, shortened "What Can You Build" and "When NOT to Use Python" to compact 4-card grids, aligned Q1 and Q2 option button baselines vertically, and simplified study tips to 3 friendly beginner cards and 2 fun searches.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx`, `src/app/lesson/[id]/page.tsx`.
+- **Rationale:** Absolute beginners facing Lesson 1 were overwhelmed by university jargon and repetitive content. By removing redundant FAQ in favor of mythbusters, dropping the advanced CPython internal accordion, eliminating non-introductory built-in reference cards, creating compact grids for superpowers and trade-offs, and ensuring pixel-perfect vertical alignment for instinct check cards, Lesson 1 remains inspiring, clean, compact, and Grade 6 accessible.
+- **Risks:** None. Pure static UI refactor with zero server dependencies; full typecheck and linter clean.
+- **Rollback:** `git checkout HEAD~1 -- src/app/lesson/[id]/what-is-python-view.tsx src/app/lesson/[id]/page.tsx`
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md#addendum--2026-10-09-static--beginner-first-what-is-python-lesson-refactor--grade-6-theme-alignment)
+
+---
+
 ## 2026-10-09 — Improve button contrast and hover states
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu

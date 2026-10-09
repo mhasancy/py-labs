@@ -1,5 +1,19 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-10-09 Static & Beginner-First What Is Python Lesson Refactor & Grade 6 Theme Alignment
+
+Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (Gemini 3.8 Flash).
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass: 0 errors across app and worker tsconfigs (`tsc --noEmit && tsc -p tsconfig.worker.json`) |
+| `pnpm lint --max-warnings=0` | Pass: 0 errors, 0 warnings across all files |
+| `pnpm vitest run tests/security/answer-key-boundary.test.tsx tests/lesson-xp.test.ts tests/seo.test.ts` | Pass: 3 files, 23/23 tests passed |
+| Dev server route verification (`http://localhost:3000/lesson/what-is-python`) | Pass: 200 OK, full static render with interactive CodeCard sandbox, anatomy inspector, readability comparisons, compact superpowers grid, compact engineering trade-offs, vertically aligned Q1/Q2 cards, key points review, beginner mythbusters, 3 friendly tips, and streamlined quiz-first next steps hub |
+| Q1 & Q2 Vertical Alignment | Pass: Added `min-h-[44px] flex items-start` to prompt containers and `flex flex-col justify-between h-full` to both cards, ensuring option button choices start at the exact same horizontal baseline despite prompt length variation |
+| Bloat Cut (/ponytail) | Pass: Removed bloated Section 10 ("Curious Minds: Peek Under the Hood" bytecode accordion), removed redundant FAQ section in favor of existing Mythbusters accordion, removed "Related Built-in References Right Here" cards and external guide links from Lesson 1, shortened "What Can You Actually Build" and "When NOT to Use Python" to compact 4-card grids (~130px height), and reduced curated searches to 2 fun, simple Grade 6 queries |
+| Decoupled Server Widgets & Beginner Lab Notice | Pass: Removed LessonClient, NoteEditor, SaveButton, and inline exercise grading from Lesson 1; announced that hands-on labs start in Lesson 2 while keeping the standalone quiz `/quiz/what-is-python` as the only immediate checkpoint |
+
 ## Addendum — 2026-10-09 Navbar XP badge: double-count fix and mounted test
 
 Branch `perf/free-plan-cpu`, Windows, Node 24. Run by Claude Code (Sonnet 5.5). Supersedes the Antigravity addendum below for the badge's listener design (BroadcastChannel only).

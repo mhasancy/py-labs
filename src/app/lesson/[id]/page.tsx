@@ -148,6 +148,55 @@ export default async function LessonPage({
 
   const BespokeView = BESPOKE_VIEWS[lesson.id];
   if (BespokeView) {
+    if (lesson.id === "what-is-python") {
+      return (
+        <article className="mx-auto max-w-[960px]">
+          <Crumbs
+            items={[
+              { label: "Course", href: "/course" },
+              {
+                label: courseModule.title,
+                href: `/module/${courseModule.id}`,
+              },
+              { label: lesson.title },
+            ]}
+          />
+
+          <div className="mt-6">
+            <BespokeView lesson={lessonSummary(lesson)} />
+          </div>
+
+          <nav className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+            {prev ? (
+              <ButtonLink
+                href={`/lesson/${prev.id}`}
+                variant="outline"
+                className="max-w-[45%]"
+                data-testid="button-prev-lesson"
+              >
+                <ArrowLeft size={16} className="shrink-0" />
+                <span className="truncate">{prev.title}</span>
+              </ButtonLink>
+            ) : (
+              <span />
+            )}
+            {next ? (
+              <ButtonLink
+                href={`/lesson/${next.id}`}
+                className="max-w-[52%]"
+                data-testid="button-next-lesson"
+              >
+                <span className="truncate">{next.title}</span>
+                <ArrowRight size={16} className="shrink-0" />
+              </ButtonLink>
+            ) : (
+              <ButtonLink href="/exam/final">Take the final exam</ButtonLink>
+            )}
+          </nav>
+        </article>
+      );
+    }
+
     return (
       <article className="mx-auto max-w-[960px]">
         <Crumbs

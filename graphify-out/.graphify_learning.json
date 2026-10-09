@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-09T06:25:47.822097+00:00",
+  "generated_at": "2026-10-09T10:19:01.998096+00:00",
   "nodes": {
     "_serena_project_project_configuration": {
       "code_fingerprint": "c281309544c351c768e18c44fd717ef321e7fa8a17947466d736e66ba28a8a5b",
@@ -12,7 +12,7 @@
           "q": "who installed serena and why did I need this?"
         }
       ],
-      "score": 0.781636795,
+      "score": 0.778717148,
       "source_file": ".serena/project.yml",
       "status": "tentative",
       "uses": 1
@@ -28,7 +28,7 @@
           "q": "who installed serena and why did I need this?"
         }
       ],
-      "score": 0.781636795,
+      "score": 0.778717148,
       "source_file": ".serena/project.yml",
       "status": "tentative",
       "uses": 1
@@ -44,7 +44,7 @@
           "q": "who installed serena and why did I need this?"
         }
       ],
-      "score": 0.781636795,
+      "score": 0.778717148,
       "source_file": ".serena/project.yml",
       "status": "tentative",
       "uses": 1
