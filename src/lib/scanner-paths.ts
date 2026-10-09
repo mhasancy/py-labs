@@ -5,7 +5,7 @@
  * files,health,internal,telemetry}, /.well-known, /files) are never matched.
  */
 const API_ROOTS = /^\/api\/(?:auth|certificate|curriculum|files|health|internal|telemetry)(?:\/|$)/;
-const SCANNER = /^\/(?:\.(?!well-known(?:\/|$))|v1\/graphql|console(?:\/|$)|(?:account|admin)\/login|userfiles|tmp\/|archive\.|wp-|wordpress|phpmyadmin|cgi-bin|vendor\/|actuator|server-status)|\.(?:php|asp|aspx|jsp|env|git|bak|sql|zip|tar|gz)$/i;
+const SCANNER = /^\/(?:\.(?!well-known(?:\/|$))|v1\/graphql|(?:console|portal|panel|backoffice|secure)(?:\/|$)|(?:account|admin|user|users)\/login|userfiles|tmp\/|archive\.|wp-|wordpress|phpmyadmin|cgi-bin|vendor\/|actuator|server-status)|\.(?:php|asp|aspx|jsp|env|git|bak|sql|zip|tar|gz)$/i;
 
 export function isScannerPath(pathname: string): boolean {
   if (pathname.startsWith("/api/")) return !API_ROOTS.test(pathname);

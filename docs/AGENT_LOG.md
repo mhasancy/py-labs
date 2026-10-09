@@ -23,6 +23,49 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-10-09 — Edge Scanner Probe Defense for Cloudflare Free Plan CPU Limit
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Execute `diagnosing-bugs` skill to diagnose 1,606 production `exceededCpu` (10ms limit) errors from `pylabs-logs-export.sql`, build a reproducible Phase 1 feedback loop, and extend edge scanner filtering to prevent bot probes from hitting dynamic Next.js SSR.
+- **Files changed:**
+  - Scanner Defense: `src/lib/scanner-paths.ts` (extended `SCANNER` regex to intercept `/portal`, `/panel`, `/backoffice`, `/secure`, and `/(user|users)/login`).
+  - Unit & Budget Tests: `tests/scanner-paths.test.ts` (added probe cases), `tests/free-plan-cpu.test.ts` (new Phase 1 feedback loop and CPU microbenchmarks).
+  - Documentation: `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** Analysis of 52,684 requests in `pylabs-logs-export.sql` revealed 281 probe requests (`/portal`, `/panel`, `/backoffice`, `/user/login`, etc.) hitting dynamic 404 SSR, exceeding the 10ms Cloudflare Free Plan CPU limit. Extending the edge scanner boundary in `custom-worker.mjs` returns an instant 404 in `<0.05ms` without loading Next.js.
+- **Risks:** Probe patterns only match paths that PyLabs does not serve; legitimate app routes (`/signin`, `/signup`, `/account`, `/admin`) remain unaffected.
+- **Rollback:** Revert `src/lib/scanner-paths.ts`, `tests/scanner-paths.test.ts`, and remove `tests/free-plan-cpu.test.ts`.
+- **Evidence:** [TESTING_EVIDENCE.md Addendum 2026-10-09 Edge Scanner Probe Defense & Free Plan CPU Budget Verification](TESTING_EVIDENCE.md#addendum--2026-10-09-edge-scanner-probe-defense--free-plan-cpu-budget-verification)
+
+---
+
+## 2026-10-09 — Deep Module Storage Admission Boundary Refactoring
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Execute `codebase-design` skill audit and refactor the shallow Storage Domain into a deep module with a unified `admitAndSaveFile` boundary, consolidating policy validation, sanitization, stream bounding, and atomic reservation.
+- **Files changed:**
+  - Storage Subsystem: `src/lib/storage-accounting.ts` (added `admitAndSaveFile` and `StorageAdmissionResult`).
+  - Consumers: `src/app/actions/files.ts` (simplified `uploadFile` by removing 7 low-level imports/coordination steps), `src/app/api/files/upload/route.ts` (simplified POST route).
+  - Tests: `tests/upload-formats.test.ts` (adapted to delegate `admitAndSaveFile` to test boundary writer), `tests/storage-accounting.integration.test.ts` (added explicit tests for `admitAndSaveFile`).
+  - Documentation: `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** The previous storage boundary forced callers to duplicate 35-line sequences for name sanitization, extension validation against the 56-format allowlist, size limits, stream bounding hooks, and error message formatting. The deepened `admitAndSaveFile` module hides all intake complexity behind a single call, dramatically increasing leverage for callers and preserving locality.
+- **Risks:** Callers using direct lower-level `writeFileWithReservation` continue to work unchanged; no backward compatibility regressions.
+- **Rollback:** Revert changes to `src/lib/storage-accounting.ts`, `src/app/actions/files.ts`, `src/app/api/files/upload/route.ts`, and test files.
+- **Evidence:** [TESTING_EVIDENCE.md Addendum 2026-10-09 Deep Module Storage Admission Refactoring](TESTING_EVIDENCE.md#addendum--2026-10-09-deep-module-storage-admission-refactoring)
+
+---
+
+## 2026-10-09 — Safe dependency bumps
+
+- **Agent:** Claude Code (Sonnet 5.5), branch perf/free-plan-cpu
+- **Goal:** Apply minor/patch updates for outdated packages; leave majors alone.
+- **Files changed:** `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `patches/@opennextjs__cloudflare@1.20.9.patch` (renamed from 1.20.6, content unchanged; applies cleanly).
+- **Rationale:** Bumped opennext/cloudflare, wrangler, vitest, playwright, eslint-config-next, typescript-eslint, redocly, lucide-react, radix-ui, marked, sanitize-html. `next` held at 16.3.8: 16.4.0 fails `pnpm test:worker` (miniflare: unexpected `loadManifest(/.next/server/preview-props.json)`). Skipped majors eslint 10, typescript 7, @types/node 26.
+- **Risks:** Next 16.4.0 stays blocked until OpenNext supports it.
+- **Rollback:** `git checkout package.json pnpm-lock.yaml pnpm-workspace.yaml patches && pnpm install`.
+- **Evidence:** typecheck, lint, test, test:security, test:integration, docs:validate, build:cf, verify:bundle, test:worker run locally; not recorded in TESTING_EVIDENCE.md.
+
+---
+
 ## 2026-10-09 — Configure Matt Pocock Engineering Skills
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
@@ -47,7 +90,7 @@ Template:
   - Page Waterfalls (`async-parallel`): `src/app/account/page.tsx` (consolidated 6 independent queries + `searchParams`), `src/app/admin/page.tsx` (parallelized overview/storage/status), `src/app/admin/files/page.tsx` (parallelized file/totals/status), `src/app/leaderboard/page.tsx` (parallelized user/leaderboard).
   - Database Query Layer (`async-parallel`): `src/db/queries/files.ts` (parallelized `adminStorageTotals` and 5 sub-queries in `globalStorageStatus`), `src/db/queries/admin.ts` (parallelized `adminLearnerProfile` with dynamic content import).
   - Route Handlers & Server Actions: `src/app/api/health/route.ts` (parallelized metrics/storage/cleanup), `src/app/api/auth/google/callback/route.ts` (parallelized `currentUser`/`currentSessionToken`), `src/app/actions/auth.ts` (parallelized `requireUser`/`currentSessionToken` in `signOutOtherDevices`).
-  - Bundle & Dynamic Loading (`bundle-dynamic-imports`): `src/app/page.tsx` (dynamically loaded client-only canvas particle component `CodeRain` with `ssr: false`).
+  - Bundle & Icon Optimization (`bundle-barrel-imports`): `next.config.ts` (configured `optimizePackageImports: ["lucide-react"]` for build-time tree shaking; `CodeRain` verified as already `"use client"` in `src/components/code-rain.tsx`).
   - Documentation & Tracking: `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
 - **Rationale:** Cloudflare Workers Free-plan enforces a strict 10 ms CPU limit. Profiling revealed barrel-import parsing of 1,583 `lucide-react` icons during cold starts, alongside sequential database waterfalls. Applying `optimizePackageImports` and `Promise.all` collapses multi-roundtrip network latencies and cold start CPU overhead.
 - **Risks:** High database concurrency across multiple `Promise.all` calls could theoretically hit D1 connection or statement parameter limits; verified within budget (D1 queries run independently with bounded arguments).

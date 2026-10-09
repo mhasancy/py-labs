@@ -1,5 +1,32 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-10-09 Edge Scanner Probe Defense & Free Plan CPU Budget Verification
+
+Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (Gemini 3.8 Flash).
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass: 0 errors across app and worker tsconfigs (`tsc --noEmit && tsc -p tsconfig.worker.json`) |
+| `pnpm vitest run tests/scanner-paths.test.ts tests/free-plan-cpu.test.ts` | Pass: 2/2 test files passed (45/45 tests) in 283ms |
+| Scanner probe edge blocking | Pass: Intercepted `/portal`, `/panel`, `/backoffice`, `/secure`, `/user/login`, `/users/login` in `<0.05ms` before Next.js boots |
+| Free Plan CPU microbenchmarks | Pass: CSP & security headers generation `<0.1ms`, memoized lesson chunk retrieval `<0.05ms` |
+
+## Addendum — 2026-10-09 Deep Module Storage Admission Refactoring
+
+Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (Gemini 3.8 Flash).
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass: 0 errors across app and worker tsconfigs (`tsc --noEmit && tsc -p tsconfig.worker.json`) |
+| `pnpm lint --max-warnings=0` | Pass: 0 errors, 0 warnings across all project files |
+| `pnpm test` | Pass: 112/112 test files passed (866/866 tests) in 19.41s |
+| `pnpm test:security` | Pass: 19/19 test files passed (269/269 tests) in 3.06s |
+| `pnpm test:integration` | Pass: 14/14 test files passed (106/106 tests) in 14.25s |
+| `pnpm test:coverage:check` | Pass: lines 81.83% (min 70%), functions 87.68% (min 70%), branches 73.22% (min 60%), statements 78.38% (min 70%), password module 97.29% - 100% (min 95%) |
+| `pnpm docs:validate` | Pass: Redocly OpenAPI specification valid |
+| `pnpm verify` | Pass: Readiness structure (150 async query exports), 6 CodeMirror assets, 156 client component graphs verified |
+| `graphify update .` | Pass: Rebuilt 6,853 nodes, 15,585 edges, 498 communities updated in graphify-out |
+
 ## Addendum — 2026-10-09 Vercel React Best Practices Performance Hardening
 
 Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
@@ -11,6 +38,7 @@ Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by the agent.
 | `pnpm test` | Pass: 112/112 test files passed (864/864 tests) in 24.92s |
 | `pnpm test:security` & `pnpm test:integration` | Pass: 14/14 test files passed (104/104 tests) in 14.61s |
 | `pnpm test:coverage:check` | Pass: lines 81.89% (min 70%), functions 87.68% (min 70%), branches 73.19% (min 60%), statements 78.4% (min 70%), password module 97.29% - 100% (min 95%) |
+| `pnpm build` | Pass: Next.js 16.3.8 Turbopack production build succeeded in 23.3s, 377 static and dynamic pages generated |
 | `pnpm docs:validate` | Pass: Redocly OpenAPI specification valid |
 | `graphify update .` | Pass: AST re-extracted for 976 files; 6,823 nodes, 15,570 edges, 465 communities updated |
 
