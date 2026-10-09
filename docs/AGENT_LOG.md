@@ -23,6 +23,24 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-10-09 — Hypothesis 2: Dynamic 404 SSR Prevention & Edge Fast-Paths
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Implement Hypothesis 2 from CPU limit diagnosis to eliminate dynamic 404 SSR overhead (averaging 50–300ms CPU in production logs) caused by legacy auth links, missing browser icon requests, and path traversal probes.
+- **Files changed:**
+  - Edge Worker: `custom-worker.mjs` (fast-path for `/favicon.ico` returning 204 in 0.01ms).
+  - Scanner Detection: `src/lib/scanner-paths.ts` (added `/@fs/`, `/__vite`, `/__hosting`, `/graphql`, `/dist/`, `/build/`).
+  - Edge Middleware: `src/middleware.ts` (instant 308 redirects for `/login`, `/sign-in` -> `/signin`, and `/register` -> `/signup`).
+  - Static Assets: `public/apple-icon.svg`, `public/icon.svg` (copied from `favicon.svg` so mobile Safari/browsers get static assets via ASSETS instead of hitting Next 404).
+  - Tests: `tests/scanner-paths.test.ts` (expanded probe cases), `tests/free-plan-cpu.test.ts` (added 12 tests for probes, redirects, and static icon assets).
+  - Documentation: `docs/AGENT_LOG.md`, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** Production logs showed `/login` (78 hits, 301.9ms avg CPU), `/favicon.ico` (108 hits, 186.5ms avg CPU), and `/apple-icon.svg` (67 hits, 184.6ms avg CPU) falling through to Next.js dynamic 404 SSR with full root layout evaluation, blowing past the 10ms Free Plan CPU limit. Intercepting or satisfying these at the edge eliminates the SSR cost completely.
+- **Risks:** Only unrouted aliases, probe patterns, and static icon assets are matched; real application routes are unaffected.
+- **Rollback:** Revert changes to `custom-worker.mjs`, `src/lib/scanner-paths.ts`, `src/middleware.ts`, remove `public/apple-icon.svg` and `public/icon.svg`.
+- **Evidence:** [TESTING_EVIDENCE.md Addendum 2026-10-09 Hypothesis 2 Implementation: Dynamic 404 SSR Prevention](TESTING_EVIDENCE.md#addendum--2026-10-09-hypothesis-2-implementation-dynamic-404-ssr-prevention)
+
+---
+
 ## 2026-10-09 — Edge Scanner Probe Defense for Cloudflare Free Plan CPU Limit
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu

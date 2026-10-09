@@ -9,6 +9,13 @@ import { turnstileSiteKey } from "@/lib/turnstile";
 export function middleware(request: NextRequest) {
   const canonical = aliasRedirect(request.nextUrl, process.env.NEXT_PUBLIC_APP_URL, process.env.ALIAS_HOSTS);
   if (canonical) return NextResponse.redirect(canonical, 308);
+  const pathname = request.nextUrl.pathname;
+  if (pathname === "/login" || pathname === "/sign-in") {
+    return NextResponse.redirect(new URL("/signin", request.nextUrl.origin), 308);
+  }
+  if (pathname === "/register") {
+    return NextResponse.redirect(new URL("/signup", request.nextUrl.origin), 308);
+  }
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24))));
   const policy = contentSecurityPolicy(nonce, {
     development: process.env.NODE_ENV !== "production",

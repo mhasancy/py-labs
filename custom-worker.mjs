@@ -18,6 +18,10 @@ const worker = {
     const { pathname } = new URL(request.url);
     // Scanner probes never reach Next: a cold Next start alone can exceed the free-plan CPU limit.
     if (isScannerPath(pathname)) return new Response("Not found", { status: 404, headers: { "cache-control": "private, no-store" } });
+    // Fast-path favicon.ico so it never triggers full Next SSR on cold instances
+    if (pathname === "/favicon.ico" && request.method === "GET") {
+      return new Response(null, { status: 204, headers: { "cache-control": "public, max-age=86400" } });
+    }
     // robots.txt is identical for everyone; serve it from the edge cache instead of rendering it.
     if (pathname === "/robots.txt" && request.method === "GET" && !request.headers.has("x-robots-internal")) {
       const cached = await caches.default.match(request);
