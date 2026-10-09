@@ -1627,8 +1627,8 @@
   },
   "docs/evidence/sbom.all.cdx.json": {
     "mtime": 1790620300.2155354,
-    "seen": 1791027224.6750424,
-    "ast_hash": "",
+    "seen": 1791514098.8104038,
+    "ast_hash": "e46b01edb7a184ab1a6c12bb29e01e31",
     "semantic_hash": ""
   },
   "docs/evidence/sbom.cdx.json": {
@@ -1644,9 +1644,9 @@
     "semantic_hash": "2616ffab4c28708335667606707886a7"
   },
   "docs/evidence/v171-accessibility-results.json": {
-    "mtime": 1790273983.1746283,
-    "seen": 1791027224.6750455,
-    "ast_hash": "",
+    "mtime": 1791472279.8774095,
+    "seen": 1791514098.8104076,
+    "ast_hash": "89f5db1e12cac4095fe21c411c8d7de6",
     "semantic_hash": ""
   },
   "docs/evidence/v171-bundle.json": {
@@ -7053,6 +7053,12 @@
     "mtime": 1791513734.7557323,
     "seen": 1791513803.0750535,
     "ast_hash": "aaec1d0f81dfdaba25218bff55839463",
+    "semantic_hash": ""
+  },
+  "src/content/search-lessons.json": {
+    "mtime": 1791483883.0385244,
+    "seen": 1791514098.8108945,
+    "ast_hash": "7428a6e24915357e77f250c8e2a1c730",
     "semantic_hash": ""
   }
 }
