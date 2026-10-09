@@ -1,5 +1,37 @@
 # v1.9.0 verification evidence
 
+## Addendum — 2026-10-09 Navbar XP badge: double-count fix and mounted test
+
+Branch `perf/free-plan-cpu`, Windows, Node 24. Run by Claude Code (Sonnet 5.5). Supersedes the Antigravity addendum below for the badge's listener design (BroadcastChannel only).
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm vitest run tests/nav-xp-badge` | Pass: 2 files, 5 tests (mounted jsdom tests: one emitted award counts once; remount on a new server value restarts from it) |
+| `pnpm test` | Pass: 115/115 files, 971/971 tests |
+| `pnpm test:security` | Pass: 19/19 files, 269/269 tests |
+| `pnpm test:integration` | Pass: 14/14 files, 106/106 tests |
+| `pnpm test:coverage:check` | Pass: 81.86% lines, 87.68% functions, 73.24% branches, 78.4% statements |
+| `pnpm docs:validate` | Pass |
+| Playwright probe against `next dev` (system Chrome), real lesson completion | Navbar XP 0 -> 15; after reload 15 (no double count). Scope: one run, dev server, lesson-completion path only. Not run against the production build. |
+
+## Addendum — 2026-10-09 Real-time Navbar XP Island & Cross-Tab Broadcast Integration
+
+Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (Gemini 3.8 Flash).
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | Pass: 0 errors across app and worker tsconfigs (`tsc --noEmit && tsc -p tsconfig.worker.json`) |
+| `pnpm lint --max-warnings=0` | Pass: 0 errors, 0 warnings across all files |
+| `pnpm vitest run tests/nav-xp-badge.test.tsx` | Pass: 4/4 tests passed in 57ms |
+| `pnpm test` | Pass: 114/114 test files passed (970/970 tests) in 19.13s |
+| `pnpm test:security` | Pass: 19/19 test files passed (269/269 tests) in 3.02s |
+| `pnpm test:integration` | Pass: 14/14 test files passed (106/106 tests) in 14.13s |
+| `pnpm test:coverage:check` | Pass: Coverage gate passed across 106 application-logic modules (81.86% lines, 87.68% functions, 73.24% branches, 78.4% statements, 100% password lines) |
+| `pnpm docs:validate` | Pass: Redocly OpenAPI specification valid (32ms) |
+| `pnpm verify` | Pass: Readiness structure verified (150 async query exports), CodeMirror assets verified, curriculum boundary intact |
+| NavXpBadge Real-time Synchronisation | Pass: Pre-rendered on server with zero layout shift; optimistically updates when `pylabs_xp_toast_event` fires and cross-tab broadcasts via `BroadcastChannel("pylabs_xp")` with 0 D1 reads |
+
 ## Addendum — 2026-10-09 Hypothesis 4 Implementation: Scanner Edge Interception & Auth/Landing Page CPU Hardening
 
 Branch `perf/free-plan-cpu`, Windows, Node 24, pnpm 12.6.0. Run by Antigravity (Gemini 3.8 Flash).

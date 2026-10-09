@@ -10,6 +10,7 @@ export type XpToastEvent = {
 };
 
 const XP_TOAST_EVENT_NAME = "pylabs_xp_toast_event";
+export const XP_CHANNEL = "pylabs_xp";
 
 /**
  * Fires an XP Toast globally from anywhere in client code.
@@ -24,6 +25,14 @@ export function emitXpToast(amount: number, reason: string) {
     },
   });
   window.dispatchEvent(event);
+
+  try {
+    const bc = new BroadcastChannel(XP_CHANNEL);
+    bc.postMessage({ amount });
+    bc.close();
+  } catch {
+    // BroadcastChannel unavailable
+  }
 }
 
 /**

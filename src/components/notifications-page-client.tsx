@@ -209,14 +209,14 @@ export function NotificationsPageClient({
       {/* Filter Tabs */}
       <div className="mb-6 flex items-center justify-between border-b border-border/80 pb-3">
         <div className="flex items-center gap-2">
-          <Button variant="ghost"
+          <Button
             type="button"
             aria-pressed={filter === "all"}
             onClick={() => setFilter("all")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
               filter === "all"
-                ? "bg-primary text-primary-fg shadow-sm"
-                : "text-muted-fg hover:bg-bg-subtle hover:text-fg"
+                ? "border border-primary bg-primary text-primary-fg shadow-xs"
+                : "border border-border/80 bg-card text-muted-fg hover:border-primary/50 hover:bg-accent/50 hover:text-fg shadow-2xs"
             }`}
             data-testid="tab-filter-all"
           >
@@ -230,14 +230,14 @@ export function NotificationsPageClient({
             </span>
           </Button>
 
-          <Button variant="ghost"
+          <Button
             type="button"
             aria-pressed={filter === "unread"}
             onClick={() => setFilter("unread")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
               filter === "unread"
-                ? "bg-primary text-primary-fg shadow-sm"
-                : "text-muted-fg hover:bg-bg-subtle hover:text-fg"
+                ? "border border-primary bg-primary text-primary-fg shadow-xs"
+                : "border border-border/80 bg-card text-muted-fg hover:border-primary/50 hover:bg-accent/50 hover:text-fg shadow-2xs"
             }`}
             data-testid="tab-filter-unread"
           >
@@ -398,10 +398,12 @@ export function NotificationsPageClient({
                 : "You don't have any notifications at the moment."}
             </p>
             {filter === "unread" && notifications.length > 0 ? (
-              <Button variant="ghost"
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 onClick={() => setFilter("all")}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/5 transition-colors"
+                className="mt-4"
               >
                 <Filter size={13} />
                 <span>Show all notifications</span>

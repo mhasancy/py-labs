@@ -367,7 +367,10 @@ export function NotificationBell({
           open={Boolean(detailedItem)}
           onOpenChange={(open) => !open && setDetailedItem(null)}
         >
-          <DialogContent className="sm:max-w-lg border border-border bg-card/95 backdrop-blur-xl p-6 shadow-2xl">
+          <DialogContent
+            showCloseButton={false}
+            className="sm:max-w-lg border border-border bg-card/95 backdrop-blur-xl p-6 shadow-2xl"
+          >
             <DialogHeader className="space-y-2 border-b border-border/70 pb-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
