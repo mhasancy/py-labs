@@ -47,13 +47,13 @@ export default async function HomePage() {
   const user = await currentUser();
   const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
 
-  const completed = LESSONS.filter(
-    (lesson) => progress.lessons[lesson.id]?.completed,
-  ).length;
-  const nextUp =
-    LESSONS.find((lesson) => !progress.lessons[lesson.id]?.completed) ??
-    LESSONS[0];
-  const pct = Math.round((completed / LESSONS.length) * 100);
+  const completed = user
+    ? LESSONS.filter((lesson) => progress.lessons[lesson.id]?.completed).length
+    : 0;
+  const nextUp = user
+    ? (LESSONS.find((lesson) => !progress.lessons[lesson.id]?.completed) ?? LESSONS[0])
+    : LESSONS[0];
+  const pct = completed > 0 ? Math.round((completed / LESSONS.length) * 100) : 0;
 
   return (
     <div className="space-y-14">
@@ -180,9 +180,11 @@ export default async function HomePage() {
 
         <ol className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3 stagger-grid">
           {MODULES.map((courseModule, index) => {
-            const doneCount = courseModule.lessons.filter(
-              (lesson) => progress.lessons[lesson.id]?.completed,
-            ).length;
+            const doneCount = user
+              ? courseModule.lessons.filter(
+                  (lesson) => progress.lessons[lesson.id]?.completed,
+                ).length
+              : 0;
             return (
               <li key={courseModule.id}>
                 <Link

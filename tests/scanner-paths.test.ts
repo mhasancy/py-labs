@@ -4,16 +4,34 @@ import { isScannerPath } from "@/lib/scanner-paths";
 describe("isScannerPath", () => {
   it.each([
     "/.env", "/.git/config", "/graphql", "/v1/graphql", "/console", "/portal", "/panel", "/backoffice", "/secure",
-    "/account/login", "/admin/login", "/user/login", "/users/login", "/userfiles/x",
+    "/auth", "/app", "/api", "/api/auth", "/api/auth/session",
+    "/account/login", "/admin/login", "/auth/login", "/user/login", "/users/login", "/userfiles/x",
     "/tmp/pylabs_file_q4.txt", "/api/config", "/api/proc/self/environ", "/api/fs/read",
     "/archive.zip", "/wp-login.php", "/x/backup.sql",
     "/@fs/app/.env.local", "/__vite_rsc_findSourceMapURL", "/__/hosting/verification",
     "/dist/manifest.json", "/build/manifest.json",
+    "/docker-compose.yml", "/docker-compose.yaml", "/serverless.yml", "/terraform.tfstate",
+    "/keys/service-account.json", "/service-account.json", "/firebase.json", "/firebase-admin.json",
+    "/inngest", "/elmah.axd", "/trace.axd", "/proc/self/cmdline",
+    "/var/run/secrets/kubernetes.io/serviceaccount/token",
+    "/swagger.json", "/openapi.json", "/debug/vars", "/debug/pprof",
+    "/telescope/requests", "/actuator/loggers", "/server-status", "/server-info",
+    "/_debugbar/open", "/_profiler/latest", "/_ignition/health-check", "/app_dev.php/_profiler",
+    "/sw.js", "/service-worker.js", "/ngsw.json", "/manifest.webmanifest",
+    "/Dockerfile", "/health", "/config.json", "/settings.json", "/secrets.yml", "/values.yaml",
   ])("blocks %s", p => {
     expect(isScannerPath(p)).toBe(true);
   });
-  it.each(["/", "/signin", "/lesson/input-output", "/files", "/.well-known/security.txt", "/robots.txt", "/api/auth/google",
-    "/api/curriculum/abc", "/api/health", "/api/files/1", "/api/telemetry", "/_next/static/a.js"])("allows %s", p => {
+  it.each([
+    "/", "/signin", "/signup", "/forgot", "/account", "/dashboard", "/admin",
+    "/course", "/lesson/input-output", "/files",
+    "/.well-known/security.txt", "/robots.txt", "/sitemap.xml",
+    "/apple-icon.svg", "/favicon.ico",
+    "/api/auth/google", "/api/auth/google/callback",
+    "/api/certificate/verify/abc",
+    "/api/curriculum/abc", "/api/health", "/api/internal/maintenance",
+    "/api/files/1", "/api/telemetry", "/_next/static/a.js",
+  ])("allows %s", p => {
     expect(isScannerPath(p)).toBe(false);
   });
 });
