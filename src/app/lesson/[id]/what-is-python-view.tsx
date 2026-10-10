@@ -1,69 +1,87 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
+  BookOpen,
   Sparkles,
   Play,
-  Terminal,
   CheckCircle2,
-  HelpCircle,
   Zap,
   Globe,
   Rocket,
   ArrowRight,
-  ChevronDown,
-  ChevronUp,
   Cpu,
-  BookOpen,
   ListChecks,
-  Smile,
   ShieldAlert,
-  ExternalLink,
-  Award,
   Check,
-  Search,
   Clock,
   Gamepad2,
+  RotateCcw,
+  Terminal,
+  ChevronRight,
+  Lightbulb,
+  Info,
+  Pin,
+  Bot,
+  Star,
+  Bug,
 } from "lucide-react";
 
 import { Badge, ButtonLink } from "@/components/ui";
 import { CodeCard } from "@/components/code";
 import type { LessonSummary } from "@/lib/assessment-contract";
 
+// =========================================================================
+// DATA: PRESETS FOR THE INTERACTIVE CODE PLAYGROUND
+// =========================================================================
 
-// Pre-configured beginner playground snippets
 const BEGINNER_PRESETS = [
   {
     id: "hello",
-    label: "👋 Hello World",
-    description: "The universal rite of passage for every developer: print a friendly greeting to the world.",
+    label: "Hello World",
+    icon: Terminal,
+    description: "The universal first step in programming: tell Python to display a friendly message on your screen.",
     code: 'print("Hello, World!")\nprint("Welcome to your coding journey with Python!")',
     expectedOutput: "Hello, World!\nWelcome to your coding journey with Python!",
   },
   {
     id: "calculator",
-    label: "🧮 Fast Math",
-    description: "Computers are math engines at heart. Python calculates complex equations in a fraction of a millisecond.",
-    code: 'print("Seconds in 1 day:", 24 * 60 * 60)\nprint("Days in a human century:", 100 * 365)\nprint("Exponential power 2 ** 10 =", 2 ** 10)',
-    expectedOutput: "Seconds in 1 day: 86400\nDays in a human century: 36500\nExponential power 2 ** 10 = 1024",
+    label: "Fast Math",
+    icon: Zap,
+    description: "Computers are lightning calculators: multiply, add, and evaluate formulas instantly.",
+    code: "print(2 + 3)\nprint(10 * 5)\nprint(2026 - 1989)",
+    expectedOutput: "5\n50\n37",
   },
   {
-    id: "repetition",
-    label: "🎨 String Tricks",
-    description: "In Python, you can multiply text strings just like numbers! No tricky loops required.",
-    code: 'word = "Python is awesome! "\nprint(word * 3)\nprint("=" * 35)\nprint("Expressive code means happy humans.")',
-    expectedOutput: "Python is awesome! Python is awesome! Python is awesome! \n===================================\nExpressive code means happy humans.",
+    id: "fun",
+    label: "Repeat Text",
+    icon: Sparkles,
+    description: "Multiply text strings just like numbers to repeat words in one clean line.",
+    code: 'print("Python! " * 3)',
+    expectedOutput: "Python! Python! Python! ",
   },
   {
-    id: "variable",
-    label: "💬 Variables",
-    description: "Store text, numbers, or results in labeled boxes called variables, then reuse them anywhere.",
-    code: 'learner_name = "Future Developer"\ncurrent_step = 1\n\nprint("Welcome aboard,", learner_name)\nprint("You are on step:", current_step, "of your journey")',
-    expectedOutput: "Welcome aboard, Future Developer\nYou are on step: 1 of your journey",
+    id: "variables",
+    label: "Variables & Boxes",
+    icon: BookOpen,
+    description: "Store numbers in named variables and print them on screen.",
+    code: 'name = "Python"\nyear = 1989\nprint(name)\nprint(year)',
+    expectedOutput: "Python\n1989",
+  },
+  {
+    id: "oops",
+    label: "Oops! (Fix the Bug)",
+    icon: Bug,
+    description: "Errors are helpful clues! Run this deliberate typo, read the hint, then change Print to lowercase print.",
+    code: '# Deliberate typo: capital "Print" instead of lowercase "print"\nPrint("Hello, World!")',
+    expectedOutput: "Hello, World!",
   },
 ];
 
-// Side-by-side language comparison data
+// =========================================================================
+// DATA: SIDE-BY-SIDE LANGUAGE COMPARISONS
+// =========================================================================
+
 const LANGUAGE_COMPARISONS = {
   java: {
     name: "Java",
@@ -75,7 +93,7 @@ const LANGUAGE_COMPARISONS = {
     }
 }`,
     explanation:
-      "Java forces you to define a class, a public static method signature, string array parameters, and semicolons before printing a single letter. Python gets right to the point.",
+      "Java forces you to define a class, a public static method signature, string array parameters, and semicolons before printing a single word. Python gets straight to the point.",
   },
   cpp: {
     name: "C++",
@@ -88,7 +106,7 @@ int main() {
     return 0;
 }`,
     explanation:
-      "C++ requires linking IO stream header libraries, declaring an int main function with return exit codes, and explicit namespace stream operators. In Python, readable simplicity is default.",
+      "C++ requires linking IO stream header libraries, declaring an int main function with return exit codes, and namespace stream operators. In Python, clean simplicity is the default.",
   },
   javascript: {
     name: "JavaScript",
@@ -100,288 +118,757 @@ int main() {
   },
 };
 
-// Real-world practical superpowers
-const DOMAINS = [
+// =========================================================================
+// DATA: REAL WORLD DOMAINS (From Screenshot 02)
+// =========================================================================
+
+const REAL_WORLD_DOMAINS: {
+  title: string;
+  icon: React.ComponentType<{ className?: string; size?: number }>;
+  desc: React.ReactNode;
+}[] = [
   {
-    title: "AI & Smart Bots",
+    title: "Artificial intelligence",
     icon: Sparkles,
-    tag: "ChatGPT & Vision",
-    desc: "Train chatbots, recognize photos, and build smart computer brains.",
+    desc: (
+      <>
+        Tools such as <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">TensorFlow</code> and <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">PyTorch</code> are used to build and train machine learning models.
+      </>
+    ),
   },
   {
-    title: "Games & Creative Art",
-    icon: Gamepad2,
-    tag: "Pygame & 2D Games",
-    desc: "Create 2D arcade games, animate characters, and build interactive stories.",
+    title: "Data and science",
+    icon: Cpu,
+    desc: (
+      <>
+        Libraries such as <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">NumPy</code> and <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">pandas</code> help people analyse large amounts of data.
+      </>
+    ),
   },
   {
-    title: "Websites & Apps",
+    title: "Websites",
     icon: Globe,
-    tag: "Instagram & Spotify",
-    desc: "Power the servers that send photos, playlists, and videos to millions of friends.",
+    desc: (
+      <>
+        Frameworks such as <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">Django</code> and <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">Flask</code> power many websites and web services.
+      </>
+    ),
   },
   {
-    title: "Space & Science",
+    title: "Automation",
+    icon: Terminal,
+    desc: "A short script can rename hundreds of files or tidy a spreadsheet in seconds.",
+  },
+  {
+    title: "Games",
+    icon: Gamepad2,
+    desc: (
+      <>
+        <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">Pygame</code> lets you build simple 2D games, a great first project.
+      </>
+    ),
+  },
+  {
+    title: "Research",
     icon: Rocket,
-    tag: "NASA Mars Rover",
-    desc: "Used by NASA scientists to steer space rovers and analyze distant stars.",
+    desc: "Scientists and engineers use Python to process data from experiments and missions.",
   },
 ];
 
-// When NOT to Use Python (Practical Engineering Trade-offs)
-const TRADEOFFS = [
+// =========================================================================
+// DATA: WHEN NOT TO USE PYTHON (Compact & Short)
+// =========================================================================
+
+const WHEN_NOT_TO_USE = [
   {
-    title: "Giant 3D Action Games",
-    icon: Cpu,
-    tag: "Fortnite & Unreal Engine",
-    useInstead: "Use C++ or Rust for 120 FPS 3D graphics.",
+    title: "3D High-End Games",
+    icon: Gamepad2,
+    reason: "Direct nanosecond GPU control needed.",
+    alt: "Use C++ or Rust",
   },
   {
-    title: "Smartphone Phone Apps",
+    title: "Mobile Apps (iOS/Android)",
     icon: Globe,
-    tag: "Native iPhone & Android",
-    useInstead: "Use Swift or Kotlin for native phone apps.",
+    reason: "Battery & native UI optimization.",
+    alt: "Use Swift or Kotlin",
   },
   {
     title: "Tiny Microchips",
-    icon: Terminal,
-    tag: "Smart Lightbulbs",
-    useInstead: "Use C or MicroPython for tiny computer memory.",
+    icon: Cpu,
+    reason: "CPython needs more RAM than tiny chips have.",
+    alt: "Use C or MicroPython",
   },
   {
-    title: "Instant Safety Systems",
+    title: "Safety Systems",
     icon: ShieldAlert,
-    tag: "Car Brakes & Surgery",
-    useInstead: "Use C or Rust where even a millisecond pause isn't allowed.",
+    reason: "Zero-pause memory guarantees required.",
+    alt: "Use C or Ada",
   },
 ];
 
-// Key points for concept review
-const KEY_POINTS = [
+// =========================================================================
+// DATA: DID YOU KNOW? (From Screenshot 03)
+// =========================================================================
+
+const DID_YOU_KNOW: {
+  title: string;
+  desc: React.ReactNode;
+}[] = [
   {
-    title: "Human Readability First",
-    desc: "Guido van Rossum created Python in 1989 with a philosophy that code should read like clear English, without confusing punctuation.",
+    title: "A poem inside Python",
+    desc: (
+      <>
+        Type <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">import this</code> and Python prints &quot;The Zen of Python&quot;, a short list of ideas for writing good code.
+      </>
+    ),
   },
   {
-    title: "Named After British Comedy",
-    desc: "Python takes its name from 'Monty Python's Flying Circus'—not a scary snake! Coding should be fun, creative, and joyful.",
+    title: "A hidden comic",
+    desc: (
+      <>
+        Type <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">import antigravity</code> and Python opens a comic from xkcd in your web browser.
+      </>
+    ),
   },
   {
-    title: "Smart Behind the Scenes",
-    desc: "Python translates your English instructions step-by-step so your computer executes them smoothly without you managing memory.",
+    title: "Indentation counts",
+    desc: "Python uses the spaces at the start of a line to group code, so tidy layout is part of the language.",
   },
   {
-    title: "Super Friendly & Flexible",
-    desc: "You can create numbers, words, or lists right away. Python automatically understands what you mean without extra ceremony.",
-  },
-  {
-    title: "Friendly Clues (Tracebacks)",
-    desc: "When code has a typo, Python doesn't break silently—it gives you a friendly hint pointing right to the line so you can fix it like a puzzle.",
-  },
-  {
-    title: "Superpowers for Everything",
-    desc: "From coding small animations and text games to controlling space rovers at NASA, Python is your passport to building whatever you imagine.",
+    title: "Errors are clues",
+    desc: (
+      <>
+        When something breaks, Python tells you the line and the kind of problem. Try the <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">Oops!</code> example above.
+      </>
+    ),
   },
 ];
 
-// Beginner mythbusters
-const MYTHS = [
+// =========================================================================
+// DATA: KNOWLEDGE CHECK (From Screenshot 04)
+// =========================================================================
+
+const INSTINCT_QUESTIONS: {
+  id: number;
+  title: string;
+  code: string | null;
+  options: string[];
+  correctIdx: number;
+  explanation: React.ReactNode;
+}[] = [
   {
-    question: "Do I need to be a math genius to learn Python?",
-    myth: "You must be great at calculus, trigonometry, and advanced algebra to code.",
-    reality:
-      "No! 95% of programming uses basic arithmetic (+, -, *, /) and clear logical thinking. If you can follow a recipe or sort books on a shelf, you can write great Python code.",
+    id: 1,
+    title: "1. What does this print?",
+    code: "print(2 + 3)",
+    options: ["5", "2+3", "An error"],
+    correctIdx: 0,
+    explanation: (
+      <>
+        No quotation marks means Python does the maths. With quotes it would print the text <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">2 + 3</code>.
+      </>
+    ),
   },
   {
-    question: "Is Python too slow for real companies?",
-    myth: "Python is an interpreted toy language that can't handle high performance.",
-    reality:
-      "Python is an orchestrator. Computation-heavy engines (like PyTorch, NumPy, and databases) are written in C/C++ underneath. Python gives humans a readable steering wheel while running at hardware speeds.",
+    id: 2,
+    title: "2. What does this print?",
+    code: 'print("Hi" * 3)',
+    options: ["Hi*3", "HiHiHi", "Hi 3 times"],
+    correctIdx: 1,
+    explanation: (
+      <>
+        Multiplying text with <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">*</code> repeats it.
+      </>
+    ),
   },
   {
-    question: "Will it take months before I can build anything useful?",
-    myth: "You must spend a year reading heavy textbooks before building real things.",
-    reality:
-      "In your very first week, you will be able to automate desktop files, query web APIs, and write interactive text games with fewer than 25 lines of code.",
+    id: 3,
+    title: "3. What does this program print?",
+    code: "x = 4\nx = x + 1\nprint(x)",
+    options: ["4", "5", "x + 1"],
+    correctIdx: 1,
+    explanation: (
+      <>
+        The second line stores a new value in <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">x</code>, and <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">print</code> shows it.
+      </>
+    ),
   },
   {
-    question: "What's the difference between Python 2 and Python 3?",
-    myth: "I might accidentally learn an outdated version.",
-    reality:
-      "Python 2 was permanently retired in 2020. Everything taught in PyLabs and the modern world is modern Python 3. You can safely ignore Python 2.",
+    id: 4,
+    title: "4. Python was named after...",
+    code: null,
+    options: ["A snake", "A comedy show", "Its inventor's pet"],
+    correctIdx: 1,
+    explanation: "It comes from Monty Python's Flying Circus.",
   },
 ];
+
+// =========================================================================
+// DATA: MYTHS BUSTED (From Screenshot 05 & User Prompt)
+// =========================================================================
+
+const QUICK_MINDSET_MYTHS = [
+  {
+    quote: '"I\'m not a maths person."',
+    reply: "Python rewards careful, step-by-step thinking. You build that skill as you go.",
+  },
+  {
+    quote: '"Coding is for experts."',
+    reply: "Every expert once printed their first line. You are at the same starting point.",
+  },
+  {
+    quote: '"Errors mean I\'m bad at this."',
+    reply: "Errors are normal. They are clues, and programmers read them every day.",
+  },
+];
+
+const DETAILED_MYTHS: {
+  title: string;
+  question: string;
+  reality: React.ReactNode;
+}[] = [
+  {
+    title: "Myth: You must be a math genius",
+    question: "Do I need advanced calculus or trigonometry to learn Python?",
+    reality: (
+      <>
+        95% of real-world programming uses basic arithmetic{" "}
+        <span className="inline-flex items-center gap-1 whitespace-nowrap">
+          (<code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">+</code>,{" "}
+          <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">-</code>,{" "}
+          <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">*</code>,{" "}
+          <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">/</code>)
+        </span>{" "}
+        and clear logical steps. If you can follow a recipe or sort books on a shelf, you can write wonderful Python code!
+      </>
+    ),
+  },
+  {
+    title: "Myth: Python is too slow for real companies",
+    question: "Can Python handle big professional tech operations?",
+    reality: (
+      <>
+        Python orchestrates modern AI and cloud infrastructure. Computation-heavy engines (like <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">PyTorch</code> and databases) run in <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">C++</code> under the hood, while Python provides the clean, joyful steering wheel.
+      </>
+    ),
+  },
+];
+
+// =========================================================================
+// DATA: TOKEN BREAKDOWN (Section 02)
+// =========================================================================
+
+const TOKEN_DETAILS: Record<string, {
+  label: string;
+  role: string;
+  badge: string;
+  desc: React.ReactNode;
+  activeClass: string;
+  inactiveClass: string;
+}> = {
+  func: {
+    label: "print",
+    role: "The command (a function)",
+    badge: "Built-in Command",
+    desc: (
+      <>
+        <code className="px-1.5 py-0.5 rounded bg-primary/10 border border-primary/20 font-mono text-primary text-xs font-semibold">print</code> is a built-in Python command. It tells the computer: show whatever is inside my brackets on the screen. Think of it as a megaphone.
+      </>
+    ),
+    activeClass: "bg-primary text-primary-fg ring-4 ring-primary/20 scale-105 shadow-md",
+    inactiveClass: "bg-primary/10 text-primary hover:bg-primary/20",
+  },
+  open: {
+    label: "(",
+    role: "The opening bracket",
+    badge: "Opening Bracket",
+    desc: (
+      <>
+        Brackets hold the things you give to a command. They always come in pairs, one to open (<code className="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 font-mono text-amber-600 dark:text-amber-400 text-xs font-bold">(</code>) and one to close (<code className="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 font-mono text-amber-600 dark:text-amber-400 text-xs font-bold">)</code>).
+      </>
+    ),
+    activeClass: "bg-amber-500 text-white ring-4 ring-amber-500/20 scale-105 shadow-md",
+    inactiveClass: "bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20",
+  },
+  str: {
+    label: '"Welcome to Python!"',
+    role: "The text (a string)",
+    badge: "String Literal",
+    desc: (
+      <>
+        Words inside quote marks are called a <code className="px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 font-mono text-emerald-600 dark:text-emerald-400 text-xs font-semibold">string</code>. The quotes tell Python where the text starts and ends. Without them, Python would look for a stored value with that name.
+      </>
+    ),
+    activeClass: "bg-emerald-500 text-white ring-4 ring-emerald-500/20 scale-105 shadow-md",
+    inactiveClass: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20",
+  },
+  close: {
+    label: ")",
+    role: "The closing bracket",
+    badge: "Closing Bracket",
+    desc: "This closes the pair. If you forget it, Python tells you the bracket was never closed.",
+    activeClass: "bg-amber-500 text-white ring-4 ring-amber-500/20 scale-105 shadow-md",
+    inactiveClass: "bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20",
+  },
+};
+
+// =========================================================================
+// DATA: TURTLE GEOMETRIC SHAPES
+// =========================================================================
+
+type TurtleShapeKey = "square" | "triangle" | "star" | "flower";
+
+const TURTLE_SHAPES: Record<TurtleShapeKey, { label: string; code: string; points: [number, number][] }> = {
+  square: {
+    label: "Square",
+    code: "import turtle\nt = turtle.Turtle()\n\nfor i in range(4):\n    t.forward(120)\n    t.right(90)",
+    points: [
+      [70, 70],
+      [190, 70],
+      [190, 190],
+      [70, 190],
+      [70, 70],
+    ],
+  },
+  triangle: {
+    label: "Triangle",
+    code: "import turtle\nt = turtle.Turtle()\n\nfor i in range(3):\n    t.forward(140)\n    t.left(120)",
+    points: [
+      [130, 60],
+      [200, 185],
+      [60, 185],
+      [130, 60],
+    ],
+  },
+  star: {
+    label: "5-Point Star",
+    code: "import turtle\nt = turtle.Turtle()\n\nfor i in range(5):\n    t.forward(140)\n    t.right(144)",
+    points: [
+      [130, 50],
+      [155, 125],
+      [215, 125],
+      [165, 160],
+      [185, 220],
+      [130, 180],
+      [75, 220],
+      [95, 160],
+      [45, 125],
+      [105, 125],
+      [130, 50],
+    ],
+  },
+  flower: {
+    label: "Flower Pattern",
+    code: "import turtle\nt = turtle.Turtle()\n\nfor i in range(12):\n    t.circle(45)\n    t.left(30)",
+    points: (() => {
+      const pts: [number, number][] = [];
+      const cx = 130;
+      const cy = 130;
+      for (let petal = 0; petal < 12; petal++) {
+        const angle = (petal * 30 * Math.PI) / 180;
+        for (let a = 0; a <= 360; a += 15) {
+          const rad = (a * Math.PI) / 180;
+          const r = 45;
+          const px = cx + Math.cos(angle) * (r * Math.sin(rad)) - Math.sin(angle) * (r * (1 - Math.cos(rad)));
+          const py = cy + Math.sin(angle) * (r * Math.sin(rad)) + Math.cos(angle) * (r * (1 - Math.cos(rad)));
+          pts.push([px, py]);
+        }
+      }
+      return pts;
+    })(),
+  },
+};
+
+// =========================================================================
+// MAIN COMPONENT
+// =========================================================================
 
 export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
-  const [activePreset, setActivePreset] = useState(0);
-  const [activeToken, setActiveToken] = useState<"func" | "parens" | "arg">("func");
-  const [activeLang, setActiveLang] = useState<"java" | "cpp" | "javascript">("java");
-  const [openMyth, setOpenMyth] = useState<number | null>(null);
+  void lesson;
+  // ---- Token ribbon state ----
+  const [activeToken, setActiveToken] = useState<"func" | "open" | "str" | "close">("func");
+  const selectedTokenInfo = TOKEN_DETAILS[activeToken];
 
-  // Quick In-Page Comprehension Instinct Checks
-  const [quiz1Answer, setQuiz1Answer] = useState<number | null>(null);
-  const [quiz2Answer, setQuiz2Answer] = useState<number | null>(null);
-
+  // ---- Playground preset state ----
+  const [activePreset, setActivePreset] = useState<number>(0);
   const selectedPreset = BEGINNER_PRESETS[activePreset];
+
+  // ---- Language comparison state ----
+  const [activeLang, setActiveLang] = useState<"java" | "cpp" | "javascript">("java");
   const selectedLangComparison = LANGUAGE_COMPARISONS[activeLang];
 
-  return (
-    <div className="space-y-12 sm:space-y-14 pb-12">
-      {/* -------------------------------------------------------------
-          HERO & OVERVIEW SECTION (Matches Course Design Theme)
-      ------------------------------------------------------------- */}
-      <header className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-b from-primary/10 via-card to-card p-6 sm:p-10 space-y-6 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/15 px-3.5 py-1 text-xs font-bold text-primary">
-              <BookOpen size={13} />
-              MODULE 01 · LESSON 01
-            </div>
-          </div>
-        </div>
+  // ---- Robot Game State ----
+  const BOARD_SIZE = 5;
+  const ROBOT_LEVELS = [
+    {
+      goal: { x: 4, y: 0 },
+      title: "Level 1: Straight Ahead",
+      hint: "Pi is already facing right. Try clicking forward() four times!",
+    },
+    {
+      goal: { x: 4, y: 4 },
+      title: "Level 2: The Corner Turn",
+      hint: "Walk along the top to column 4, turn right() to face down, then move forward() to the star!",
+    },
+  ];
+  const DIRS = [
+    [1, 0], // 0: Right
+    [0, 1], // 1: Down
+    [-1, 0], // 2: Left
+    [0, -1], // 3: Up
+  ];
 
-        <div className="space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            {lesson.title || "What is Python?"}
+  const [botLevel, setBotLevel] = useState<number>(0);
+  const [botProgram, setBotProgram] = useState<("forward" | "left" | "right")[]>([]);
+  const [botState, setBotState] = useState<{ x: number; y: number; d: number }>({ x: 0, y: 0, d: 0 });
+  const [botRunning, setBotRunning] = useState<boolean>(false);
+  const [botMsg, setBotMsg] = useState<{ text: string; ok: boolean } | null>(null);
+  const [showBotHint, setShowBotHint] = useState<boolean>(false);
+
+  // ---- Turtle canvas state ----
+  const [activeTurtleShape, setActiveTurtleShape] = useState<TurtleShapeKey>("square");
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  // ---- Quiz answers state ----
+  const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
+  const answeredCount = Object.keys(quizAnswers).length;
+
+  const handleSelectQuizOption = (qId: number, oIdx: number) => {
+    setQuizAnswers((prev) => ({ ...prev, [qId]: oIdx }));
+  };
+
+  // ---- Checklist state ----
+  const [checklist, setChecklist] = useState<Record<string, boolean>>(() => {
+    if (typeof window === "undefined") {
+      return { s1: false, s2: false, s3: false, s4: false, s5: false, s6: false };
+    }
+    try {
+      const saved = localStorage.getItem("whatispython-checklist");
+      return saved
+        ? (JSON.parse(saved) as Record<string, boolean>)
+        : { s1: false, s2: false, s3: false, s4: false, s5: false, s6: false };
+    } catch {
+      return { s1: false, s2: false, s3: false, s4: false, s5: false, s6: false };
+    }
+  });
+
+  const toggleChecklist = (key: string) => {
+    const next = { ...checklist, [key]: !checklist[key] };
+    setChecklist(next);
+    try {
+      localStorage.setItem("whatispython-checklist", JSON.stringify(next));
+    } catch {}
+  };
+
+  const completedSteps = Object.values(checklist).filter(Boolean).length;
+
+  // ---- Turtle animated stroke effect ----
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const shape = TURTLE_SHAPES[activeTurtleShape];
+    const pts = shape.points;
+    let currentIdx = 1;
+    let animId: number;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    function step() {
+      if (!ctx || !canvas) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#0d9488"; // PyLabs teal tone
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < Math.min(currentIdx, pts.length); i++) {
+        ctx.lineTo(pts[i][0], pts[i][1]);
+      }
+      ctx.stroke();
+
+      if (currentIdx < pts.length) {
+        currentIdx += activeTurtleShape === "flower" ? 3 : 1;
+        animId = requestAnimationFrame(step);
+      }
+    }
+
+    animId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(animId);
+  }, [activeTurtleShape]);
+
+  // ---- Robot game actions ----
+  const currentGoal = ROBOT_LEVELS[botLevel].goal;
+
+  const handleSetLevel = (lvl: number) => {
+    if (botRunning) return;
+    setBotLevel(lvl);
+    setBotProgram([]);
+    setBotState({ x: 0, y: 0, d: 0 });
+    setBotMsg(null);
+    setShowBotHint(false);
+  };
+
+  const handleAddCommand = (cmd: "forward" | "left" | "right") => {
+    if (botRunning || botProgram.length >= 12) return;
+    setBotProgram((prev) => [...prev, cmd]);
+    setBotMsg(null);
+  };
+
+  const handleResetRobot = () => {
+    if (botRunning) return;
+    setBotProgram([]);
+    setBotState({ x: 0, y: 0, d: 0 });
+    setBotMsg(null);
+  };
+
+  const handleRunRobot = () => {
+    if (botRunning || botProgram.length === 0) return;
+    setBotRunning(true);
+    setBotMsg(null);
+
+    const curState = { x: 0, y: 0, d: 0 };
+    setBotState({ ...curState });
+
+    let stepIdx = 0;
+    const interval = setInterval(() => {
+      if (stepIdx >= botProgram.length) {
+        clearInterval(interval);
+        setBotRunning(false);
+        if (curState.x === currentGoal.x && curState.y === currentGoal.y) {
+          setBotMsg({
+            text: "Success! Pi safely reached the star! You thought like a computer and built a perfect program.",
+            ok: true,
+          });
+        } else {
+          setBotMsg({
+            text: "Close! Pi ran all commands but didn't land on the star. Review your steps and try again!",
+            ok: false,
+          });
+        }
+        return;
+      }
+
+      const cmd = botProgram[stepIdx];
+      stepIdx++;
+
+      if (cmd === "left") {
+        curState.d = (curState.d + 3) % 4;
+      } else if (cmd === "right") {
+        curState.d = (curState.d + 1) % 4;
+      } else if (cmd === "forward") {
+        const nx = curState.x + DIRS[curState.d][0];
+        const ny = curState.y + DIRS[curState.d][1];
+        if (nx < 0 || ny < 0 || nx >= BOARD_SIZE || ny >= BOARD_SIZE) {
+          clearInterval(interval);
+          setBotRunning(false);
+          setBotMsg({
+            text: "Ouch! Pi walked into a wall. Computers follow instructions exactly as written—adjust your steps!",
+            ok: false,
+          });
+          return;
+        }
+        curState.x = nx;
+        curState.y = ny;
+      }
+      setBotState({ ...curState });
+    }, 320);
+  };
+
+  return (
+    <div className="space-y-10 sm:space-y-14 pb-16">
+      {/* =========================================================================
+          HERO & OVERVIEW SECTION (Matches PyLabs Platform Header Theme)
+      ========================================================================= */}
+      <header className="rounded-3xl border border-primary/20 bg-gradient-to-b from-primary/10 via-card to-card p-6 sm:p-9 space-y-6 shadow-xs">
+        <div className="space-y-3">
+          <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/15 px-3.5 py-1 text-xs font-bold text-primary font-mono">
+            <BookOpen size={13} />
+            MODULE 01 · LESSON 01
+          </div>
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground">
+            Introduction to Python
           </h1>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
-            Python is an open-source, high-level, general-purpose programming language. Welcome to coding—discover why Python is the world&apos;s favorite language for beginners, game creators, roboticists, and NASA scientists!
+          <p className="text-sm sm:text-base text-muted-fg leading-relaxed max-w-3xl">
+            Python is an open-source, high-level, general-purpose programming language that reads almost like plain English. In about 15 minutes you will guide a robot, draw shapes, run code, and discover where Python is used. No experience needed, and mistakes are welcome!
           </p>
         </div>
 
-        {/* Core Learning Milestones Bar */}
-        <div className="pt-2 border-t border-border/50">
-          <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg/80 block mb-2">
-            CORE LEARNING MILESTONES:
-          </span>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        {/* WHAT YOU WILL LEARN (From Screenshot) */}
+        <div className="space-y-2 pt-1">
+          <div className="text-xs font-mono font-bold uppercase tracking-wider text-muted-fg">
+            WHAT YOU WILL LEARN
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {[
-              { label: "What Python Is", sub: "High-level language created in 1989" },
-              { label: "The print() Command", sub: "How code outputs text to a screen" },
-              { label: "Readable Advantage", sub: "1 clean line vs 6 in Java or C++" },
-              { label: "Real-World Uses", sub: "AI, games, web & trade-offs" },
+              { title: "What Python is", desc: "A readable, free language" },
+              { title: "Your first line", desc: "print() and a live runner" },
+              { title: "Think like a computer", desc: "Exact steps, in order" },
+              { title: "Real-world uses", desc: "And when to pick another tool" },
             ].map((milestone, idx) => (
               <div
                 key={idx}
-                className="rounded-2xl border border-border/80 dark:border-white/10 bg-card p-3 sm:p-3.5 space-y-1 shadow-2xs"
+                className="rounded-2xl border border-border/80 bg-card p-4 shadow-2xs hover:border-primary/40 transition-colors"
               >
-                <div className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-1.5">
-                  <Check size={14} className="text-primary shrink-0" />
-                  <span>{milestone.label}</span>
+                <div className="flex items-center gap-2 text-primary font-bold text-sm">
+                  <Check size={16} className="text-primary shrink-0" />
+                  <span>{milestone.title}</span>
                 </div>
-                <div className="text-2xs sm:text-xs text-muted-fg pl-5">{milestone.sub}</div>
+                <p className="text-xs text-muted-fg mt-1 pl-6 leading-relaxed">
+                  {milestone.desc}
+                </p>
               </div>
             ))}
           </div>
         </div>
 
-        {/* 3-Stat Metric Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
-          <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card p-4 sm:p-5 shadow-xs">
-            <div className="flex items-center gap-2 text-primary text-xs font-semibold uppercase tracking-wider">
+        {/* Stat Cards (From Screenshot) */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <div className="rounded-2xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs">
+            <div className="flex items-center gap-2 text-primary text-xs font-semibold uppercase tracking-wider font-mono">
               <Clock size={14} /> ESTIMATED TIME
             </div>
-            <div className="mt-1.5 text-xl sm:text-2xl font-bold text-foreground tabular-nums">
-              {lesson.minutes || 10} Minutes
-            </div>
-            <div className="text-xs text-muted-fg mt-0.5">Self-paced reading &amp; testing</div>
-          </div>
-          <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card p-4 sm:p-5 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
-              <CheckCircle2 size={14} /> DIFFICULTY LEVEL
-            </div>
-            <div className="mt-1.5 text-xl sm:text-2xl font-bold text-foreground">Grade 6+ Friendly</div>
-            <div className="text-xs text-muted-fg mt-0.5">Zero prior coding needed</div>
-          </div>
-          <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-card p-4 sm:p-5 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
-              <Zap size={14} /> KNOWLEDGE CHECK
-            </div>
-            <div className="mt-1.5 text-xl sm:text-2xl font-bold text-foreground tabular-nums">
-              {lesson.quizCount || 5} Questions
+            <div className="mt-1.5 text-xl sm:text-2xl font-bold text-foreground">
+              15 minutes
             </div>
             <div className="text-xs text-muted-fg mt-0.5">
-              Quick quiz check to earn XP
+              Self-paced, play as you read
             </div>
           </div>
+
+          <div className="rounded-2xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs">
+            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider font-mono">
+              <CheckCircle2 size={14} /> DIFFICULTY
+            </div>
+            <div className="mt-1.5 text-xl sm:text-2xl font-bold text-foreground">
+              Beginner Friendly
+            </div>
+            <div className="text-xs text-muted-fg mt-0.5">
+              Zero coding needed
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs">
+            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider font-mono">
+              <Zap size={14} /> KNOWLEDGE CHECK
+            </div>
+            <div className="mt-1.5 text-xl sm:text-2xl font-bold text-foreground">
+              4 questions
+            </div>
+            <div className="text-xs text-muted-fg mt-0.5">
+              Instant feedback, no marks lost
+            </div>
+          </div>
+        </div>
+
+        {/* Navigation Jump Pills (From Screenshot) */}
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/60">
+          {[
+            { label: "Meet Python", href: "#meet" },
+            { label: "First line", href: "#first" },
+            { label: "Robot", href: "#robot" },
+            { label: "Drawing", href: "#draw" },
+            { label: "Python vs Java", href: "#compare" },
+            { label: "History", href: "#history" },
+            { label: "Uses", href: "#uses" },
+            { label: "Surprises", href: "#surprises" },
+            { label: "Quiz", href: "#quiz" },
+            { label: "Myths", href: "#myths" },
+            { label: "Learning path", href: "#path" },
+          ].map((pill, idx) => (
+            <a
+              key={idx}
+              href={pill.href}
+              className="inline-flex items-center rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-muted-fg hover:text-foreground hover:border-primary/50 hover:bg-bg-subtle transition-all shadow-2xs"
+            >
+              {pill.label}
+            </a>
+          ))}
         </div>
       </header>
 
       {/* Python's Golden Rule Banner */}
-      <div className="flex items-start gap-3 rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/10 via-card to-card p-5 sm:p-6 shadow-xs text-sm text-foreground">
-        <Smile className="mt-0.5 h-6 w-6 shrink-0 text-primary" />
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-primary text-sm sm:text-base">Python&apos;s Golden Rule</span>
-            <Badge tone="primary" className="text-3xs font-mono">The Core Philosophy</Badge>
-          </div>
-          <p className="text-sm sm:text-base italic text-foreground/90 font-medium">
-            &ldquo;Simple is better than complex. Readability counts.&rdquo;
-          </p>
-          <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
-            Python was created with one big rule: <strong>code should be as clear and readable as plain English</strong>. If you can read English sentences, you can learn to write Python!
-          </p>
-        </div>
+      <div className="flex items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-xs sm:text-sm text-foreground shadow-2xs">
+        <Sparkles size={16} className="text-primary shrink-0" />
+        <p className="leading-relaxed">
+          <strong className="text-foreground font-mono">Python&apos;s Golden Rule:</strong>{" "}
+          <span className="italic text-primary font-medium">&ldquo;Simple is better than complex. Readability counts.&rdquo;</span>{" "}
+          <span className="text-muted-fg">— Code should read like plain English.</span>
+        </p>
       </div>
 
       {/* =========================================================================
-          SECTION 1: THE 30-SECOND STORY
+          SECTION 01: FOUNDATIONS — MEET PYTHON (From Screenshot 01)
       ========================================================================= */}
-      <section className="space-y-4">
-        <div className="flex items-center gap-2">
-          <BookOpen className="h-5 w-5 text-primary" />
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            The 30-Second Story
+      <section id="meet" className="space-y-4">
+        <div>
+          <span className="text-xs font-bold uppercase tracking-wider text-primary font-mono">
+            SECTION 01 · FOUNDATIONS
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
+            Meet Python
           </h2>
+          <p className="text-sm sm:text-base text-muted-fg mt-1.5 leading-relaxed max-w-3xl">
+            A programming language is a way to give a computer instructions. Python was designed so those instructions are easy to read and write. If you can read an English sentence, you can start reading Python.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="rounded-xl border border-border bg-card p-5 shadow-2xs hover:border-primary/40 transition-colors">
-            <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold mb-3">
-              1989
-            </div>
-            <h3 className="font-semibold text-foreground text-base">Conceived for Humans</h3>
-            <p className="text-sm text-muted-fg mt-1.5 leading-relaxed">
-              Python is an open-source, high-level, general-purpose programming language created by Dutch engineer Guido van Rossum in 1989 with one core goal: code should be understandable and natural on first glance.
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-2xs hover:border-primary/40 transition-colors">
+            <h3 className="font-bold text-foreground text-base">Easy to read</h3>
+            <p className="text-sm text-muted-fg mt-2 leading-relaxed">
+              Python code looks like short, clear instructions. You spend your time on ideas, not on strange symbols.
             </p>
           </div>
 
-          <div className="rounded-xl border border-border bg-card p-5 shadow-2xs hover:border-primary/40 transition-colors">
-            <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold mb-3">
-              🎪
-            </div>
-            <h3 className="font-semibold text-foreground text-base">Named After Comedy</h3>
-            <p className="text-sm text-muted-fg mt-1.5 leading-relaxed">
-              Named not after the scary snake, but after the British comedy show <em>Monty Python&apos;s Flying Circus</em>.
-              Coding should be fun and creative, never painful!
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-2xs hover:border-primary/40 transition-colors">
+            <h3 className="font-bold text-foreground text-base">Free and open source</h3>
+            <p className="text-sm text-muted-fg mt-2 leading-relaxed">
+              Anyone can download Python, read how it works, and help improve it. It runs on Windows, macOS, Linux and small boards like the Raspberry Pi.
             </p>
           </div>
 
-          <div className="rounded-xl border border-border bg-card p-5 shadow-2xs hover:border-primary/40 transition-colors">
-            <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold mb-3">
-              ✨
-            </div>
-            <h3 className="font-semibold text-foreground text-base">Ready Out of the Box</h3>
-            <p className="text-sm text-muted-fg mt-1.5 leading-relaxed">
-              Python comes packed with rich tools for math, files, web data, and dates straight out of the box—no complex installation ceremonies needed.
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-2xs hover:border-primary/40 transition-colors">
+            <h3 className="font-bold text-foreground text-base">Named after comedy</h3>
+            <p className="text-sm text-muted-fg mt-2 leading-relaxed">
+              The name comes from the British comedy show Monty Python&apos;s Flying Circus, not from the snake. Coding should be fun.
             </p>
           </div>
         </div>
+
+        {/* Technical Version Collapsible Card for Older Students */}
+        <details className="group rounded-2xl border border-border bg-card p-5 shadow-2xs transition-colors">
+          <summary className="cursor-pointer font-semibold text-primary flex items-center justify-between text-sm select-none list-none">
+            <span className="flex items-center gap-2">
+              <ChevronRight size={14} className="transition-transform group-open:rotate-90 text-primary shrink-0" />
+              <span>Technical version (optional)</span>
+            </span>
+            <span className="text-xs font-mono text-muted-fg bg-bg-subtle px-2 py-0.5 rounded border border-border">
+              CPython &amp; Bytecode
+            </span>
+          </summary>
+          <p className="text-sm text-muted-fg mt-3.5 leading-relaxed pt-3 border-t border-border/60">
+            Python is a high-level, general-purpose language. The standard implementation, <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">CPython</code>, compiles your source code to <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">bytecode</code> and runs it on a virtual machine. It is dynamically typed, so types are checked while the program runs, and it manages memory for you. It also ships with a large standard library, which is why a short script can do a lot.
+          </p>
+        </details>
       </section>
 
       {/* =========================================================================
-          SECTION 2: INTERACTIVE ANATOMY OF A PYTHON LINE
+          SECTION 02: FIRST SCRIPT — YOUR FIRST LINE OF PYTHON
       ========================================================================= */}
-      <section className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm space-y-6">
+      <section id="first" className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs space-y-6">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-primary font-mono">
-            Interactive Breakdown
+          <span className="text-xs font-bold uppercase tracking-wider text-primary font-mono">
+            SECTION 02 · FIRST SCRIPT
           </span>
           <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
-            Anatomy of Your First Python Line
+            Your first line of Python
           </h2>
           <p className="text-sm text-muted-fg mt-1">
-            Click on each highlighted part below to see what it actually tells the computer:
+            Here is a complete Python program. Click each part to see what it does:
           </p>
         </div>
 
@@ -391,9 +878,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             type="button"
             onClick={() => setActiveToken("func")}
             className={`cursor-pointer rounded-lg px-3 py-1.5 font-bold transition-all ${
-              activeToken === "func"
-                ? "bg-primary text-primary-fg ring-4 ring-primary/20 scale-105 shadow-md"
-                : "bg-primary/10 text-primary hover:bg-primary/20"
+              activeToken === "func" ? TOKEN_DETAILS.func.activeClass : TOKEN_DETAILS.func.inactiveClass
             }`}
           >
             print
@@ -401,11 +886,9 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
 
           <button
             type="button"
-            onClick={() => setActiveToken("parens")}
+            onClick={() => setActiveToken("open")}
             className={`cursor-pointer rounded-lg px-2.5 py-1.5 font-bold transition-all ${
-              activeToken === "parens"
-                ? "bg-amber-500 text-white ring-4 ring-amber-500/20 scale-105 shadow-md"
-                : "bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20"
+              activeToken === "open" ? TOKEN_DETAILS.open.activeClass : TOKEN_DETAILS.open.inactiveClass
             }`}
           >
             (
@@ -413,11 +896,9 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
 
           <button
             type="button"
-            onClick={() => setActiveToken("arg")}
+            onClick={() => setActiveToken("str")}
             className={`cursor-pointer rounded-lg px-3 py-1.5 font-bold transition-all ${
-              activeToken === "arg"
-                ? "bg-emerald-500 text-white ring-4 ring-emerald-500/20 scale-105 shadow-md"
-                : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20"
+              activeToken === "str" ? TOKEN_DETAILS.str.activeClass : TOKEN_DETAILS.str.inactiveClass
             }`}
           >
             &quot;Welcome to Python!&quot;
@@ -425,80 +906,36 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
 
           <button
             type="button"
-            onClick={() => setActiveToken("parens")}
+            onClick={() => setActiveToken("close")}
             className={`cursor-pointer rounded-lg px-2.5 py-1.5 font-bold transition-all ${
-              activeToken === "parens"
-                ? "bg-amber-500 text-white ring-4 ring-amber-500/20 scale-105 shadow-md"
-                : "bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20"
+              activeToken === "close" ? TOKEN_DETAILS.close.activeClass : TOKEN_DETAILS.close.inactiveClass
             }`}
           >
             )
           </button>
         </div>
 
-        {/* Dynamic Token Explanation Box */}
-        <div className="rounded-xl border border-border/80 bg-bg p-5 transition-all">
-          {activeToken === "func" && (
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <span className="rounded bg-primary/20 px-2 py-0.5 font-mono text-xs font-bold text-primary">
-                  The Command (Function)
-                </span>
-                <span className="text-sm font-semibold text-foreground">print</span>
-              </div>
-              <p className="text-sm text-muted-fg leading-relaxed">
-                This is a built-in Python action verb. It instructs the computer:
-                <em> &ldquo;Take whatever is inside my parentheses and display it on the screen.&rdquo;</em>
-              </p>
-              <p className="text-xs text-primary font-mono bg-primary/5 p-2 rounded border border-primary/20">
-                💡 Mental Model: Like the megaphone of Python. Whatever you hand to it gets announced to the user.
-              </p>
-            </div>
-          )}
-
-          {activeToken === "parens" && (
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <span className="rounded bg-amber-500/20 px-2 py-0.5 font-mono text-xs font-bold text-amber-600 dark:text-amber-400">
-                  The Container (Parentheses)
-                </span>
-                <span className="text-sm font-semibold text-foreground">( ... )</span>
-              </div>
-              <p className="text-sm text-muted-fg leading-relaxed">
-                Parentheses are the delivery envelope. They hold the data (called <strong>arguments</strong>)
-                that you want to pass into the function.
-              </p>
-              <p className="text-xs text-amber-600 dark:text-amber-400 font-mono bg-amber-500/5 p-2 rounded border border-amber-500/20">
-                💡 Rule: Whenever you ask a function to do something, always open with &lsquo;(&rsquo; and close with &lsquo;)&rsquo;.
-              </p>
-            </div>
-          )}
-
-          {activeToken === "arg" && (
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <span className="rounded bg-emerald-500/20 px-2 py-0.5 font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                  Text Data (String Literal)
-                </span>
-                <span className="text-sm font-semibold text-foreground">&quot;Welcome to Python!&quot;</span>
-              </div>
-              <p className="text-sm text-muted-fg leading-relaxed">
-                Quotation marks tell Python: <em>&ldquo;This is literal human text, not programming code!&rdquo;</em>
-                Without quotes, Python would search in vain for programming commands named &lsquo;Welcome&rsquo; and &lsquo;to&rsquo;.
-              </p>
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 font-mono bg-emerald-500/5 p-2 rounded border border-emerald-500/20">
-                💡 Rule: Text in programming is called a <strong>string</strong>. You can wrap it in double quotes (&quot;...&quot;) or single quotes (&apos;...&apos;).
-              </p>
-            </div>
-          )}
+        {/* Interactive Deep-Dive Card */}
+        <div className="rounded-xl border border-border bg-card p-5 sm:p-6 space-y-2.5 shadow-2xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-primary">
+              {selectedTokenInfo.role}
+            </span>
+            <span className="text-xs font-mono text-muted-fg bg-bg-subtle px-2 py-0.5 rounded border border-border">
+              {selectedTokenInfo.badge}
+            </span>
+          </div>
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            {selectedTokenInfo.desc}
+          </p>
         </div>
       </section>
 
       {/* =========================================================================
-          SECTION 3: LIVE INTERACTIVE PLAYGROUND (TRY YOUR FIRST CODE)
+          SECTION 03: TRY YOUR FIRST PYTHON CODE (LIVE PLAYGROUND)
       ========================================================================= */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <section className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4">
           <div>
             <div className="flex items-center gap-2">
               <Play className="h-5 w-5 text-primary" />
@@ -507,32 +944,45 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
               </h2>
             </div>
             <p className="text-sm text-muted-fg mt-1">
-              Select a starter preset below or freely edit the code, then click <strong>Run</strong> to see it execute right inside your browser!
+              Pick an example, change the code if you like, then press Run. This is a small practice runner, so it understands the basics: <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">print</code>, <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">maths</code>, <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">text</code>, <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">variables</code>, <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">lists</code>, <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">if</code> and <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs">loops</code>.
             </p>
           </div>
-          <Badge tone="good">100% In-Browser · Fast & Safe</Badge>
+          <Badge tone="good">100% In-Browser · Fast &amp; Safe</Badge>
+        </div>
+
+        {/* Quick Tip Banner */}
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs sm:text-sm text-foreground/90 flex items-start gap-2.5">
+          <Lightbulb size={16} className="text-amber-500 shrink-0 mt-0.5" />
+          <div>
+            <strong>Quick tip:</strong> words need quotes. Without them, Python looks for a stored value with that name and reports an error if it cannot find one.
+          </div>
         </div>
 
         {/* Preset Selector Tabs */}
         <div className="flex flex-wrap gap-2">
-          {BEGINNER_PRESETS.map((preset, idx) => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => setActivePreset(idx)}
-              className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-medium transition-all ${
-                activePreset === idx
-                  ? "bg-primary text-primary-fg shadow-xs font-semibold"
-                  : "bg-card border border-border text-muted-fg hover:text-foreground hover:bg-bg-subtle"
-              }`}
-            >
-              {preset.label}
-            </button>
-          ))}
+          {BEGINNER_PRESETS.map((preset, idx) => {
+            const PresetIcon = preset.icon;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setActivePreset(idx)}
+                className={`inline-flex items-center gap-1.5 cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-medium transition-all ${
+                  activePreset === idx
+                    ? "bg-primary text-primary-fg shadow-xs font-semibold"
+                    : "bg-card border border-border text-muted-fg hover:text-foreground hover:bg-bg-subtle"
+                }`}
+              >
+                <PresetIcon size={13} className="shrink-0" />
+                <span>{preset.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        <p className="text-xs text-muted-fg font-mono italic">
-          ℹ️ {selectedPreset.description}
+        <p className="text-xs text-muted-fg font-mono italic flex items-center gap-1.5">
+          <Info size={13} className="text-primary shrink-0" />
+          <span>{selectedPreset.description}</span>
         </p>
 
         {/* Live CodeCard Runner */}
@@ -547,18 +997,303 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
       </section>
 
       {/* =========================================================================
-          SECTION 4: THE READABILITY SHOWDOWN (PYTHON VS OTHER LANGUAGES)
+          SECTION 04: THINK LIKE A COMPUTER (THE ROBOT GAME)
       ========================================================================= */}
-      <section className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm space-y-6">
+      <section id="robot" className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-4">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-primary font-mono">
+              03 / Interactive Puzzle
+            </span>
+            <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
+              Think Like a Computer: The Robot Game
+            </h2>
+            <p className="text-sm text-muted-fg mt-1">
+              A computer never guesses. It follows your steps exactly, in order. Build a list of moves to help Pi reach the star
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => handleSetLevel(0)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                botLevel === 0
+                  ? "bg-primary text-primary-fg border-primary shadow-xs"
+                  : "bg-card border-border text-muted-fg hover:text-foreground hover:bg-bg-subtle"
+              }`}
+            >
+              Level 1
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSetLevel(1)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                botLevel === 1
+                  ? "bg-primary text-primary-fg border-primary shadow-xs"
+                  : "bg-card border-border text-muted-fg hover:text-foreground hover:bg-bg-subtle"
+              }`}
+            >
+              Level 2
+            </button>
+          </div>
+        </div>
+
+        {/* Robot Movement Rules */}
+        <div className="rounded-xl border border-border bg-bg-subtle/70 px-4 py-2.5 text-xs text-muted-fg flex items-center gap-2">
+          <Pin size={14} className="text-amber-500 shrink-0" />
+          <span>
+            <strong className="text-foreground">Rule:</strong> Pi starts at the top left, facing right. Pi turns on the spot, and walking into a wall stops the program.
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          {/* 5x5 Board */}
+          <div className="flex flex-col items-center space-y-3">
+            <div className="grid grid-cols-5 gap-1.5 sm:gap-2 p-3 sm:p-4 rounded-2xl border border-border bg-bg-subtle/60 w-fit">
+              {Array.from({ length: 25 }, (_, i) => {
+                const x = i % 5;
+                const y = Math.floor(i / 5);
+                const isRobot = botState.x === x && botState.y === y;
+                const isGoal = currentGoal.x === x && currentGoal.y === y;
+
+                return (
+                  <div
+                    key={i}
+                    className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-xl border text-base font-bold transition-all ${
+                      isRobot
+                        ? "border-primary bg-primary text-primary-fg shadow-md scale-105"
+                        : isGoal
+                        ? "border-amber-400 bg-amber-400/20 text-amber-500 animate-pulse"
+                        : "border-border/60 bg-card text-muted-fg/40"
+                    }`}
+                  >
+                    {isRobot ? (
+                      <span className="flex items-center justify-center">
+                        <Bot
+                          size={20}
+                          className="text-primary-fg shrink-0 transition-transform duration-200"
+                          style={{ transform: `rotate(${botState.d * 90}deg)` }}
+                        />
+                      </span>
+                    ) : isGoal ? (
+                      <Star size={18} className="text-amber-400 fill-amber-400 shrink-0" />
+                    ) : (
+                      <span className="text-[10px] text-muted-fg/20 font-mono">
+                        {x},{y}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-4 text-xs text-muted-fg font-mono">
+              <span className="flex items-center gap-1.5">
+                <Bot size={13} className="text-primary shrink-0" />
+                <span>Pi at ({botState.x}, {botState.y})</span>
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Star size={13} className="text-amber-400 fill-amber-400 shrink-0" />
+                <span>Target at ({currentGoal.x}, {currentGoal.y})</span>
+              </span>
+            </div>
+          </div>
+
+          {/* Controls & Command Builder */}
+          <div className="space-y-4 rounded-2xl border border-border bg-bg-subtle/40 p-5">
+            <div>
+              <span className="text-xs font-mono font-bold text-primary uppercase tracking-wider">
+                Step 1: Add Instructions
+              </span>
+              <div className="flex flex-wrap gap-2 mt-2">
+                <button
+                  type="button"
+                  disabled={botRunning}
+                  onClick={() => handleAddCommand("forward")}
+                  className="px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold text-foreground hover:border-primary hover:bg-primary/5 transition-all cursor-pointer disabled:opacity-50"
+                >
+                  forward()
+                </button>
+                <button
+                  type="button"
+                  disabled={botRunning}
+                  onClick={() => handleAddCommand("left")}
+                  className="px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold text-foreground hover:border-primary hover:bg-primary/5 transition-all cursor-pointer disabled:opacity-50"
+                >
+                  turn left()
+                </button>
+                <button
+                  type="button"
+                  disabled={botRunning}
+                  onClick={() => handleAddCommand("right")}
+                  className="px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold text-foreground hover:border-primary hover:bg-primary/5 transition-all cursor-pointer disabled:opacity-50"
+                >
+                  turn right()
+                </button>
+              </div>
+            </div>
+
+            {/* Current Program Stack */}
+            <div>
+              <div className="flex items-center justify-between text-xs font-mono text-muted-fg mb-1.5">
+                <span>Your Program ({botProgram.length}/12 steps):</span>
+                {botProgram.length > 0 && !botRunning && (
+                  <button
+                    type="button"
+                    onClick={handleResetRobot}
+                    className="text-rose-500 hover:underline cursor-pointer flex items-center gap-1"
+                  >
+                    <RotateCcw size={11} /> Clear
+                  </button>
+                )}
+              </div>
+              <div className="min-h-[46px] p-2.5 rounded-xl border border-border bg-card flex flex-wrap items-center gap-1.5 font-mono text-xs">
+                {botProgram.length === 0 ? (
+                  <span className="text-muted-fg/60 italic">Click commands above to build instructions...</span>
+                ) : (
+                  botProgram.map((cmd, idx) => (
+                    <span
+                      key={idx}
+                      className="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 text-[11px]"
+                    >
+                      {idx + 1}. {cmd}()
+                    </span>
+                  ))
+                )}
+              </div>
+            </div>
+
+            {/* Action Bar */}
+            <div className="flex items-center gap-2 pt-2 border-t border-border/60">
+              <button
+                type="button"
+                disabled={botRunning || botProgram.length === 0}
+                onClick={handleRunRobot}
+                className="px-4 py-2 rounded-xl bg-primary text-primary-fg font-semibold text-xs flex items-center gap-1.5 shadow-xs hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-40"
+              >
+                <Play size={13} />
+                {botRunning ? "Executing Steps..." : "Run Program"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowBotHint(!showBotHint)}
+                className="px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-muted-fg hover:text-foreground transition-colors cursor-pointer"
+              >
+                {showBotHint ? "Hide Hint" : "Need a Hint?"}
+              </button>
+            </div>
+
+            {showBotHint && (
+              <p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 p-2.5 rounded-lg border border-amber-500/20 leading-relaxed flex items-start gap-1.5">
+                <Lightbulb size={14} className="text-amber-500 shrink-0 mt-0.5" />
+                <span>{ROBOT_LEVELS[botLevel].hint}</span>
+              </p>
+            )}
+
+            {botMsg && (
+              <div
+                className={`p-3 rounded-xl border text-xs leading-relaxed flex items-start gap-2 ${
+                  botMsg.ok
+                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-medium"
+                    : "border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300"
+                }`}
+              >
+                {botMsg.ok ? (
+                  <CheckCircle2 size={15} className="text-emerald-500 shrink-0 mt-0.5" />
+                ) : (
+                  <ShieldAlert size={15} className="text-rose-500 shrink-0 mt-0.5" />
+                )}
+                <span>{botMsg.text}</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SECTION 05: DRAW WITH CODE (PYTHON TURTLE)
+      ========================================================================= */}
+      <section id="draw" className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-4">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-primary font-mono">
+              04 / Creative Coding
+            </span>
+            <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
+              Draw with Code (Python Turtle)
+            </h2>
+            <p className="text-sm text-muted-fg mt-1">
+              Python comes with a drawing tool called <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">turtle</code>. Imagine a pen that walks across the screen. You tell it to move forward and turn, and it draws. Press a button to see the code draw a shape.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {(["square", "triangle", "star", "flower"] as const).map((shapeKey) => (
+              <button
+                key={shapeKey}
+                type="button"
+                onClick={() => setActiveTurtleShape(shapeKey)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                  activeTurtleShape === shapeKey
+                    ? "bg-primary text-primary-fg border-primary shadow-xs"
+                    : "bg-card border-border text-muted-fg hover:text-foreground hover:bg-bg-subtle"
+                }`}
+              >
+                {TURTLE_SHAPES[shapeKey].label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          {/* Canvas Card */}
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-bg-subtle/50 p-4">
+            <canvas
+              ref={canvasRef}
+              width={260}
+              height={260}
+              className="rounded-xl border border-border/60 bg-card shadow-2xs"
+            />
+            <p className="text-xs text-muted-fg mt-3 font-mono">
+              Animated real-time vector canvas rendering
+            </p>
+          </div>
+
+          {/* Python Turtle Code */}
+          <div className="rounded-2xl border border-border bg-bg-subtle/80 p-5 space-y-3">
+            <div className="flex items-center justify-between border-b border-border/60 pb-2">
+              <span className="text-xs font-mono font-bold text-primary">
+                Python Code: {TURTLE_SHAPES[activeTurtleShape].label}
+              </span>
+              <span className="text-[11px] font-mono text-muted-fg bg-card border border-border px-2 py-0.5 rounded">
+                import turtle
+              </span>
+            </div>
+            <pre className="font-mono text-xs text-foreground overflow-x-auto p-2 leading-relaxed">
+              <code>{TURTLE_SHAPES[activeTurtleShape].code}</code>
+            </pre>
+            <p className="text-xs text-muted-fg leading-relaxed pt-1 border-t border-border/60 flex items-start gap-1.5">
+              <Lightbulb size={14} className="text-primary shrink-0 mt-0.5" />
+              <span>
+                <strong className="text-foreground">How it works:</strong> The turtle holds a virtual pen. Every <code className="px-1.5 py-0.5 rounded bg-muted font-mono text-primary text-xs">forward(pixels)</code> draws a line, and every <code className="px-1.5 py-0.5 rounded bg-muted font-mono text-primary text-xs">right(degrees)</code> or <code className="px-1.5 py-0.5 rounded bg-muted font-mono text-primary text-xs">left(degrees)</code> turns the pen!
+              </span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SECTION 06: WHY PYTHON FEELS EASIER (LANGUAGE COMPARISON)
+      ========================================================================= */}
+      <section id="compare" className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs space-y-6">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-primary font-mono">
             Direct Comparison
           </span>
           <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
-            Why Do Programmers Love Python?
+            Why Python feels easier
           </h2>
           <p className="text-sm text-muted-fg mt-1">
-            Compare Python side-by-side with other languages performing the exact same introductory task:
+            Here is the same job, printing a greeting, in <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">Python</code> and in <code className="px-1.5 py-0.5 rounded bg-muted font-mono text-primary text-xs">Java</code>, <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">Python</code> vs <code className="px-1.5 py-0.5 rounded bg-muted font-mono text-primary text-xs">C++</code> and <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-xs font-semibold">Python</code> vs <code className="px-1.5 py-0.5 rounded bg-muted font-mono text-primary text-xs">Java</code>
           </p>
         </div>
 
@@ -603,14 +1338,14 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
           {/* Other Language Side */}
           <div className="rounded-xl border border-border bg-bg-subtle p-4 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-foreground text-sm">
+              <span className="font-semibold text-muted-fg text-sm">
                 {selectedLangComparison.name}
               </span>
-              <span className="text-xs font-mono bg-border px-2 py-0.5 rounded text-muted-fg">
+              <span className="text-xs font-mono text-muted-fg bg-bg px-2 py-0.5 rounded border border-border">
                 {selectedLangComparison.badge}
               </span>
             </div>
-            <pre className="overflow-x-auto rounded-lg bg-bg p-3 text-xs font-mono text-muted-fg border border-border">
+            <pre className="overflow-x-auto rounded-lg bg-bg p-3 text-xs font-mono text-foreground border border-border">
               <code>{selectedLangComparison.otherCode}</code>
             </pre>
             <p className="text-xs text-muted-fg">
@@ -621,36 +1356,131 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
       </section>
 
       {/* =========================================================================
-          SECTION 5: WHAT CAN YOU ACTUALLY BUILD WITH PYTHON?
+          SECTION 05: ORIGINS: A SHORT HISTORY (From Screenshot 05 / Origins)
       ========================================================================= */}
-      <section className="space-y-4">
+      <section id="history" className="space-y-4">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-primary font-mono">
-            Practical Superpowers
+            05 / Origins
           </span>
           <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
-            What Can You Actually Build With Python?
+            A Short History of Python
           </h2>
           <p className="text-sm text-muted-fg mt-1">
-            Python is the world&apos;s most popular beginner-friendly language. Here are 4 exciting things you can build:
+            From a winter holiday passion project to the world&apos;s leading programming language:
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {DOMAINS.map((domain, idx) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          {[
+            {
+              step: 1,
+              year: "Late 1980s",
+              title: "Winter Project",
+              desc: "Guido van Rossum creates Python as a holiday coding project in Amsterdam, focusing on human readability.",
+              nextLabel: "Next: 1991",
+            },
+            {
+              step: 2,
+              year: "1991",
+              title: "First Release",
+              desc: "Python 0.9.0 is shared with the world, featuring functions, exception handling, and classes.",
+              nextLabel: "Next: 2000",
+            },
+            {
+              step: 3,
+              year: "2000",
+              title: "Python 2.0",
+              desc: "Introduces list comprehensions and garbage collection, growing an enthusiastic global community.",
+              nextLabel: "Next: 2008",
+            },
+            {
+              step: 4,
+              year: "2008",
+              title: "Python 3.0",
+              desc: "A major modernization that cleaned up older inconsistencies and perfected Unicode text handling.",
+              nextLabel: "Next: 2020",
+            },
+            {
+              step: 5,
+              year: "2020",
+              title: "Python 2 Sunset",
+              desc: "Python 2 reaches the end of its support.",
+              nextLabel: "Next: Today",
+            },
+            {
+              step: 6,
+              year: "Today",
+              title: "World's #1",
+              desc: "The premier language for AI, data science, web services, automation, and beginner programmers worldwide.",
+              nextLabel: null,
+            },
+          ].map((item, idx) => (
+            <div
+              key={idx}
+              className="relative rounded-2xl border border-border bg-card p-4 space-y-2 hover:border-primary/40 transition-colors shadow-2xs flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono font-bold text-primary bg-primary/10 border border-primary/20">
+                    <span className="opacity-60">#{item.step}</span>
+                    <span>{item.year}</span>
+                  </span>
+                  {item.nextLabel ? (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-mono text-muted-fg">
+                      <span>{item.nextLabel}</span>
+                      <ArrowRight size={11} className="text-primary" />
+                    </span>
+                  ) : (
+                    <span className="text-[11px] font-mono text-emerald-400 font-semibold">
+                      Current Era
+                    </span>
+                  )}
+                </div>
+                <h3 className="font-bold text-sm text-foreground mt-2">{item.title}</h3>
+                <p className="text-xs text-muted-fg leading-relaxed mt-1">{item.desc}</p>
+              </div>
+
+              {/* Visual right arrow connector between columns on desktop */}
+              {idx % 2 === 0 && (
+                <div
+                  aria-hidden="true"
+                  className="hidden md:flex absolute -right-3 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-card border border-primary/40 text-primary items-center justify-center shadow-xs pointer-events-none"
+                >
+                  <ArrowRight size={12} />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SECTION 06: WHERE PYTHON IS USED (From Screenshot 02)
+      ========================================================================= */}
+      <section id="uses" className="space-y-4">
+        <div>
+          <span className="text-xs font-bold uppercase tracking-wider text-primary font-mono">
+            SECTION 06 · IN THE REAL WORLD
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
+            Where Python is used
+          </h2>
+          <p className="text-sm text-muted-fg mt-1">
+            The skills you learn here carry over to many fields.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {REAL_WORLD_DOMAINS.map((domain, idx) => {
             const Icon = domain.icon;
             return (
               <div
                 key={idx}
                 className="rounded-2xl border border-border bg-card p-4 space-y-2 hover:border-primary/40 transition-colors shadow-2xs"
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
-                    <Icon className="h-4 w-4" />
-                  </div>
-                  <span className="text-[11px] font-mono bg-bg-subtle text-muted-fg px-2 py-0.5 rounded-full border border-border/80">
-                    {domain.tag}
-                  </span>
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
+                  <Icon className="h-4 w-4" />
                 </div>
                 <h3 className="font-bold text-sm text-foreground">{domain.title}</h3>
                 <p className="text-xs text-muted-fg leading-relaxed">{domain.desc}</p>
@@ -661,354 +1491,299 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
       </section>
 
       {/* =========================================================================
-          SECTION 6: WHEN NOT TO USE PYTHON: PRACTICAL ENGINEERING TRADE-OFFS
+          WHEN NOT TO USE PYTHON (Compact & Short in Height)
       ========================================================================= */}
-      <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-4 shadow-2xs">
+      <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-4 shadow-xs">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400 font-mono">
-            Engineering Honesty
+            Engineering Trade-Offs
           </span>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground mt-1">
-            When NOT to Use Python: Practical Engineering Trade-Offs
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground mt-0.5">
+            When NOT to Use Python
           </h2>
-          <p className="text-sm text-muted-fg mt-1">
-            No single programming language is ideal for every task. Here is when engineers reach for another tool:
+          <p className="text-xs sm:text-sm text-muted-fg mt-0.5">
+            No tool is perfect for everything. Here is when engineers pick another language:
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {TRADEOFFS.map((item, idx) => {
+          {WHEN_NOT_TO_USE.map((item, idx) => {
             const Icon = item.icon;
             return (
               <div
                 key={idx}
-                className="rounded-xl border border-border bg-bg-subtle/50 p-3.5 space-y-2 hover:border-amber-500/40 transition-colors"
+                className="rounded-xl border border-border bg-bg-subtle/50 p-3.5 flex flex-col justify-between shadow-2xs"
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                    <Icon className="h-4 w-4" />
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <Icon size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
+                    <h3 className="font-bold text-xs text-foreground truncate">{item.title}</h3>
                   </div>
-                  <span className="text-[10px] font-mono text-muted-fg bg-bg px-1.5 py-0.5 rounded border border-border">
-                    {item.tag}
-                  </span>
+                  <p className="text-[11px] text-muted-fg leading-relaxed">
+                    {item.reason}
+                  </p>
                 </div>
-                <h3 className="font-semibold text-xs text-foreground">{item.title}</h3>
-                <p className="text-[11px] text-muted-fg leading-snug">
-                  👉 <span className="font-medium text-foreground">{item.useInstead}</span>
-                </p>
+                <div className="mt-3 pt-1.5 border-t border-border/60 text-[10px] font-mono text-primary font-semibold">
+                  → {item.alt}
+                </div>
               </div>
             );
           })}
         </div>
-
-        <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs text-muted-fg leading-relaxed">
-          💡 <strong>Key Takeaway:</strong> Python is the ultimate language for learning and building quickly. When extreme hardware speed is needed, engineers pair Python with C++ or Rust!
-        </div>
       </section>
 
       {/* =========================================================================
-          SECTION 7: QUICK INSTINCT CHECKS (INTERACTIVE IN-PAGE CHECKS)
+          SECTION 09: FUN FACTS — DID YOU KNOW? (From Screenshot 03)
       ========================================================================= */}
-      <section className="rounded-2xl border border-border bg-gradient-to-b from-card to-bg-subtle p-6 sm:p-8 shadow-sm space-y-6">
+      <section id="surprises" className="space-y-4">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-primary font-mono">
-            Check Your Instincts
+          <span className="text-xs font-bold uppercase tracking-wider text-primary font-mono">
+            SECTION 08 · FUN FACTS
           </span>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
-            2 Quick Understanding Checks
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
+            Did you know?
           </h2>
           <p className="text-sm text-muted-fg mt-1">
-            Test what you just read! Click an option to see immediate instant feedback:
+            Python hides a few surprises. When you install it on your computer, you can try these in the Python prompt.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {/* Question 1 */}
-          <div className="rounded-xl border border-border bg-card p-5 space-y-3 flex flex-col justify-between h-full">
-            <div className="space-y-1.5">
-              <span className="text-xs font-mono font-semibold text-primary">Question 1</span>
-              <div className="min-h-[44px] flex items-start">
-                <p className="text-sm font-semibold text-foreground">
-                  What was the primary design philosophy when Guido van Rossum created Python in 1989?
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              {[
-                { label: "Direct control over raw hardware bits & bytes", correct: false, explain: "Incorrect. That describes low-level languages like C and Assembly." },
-                { label: "Code should be as readable and clear as plain English", correct: true, explain: "Spot on! Guido prioritized human readability above everything else." },
-                { label: "Exclusively building smartphone video games", correct: false, explain: "Incorrect. Python was designed as a general-purpose language." },
-              ].map((opt, oIdx) => (
-                <button
-                  key={oIdx}
-                  type="button"
-                  onClick={() => setQuiz1Answer(oIdx)}
-                  className={`w-full text-left rounded-lg p-3 text-xs font-medium border transition-all cursor-pointer ${
-                    quiz1Answer === oIdx
-                      ? opt.correct
-                        ? "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-semibold"
-                        : "border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300"
-                      : "border-border bg-bg-subtle/50 hover:bg-bg-subtle text-foreground"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span>{opt.label}</span>
-                    {quiz1Answer === oIdx && (
-                      opt.correct ? <Check className="h-4 w-4 text-emerald-500 shrink-0" /> : <ShieldAlert className="h-4 w-4 text-rose-500 shrink-0" />
-                    )}
-                  </div>
-                  {quiz1Answer === oIdx && (
-                    <p className="mt-1.5 pt-1.5 border-t border-current/20 text-[11px] font-normal">
-                      {opt.explain}
-                    </p>
-                  )}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Question 2 */}
-          <div className="rounded-xl border border-border bg-card p-5 space-y-3 flex flex-col justify-between h-full">
-            <div className="space-y-1.5">
-              <span className="text-xs font-mono font-semibold text-primary">Question 2</span>
-              <div className="min-h-[44px] flex items-start">
-                <p className="text-sm font-semibold text-foreground">
-                  What does the command <code>print(&quot;Hello&quot;)</code> do?
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              {[
-                { label: "Sends a physical document to an office paper printer", correct: false, explain: "Incorrect! In computing, 'print' displays text on your computer screen." },
-                { label: "Outputs the text 'Hello' to the terminal screen", correct: true, explain: "Correct! print() is the built-in way Python outputs text to your screen." },
-                { label: "Stores 'Hello' secretly without showing it", correct: false, explain: "Incorrect. Variables store data; print() displays it." },
-              ].map((opt, oIdx) => (
-                <button
-                  key={oIdx}
-                  type="button"
-                  onClick={() => setQuiz2Answer(oIdx)}
-                  className={`w-full text-left rounded-lg p-3 text-xs font-medium border transition-all cursor-pointer ${
-                    quiz2Answer === oIdx
-                      ? opt.correct
-                        ? "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-semibold"
-                        : "border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300"
-                      : "border-border bg-bg-subtle/50 hover:bg-bg-subtle text-foreground"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span>{opt.label}</span>
-                    {quiz2Answer === oIdx && (
-                      opt.correct ? <Check className="h-4 w-4 text-emerald-500 shrink-0" /> : <ShieldAlert className="h-4 w-4 text-rose-500 shrink-0" />
-                    )}
-                  </div>
-                  {quiz2Answer === oIdx && (
-                    <p className="mt-1.5 pt-1.5 border-t border-current/20 text-[11px] font-normal">
-                      {opt.explain}
-                    </p>
-                  )}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          SECTION 8: KEY POINTS & CONCEPT REVIEW
-      ========================================================================= */}
-      <section className="space-y-4">
-        <div className="flex items-center gap-2">
-          <Award className="h-5 w-5 text-primary" />
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            Key Points & Concept Review
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {KEY_POINTS.map((item, idx) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          {DID_YOU_KNOW.map((fact, idx) => (
             <div
               key={idx}
-              className="rounded-xl border border-border bg-card p-5 shadow-2xs hover:border-primary/40 transition-colors space-y-2"
+              className="rounded-2xl border border-border bg-card p-5 space-y-2 shadow-2xs hover:border-primary/40 transition-colors"
             >
-              <div className="flex items-center gap-2">
-                <span className="h-6 w-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center shrink-0">
-                  {idx + 1}
-                </span>
-                <h3 className="font-semibold text-foreground text-sm">{item.title}</h3>
-              </div>
-              <p className="text-xs text-muted-fg leading-relaxed pl-8">
-                {item.desc}
-              </p>
+              <h3 className="font-bold text-base text-foreground">{fact.title}</h3>
+              <p className="text-sm text-muted-fg leading-relaxed">{fact.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* =========================================================================
-          SECTION 9: BEGINNER MYTHBUSTERS
+          SECTION 10: KNOWLEDGE CHECK — CHECK YOUR INSTINCTS (From Screenshot 04)
       ========================================================================= */}
-      <section className="space-y-4">
+      <section id="quiz" className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs space-y-6">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-primary font-mono">
-            Common Doubts Answered
+          <span className="text-xs font-bold uppercase tracking-wider text-primary font-mono">
+            SECTION 09 · KNOWLEDGE CHECK
           </span>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
-            Beginner Mythbusters
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
+            Check your instincts
           </h2>
           <p className="text-sm text-muted-fg mt-1">
-            Questions that almost every first-time learner asks before writing their first script:
+            Guess first, then read the explanation. A wrong guess is not a failure. It is where the learning happens.
           </p>
         </div>
 
-        <div className="space-y-3">
-          {MYTHS.map((item, idx) => {
-            const isOpen = openMyth === idx;
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {INSTINCT_QUESTIONS.map((q) => {
+            const selectedOpt = quizAnswers[q.id];
+            const hasAnswered = selectedOpt !== undefined;
+
             return (
               <div
-                key={idx}
-                className="overflow-hidden rounded-xl border border-border bg-card transition-colors"
+                key={q.id}
+                className="rounded-2xl border border-border bg-bg-subtle/40 p-5 space-y-3 flex flex-col justify-between"
               >
-                <button
-                  type="button"
-                  onClick={() => setOpenMyth(isOpen ? null : idx)}
-                  className="w-full flex items-center justify-between p-4 text-left font-semibold text-foreground text-sm cursor-pointer hover:bg-bg-subtle transition-colors"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <HelpCircle className="h-4 w-4 text-primary shrink-0" />
-                    {item.question}
-                  </span>
-                  {isOpen ? (
-                    <ChevronUp className="h-4 w-4 text-muted-fg shrink-0" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4 text-muted-fg shrink-0" />
-                  )}
-                </button>
+                <div className="space-y-3">
+                  <h3 className="text-sm sm:text-base font-bold text-foreground">
+                    {q.title}
+                  </h3>
 
-                {isOpen && (
-                  <div className="border-t border-border bg-bg-subtle/50 p-4 space-y-2.5 text-sm">
-                    <div className="flex items-start gap-2 text-rose-600 dark:text-rose-400">
-                      <span className="font-bold text-xs uppercase tracking-wider shrink-0 mt-0.5">The Myth:</span>
-                      <p className="italic text-xs">{item.myth}</p>
-                    </div>
-                    <div className="flex items-start gap-2 text-foreground">
-                      <span className="font-bold text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5">The Truth:</span>
-                      <p className="text-muted-fg text-sm leading-relaxed">{item.reality}</p>
-                    </div>
+                  {q.code && (
+                    <pre className="rounded-xl border border-border bg-card p-3 text-xs sm:text-sm font-mono text-foreground overflow-x-auto">
+                      <code>{q.code}</code>
+                    </pre>
+                  )}
+
+                  {/* Option Buttons */}
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {q.options.map((opt, oIdx) => {
+                      const isSelected = selectedOpt === oIdx;
+                      const isCorrect = oIdx === q.correctIdx;
+
+                      let btnStyle = "border-border bg-card hover:border-primary/50 text-foreground";
+                      if (isSelected) {
+                        btnStyle = isCorrect
+                          ? "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold"
+                          : "border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold";
+                      }
+
+                      return (
+                        <button
+                          key={oIdx}
+                          type="button"
+                          onClick={() => handleSelectQuizOption(q.id, oIdx)}
+                          className={`rounded-xl px-4 py-2 text-xs font-semibold border transition-all cursor-pointer ${btnStyle}`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
                   </div>
+                </div>
+
+                {/* Instant Explanation */}
+                {hasAnswered && (
+                  <p className="text-xs sm:text-sm text-muted-fg pt-2 border-t border-border/60 leading-relaxed">
+                    {q.explanation}
+                  </p>
                 )}
               </div>
             );
           })}
         </div>
+
+        {/* Footer Answered Count */}
+        <div className="pt-2 border-t border-border/60 text-xs font-mono font-bold text-foreground">
+          {answeredCount} of 4 answered
+        </div>
       </section>
 
       {/* =========================================================================
-          SECTION 10: 3 FRIENDLY TIPS FOR BEGINNERS & CURATED EXPLORATION
+          SECTION 10: COMMON DOUBTS — MYTHS, BUSTED (From Screenshot 05 & Prompt)
       ========================================================================= */}
-      <section id="study-guide" className="space-y-6 pt-6 border-t border-border/80 scroll-mt-28">
+      <section id="myths" className="space-y-5">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-primary font-mono">
-            Helpful Advice
+          <span className="text-xs font-bold uppercase tracking-wider text-primary font-mono">
+            SECTION 10 · COMMON DOUBTS
           </span>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
-            3 Friendly Tips for Beginners
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
+            Beginner Myths, Busted
           </h2>
           <p className="text-sm text-muted-fg mt-1">
-            Learning to code is like learning a new superpower. Keep these 3 simple habits in mind:
+            Do not let these widespread misconceptions hold you back:
           </p>
         </div>
 
-        {/* 3 Simple Cards */}
+        {/* 3 Quick Mindset Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="rounded-2xl border border-border bg-card p-5 space-y-2.5 shadow-2xs hover:border-primary/40 transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
-                <BookOpen size={16} />
+          {QUICK_MINDSET_MYTHS.map((myth, idx) => (
+            <div
+              key={idx}
+              className="rounded-2xl border border-border bg-card p-5 space-y-2 shadow-2xs flex flex-col justify-between"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center gap-1.5 text-xs font-mono font-semibold text-primary uppercase tracking-wider">
+                  <Sparkles size={14} className="text-primary shrink-0" />
+                  <span>Mindset Shift #{idx + 1}</span>
+                </div>
+                <h3 className="font-bold text-base text-foreground">
+                  {myth.quote}
+                </h3>
+                <p className="text-sm text-muted-fg leading-relaxed">
+                  {myth.reply}
+                </p>
               </div>
-              <h3 className="font-bold text-sm text-foreground">1. Read First</h3>
             </div>
-            <p className="text-xs text-muted-fg leading-relaxed">
-              Take a moment to read what each code example is trying to do. Understanding the goal makes the code easy and logical.
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-5 space-y-2.5 shadow-2xs hover:border-emerald-500/40 transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                <Play size={16} />
-              </div>
-              <h3 className="font-bold text-sm text-foreground">2. Click Run Often</h3>
-            </div>
-            <p className="text-xs text-muted-fg leading-relaxed">
-              Don&apos;t be afraid to experiment! Click the green Run button to test code instantly and see real output right on your screen.
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-5 space-y-2.5 shadow-2xs hover:border-amber-500/40 transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                <HelpCircle size={16} />
-              </div>
-              <h3 className="font-bold text-sm text-foreground">3. Errors Are Just Clues</h3>
-            </div>
-            <p className="text-xs text-muted-fg leading-relaxed">
-              If an error appears in red, treat it like a friendly puzzle clue. It tells you the exact line number so you can fix it easily.
-            </p>
-          </div>
+          ))}
         </div>
 
-        {/* 2 Simple Curated Search Cards */}
-        <div className="rounded-2xl border border-border/80 bg-card p-5 space-y-3 shadow-2xs">
-          <div className="flex items-center gap-2 font-bold text-foreground text-sm">
-            <Search size={16} className="text-primary" />
-            <span>Fun Things You Can Search on Google</span>
+        {/* 2 In-Depth Reality Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {DETAILED_MYTHS.map((item, idx) => (
+            <div
+              key={idx}
+              className="rounded-2xl border border-border bg-card p-5 space-y-2 shadow-2xs flex flex-col justify-between"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center gap-1.5 text-xs font-mono font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
+                  <ShieldAlert size={14} className="shrink-0" />
+                  <span>{item.title}</span>
+                </div>
+                <h3 className="font-bold text-base text-foreground">
+                  {item.question}
+                </h3>
+                <p className="text-sm text-muted-fg leading-relaxed">
+                  <strong className="text-foreground">Reality:</strong> {item.reality}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SECTION 12: LEARNING PATH CHECKLIST
+      ========================================================================= */}
+      <section id="path" className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-5 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-3">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-primary font-mono">
+              Your Learning Plan
+            </span>
+            <h2 className="text-2xl font-bold tracking-tight text-foreground mt-1">
+              Lesson 1 Checklist
+            </h2>
+            <p className="text-sm text-muted-fg mt-1">
+              Track what you have learned today. Click each item to mark it complete:
+            </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {[
-              {
-                query: "Fun Python games made with Pygame",
-                desc: "Discover how kids and beginners build classic arcade games like Snake, Flappy Bird, and Pong.",
-              },
-              {
-                query: "How NASA uses Python on Mars Rover",
-                desc: "Explore how real space scientists use Python code to steer rovers and explore outer space.",
-              },
-            ].map((item, idx) => (
-              <a
-                key={idx}
-                href={`https://www.google.com/search?q=${encodeURIComponent(item.query)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-col justify-between rounded-xl border border-border bg-bg-subtle/40 hover:border-primary/50 hover:bg-card p-3.5 space-y-2 transition-all"
+          <span className="text-xs font-mono font-bold text-primary bg-primary/10 border border-primary/20 px-3 py-1 rounded-full self-start sm:self-auto">
+            {completedSteps} / 6 Completed
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {[
+            { id: "s1", title: "Met Python & its origins", desc: "Learned that Python is high-level, open-source, and named after comedy." },
+            { id: "s2", title: "Dissected your first line of code", desc: "Explored the print function, parentheses, and text string quotes." },
+            { id: "s3", title: "Ran code in the browser", desc: "Executed Python math and text tricks without any setup needed." },
+            { id: "s4", title: "Guided Pi the Robot", desc: "Experienced firsthand how computers execute commands step-by-step." },
+            { id: "s5", title: "Understood real-world uses & trade-offs", desc: "Discovered Python superpowers in AI and where other languages are chosen." },
+            { id: "s6", title: "Prepared for Lesson 2 labs", desc: "Learned that errors are friendly clues and you are ready to write full scripts!" },
+          ].map((item) => {
+            const isDone = Boolean(checklist[item.id]);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => toggleChecklist(item.id)}
+                className={`flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                  isDone
+                    ? "border-emerald-500/40 bg-emerald-500/5 text-foreground"
+                    : "border-border bg-bg-subtle/40 hover:bg-bg-subtle text-muted-fg hover:text-foreground"
+                }`}
               >
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-primary group-hover:underline">
-                      <Globe size={13} className="text-primary/70 shrink-0" />
-                      <span>&ldquo;{item.query}&rdquo;</span>
-                    </div>
-                    <ExternalLink size={12} className="text-muted-fg group-hover:text-primary shrink-0 transition-colors" />
-                  </div>
-                  <p className="text-xs text-muted-fg leading-relaxed">
+                <div
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border mt-0.5 transition-colors ${
+                    isDone
+                      ? "border-emerald-500 bg-emerald-500 text-white"
+                      : "border-border bg-card"
+                  }`}
+                >
+                  {isDone && <Check size={13} className="stroke-[3]" />}
+                </div>
+                <div className="min-w-0">
+                  <h3 className={`text-xs font-bold ${isDone ? "text-emerald-700 dark:text-emerald-300" : "text-foreground"}`}>
+                    {item.title}
+                  </h3>
+                  <p className="text-[11px] text-muted-fg leading-relaxed mt-0.5">
                     {item.desc}
                   </p>
                 </div>
-                <div className="flex items-center gap-1 text-[11px] font-semibold text-primary/80 group-hover:text-primary pt-0.5">
-                  <span>Search on Google</span>
-                  <ExternalLink size={10} className="transition-transform group-hover:translate-x-0.5" />
-                </div>
-              </a>
-            ))}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Progress Bar */}
+        <div className="space-y-1.5 pt-2">
+          <div className="h-2 w-full rounded-full bg-border overflow-hidden">
+            <div
+              className="h-full bg-primary transition-all duration-300 rounded-full"
+              style={{ width: `${(completedSteps / 6) * 100}%` }}
+            />
           </div>
         </div>
       </section>
 
       {/* =========================================================================
-          SECTION 12: GUIDED NEXT STEPS (NO LAB IN LESSON 1, ONLY QUIZ + PREVIEW)
+          SECTION 13: GUIDED NEXT STEPS (NO LAB IN LESSON 1, ONLY QUIZ + PREVIEW)
       ========================================================================= */}
-      <section className="space-y-6 pt-6 border-t border-border">
+      <section className="space-y-6 pt-4 border-t border-border">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-primary font-mono">
             Check Your Understanding
@@ -1022,7 +1797,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {/* Card 1: Practice Quiz (The Only Active Checkpoint) */}
+          {/* Card 1: Practice Quiz */}
           <div className="flex flex-col justify-between rounded-2xl border-2 border-primary/40 bg-card p-6 sm:p-7 shadow-sm hover:border-primary transition-all">
             <div className="space-y-3">
               <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
@@ -1046,7 +1821,7 @@ export function WhatIsPythonView({ lesson }: { lesson: LessonSummary }) {
             </div>
           </div>
 
-          {/* Card 2: Coding Practice Announcement + Next Lesson */}
+          {/* Card 2: Next Lesson */}
           <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6 sm:p-7 shadow-sm hover:border-border/80 transition-all">
             <div className="space-y-3">
               <div className="h-10 w-10 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-600 dark:text-purple-400">
