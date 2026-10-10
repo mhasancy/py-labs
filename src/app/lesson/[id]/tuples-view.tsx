@@ -185,7 +185,7 @@ export function TuplesView({ lesson }: { lesson: LessonSummary }) {
             <Clock className="h-3.5 w-3.5" />
             15 MIN READ
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1 rounded-md border border-ctp-green/20 bg-ctp-green/10 px-2.5 py-1 font-mono text-xs font-semibold text-ctp-green">
             <Sparkles className="h-3.5 w-3.5" />
             5-10 XP PER LAB
           </span>
@@ -320,22 +320,22 @@ export function TuplesView({ lesson }: { lesson: LessonSummary }) {
                   <tr>
                     <td className="py-2 font-semibold text-primary">ob_size</td>
                     <td className="py-2">Logical length</td>
-                    <td className="py-2 text-emerald-600 dark:text-emerald-400">O(1) read via len()</td>
+                    <td className="py-2 text-ctp-green">O(1) read via len()</td>
                   </tr>
                   <tr>
                     <td className="py-2 font-semibold text-primary">ob_item[1]</td>
                     <td className="py-2">Inline pointer array</td>
-                    <td className="py-2 text-emerald-600 dark:text-emerald-400">Stored inline; zero heap indirection</td>
+                    <td className="py-2 text-ctp-green">Stored inline; zero heap indirection</td>
                   </tr>
                   <tr>
-                    <td className="py-2 font-semibold text-rose-600 dark:text-rose-400">allocated</td>
-                    <td className="py-2 text-rose-600 dark:text-rose-400">ABSENT</td>
-                    <td className="py-2 text-emerald-600 dark:text-emerald-400">Zero over-allocation memory waste!</td>
+                    <td className="py-2 font-semibold text-ctp-red">allocated</td>
+                    <td className="py-2 text-ctp-red">ABSENT</td>
+                    <td className="py-2 text-ctp-green">Zero over-allocation memory waste!</td>
                   </tr>
                   <tr>
                     <td className="py-2 font-semibold text-primary">free_list</td>
                     <td className="py-2">CPython pool (N &le; 20)</td>
-                    <td className="py-2 text-emerald-600 dark:text-emerald-400">Instant recycling without malloc() syscalls</td>
+                    <td className="py-2 text-ctp-green">Instant recycling without malloc() syscalls</td>
                   </tr>
                 </tbody>
               </table>
@@ -608,8 +608,8 @@ Result: Zero OS malloc/free syscall overhead!`}
               <tbody className="divide-y divide-border/60 text-foreground">
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Mutability</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400 font-bold">Immutable (write-protected)</td>
-                  <td className="py-2 text-amber-600 dark:text-amber-400 font-bold">Mutable (append, pop, slice assign)</td>
+                  <td className="py-2 text-ctp-green font-bold">Immutable (write-protected)</td>
+                  <td className="py-2 text-ctp-yellow font-bold">Mutable (append, pop, slice assign)</td>
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Memory Layout</td>
@@ -618,12 +618,12 @@ Result: Zero OS malloc/free syscall overhead!`}
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Dict Key / Set Member</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">Yes (if contents hashable)</td>
-                  <td className="py-2 text-rose-600 dark:text-rose-400">No (TypeError: unhashable type: &apos;list&apos;)</td>
+                  <td className="py-2 text-ctp-green">Yes (if contents hashable)</td>
+                  <td className="py-2 text-ctp-red">No (TypeError: unhashable type: &apos;list&apos;)</td>
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Memory Efficiency</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">~20-30% smaller memory footprint</td>
+                  <td className="py-2 text-ctp-green">~20-30% smaller memory footprint</td>
                   <td className="py-2">Over-allocated capacity headroom</td>
                 </tr>
                 <tr>
@@ -647,16 +647,16 @@ Result: Zero OS malloc/free syscall overhead!`}
               </thead>
               <tbody className="divide-y divide-border/60 text-foreground">
                 <tr>
-                  <td className="py-2 font-bold text-emerald-600 dark:text-emerald-400">x = (42,)</td>
+                  <td className="py-2 font-bold text-ctp-green">x = (42,)</td>
                   <td className="py-2 font-semibold text-primary">tuple</td>
                   <td className="py-2">len(x) == 1</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">Trailing comma instructs compiler to build PyTupleObject</td>
+                  <td className="py-2 text-ctp-green">Trailing comma instructs compiler to build PyTupleObject</td>
                 </tr>
                 <tr>
-                  <td className="py-2 font-bold text-rose-600 dark:text-rose-400">x = (42)</td>
-                  <td className="py-2 font-semibold text-rose-600 dark:text-rose-400">int</td>
+                  <td className="py-2 font-bold text-ctp-red">x = (42)</td>
+                  <td className="py-2 font-semibold text-ctp-red">int</td>
                   <td className="py-2 text-muted-foreground">TypeError (no len)</td>
-                  <td className="py-2 text-rose-600 dark:text-rose-400">Treated as mathematical expression grouping parentheses</td>
+                  <td className="py-2 text-ctp-red">Treated as mathematical expression grouping parentheses</td>
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-primary">x = 42,</td>
@@ -683,12 +683,12 @@ Result: Zero OS malloc/free syscall overhead!`}
                   <td className="py-2 font-bold text-muted-foreground">Standard 1-to-1 Unpack</td>
                   <td className="py-2 font-mono">first, second = data</td>
                   <td className="py-2 text-muted-foreground">Individual item types</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">Matches exactly</td>
+                  <td className="py-2 text-ctp-green">Matches exactly</td>
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-primary">Starred Unpack (*rest)</td>
                   <td className="py-2 font-mono text-primary">first, *mid, last = data</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400 font-bold">list</td>
+                  <td className="py-2 text-ctp-green font-bold">list</td>
                   <td className="py-2 text-primary">first=data[0], mid=[], last=data[1]</td>
                 </tr>
               </tbody>
@@ -707,16 +707,16 @@ Result: Zero OS malloc/free syscall overhead!`}
               </thead>
               <tbody className="divide-y divide-border/60 text-foreground">
                 <tr>
-                  <td className="py-2 font-bold text-emerald-600 dark:text-emerald-400">All Immutable Children</td>
+                  <td className="py-2 font-bold text-ctp-green">All Immutable Children</td>
                   <td className="py-2 font-mono">(1, &quot;admin&quot;, (80, 443))</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">Yes (integer hash computed)</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400 font-bold">YES (Valid key)</td>
+                  <td className="py-2 text-ctp-green">Yes (integer hash computed)</td>
+                  <td className="py-2 text-ctp-green font-bold">YES (Valid key)</td>
                 </tr>
                 <tr>
-                  <td className="py-2 font-bold text-rose-600 dark:text-rose-400">Contains Mutable Child</td>
+                  <td className="py-2 font-bold text-ctp-red">Contains Mutable Child</td>
                   <td className="py-2 font-mono">(1, &quot;admin&quot;, [80, 443])</td>
-                  <td className="py-2 text-rose-600 dark:text-rose-400">TypeError: unhashable type: &apos;list&apos;</td>
-                  <td className="py-2 text-rose-600 dark:text-rose-400 font-bold">NO (Raises TypeError)</td>
+                  <td className="py-2 text-ctp-red">TypeError: unhashable type: &apos;list&apos;</td>
+                  <td className="py-2 text-ctp-red font-bold">NO (Raises TypeError)</td>
                 </tr>
               </tbody>
             </table>
@@ -783,7 +783,7 @@ Result: Zero OS malloc/free syscall overhead!`}
                     >
                       {copiedSnippetIndex === sandboxCategory ? (
                         <>
-                          <Check className="h-3 w-3 text-emerald-500" />
+                          <Check className="h-3 w-3 text-ctp-green" />
                           <span>Copied</span>
                         </>
                       ) : (
@@ -825,10 +825,10 @@ Result: Zero OS malloc/free syscall overhead!`}
                   <span
                     className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
                       idx === 0
-                        ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                        ? "border border-ctp-green/30 bg-ctp-green/10 text-ctp-green"
                         : idx === 1
-                        ? "border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                        : "border border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                        ? "border border-ctp-yellow/30 bg-ctp-yellow/10 text-ctp-yellow"
+                        : "border border-ctp-red/30 bg-ctp-red/10 text-ctp-red"
                     }`}
                   >
                     {heading.tier?.label || ex.difficulty || `Tier ${idx + 1}`}
@@ -878,7 +878,7 @@ Result: Zero OS malloc/free syscall overhead!`}
       {/* 07: COMMON ANTI-PATTERNS & PITFALLS */}
       <section id="anti-patterns" className="space-y-6 pt-4">
         <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Bug className="h-5 w-5 text-rose-500" />
+          <Bug className="h-5 w-5 text-ctp-red" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             07 / Anti-Patterns & Immutability Pitfalls
           </h2>
@@ -895,7 +895,7 @@ Result: Zero OS malloc/free syscall overhead!`}
               className="flex flex-col justify-between rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
             >
               <div className="space-y-2">
-                <div className="flex items-center gap-1.5 text-rose-600 dark:text-rose-400">
+                <div className="flex items-center gap-1.5 text-ctp-red">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
                   <h3 className="font-mono text-xs font-bold tracking-tight">
                     {pit.name}
@@ -908,8 +908,8 @@ Result: Zero OS malloc/free syscall overhead!`}
               </div>
 
               <div className="space-y-2">
-                <div className="rounded-md border border-rose-500/30 bg-rose-500/5 p-2.5">
-                  <span className="font-mono text-[10px] font-bold uppercase text-rose-600 dark:text-rose-400">
+                <div className="rounded-md border border-ctp-red/30 bg-ctp-red/5 p-2.5">
+                  <span className="font-mono text-[10px] font-bold uppercase text-ctp-red">
                     Buggy Code
                   </span>
                   <pre className="mt-1 overflow-x-auto font-mono text-xs text-foreground">
@@ -917,8 +917,8 @@ Result: Zero OS malloc/free syscall overhead!`}
                   </pre>
                 </div>
 
-                <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-2.5">
-                  <span className="font-mono text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400">
+                <div className="rounded-md border border-ctp-green/30 bg-ctp-green/5 p-2.5">
+                  <span className="font-mono text-[10px] font-bold uppercase text-ctp-green">
                     Defensive Fix
                   </span>
                   <pre className="mt-1 overflow-x-auto font-mono text-xs text-foreground">
@@ -1071,7 +1071,7 @@ Result: Zero OS malloc/free syscall overhead!`}
                   <span className="font-mono text-xs text-muted-foreground">
                     {ex.difficulty} • {ex.type}
                   </span>
-                  <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="rounded-md bg-ctp-green/10 px-2 py-0.5 font-mono text-xs font-semibold text-ctp-green">
                     +{ex.xp_reward || 5} XP
                   </span>
                 </div>
@@ -1093,8 +1093,8 @@ Result: Zero OS malloc/free syscall overhead!`}
               )}
 
               {ex.hints && ex.hints.length > 0 && (
-                <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 space-y-1">
-                  <span className="font-mono text-xs font-bold text-amber-600 dark:text-amber-400 uppercase">
+                <div className="rounded-lg border border-ctp-yellow/20 bg-ctp-yellow/5 p-3 space-y-1">
+                  <span className="font-mono text-xs font-bold text-ctp-yellow uppercase">
                     Hints & Guardrails
                   </span>
                   <ul className="list-disc pl-4 text-xs text-muted-foreground space-y-0.5">
@@ -1134,8 +1134,8 @@ Result: Zero OS malloc/free syscall overhead!`}
               </div>
 
               {revealedSolutions[idx] && (
-                <div className="space-y-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4">
-                  <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase">
+                <div className="space-y-3 rounded-lg border border-ctp-green/30 bg-ctp-green/5 p-4">
+                  <span className="font-mono text-xs font-bold text-ctp-green uppercase">
                     Verified Reference Solution
                   </span>
                   <pre className="overflow-x-auto rounded bg-card p-3 font-mono text-xs text-foreground border border-border/80">
@@ -1225,7 +1225,7 @@ Result: Zero OS malloc/free syscall overhead!`}
       {/* 12: KEY TAKEAWAYS & ARCHITECTURAL MENTAL MODELS */}
       <section id="takeaways-glossary" className="space-y-6 pt-4">
         <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+          <CheckCircle2 className="h-5 w-5 text-ctp-green" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             12 / Key Takeaways & Core Invariants
           </h2>
@@ -1237,7 +1237,7 @@ Result: Zero OS malloc/free syscall overhead!`}
               key={idx}
               className="flex items-start gap-3 rounded-lg border border-border/80 bg-card p-4 shadow-2xs"
             >
-              <div className="mt-0.5 rounded-full bg-emerald-500/10 p-1 text-emerald-600 dark:text-emerald-400 shrink-0">
+              <div className="mt-0.5 rounded-full bg-ctp-green/10 p-1 text-ctp-green shrink-0">
                 <Check className="h-3.5 w-3.5" />
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
@@ -1258,7 +1258,7 @@ Result: Zero OS malloc/free syscall overhead!`}
       {/* 13: KNOWLEDGE CHECK (INTERACTIVE QUIZ) */}
       <section id="quiz-booster" className="space-y-6 pt-4">
         <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Zap className="h-5 w-5 text-amber-500" />
+          <Zap className="h-5 w-5 text-ctp-yellow" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             13 / Knowledge Check: Quiz Booster
           </h2>
@@ -1287,7 +1287,7 @@ Result: Zero OS malloc/free syscall overhead!`}
                   {isSubmitted && (
                     <span
                       className={`font-mono text-xs font-bold ${
-                        isCorrect ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
+                        isCorrect ? "text-ctp-green" : "text-ctp-red"
                       }`}
                     >
                       {isCorrect ? "✓ Correct (+10 XP)" : "✗ Incorrect"}
@@ -1311,9 +1311,9 @@ Result: Zero OS malloc/free syscall overhead!`}
 
                     if (isSubmitted) {
                       if (optIdx === q.answer) {
-                        optStyle = "border-emerald-500/50 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold";
+                        optStyle = "border-ctp-green/50 bg-ctp-green/10 text-ctp-green font-bold";
                       } else if (isSelected) {
-                        optStyle = "border-rose-500/50 bg-rose-500/10 text-rose-600 dark:text-rose-400";
+                        optStyle = "border-ctp-red/50 bg-ctp-red/10 text-ctp-red";
                       }
                     } else if (isSelected) {
                       optStyle = "border-primary bg-primary/10 text-primary font-semibold";

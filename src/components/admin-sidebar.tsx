@@ -248,7 +248,7 @@ export function AdminSidebar({
       {/* Mobile Slide-over Drawer Overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs lg:hidden transition-opacity"
+          className="fixed inset-0 z-50 bg-scrim/60 backdrop-blur-xs lg:hidden transition-opacity"
           onClick={closeMobileMenu}
           aria-hidden="true"
         />

@@ -240,16 +240,16 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: 'print("Hello, World!")',
       sampleOutput: 'AST: Call(print, "Hello, World!")',
       snippet: 'print("Hello, World!")',
-      btnActive: "border-cyan-500/60 bg-cyan-500/15 ring-2 ring-cyan-500/25 shadow-xs text-cyan-600 dark:text-cyan-300",
-      btnInactive: "border-cyan-500/25 bg-cyan-500/[0.03] hover:bg-cyan-500/10 hover:border-cyan-500/50 text-foreground",
-      numActive: "bg-cyan-500 text-white dark:bg-cyan-400 dark:text-gray-950 font-bold",
-      numInactive: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/25 font-bold",
-      badgeClass: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30",
-      cardStyle: "border-cyan-500/30 border-l-4 border-l-cyan-400 bg-cyan-500/[0.04] dark:bg-cyan-500/[0.08]",
-      pillStyle: "border-cyan-500/30 bg-card/90 text-cyan-600 dark:text-cyan-300",
-      dotStyle: "bg-cyan-400",
-      accentText: "text-cyan-600 dark:text-cyan-300",
-      boxBg: "border-cyan-500/20 bg-cyan-500/5",
+      btnActive: "border-ctp-sapphire/60 bg-ctp-sapphire/15 ring-2 ring-ctp-sapphire/25 shadow-xs text-ctp-sapphire",
+      btnInactive: "border-ctp-sapphire/25 bg-ctp-sapphire/[0.03] hover:bg-ctp-sapphire/10 hover:border-ctp-sapphire/50 text-foreground",
+      numActive: "bg-ctp-sapphire text-primary-fg font-bold",
+      numInactive: "bg-ctp-sapphire/15 text-ctp-sapphire border border-ctp-sapphire/25 font-bold",
+      badgeClass: "bg-ctp-sapphire/15 text-ctp-sapphire border border-ctp-sapphire/30",
+      cardStyle: "border-ctp-sapphire/30 border-l-4 border-l-ctp-sapphire bg-ctp-sapphire/[0.04]",
+      pillStyle: "border-ctp-sapphire/30 bg-card/90 text-ctp-sapphire",
+      dotStyle: "bg-ctp-sapphire",
+      accentText: "text-ctp-sapphire",
+      boxBg: "border-ctp-sapphire/20 bg-ctp-sapphire/5",
     },
     {
       step: 2,
@@ -260,16 +260,16 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: 'AST Call Node',
       sampleOutput: '1. LOAD_NAME ("print")  2. LOAD_CONST ("Hello, World!")  3. CALL 1',
       snippet: 'LOAD_NAME · CALL 1',
-      btnActive: "border-violet-500/60 bg-violet-500/15 ring-2 ring-violet-500/25 shadow-xs text-violet-600 dark:text-violet-300",
-      btnInactive: "border-violet-500/25 bg-violet-500/[0.03] hover:bg-violet-500/10 hover:border-violet-500/50 text-foreground",
-      numActive: "bg-violet-600 text-white dark:bg-violet-500 dark:text-white font-bold",
-      numInactive: "bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/25 font-bold",
-      badgeClass: "bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/30",
-      cardStyle: "border-violet-500/30 border-l-4 border-l-violet-500 bg-violet-500/[0.04] dark:bg-violet-500/[0.08]",
-      pillStyle: "border-violet-500/30 bg-card/90 text-violet-600 dark:text-violet-300",
-      dotStyle: "bg-violet-400",
-      accentText: "text-violet-600 dark:text-violet-300",
-      boxBg: "border-violet-500/20 bg-violet-500/5",
+      btnActive: "border-ctp-mauve/60 bg-ctp-mauve/15 ring-2 ring-ctp-mauve/25 shadow-xs text-ctp-mauve",
+      btnInactive: "border-ctp-mauve/25 bg-ctp-mauve/[0.03] hover:bg-ctp-mauve/10 hover:border-ctp-mauve/50 text-foreground",
+      numActive: "bg-ctp-mauve text-primary-fg font-bold",
+      numInactive: "bg-ctp-mauve/15 text-ctp-mauve border border-ctp-mauve/25 font-bold",
+      badgeClass: "bg-ctp-mauve/15 text-ctp-mauve border border-ctp-mauve/30",
+      cardStyle: "border-ctp-mauve/30 border-l-4 border-l-ctp-mauve bg-ctp-mauve/[0.04]",
+      pillStyle: "border-ctp-mauve/30 bg-card/90 text-ctp-mauve",
+      dotStyle: "bg-ctp-mauve",
+      accentText: "text-ctp-mauve",
+      boxBg: "border-ctp-mauve/20 bg-ctp-mauve/5",
     },
     {
       step: 3,
@@ -280,16 +280,16 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: 'Bytecode instruction stack',
       sampleOutput: 'PVM executes C routine builtin_print ➔ formats character stream',
       snippet: 'builtin_print() in C',
-      btnActive: "border-amber-500/60 bg-amber-500/15 ring-2 ring-amber-500/25 shadow-xs text-amber-600 dark:text-amber-300",
-      btnInactive: "border-amber-500/25 bg-amber-500/[0.03] hover:bg-amber-500/10 hover:border-amber-500/50 text-foreground",
-      numActive: "bg-amber-500 text-white dark:bg-amber-400 dark:text-gray-950 font-bold",
-      numInactive: "bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/25 font-bold",
-      badgeClass: "bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30",
-      cardStyle: "border-amber-500/30 border-l-4 border-l-amber-500 bg-amber-500/[0.04] dark:bg-amber-500/[0.08]",
-      pillStyle: "border-amber-500/30 bg-card/90 text-amber-600 dark:text-amber-300",
-      dotStyle: "bg-amber-400",
-      accentText: "text-amber-600 dark:text-amber-300",
-      boxBg: "border-amber-500/20 bg-amber-500/5",
+      btnActive: "border-ctp-yellow/60 bg-ctp-yellow/15 ring-2 ring-ctp-yellow/25 shadow-xs text-ctp-yellow",
+      btnInactive: "border-ctp-yellow/25 bg-ctp-yellow/[0.03] hover:bg-ctp-yellow/10 hover:border-ctp-yellow/50 text-foreground",
+      numActive: "bg-ctp-yellow text-primary-fg font-bold",
+      numInactive: "bg-ctp-yellow/15 text-ctp-yellow border border-ctp-yellow/25 font-bold",
+      badgeClass: "bg-ctp-yellow/15 text-ctp-yellow border border-ctp-yellow/30",
+      cardStyle: "border-ctp-yellow/30 border-l-4 border-l-ctp-yellow bg-ctp-yellow/[0.04]",
+      pillStyle: "border-ctp-yellow/30 bg-card/90 text-ctp-yellow",
+      dotStyle: "bg-ctp-yellow",
+      accentText: "text-ctp-yellow",
+      boxBg: "border-ctp-yellow/20 bg-ctp-yellow/5",
     },
     {
       step: 4,
@@ -300,16 +300,16 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: 'sys.stdout text buffer + end("\\n")',
       sampleOutput: 'Terminal Screen: Hello, World!',
       snippet: 'write(fd=1) ➔ Terminal',
-      btnActive: "border-emerald-500/60 bg-emerald-500/15 ring-2 ring-emerald-500/25 shadow-xs text-emerald-600 dark:text-emerald-300",
-      btnInactive: "border-emerald-500/25 bg-emerald-500/[0.03] hover:bg-emerald-500/10 hover:border-emerald-500/50 text-foreground",
-      numActive: "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-white font-bold",
-      numInactive: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/25 font-bold",
-      badgeClass: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30",
-      cardStyle: "border-emerald-500/30 border-l-4 border-l-emerald-500 bg-emerald-500/[0.04] dark:bg-emerald-500/[0.08]",
-      pillStyle: "border-emerald-500/30 bg-card/90 text-emerald-600 dark:text-emerald-300",
-      dotStyle: "bg-emerald-400",
-      accentText: "text-emerald-600 dark:text-emerald-300",
-      boxBg: "border-emerald-500/20 bg-emerald-500/5",
+      btnActive: "border-ctp-green/60 bg-ctp-green/15 ring-2 ring-ctp-green/25 shadow-xs text-ctp-green",
+      btnInactive: "border-ctp-green/25 bg-ctp-green/[0.03] hover:bg-ctp-green/10 hover:border-ctp-green/50 text-foreground",
+      numActive: "bg-ctp-green text-primary-fg font-bold",
+      numInactive: "bg-ctp-green/15 text-ctp-green border border-ctp-green/25 font-bold",
+      badgeClass: "bg-ctp-green/15 text-ctp-green border border-ctp-green/30",
+      cardStyle: "border-ctp-green/30 border-l-4 border-l-ctp-green bg-ctp-green/[0.04]",
+      pillStyle: "border-ctp-green/30 bg-card/90 text-ctp-green",
+      dotStyle: "bg-ctp-green",
+      accentText: "text-ctp-green",
+      boxBg: "border-ctp-green/20 bg-ctp-green/5",
     },
   ];
 
@@ -335,11 +335,11 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
       highlight: "Clean formatting: Eliminates tedious string concatenation and prevents subtle missing-space bugs.",
       example: 'print("2026", "09", "27", sep="-")  # 2026-09-27',
       tag: "Delimiters",
-      dotClass: "bg-cyan-500",
-      activeTabClass: "border-cyan-500 bg-cyan-600 text-white shadow-xs font-bold",
-      pillClass: "border-cyan-500/20 bg-cyan-500/10 text-cyan-600 dark:text-cyan-300",
-      colorBorder: "border-cyan-500/30",
-      colorBg: "bg-cyan-500/5",
+      dotClass: "bg-ctp-sapphire",
+      activeTabClass: "border-ctp-sapphire bg-ctp-sapphire text-primary-fg shadow-xs font-bold",
+      pillClass: "border-ctp-sapphire/20 bg-ctp-sapphire/10 text-ctp-sapphire",
+      colorBorder: "border-ctp-sapphire/30",
+      colorBg: "bg-ctp-sapphire/5",
     },
     {
       title: "Line Control (end)",
@@ -348,11 +348,11 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
       highlight: "Real-time updates: Essential for live progress bars, download counters, and chained execution steps.",
       example: 'print("Processing data", end="..."); print(" Done!")',
       tag: "Line Control",
-      dotClass: "bg-violet-500",
-      activeTabClass: "border-violet-500 bg-violet-600 text-white shadow-xs font-bold",
-      pillClass: "border-violet-500/20 bg-violet-500/10 text-violet-600 dark:text-violet-300",
-      colorBorder: "border-violet-500/30",
-      colorBg: "bg-violet-500/5",
+      dotClass: "bg-ctp-mauve",
+      activeTabClass: "border-ctp-mauve bg-ctp-mauve text-primary-fg shadow-xs font-bold",
+      pillClass: "border-ctp-mauve/20 bg-ctp-mauve/10 text-ctp-mauve",
+      colorBorder: "border-ctp-mauve/30",
+      colorBg: "bg-ctp-mauve/5",
     },
     {
       title: "String Concatenation (+)",
@@ -361,11 +361,11 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
       highlight: "Strict typing: Always prefer comma separation or f-strings over manual '+' to prevent runtime crashes.",
       example: 'print("Total: $" + str(total_amount))  # Requires explicit str()',
       tag: "Strict Concat",
-      dotClass: "bg-amber-500",
-      activeTabClass: "border-amber-500 bg-amber-500 text-white shadow-xs font-bold",
-      pillClass: "border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-300",
-      colorBorder: "border-amber-500/30",
-      colorBg: "bg-amber-500/5",
+      dotClass: "bg-ctp-yellow",
+      activeTabClass: "border-ctp-yellow bg-ctp-yellow text-primary-fg shadow-xs font-bold",
+      pillClass: "border-ctp-yellow/20 bg-ctp-yellow/10 text-ctp-yellow",
+      colorBorder: "border-ctp-yellow/30",
+      colorBg: "bg-ctp-yellow/5",
     },
     {
       title: "Formatted F-Strings (Python 3.6+)",
@@ -374,11 +374,11 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
       highlight: "Readable & Expressive: The industry standard for complex messages, logs, and financial tables.",
       example: 'print(f"Server {srv_name} latency: {latency:.2f}ms")',
       tag: "Modern Standard",
-      dotClass: "bg-emerald-500",
-      activeTabClass: "border-emerald-500 bg-emerald-600 text-white shadow-xs font-bold",
-      pillClass: "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-      colorBorder: "border-emerald-500/30",
-      colorBg: "bg-emerald-500/5",
+      dotClass: "bg-ctp-green",
+      activeTabClass: "border-ctp-green bg-ctp-green text-primary-fg shadow-xs font-bold",
+      pillClass: "border-ctp-green/20 bg-ctp-green/10 text-ctp-green",
+      colorBorder: "border-ctp-green/30",
+      colorBg: "bg-ctp-green/5",
     },
   ];
 
@@ -445,14 +445,14 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Beginner Friendly</div>
             <div className="text-xs text-muted-fg mt-0.5">Step-by-step guidance</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
@@ -569,13 +569,13 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-violet-500/40 transition-all">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-violet-600 dark:text-violet-400 flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-ctp-mauve flex items-center gap-1.5">
                     <Layers size={14} />
                     2. Literals vs. Evaluated Math
                   </span>
-                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-300 border border-violet-500/20">
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-ctp-mauve/10 text-ctp-mauve border border-ctp-mauve/20">
                     Evaluation
                   </span>
                 </div>
@@ -584,13 +584,13 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-emerald-500/40 transition-all">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-ctp-green/40 transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-ctp-green flex items-center gap-1.5">
                     <Cpu size={14} />
                     3. Standard Stream (stdout)
                   </span>
-                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20">
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-ctp-green/10 text-ctp-green border border-ctp-green/20">
                     I/O Stream
                   </span>
                 </div>
@@ -626,7 +626,7 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
                 Your First Python Program: The Power of Clean Syntax
               </h3>
             </div>
-            <div className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-ctp-green/30 bg-ctp-green/10 px-3 py-1.5 text-xs text-ctp-green font-semibold">
               <Zap size={13} />
               <span>1 Line vs 5 Lines</span>
             </div>
@@ -646,8 +646,8 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
                 </div>
                 <div className="rounded-xl border border-border bg-card p-3.5 font-mono text-xs text-muted-fg leading-relaxed overflow-x-auto">
                   <div className="text-muted-fg/60">{"// Requires class, method & types"}</div>
-                  <div><span className="text-violet-500 font-semibold">public class</span> Main &#123;</div>
-                  <div className="pl-4"><span className="text-violet-500 font-semibold">public static void</span> main(String[] args) &#123;</div>
+                  <div><span className="text-ctp-mauve font-semibold">public class</span> Main &#123;</div>
+                  <div className="pl-4"><span className="text-ctp-mauve font-semibold">public static void</span> main(String[] args) &#123;</div>
                   <div className="pl-8 text-foreground font-semibold">System.out.println(&quot;Hello, World!&quot;);</div>
                   <div className="pl-4">&#125;</div>
                   <div>&#125;</div>
@@ -659,14 +659,14 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* The Python Way */}
-            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5 space-y-3 flex flex-col justify-between">
+            <div className="rounded-2xl border border-ctp-green/30 bg-ctp-green/5 p-5 space-y-3 flex flex-col justify-between">
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-emerald-600 dark:text-emerald-400">The Python Way</span>
-                  <span className="text-3xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400">1 Line · Pure Thought</span>
+                  <span className="text-ctp-green">The Python Way</span>
+                  <span className="text-3xs font-mono px-2.5 py-0.5 rounded-full bg-ctp-green/10 border border-ctp-green/25 text-ctp-green">1 Line · Pure Thought</span>
                 </div>
-                <div className="rounded-xl border border-emerald-500/20 bg-card p-3.5 font-mono text-xs text-foreground leading-relaxed">
-                  <div className="text-emerald-600 dark:text-emerald-400">{"// Instant execution"}</div>
+                <div className="rounded-xl border border-ctp-green/20 bg-card p-3.5 font-mono text-xs text-foreground leading-relaxed">
+                  <div className="text-ctp-green">{"// Instant execution"}</div>
                   <div className="text-primary font-bold text-sm mt-1">print(&quot;Hello, World!&quot;)</div>
                 </div>
               </div>
@@ -698,7 +698,7 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
             {/* stdout */}
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-cyan-500 dark:text-cyan-400">sys.stdout</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">sys.stdout</span>
                 <Badge tone="primary" className="text-3xs">Display Stream</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -707,9 +707,9 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* stderr */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-amber-500 dark:text-amber-400">sys.stderr</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">sys.stderr</span>
                 <Badge tone="warn" className="text-3xs">Error Stream</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -718,9 +718,9 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* Stream Buffering */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-violet-500 dark:text-violet-400">Stream Buffering</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">Stream Buffering</span>
                 <Badge tone="neutral" className="text-3xs">RAM Queue</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -729,9 +729,9 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* Escape Sequence */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-emerald-500 dark:text-emerald-400">Escape Sequence</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">Escape Sequence</span>
                 <Badge tone="good" className="text-3xs">Special Character</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -790,8 +790,8 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("parens")}
               className={`px-2.5 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "parens"
-                  ? "bg-amber-500 text-white ring-4 ring-amber-500/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-amber-500 hover:bg-card/80 border border-border"
+                  ? "bg-ctp-yellow text-primary-fg ring-4 ring-ctp-yellow/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-ctp-yellow hover:bg-card/80 border border-border"
               }`}
             >
               (
@@ -802,8 +802,8 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("string")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "string"
-                  ? "bg-emerald-600 text-white ring-4 ring-emerald-500/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-emerald-600 dark:text-emerald-400 hover:bg-card/80 border border-border"
+                  ? "bg-ctp-green text-primary-fg ring-4 ring-ctp-green/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-ctp-green hover:bg-card/80 border border-border"
               }`}
             >
               &quot;Hello, World!&quot;
@@ -815,8 +815,8 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("sep")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "sep"
-                  ? "bg-cyan-600 text-white ring-4 ring-cyan-500/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-cyan-600 dark:text-cyan-400 hover:bg-card/80 border border-border"
+                  ? "bg-ctp-sapphire text-primary-fg ring-4 ring-ctp-sapphire/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-ctp-sapphire hover:bg-card/80 border border-border"
               }`}
             >
               sep=&quot; &quot;
@@ -828,8 +828,8 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("end")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "end"
-                  ? "bg-violet-600 text-white ring-4 ring-violet-500/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-violet-600 dark:text-violet-400 hover:bg-card/80 border border-border"
+                  ? "bg-ctp-mauve text-primary-fg ring-4 ring-ctp-mauve/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-ctp-mauve hover:bg-card/80 border border-border"
               }`}
             >
               end=&quot;\n&quot;
@@ -840,8 +840,8 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("parens")}
               className={`px-2.5 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "parens"
-                  ? "bg-amber-500 text-white ring-4 ring-amber-500/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-amber-500 hover:bg-card/80 border border-border"
+                  ? "bg-ctp-yellow text-primary-fg ring-4 ring-ctp-yellow/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-ctp-yellow hover:bg-card/80 border border-border"
               }`}
             >
               )
@@ -877,9 +877,9 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">( ... )</span>
+                    <span className="font-mono text-sm font-bold text-ctp-yellow bg-ctp-yellow/10 px-2 py-0.5 rounded border border-ctp-yellow/20">( ... )</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-amber-500 font-bold">parentheses</strong> (Invocation Envelope)
+                      is the <strong className="text-ctp-yellow font-bold">parentheses</strong> (Invocation Envelope)
                     </span>
                   </div>
                   <Badge tone="warn" className="text-xs font-mono">Container / Call</Badge>
@@ -900,9 +900,9 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">&quot;Hello, World!&quot;</span>
+                    <span className="font-mono text-sm font-bold text-ctp-green bg-ctp-green/10 px-2 py-0.5 rounded border border-ctp-green/20">&quot;Hello, World!&quot;</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-emerald-600 dark:text-emerald-400 font-bold">string literal</strong> (Text Data)
+                      is the <strong className="text-ctp-green font-bold">string literal</strong> (Text Data)
                     </span>
                   </div>
                   <Badge tone="good" className="text-xs font-mono">Data / Literal</Badge>
@@ -923,9 +923,9 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">sep=&quot; &quot;</span>
+                    <span className="font-mono text-sm font-bold text-ctp-sapphire bg-ctp-sapphire/10 px-2 py-0.5 rounded border border-ctp-sapphire/20">sep=&quot; &quot;</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-cyan-600 dark:text-cyan-400 font-bold">argument separator</strong> (Keyword Parameter)
+                      is the <strong className="text-ctp-sapphire font-bold">argument separator</strong> (Keyword Parameter)
                     </span>
                   </div>
                   <Badge tone="primary" className="text-xs font-mono">Format Parameter</Badge>
@@ -946,9 +946,9 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-violet-600 dark:text-violet-400 bg-violet-500/10 px-2 py-0.5 rounded border border-violet-500/20">end=&quot;\n&quot;</span>
+                    <span className="font-mono text-sm font-bold text-ctp-mauve bg-ctp-mauve/10 px-2 py-0.5 rounded border border-ctp-mauve/20">end=&quot;\n&quot;</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-violet-600 dark:text-violet-400 font-bold">line terminator</strong> (Keyword Parameter)
+                      is the <strong className="text-ctp-mauve font-bold">line terminator</strong> (Keyword Parameter)
                     </span>
                   </div>
                   <Badge tone="neutral" className="text-xs font-mono">Flow Parameter</Badge>
@@ -970,10 +970,10 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3">
             {[
               { id: "command", label: "print", desc: "Built-in command", color: "text-primary border-primary bg-primary/10" },
-              { id: "parens", label: "( ... )", desc: "Call envelope", color: "text-amber-500 border-amber-500 bg-amber-500/10" },
-              { id: "string", label: '"Hello"', desc: "Text string literal", color: "text-emerald-600 dark:text-emerald-400 border-emerald-500 bg-emerald-500/10" },
-              { id: "sep", label: 'sep=" "', desc: "Item separator", color: "text-cyan-600 dark:text-cyan-400 border-cyan-500 bg-cyan-500/10" },
-              { id: "end", label: 'end="\\n"', desc: "Line terminator", color: "text-violet-600 dark:text-violet-400 border-violet-500 bg-violet-500/10" },
+              { id: "parens", label: "( ... )", desc: "Call envelope", color: "text-ctp-yellow border-ctp-yellow bg-ctp-yellow/10" },
+              { id: "string", label: '"Hello"', desc: "Text string literal", color: "text-ctp-green border-ctp-green bg-ctp-green/10" },
+              { id: "sep", label: 'sep=" "', desc: "Item separator", color: "text-ctp-sapphire border-ctp-sapphire bg-ctp-sapphire/10" },
+              { id: "end", label: 'end="\\n"', desc: "Line terminator", color: "text-ctp-mauve border-ctp-mauve bg-ctp-mauve/10" },
             ].map((chip) => (
               <button
                 key={chip.id}
@@ -1011,14 +1011,14 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Architecture Insight Note */}
-        <div className="rounded-2xl border border-sky-500/25 bg-sky-500/5 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
-          <Lightbulb className="text-sky-500 shrink-0 mt-0.5" size={18} />
+        <div className="rounded-2xl border border-ctp-sky/25 bg-ctp-sky/5 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
+          <Lightbulb className="text-ctp-sky shrink-0 mt-0.5" size={18} />
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+              <span className="text-xs font-bold uppercase tracking-wider text-ctp-sky">
                 Architecture Insight · Looking Ahead
               </span>
-              <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-500/20">
+              <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-ctp-sky/10 text-ctp-sky border border-ctp-sky/20">
                 Under the Hood Mechanics
               </span>
             </div>
@@ -1041,20 +1041,20 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
 
             {/* Color-Coded 4-Stage Mini Flow in Header */}
             <div className="flex items-center gap-1.5 text-xs font-mono bg-bg-subtle/80 px-3 py-1.5 rounded-xl border border-border overflow-x-auto">
-              <span className="text-cyan-600 dark:text-cyan-300 font-bold flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" /> Source (.py)
+              <span className="text-ctp-sapphire font-bold flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-ctp-sapphire" /> Source (.py)
               </span>
               <span className="text-muted-fg font-bold">➔</span>
-              <span className="text-violet-600 dark:text-violet-300 font-bold flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-violet-400" /> Bytecode (.pyc)
+              <span className="text-ctp-mauve font-bold flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-ctp-mauve" /> Bytecode (.pyc)
               </span>
               <span className="text-muted-fg font-bold">➔</span>
-              <span className="text-amber-600 dark:text-amber-300 font-bold flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> CPython VM
+              <span className="text-ctp-yellow font-bold flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-ctp-yellow" /> CPython VM
               </span>
               <span className="text-muted-fg font-bold">➔</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> stdout &amp; Screen
+              <span className="text-ctp-green font-bold flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-ctp-green" /> stdout &amp; Screen
               </span>
             </div>
 
@@ -1367,7 +1367,7 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             <div className="border-t border-border bg-bg-subtle/40 -mx-6 -mb-6 sm:-mx-8 sm:-mb-8 px-6 sm:px-8 py-3.5 text-xs sm:text-sm text-foreground/85 leading-relaxed rounded-b-3xl flex items-center gap-2">
-              <Lightbulb className="text-sky-500 shrink-0" size={16} />
+              <Lightbulb className="text-ctp-sky shrink-0" size={16} />
               <span>
                 <strong>Key Takeaway:</strong> Start with comma separation and {renderCodePills("`sep`")}; as you build larger applications in later lessons, you&apos;ll combine these with modern f-strings!
               </span>
@@ -1394,31 +1394,31 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
                   <tr className="hover:bg-bg-subtle/30">
                     <td className="p-4 font-mono font-bold text-primary">print(a, b)</td>
                     <td className="p-4">Default single space</td>
-                    <td className="p-4 text-emerald-600 dark:text-emerald-400 font-medium">Automatic str() conversion</td>
+                    <td className="p-4 text-ctp-green font-medium">Automatic str() conversion</td>
                     <td className="p-4 text-muted-fg">Quick variable logging &amp; debugging</td>
                   </tr>
                   <tr className="hover:bg-bg-subtle/30">
-                    <td className="p-4 font-mono font-bold text-cyan-600 dark:text-cyan-400">sep=&quot;...&quot;</td>
+                    <td className="p-4 font-mono font-bold text-ctp-sapphire">sep=&quot;...&quot;</td>
                     <td className="p-4">Custom string between items</td>
-                    <td className="p-4 text-emerald-600 dark:text-emerald-400 font-medium">Automatic str() conversion</td>
+                    <td className="p-4 text-ctp-green font-medium">Automatic str() conversion</td>
                     <td className="p-4 text-muted-fg">CSV streams, dates, file paths</td>
                   </tr>
                   <tr className="hover:bg-bg-subtle/30">
-                    <td className="p-4 font-mono font-bold text-violet-600 dark:text-violet-400">end=&quot;&quot;</td>
+                    <td className="p-4 font-mono font-bold text-ctp-mauve">end=&quot;&quot;</td>
                     <td className="p-4">Overrides trailing newline</td>
                     <td className="p-4 text-muted-fg">Keeps output cursor on same line</td>
                     <td className="p-4 text-muted-fg">Live progress bars, CLI prompts</td>
                   </tr>
                   <tr className="hover:bg-bg-subtle/30">
-                    <td className="p-4 font-mono font-bold text-amber-600 dark:text-amber-400">a + b</td>
+                    <td className="p-4 font-mono font-bold text-ctp-yellow">a + b</td>
                     <td className="p-4">Zero space (exact join)</td>
                     <td className="p-4 text-bad font-medium">Raises TypeError on numbers!</td>
                     <td className="p-4 text-muted-fg">Joining pure string variables</td>
                   </tr>
                   <tr className="hover:bg-bg-subtle/30">
-                    <td className="p-4 font-mono font-bold text-emerald-600 dark:text-emerald-400">f&quot;&#123;a&#125; &#123;b&#125;&quot;</td>
+                    <td className="p-4 font-mono font-bold text-ctp-green">f&quot;&#123;a&#125; &#123;b&#125;&quot;</td>
                     <td className="p-4">Template string interpolation</td>
-                    <td className="p-4 text-emerald-600 dark:text-emerald-400 font-medium">Evaluates expressions in braces</td>
+                    <td className="p-4 text-ctp-green font-medium">Evaluates expressions in braces</td>
                     <td className="p-4 text-muted-fg">Production logs, reports &amp; UI text</td>
                   </tr>
                 </tbody>
@@ -1468,10 +1468,10 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Card 2: Custom sep */}
-          <div className="rounded-3xl border border-cyan-500/30 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+          <div className="rounded-3xl border border-ctp-sapphire/30 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-                <span className="h-2 w-2 rounded-full bg-cyan-400 shrink-0" />
+                <span className="h-2 w-2 rounded-full bg-ctp-sapphire shrink-0" />
                 <span>2. Customizing Argument Delimiters with sep</span>
               </div>
               <Badge tone="primary" className="text-3xs font-mono">sep Parameter</Badge>
@@ -1488,10 +1488,10 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Card 3: end parameter */}
-          <div className="rounded-3xl border border-violet-500/30 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+          <div className="rounded-3xl border border-ctp-mauve/30 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-                <span className="h-2 w-2 rounded-full bg-violet-500 shrink-0" />
+                <span className="h-2 w-2 rounded-full bg-ctp-mauve shrink-0" />
                 <span>3. Controlling Line Endings &amp; Inline Chaining with end</span>
               </div>
               <Badge tone="neutral" className="text-3xs font-mono">end Parameter</Badge>
@@ -1508,10 +1508,10 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Card 4: Escapes & Raw Strings */}
-          <div className="rounded-3xl border border-amber-500/30 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+          <div className="rounded-3xl border border-ctp-yellow/30 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-                <span className="h-2 w-2 rounded-full bg-amber-400 shrink-0" />
+                <span className="h-2 w-2 rounded-full bg-ctp-yellow shrink-0" />
                 <span>4. Escape Sequences (\\n, \\t) &amp; Raw Strings (r&quot;...&quot;)</span>
               </div>
               <Badge tone="warn" className="text-3xs font-mono">Escapes &amp; Raw Strings</Badge>
@@ -1528,10 +1528,10 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Card 5: Real-time flush */}
-          <div className="rounded-3xl border border-emerald-500/30 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+          <div className="rounded-3xl border border-ctp-green/30 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-                <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
+                <span className="h-2 w-2 rounded-full bg-ctp-green shrink-0" />
                 <span>5. Real-Time Stream Flushing with flush=True</span>
               </div>
               <Badge tone="good" className="text-3xs font-mono">flush Parameter</Badge>
@@ -1551,7 +1551,7 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
           <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-                <span className="h-2 w-2 rounded-full bg-rose-500 shrink-0" />
+                <span className="h-2 w-2 rounded-full bg-ctp-red shrink-0" />
                 <span>6. Directing Error Output to Standard Error (file=sys.stderr)</span>
               </div>
               <Badge tone="neutral" className="text-3xs font-mono">sys.stderr</Badge>
@@ -1947,8 +1947,8 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                     Industry Case Study: How Netflix Uses Python Output Streams
                   </h2>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25">
-                    <Lightbulb size={12} className="text-sky-500 shrink-0" /> Good to Know · Production Preview
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-ctp-sky/10 text-ctp-sky border border-ctp-sky/25">
+                    <Lightbulb size={12} className="text-ctp-sky shrink-0" /> Good to Know · Production Preview
                   </span>
                 </div>
                 <p className="text-xs sm:text-muted-fg mt-0.5">
@@ -2052,7 +2052,7 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                 Step-by-Step Guided Coding Labs
               </h2>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-ctp-green/30 bg-ctp-green/10 px-3 py-1 text-xs font-semibold text-ctp-green">
                 <Sparkles size={12} />
                 3 Structured Challenges
               </span>
@@ -2068,10 +2068,10 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
               const areHintsRevealed = Boolean(revealedHints[idx]);
               const tierBadge =
                 idx === 0
-                  ? { label: "Level 1 (Foundation)", dot: "bg-emerald-500", text: "text-emerald-700 dark:text-emerald-400", border: "border-emerald-500/25", bg: "bg-emerald-500/10" }
+                  ? { label: "Level 1 (Foundation)", dot: "bg-ctp-green", text: "text-ctp-green", border: "border-ctp-green/25", bg: "bg-ctp-green/10" }
                   : idx === 1
-                  ? { label: "Level 2 (Building Up)", dot: "bg-amber-500", text: "text-amber-700 dark:text-amber-400", border: "border-amber-500/25", bg: "bg-amber-500/10" }
-                  : { label: "Level 3 (Mastery Lab)", dot: "bg-rose-500", text: "text-rose-700 dark:text-rose-400", border: "border-rose-500/25", bg: "bg-rose-500/10" };
+                  ? { label: "Level 2 (Building Up)", dot: "bg-ctp-yellow", text: "text-ctp-yellow", border: "border-ctp-yellow/25", bg: "bg-ctp-yellow/10" }
+                  : { label: "Level 3 (Mastery Lab)", dot: "bg-ctp-red", text: "text-ctp-red", border: "border-ctp-red/25", bg: "bg-ctp-red/10" };
 
               return (
                 <div
@@ -2119,9 +2119,9 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
                         aria-expanded={areHintsRevealed}
                         aria-controls={`fp-hints-${idx}`}
                         onClick={() => toggleHint(idx)}
-                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 transition-all cursor-pointer ${focusRing}`}
+                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-ctp-yellow/30 bg-ctp-yellow/10 text-xs font-semibold text-ctp-yellow hover:bg-ctp-yellow/15 transition-all cursor-pointer ${focusRing}`}
                       >
-                        <Lightbulb size={13} className="text-amber-500" />
+                        <Lightbulb size={13} className="text-ctp-yellow" />
                         <span>
                           {areHintsRevealed ? "Hide Hints" : `Need a hint? (${ex.hints.length} available)`}
                         </span>
@@ -2130,9 +2130,9 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
                       {areHintsRevealed && (
                         <div
                           id={`fp-hints-${idx}`}
-                          className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4 space-y-2 text-xs sm:text-sm"
+                          className="rounded-2xl border border-ctp-yellow/25 bg-ctp-yellow/5 p-4 space-y-2 text-xs sm:text-sm"
                         >
-                          <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                          <span className="text-xs font-bold uppercase tracking-wider text-ctp-yellow">
                             Helpful Clues:
                           </span>
                           <ul className="space-y-1.5 list-disc pl-5 text-foreground/85">
@@ -2193,9 +2193,9 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
                       </div>
 
                       {isSolutionRevealed && (
-                        <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-4 sm:p-5 space-y-3">
+                        <div className="rounded-2xl border border-ctp-green/25 bg-ctp-green/5 p-4 sm:p-5 space-y-3">
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                            <span className="font-bold text-ctp-green flex items-center gap-1.5">
                               <CheckCircle2 size={14} /> Verified Reference Solution
                             </span>
                             <button
@@ -2229,8 +2229,8 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
 
                   {/* Common Mistakes */}
                   {ex.common_mistakes?.length ? (
-                    <div className="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-4 space-y-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+                    <div className="rounded-2xl border border-ctp-red/20 bg-ctp-red/5 p-4 space-y-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-ctp-red flex items-center gap-1.5">
                         <AlertTriangle size={14} /> Common Pitfalls for This Lab:
                       </span>
                       <ul className="space-y-1 list-disc pl-5 text-xs text-foreground/85">
@@ -2366,9 +2366,9 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
                     </div>
 
                     {isSolutionRevealed && (
-                      <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-4 sm:p-5 space-y-3">
+                      <div className="rounded-2xl border border-ctp-green/25 bg-ctp-green/5 p-4 sm:p-5 space-y-3">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                          <span className="font-bold text-ctp-green flex items-center gap-1.5">
                             <CheckCircle2 size={14} /> Reference Model Solution
                           </span>
                           <button
@@ -2492,8 +2492,8 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
                       ? "border-primary bg-primary text-primary-fg shadow-xs"
                       : hasAnswered
                       ? isCorrect
-                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        : "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                        ? "border-ctp-green/40 bg-ctp-green/10 text-ctp-green"
+                        : "border-ctp-red/40 bg-ctp-red/10 text-ctp-red"
                       : "border-border bg-card text-muted-fg hover:text-foreground"
                   }`}
                 >
@@ -2501,7 +2501,7 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
                   {hasAnswered && (
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
-                        isCorrect ? "bg-emerald-500" : "bg-rose-500"
+                        isCorrect ? "bg-ctp-green" : "bg-ctp-red"
                       }`}
                       aria-hidden="true"
                     />
@@ -2582,10 +2582,10 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
                     if (hasAnswered) {
                       if (isSelected) {
                         btnClass = isCorrect
-                          ? "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold ring-2 ring-emerald-500/30"
-                          : "border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300 font-bold ring-2 ring-rose-500/30";
+                          ? "border-ctp-green bg-ctp-green/10 text-ctp-green font-bold ring-2 ring-ctp-green/30"
+                          : "border-ctp-red bg-ctp-red/10 text-ctp-red font-bold ring-2 ring-ctp-red/30";
                       } else if (isTargetCorrect) {
-                        btnClass = "border-emerald-500/70 bg-emerald-500/5 text-emerald-700 dark:text-emerald-300 font-semibold";
+                        btnClass = "border-ctp-green/70 bg-ctp-green/5 text-ctp-green font-semibold";
                       } else {
                         btnClass = "border-border/50 bg-bg-subtle/20 text-muted-fg opacity-60";
                       }
@@ -2609,14 +2609,14 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
                         {hasAnswered && isSelected && (
                           <span className="shrink-0 mt-0.5">
                             {isCorrect ? (
-                              <CheckCircle2 size={16} className="text-emerald-500" />
+                              <CheckCircle2 size={16} className="text-ctp-green" />
                             ) : (
-                              <XCircle size={16} className="text-rose-500" />
+                              <XCircle size={16} className="text-ctp-red" />
                             )}
                           </span>
                         )}
                         {hasAnswered && !isSelected && isTargetCorrect && (
-                          <span className="shrink-0 mt-0.5 text-2xs font-bold text-emerald-600 dark:text-emerald-400">
+                          <span className="shrink-0 mt-0.5 text-2xs font-bold text-ctp-green">
                             (Correct Answer)
                           </span>
                         )}
@@ -2631,7 +2631,7 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
                     aria-live="polite"
                     className={`rounded-2xl border p-4 sm:p-5 space-y-2 transition-all ${
                       isCorrect
-                        ? "border-emerald-500/30 bg-emerald-500/5 text-emerald-800 dark:text-emerald-200"
+                        ? "border-ctp-green/30 bg-ctp-green/5 text-ctp-green"
                         : "border-primary/25 bg-primary/5 text-foreground"
                     }`}
                   >
@@ -2691,9 +2691,9 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Growth Mindset Banner */}
-        <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-sky-500 shrink-0" />
+        <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-ctp-sky shrink-0" />
             <span>Growth Mindset: Intuition Builds in Layers</span>
           </div>
           <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
@@ -2944,14 +2944,14 @@ export function FirstProgramView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-amber-500" />
+              <Zap size={13} className="text-ctp-yellow" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-emerald-500" />
+              <Clock size={13} className="text-ctp-green" />
               <span>~3 Minutes to Complete</span>
             </div>
             <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>

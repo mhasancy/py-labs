@@ -64,7 +64,7 @@ export default async function XpTrackerPage() {
             </Card>
 
             <Card className="p-4 flex items-center gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ctp-yellow/10 text-ctp-yellow">
                 <Award className="h-6 w-6" />
               </div>
               <div>
@@ -76,7 +76,7 @@ export default async function XpTrackerPage() {
             </Card>
 
             <Card className="p-4 flex items-center gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange-500/10 text-orange-500">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ctp-peach/10 text-ctp-peach">
                 <Flame className="h-6 w-6" />
               </div>
               <div>
@@ -192,7 +192,7 @@ export default async function XpTrackerPage() {
           <Card className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-border/40 pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-500">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-ctp-blue/10 text-ctp-blue">
                   <Clock className="h-4 w-4" />
                 </div>
                 <h3 className="font-semibold text-base">1. Reading & Study Timers</h3>
@@ -226,8 +226,8 @@ export default async function XpTrackerPage() {
                 <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+5 XP</Badge>
               </div>
 
-              <div className="flex items-center gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 p-2.5 text-2xs text-muted-fg">
-                <Info className="h-4 w-4 shrink-0 text-amber-500" />
+              <div className="flex items-center gap-2 rounded-lg border border-ctp-yellow/20 bg-ctp-yellow/5 p-2.5 text-2xs text-muted-fg">
+                <Info className="h-4 w-4 shrink-0 text-ctp-yellow" />
                 <span>
                   <strong className="text-fg">Anti-Abuse Rule:</strong> Timers automatically pause when you switch tabs, leave the window, or have multiple sessions open across devices.
                 </span>
@@ -239,7 +239,7 @@ export default async function XpTrackerPage() {
           <Card className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-border/40 pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-500">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-ctp-green/10 text-ctp-green">
                   <FileCode className="h-4 w-4" />
                 </div>
                 <h3 className="font-semibold text-base">2. Coding Practice & Exercises</h3>
@@ -293,7 +293,7 @@ export default async function XpTrackerPage() {
           <Card className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-border/40 pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500/10 text-purple-500">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-ctp-mauve/10 text-ctp-mauve">
                   <HelpCircle className="h-4 w-4" />
                 </div>
                 <h3 className="font-semibold text-base">3. Quizzes & Assessments</h3>
@@ -339,7 +339,7 @@ export default async function XpTrackerPage() {
           <Card className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-border/40 pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-500">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-ctp-sapphire/10 text-ctp-sapphire">
                   <UserCheck className="h-4 w-4" />
                 </div>
                 <h3 className="font-semibold text-base">4. Account Security & Identity</h3>
@@ -391,7 +391,7 @@ export default async function XpTrackerPage() {
         <Card className="p-5 space-y-4">
           <div className="flex items-center justify-between border-b border-border/40 pb-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-ctp-yellow/10 text-ctp-yellow">
                 <Compass className="h-4 w-4" />
               </div>
               <h3 className="font-semibold text-base">5. Exploration & One-Time Milestones</h3>

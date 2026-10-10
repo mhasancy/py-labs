@@ -262,7 +262,7 @@ export function FunctionArgumentsView({ lesson }: { lesson: LessonSummary }) {
 
         <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-muted-foreground">
           <div className="flex items-center gap-1.5">
-            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+            <CheckCircle2 className="h-4 w-4 text-ctp-green" />
             <span>
               Prerequisites: <strong>functions</strong>
             </span>
@@ -349,8 +349,8 @@ Call 4: configure(port=8080, host='10.0.0.1') => host='10.0.0.1', port=8080, ssl
 
             {mentalModelTab === "mutable-trap" && (
               <div className="space-y-3">
-                <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3">
-                  <span className="font-bold text-red-500">
+                <div className="rounded-lg border border-ctp-red/30 bg-ctp-red/10 p-3">
+                  <span className="font-bold text-ctp-red">
                     The Danger: def log(event, items=[])
                   </span>
                   <p className="mt-1 text-[11px] text-muted-foreground">
@@ -361,8 +361,8 @@ Call 4: configure(port=8080, host='10.0.0.1') => host='10.0.0.1', port=8080, ssl
                     share and mutate that exact same list in memory!
                   </p>
                 </div>
-                <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3">
-                  <span className="font-bold text-emerald-500">
+                <div className="rounded-lg border border-ctp-green/30 bg-ctp-green/10 p-3">
+                  <span className="font-bold text-ctp-green">
                     The Fix: def log(event, items=None)
                   </span>
                   <p className="mt-1 text-[11px] text-muted-foreground">
@@ -639,19 +639,19 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
                 <tr>
                   <td className="py-2.5 font-bold text-primary">Positional</td>
                   <td className="py-2.5">Index order in argument list</td>
-                  <td className="py-2.5 font-semibold text-emerald-500">
+                  <td className="py-2.5 font-semibold text-ctp-green">
                     fn(1, 2)
                   </td>
-                  <td className="py-2.5 text-amber-500">Strictly ordered</td>
+                  <td className="py-2.5 text-ctp-yellow">Strictly ordered</td>
                   <td className="py-2.5">Fastest CPU execution; concise</td>
                 </tr>
                 <tr>
                   <td className="py-2.5 font-bold text-primary">Keyword</td>
                   <td className="py-2.5">Parameter name lookup</td>
-                  <td className="py-2.5 font-semibold text-emerald-500">
+                  <td className="py-2.5 font-semibold text-ctp-green">
                     fn(b=2, a=1)
                   </td>
-                  <td className="py-2.5 text-emerald-500">Order-independent</td>
+                  <td className="py-2.5 text-ctp-green">Order-independent</td>
                   <td className="py-2.5">Self-documenting; safe refactoring</td>
                 </tr>
               </tbody>
@@ -671,30 +671,30 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
               </thead>
               <tbody className="divide-y divide-border/60 text-foreground">
                 <tr>
-                  <td className="py-2.5 font-bold text-red-500">
+                  <td className="py-2.5 font-bold text-ctp-red">
                     Mutable Default
                   </td>
                   <td className="py-2.5">
                     <code className="text-foreground">def f(x=[])</code>
                   </td>
                   <td className="py-2.5">Once at compile/definition</td>
-                  <td className="py-2.5 text-red-500">
+                  <td className="py-2.5 text-ctp-red">
                     Shared across all calls!
                   </td>
-                  <td className="py-2.5 text-red-500">Severe bug hazard</td>
+                  <td className="py-2.5 text-ctp-red">Severe bug hazard</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-emerald-500">
+                  <td className="py-2.5 font-bold text-ctp-green">
                     None Sentinel
                   </td>
                   <td className="py-2.5">
                     <code className="text-foreground">def f(x=None)</code>
                   </td>
                   <td className="py-2.5">Instantiated per invocation</td>
-                  <td className="py-2.5 text-emerald-500">
+                  <td className="py-2.5 text-ctp-green">
                     Independent per call
                   </td>
-                  <td className="py-2.5 text-emerald-500">Production idiomatic</td>
+                  <td className="py-2.5 text-ctp-green">Production idiomatic</td>
                 </tr>
               </tbody>
             </table>
@@ -715,7 +715,7 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
                 <tr>
                   <td className="py-2.5 font-bold text-primary">*args</td>
                   <td className="py-2.5">tuple</td>
-                  <td className="py-2.5 text-amber-500">Immutable</td>
+                  <td className="py-2.5 text-ctp-yellow">Immutable</td>
                   <td className="py-2.5">() (empty tuple)</td>
                   <td className="py-2.5">
                     Math operators, aggregation (sum, max)
@@ -724,7 +724,7 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
                 <tr>
                   <td className="py-2.5 font-bold text-primary">**kwargs</td>
                   <td className="py-2.5">dict</td>
-                  <td className="py-2.5 text-emerald-500">Mutable</td>
+                  <td className="py-2.5 text-ctp-green">Mutable</td>
                   <td className="py-2.5">&#123;&#125; (empty dict)</td>
                   <td className="py-2.5">
                     Config options, wrapper forwarding, ORMs
@@ -752,7 +752,7 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
                   </td>
                   <td className="py-2.5 font-bold text-foreground">/</td>
                   <td className="py-2.5">PEP 570 (Python 3.8)</td>
-                  <td className="py-2.5 text-amber-500">
+                  <td className="py-2.5 text-ctp-yellow">
                     Cannot use keyword names
                   </td>
                   <td className="py-2.5">
@@ -763,7 +763,7 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
                   <td className="py-2.5 font-bold text-primary">Keyword-Only</td>
                   <td className="py-2.5 font-bold text-foreground">*</td>
                   <td className="py-2.5">PEP 3102 (Python 3.0)</td>
-                  <td className="py-2.5 text-emerald-500">
+                  <td className="py-2.5 text-ctp-green">
                     Must use keyword names
                   </td>
                   <td className="py-2.5">
@@ -804,7 +804,7 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
                     <td className="py-2.5 font-bold text-primary">
                       {row.parameter_type}
                     </td>
-                    <td className="py-2.5 font-semibold text-emerald-500">
+                    <td className="py-2.5 font-semibold text-ctp-green">
                       {row.syntax}
                     </td>
                     <td className="py-2.5 text-muted-foreground">
@@ -943,7 +943,7 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
               className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
             >
               <div className="flex items-start gap-2">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-ctp-yellow" />
                 <h3 className="text-sm font-bold text-foreground">
                   {pitfall.name || pitfall.title}
                 </h3>
@@ -955,10 +955,10 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
 
               {pitfall.bad_code && (
                 <div className="space-y-1">
-                  <span className="font-mono text-[11px] font-bold text-red-500">
+                  <span className="font-mono text-[11px] font-bold text-ctp-red">
                     ❌ Anti-Pattern:
                   </span>
-                  <pre className="rounded bg-red-500/10 p-2.5 font-mono text-[11px] text-foreground border border-red-500/30 overflow-x-auto">
+                  <pre className="rounded bg-ctp-red/10 p-2.5 font-mono text-[11px] text-foreground border border-ctp-red/30 overflow-x-auto">
                     {pitfall.bad_code}
                   </pre>
                 </div>
@@ -966,10 +966,10 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
 
               {pitfall.good_code && (
                 <div className="space-y-1">
-                  <span className="font-mono text-[11px] font-bold text-emerald-500">
+                  <span className="font-mono text-[11px] font-bold text-ctp-green">
                     ✅ Idiomatic Solution:
                   </span>
-                  <pre className="rounded bg-emerald-500/10 p-2.5 font-mono text-[11px] text-foreground border border-emerald-500/30 overflow-x-auto">
+                  <pre className="rounded bg-ctp-green/10 p-2.5 font-mono text-[11px] text-foreground border border-ctp-green/30 overflow-x-auto">
                     {pitfall.good_code}
                   </pre>
                 </div>
@@ -1288,10 +1288,10 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
                     if (isAnswered) {
                       if (optIdx === quizItem.answer) {
                         optStyle =
-                          "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold";
+                          "border-ctp-green bg-ctp-green/10 text-ctp-green font-semibold";
                       } else if (optIdx === userChoice) {
                         optStyle =
-                          "border-red-500 bg-red-500/10 text-red-600 dark:text-red-400 font-semibold";
+                          "border-ctp-red bg-ctp-red/10 text-ctp-red font-semibold";
                       } else {
                         optStyle = "opacity-40 border-border/50";
                       }
@@ -1306,12 +1306,12 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
                       >
                         <span>{opt}</span>
                         {isAnswered && optIdx === quizItem.answer && (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-ctp-green" />
                         )}
                         {isAnswered &&
                           optIdx === userChoice &&
                           optIdx !== quizItem.answer && (
-                            <AlertTriangle className="h-4 w-4 shrink-0 text-red-500" />
+                            <AlertTriangle className="h-4 w-4 shrink-0 text-ctp-red" />
                           )}
                       </button>
                     );
@@ -1322,8 +1322,8 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
                   <div
                     className={`mt-2 rounded-lg p-3 text-xs leading-relaxed border ${
                       isCorrect
-                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                        : "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                        ? "border-ctp-green/30 bg-ctp-green/10 text-ctp-green"
+                        : "border-ctp-yellow/30 bg-ctp-yellow/10 text-ctp-yellow"
                     }`}
                   >
                     <strong>{isCorrect ? "Correct!" : "Explanation:"}</strong>{" "}
@@ -1373,7 +1373,7 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
 
                 {exercise.hint && (
                   <div className="flex items-start gap-2 rounded-lg bg-bg-subtle/80 p-3 text-xs text-muted-foreground border border-border/70">
-                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-ctp-yellow" />
                     <span>
                       <strong>Hint: </strong>
                       {exercise.hint}
@@ -1452,7 +1452,7 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
               className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
             >
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-red-500/20 font-mono text-xs font-bold text-red-500">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-ctp-red/20 font-mono text-xs font-bold text-ctp-red">
                   Case 0{idx + 1}
                 </span>
                 <h3 className="font-mono text-xs font-bold text-foreground">
@@ -1461,17 +1461,17 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-red-500">Symptom:</span>
+                <span className="font-bold text-ctp-red">Symptom:</span>
                 <p className="text-muted-foreground">{scenario.symptom}</p>
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-amber-500">Root Cause:</span>
+                <span className="font-bold text-ctp-yellow">Root Cause:</span>
                 <p className="text-muted-foreground">{scenario.cause}</p>
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-emerald-500">Resolution:</span>
+                <span className="font-bold text-ctp-green">Resolution:</span>
                 <p className="text-muted-foreground">{scenario.resolution}</p>
               </div>
             </div>
@@ -1496,7 +1496,7 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
           <div className="grid gap-2 sm:grid-cols-2">
             {bestPractices.map((bp: string, idx: number) => (
               <div key={idx} className="flex items-start gap-2 text-xs">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ctp-green" />
                 <span className="text-muted-foreground">{bp}</span>
               </div>
             ))}

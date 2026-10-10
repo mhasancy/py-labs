@@ -83,7 +83,9 @@ export function CodeRain({ className = "" }: { className?: string }) {
 
     window.addEventListener("resize", handleResize);
 
-    const isDark = () => document.documentElement.classList.contains("dark");
+    // Colours come from the theme palette, read per frame so a flavour switch applies live.
+    const rootStyle = getComputedStyle(document.documentElement);
+    const palette = (name: string) => rootStyle.getPropertyValue(`--ctp-${name}`).trim();
 
     let lastTime = 0;
     const fps = 18;
@@ -96,13 +98,14 @@ export function CodeRain({ className = "" }: { className?: string }) {
       if (delta < interval) return;
       lastTime = currentTime - (delta % interval);
 
-      const dark = isDark();
+      const green = palette("green");
+      const blue = palette("blue");
 
       // Translucent fade over previous frame
-      ctx.fillStyle = dark
-        ? "rgba(5, 5, 10, 0.16)"
-        : "rgba(248, 250, 252, 0.2)";
+      ctx.globalAlpha = 0.18;
+      ctx.fillStyle = palette("base");
       ctx.fillRect(0, 0, width, height);
+      ctx.globalAlpha = 1;
 
       ctx.font = `600 ${fontSize}px var(--font-mono, monospace)`;
 
@@ -121,8 +124,8 @@ export function CodeRain({ className = "" }: { className?: string }) {
 
         if (isNearMouse) {
           // Interactive Neon Spotlight mode
-          ctx.fillStyle = dark ? "#00ff88" : "#059669";
-          ctx.shadowColor = dark ? "rgba(0, 255, 136, 0.8)" : "rgba(5, 150, 105, 0.6)";
+          ctx.fillStyle = green;
+          ctx.shadowColor = green;
           ctx.shadowBlur = 10;
           ctx.fillText(char, x, y);
           ctx.shadowBlur = 0;
@@ -133,14 +136,14 @@ export function CodeRain({ className = "" }: { className?: string }) {
           // Regular stream rendering
           if (Math.random() > 0.85) {
             // Bright stream head
-            ctx.fillStyle = dark ? "#22d3ee" : "#0891b2";
+            ctx.fillStyle = blue;
           } else {
             // Fainter body
-            ctx.fillStyle = dark
-              ? "rgba(34, 211, 238, 0.55)"
-              : "rgba(8, 145, 178, 0.45)";
+            ctx.globalAlpha = 0.5;
+            ctx.fillStyle = blue;
           }
           ctx.fillText(char, x, y);
+          ctx.globalAlpha = 1;
 
           if (Math.random() > 0.3) {
             drops[i] += dropSpeeds[i];

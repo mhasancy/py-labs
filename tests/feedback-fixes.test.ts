@@ -141,18 +141,17 @@ describe("feedback fixes regression test suite", () => {
     // Text tokens are measured in accessibility-tokens.test.ts. This legacy
     // check retains editor styling coverage without treating a hex value as proof.
     expect(css).toContain(".cm-s-PyLabs .CodeMirror-linenumber");
-    expect(css).toContain("color: #475569;");
-    // CodeMirror comments boosted
-    expect(css).toContain("color: #2e6161;");
+    // Editor colours come from the Catppuccin palette (ADR 0001).
+    expect(css).toContain("color: var(--ctp-overlay1);");
+    expect(css).toContain("color: var(--ctp-overlay2);");
 
     const terminalFile = fs.readFileSync(
       path.resolve(__dirname, "../src/components/terminal-typing.tsx"),
       "utf-8",
     );
-    // Terminal comments boosted from text-slate-400 to text-slate-600
-    expect(terminalFile).toContain("text-slate-600 dark:text-zinc-400 italic");
-    // Terminal strings boosted from text-amber-600 to text-amber-700
-    expect(terminalFile).toContain("text-amber-700 dark:text-[#fde047]");
+    // Terminal tokens use theme palette classes.
+    expect(terminalFile).toContain("text-ctp-overlay2 italic");
+    expect(terminalFile).toContain("text-ctp-green");
 
     const accountFile = fs.readFileSync(
       path.resolve(__dirname, "../src/app/account/page.tsx"),
@@ -168,21 +167,14 @@ describe("feedback fixes regression test suite", () => {
       path.resolve(__dirname, "../src/app/globals.css"),
       "utf-8",
     );
-    // Dark mode border boosted to 0.14 for crisp card & input boundaries
-    expect(css).toContain("--border: rgba(255, 255, 255, 0.14);");
-    // Explicit dark mode input border token (0.20) for >3:1 non-text contrast
-    expect(css).toContain("--input: rgba(255, 255, 255, 0.20);");
+    // Borders are palette surfaces in both flavours; inputs get the stronger one.
+    expect(css).toContain("--border: var(--ctp-surface0);");
+    expect(css).toContain("--input: var(--ctp-surface1);");
 
     const searchTypewriterFile = fs.readFileSync(
       path.resolve(__dirname, "../src/components/search-typewriter.tsx"),
       "utf-8",
     );
-    // Elevated glass pill in dark mode
-    expect(searchTypewriterFile).toContain("dark:bg-white/[0.08]");
-    expect(searchTypewriterFile).toContain("dark:border-white/20");
-    // High contrast search icon & placeholder
-    expect(searchTypewriterFile).toContain("dark:text-zinc-300");
-    expect(searchTypewriterFile).toContain("dark:placeholder:text-zinc-400");
     // Keyboard shortcut affordance
     expect(searchTypewriterFile).toContain("<kbd");
 
@@ -193,15 +185,13 @@ describe("feedback fixes regression test suite", () => {
     // Recessed dark well and crisp borders on inputClass. The dark surface is
     // owned by the --input-bg token so it stays consistent across every input.
     expect(uiFile).toContain("bg-input-bg");
-    expect(css).toContain("--input-bg: #080812;");
-    expect(uiFile).toContain("dark:border-white/20");
-    expect(uiFile).toContain("dark:placeholder:text-zinc-400");
+    expect(css).toContain("--input-bg: var(--ctp-base);");
 
     const searchPageFile = fs.readFileSync(
       path.resolve(__dirname, "../src/app/search/page.tsx"),
       "utf-8",
     );
-    expect(searchPageFile).toContain("dark:text-zinc-300");
+    expect(searchPageFile).not.toContain("dark:text-zinc");
   });
 
   it("verifies user dropdown menu items have consistent icon and text colors", () => {

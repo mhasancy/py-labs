@@ -217,7 +217,7 @@ export function Field({
 }
 
 export const inputClass =
-  "h-10 w-full rounded-lg border border-border dark:border-white/20 bg-input-bg px-3 text-base md:text-sm outline-none placeholder:text-muted-fg/70 dark:placeholder:text-zinc-400 focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors";
+  "h-10 w-full rounded-lg border border-border bg-input-bg px-3 text-base md:text-sm outline-none placeholder:text-muted-fg/70 focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors";
 
 export function Input({
   className,
@@ -226,7 +226,7 @@ export function Input({
   return (
     <ShadInput
       className={cn(
-        "h-10 rounded-lg border-border dark:border-white/20 bg-input-bg placeholder:text-muted-fg/70 dark:placeholder:text-zinc-400",
+        "h-10 rounded-lg border-border bg-input-bg placeholder:text-muted-fg/70",
         className,
       )}
       {...rest}
@@ -290,7 +290,7 @@ export function Select({
         className={cn(
           "h-10 w-full rounded-lg border border-border bg-input-bg px-3 text-base text-fg shadow-none transition-colors md:text-sm",
           "data-[size=default]:h-10 data-[size=sm]:h-10",
-          "dark:border-white/20 dark:hover:bg-input-bg",
+          "dark:hover:bg-input-bg",
           "focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:outline-none",
           "data-[placeholder]:text-muted-fg/70",
           "[&_svg]:transition-transform [&_svg]:duration-200 data-[state=open]:[&_svg]:rotate-180",

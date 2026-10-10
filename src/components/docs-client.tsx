@@ -514,8 +514,8 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
                 </div>
 
                 <div className="grid sm:grid-cols-2 gap-2 text-xs">
-                  <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/20 bg-amber-500/5 p-2.5 text-muted-fg">
-                    <span className="font-bold text-amber-500 shrink-0 inline-flex items-center gap-1.5">
+                  <div className="flex items-start gap-2.5 rounded-lg border border-ctp-yellow/20 bg-ctp-yellow/5 p-2.5 text-muted-fg">
+                    <span className="font-bold text-ctp-yellow shrink-0 inline-flex items-center gap-1.5">
                       <Lightbulb size={14} className="shrink-0" />
                       Hint Penalty:
                     </span>
@@ -638,7 +638,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
               <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-2">
                 <div className="flex items-center justify-between border-b border-border/50 pb-2">
                   <span className="font-semibold text-fg flex items-center gap-1.5">
-                    <HelpCircle size={14} className="text-purple-500" /> Quizzes &amp; Final Exam
+                    <HelpCircle size={14} className="text-ctp-mauve" /> Quizzes &amp; Final Exam
                   </span>
                   <Badge tone="neutral" className="text-3xs">Assessments</Badge>
                 </div>
@@ -661,7 +661,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
               <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-2">
                 <div className="flex items-center justify-between border-b border-border/50 pb-2">
                   <span className="font-semibold text-fg flex items-center gap-1.5">
-                    <Code2 size={14} className="text-emerald-500" /> Coding &amp; Exercises
+                    <Code2 size={14} className="text-ctp-green" /> Coding &amp; Exercises
                   </span>
                   <Badge tone="neutral" className="text-3xs">Practical</Badge>
                 </div>
@@ -684,7 +684,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
               <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-2">
                 <div className="flex items-center justify-between border-b border-border/50 pb-2">
                   <span className="font-semibold text-fg flex items-center gap-1.5">
-                    <Trophy size={14} className="text-amber-500" /> Identity &amp; Discovery
+                    <Trophy size={14} className="text-ctp-yellow" /> Identity &amp; Discovery
                   </span>
                   <Badge tone="neutral" className="text-3xs">One-Time</Badge>
                 </div>

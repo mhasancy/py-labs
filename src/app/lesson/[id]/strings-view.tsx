@@ -185,7 +185,7 @@ export function StringsView({ lesson }: { lesson: LessonSummary }) {
             <Clock className="h-3.5 w-3.5" />
             15 MIN READ
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1 rounded-md border border-ctp-green/20 bg-ctp-green/10 px-2.5 py-1 font-mono text-xs font-semibold text-ctp-green">
             <Sparkles className="h-3.5 w-3.5" />
             5-10 XP PER LAB
           </span>
@@ -305,7 +305,7 @@ export function StringsView({ lesson }: { lesson: LessonSummary }) {
                   <tr>
                     <td className="py-2 font-semibold text-primary">Latin-1</td>
                     <td className="py-2">&lt; 256</td>
-                    <td className="py-2 text-emerald-600 dark:text-emerald-400 font-bold">1 byte</td>
+                    <td className="py-2 text-ctp-green font-bold">1 byte</td>
                     <td className="py-2 text-muted-foreground">ASCII, English, Western European</td>
                   </tr>
                   <tr>
@@ -317,13 +317,13 @@ export function StringsView({ lesson }: { lesson: LessonSummary }) {
                   <tr>
                     <td className="py-2 font-semibold text-primary">UCS-4</td>
                     <td className="py-2">&ge; 65,536</td>
-                    <td className="py-2 text-amber-600 dark:text-amber-400 font-bold">4 bytes</td>
+                    <td className="py-2 text-ctp-yellow font-bold">4 bytes</td>
                     <td className="py-2 text-muted-foreground">Emojis (🚀), historic scripts, math symbols</td>
                   </tr>
                   <tr>
-                    <td className="py-2 font-semibold text-emerald-600 dark:text-emerald-400">Indexing</td>
+                    <td className="py-2 font-semibold text-ctp-green">Indexing</td>
                     <td className="py-2">Any String</td>
-                    <td className="py-2 text-emerald-600 dark:text-emerald-400 font-bold">O(1)</td>
+                    <td className="py-2 text-ctp-green font-bold">O(1)</td>
                     <td className="py-2 text-muted-foreground">Uniform byte width guarantees direct offset math</td>
                   </tr>
                 </tbody>
@@ -339,7 +339,7 @@ export function StringsView({ lesson }: { lesson: LessonSummary }) {
           </h4>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="rounded-lg border border-border/80 bg-card p-3 shadow-2xs">
-              <span className="font-mono text-xs font-semibold text-rose-600 dark:text-rose-400">
+              <span className="font-mono text-xs font-semibold text-ctp-red">
                 Quadratic Loop Bottleneck (O(N²))
               </span>
               <pre className="mt-2 overflow-x-auto rounded bg-bg-subtle p-3 font-mono text-xs text-foreground">
@@ -351,7 +351,7 @@ for line in large_stream:
               </pre>
             </div>
             <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 shadow-2xs">
-              <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <span className="font-mono text-xs font-semibold text-ctp-green">
                 Production Standard List Join (O(N))
               </span>
               <pre className="mt-2 overflow-x-auto rounded bg-bg-subtle p-3 font-mono text-xs text-foreground">
@@ -592,8 +592,8 @@ Zero memory wasted on unused Unicode bitplanes.`}
               <tbody className="divide-y divide-border/60 text-foreground">
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Mutability</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400 font-bold">Immutable (cannot alter in-place)</td>
-                  <td className="py-2 text-amber-600 dark:text-amber-400 font-bold">Mutable (can replace items: chars[0] = &apos;x&apos;)</td>
+                  <td className="py-2 text-ctp-green font-bold">Immutable (cannot alter in-place)</td>
+                  <td className="py-2 text-ctp-yellow font-bold">Mutable (can replace items: chars[0] = &apos;x&apos;)</td>
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Memory Layout</td>
@@ -602,13 +602,13 @@ Zero memory wasted on unused Unicode bitplanes.`}
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Memory Overhead</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">Extremely compact (1 byte/char for ASCII)</td>
-                  <td className="py-2 text-rose-600 dark:text-rose-400">Huge (~50 bytes per character pointer + object)</td>
+                  <td className="py-2 text-ctp-green">Extremely compact (1 byte/char for ASCII)</td>
+                  <td className="py-2 text-ctp-red">Huge (~50 bytes per character pointer + object)</td>
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Dict Key Validity</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">Yes (hashable)</td>
-                  <td className="py-2 text-rose-600 dark:text-rose-400">No (TypeError: unhashable type: &apos;list&apos;)</td>
+                  <td className="py-2 text-ctp-green">Yes (hashable)</td>
+                  <td className="py-2 text-ctp-red">No (TypeError: unhashable type: &apos;list&apos;)</td>
                 </tr>
               </tbody>
             </table>
@@ -626,15 +626,15 @@ Zero memory wasted on unused Unicode bitplanes.`}
               </thead>
               <tbody className="divide-y divide-border/60 text-foreground">
                 <tr>
-                  <td className="py-2 font-bold text-emerald-600 dark:text-emerald-400">s.find(sub)</td>
+                  <td className="py-2 font-bold text-ctp-green">s.find(sub)</td>
                   <td className="py-2">Returns lowest index integer</td>
-                  <td className="py-2 text-amber-600 dark:text-amber-400 font-bold">Returns -1 (no exception)</td>
-                  <td className="py-2 text-rose-600 dark:text-rose-400">`if s.find(sub):` is buggy because -1 evaluates to True!</td>
+                  <td className="py-2 text-ctp-yellow font-bold">Returns -1 (no exception)</td>
+                  <td className="py-2 text-ctp-red">`if s.find(sub):` is buggy because -1 evaluates to True!</td>
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-primary">s.index(sub)</td>
                   <td className="py-2">Returns lowest index integer</td>
-                  <td className="py-2 text-rose-600 dark:text-rose-400 font-bold">Raises ValueError: substring not found</td>
+                  <td className="py-2 text-ctp-red font-bold">Raises ValueError: substring not found</td>
                   <td className="py-2 text-muted-foreground">Requires try/except or `in` check before calling</td>
                 </tr>
               </tbody>
@@ -653,16 +653,16 @@ Zero memory wasted on unused Unicode bitplanes.`}
               </thead>
               <tbody className="divide-y divide-border/60 text-foreground">
                 <tr>
-                  <td className="py-2 font-bold text-rose-600 dark:text-rose-400">Loop with += (s += chunk)</td>
-                  <td className="py-2 text-rose-600 dark:text-rose-400 font-bold">O(N²) Quadratic</td>
+                  <td className="py-2 font-bold text-ctp-red">Loop with += (s += chunk)</td>
+                  <td className="py-2 text-ctp-red font-bold">O(N²) Quadratic</td>
                   <td className="py-2">N separate malloc/free reallocations</td>
-                  <td className="py-2 text-rose-600 dark:text-rose-400">Severe seconds/minutes latency bottleneck</td>
+                  <td className="py-2 text-ctp-red">Severe seconds/minutes latency bottleneck</td>
                 </tr>
                 <tr>
-                  <td className="py-2 font-bold text-emerald-600 dark:text-emerald-400">List Append & join()</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400 font-bold">O(N) Linear</td>
+                  <td className="py-2 font-bold text-ctp-green">List Append & join()</td>
+                  <td className="py-2 text-ctp-green font-bold">O(N) Linear</td>
                   <td className="py-2">1 single destination buffer allocation</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">Sub-millisecond high-throughput execution</td>
+                  <td className="py-2 text-ctp-green">Sub-millisecond high-throughput execution</td>
                 </tr>
               </tbody>
             </table>
@@ -680,7 +680,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
               </thead>
               <tbody className="divide-y divide-border/60 text-foreground">
                 <tr>
-                  <td className="py-2 font-bold text-emerald-600 dark:text-emerald-400">Latin-1</td>
+                  <td className="py-2 font-bold text-ctp-green">Latin-1</td>
                   <td className="py-2">&lt; 256</td>
                   <td className="py-2 font-bold">1 Byte</td>
                   <td className="py-2 font-mono">&quot;Hello World&quot;</td>
@@ -692,7 +692,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
                   <td className="py-2 font-mono">&quot;Python 编程&quot;</td>
                 </tr>
                 <tr>
-                  <td className="py-2 font-bold text-amber-600 dark:text-amber-400">UCS-4</td>
+                  <td className="py-2 font-bold text-ctp-yellow">UCS-4</td>
                   <td className="py-2">&ge; 65,536</td>
                   <td className="py-2 font-bold">4 Bytes</td>
                   <td className="py-2 font-mono">&quot;Cloudflare 🚀&quot;</td>
@@ -762,7 +762,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
                     >
                       {copiedSnippetIndex === sandboxCategory ? (
                         <>
-                          <Check className="h-3 w-3 text-emerald-500" />
+                          <Check className="h-3 w-3 text-ctp-green" />
                           <span>Copied</span>
                         </>
                       ) : (
@@ -804,10 +804,10 @@ Zero memory wasted on unused Unicode bitplanes.`}
                   <span
                     className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
                       idx === 0
-                        ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                        ? "border border-ctp-green/30 bg-ctp-green/10 text-ctp-green"
                         : idx === 1
-                        ? "border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                        : "border border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                        ? "border border-ctp-yellow/30 bg-ctp-yellow/10 text-ctp-yellow"
+                        : "border border-ctp-red/30 bg-ctp-red/10 text-ctp-red"
                     }`}
                   >
                     {heading.tier?.label || ex.difficulty || `Tier ${idx + 1}`}
@@ -857,7 +857,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
       {/* 07: COMMON ANTI-PATTERNS & PITFALLS */}
       <section id="anti-patterns" className="space-y-6 pt-4">
         <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Bug className="h-5 w-5 text-rose-500" />
+          <Bug className="h-5 w-5 text-ctp-red" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             07 / Anti-Patterns & String Pitfalls
           </h2>
@@ -874,7 +874,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
               className="flex flex-col justify-between rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
             >
               <div className="space-y-2">
-                <div className="flex items-center gap-1.5 text-rose-600 dark:text-rose-400">
+                <div className="flex items-center gap-1.5 text-ctp-red">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
                   <h3 className="font-mono text-xs font-bold tracking-tight">
                     {pit.name}
@@ -887,8 +887,8 @@ Zero memory wasted on unused Unicode bitplanes.`}
               </div>
 
               <div className="space-y-2">
-                <div className="rounded-md border border-rose-500/30 bg-rose-500/5 p-2.5">
-                  <span className="font-mono text-[10px] font-bold uppercase text-rose-600 dark:text-rose-400">
+                <div className="rounded-md border border-ctp-red/30 bg-ctp-red/5 p-2.5">
+                  <span className="font-mono text-[10px] font-bold uppercase text-ctp-red">
                     Buggy Code
                   </span>
                   <pre className="mt-1 overflow-x-auto font-mono text-xs text-foreground">
@@ -896,8 +896,8 @@ Zero memory wasted on unused Unicode bitplanes.`}
                   </pre>
                 </div>
 
-                <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-2.5">
-                  <span className="font-mono text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400">
+                <div className="rounded-md border border-ctp-green/30 bg-ctp-green/5 p-2.5">
+                  <span className="font-mono text-[10px] font-bold uppercase text-ctp-green">
                     Defensive Fix
                   </span>
                   <pre className="mt-1 overflow-x-auto font-mono text-xs text-foreground">
@@ -1050,7 +1050,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
                   <span className="font-mono text-xs text-muted-foreground">
                     {ex.difficulty} • {ex.type}
                   </span>
-                  <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="rounded-md bg-ctp-green/10 px-2 py-0.5 font-mono text-xs font-semibold text-ctp-green">
                     +{ex.xp_reward || 5} XP
                   </span>
                 </div>
@@ -1072,8 +1072,8 @@ Zero memory wasted on unused Unicode bitplanes.`}
               )}
 
               {ex.hints && ex.hints.length > 0 && (
-                <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 space-y-1">
-                  <span className="font-mono text-xs font-bold text-amber-600 dark:text-amber-400 uppercase">
+                <div className="rounded-lg border border-ctp-yellow/20 bg-ctp-yellow/5 p-3 space-y-1">
+                  <span className="font-mono text-xs font-bold text-ctp-yellow uppercase">
                     Hints & Guardrails
                   </span>
                   <ul className="list-disc pl-4 text-xs text-muted-foreground space-y-0.5">
@@ -1113,8 +1113,8 @@ Zero memory wasted on unused Unicode bitplanes.`}
               </div>
 
               {revealedSolutions[idx] && (
-                <div className="space-y-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4">
-                  <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase">
+                <div className="space-y-3 rounded-lg border border-ctp-green/30 bg-ctp-green/5 p-4">
+                  <span className="font-mono text-xs font-bold text-ctp-green uppercase">
                     Verified Reference Solution
                   </span>
                   <pre className="overflow-x-auto rounded bg-card p-3 font-mono text-xs text-foreground border border-border/80">
@@ -1204,7 +1204,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
       {/* 12: KEY TAKEAWAYS & ARCHITECTURAL MENTAL MODELS */}
       <section id="takeaways-glossary" className="space-y-6 pt-4">
         <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+          <CheckCircle2 className="h-5 w-5 text-ctp-green" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             12 / Key Takeaways & Core Invariants
           </h2>
@@ -1216,7 +1216,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
               key={idx}
               className="flex items-start gap-3 rounded-lg border border-border/80 bg-card p-4 shadow-2xs"
             >
-              <div className="mt-0.5 rounded-full bg-emerald-500/10 p-1 text-emerald-600 dark:text-emerald-400 shrink-0">
+              <div className="mt-0.5 rounded-full bg-ctp-green/10 p-1 text-ctp-green shrink-0">
                 <Check className="h-3.5 w-3.5" />
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
@@ -1237,7 +1237,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
       {/* 13: KNOWLEDGE CHECK (INTERACTIVE QUIZ) */}
       <section id="quiz-booster" className="space-y-6 pt-4">
         <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Zap className="h-5 w-5 text-amber-500" />
+          <Zap className="h-5 w-5 text-ctp-yellow" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             13 / Knowledge Check: Quiz Booster
           </h2>
@@ -1266,7 +1266,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
                   {isSubmitted && (
                     <span
                       className={`font-mono text-xs font-bold ${
-                        isCorrect ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
+                        isCorrect ? "text-ctp-green" : "text-ctp-red"
                       }`}
                     >
                       {isCorrect ? "✓ Correct (+10 XP)" : "✗ Incorrect"}
@@ -1290,9 +1290,9 @@ Zero memory wasted on unused Unicode bitplanes.`}
 
                     if (isSubmitted) {
                       if (optIdx === q.answer) {
-                        optStyle = "border-emerald-500/50 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold";
+                        optStyle = "border-ctp-green/50 bg-ctp-green/10 text-ctp-green font-bold";
                       } else if (isSelected) {
-                        optStyle = "border-rose-500/50 bg-rose-500/10 text-rose-600 dark:text-rose-400";
+                        optStyle = "border-ctp-red/50 bg-ctp-red/10 text-ctp-red";
                       }
                     } else if (isSelected) {
                       optStyle = "border-primary bg-primary/10 text-primary font-semibold";

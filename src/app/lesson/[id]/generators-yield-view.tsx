@@ -200,13 +200,13 @@ export function GeneratorsYieldView({ lesson }: { lesson: LessonSummary }) {
       label: "Bi-Directional .send()",
       code: "next(calc)          # prime to first yield\ncalc.send(10.0)      # inject a value, get next yield back",
       desc: "A generator must be primed with next() before .send() can push a value into the paused yield expression — the generator becomes a two-way channel.",
-      cls: "border-cyan-500/60 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300",
+      cls: "border-ctp-sapphire/60 bg-ctp-sapphire/15 text-ctp-sapphire",
     },
     close: {
       label: "Lifecycle Teardown",
       code: "stream.close()\n# raises GeneratorExit at the suspension point\n# finally: block still runs for cleanup",
       desc: "close() raises GeneratorExit inside the generator, guaranteeing finally blocks run so resources like sockets or files are always released.",
-      cls: "border-rose-500/60 bg-rose-500/15 text-rose-600 dark:text-rose-300",
+      cls: "border-ctp-red/60 bg-ctp-red/15 text-ctp-red",
     },
   };
 
@@ -223,7 +223,7 @@ export function GeneratorsYieldView({ lesson }: { lesson: LessonSummary }) {
     communication: {
       label: "Bi-directional flow",
       icon: GitBranch,
-      color: "text-cyan-600 dark:text-cyan-400",
+      color: "text-ctp-sapphire",
       items: [
         { sig: "val = yield expr", desc: "Yields expr to the caller and pauses, later resuming with whatever value the caller sends in." },
         { sig: "gen.send(value)", desc: "Resumes the generator, injecting value as the result of the paused yield expression." },
@@ -233,7 +233,7 @@ export function GeneratorsYieldView({ lesson }: { lesson: LessonSummary }) {
     lifecycle: {
       label: "Lifecycle control",
       icon: Sliders,
-      color: "text-violet-600 dark:text-violet-400",
+      color: "text-ctp-mauve",
       items: [
         { sig: "gen.close()", desc: "Raises GeneratorExit at the suspension point so finally blocks can clean up resources." },
         { sig: "gen.throw(Exc, val)", desc: "Injects an exception at the suspension point, letting the generator handle recoverable errors internally." },
@@ -300,14 +300,14 @@ export function GeneratorsYieldView({ lesson }: { lesson: LessonSummary }) {
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Intermediate</div>
             <div className="text-xs text-muted-fg mt-0.5">Builds on Iterator Protocol</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
@@ -466,34 +466,34 @@ export function GeneratorsYieldView({ lesson }: { lesson: LessonSummary }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-cyan-500 dark:text-cyan-400">yield</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">yield</span>
                 <Badge tone="primary" className="text-3xs">Suspend</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Pauses execution, returns a value to the caller, and freezes the frame until resumed.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-amber-500 dark:text-amber-400">.send(value)</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">.send(value)</span>
                 <Badge tone="warn" className="text-3xs">Inject</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Resumes the generator and injects value as the result of the paused yield expression.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-violet-500 dark:text-violet-400">yield from</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">yield from</span>
                 <Badge tone="neutral" className="text-3xs">Delegate</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Forwards iteration and the send/throw/close channel directly to a subgenerator.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-emerald-500 dark:text-emerald-400">.close()</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">.close()</span>
                 <Badge tone="good" className="text-3xs">Teardown</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -1012,9 +1012,9 @@ export function GeneratorsYieldView({ lesson }: { lesson: LessonSummary }) {
           <Badge tone="primary" className="text-xs font-mono">FAQ &amp; References</Badge>
         </div>
 
-        <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-sky-500 shrink-0" />
+        <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-ctp-sky shrink-0" />
             <span>Growth Mindset: Trace One Generator by Hand, Every Time</span>
           </div>
           <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
@@ -1167,14 +1167,14 @@ export function GeneratorsYieldView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-amber-500" />
+              <Zap size={13} className="text-ctp-yellow" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-emerald-500" />
+              <Clock size={13} className="text-ctp-green" />
               <span>~3 Minutes to Complete</span>
             </div>
             <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>

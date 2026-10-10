@@ -224,40 +224,40 @@ export function PathlibFilesView({ lesson }: { lesson: LessonSummary }) {
       value: "database_2026.tar",
       desc: "The final component minus only the last suffix — compound extensions like .tar.gz keep .tar in the stem.",
       color: "cyan",
-      activeCls: "border-cyan-500/60 bg-cyan-500/15 ring-2 ring-cyan-500/25 text-cyan-600 dark:text-cyan-300",
-      pillCls: "border-cyan-500/30 bg-cyan-500/5 text-cyan-600 dark:text-cyan-300",
+      activeCls: "border-ctp-sapphire/60 bg-ctp-sapphire/15 ring-2 ring-ctp-sapphire/25 text-ctp-sapphire",
+      pillCls: "border-ctp-sapphire/30 bg-ctp-sapphire/5 text-ctp-sapphire",
     },
     suffix: {
       label: ".suffix",
       value: ".gz",
       desc: "Only the last extension with its leading period. Use .suffixes for the full chain.",
       color: "amber",
-      activeCls: "border-amber-500/60 bg-amber-500/15 ring-2 ring-amber-500/25 text-amber-600 dark:text-amber-300",
-      pillCls: "border-amber-500/30 bg-amber-500/5 text-amber-600 dark:text-amber-300",
+      activeCls: "border-ctp-yellow/60 bg-ctp-yellow/15 ring-2 ring-ctp-yellow/25 text-ctp-yellow",
+      pillCls: "border-ctp-yellow/30 bg-ctp-yellow/5 text-ctp-yellow",
     },
     suffixes: {
       label: ".suffixes",
       value: "['.tar', '.gz']",
       desc: "A list of every extension for multi-stage archive names.",
       color: "violet",
-      activeCls: "border-violet-500/60 bg-violet-500/15 ring-2 ring-violet-500/25 text-violet-600 dark:text-violet-300",
-      pillCls: "border-violet-500/30 bg-violet-500/5 text-violet-600 dark:text-violet-300",
+      activeCls: "border-ctp-mauve/60 bg-ctp-mauve/15 ring-2 ring-ctp-mauve/25 text-ctp-mauve",
+      pillCls: "border-ctp-mauve/30 bg-ctp-mauve/5 text-ctp-mauve",
     },
     parent: {
       label: ".parent",
       value: "var/backups",
       desc: "A new Path object representing the immediate containing directory.",
       color: "emerald",
-      activeCls: "border-emerald-500/60 bg-emerald-500/15 ring-2 ring-emerald-500/25 text-emerald-600 dark:text-emerald-300",
-      pillCls: "border-emerald-500/30 bg-emerald-500/5 text-emerald-600 dark:text-emerald-300",
+      activeCls: "border-ctp-green/60 bg-ctp-green/15 ring-2 ring-ctp-green/25 text-ctp-green",
+      pillCls: "border-ctp-green/30 bg-ctp-green/5 text-ctp-green",
     },
     parts: {
       label: ".parts",
       value: "('var', 'backups', 'database_2026.tar.gz')",
       desc: "A tuple of every individual path segment, safe across Windows and POSIX separators.",
       color: "rose",
-      activeCls: "border-rose-500/60 bg-rose-500/15 ring-2 ring-rose-500/25 text-rose-600 dark:text-rose-300",
-      pillCls: "border-rose-500/30 bg-rose-500/5 text-rose-600 dark:text-rose-300",
+      activeCls: "border-ctp-red/60 bg-ctp-red/15 ring-2 ring-ctp-red/25 text-ctp-red",
+      pillCls: "border-ctp-red/30 bg-ctp-red/5 text-ctp-red",
     },
   };
 
@@ -277,7 +277,7 @@ export function PathlibFilesView({ lesson }: { lesson: LessonSummary }) {
     dir: {
       label: "Directory Management",
       icon: FolderTree,
-      color: "text-cyan-600 dark:text-cyan-400",
+      color: "text-ctp-sapphire",
       items: [
         { sig: "path.exists()", desc: "True if the path points to an existing file, directory, or symlink." },
         { sig: "path.is_file() / path.is_dir()", desc: "Distinguish between files and folders." },
@@ -289,7 +289,7 @@ export function PathlibFilesView({ lesson }: { lesson: LessonSummary }) {
     search: {
       label: "Traversal & Search",
       icon: MapPin,
-      color: "text-violet-600 dark:text-violet-400",
+      color: "text-ctp-mauve",
       items: [
         { sig: "path.iterdir()", desc: "Yields Path objects for every entry in the directory (non-recursive)." },
         { sig: "path.glob(pattern)", desc: "Matches files/directories against a wildcard pattern like '*.py'." },
@@ -358,14 +358,14 @@ export function PathlibFilesView({ lesson }: { lesson: LessonSummary }) {
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Intermediate</div>
             <div className="text-xs text-muted-fg mt-0.5">Builds on file-handling</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
@@ -516,34 +516,34 @@ export function PathlibFilesView({ lesson }: { lesson: LessonSummary }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-cyan-500 dark:text-cyan-400">Path Object</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">Path Object</span>
                 <Badge tone="primary" className="text-3xs">pathlib.Path</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 An object-oriented, cross-platform representation of a filesystem route.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-amber-500 dark:text-amber-400">Canonical Path</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">Canonical Path</span>
                 <Badge tone="warn" className="text-3xs">resolve()</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 The absolute path with all symlinks resolved and {renderCodePills("`..`")}/{renderCodePills("`.`")} segments eliminated.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-violet-500 dark:text-violet-400">Glob Pattern</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">Glob Pattern</span>
                 <Badge tone="neutral" className="text-3xs">Wildcard</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 A wildcard expression like {renderCodePills("`*.py`")} used to filter matching files.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-emerald-500 dark:text-emerald-400">Idempotent Create</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">Idempotent Create</span>
                 <Badge tone="good" className="text-3xs">mkdir</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -1146,8 +1146,8 @@ export function PathlibFilesView({ lesson }: { lesson: LessonSummary }) {
                       ? "border-primary bg-primary text-primary-fg shadow-xs"
                       : hasAnswered
                       ? isCorrect
-                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        : "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                        ? "border-ctp-green/40 bg-ctp-green/10 text-ctp-green"
+                        : "border-ctp-red/40 bg-ctp-red/10 text-ctp-red"
                       : "border-border bg-card text-muted-fg hover:text-foreground"
                   }`}
                 >
@@ -1174,10 +1174,10 @@ export function PathlibFilesView({ lesson }: { lesson: LessonSummary }) {
                     if (hasAnswered) {
                       if (isSelected) {
                         btnClass = isCorrect
-                          ? "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold ring-2 ring-emerald-500/30"
-                          : "border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300 font-bold ring-2 ring-rose-500/30";
+                          ? "border-ctp-green bg-ctp-green/10 text-ctp-green font-bold ring-2 ring-ctp-green/30"
+                          : "border-ctp-red bg-ctp-red/10 text-ctp-red font-bold ring-2 ring-ctp-red/30";
                       } else if (isTargetCorrect) {
-                        btnClass = "border-emerald-500/70 bg-emerald-500/5 text-emerald-700 dark:text-emerald-300 font-semibold";
+                        btnClass = "border-ctp-green/70 bg-ctp-green/5 text-ctp-green font-semibold";
                       } else {
                         btnClass = "border-border/50 bg-bg-subtle/20 text-muted-fg opacity-60";
                       }
@@ -1200,7 +1200,7 @@ export function PathlibFilesView({ lesson }: { lesson: LessonSummary }) {
                   })}
                 </div>
                 {hasAnswered && (
-                  <div className={`rounded-2xl border p-4 sm:p-5 space-y-2 ${isCorrect ? "border-emerald-500/30 bg-emerald-500/5" : "border-primary/25 bg-primary/5"}`}>
+                  <div className={`rounded-2xl border p-4 sm:p-5 space-y-2 ${isCorrect ? "border-ctp-green/30 bg-ctp-green/5" : "border-primary/25 bg-primary/5"}`}>
                     <p className="text-xs sm:text-sm leading-relaxed">{renderCodePills(currentQ.explain)}</p>
                   </div>
                 )}
@@ -1243,9 +1243,9 @@ export function PathlibFilesView({ lesson }: { lesson: LessonSummary }) {
           <Badge tone="primary" className="text-xs font-mono">FAQ &amp; References</Badge>
         </div>
 
-        <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-sky-500 shrink-0" />
+        <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-ctp-sky shrink-0" />
             <span>Growth Mindset: Path Fluency Builds Fast</span>
           </div>
           <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
@@ -1423,14 +1423,14 @@ export function PathlibFilesView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-amber-500" />
+              <Zap size={13} className="text-ctp-yellow" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-emerald-500" />
+              <Clock size={13} className="text-ctp-green" />
               <span>~3 Minutes to Complete</span>
             </div>
             <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>

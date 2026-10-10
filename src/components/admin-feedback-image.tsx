@@ -35,7 +35,7 @@ export function AdminFeedbackImage({
           alt={alt}
           className="max-h-40 w-full rounded object-contain transition-transform group-hover:scale-[1.02]"
         />
-        <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
+        <div className="absolute inset-0 flex items-center justify-center bg-code-bg opacity-0 transition-opacity group-hover:opacity-100">
           <span className="flex items-center gap-1.5 rounded-md bg-card/90 px-2.5 py-1 text-xs font-medium text-fg shadow">
             <Maximize2 size={13} /> View full image
           </span>

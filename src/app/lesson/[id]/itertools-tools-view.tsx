@@ -200,13 +200,13 @@ export function ItertoolsToolsView({ lesson }: { lesson: LessonSummary }) {
       label: "Lazy Slicing & Chaining",
       code: "page = list(itertools.islice(stream, 0, 5))\nflat = list(itertools.chain.from_iterable(batches))",
       desc: "islice slices any forward-only iterator with O(1) memory, no copy. chain.from_iterable flattens nested batches lazily, one item at a time.",
-      cls: "border-cyan-500/60 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300",
+      cls: "border-ctp-sapphire/60 bg-ctp-sapphire/15 text-ctp-sapphire",
     },
     combinatoric: {
       label: "Combinatoric Generators",
       code: "itertools.product(ranks, suits)          # Cartesian product\nitertools.permutations([1,2,3], 2)        # order matters\nitertools.combinations([1,2,3], 2)        # order ignored",
       desc: "product, permutations, and combinations replace hand-written nested loops and recursive algorithms with fast, correct C-level iterators.",
-      cls: "border-rose-500/60 bg-rose-500/15 text-rose-600 dark:text-rose-300",
+      cls: "border-ctp-red/60 bg-ctp-red/15 text-ctp-red",
     },
   };
 
@@ -224,7 +224,7 @@ export function ItertoolsToolsView({ lesson }: { lesson: LessonSummary }) {
     lazy: {
       label: "Lazy slicing & filtering",
       icon: GitBranch,
-      color: "text-cyan-600 dark:text-cyan-400",
+      color: "text-ctp-sapphire",
       items: [
         { sig: "islice(iterable, [start,] stop[, step])", desc: "Lazily slices any iterator with O(1) memory overhead, no copy." },
         { sig: "chain.from_iterable(iterables)", desc: "Flattens a stream of nested iterables without star-unpacking." },
@@ -235,7 +235,7 @@ export function ItertoolsToolsView({ lesson }: { lesson: LessonSummary }) {
     combinatoric: {
       label: "Combinatoric generators",
       icon: Sliders,
-      color: "text-violet-600 dark:text-violet-400",
+      color: "text-ctp-mauve",
       items: [
         { sig: "product(*iterables)", desc: "Cartesian product, equivalent to nested for loops." },
         { sig: "permutations(p, r)", desc: "All order-sensitive r-length arrangements: n! / (n-r)!." },
@@ -303,14 +303,14 @@ export function ItertoolsToolsView({ lesson }: { lesson: LessonSummary }) {
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Intermediate</div>
             <div className="text-xs text-muted-fg mt-0.5">Builds on Generators &amp; yield</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
@@ -473,34 +473,34 @@ export function ItertoolsToolsView({ lesson }: { lesson: LessonSummary }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-cyan-500 dark:text-cyan-400">count / cycle / repeat</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">count / cycle / repeat</span>
                 <Badge tone="primary" className="text-3xs">Infinite</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Unbounded generators; always pair with islice or an explicit break.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-amber-500 dark:text-amber-400">islice</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">islice</span>
                 <Badge tone="warn" className="text-3xs">O(1) Memory</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Slices any forward-only iterator lazily, without copying it into a list first.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-violet-500 dark:text-violet-400">groupby</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">groupby</span>
                 <Badge tone="neutral" className="text-3xs">Sorted Input</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Aggregates only consecutive matching keys — sort first, or matches split apart.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-emerald-500 dark:text-emerald-400">product / permutations</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">product / permutations</span>
                 <Badge tone="good" className="text-3xs">Combinatoric</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -1019,9 +1019,9 @@ export function ItertoolsToolsView({ lesson }: { lesson: LessonSummary }) {
           <Badge tone="primary" className="text-xs font-mono">FAQ &amp; References</Badge>
         </div>
 
-        <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-sky-500 shrink-0" />
+        <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-ctp-sky shrink-0" />
             <span>Growth Mindset: Bound Every Infinite Iterator First</span>
           </div>
           <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
@@ -1174,14 +1174,14 @@ export function ItertoolsToolsView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-amber-500" />
+              <Zap size={13} className="text-ctp-yellow" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-emerald-500" />
+              <Clock size={13} className="text-ctp-green" />
               <span>~3 Minutes to Complete</span>
             </div>
             <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>

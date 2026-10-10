@@ -69,26 +69,27 @@ const BUILTINS = new Set([
   "abs",
 ]);
 
+// Token colours follow the Catppuccin style guide, as the CodeMirror theme does.
 function highlightPythonLine(line: string) {
   const tokens: { text: string; color: string }[] = [];
   let remaining = line;
 
   while (remaining.length > 0) {
     if (remaining.startsWith("#")) {
-      tokens.push({ text: remaining, color: "text-slate-600 dark:text-zinc-400 italic" });
+      tokens.push({ text: remaining, color: "text-ctp-overlay2 italic" });
       break;
     }
 
     const strMatch = remaining.match(/^(?:f)?(["'])(?:(?=(\\?))\2.)*?\1/);
     if (strMatch) {
-      tokens.push({ text: strMatch[0], color: "text-amber-700 dark:text-[#fde047]" });
+      tokens.push({ text: strMatch[0], color: "text-ctp-green" });
       remaining = remaining.slice(strMatch[0].length);
       continue;
     }
 
     const numMatch = remaining.match(/^\b\d+(?:\.\d+)?\b/);
     if (numMatch) {
-      tokens.push({ text: numMatch[0], color: "text-purple-600 dark:text-[#c084fc]" });
+      tokens.push({ text: numMatch[0], color: "text-ctp-peach" });
       remaining = remaining.slice(numMatch[0].length);
       continue;
     }
@@ -97,11 +98,11 @@ function highlightPythonLine(line: string) {
     if (wordMatch) {
       const word = wordMatch[0];
       if (KEYWORDS.has(word)) {
-        tokens.push({ text: word, color: "text-rose-600 dark:text-[#f43f5e] font-semibold" });
+        tokens.push({ text: word, color: "text-ctp-mauve font-semibold" });
       } else if (BUILTINS.has(word)) {
-        tokens.push({ text: word, color: "text-cyan-700 dark:text-[#38bdf8] font-medium" });
+        tokens.push({ text: word, color: "text-ctp-red font-medium" });
       } else {
-        tokens.push({ text: word, color: "text-slate-800 dark:text-zinc-100" });
+        tokens.push({ text: word, color: "text-fg" });
       }
       remaining = remaining.slice(word.length);
       continue;
@@ -113,13 +114,13 @@ function highlightPythonLine(line: string) {
       const isOp = /^[=+\-*/%<>!&|^~:]+$/.test(char.trim());
       tokens.push({
         text: char,
-        color: isOp ? "text-rose-600 dark:text-[#f43f5e]" : "text-slate-700 dark:text-zinc-300",
+        color: isOp ? "text-ctp-sky" : "text-fg",
       });
       remaining = remaining.slice(char.length);
       continue;
     }
 
-    tokens.push({ text: remaining[0], color: "text-slate-800 dark:text-zinc-100" });
+    tokens.push({ text: remaining[0], color: "text-fg" });
     remaining = remaining.slice(1);
   }
 
@@ -204,16 +205,16 @@ export function TerminalTyping() {
 
   return (
     <div
-      className="terminal-window w-full h-full min-h-[260px] flex flex-col overflow-hidden rounded-2xl border border-border bg-terminal-bg text-left shadow-xl shadow-slate-900/5 dark:shadow-2xl transition-all hover:border-primary/40 card-glow-top"
+      className="terminal-window w-full h-full min-h-[260px] flex flex-col overflow-hidden rounded-2xl border border-border bg-terminal-bg text-left shadow-xl shadow-scrim/5 dark:shadow-2xl transition-all hover:border-primary/40 card-glow-top"
       aria-label="Interactive Python terminal simulation"
       role="presentation"
     >
       {/* Terminal Title Bar */}
       <div className="terminal-titlebar flex shrink-0 items-center justify-between gap-3 border-b border-border bg-bg-subtle px-4 py-2.5 sm:px-5">
         <div className="flex items-center gap-2 shrink-0">
-          <span className="h-3 w-3 rounded-full bg-[#ff5f56]" />
-          <span className="h-3 w-3 rounded-full bg-[#ffbd2e]" />
-          <span className="h-3 w-3 rounded-full bg-[#27c93f]" />
+          <span className="h-3 w-3 rounded-full bg-ctp-red" />
+          <span className="h-3 w-3 rounded-full bg-ctp-yellow" />
+          <span className="h-3 w-3 rounded-full bg-ctp-green" />
           <span className="ml-1.5 font-mono text-xs text-muted-fg tracking-tight font-medium whitespace-nowrap">
             python3.14 --interactive
           </span>
@@ -254,12 +255,12 @@ export function TerminalTyping() {
         {output ? (
           <div className="mt-3 rounded-xl border border-primary/25 bg-primary/10 px-4 py-2.5 font-mono text-xs text-primary shadow-inner">
             <div className="flex items-center gap-2">
-              <span className="select-none text-slate-600 dark:text-muted-fg font-bold">⇒</span>
+              <span className="select-none text-muted-fg dark:text-muted-fg font-bold">⇒</span>
               <span className="font-semibold">{output}</span>
             </div>
           </div>
         ) : (
-          <div className="mt-3 flex items-center justify-between text-2xs text-slate-600 dark:text-muted-fg select-none font-mono">
+          <div className="mt-3 flex items-center justify-between text-2xs text-muted-fg dark:text-muted-fg select-none font-mono">
             <span># Instant CPython 3.14</span>
             <span>WebAssembly Engine</span>
           </div>

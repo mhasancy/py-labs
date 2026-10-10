@@ -200,13 +200,13 @@ export function RegexAdvancedView({ lesson }: { lesson: LessonSummary }) {
       label: "Streaming with finditer()",
       code: "for m in re.finditer(r\"cpu=(?P<usage>\\d+\\.\\d+)%\", blob):\n    print(m.group(\"usage\"), m.span())",
       desc: "finditer() returns an iterator of Match objects rather than materializing a full list — each Match retains exact span and group data, evaluated lazily.",
-      cls: "border-cyan-500/60 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300",
+      cls: "border-ctp-sapphire/60 bg-ctp-sapphire/15 text-ctp-sapphire",
     },
     sub: {
       label: "re.sub() with Callables",
       code: 're.sub(r"secret_\\d+", "[REDACTED]", log)\nre.sub(pattern, lambda m: transform(m), text)  # dynamic',
       desc: "re.sub() accepts either a template string with backreferences (\\g<1>) or a callable invoked per-match — enabling dynamic masking, hashing, or unit conversion.",
-      cls: "border-rose-500/60 bg-rose-500/15 text-rose-600 dark:text-rose-300",
+      cls: "border-ctp-red/60 bg-ctp-red/15 text-ctp-red",
     },
   };
 
@@ -223,7 +223,7 @@ export function RegexAdvancedView({ lesson }: { lesson: LessonSummary }) {
     streaming: {
       label: "Extraction & streaming",
       icon: GitBranch,
-      color: "text-cyan-600 dark:text-cyan-400",
+      color: "text-ctp-sapphire",
       items: [
         { sig: "re.findall(pattern, string)", desc: "Materializes every match as a list in memory." },
         { sig: "re.finditer(pattern, string)", desc: "Lazily streams Match objects, preserving span and group metadata." },
@@ -232,7 +232,7 @@ export function RegexAdvancedView({ lesson }: { lesson: LessonSummary }) {
     transform: {
       label: "Substitution & readability",
       icon: Sliders,
-      color: "text-violet-600 dark:text-violet-400",
+      color: "text-ctp-mauve",
       items: [
         { sig: "re.sub(pattern, repl, string)", desc: "repl may be a template string with \\g<1> backreferences, or a callable." },
         { sig: "re.VERBOSE (re.X)", desc: "Ignores unescaped whitespace and allows inline # comments for readable patterns." },
@@ -299,14 +299,14 @@ export function RegexAdvancedView({ lesson }: { lesson: LessonSummary }) {
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Intermediate</div>
             <div className="text-xs text-muted-fg mt-0.5">Builds on Regex Fundamentals</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
@@ -459,34 +459,34 @@ export function RegexAdvancedView({ lesson }: { lesson: LessonSummary }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-cyan-500 dark:text-cyan-400">(?P&lt;name&gt;...)</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">(?P&lt;name&gt;...)</span>
                 <Badge tone="primary" className="text-3xs">Named Groups</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Captures a group and lets you retrieve it by name instead of numeric index.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-amber-500 dark:text-amber-400">groupdict()</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">groupdict()</span>
                 <Badge tone="warn" className="text-3xs">Extraction</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Converts all named capture groups from a match into a standard Python dict.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-violet-500 dark:text-violet-400">re.finditer()</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">re.finditer()</span>
                 <Badge tone="neutral" className="text-3xs">Streaming</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Lazily streams Match objects one at a time, saving memory on large texts.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-emerald-500 dark:text-emerald-400">re.sub()</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">re.sub()</span>
                 <Badge tone="good" className="text-3xs">Substitution</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -1005,9 +1005,9 @@ export function RegexAdvancedView({ lesson }: { lesson: LessonSummary }) {
           <Badge tone="primary" className="text-xs font-mono">FAQ &amp; References</Badge>
         </div>
 
-        <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-sky-500 shrink-0" />
+        <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-ctp-sky shrink-0" />
             <span>Growth Mindset: Name Every Group You Plan to Reuse</span>
           </div>
           <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
@@ -1160,14 +1160,14 @@ export function RegexAdvancedView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-amber-500" />
+              <Zap size={13} className="text-ctp-yellow" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-emerald-500" />
+              <Clock size={13} className="text-ctp-green" />
               <span>~3 Minutes to Complete</span>
             </div>
             <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>

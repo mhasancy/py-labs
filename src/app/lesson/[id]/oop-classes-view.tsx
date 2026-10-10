@@ -201,13 +201,13 @@ export function OopClassesView({ lesson }: { lesson: LessonSummary }) {
       label: "2. Check type(obj).__dict__",
       code: "type(pool1).__dict__['driver']\n# -> 'asyncpg'",
       desc: "Not found on the instance? Python checks the object's own class next — this is where shared class attributes and methods live.",
-      cls: "border-amber-500/60 bg-amber-500/15 text-amber-600 dark:text-amber-300",
+      cls: "border-ctp-yellow/60 bg-ctp-yellow/15 text-ctp-yellow",
     },
     mro: {
       label: "3. Walk the MRO (parent classes)",
       code: "type(pool1).__mro__\n# -> (DatabasePool, object)",
       desc: "Still not found? Python walks the Method Resolution Order — each parent class in turn — until it either finds the attribute or raises AttributeError.",
-      cls: "border-violet-500/60 bg-violet-500/15 text-violet-600 dark:text-violet-300",
+      cls: "border-ctp-mauve/60 bg-ctp-mauve/15 text-ctp-mauve",
     },
   };
 
@@ -224,7 +224,7 @@ export function OopClassesView({ lesson }: { lesson: LessonSummary }) {
     class: {
       label: "Class attributes",
       icon: Layers,
-      color: "text-cyan-600 dark:text-cyan-400",
+      color: "text-ctp-sapphire",
       items: [
         { sig: 'driver = "asyncpg"  # in class body', desc: "Shared by every instance of the class unless an instance attribute of the same name shadows it." },
       ],
@@ -232,7 +232,7 @@ export function OopClassesView({ lesson }: { lesson: LessonSummary }) {
     dynamic: {
       label: "Dynamic access",
       icon: GitBranch,
-      color: "text-violet-600 dark:text-violet-400",
+      color: "text-ctp-mauve",
       items: [
         { sig: "getattr(obj, name, default)", desc: "Safe dynamic read — returns default instead of raising AttributeError if the name is missing." },
         { sig: "setattr(obj, name, val)", desc: "Dynamic assignment — equivalent to obj.name = val, useful when the attribute name is a runtime string." },
@@ -299,14 +299,14 @@ export function OopClassesView({ lesson }: { lesson: LessonSummary }) {
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Beginner</div>
             <div className="text-xs text-muted-fg mt-0.5">Opens Module 09</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
@@ -461,34 +461,34 @@ export function OopClassesView({ lesson }: { lesson: LessonSummary }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-cyan-500 dark:text-cyan-400">type</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">type</span>
                 <Badge tone="primary" className="text-3xs">Metaclass</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Every class is an instance of {renderCodePills("`type`")} — {renderCodePills("`type(MyClass)`")} returns {renderCodePills("`<class 'type'>`")}.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-amber-500 dark:text-amber-400">__dict__</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">__dict__</span>
                 <Badge tone="warn" className="text-3xs">Namespace</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Both instances and classes carry their own {renderCodePills("`__dict__`")} — the actual namespace attribute lookup searches.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-violet-500 dark:text-violet-400">isinstance()</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">isinstance()</span>
                 <Badge tone="neutral" className="text-3xs">Check</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Confirms an object belongs to a class (or any of its parents) without depending on how it was constructed.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-emerald-500 dark:text-emerald-400">@property</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">@property</span>
                 <Badge tone="good" className="text-3xs">Computed</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -1007,9 +1007,9 @@ export function OopClassesView({ lesson }: { lesson: LessonSummary }) {
           <Badge tone="primary" className="text-xs font-mono">FAQ &amp; References</Badge>
         </div>
 
-        <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-sky-500 shrink-0" />
+        <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-ctp-sky shrink-0" />
             <span>Growth Mindset: OOP Clicks Once You Build a Few Classes</span>
           </div>
           <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
@@ -1162,14 +1162,14 @@ export function OopClassesView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-amber-500" />
+              <Zap size={13} className="text-ctp-yellow" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-emerald-500" />
+              <Clock size={13} className="text-ctp-green" />
               <span>~3 Minutes to Complete</span>
             </div>
             <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>

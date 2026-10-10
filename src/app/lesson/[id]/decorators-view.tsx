@@ -131,10 +131,10 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
               <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
                 Module 06 — Functional Python
               </span>
-              <span className="rounded-md bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <span className="rounded-md bg-ctp-green/10 px-2.5 py-1 text-xs font-semibold text-ctp-green">
                 Lesson 04
               </span>
-              <span className="rounded-md bg-purple-500/10 px-2.5 py-1 text-xs font-semibold text-purple-600 dark:text-purple-400">
+              <span className="rounded-md bg-ctp-mauve/10 px-2.5 py-1 text-xs font-semibold text-ctp-mauve">
                 {(lessonData as any).difficulty || "Intermediate / Advanced"}
               </span>
             </div>
@@ -148,7 +148,7 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
               {lesson.minutes || lessonData.readingTime} min study
             </span>
             <span className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 shadow-xs">
-              <Sparkle className="size-4 text-emerald-500" />
+              <Sparkle className="size-4 text-ctp-green" />
               17 Deep Sections
             </span>
           </div>
@@ -177,13 +177,13 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border/80 bg-background/50 p-4">
-            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ctp-green">
               <CheckCircle2 className="size-4" /> Core Mastery Goals
             </h2>
             <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
               {lessonData.learningObjectives.slice(0, 3).map((obj, i) => (
                 <li key={i} className="flex items-start gap-1.5">
-                  <span className="text-emerald-500 font-bold">•</span>
+                  <span className="text-ctp-green font-bold">•</span>
                   <span>{obj}</span>
                 </li>
               ))}
@@ -257,7 +257,7 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
             <div className="rounded-lg bg-background p-3 border border-border">
               <span className="text-muted-foreground font-sans text-[10px]"># Exact Desugared Equivalent:</span>
               <div>def task(): pass</div>
-              <div className="text-emerald-600 dark:text-emerald-400 font-bold">task = announce(task)</div>
+              <div className="text-ctp-green font-bold">task = announce(task)</div>
             </div>
           </div>
         </div>
@@ -310,7 +310,7 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
           <div className="rounded-xl border border-border bg-card p-4 space-y-1">
-            <div className="text-xs font-bold text-emerald-500 font-mono">return result</div>
+            <div className="text-xs font-bold text-ctp-green font-mono">return result</div>
             <p className="text-xs text-muted-foreground">
               Never swallow the return value! Always store and return what <code>func()</code> produces.
             </p>
@@ -341,8 +341,8 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
           </p>
         </div>
 
-        <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-xs text-muted-foreground space-y-1">
-          <div className="flex items-center gap-1.5 font-bold text-emerald-600 dark:text-emerald-400 text-sm">
+        <div className="rounded-xl border border-ctp-green/20 bg-ctp-green/5 p-4 text-xs text-muted-foreground space-y-1">
+          <div className="flex items-center gap-1.5 font-bold text-ctp-green text-sm">
             <CheckCircle2 className="size-4" /> The @functools.wraps Fix:
           </div>
           <p>
@@ -378,8 +378,8 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-4 space-y-2">
-            <span className="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
+          <div className="rounded-xl border border-ctp-blue/20 bg-ctp-blue/5 p-4 space-y-2">
+            <span className="text-xs font-bold text-ctp-blue uppercase tracking-wider">
               1. Definition Phase (Bottom-Up)
             </span>
             <p className="text-xs text-muted-foreground">
@@ -391,8 +391,8 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
-          <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 space-y-2">
-            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+          <div className="rounded-xl border border-ctp-green/20 bg-ctp-green/5 p-4 space-y-2">
+            <span className="text-xs font-bold text-ctp-green uppercase tracking-wider">
               2. Call Phase (Top-Down)
             </span>
             <p className="text-xs text-muted-foreground">
@@ -512,17 +512,17 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
                 1. Call invoked: {stackOrderTop === "logger" ? "@logger wrapper" : "@timer wrapper"} begins
               </div>
 
-              <div className="rounded-lg border border-purple-500/40 bg-purple-500/10 p-2 text-purple-600 dark:text-purple-400 pl-4">
+              <div className="rounded-lg border border-ctp-mauve/40 bg-ctp-mauve/10 p-2 text-ctp-mauve pl-4">
                 2. Calls next wrapper: {stackOrderTop === "logger" ? "@timer wrapper" : "@logger wrapper"} begins
               </div>
 
               {enableBold && (
-                <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-amber-600 dark:text-amber-400 pl-6">
+                <div className="rounded-lg border border-ctp-yellow/40 bg-ctp-yellow/10 p-2 text-ctp-yellow pl-6">
                   3. Calls @bold_html wrapper
                 </div>
               )}
 
-              <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400 pl-8 font-bold">
+              <div className="rounded-lg border border-ctp-green/40 bg-ctp-green/10 p-2 text-ctp-green pl-8 font-bold">
                 {enableBold ? "4" : "3"}. Core Target Function: calculate_total() executes
               </div>
 
@@ -565,14 +565,14 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
               Accepts custom parameters (e.g. <code>repeat(3)</code>) and returns the actual decorator callable.
             </p>
           </div>
-          <div className="rounded-xl border border-purple-500/40 bg-purple-500/5 p-4 space-y-1">
-            <div className="text-xs font-bold text-purple-600 dark:text-purple-400 font-mono">Tier 2: Decorator(func)</div>
+          <div className="rounded-xl border border-ctp-mauve/40 bg-ctp-mauve/5 p-4 space-y-1">
+            <div className="text-xs font-bold text-ctp-mauve font-mono">Tier 2: Decorator(func)</div>
             <p className="text-xs text-muted-foreground">
               Receives the target function to decorate, applying <code>@functools.wraps(func)</code>.
             </p>
           </div>
-          <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/5 p-4 space-y-1">
-            <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">Tier 3: Wrapper(*args)</div>
+          <div className="rounded-xl border border-ctp-green/40 bg-ctp-green/5 p-4 space-y-1">
+            <div className="text-xs font-bold text-ctp-green font-mono">Tier 3: Wrapper(*args)</div>
             <p className="text-xs text-muted-foreground">
               Intercepts calls at runtime, using both <code>config</code> and <code>func</code> from outer closure scopes.
             </p>
@@ -647,7 +647,7 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
               @audit_log(tag=&quot;{tagPrefix}&quot;, times={repeatCount})
             </div>
             <div>def process_event(event_id): ...</div>
-            <div className="border-t border-border pt-2 text-[11px] text-emerald-600 dark:text-emerald-400 space-y-0.5">
+            <div className="border-t border-border pt-2 text-[11px] text-ctp-green space-y-0.5">
               {Array.from({ length: repeatCount }).map((_, i) => (
                 <div key={i}>[{tagPrefix}] Run #{i + 1}: Event #9921 recorded.</div>
               ))}
@@ -800,7 +800,7 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
                 className="rounded-2xl border border-border bg-card p-5 md:p-6 shadow-xs space-y-4"
               >
                 <div className="flex items-center gap-2 border-b border-border/60 pb-3">
-                  <Bug className="size-4 text-red-500" />
+                  <Bug className="size-4 text-ctp-red" />
                   {tier && (
                     <span className={tier.className}>{tier.label}</span>
                   )}
@@ -811,10 +811,10 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <span className="text-xs font-bold text-red-600 dark:text-red-400 flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-ctp-red flex items-center gap-1.5">
                       <AlertTriangle className="size-3.5" /> Buggy Pattern
                     </span>
-                    <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-3 font-mono text-xs text-red-600 dark:text-red-400">
+                    <div className="rounded-lg border border-ctp-red/20 bg-ctp-red/5 p-3 font-mono text-xs text-ctp-red">
                       <pre className="whitespace-pre-wrap">{pitfall.buggy_code}</pre>
                     </div>
                     <div className="text-[11px] text-muted-foreground">
@@ -823,10 +823,10 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
                   </div>
 
                   <div className="space-y-2">
-                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-ctp-green flex items-center gap-1.5">
                       <CheckCircle2 className="size-3.5" /> Correct Production Fix
                     </span>
-                    <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 font-mono text-xs text-emerald-600 dark:text-emerald-400">
+                    <div className="rounded-lg border border-ctp-green/20 bg-ctp-green/5 p-3 font-mono text-xs text-ctp-green">
                       <pre className="whitespace-pre-wrap">{pitfall.how_to_fix}</pre>
                     </div>
                     <div className="text-[11px] text-muted-foreground">
@@ -934,9 +934,9 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
                     let optStyle = "border-border bg-card hover:bg-muted/50 text-foreground";
                     if (isAnswered) {
                       if (optIdx === qItem.answer) {
-                        optStyle = "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-semibold";
+                        optStyle = "border-ctp-green bg-ctp-green/10 text-ctp-green font-semibold";
                       } else if (isCurrentSelected) {
-                        optStyle = "border-red-500 bg-red-500/10 text-red-700 dark:text-red-300";
+                        optStyle = "border-ctp-red bg-ctp-red/10 text-ctp-red";
                       }
                     }
 
@@ -952,7 +952,7 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
                       >
                         <span>{opt}</span>
                         {isAnswered && optIdx === qItem.answer && (
-                          <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
+                          <CheckCircle2 className="size-4 shrink-0 text-ctp-green" />
                         )}
                       </button>
                     );
@@ -962,8 +962,8 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
                 {showExplanation && (
                   <div className={`mt-3 rounded-lg border p-3 text-xs leading-relaxed ${
                     isCorrect
-                      ? "border-emerald-500/30 bg-emerald-500/5 text-emerald-800 dark:text-emerald-200"
-                      : "border-red-500/30 bg-red-500/5 text-red-800 dark:text-red-200"
+                      ? "border-ctp-green/30 bg-ctp-green/5 text-ctp-green"
+                      : "border-ctp-red/30 bg-ctp-red/5 text-ctp-red"
                   }`}>
                     <div className="font-bold mb-1">
                       {isCorrect ? "✓ Correct!" : "✗ Incorrect"}
@@ -1026,7 +1026,7 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
                 }
                 className={`flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-all ${focusRing}`}
               >
-                <Lightbulb className="size-3.5 text-amber-500" />
+                <Lightbulb className="size-3.5 text-ctp-yellow" />
                 {revealedHints[99] ? "Hide Hints" : "View Hints"}
               </button>
 
@@ -1041,17 +1041,17 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
                 className={`flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-all ${focusRing}`}
               >
                 {revealedSolutions[99] ? (
-                  <EyeOff className="size-3.5 text-red-500" />
+                  <EyeOff className="size-3.5 text-ctp-red" />
                 ) : (
-                  <Eye className="size-3.5 text-emerald-500" />
+                  <Eye className="size-3.5 text-ctp-green" />
                 )}
                 {revealedSolutions[99] ? "Hide Solution" : "Reveal Solution"}
               </button>
             </div>
 
             {revealedHints[99] && (
-              <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-xs space-y-1 text-muted-foreground">
-                <span className="font-bold text-amber-600 dark:text-amber-400">Hints:</span>
+              <div className="rounded-xl border border-ctp-yellow/20 bg-ctp-yellow/5 p-4 text-xs space-y-1 text-muted-foreground">
+                <span className="font-bold text-ctp-yellow">Hints:</span>
                 <ul className="list-disc pl-4 space-y-1">
                   {lessonData.exercise.hints.map((hint, hIdx) => (
                     <li key={hIdx}>{hint}</li>
@@ -1061,8 +1061,8 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
             )}
 
             {revealedSolutions[99] && (
-              <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 space-y-2">
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              <div className="rounded-xl border border-ctp-green/20 bg-ctp-green/5 p-4 space-y-2">
+                <span className="text-xs font-bold text-ctp-green">
                   Model Solution:
                 </span>
                 <div className="font-mono text-xs text-foreground bg-background p-3 rounded-lg border border-border">
@@ -1100,7 +1100,7 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-1.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-ctp-green">
               Definition Overhead
             </span>
             <div className="font-mono text-lg font-bold text-foreground">O(1) Once</div>
@@ -1110,7 +1110,7 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-1.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-ctp-mauve">
               LRU Cache Optimization
             </span>
             <div className="font-mono text-lg font-bold text-foreground">O(1) Lookup</div>
@@ -1146,7 +1146,7 @@ export function DecoratorsView({ lesson }: { lesson: LessonSummary }) {
               key={idx}
               className="flex items-start gap-2.5 rounded-xl border border-border/80 bg-background/50 p-3.5 text-xs text-muted-foreground"
             >
-              <CheckCircle2 className="size-4 shrink-0 text-emerald-500 mt-0.5" />
+              <CheckCircle2 className="size-4 shrink-0 text-ctp-green mt-0.5" />
               <span>{takeaway}</span>
             </div>
           ))}

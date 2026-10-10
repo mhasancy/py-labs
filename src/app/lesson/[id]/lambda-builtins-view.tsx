@@ -285,16 +285,16 @@ export function LambdaBuiltinsView({ lesson }: { lesson: LessonSummary }) {
                   <div className="text-xs font-semibold uppercase text-primary">sorted(..., key)</div>
                   <div className="text-xs text-muted-fg">Priority steering wheel</div>
                 </div>
-                <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-center">
-                  <div className="text-xs font-semibold uppercase text-emerald-400">map(fn, it)</div>
+                <div className="rounded-lg border border-ctp-green/20 bg-ctp-green/5 p-3 text-center">
+                  <div className="text-xs font-semibold uppercase text-ctp-green">map(fn, it)</div>
                   <div className="text-xs text-muted-fg">Transformation stream</div>
                 </div>
-                <div className="rounded-lg border border-blue-500/20 bg-blue-500/5 p-3 text-center">
-                  <div className="text-xs font-semibold uppercase text-blue-400">filter(fn, it)</div>
+                <div className="rounded-lg border border-ctp-blue/20 bg-ctp-blue/5 p-3 text-center">
+                  <div className="text-xs font-semibold uppercase text-ctp-blue">filter(fn, it)</div>
                   <div className="text-xs text-muted-fg">Predicate sieve</div>
                 </div>
-                <div className="rounded-lg border border-purple-500/20 bg-purple-500/5 p-3 text-center">
-                  <div className="text-xs font-semibold uppercase text-purple-400">zip / any / all</div>
+                <div className="rounded-lg border border-ctp-mauve/20 bg-ctp-mauve/5 p-3 text-center">
+                  <div className="text-xs font-semibold uppercase text-ctp-mauve">zip / any / all</div>
                   <div className="text-xs text-muted-fg">Declarative orchestration</div>
                 </div>
               </div>
@@ -325,7 +325,7 @@ export function LambdaBuiltinsView({ lesson }: { lesson: LessonSummary }) {
                 Expression Only
               </span>
             </div>
-            <pre className="mt-3 overflow-x-auto rounded-lg bg-black/40 p-3 font-mono text-xs text-fg">
+            <pre className="mt-3 overflow-x-auto rounded-lg bg-code-bg p-3 font-mono text-xs text-fg">
               {`# Syntax: lambda [params]: expression
 double = lambda x: x * 2
 
@@ -340,14 +340,14 @@ def double(x):
 
           <div className="rounded-xl border border-border/80 bg-muted/10 p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+              <span className="text-xs font-bold uppercase tracking-wider text-ctp-green">
                 Multiple Arguments &amp; Defaults
               </span>
-              <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
+              <span className="rounded bg-ctp-green/10 px-2 py-0.5 text-[10px] font-medium text-ctp-green">
                 Full Parameter Signature
               </span>
             </div>
-            <pre className="mt-3 overflow-x-auto rounded-lg bg-black/40 p-3 font-mono text-xs text-fg">
+            <pre className="mt-3 overflow-x-auto rounded-lg bg-code-bg p-3 font-mono text-xs text-fg">
               {`# Multiple parameters and default arguments:
 calc_total = lambda price, tax=0.08: round(price * (1 + tax), 2)
 
@@ -382,19 +382,19 @@ print(calc_total(100, 0.15))   # 115.0`}
               </p>
             </div>
             <div className="rounded-lg border border-border/60 bg-bg p-3.5 space-y-1.5">
-              <div className="text-xs font-semibold text-blue-400">2. TimSort &amp; Schwartzian Transform</div>
+              <div className="text-xs font-semibold text-ctp-blue">2. TimSort &amp; Schwartzian Transform</div>
               <p className="text-xs text-muted-fg">
                 <code>sorted(it, key=fn)</code> evaluates the key function exactly ONCE per item into an internal C array of <code>(key, item)</code> pairs. Pairwise comparisons run in native C without repeated Python call overhead.
               </p>
             </div>
             <div className="rounded-lg border border-border/60 bg-bg p-3.5 space-y-1.5">
-              <div className="text-xs font-semibold text-emerald-400">3. O(1) Memory Lazy Iterators</div>
+              <div className="text-xs font-semibold text-ctp-green">3. O(1) Memory Lazy Iterators</div>
               <p className="text-xs text-muted-fg">
                 <code>map()</code> and <code>filter()</code> return <code>PyMap_Type</code> and <code>PyFilter_Type</code> iterators. They allocate zero intermediate lists, yielding items on demand via <code>__next__()</code>.
               </p>
             </div>
             <div className="rounded-lg border border-border/60 bg-bg p-3.5 space-y-1.5">
-              <div className="text-xs font-semibold text-purple-400">4. Short-Circuiting Bytecode</div>
+              <div className="text-xs font-semibold text-ctp-mauve">4. Short-Circuiting Bytecode</div>
               <p className="text-xs text-muted-fg">
                 <code>all()</code> stops iterating immediately at the first falsy element; <code>any()</code> halts immediately at the first truthy element, preventing wasted downstream computations.
               </p>
@@ -428,35 +428,35 @@ print(calc_total(100, 0.15))   # 115.0`}
                 <td className="p-3 font-sans font-medium text-fg">sorted()</td>
                 <td className="p-3">sorted(it, key=fn, reverse=bool)</td>
                 <td className="p-3 text-primary">Eager (new list)</td>
-                <td className="p-3 text-amber-400">O(N) new list</td>
+                <td className="p-3 text-ctp-yellow">O(N) new list</td>
                 <td className="p-3 font-sans text-muted-fg">Stable TimSort with Schwartzian key transform</td>
               </tr>
               <tr className="hover:bg-muted/10">
                 <td className="p-3 font-sans font-medium text-fg">map()</td>
                 <td className="p-3">map(fn, *iterables)</td>
-                <td className="p-3 text-emerald-400">Lazy (iterator)</td>
-                <td className="p-3 text-emerald-400 font-bold">O(1) auxiliary</td>
+                <td className="p-3 text-ctp-green">Lazy (iterator)</td>
+                <td className="p-3 text-ctp-green font-bold">O(1) auxiliary</td>
                 <td className="p-3 font-sans text-muted-fg">Stream element transformation</td>
               </tr>
               <tr className="hover:bg-muted/10">
                 <td className="p-3 font-sans font-medium text-fg">filter()</td>
                 <td className="p-3">filter(pred, iterable)</td>
-                <td className="p-3 text-emerald-400">Lazy (iterator)</td>
-                <td className="p-3 text-emerald-400 font-bold">O(1) auxiliary</td>
+                <td className="p-3 text-ctp-green">Lazy (iterator)</td>
+                <td className="p-3 text-ctp-green font-bold">O(1) auxiliary</td>
                 <td className="p-3 font-sans text-muted-fg">Predicate screening (keeps truthy elements)</td>
               </tr>
               <tr className="hover:bg-muted/10">
                 <td className="p-3 font-sans font-medium text-fg">zip()</td>
                 <td className="p-3">zip(*iterables, strict=False)</td>
-                <td className="p-3 text-emerald-400">Lazy (iterator)</td>
-                <td className="p-3 text-emerald-400 font-bold">O(1) auxiliary</td>
+                <td className="p-3 text-ctp-green">Lazy (iterator)</td>
+                <td className="p-3 text-ctp-green font-bold">O(1) auxiliary</td>
                 <td className="p-3 font-sans text-muted-fg">Parallel tuple pairing; strict length check</td>
               </tr>
               <tr className="hover:bg-muted/10">
                 <td className="p-3 font-sans font-medium text-fg">all() / any()</td>
                 <td className="p-3">all(it) / any(it)</td>
-                <td className="p-3 text-blue-400">Eager / Short-circuit</td>
-                <td className="p-3 text-emerald-400 font-bold">O(1)</td>
+                <td className="p-3 text-ctp-blue">Eager / Short-circuit</td>
+                <td className="p-3 text-ctp-green font-bold">O(1)</td>
                 <td className="p-3 font-sans text-muted-fg">Universal truth / existential validation</td>
               </tr>
             </tbody>
@@ -491,7 +491,7 @@ print(calc_total(100, 0.15))   # 115.0`}
                   <strong>Evaluation: </strong> {row.evaluation}
                 </div>
               </div>
-              <div className="font-mono text-xs text-muted-fg bg-black/30 px-3 py-1.5 rounded-lg border border-border/50">
+              <div className="font-mono text-xs text-muted-fg bg-code-bg px-3 py-1.5 rounded-lg border border-border/50">
                 <code>{row.example}</code>
               </div>
             </div>
@@ -613,7 +613,7 @@ print(calc_total(100, 0.15))   # 115.0`}
           </div>
 
           {/* Telemetry Output Board */}
-          <div className="rounded-xl border border-border/70 bg-black/40 p-4 space-y-3 font-mono text-xs">
+          <div className="rounded-xl border border-border/70 bg-code-bg p-4 space-y-3 font-mono text-xs">
             <div className="text-primary font-bold border-b border-border/50 pb-2">
               Formula: {sandboxResult.expr}
             </div>
@@ -624,11 +624,11 @@ print(calc_total(100, 0.15))   # 115.0`}
               </div>
               <div>
                 <span className="text-muted-fg">Evaluated Output: </span>
-                <span className="text-emerald-400 font-bold">{sandboxResult.result}</span>
+                <span className="text-ctp-green font-bold">{sandboxResult.result}</span>
               </div>
               <div>
                 <span className="text-muted-fg">fn.__name__: </span>
-                <span className="text-amber-300">{sandboxResult.fnName}</span>
+                <span className="text-ctp-yellow">{sandboxResult.fnName}</span>
               </div>
               <div>
                 <span className="text-muted-fg">callable(fn): </span>
@@ -671,7 +671,7 @@ print(calc_total(100, 0.15))   # 115.0`}
           </div>
 
           {/* Pipeline Card */}
-          <div className="rounded-xl border border-border/70 bg-black/40 p-4 space-y-3 font-mono text-xs">
+          <div className="rounded-xl border border-border/70 bg-code-bg p-4 space-y-3 font-mono text-xs">
             <div className="text-primary font-bold border-b border-border/50 pb-2">
               {currentPipe.title}
             </div>
@@ -682,15 +682,15 @@ print(calc_total(100, 0.15))   # 115.0`}
               </div>
               <div>
                 <span className="text-muted-fg">Engine Mechanism: </span>
-                <span className="text-blue-300">{currentPipe.action}</span>
+                <span className="text-ctp-blue">{currentPipe.action}</span>
               </div>
               <div>
                 <span className="text-muted-fg">Result: </span>
-                <span className="text-emerald-400 font-bold">{currentPipe.output}</span>
+                <span className="text-ctp-green font-bold">{currentPipe.output}</span>
               </div>
               <div>
                 <span className="text-muted-fg">Mode: </span>
-                <span className="text-amber-300">{currentPipe.type}</span>
+                <span className="text-ctp-yellow">{currentPipe.type}</span>
               </div>
             </div>
           </div>
@@ -700,7 +700,7 @@ print(calc_total(100, 0.15))   # 115.0`}
       {/* 09 / Anti-Patterns */}
       <section id="anti-patterns" className="space-y-6">
         <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <AlertTriangle className="text-amber-400" size={20} />
+          <AlertTriangle className="text-ctp-yellow" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-fg">
             09 / Common Anti-Patterns &amp; Pitfalls
           </h2>
@@ -710,9 +710,9 @@ print(calc_total(100, 0.15))   # 115.0`}
           {pitfalls.map((pitfall: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-3 rounded-2xl border border-amber-500/20 bg-amber-500/5 p-5"
+              className="space-y-3 rounded-2xl border border-ctp-yellow/20 bg-ctp-yellow/5 p-5"
             >
-              <div className="flex items-center gap-2 text-amber-400 font-semibold text-sm">
+              <div className="flex items-center gap-2 text-ctp-yellow font-semibold text-sm">
                 <Bug size={16} />
                 <span>{pitfall.name || pitfall.title}</span>
               </div>
@@ -721,18 +721,18 @@ print(calc_total(100, 0.15))   # 115.0`}
               </p>
               <div className="space-y-2">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-red-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-ctp-red">
                     Flawed Implementation
                   </span>
-                  <pre className="mt-1 overflow-x-auto rounded-lg bg-black/40 p-2.5 font-mono text-[11px] text-red-300">
+                  <pre className="mt-1 overflow-x-auto rounded-lg bg-code-bg p-2.5 font-mono text-[11px] text-ctp-red">
                     {pitfall.bad_code}
                   </pre>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-ctp-green">
                     Correct Pattern
                   </span>
-                  <pre className="mt-1 overflow-x-auto rounded-lg bg-black/40 p-2.5 font-mono text-[11px] text-emerald-300">
+                  <pre className="mt-1 overflow-x-auto rounded-lg bg-code-bg p-2.5 font-mono text-[11px] text-ctp-green">
                     {pitfall.good_code}
                   </pre>
                 </div>
@@ -759,11 +759,11 @@ print(calc_total(100, 0.15))   # 115.0`}
             >
               <div className="font-semibold text-sm text-fg">{ec.case}</div>
               <p className="text-xs text-muted-fg leading-relaxed">{ec.behavior}</p>
-              <pre className="overflow-x-auto rounded-lg bg-black/40 p-2.5 font-mono text-[11px] text-fg">
+              <pre className="overflow-x-auto rounded-lg bg-code-bg p-2.5 font-mono text-[11px] text-fg">
                 {ec.example}
               </pre>
               {ec.output && (
-                <div className="text-[11px] text-muted-fg font-mono bg-black/20 p-2 rounded">
+                <div className="text-[11px] text-muted-fg font-mono bg-code-bg p-2 rounded">
                   Output: {ec.output.trim()}
                 </div>
               )}
@@ -816,13 +816,13 @@ print(calc_total(100, 0.15))   # 115.0`}
               </p>
             </div>
             <div className="rounded-xl border border-border/60 bg-bg p-4 space-y-2">
-              <span className="text-xs font-bold text-emerald-400">Comprehensions For Lists</span>
+              <span className="text-xs font-bold text-ctp-green">Comprehensions For Lists</span>
               <p className="text-xs text-muted-fg">
                 If the goal is to create a list, prefer <code>[f(x) for x in it]</code> over <code>list(map(f, it))</code>—it is 15% faster and more readable.
               </p>
             </div>
             <div className="rounded-xl border border-border/60 bg-bg p-4 space-y-2">
-              <span className="text-xs font-bold text-blue-400">Use def For Complex Logic</span>
+              <span className="text-xs font-bold text-ctp-blue">Use def For Complex Logic</span>
               <p className="text-xs text-muted-fg">
                 If the logic requires multiple statements, error handling, type annotations, or a docstring, write a standard <code>def</code> function instead.
               </p>
@@ -897,8 +897,8 @@ print(calc_total(100, 0.15))   # 115.0`}
                     <span
                       className={`shrink-0 rounded px-2 py-0.5 text-xs font-semibold ${
                         isCorrect
-                          ? "bg-emerald-500/15 text-emerald-400"
-                          : "bg-red-500/15 text-red-400"
+                          ? "bg-ctp-green/15 text-ctp-green"
+                          : "bg-ctp-red/15 text-ctp-red"
                       }`}
                     >
                       {isCorrect ? "Correct" : "Try Again"}
@@ -914,8 +914,8 @@ print(calc_total(100, 0.15))   # 115.0`}
                       "border-border/70 bg-bg text-muted-fg hover:border-primary/50 hover:text-fg";
                     if (isChosen) {
                       optStyle = isCorrect
-                        ? "border-emerald-500 bg-emerald-500/15 text-emerald-300 font-semibold"
-                        : "border-red-500 bg-red-500/15 text-red-300 font-semibold";
+                        ? "border-ctp-green bg-ctp-green/15 text-ctp-green font-semibold"
+                        : "border-ctp-red bg-ctp-red/15 text-ctp-red font-semibold";
                     }
 
                     return (
@@ -944,7 +944,7 @@ print(calc_total(100, 0.15))   # 115.0`}
 
                 {/* Explanation */}
                 {isRevealed && (
-                  <div className="rounded-xl border border-border/60 bg-black/30 p-3.5 text-xs text-muted-fg leading-relaxed">
+                  <div className="rounded-xl border border-border/60 bg-code-bg p-3.5 text-xs text-muted-fg leading-relaxed">
                     <span className="font-semibold text-fg">Explanation: </span>
                     {qItem.explain}
                   </div>
@@ -993,7 +993,7 @@ print(calc_total(100, 0.15))   # 115.0`}
                   <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
                     Starter Code
                   </span>
-                  <pre className="mt-1 overflow-x-auto rounded-xl bg-black/40 p-3 font-mono text-xs text-fg">
+                  <pre className="mt-1 overflow-x-auto rounded-xl bg-code-bg p-3 font-mono text-xs text-fg">
                     {ex.starter_code}
                   </pre>
                 </div>
@@ -1003,7 +1003,7 @@ print(calc_total(100, 0.15))   # 115.0`}
                   <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
                     Automated Verification Assertions
                   </span>
-                  <pre className="mt-1 overflow-x-auto rounded-xl bg-black/40 p-3 font-mono text-xs text-emerald-400">
+                  <pre className="mt-1 overflow-x-auto rounded-xl bg-code-bg p-3 font-mono text-xs text-ctp-green">
                     {ex.tests}
                   </pre>
                 </div>
@@ -1045,18 +1045,18 @@ print(calc_total(100, 0.15))   # 115.0`}
                 </div>
 
                 {isHintRevealed && (
-                  <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-300">
+                  <div className="rounded-xl border border-ctp-yellow/20 bg-ctp-yellow/10 p-3 text-xs text-ctp-yellow">
                     <strong>Hint: </strong>
                     {ex.hint}
                   </div>
                 )}
 
                 {isSolRevealed && (
-                  <div className="space-y-2 rounded-xl border border-emerald-500/30 bg-black/40 p-4">
-                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                  <div className="space-y-2 rounded-xl border border-ctp-green/30 bg-code-bg p-4">
+                    <span className="text-xs font-bold uppercase tracking-wider text-ctp-green">
                       Official Reference Solution
                     </span>
-                    <pre className="overflow-x-auto font-mono text-xs text-emerald-300">
+                    <pre className="overflow-x-auto font-mono text-xs text-ctp-green">
                       {ex.solution_code}
                     </pre>
                   </div>
@@ -1082,7 +1082,7 @@ print(calc_total(100, 0.15))   # 115.0`}
               key={idx}
               className="space-y-2 rounded-xl border border-border/80 bg-muted/15 p-4"
             >
-              <span className="text-xs font-bold text-red-400">
+              <span className="text-xs font-bold text-ctp-red">
                 Issue: {scenario.scenario}
               </span>
               <div className="text-xs text-muted-fg">
@@ -1093,7 +1093,7 @@ print(calc_total(100, 0.15))   # 115.0`}
                 <strong>Root Cause: </strong>
                 {scenario.cause}
               </div>
-              <div className="rounded-lg bg-emerald-500/10 p-2.5 text-xs text-emerald-300">
+              <div className="rounded-lg bg-ctp-green/10 p-2.5 text-xs text-ctp-green">
                 <strong>Resolution: </strong>
                 {scenario.resolution}
               </div>

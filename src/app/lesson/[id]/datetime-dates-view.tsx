@@ -200,13 +200,13 @@ export function DatetimeDatesView({ lesson }: { lesson: LessonSummary }) {
       label: "timedelta — Duration Arithmetic",
       code: "trial_deadline = start_date + timedelta(days=90)\nelapsed = project_end - start_date\nelapsed.total_seconds()  # 14256000.0",
       desc: "You can't add two dates, but you can add a timedelta duration to a date, or subtract two dates to get the elapsed timedelta — automatically handling month/year boundaries.",
-      cls: "border-cyan-500/60 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300",
+      cls: "border-ctp-sapphire/60 bg-ctp-sapphire/15 text-ctp-sapphire",
     },
     aware: {
       label: "timezone.utc — Aware Datetimes",
       code: "now_utc = datetime(2026, 9, 17, 12, 0, tzinfo=timezone.utc)\ntimestamp = now_utc.timestamp()\nrestored = datetime.fromtimestamp(timestamp, tz=timezone.utc)",
       desc: "Naive datetimes silently assume local system time; aware datetimes carry explicit tzinfo. Servers should always store/compute in timezone.utc.",
-      cls: "border-rose-500/60 bg-rose-500/15 text-rose-600 dark:text-rose-300",
+      cls: "border-ctp-red/60 bg-ctp-red/15 text-ctp-red",
     },
   };
 
@@ -224,7 +224,7 @@ export function DatetimeDatesView({ lesson }: { lesson: LessonSummary }) {
     arithmetic: {
       label: "Duration arithmetic",
       icon: GitBranch,
-      color: "text-cyan-600 dark:text-cyan-400",
+      color: "text-ctp-sapphire",
       items: [
         { sig: "date + timedelta -> date", desc: "Offsets a date into the future." },
         { sig: "date2 - date1 -> timedelta", desc: "Computes the elapsed duration between two dates." },
@@ -234,7 +234,7 @@ export function DatetimeDatesView({ lesson }: { lesson: LessonSummary }) {
     formatting: {
       label: "Timezones & formatting",
       icon: Sliders,
-      color: "text-violet-600 dark:text-violet-400",
+      color: "text-ctp-mauve",
       items: [
         { sig: "timezone.utc", desc: "The canonical aware timezone servers should standardize on." },
         { sig: "obj.isoformat()", desc: "Serializes a date/datetime into standard ISO 8601 (YYYY-MM-DD)." },
@@ -302,14 +302,14 @@ export function DatetimeDatesView({ lesson }: { lesson: LessonSummary }) {
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Intermediate</div>
             <div className="text-xs text-muted-fg mt-0.5">Builds on Functions</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
@@ -462,34 +462,34 @@ export function DatetimeDatesView({ lesson }: { lesson: LessonSummary }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-cyan-500 dark:text-cyan-400">datetime.combine()</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">datetime.combine()</span>
                 <Badge tone="primary" className="text-3xs">Construction</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Merges a separate date and time object into one unified datetime.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-amber-500 dark:text-amber-400">timedelta</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">timedelta</span>
                 <Badge tone="warn" className="text-3xs">Arithmetic</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Represents a duration; add or subtract it from dates safely across month/year boundaries.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-violet-500 dark:text-violet-400">timezone.utc</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">timezone.utc</span>
                 <Badge tone="neutral" className="text-3xs">Awareness</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 The canonical aware timezone; servers should compute and store everything in UTC.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-emerald-500 dark:text-emerald-400">isoformat()</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">isoformat()</span>
                 <Badge tone="good" className="text-3xs">Serialization</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -1008,9 +1008,9 @@ export function DatetimeDatesView({ lesson }: { lesson: LessonSummary }) {
           <Badge tone="primary" className="text-xs font-mono">FAQ &amp; References</Badge>
         </div>
 
-        <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-sky-500 shrink-0" />
+        <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-ctp-sky shrink-0" />
             <span>Growth Mindset: Store Everything in UTC, Convert at the Edge</span>
           </div>
           <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
@@ -1153,14 +1153,14 @@ export function DatetimeDatesView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-amber-500" />
+              <Zap size={13} className="text-ctp-yellow" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-emerald-500" />
+              <Clock size={13} className="text-ctp-green" />
               <span>~3 Minutes to Complete</span>
             </div>
             <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>

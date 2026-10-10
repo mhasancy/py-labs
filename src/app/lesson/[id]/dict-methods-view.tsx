@@ -142,10 +142,10 @@ export function DictMethodsView({ lesson }: { lesson: LessonSummary }) {
   return (
     <div className="space-y-12 pb-16">
       {/* 1. Header Hero with Stats */}
-      <section className="relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-card via-card/90 to-indigo-500/5 p-6 sm:p-8 lg:p-10 shadow-sm">
+      <section className="relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-card via-card/90 to-ctp-lavender/5 p-6 sm:p-8 lg:p-10 shadow-sm">
         <div className="relative z-10 space-y-6">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-ctp-lavender/30 bg-ctp-lavender/10 px-3 py-1 text-xs font-semibold text-ctp-lavender">
               <GitMerge className="h-3.5 w-3.5" />
               Module 04 &bull; Lesson 03
             </span>
@@ -153,7 +153,7 @@ export function DictMethodsView({ lesson }: { lesson: LessonSummary }) {
               <Zap className="h-3.5 w-3.5" />
               PEP 584 Dictionary Union (| &amp; |=)
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-ctp-green/30 bg-ctp-green/10 px-3 py-1 text-xs font-semibold text-ctp-green">
               <CheckCircle2 className="h-3.5 w-3.5" />
               Production Methods &amp; Deep Merging
             </span>
@@ -184,7 +184,7 @@ export function DictMethodsView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             <div className="rounded-2xl border border-border/60 bg-background/60 p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-500">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ctp-lavender">
                 <GitMerge className="h-4 w-4" />
                 Merge Paradigm
               </div>
@@ -193,7 +193,7 @@ export function DictMethodsView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             <div className="rounded-2xl border border-border/60 bg-background/60 p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-500">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ctp-green">
                 <Cpu className="h-4 w-4" />
                 Accumulator
               </div>
@@ -202,7 +202,7 @@ export function DictMethodsView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             <div className="rounded-2xl border border-border/60 bg-background/60 p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-500">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ctp-yellow">
                 <ListChecks className="h-4 w-4" />
                 Challenges
               </div>
@@ -217,7 +217,7 @@ export function DictMethodsView({ lesson }: { lesson: LessonSummary }) {
           {enriched.learning_objectives && enriched.learning_objectives.length > 0 && (
             <div className="rounded-2xl border border-border/70 bg-background/40 p-5 mt-4">
               <h2 className="text-sm font-bold uppercase tracking-wider text-foreground flex items-center gap-2 mb-3">
-                <Sparkles className="h-4 w-4 text-indigo-500" />
+                <Sparkles className="h-4 w-4 text-ctp-lavender" />
                 What You Will Master
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -299,8 +299,8 @@ export function DictMethodsView({ lesson }: { lesson: LessonSummary }) {
               These operators are not merely cosmetic: they retain subclass types, provide deterministic right-hand precedence,
               and make dictionary algebra as natural as numeric arithmetic.
             </p>
-            <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-4 text-xs space-y-2">
-              <span className="font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+            <div className="rounded-xl border border-ctp-lavender/20 bg-ctp-lavender/5 p-4 text-xs space-y-2">
+              <span className="font-semibold text-ctp-lavender flex items-center gap-1.5">
                 <GitMerge className="h-4 w-4" />
                 The Merge Operator Invariant: Rightmost Operand Wins
               </span>
@@ -314,24 +314,24 @@ export function DictMethodsView({ lesson }: { lesson: LessonSummary }) {
 
           <div className="rounded-2xl border border-border/70 bg-card/60 p-5 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-emerald-500" />
+              <ShieldCheck className="h-4 w-4 text-ctp-green" />
               Method Mechanics &amp; Guarantees
             </h3>
             <ul className="space-y-2.5 text-xs text-muted-foreground">
               <li className="flex items-start gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                <span className="h-1.5 w-1.5 rounded-full bg-ctp-green mt-1.5 shrink-0" />
                 <span><strong>Binary Merge (<code>|</code>):</strong> Allocates a brand new dictionary. Pure function with zero mutation side effects.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                <span className="h-1.5 w-1.5 rounded-full bg-ctp-green mt-1.5 shrink-0" />
                 <span><strong>Augmented Update (<code>|=</code>):</strong> Mutates the left-hand dictionary in place, reusing its internal hash buckets.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                <span className="h-1.5 w-1.5 rounded-full bg-ctp-green mt-1.5 shrink-0" />
                 <span><strong>Single-Pass <code>setdefault()</code>:</strong> Searches and lazily inserts default values without redundant hash lookups.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                <span className="h-1.5 w-1.5 rounded-full bg-ctp-green mt-1.5 shrink-0" />
                 <span><strong>Shallow Copy Warning:</strong> <code>dict.copy()</code> only clones the top-level container; nested sub-dictionaries share pointer addresses!</span>
               </li>
             </ul>
@@ -342,7 +342,7 @@ export function DictMethodsView({ lesson }: { lesson: LessonSummary }) {
       {/* 4. Section 02: Syntax Anatomy */}
       <section id="syntax-anatomy" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Terminal className="h-6 w-6 text-indigo-500" />
+          <Terminal className="h-6 w-6 text-ctp-lavender" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             02 / Syntax Anatomy &amp; Core Operations
           </h2>
@@ -371,7 +371,7 @@ defaults |= overrides`}
 
           <div className="rounded-xl border border-border/70 bg-card p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-500">Accumulator &amp; Deletion</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-ctp-green">Accumulator &amp; Deletion</span>
               <span className="text-[10px] font-mono text-muted-foreground">O(1) Mechanics</span>
             </div>
             <pre className="text-xs font-mono bg-muted/50 p-3 rounded-lg border border-border/50 text-foreground overflow-x-auto">
@@ -396,7 +396,7 @@ last_pair = catalog.popitem()  # ('books', ['python-guide'])`}
       {/* 5. Section 03: Merging Architecture & Shallow Overwrite Pitfall */}
       <section id="execution-architecture" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Cpu className="h-6 w-6 text-emerald-500" />
+          <Cpu className="h-6 w-6 text-ctp-green" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             03 / CPython Execution Architecture: Shallow vs. Deep Merging
           </h2>
@@ -416,8 +416,8 @@ last_pair = catalog.popitem()  # ('books', ['python-guide'])`}
 
           {/* Architecture Comparison Diagram */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-4 space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-rose-500">
+            <div className="rounded-xl border border-ctp-red/30 bg-ctp-red/5 p-4 space-y-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-ctp-red">
                 The Shallow Merge Blind Spot (base | overrides)
               </span>
               <pre className="text-xs font-mono bg-background/80 p-3 rounded border border-border/60 text-muted-foreground overflow-x-auto">
@@ -432,8 +432,8 @@ merged = {"db": {"port": 9999}}
               </pre>
             </div>
 
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-500">
+            <div className="rounded-xl border border-ctp-green/30 bg-ctp-green/5 p-4 space-y-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-ctp-green">
                 The Hardened Recursive Deep-Merge Pattern
               </span>
               <pre className="text-xs font-mono bg-background/80 p-3 rounded border border-border/60 text-foreground overflow-x-auto">
@@ -472,7 +472,7 @@ Result:
       {/* 6. Section 04: Comparison Matrix */}
       <section id="comparison-matrix" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Boxes className="h-6 w-6 text-amber-500" />
+          <Boxes className="h-6 w-6 text-ctp-yellow" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             04 / Method Matrix: Comparing Mutation &amp; Merging Approaches
           </h2>
@@ -492,35 +492,35 @@ Result:
             <tbody className="divide-y divide-border/60 text-muted-foreground">
               <tr className="bg-primary/5">
                 <td className="p-3.5 sm:p-4 font-bold text-foreground"><code>d1 | d2</code> (PEP 584)</td>
-                <td className="p-3.5 sm:p-4 text-emerald-600 dark:text-emerald-400 font-semibold">No</td>
+                <td className="p-3.5 sm:p-4 text-ctp-green font-semibold">No</td>
                 <td className="p-3.5 sm:p-4 font-mono">New dict</td>
                 <td className="p-3.5 sm:p-4 font-semibold text-primary">Right operand wins</td>
                 <td className="p-3.5 sm:p-4">Pure functions, config merging where inputs must remain immutable.</td>
               </tr>
               <tr>
                 <td className="p-3.5 sm:p-4 font-bold text-foreground"><code>d1 |= d2</code></td>
-                <td className="p-3.5 sm:p-4 text-rose-500 font-semibold">Yes (mutates d1)</td>
+                <td className="p-3.5 sm:p-4 text-ctp-red font-semibold">Yes (mutates d1)</td>
                 <td className="p-3.5 sm:p-4 font-mono">None (or d1)</td>
                 <td className="p-3.5 sm:p-4 font-semibold text-primary">Right operand wins</td>
                 <td className="p-3.5 sm:p-4">Memory-efficient in-place batch updates on large active caches.</td>
               </tr>
               <tr>
                 <td className="p-3.5 sm:p-4 font-bold text-foreground"><code>d.update(other)</code></td>
-                <td className="p-3.5 sm:p-4 text-rose-500 font-semibold">Yes (mutates d)</td>
+                <td className="p-3.5 sm:p-4 text-ctp-red font-semibold">Yes (mutates d)</td>
                 <td className="p-3.5 sm:p-4 font-mono">None</td>
                 <td className="p-3.5 sm:p-4 font-semibold text-primary">Argument wins</td>
                 <td className="p-3.5 sm:p-4">Legacy in-place update, accepts keyword arguments <code>d.update(a=1)</code>.</td>
               </tr>
               <tr>
                 <td className="p-3.5 sm:p-4 font-bold text-foreground"><code>d.setdefault(k, v)</code></td>
-                <td className="p-3.5 sm:p-4 text-amber-500 font-semibold">Conditional</td>
+                <td className="p-3.5 sm:p-4 text-ctp-yellow font-semibold">Conditional</td>
                 <td className="p-3.5 sm:p-4 font-mono">Value at key</td>
                 <td className="p-3.5 sm:p-4">Existing key untouched</td>
                 <td className="p-3.5 sm:p-4">Single-pass grouping into lists/sets without double lookup.</td>
               </tr>
               <tr>
                 <td className="p-3.5 sm:p-4 font-bold text-foreground"><code>copy.deepcopy(d)</code></td>
-                <td className="p-3.5 sm:p-4 text-emerald-600 dark:text-emerald-400 font-semibold">No</td>
+                <td className="p-3.5 sm:p-4 text-ctp-green font-semibold">No</td>
                 <td className="p-3.5 sm:p-4 font-mono">Cloned dict</td>
                 <td className="p-3.5 sm:p-4">N/A</td>
                 <td className="p-3.5 sm:p-4">Deeply isolated replication of nested configuration trees.</td>
@@ -714,7 +714,7 @@ print("Deleted Keys:    ", deleted_keys)`}
       {/* 8. Section 06: Tiered Walkthroughs */}
       <section id="walkthroughs" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Zap className="h-6 w-6 text-amber-500" />
+          <Zap className="h-6 w-6 text-ctp-yellow" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             06 / Tiered Walkthroughs: From Foundation to Mastery
           </h2>
@@ -776,7 +776,7 @@ print("Deleted Keys:    ", deleted_keys)`}
       {/* 9. Section 07: Anti-Patterns & Common Pitfalls */}
       <section id="anti-patterns" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Bug className="h-6 w-6 text-rose-500" />
+          <Bug className="h-6 w-6 text-ctp-red" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             07 / Anti-Patterns &amp; Production Pitfalls
           </h2>
@@ -796,10 +796,10 @@ print("Deleted Keys:    ", deleted_keys)`}
                   <AlertTriangle
                     className={`h-4 w-4 shrink-0 ${
                       isBeginner
-                        ? "text-emerald-500"
+                        ? "text-ctp-green"
                         : isIntermediate
-                        ? "text-amber-500"
-                        : "text-rose-500"
+                        ? "text-ctp-yellow"
+                        : "text-ctp-red"
                     }`}
                   />
                   <h3 className="text-sm font-bold text-foreground">
@@ -808,22 +808,22 @@ print("Deleted Keys:    ", deleted_keys)`}
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-rose-500">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-ctp-red">
                     Defective Code Pattern
                   </span>
-                  <pre className="text-xs font-mono bg-rose-500/5 text-rose-700 dark:text-rose-300 p-2.5 rounded-lg border border-rose-500/20 overflow-x-auto">
+                  <pre className="text-xs font-mono bg-ctp-red/5 text-ctp-red p-2.5 rounded-lg border border-ctp-red/20 overflow-x-auto">
                     {pf.buggy_code}
                   </pre>
-                  <p className="text-[11px] font-mono text-rose-600 dark:text-rose-400">
+                  <p className="text-[11px] font-mono text-ctp-red">
                     Error Behavior: {pf.error_behavior}
                   </p>
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-ctp-green">
                     Hardened Production Fix
                   </span>
-                  <pre className="text-xs font-mono bg-emerald-500/5 text-emerald-700 dark:text-emerald-300 p-2.5 rounded-lg border border-emerald-500/20 overflow-x-auto">
+                  <pre className="text-xs font-mono bg-ctp-green/5 text-ctp-green p-2.5 rounded-lg border border-ctp-green/20 overflow-x-auto">
                     {pf.how_to_fix}
                   </pre>
                 </div>
@@ -841,7 +841,7 @@ print("Deleted Keys:    ", deleted_keys)`}
       {/* 10. Section 08: Real-World Systems */}
       <section id="real-world" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Server className="h-6 w-6 text-indigo-500" />
+          <Server className="h-6 w-6 text-ctp-lavender" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             08 / Production Systems &amp; Industry Architecture
           </h2>
@@ -900,7 +900,7 @@ print("Deleted Keys:    ", deleted_keys)`}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div className="p-4 rounded-xl border border-border/60 bg-muted/30 space-y-2">
               <h4 className="font-bold text-foreground flex items-center gap-1.5">
-                <GitMerge className="h-4 w-4 text-indigo-500" />
+                <GitMerge className="h-4 w-4 text-ctp-lavender" />
                 1. Chained PEP 584 Cascades
               </h4>
               <p className="text-muted-foreground">
@@ -911,7 +911,7 @@ print("Deleted Keys:    ", deleted_keys)`}
 
             <div className="p-4 rounded-xl border border-border/60 bg-muted/30 space-y-2">
               <h4 className="font-bold text-foreground flex items-center gap-1.5">
-                <Cpu className="h-4 w-4 text-emerald-500" />
+                <Cpu className="h-4 w-4 text-ctp-green" />
                 2. Automated Schema Drift Diffing
               </h4>
               <p className="text-muted-foreground">
@@ -959,15 +959,15 @@ print("Deleted Keys:    ", deleted_keys)`}
 
                 {/* Hints */}
                 {ex.hints && ex.hints.length > 0 && (
-                  <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 space-y-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+                  <div className="rounded-xl border border-ctp-yellow/20 bg-ctp-yellow/5 p-4 space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-ctp-yellow flex items-center gap-1.5">
                       <Lightbulb className="h-3.5 w-3.5" />
                       Implementation Hints
                     </span>
                     <ul className="space-y-1 text-xs text-muted-foreground">
                       {ex.hints.map((hint: string, hIdx: number) => (
                         <li key={hIdx} className="flex items-start gap-2">
-                          <span className="h-1 w-1 rounded-full bg-amber-500 mt-2 shrink-0" />
+                          <span className="h-1 w-1 rounded-full bg-ctp-yellow mt-2 shrink-0" />
                           <span>{hint}</span>
                         </li>
                       ))}
@@ -1024,7 +1024,7 @@ print("Deleted Keys:    ", deleted_keys)`}
 
                   {isRevealed && (
                     <div className="mt-3 space-y-2">
-                      <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                      <span className="text-xs font-semibold text-ctp-green">
                         Production Reference Implementation
                       </span>
                       <CodeCard
@@ -1045,7 +1045,7 @@ print("Deleted Keys:    ", deleted_keys)`}
       {/* 13. Section 11: Practice Tasks */}
       <section id="practice-tasks" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <ListChecks className="h-6 w-6 text-indigo-500" />
+          <ListChecks className="h-6 w-6 text-ctp-lavender" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             11 / Independent Practice Tasks
           </h2>
@@ -1054,7 +1054,7 @@ print("Deleted Keys:    ", deleted_keys)`}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="rounded-2xl border border-border/70 bg-card p-5 space-y-3 shadow-sm flex flex-col justify-between">
             <div className="space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-ctp-green/10 text-ctp-green border border-ctp-green/20">
                 Task 1 &bull; Easy
               </span>
               <h3 className="text-sm font-bold text-foreground">Bidirectional Dict Inverter</h3>
@@ -1070,7 +1070,7 @@ print("Deleted Keys:    ", deleted_keys)`}
 
           <div className="rounded-2xl border border-border/70 bg-card p-5 space-y-3 shadow-sm flex flex-col justify-between">
             <div className="space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-ctp-yellow/10 text-ctp-yellow border border-ctp-yellow/20">
                 Task 2 &bull; Medium
               </span>
               <h3 className="text-sm font-bold text-foreground">Event Partition Accumulator</h3>
@@ -1086,7 +1086,7 @@ print("Deleted Keys:    ", deleted_keys)`}
 
           <div className="rounded-2xl border border-border/70 bg-card p-5 space-y-3 shadow-sm flex flex-col justify-between">
             <div className="space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-ctp-red/10 text-ctp-red border border-ctp-red/20">
                 Task 3 &bull; Hard
               </span>
               <h3 className="text-sm font-bold text-foreground">Recursive Deep Config Flattener</h3>
@@ -1114,13 +1114,13 @@ print("Deleted Keys:    ", deleted_keys)`}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="rounded-2xl border border-border/70 bg-card p-5 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <CheckCircle2 className="h-4 w-4 text-ctp-green" />
               Core Invariants &amp; Rules
             </h3>
             <ul className="space-y-2 text-xs text-muted-foreground">
               {(enriched.key_takeaways || []).map((point: string, pIdx: number) => (
                 <li key={pIdx} className="flex items-start gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-ctp-green mt-1.5 shrink-0" />
                   <span>{point}</span>
                 </li>
               ))}
@@ -1147,7 +1147,7 @@ print("Deleted Keys:    ", deleted_keys)`}
       <section id="quiz-booster" className="space-y-6 scroll-mt-28">
         <div className="flex items-center justify-between border-b border-border/70 pb-3">
           <div className="flex items-center gap-2.5">
-            <ListChecks className="h-6 w-6 text-indigo-500" />
+            <ListChecks className="h-6 w-6 text-ctp-lavender" />
             <h2 className="text-2xl font-bold tracking-tight text-foreground">
               13 / Interactive Quiz Assessment ({additionalQuizzes.length} Questions)
             </h2>
@@ -1169,8 +1169,8 @@ print("Deleted Keys:    ", deleted_keys)`}
                 className={`rounded-2xl border p-5 sm:p-6 space-y-4 transition-colors ${
                   isSubmitted
                     ? isCorrect
-                      ? "border-emerald-500/40 bg-emerald-500/5"
-                      : "border-rose-500/40 bg-rose-500/5"
+                      ? "border-ctp-green/40 bg-ctp-green/5"
+                      : "border-ctp-red/40 bg-ctp-red/5"
                     : "border-border/70 bg-card"
                 }`}
               >
@@ -1196,9 +1196,9 @@ print("Deleted Keys:    ", deleted_keys)`}
 
                     if (isSubmitted) {
                       if (optIdx === qItem.answer) {
-                        optStyle = "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold";
+                        optStyle = "border-ctp-green bg-ctp-green/10 text-ctp-green font-semibold";
                       } else if (isSelected) {
-                        optStyle = "border-rose-500 bg-rose-500/10 text-rose-600 dark:text-rose-400 font-semibold";
+                        optStyle = "border-ctp-red bg-ctp-red/10 text-ctp-red font-semibold";
                       } else {
                         optStyle = "border-border/40 opacity-50 text-muted-foreground";
                       }
@@ -1240,8 +1240,8 @@ print("Deleted Keys:    ", deleted_keys)`}
                       <span
                         className={`text-xs font-bold flex items-center gap-1.5 ${
                           isCorrect
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : "text-rose-600 dark:text-rose-400"
+                            ? "text-ctp-green"
+                            : "text-ctp-red"
                         }`}
                       >
                         {isCorrect ? (
@@ -1279,7 +1279,7 @@ print("Deleted Keys:    ", deleted_keys)`}
       {/* 16. Section 14: Study Guide & FAQ */}
       <section id="faq-reference" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Lightbulb className="h-6 w-6 text-amber-500" />
+          <Lightbulb className="h-6 w-6 text-ctp-yellow" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             14 / Study Guide &amp; Technical FAQ
           </h2>
@@ -1292,7 +1292,7 @@ print("Deleted Keys:    ", deleted_keys)`}
               className="rounded-2xl border border-border/70 bg-card p-5 space-y-2.5 shadow-sm"
             >
               <h3 className="text-sm font-bold text-foreground flex items-start gap-2">
-                <span className="text-amber-500 font-mono font-bold">Q{fIdx + 1}:</span>
+                <span className="text-ctp-yellow font-mono font-bold">Q{fIdx + 1}:</span>
                 <span>{faqItem.question}</span>
               </h3>
               <p className="text-xs text-muted-foreground leading-relaxed pl-6">

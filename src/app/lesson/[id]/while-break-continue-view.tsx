@@ -416,7 +416,7 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-border bg-bg-subtle text-foreground font-mono text-2xs">
               Indefinite Iteration
             </span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-emerald-500/30 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 font-mono text-2xs">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-ctp-green/30 bg-ctp-green/5 text-ctp-green font-mono text-2xs">
               while &bull; break &bull; continue &bull; else
             </span>
           </div>
@@ -446,7 +446,7 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-2xl border border-border bg-card p-4 flex items-center gap-3.5 shadow-2xs hover:border-border/80 transition-colors">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ctp-yellow/10 text-ctp-yellow">
               <Layers size={18} />
             </div>
             <div>
@@ -456,7 +456,7 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-2xl border border-border bg-card p-4 flex items-center gap-3.5 shadow-2xs hover:border-border/80 transition-colors">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ctp-green/10 text-ctp-green">
               <ListChecks size={18} />
             </div>
             <div>
@@ -485,7 +485,7 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
             </button>
           </div>
           <div className="flex items-center gap-2 text-2xs text-muted-fg font-mono">
-            <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="inline-block h-2 w-2 rounded-full bg-ctp-green animate-pulse" />
             <span>Interactive Code Runner Active</span>
           </div>
         </div>
@@ -578,7 +578,7 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
 
           <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
             <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-              <Zap size={14} className="text-amber-500" />
+              <Zap size={14} className="text-ctp-yellow" />
               <span>2. Termination Invariant</span>
             </div>
             <p className="text-xs text-muted-fg leading-relaxed">
@@ -588,7 +588,7 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
 
           <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
             <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-              <Layers size={14} className="text-emerald-500" />
+              <Layers size={14} className="text-ctp-green" />
               <span>3. State Mutation</span>
             </div>
             <p className="text-xs text-muted-fg leading-relaxed">
@@ -602,9 +602,9 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
           <div className="text-xs font-bold uppercase tracking-wider text-muted-fg">Comparative Paradigms: Uncontrolled vs Controlled while Loops</div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-2xl border border-border/80 bg-card p-4 space-y-3">
-              <div className="flex items-center justify-between text-xs font-bold text-rose-500 border-b border-border/60 pb-2">
+              <div className="flex items-center justify-between text-xs font-bold text-ctp-red border-b border-border/60 pb-2">
                 <span>The Unbounded Loop (Fatal Infinite Hang)</span>
-                <span className="font-mono text-2xs bg-rose-500/10 px-2 py-0.5 rounded text-rose-600 dark:text-rose-400">100% CPU Lockup</span>
+                <span className="font-mono text-2xs bg-ctp-red/10 px-2 py-0.5 rounded text-ctp-red">100% CPU Lockup</span>
               </div>
               <CodeCard
                 code={`# DANGEROUS: Missing state mutation creates infinite loop\ncount = 1\nwhile count <= 5:\n    print(f"Reading: {count}")\n    # BUG: Forgot count += 1! Loops forever!`}
@@ -613,9 +613,9 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             <div className="rounded-2xl border border-border/80 bg-card p-4 space-y-3">
-              <div className="flex items-center justify-between text-xs font-bold text-emerald-500 border-b border-border/60 pb-2">
+              <div className="flex items-center justify-between text-xs font-bold text-ctp-green border-b border-border/60 pb-2">
                 <span>The Production Bounded Invariant Loop</span>
-                <span className="font-mono text-2xs bg-emerald-500/10 px-2 py-0.5 rounded text-emerald-600 dark:text-emerald-400">Deterministic Exit</span>
+                <span className="font-mono text-2xs bg-ctp-green/10 px-2 py-0.5 rounded text-ctp-green">Deterministic Exit</span>
               </div>
               <CodeCard
                 code={`# SAFE: Strictly bounded mutation with watchdog ceiling\ncount = 1\nwhile count <= 5:\n    print(f"Reading: {count}")\n    count += 1  # Invariant progresses on every pass`}
@@ -693,10 +693,10 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
               </div>
             </div>
 
-            <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-2.5 flex items-start gap-2 text-xs">
-              <AlertTriangle size={14} className="text-amber-500 shrink-0 mt-0.5" />
+            <div className="rounded-lg border border-ctp-yellow/20 bg-ctp-yellow/5 p-2.5 flex items-start gap-2 text-xs">
+              <AlertTriangle size={14} className="text-ctp-yellow shrink-0 mt-0.5" />
               <div>
-                <span className="font-bold text-amber-600 dark:text-amber-400">Common Pitfall: </span>
+                <span className="font-bold text-ctp-yellow">Common Pitfall: </span>
                 <span className="text-foreground/90">{anatomyTokens[selectedTokenIdx].pitfall}</span>
               </div>
             </div>
@@ -875,15 +875,15 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3.5 space-y-1.5">
-                  <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400">The Idiomatic Pythonic Approach</div>
+                <div className="rounded-xl border border-ctp-green/20 bg-ctp-green/5 p-3.5 space-y-1.5">
+                  <div className="text-xs font-bold text-ctp-green">The Idiomatic Pythonic Approach</div>
                   <pre className="font-mono text-xs text-foreground bg-bg/80 p-2.5 rounded-lg border border-border overflow-x-auto whitespace-pre-wrap">
                     {matrixComparisons[activeMatrixTab].pythonWay}
                   </pre>
                 </div>
 
-                <div className="rounded-xl border border-rose-500/20 bg-rose-500/5 p-3.5 space-y-1.5">
-                  <div className="text-xs font-bold text-rose-500">The Unidiomatic / Risky Approach</div>
+                <div className="rounded-xl border border-ctp-red/20 bg-ctp-red/5 p-3.5 space-y-1.5">
+                  <div className="text-xs font-bold text-ctp-red">The Unidiomatic / Risky Approach</div>
                   <pre className="font-mono text-xs text-foreground bg-bg/80 p-2.5 rounded-lg border border-border overflow-x-auto whitespace-pre-wrap">
                     {matrixComparisons[activeMatrixTab].otherWay}
                   </pre>
@@ -921,8 +921,8 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
                 {matrixComparisons.map((c, idx) => (
                   <tr key={idx} className="hover:bg-bg-subtle/40">
                     <td className="p-3 font-bold text-foreground whitespace-nowrap">{c.category}</td>
-                    <td className="p-3 font-mono text-emerald-600 dark:text-emerald-400 whitespace-pre-wrap">{c.pythonWay}</td>
-                    <td className="p-3 font-mono text-rose-500 whitespace-pre-wrap">{c.otherWay}</td>
+                    <td className="p-3 font-mono text-ctp-green whitespace-pre-wrap">{c.pythonWay}</td>
+                    <td className="p-3 font-mono text-ctp-red whitespace-pre-wrap">{c.otherWay}</td>
                     <td className="p-3 text-muted-fg leading-relaxed">{c.verdict}</td>
                   </tr>
                 ))}
@@ -1097,7 +1097,7 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
       ========================================================================= */}
       <section id="anti-patterns" className="scroll-mt-32 space-y-6">
         <div className="flex items-center gap-2 border-b border-border pb-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-500/10 text-rose-500">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-red/10 text-ctp-red">
             <Bug size={16} />
           </div>
           <div>
@@ -1117,12 +1117,12 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
                   onClick={() => setActiveTrap(idx)}
                   className={`w-full p-3 rounded-xl text-left border transition-all text-xs ${
                     isActive
-                      ? "border-rose-500/40 bg-rose-500/5 font-bold text-foreground shadow-2xs"
+                      ? "border-ctp-red/40 bg-ctp-red/5 font-bold text-foreground shadow-2xs"
                       : "border-border bg-card text-muted-fg hover:bg-bg-subtle hover:text-foreground"
                   } ${focusRing}`}
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-2xs font-mono font-bold text-rose-500">TRAP 0{idx + 1}</span>
+                    <span className="text-2xs font-mono font-bold text-ctp-red">TRAP 0{idx + 1}</span>
                   </div>
                   <div className="truncate mt-0.5">{parsed.cleanTitle}</div>
                 </button>
@@ -1130,23 +1130,23 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
             })}
           </div>
 
-          <div className="md:col-span-2 rounded-2xl border border-rose-500/30 bg-card p-5 space-y-4 shadow-2xs">
+          <div className="md:col-span-2 rounded-2xl border border-ctp-red/30 bg-card p-5 space-y-4 shadow-2xs">
             <div className="flex items-center justify-between border-b border-border pb-2">
               <span className="font-bold text-foreground text-sm">
                 {parseTierHeading(pitfalls[activeTrap].name).cleanTitle}
               </span>
-              <span className="text-2xs font-mono px-2 py-0.5 rounded bg-rose-500/10 text-rose-500 font-semibold">
+              <span className="text-2xs font-mono px-2 py-0.5 rounded bg-ctp-red/10 text-ctp-red font-semibold">
                 High Production Impact
               </span>
             </div>
 
             <div className="space-y-2">
-              <div className="text-2xs font-mono uppercase tracking-wider text-rose-500 font-bold">Buggy Code Anti-Pattern</div>
+              <div className="text-2xs font-mono uppercase tracking-wider text-ctp-red font-bold">Buggy Code Anti-Pattern</div>
               <CodeCard code={pitfalls[activeTrap].buggy_code} />
             </div>
 
-            <div className="rounded-xl border border-rose-500/20 bg-rose-500/5 p-3 space-y-1 text-xs">
-              <span className="font-bold text-rose-600 dark:text-rose-400">Error Behavior &amp; Symptom: </span>
+            <div className="rounded-xl border border-ctp-red/20 bg-ctp-red/5 p-3 space-y-1 text-xs">
+              <span className="font-bold text-ctp-red">Error Behavior &amp; Symptom: </span>
               <p className="text-foreground/90">{pitfalls[activeTrap].error_behavior}</p>
             </div>
 
@@ -1156,7 +1156,7 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             <div className="space-y-2 pt-2 border-t border-border">
-              <div className="text-2xs font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold">
+              <div className="text-2xs font-mono uppercase tracking-wider text-ctp-green font-bold">
                 The Battle-Hardened Fix
               </div>
               <CodeCard code={pitfalls[activeTrap].how_to_fix} />
@@ -1334,7 +1334,7 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
                   {guidedExercises[activeExerciseIdx].title}
                 </h3>
               </div>
-              <span className="font-mono text-2xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold border border-emerald-500/20">
+              <span className="font-mono text-2xs px-2.5 py-1 rounded-full bg-ctp-green/10 text-ctp-green font-semibold border border-ctp-green/20">
                 +{guidedExercises[activeExerciseIdx].xp_reward} XP Reward
               </span>
             </div>
@@ -1361,8 +1361,8 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
 
             {/* Hints Accordion */}
             {guidedExercises[activeExerciseIdx].hints && (
-              <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 space-y-1.5 text-xs">
-                <div className="flex items-center gap-1.5 font-bold text-amber-600 dark:text-amber-400">
+              <div className="rounded-xl border border-ctp-yellow/20 bg-ctp-yellow/5 p-3 space-y-1.5 text-xs">
+                <div className="flex items-center gap-1.5 font-bold text-ctp-yellow">
                   <Lightbulb size={14} />
                   <span>Strategic Hints</span>
                 </div>
@@ -1588,9 +1588,9 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
                 let btnStyles = "border-border bg-card text-foreground hover:bg-bg-subtle";
                 if (isRevealed) {
                   if (isCorrect) {
-                    btnStyles = "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold";
+                    btnStyles = "border-ctp-green bg-ctp-green/10 text-ctp-green font-bold";
                   } else if (isSelected) {
-                    btnStyles = "border-rose-500 bg-rose-500/10 text-rose-500 font-bold";
+                    btnStyles = "border-ctp-red bg-ctp-red/10 text-ctp-red font-bold";
                   }
                 } else if (isSelected) {
                   btnStyles = "border-primary bg-primary/10 text-primary font-bold";
@@ -1603,8 +1603,8 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
                     className={`w-full p-3 rounded-xl border text-left text-xs transition-all flex items-center justify-between ${btnStyles} ${focusRing}`}
                   >
                     <span>{opt}</span>
-                    {isRevealed && isCorrect && <Check size={16} className="text-emerald-500 shrink-0" />}
-                    {isRevealed && isSelected && !isCorrect && <XCircle size={16} className="text-rose-500 shrink-0" />}
+                    {isRevealed && isCorrect && <Check size={16} className="text-ctp-green shrink-0" />}
+                    {isRevealed && isSelected && !isCorrect && <XCircle size={16} className="text-ctp-red shrink-0" />}
                   </button>
                 );
               })}
@@ -1783,14 +1783,14 @@ export function WhileBreakContinueView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-amber-500" />
+              <Zap size={13} className="text-ctp-yellow" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-emerald-500" />
+              <Clock size={13} className="text-ctp-green" />
               <span>~3 Minutes to Complete</span>
             </div>
             <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>

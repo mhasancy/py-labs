@@ -260,12 +260,12 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
                   <div className="text-xs font-semibold uppercase text-primary">1. Winding Phase</div>
                   <div className="text-xs text-muted-fg">Pushes pending sub-calls onto call stack</div>
                 </div>
-                <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-center">
-                  <div className="text-xs font-semibold uppercase text-emerald-400">2. Base Case</div>
+                <div className="rounded-lg border border-ctp-green/20 bg-ctp-green/5 p-3 text-center">
+                  <div className="text-xs font-semibold uppercase text-ctp-green">2. Base Case</div>
                   <div className="text-xs text-muted-fg">Terminal halting condition reached</div>
                 </div>
-                <div className="rounded-lg border border-blue-500/20 bg-blue-500/5 p-3 text-center">
-                  <div className="text-xs font-semibold uppercase text-blue-400">3. Unwinding Phase</div>
+                <div className="rounded-lg border border-ctp-blue/20 bg-ctp-blue/5 p-3 text-center">
+                  <div className="text-xs font-semibold uppercase text-ctp-blue">3. Unwinding Phase</div>
                   <div className="text-xs text-muted-fg">Pops frames, returns computed values up</div>
                 </div>
               </div>
@@ -289,14 +289,14 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="rounded-xl border border-border/80 bg-muted/10 p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+              <span className="text-xs font-bold uppercase tracking-wider text-ctp-green">
                 1. The Base Case (Stopping Rule)
               </span>
-              <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
+              <span className="rounded bg-ctp-green/10 px-2 py-0.5 text-[10px] font-medium text-ctp-green">
                 Terminal Guard
               </span>
             </div>
-            <pre className="mt-3 overflow-x-auto rounded-lg bg-black/40 p-3 font-mono text-xs text-fg">
+            <pre className="mt-3 overflow-x-auto rounded-lg bg-code-bg p-3 font-mono text-xs text-fg">
               {`if n <= 1:
     return 1  # Terminal value, no more recursive calls`}
             </pre>
@@ -314,7 +314,7 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
                 Problem Shrink
               </span>
             </div>
-            <pre className="mt-3 overflow-x-auto rounded-lg bg-black/40 p-3 font-mono text-xs text-fg">
+            <pre className="mt-3 overflow-x-auto rounded-lg bg-code-bg p-3 font-mono text-xs text-fg">
               {`return n * factorial(n - 1)
 # Reduces problem size strictly toward base case`}
             </pre>
@@ -346,19 +346,19 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
               </p>
             </div>
             <div className="rounded-lg border border-border/60 bg-bg p-3.5 space-y-1.5">
-              <div className="text-xs font-semibold text-blue-400">2. Frame Teardown (Unwinding)</div>
+              <div className="text-xs font-semibold text-ctp-blue">2. Frame Teardown (Unwinding)</div>
               <p className="text-xs text-muted-fg">
                 Upon encountering <code>RETURN_VALUE</code>, CPython pops the active frame, decrements reference counts of its locals, restores the caller frame, and pushes the return value onto the caller evaluation stack.
               </p>
             </div>
             <div className="rounded-lg border border-border/60 bg-bg p-3.5 space-y-1.5">
-              <div className="text-xs font-semibold text-amber-400">3. The 1000-Frame Safeguard</div>
+              <div className="text-xs font-semibold text-ctp-yellow">3. The 1000-Frame Safeguard</div>
               <p className="text-xs text-muted-fg">
                 CPython monitors active call frame depth. If depth exceeds <code>sys.getrecursionlimit()</code> (default 1000), it raises <code>RecursionError</code> to prevent OS C-stack overflow segfaults.
               </p>
             </div>
             <div className="rounded-lg border border-border/60 bg-bg p-3.5 space-y-1.5">
-              <div className="text-xs font-semibold text-purple-400">4. Guido&apos;s Rejection of TCO</div>
+              <div className="text-xs font-semibold text-ctp-mauve">4. Guido&apos;s Rejection of TCO</div>
               <p className="text-xs text-muted-fg">
                 Tail Call Optimization (TCO) was intentionally omitted from Python so that full, pristine stack traces are preserved in all exception tracebacks.
               </p>
@@ -389,20 +389,20 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
             <tbody className="divide-y divide-border/60 font-mono text-[11px]">
               <tr className="hover:bg-muted/10">
                 <td className="p-3 font-sans font-medium text-fg">Memory Storage</td>
-                <td className="p-3 text-red-400">Interpreter Stack Frames</td>
-                <td className="p-3 text-emerald-400 font-bold">Single Frame (Zero extra)</td>
-                <td className="p-3 text-blue-400">Heap-allocated List</td>
+                <td className="p-3 text-ctp-red">Interpreter Stack Frames</td>
+                <td className="p-3 text-ctp-green font-bold">Single Frame (Zero extra)</td>
+                <td className="p-3 text-ctp-blue">Heap-allocated List</td>
               </tr>
               <tr className="hover:bg-muted/10">
                 <td className="p-3 font-sans font-medium text-fg">Depth Limit</td>
-                <td className="p-3 text-amber-400">~1,000 frames</td>
-                <td className="p-3 text-emerald-400 font-bold">Unlimited (RAM bounded)</td>
-                <td className="p-3 text-emerald-400 font-bold">Millions of items</td>
+                <td className="p-3 text-ctp-yellow">~1,000 frames</td>
+                <td className="p-3 text-ctp-green font-bold">Unlimited (RAM bounded)</td>
+                <td className="p-3 text-ctp-green font-bold">Millions of items</td>
               </tr>
               <tr className="hover:bg-muted/10">
                 <td className="p-3 font-sans font-medium text-fg">Speed Overhead</td>
                 <td className="p-3 text-muted-fg">Frame alloc &amp; pop overhead</td>
-                <td className="p-3 text-emerald-400 font-bold">3-5x faster in tight loops</td>
+                <td className="p-3 text-ctp-green font-bold">3-5x faster in tight loops</td>
                 <td className="p-3 text-muted-fg">List append/pop overhead</td>
               </tr>
               <tr className="hover:bg-muted/10">
@@ -439,12 +439,12 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
                   </span>
                 </div>
                 <p className="text-xs text-muted-fg">{row.role}</p>
-                <div className="text-[11px] text-amber-400">
+                <div className="text-[11px] text-ctp-yellow">
                   <strong>Risk of omission: </strong>
                   {row.consequence_of_omission}
                 </div>
               </div>
-              <div className="font-mono text-xs text-muted-fg bg-black/30 px-3 py-1.5 rounded-lg border border-border/50">
+              <div className="font-mono text-xs text-muted-fg bg-code-bg px-3 py-1.5 rounded-lg border border-border/50">
                 <code>{row.example}</code>
               </div>
             </div>
@@ -602,7 +602,7 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Call Stack Graphic */}
-          <div className="rounded-xl border border-border/70 bg-black/40 p-4 space-y-3">
+          <div className="rounded-xl border border-border/70 bg-code-bg p-4 space-y-3">
             <div className="flex items-center justify-between text-xs text-muted-fg border-b border-border/50 pb-2">
               <span className="font-semibold uppercase tracking-wider">
                 Call Stack Frames (Top of stack = Active executing frame)
@@ -626,7 +626,7 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
                     }`}
                   >
                     <div className="flex items-center gap-2 font-mono">
-                      <span className="rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-primary">
+                      <span className="rounded bg-scrim/60 px-1.5 py-0.5 text-[10px] text-primary">
                         Frame #{frame.n}
                       </span>
                       <span>{frame.call}</span>
@@ -679,7 +679,7 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
                 onClick={() => setUseMemoization(!useMemoization)}
                 className={`rounded-lg px-3 py-1 text-xs font-semibold transition-all ${
                   useMemoization
-                    ? "bg-emerald-500 text-white shadow"
+                    ? "bg-ctp-green text-primary-fg shadow"
                     : "bg-muted/40 text-muted-fg hover:text-fg"
                 }`}
               >
@@ -704,13 +704,13 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
             </div>
             <div className="rounded-xl border border-border/70 bg-bg p-4 text-center">
               <div className="text-xs font-semibold text-muted-fg uppercase">Time Complexity</div>
-              <div className="mt-1 text-lg font-bold text-emerald-400 font-mono">
+              <div className="mt-1 text-lg font-bold text-ctp-green font-mono">
                 {fibMetrics.complexity}
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-border/70 bg-black/30 p-4 text-xs text-muted-fg leading-relaxed">
+          <div className="rounded-xl border border-border/70 bg-code-bg p-4 text-xs text-muted-fg leading-relaxed">
             <strong>Architecture Note: </strong> {fibMetrics.desc}
           </div>
         </div>
@@ -719,7 +719,7 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
       {/* 09 / Anti-Patterns */}
       <section id="anti-patterns" className="space-y-6">
         <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <AlertTriangle className="text-amber-400" size={20} />
+          <AlertTriangle className="text-ctp-yellow" size={20} />
           <h2 className="text-xl font-bold tracking-tight text-fg">
             09 / Common Anti-Patterns &amp; Pitfalls
           </h2>
@@ -729,9 +729,9 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
           {pitfalls.map((pitfall: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-3 rounded-2xl border border-amber-500/20 bg-amber-500/5 p-5"
+              className="space-y-3 rounded-2xl border border-ctp-yellow/20 bg-ctp-yellow/5 p-5"
             >
-              <div className="flex items-center gap-2 text-amber-400 font-semibold text-sm">
+              <div className="flex items-center gap-2 text-ctp-yellow font-semibold text-sm">
                 <Bug size={16} />
                 <span>{pitfall.name || pitfall.title}</span>
               </div>
@@ -740,18 +740,18 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
               </p>
               <div className="space-y-2">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-red-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-ctp-red">
                     Flawed Implementation
                   </span>
-                  <pre className="mt-1 overflow-x-auto rounded-lg bg-black/40 p-2.5 font-mono text-[11px] text-red-300">
+                  <pre className="mt-1 overflow-x-auto rounded-lg bg-code-bg p-2.5 font-mono text-[11px] text-ctp-red">
                     {pitfall.bad_code}
                   </pre>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-ctp-green">
                     Correct Pattern
                   </span>
-                  <pre className="mt-1 overflow-x-auto rounded-lg bg-black/40 p-2.5 font-mono text-[11px] text-emerald-300">
+                  <pre className="mt-1 overflow-x-auto rounded-lg bg-code-bg p-2.5 font-mono text-[11px] text-ctp-green">
                     {pitfall.good_code}
                   </pre>
                 </div>
@@ -778,11 +778,11 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
             >
               <div className="font-semibold text-sm text-fg">{ec.case}</div>
               <p className="text-xs text-muted-fg leading-relaxed">{ec.behavior}</p>
-              <pre className="overflow-x-auto rounded-lg bg-black/40 p-2.5 font-mono text-[11px] text-fg">
+              <pre className="overflow-x-auto rounded-lg bg-code-bg p-2.5 font-mono text-[11px] text-fg">
                 {ec.example}
               </pre>
               {ec.output && (
-                <div className="text-[11px] text-muted-fg font-mono bg-black/20 p-2 rounded">
+                <div className="text-[11px] text-muted-fg font-mono bg-code-bg p-2 rounded">
                   Output: {ec.output.trim()}
                 </div>
               )}
@@ -835,13 +835,13 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
               </p>
             </div>
             <div className="rounded-xl border border-border/60 bg-bg p-4 space-y-2">
-              <span className="text-xs font-bold text-emerald-400">Memoize Overlapping Calls</span>
+              <span className="text-xs font-bold text-ctp-green">Memoize Overlapping Calls</span>
               <p className="text-xs text-muted-fg">
                 Always decorate recursive algorithms with <code>@functools.lru_cache</code> if identical subproblems are solved repeatedly (dynamic programming).
               </p>
             </div>
             <div className="rounded-xl border border-border/60 bg-bg p-4 space-y-2">
-              <span className="text-xs font-bold text-blue-400">Heap Stack for Unbounded Depth</span>
+              <span className="text-xs font-bold text-ctp-blue">Heap Stack for Unbounded Depth</span>
               <p className="text-xs text-muted-fg">
                 If tree depth can exceed 1,000 levels, refactor to an iterative <code>while stack:</code> loop using a Python list to avoid hitting <code>sys.getrecursionlimit()</code>.
               </p>
@@ -916,8 +916,8 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
                     <span
                       className={`shrink-0 rounded px-2 py-0.5 text-xs font-semibold ${
                         isCorrect
-                          ? "bg-emerald-500/15 text-emerald-400"
-                          : "bg-red-500/15 text-red-400"
+                          ? "bg-ctp-green/15 text-ctp-green"
+                          : "bg-ctp-red/15 text-ctp-red"
                       }`}
                     >
                       {isCorrect ? "Correct" : "Try Again"}
@@ -933,8 +933,8 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
                       "border-border/70 bg-bg text-muted-fg hover:border-primary/50 hover:text-fg";
                     if (isChosen) {
                       optStyle = isCorrect
-                        ? "border-emerald-500 bg-emerald-500/15 text-emerald-300 font-semibold"
-                        : "border-red-500 bg-red-500/15 text-red-300 font-semibold";
+                        ? "border-ctp-green bg-ctp-green/15 text-ctp-green font-semibold"
+                        : "border-ctp-red bg-ctp-red/15 text-ctp-red font-semibold";
                     }
 
                     return (
@@ -963,7 +963,7 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
 
                 {/* Explanation */}
                 {isRevealed && (
-                  <div className="rounded-xl border border-border/60 bg-black/30 p-3.5 text-xs text-muted-fg leading-relaxed">
+                  <div className="rounded-xl border border-border/60 bg-code-bg p-3.5 text-xs text-muted-fg leading-relaxed">
                     <span className="font-semibold text-fg">Explanation: </span>
                     {qItem.explain}
                   </div>
@@ -1012,7 +1012,7 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
                   <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
                     Starter Code
                   </span>
-                  <pre className="mt-1 overflow-x-auto rounded-xl bg-black/40 p-3 font-mono text-xs text-fg">
+                  <pre className="mt-1 overflow-x-auto rounded-xl bg-code-bg p-3 font-mono text-xs text-fg">
                     {ex.starter_code}
                   </pre>
                 </div>
@@ -1022,7 +1022,7 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
                   <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
                     Automated Verification Assertions
                   </span>
-                  <pre className="mt-1 overflow-x-auto rounded-xl bg-black/40 p-3 font-mono text-xs text-emerald-400">
+                  <pre className="mt-1 overflow-x-auto rounded-xl bg-code-bg p-3 font-mono text-xs text-ctp-green">
                     {ex.tests}
                   </pre>
                 </div>
@@ -1064,18 +1064,18 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
                 </div>
 
                 {isHintRevealed && (
-                  <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-300">
+                  <div className="rounded-xl border border-ctp-yellow/20 bg-ctp-yellow/10 p-3 text-xs text-ctp-yellow">
                     <strong>Hint: </strong>
                     {ex.hint}
                   </div>
                 )}
 
                 {isSolRevealed && (
-                  <div className="space-y-2 rounded-xl border border-emerald-500/30 bg-black/40 p-4">
-                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                  <div className="space-y-2 rounded-xl border border-ctp-green/30 bg-code-bg p-4">
+                    <span className="text-xs font-bold uppercase tracking-wider text-ctp-green">
                       Official Reference Solution
                     </span>
-                    <pre className="overflow-x-auto font-mono text-xs text-emerald-300">
+                    <pre className="overflow-x-auto font-mono text-xs text-ctp-green">
                       {ex.solution_code}
                     </pre>
                   </div>
@@ -1101,7 +1101,7 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
               key={idx}
               className="space-y-2 rounded-xl border border-border/80 bg-muted/15 p-4"
             >
-              <span className="text-xs font-bold text-red-400">
+              <span className="text-xs font-bold text-ctp-red">
                 Issue: {scenario.scenario}
               </span>
               <div className="text-xs text-muted-fg">
@@ -1112,7 +1112,7 @@ export function RecursionView({ lesson }: { lesson: LessonSummary }) {
                 <strong>Root Cause: </strong>
                 {scenario.cause}
               </div>
-              <div className="rounded-lg bg-emerald-500/10 p-2.5 text-xs text-emerald-300">
+              <div className="rounded-lg bg-ctp-green/10 p-2.5 text-xs text-ctp-green">
                 <strong>Resolution: </strong>
                 {scenario.resolution}
               </div>

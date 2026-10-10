@@ -250,16 +250,16 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: 'raw_price = "149.95"',
       sampleOutput: "PyASCIIObject: '149.95' (ASCII buffer on heap)",
       snippet: 'raw_price = "149.95" (str)',
-      btnActive: "border-cyan-500/60 bg-cyan-500/15 ring-2 ring-cyan-500/25 shadow-xs text-cyan-600 dark:text-cyan-300",
-      btnInactive: "border-cyan-500/25 bg-cyan-500/[0.03] hover:bg-cyan-500/10 hover:border-cyan-500/50 text-foreground",
-      numActive: "bg-cyan-500 text-white dark:bg-cyan-400 dark:text-gray-950 font-bold",
-      numInactive: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/25 font-bold",
-      badgeClass: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30",
-      cardStyle: "border-cyan-500/30 border-l-4 border-l-cyan-400 bg-cyan-500/[0.04] dark:bg-cyan-500/[0.08]",
-      pillStyle: "border-cyan-500/30 bg-card/90 text-cyan-600 dark:text-cyan-300",
-      dotStyle: "bg-cyan-400",
-      accentText: "text-cyan-600 dark:text-cyan-300",
-      boxBg: "border-cyan-500/20 bg-cyan-500/5",
+      btnActive: "border-ctp-sapphire/60 bg-ctp-sapphire/15 ring-2 ring-ctp-sapphire/25 shadow-xs text-ctp-sapphire",
+      btnInactive: "border-ctp-sapphire/25 bg-ctp-sapphire/[0.03] hover:bg-ctp-sapphire/10 hover:border-ctp-sapphire/50 text-foreground",
+      numActive: "bg-ctp-sapphire text-primary-fg font-bold",
+      numInactive: "bg-ctp-sapphire/15 text-ctp-sapphire border border-ctp-sapphire/25 font-bold",
+      badgeClass: "bg-ctp-sapphire/15 text-ctp-sapphire border border-ctp-sapphire/30",
+      cardStyle: "border-ctp-sapphire/30 border-l-4 border-l-ctp-sapphire bg-ctp-sapphire/[0.04]",
+      pillStyle: "border-ctp-sapphire/30 bg-card/90 text-ctp-sapphire",
+      dotStyle: "bg-ctp-sapphire",
+      accentText: "text-ctp-sapphire",
+      boxBg: "border-ctp-sapphire/20 bg-ctp-sapphire/5",
     },
     {
       step: 2,
@@ -270,16 +270,16 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: 'float("149.95")',
       sampleOutput: "Valid decimal token identified -> radix 10, mantissa 14995, exp -2",
       snippet: "PyOS_string_to_double('149.95')",
-      btnActive: "border-violet-500/60 bg-violet-500/15 ring-2 ring-violet-500/25 shadow-xs text-violet-600 dark:text-violet-300",
-      btnInactive: "border-violet-500/25 bg-violet-500/[0.03] hover:bg-violet-500/10 hover:border-violet-500/50 text-foreground",
-      numActive: "bg-violet-500 text-white dark:bg-violet-400 dark:text-gray-950 font-bold",
-      numInactive: "bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/25 font-bold",
-      badgeClass: "bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/30",
-      cardStyle: "border-violet-500/30 border-l-4 border-l-violet-400 bg-violet-500/[0.04] dark:bg-violet-500/[0.08]",
-      pillStyle: "border-violet-500/30 bg-card/90 text-violet-600 dark:text-violet-300",
-      dotStyle: "bg-violet-400",
-      accentText: "text-violet-600 dark:text-violet-300",
-      boxBg: "border-violet-500/20 bg-violet-500/5",
+      btnActive: "border-ctp-mauve/60 bg-ctp-mauve/15 ring-2 ring-ctp-mauve/25 shadow-xs text-ctp-mauve",
+      btnInactive: "border-ctp-mauve/25 bg-ctp-mauve/[0.03] hover:bg-ctp-mauve/10 hover:border-ctp-mauve/50 text-foreground",
+      numActive: "bg-ctp-mauve text-primary-fg font-bold",
+      numInactive: "bg-ctp-mauve/15 text-ctp-mauve border border-ctp-mauve/25 font-bold",
+      badgeClass: "bg-ctp-mauve/15 text-ctp-mauve border border-ctp-mauve/30",
+      cardStyle: "border-ctp-mauve/30 border-l-4 border-l-ctp-mauve bg-ctp-mauve/[0.04]",
+      pillStyle: "border-ctp-mauve/30 bg-card/90 text-ctp-mauve",
+      dotStyle: "bg-ctp-mauve",
+      accentText: "text-ctp-mauve",
+      boxBg: "border-ctp-mauve/20 bg-ctp-mauve/5",
     },
     {
       step: 3,
@@ -290,16 +290,16 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: "price = float('149.95')",
       sampleOutput: "PyFloatObject at 0x7F9A10 (ob_fval=149.95, ob_type=float)",
       snippet: "price = 149.95 (<class 'float'>)",
-      btnActive: "border-amber-500/60 bg-amber-500/15 ring-2 ring-amber-500/25 shadow-xs text-amber-700 dark:text-amber-300",
-      btnInactive: "border-amber-500/25 bg-amber-500/[0.03] hover:bg-amber-500/10 hover:border-amber-500/50 text-foreground",
-      numActive: "bg-amber-500 text-white dark:bg-amber-400 dark:text-gray-950 font-bold",
-      numInactive: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25 font-bold",
-      badgeClass: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30",
-      cardStyle: "border-amber-500/30 border-l-4 border-l-amber-400 bg-amber-500/[0.04] dark:bg-amber-500/[0.08]",
-      pillStyle: "border-amber-500/30 bg-card/90 text-amber-700 dark:text-amber-300",
-      dotStyle: "bg-amber-400",
-      accentText: "text-amber-700 dark:text-amber-300",
-      boxBg: "border-amber-500/20 bg-amber-500/5",
+      btnActive: "border-ctp-yellow/60 bg-ctp-yellow/15 ring-2 ring-ctp-yellow/25 shadow-xs text-ctp-yellow",
+      btnInactive: "border-ctp-yellow/25 bg-ctp-yellow/[0.03] hover:bg-ctp-yellow/10 hover:border-ctp-yellow/50 text-foreground",
+      numActive: "bg-ctp-yellow text-primary-fg font-bold",
+      numInactive: "bg-ctp-yellow/15 text-ctp-yellow border border-ctp-yellow/25 font-bold",
+      badgeClass: "bg-ctp-yellow/15 text-ctp-yellow border border-ctp-yellow/30",
+      cardStyle: "border-ctp-yellow/30 border-l-4 border-l-ctp-yellow bg-ctp-yellow/[0.04]",
+      pillStyle: "border-ctp-yellow/30 bg-card/90 text-ctp-yellow",
+      dotStyle: "bg-ctp-yellow",
+      accentText: "text-ctp-yellow",
+      boxBg: "border-ctp-yellow/20 bg-ctp-yellow/5",
     },
     {
       step: 4,
@@ -310,16 +310,16 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: "order_total = price + 10",
       sampleOutput: "10 (int) -> 10.0 (float) -> 159.95 (<class 'float'>)",
       snippet: "order_total = 159.95 (<class 'float'>)",
-      btnActive: "border-emerald-500/60 bg-emerald-500/15 ring-2 ring-emerald-500/25 shadow-xs text-emerald-700 dark:text-emerald-400",
-      btnInactive: "border-emerald-500/25 bg-emerald-500/[0.03] hover:bg-emerald-500/10 hover:border-emerald-500/50 text-foreground",
-      numActive: "bg-emerald-500 text-white dark:bg-emerald-400 dark:text-gray-950 font-bold",
-      numInactive: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 font-bold",
-      badgeClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30",
-      cardStyle: "border-emerald-500/30 border-l-4 border-l-emerald-400 bg-emerald-500/[0.04] dark:bg-emerald-500/[0.08]",
-      pillStyle: "border-emerald-500/30 bg-card/90 text-emerald-700 dark:text-emerald-400",
-      dotStyle: "bg-emerald-400",
-      accentText: "text-emerald-700 dark:text-emerald-400",
-      boxBg: "border-emerald-500/20 bg-emerald-500/5",
+      btnActive: "border-ctp-green/60 bg-ctp-green/15 ring-2 ring-ctp-green/25 shadow-xs text-ctp-green",
+      btnInactive: "border-ctp-green/25 bg-ctp-green/[0.03] hover:bg-ctp-green/10 hover:border-ctp-green/50 text-foreground",
+      numActive: "bg-ctp-green text-primary-fg font-bold",
+      numInactive: "bg-ctp-green/15 text-ctp-green border border-ctp-green/25 font-bold",
+      badgeClass: "bg-ctp-green/15 text-ctp-green border border-ctp-green/30",
+      cardStyle: "border-ctp-green/30 border-l-4 border-l-ctp-green bg-ctp-green/[0.04]",
+      pillStyle: "border-ctp-green/30 bg-card/90 text-ctp-green",
+      dotStyle: "bg-ctp-green",
+      accentText: "text-ctp-green",
+      boxBg: "border-ctp-green/20 bg-ctp-green/5",
     },
   ];
 
@@ -345,11 +345,11 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
       optionB: "Floor Division (//): Truncates the quotient to the nearest lower integer (e.g. 10 // 2 returns 5, 7 // 2 returns 3). Returns int if both operands are int.",
       highlight: "Always use floor division // when computing list indexes or pagination offsets where float indices would raise TypeError.",
       tag: "Division Semantics",
-      dotClass: "bg-cyan-500",
-      activeTabClass: "border-cyan-500/60 bg-cyan-500/15 ring-2 ring-cyan-500/25 shadow-xs text-cyan-600 dark:text-cyan-300 font-bold",
-      pillClass: "border-cyan-500/20 bg-cyan-500/5 text-cyan-600 dark:text-cyan-300",
-      colorBorder: "border-cyan-500/30",
-      colorBg: "bg-cyan-500/5",
+      dotClass: "bg-ctp-sapphire",
+      activeTabClass: "border-ctp-sapphire/60 bg-ctp-sapphire/15 ring-2 ring-ctp-sapphire/25 shadow-xs text-ctp-sapphire font-bold",
+      pillClass: "border-ctp-sapphire/20 bg-ctp-sapphire/5 text-ctp-sapphire",
+      colorBorder: "border-ctp-sapphire/30",
+      colorBg: "bg-ctp-sapphire/5",
     },
     {
       title: "Truncation int() vs Rounding round()",
@@ -358,11 +358,11 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
       optionB: "round(x, n) Function: Performs banker's rounding to the nearest even number (e.g. round(4.9) produces 5, round(2.5) produces 2).",
       highlight: "Never use int() for score or star ratings where fractional values must round to the closest whole number.",
       tag: "Conversion Behavior",
-      dotClass: "bg-violet-500",
-      activeTabClass: "border-violet-500/60 bg-violet-500/15 ring-2 ring-violet-500/25 shadow-xs text-violet-600 dark:text-violet-300 font-bold",
-      pillClass: "border-violet-500/20 bg-violet-500/5 text-violet-600 dark:text-violet-300",
-      colorBorder: "border-violet-500/30",
-      colorBg: "bg-violet-500/5",
+      dotClass: "bg-ctp-mauve",
+      activeTabClass: "border-ctp-mauve/60 bg-ctp-mauve/15 ring-2 ring-ctp-mauve/25 shadow-xs text-ctp-mauve font-bold",
+      pillClass: "border-ctp-mauve/20 bg-ctp-mauve/5 text-ctp-mauve",
+      colorBorder: "border-ctp-mauve/30",
+      colorBg: "bg-ctp-mauve/5",
     },
     {
       title: "Truthiness bool(x) vs Equality (== True)",
@@ -371,11 +371,11 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
       optionB: "Explicit Comparison: To parse boolean text from APIs or forms, compare the normalized string: user_str.lower() == 'true'.",
       highlight: "Only zero (0, 0.0), empty collections ([], '', {}), and None evaluate to False in truthiness checks.",
       tag: "Boolean Logic",
-      dotClass: "bg-amber-500",
-      activeTabClass: "border-amber-500/60 bg-amber-500/15 ring-2 ring-amber-500/25 shadow-xs text-amber-700 dark:text-amber-300 font-bold",
-      pillClass: "border-amber-500/20 bg-amber-500/5 text-amber-700 dark:text-amber-300",
-      colorBorder: "border-amber-500/30",
-      colorBg: "bg-amber-500/5",
+      dotClass: "bg-ctp-yellow",
+      activeTabClass: "border-ctp-yellow/60 bg-ctp-yellow/15 ring-2 ring-ctp-yellow/25 shadow-xs text-ctp-yellow font-bold",
+      pillClass: "border-ctp-yellow/20 bg-ctp-yellow/5 text-ctp-yellow",
+      colorBorder: "border-ctp-yellow/30",
+      colorBg: "bg-ctp-yellow/5",
     },
   ];
 
@@ -453,14 +453,14 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Beginner Friendly</div>
             <div className="text-xs text-muted-fg mt-0.5">Step-by-step guidance</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
@@ -577,13 +577,13 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-violet-500/40 transition-all">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-violet-600 dark:text-violet-400 flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-ctp-mauve flex items-center gap-1.5">
                     <Sliders size={14} />
                     2. IEEE 754 Floats &amp; Decimals
                   </span>
-                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-300 border border-violet-500/20">
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-ctp-mauve/10 text-ctp-mauve border border-ctp-mauve/20">
                     Precision
                   </span>
                 </div>
@@ -592,13 +592,13 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-emerald-500/40 transition-all">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-ctp-green/40 transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-ctp-green flex items-center gap-1.5">
                     <Terminal size={14} />
                     3. Strong Typing &amp; Casting
                   </span>
-                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20">
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-ctp-green/10 text-ctp-green border border-ctp-green/20">
                     Type Safety
                   </span>
                 </div>
@@ -634,7 +634,7 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
                 Scalar Data Types: Fixed-Width Overflow vs. Infinite Dynamic Precision
               </h3>
             </div>
-            <div className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-ctp-green/30 bg-ctp-green/10 px-3 py-1.5 text-xs text-ctp-green font-semibold">
               <Zap size={13} />
               <span>Zero Overflow Errors</span>
             </div>
@@ -654,7 +654,7 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
                 </div>
                 <div className="rounded-xl border border-border bg-card p-3.5 font-mono text-xs text-muted-fg leading-relaxed overflow-x-auto">
                   <div className="text-muted-fg/60">{"// Max signed 32-bit int: 2,147,483,647"}</div>
-                  <div><span className="text-violet-500 font-semibold">int</span> balance = 2147483647;</div>
+                  <div><span className="text-ctp-mauve font-semibold">int</span> balance = 2147483647;</div>
                   <div>balance = balance + 1;</div>
                   <div className="text-bad font-semibold">{"// balance is now -2147483648! (Corrupted)"}</div>
                 </div>
@@ -665,14 +665,14 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* The Python Way */}
-            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5 space-y-3 flex flex-col justify-between">
+            <div className="rounded-2xl border border-ctp-green/30 bg-ctp-green/5 p-5 space-y-3 flex flex-col justify-between">
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-emerald-600 dark:text-emerald-400">The Python Way</span>
-                  <span className="text-3xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400">Arbitrary PyLong Precision</span>
+                  <span className="text-ctp-green">The Python Way</span>
+                  <span className="text-3xs font-mono px-2.5 py-0.5 rounded-full bg-ctp-green/10 border border-ctp-green/25 text-ctp-green">Arbitrary PyLong Precision</span>
                 </div>
-                <div className="rounded-xl border border-emerald-500/20 bg-card p-3.5 font-mono text-xs text-foreground leading-relaxed">
-                  <div className="text-emerald-600 dark:text-emerald-400">{"// Unlimited digit expansion"}</div>
+                <div className="rounded-xl border border-ctp-green/20 bg-card p-3.5 font-mono text-xs text-foreground leading-relaxed">
+                  <div className="text-ctp-green">{"// Unlimited digit expansion"}</div>
                   <div>balance = 2_147_483_647</div>
                   <div className="text-primary font-bold text-sm mt-1">balance = balance + 10**20</div>
                 </div>
@@ -705,7 +705,7 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
             {/* PyLongObject */}
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-cyan-500 dark:text-cyan-400">PyLongObject</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">PyLongObject</span>
                 <Badge tone="primary" className="text-3xs">Arbitrary int</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -714,9 +714,9 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* IEEE 754 */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-violet-500 dark:text-violet-400">IEEE 754 Float</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">IEEE 754 Float</span>
                 <Badge tone="warn" className="text-3xs">Binary Float</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -725,9 +725,9 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* Type Coercion */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-amber-500 dark:text-amber-400">Type Widening</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">Type Widening</span>
                 <Badge tone="neutral" className="text-3xs">Promotion</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -736,9 +736,9 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* Truthiness */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-emerald-500 dark:text-emerald-400">Truthiness (__bool__)</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">Truthiness (__bool__)</span>
                 <Badge tone="good" className="text-3xs">Boolean Value</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -798,8 +798,8 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("annotation")}
               className={`px-2.5 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "annotation"
-                  ? "bg-violet-600 text-white ring-4 ring-violet-500/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-violet-600 dark:text-violet-400 hover:bg-card/80 border border-border"
+                  ? "bg-ctp-mauve text-primary-fg ring-4 ring-ctp-mauve/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-ctp-mauve hover:bg-card/80 border border-border"
               }`}
             >
               : float
@@ -811,8 +811,8 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("assign")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "assign"
-                  ? "bg-amber-500 text-white ring-4 ring-amber-500/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-amber-500 hover:bg-card/80 border border-border"
+                  ? "bg-ctp-yellow text-primary-fg ring-4 ring-ctp-yellow/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-ctp-yellow hover:bg-card/80 border border-border"
               }`}
             >
               =
@@ -824,8 +824,8 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("constructor")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "constructor"
-                  ? "bg-emerald-600 text-white ring-4 ring-emerald-500/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-emerald-600 dark:text-emerald-400 hover:bg-card/80 border border-border"
+                  ? "bg-ctp-green text-primary-fg ring-4 ring-ctp-green/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-ctp-green hover:bg-card/80 border border-border"
               }`}
             >
               float(&quot;149.95&quot;)
@@ -837,8 +837,8 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("coercion")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "coercion"
-                  ? "bg-rose-600 text-white ring-4 ring-rose-500/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-rose-600 dark:text-rose-400 hover:bg-card/80 border border-border"
+                  ? "bg-ctp-red text-primary-fg ring-4 ring-ctp-red/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-ctp-red hover:bg-card/80 border border-border"
               }`}
             >
               + 10
@@ -874,9 +874,9 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-violet-600 dark:text-violet-400 bg-violet-500/10 px-2 py-0.5 rounded border border-violet-500/20">: float</span>
+                    <span className="font-mono text-sm font-bold text-ctp-mauve bg-ctp-mauve/10 px-2 py-0.5 rounded border border-ctp-mauve/20">: float</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-violet-600 dark:text-violet-400 font-bold">type hint annotation</strong> (PEP 484 Metadata)
+                      is the <strong className="text-ctp-mauve font-bold">type hint annotation</strong> (PEP 484 Metadata)
                     </span>
                   </div>
                   <Badge tone="neutral" className="text-xs font-mono">PEP 484 Contract</Badge>
@@ -897,9 +897,9 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">=</span>
+                    <span className="font-mono text-sm font-bold text-ctp-yellow bg-ctp-yellow/10 px-2 py-0.5 rounded border border-ctp-yellow/20">=</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-amber-500 font-bold">assignment operator</strong> (Right-to-Left Binding)
+                      is the <strong className="text-ctp-yellow font-bold">assignment operator</strong> (Right-to-Left Binding)
                     </span>
                   </div>
                   <Badge tone="warn" className="text-xs font-mono">Right-to-Left Eval</Badge>
@@ -920,9 +920,9 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">float(&quot;149.95&quot;)</span>
+                    <span className="font-mono text-sm font-bold text-ctp-green bg-ctp-green/10 px-2 py-0.5 rounded border border-ctp-green/20">float(&quot;149.95&quot;)</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-emerald-600 dark:text-emerald-400 font-bold">explicit constructor cast</strong> (Constructor Parsing)
+                      is the <strong className="text-ctp-green font-bold">explicit constructor cast</strong> (Constructor Parsing)
                     </span>
                   </div>
                   <Badge tone="good" className="text-xs font-mono">Constructor Parsing</Badge>
@@ -943,9 +943,9 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">+ 10</span>
+                    <span className="font-mono text-sm font-bold text-ctp-red bg-ctp-red/10 px-2 py-0.5 rounded border border-ctp-red/20">+ 10</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-rose-600 dark:text-rose-400 font-bold">implicit type promotion</strong> (Numeric Widening)
+                      is the <strong className="text-ctp-red font-bold">implicit type promotion</strong> (Numeric Widening)
                     </span>
                   </div>
                   <Badge tone="bad" className="text-xs font-mono">Implicit Coercion</Badge>
@@ -967,10 +967,10 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3">
             {[
               { id: "target", label: "order_total", desc: "Target name tag", color: "text-primary border-primary bg-primary/10" },
-              { id: "annotation", label: ": float", desc: "Type contract", color: "text-violet-600 dark:text-violet-400 border-violet-500 bg-violet-500/10" },
-              { id: "assign", label: "=", desc: "Binding operator", color: "text-amber-500 border-amber-500 bg-amber-500/10" },
-              { id: "constructor", label: 'float("149.95")', desc: "Constructor cast", color: "text-emerald-600 dark:text-emerald-400 border-emerald-500 bg-emerald-500/10" },
-              { id: "coercion", label: "+ 10", desc: "Numeric widening", color: "text-rose-600 dark:text-rose-400 border-rose-500 bg-rose-500/10" },
+              { id: "annotation", label: ": float", desc: "Type contract", color: "text-ctp-mauve border-ctp-mauve bg-ctp-mauve/10" },
+              { id: "assign", label: "=", desc: "Binding operator", color: "text-ctp-yellow border-ctp-yellow bg-ctp-yellow/10" },
+              { id: "constructor", label: 'float("149.95")', desc: "Constructor cast", color: "text-ctp-green border-ctp-green bg-ctp-green/10" },
+              { id: "coercion", label: "+ 10", desc: "Numeric widening", color: "text-ctp-red border-ctp-red bg-ctp-red/10" },
             ].map((chip) => (
               <button
                 key={chip.id}
@@ -1254,8 +1254,8 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="rounded-xl border border-border/80 bg-card p-4 space-y-2 shadow-2xs">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider">
-                        <span className="h-2 w-2 rounded-full bg-cyan-400" />
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-ctp-sapphire uppercase tracking-wider">
+                        <span className="h-2 w-2 rounded-full bg-ctp-sapphire" />
                         Option A / Left Boundary
                       </div>
                       <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
@@ -1264,8 +1264,8 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
                     </div>
 
                     <div className="rounded-xl border border-border/80 bg-card p-4 space-y-2 shadow-2xs">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-violet-600 dark:text-violet-400 uppercase tracking-wider">
-                        <span className="h-2 w-2 rounded-full bg-violet-400" />
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-ctp-mauve uppercase tracking-wider">
+                        <span className="h-2 w-2 rounded-full bg-ctp-mauve" />
                         Option B / Right Boundary
                       </div>
                       <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
@@ -1275,7 +1275,7 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
                   </div>
 
                   <div className="rounded-xl border border-border/60 bg-card/90 p-4 flex items-start gap-3 shadow-2xs">
-                    <Zap className="text-amber-500 shrink-0 mt-0.5" size={16} />
+                    <Zap className="text-ctp-yellow shrink-0 mt-0.5" size={16} />
                     <div className="text-xs sm:text-sm text-foreground/90 font-medium leading-relaxed">
                       <strong>Architectural Takeaway:</strong> {current.highlight}
                     </div>
@@ -1481,7 +1481,7 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
         <section id="pitfalls" className="space-y-6 scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-rose-500">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ctp-red">
                 <Bug size={14} />
                 <span>07 / Common Anti-Patterns</span>
               </div>
@@ -1501,12 +1501,12 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
               return (
                 <div
                   key={idx}
-                  className="rounded-3xl border border-rose-500/25 bg-card p-5 sm:p-6 space-y-4 shadow-xs hover:border-rose-500/40 transition-all flex flex-col justify-between"
+                  className="rounded-3xl border border-ctp-red/25 bg-card p-5 sm:p-6 space-y-4 shadow-xs hover:border-ctp-red/40 transition-all flex flex-col justify-between"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
                       <div className="flex items-center gap-2">
-                        <AlertTriangle size={15} className="text-rose-500 shrink-0" />
+                        <AlertTriangle size={15} className="text-ctp-red shrink-0" />
                         <span className="text-xs font-bold text-foreground">
                           {cleanTitle}
                         </span>
@@ -1516,7 +1516,7 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
                           {parsed.tier.label}
                         </span>
                       ) : (
-                        <span className="text-3xs font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-300 border border-rose-500/20">
+                        <span className="text-3xs font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-ctp-red/10 text-ctp-red border border-ctp-red/20">
                           Trap {idx + 1}
                         </span>
                       )}
@@ -1524,27 +1524,27 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
 
                     {/* Buggy vs Fix Grid */}
                     <div className="space-y-2">
-                      <div className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-3 space-y-1">
-                        <span className="text-3xs font-mono uppercase tracking-wider text-rose-500 block font-bold">
+                      <div className="rounded-xl border border-ctp-red/30 bg-ctp-red/5 p-3 space-y-1">
+                        <span className="text-3xs font-mono uppercase tracking-wider text-ctp-red block font-bold">
                           Anti-Pattern Code
                         </span>
-                        <pre className="font-mono text-xs text-rose-600 dark:text-rose-300 whitespace-pre-wrap">
+                        <pre className="font-mono text-xs text-ctp-red whitespace-pre-wrap">
                           {pitfall.buggy_code}
                         </pre>
                       </div>
 
-                      <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-1">
-                        <span className="text-3xs font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block font-bold">
+                      <div className="rounded-xl border border-ctp-green/30 bg-ctp-green/5 p-3 space-y-1">
+                        <span className="text-3xs font-mono uppercase tracking-wider text-ctp-green block font-bold">
                           Clean Production Fix
                         </span>
-                        <pre className="font-mono text-xs text-emerald-700 dark:text-emerald-300 whitespace-pre-wrap">
+                        <pre className="font-mono text-xs text-ctp-green whitespace-pre-wrap">
                           {pitfall.how_to_fix}
                         </pre>
                       </div>
                     </div>
 
                     {pitfall.error_behavior && (
-                      <div className="text-xs text-rose-500 font-mono">
+                      <div className="text-xs text-ctp-red font-mono">
                         Error: {pitfall.error_behavior}
                       </div>
                     )}
@@ -1823,7 +1823,7 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
                         onClick={() => handleCopy(lab.starter_code, `lab-${lIdx}`)}
                         className={`text-xs font-semibold px-2.5 py-1 rounded-lg border transition-all cursor-pointer flex items-center gap-1.5 ${focusRing} ${
                           copiedSnippet === `lab-${lIdx}`
-                            ? "border-emerald-500 bg-emerald-500/10 text-emerald-600"
+                            ? "border-ctp-green bg-ctp-green/10 text-ctp-green"
                             : "border-border bg-bg-subtle text-muted-fg hover:text-foreground"
                         }`}
                       >
@@ -1845,19 +1845,19 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
                         onClick={() => toggleHint(lIdx)}
                         className={`text-xs font-semibold px-3 py-1.5 rounded-xl border transition-all cursor-pointer flex items-center gap-2 ${focusRing} ${
                           isHintRevealed
-                            ? "border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                            ? "border-ctp-yellow/50 bg-ctp-yellow/10 text-ctp-yellow"
                             : "border-border bg-card text-muted-fg hover:text-foreground"
                         }`}
                       >
-                        <Lightbulb size={14} className={isHintRevealed ? "text-amber-500" : ""} />
+                        <Lightbulb size={14} className={isHintRevealed ? "text-ctp-yellow" : ""} />
                         <span>{isHintRevealed ? "Hide Hints" : `View Hints (${lab.hints.length})`}</span>
                       </button>
 
                       {isHintRevealed && (
-                        <div className="rounded-2xl border border-amber-500/25 bg-amber-500/[0.04] p-4 space-y-2 animate-in fade-in-50 duration-200">
+                        <div className="rounded-2xl border border-ctp-yellow/25 bg-ctp-yellow/[0.04] p-4 space-y-2 animate-in fade-in-50 duration-200">
                           {lab.hints.map((hint: string, hIdx: number) => (
                             <div key={hIdx} className="flex items-start gap-2 text-xs text-foreground/85">
-                              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 mt-1.5 shrink-0" />
+                              <span className="h-1.5 w-1.5 rounded-full bg-ctp-yellow mt-1.5 shrink-0" />
                               <span>{renderCodePills(hint)}</span>
                             </div>
                           ))}
@@ -2059,9 +2059,9 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
 
         {/* Glossary Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-2xl border border-cyan-500/25 bg-card p-5 space-y-2 shadow-xs">
+          <div className="rounded-2xl border border-ctp-sapphire/25 bg-card p-5 space-y-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 font-mono text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-sapphire/10 text-ctp-sapphire font-mono text-xs font-bold">
                 Py
               </span>
               <h3 className="text-sm font-bold text-foreground">PyLongObject</h3>
@@ -2071,9 +2071,9 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-violet-500/25 bg-card p-5 space-y-2 shadow-xs">
+          <div className="rounded-2xl border border-ctp-mauve/25 bg-card p-5 space-y-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-300 font-mono text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-mauve/10 text-ctp-mauve font-mono text-xs font-bold">
                 Flt
               </span>
               <h3 className="text-sm font-bold text-foreground">IEEE 754 Float</h3>
@@ -2083,9 +2083,9 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-amber-500/25 bg-card p-5 space-y-2 shadow-xs">
+          <div className="rounded-2xl border border-ctp-yellow/25 bg-card p-5 space-y-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 font-mono text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-yellow/10 text-ctp-yellow font-mono text-xs font-bold">
                 Cast
               </span>
               <h3 className="text-sm font-bold text-foreground">Explicit Casting</h3>
@@ -2095,9 +2095,9 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-emerald-500/25 bg-card p-5 space-y-2 shadow-xs">
+          <div className="rounded-2xl border border-ctp-green/25 bg-card p-5 space-y-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-mono text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-green/10 text-ctp-green font-mono text-xs font-bold">
                 Bool
               </span>
               <h3 className="text-sm font-bold text-foreground">Truthiness (__bool__)</h3>
@@ -2206,8 +2206,8 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
                       ? "border-primary bg-primary text-primary-fg shadow-xs"
                       : hasAnswered
                       ? isCorrect
-                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        : "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                        ? "border-ctp-green/40 bg-ctp-green/10 text-ctp-green"
+                        : "border-ctp-red/40 bg-ctp-red/10 text-ctp-red"
                       : "border-border bg-card text-muted-fg hover:text-foreground"
                   }`}
                 >
@@ -2215,7 +2215,7 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
                   {hasAnswered && (
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
-                        isCorrect ? "bg-emerald-500" : "bg-rose-500"
+                        isCorrect ? "bg-ctp-green" : "bg-ctp-red"
                       }`}
                       aria-hidden="true"
                     />
@@ -2293,11 +2293,11 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
 
                     if (hasAnswered) {
                       if (isTargetCorrect) {
-                        btnClass = "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 font-semibold";
-                        badgeClass = "border-emerald-500/40 bg-emerald-500 text-white font-bold";
+                        btnClass = "border-ctp-green/50 bg-ctp-green/10 text-ctp-green font-semibold";
+                        badgeClass = "border-ctp-green/40 bg-ctp-green text-primary-fg font-bold";
                       } else if (isSelected) {
-                        btnClass = "border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-300 font-semibold";
-                        badgeClass = "border-rose-500/40 bg-rose-500 text-white font-bold";
+                        btnClass = "border-ctp-red/50 bg-ctp-red/10 text-ctp-red font-semibold";
+                        badgeClass = "border-ctp-red/40 bg-ctp-red text-primary-fg font-bold";
                       } else {
                         btnClass = "border-border/60 bg-bg-subtle/30 opacity-60 text-muted-fg";
                         badgeClass = "border-border/50 bg-card text-muted-fg/60";
@@ -2323,10 +2323,10 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
                           {opt}
                         </span>
                         {hasAnswered && isTargetCorrect && (
-                          <CheckCircle2 size={18} className="text-emerald-500 shrink-0" />
+                          <CheckCircle2 size={18} className="text-ctp-green shrink-0" />
                         )}
                         {hasAnswered && isSelected && !isTargetCorrect && (
-                          <XCircle size={18} className="text-rose-500 shrink-0" />
+                          <XCircle size={18} className="text-ctp-red shrink-0" />
                         )}
                       </button>
                     );
@@ -2337,19 +2337,19 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
                   <div
                     className={`rounded-2xl border p-4 sm:p-5 space-y-2 animate-in fade-in duration-200 ${
                       isCorrect
-                        ? "border-emerald-500/30 bg-emerald-500/5 text-emerald-900 dark:text-emerald-200"
-                        : "border-rose-500/30 bg-rose-500/5 text-rose-900 dark:text-rose-200"
+                        ? "border-ctp-green/30 bg-ctp-green/5 text-ctp-green"
+                        : "border-ctp-red/30 bg-ctp-red/5 text-ctp-red"
                     }`}
                   >
                     <div className="flex items-center gap-2 font-bold text-xs sm:text-sm">
                       {isCorrect ? (
                         <>
-                          <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
+                          <CheckCircle2 size={16} className="text-ctp-green shrink-0" />
                           <span>Spot on! Excellent deduction.</span>
                         </>
                       ) : (
                         <>
-                          <XCircle size={16} className="text-rose-500 shrink-0" />
+                          <XCircle size={16} className="text-ctp-red shrink-0" />
                           <span>Not quite. Let&apos;s review the core principle:</span>
                         </>
                       )}
@@ -2414,9 +2414,9 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
             </Badge>
           </div>
 
-          <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-            <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
-              <Lightbulb size={20} className="text-sky-500 shrink-0" />
+          <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+            <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
+              <Lightbulb size={20} className="text-ctp-sky shrink-0" />
               <span>Growth Mindset: Strong Typing Protects Production Systems</span>
             </div>
             <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
@@ -2660,14 +2660,14 @@ export function DataTypesConversionView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-amber-500" />
+              <Zap size={13} className="text-ctp-yellow" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-emerald-500" />
+              <Clock size={13} className="text-ctp-green" />
               <span>~3 Minutes to Complete</span>
             </div>
             <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>

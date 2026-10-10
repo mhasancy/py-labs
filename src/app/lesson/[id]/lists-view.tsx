@@ -185,7 +185,7 @@ export function ListsView({ lesson }: { lesson: LessonSummary }) {
             <Clock className="h-3.5 w-3.5" />
             15 MIN READ
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1 rounded-md border border-ctp-green/20 bg-ctp-green/10 px-2.5 py-1 font-mono text-xs font-semibold text-ctp-green">
             <Sparkles className="h-3.5 w-3.5" />
             5-10 XP PER LAB
           </span>
@@ -307,32 +307,32 @@ export function ListsView({ lesson }: { lesson: LessonSummary }) {
                 <tbody className="divide-y divide-border/60 text-foreground">
                   <tr>
                     <td className="py-1.5 font-semibold text-primary">lst[i] / lst[i] = x</td>
-                    <td className="py-1.5 text-emerald-600 dark:text-emerald-400">O(1)</td>
+                    <td className="py-1.5 text-ctp-green">O(1)</td>
                     <td className="py-1.5 text-muted-foreground">Direct pointer dereference</td>
                   </tr>
                   <tr>
                     <td className="py-1.5 font-semibold text-primary">lst.append(x)</td>
-                    <td className="py-1.5 text-emerald-600 dark:text-emerald-400">Amortized O(1)</td>
+                    <td className="py-1.5 text-ctp-green">Amortized O(1)</td>
                     <td className="py-1.5 text-muted-foreground">Over-allocated growth formula</td>
                   </tr>
                   <tr>
                     <td className="py-1.5 font-semibold text-primary">lst.pop()</td>
-                    <td className="py-1.5 text-emerald-600 dark:text-emerald-400">O(1)</td>
+                    <td className="py-1.5 text-ctp-green">O(1)</td>
                     <td className="py-1.5 text-muted-foreground">Decrements ob_size</td>
                   </tr>
                   <tr>
-                    <td className="py-1.5 font-semibold text-amber-600 dark:text-amber-400">lst.pop(0) / del lst[0]</td>
-                    <td className="py-1.5 text-amber-600 dark:text-amber-400">O(n)</td>
+                    <td className="py-1.5 font-semibold text-ctp-yellow">lst.pop(0) / del lst[0]</td>
+                    <td className="py-1.5 text-ctp-yellow">O(n)</td>
                     <td className="py-1.5 text-muted-foreground">Shifts trailing N-1 pointers via memmove</td>
                   </tr>
                   <tr>
-                    <td className="py-1.5 font-semibold text-amber-600 dark:text-amber-400">lst.insert(0, x)</td>
-                    <td className="py-1.5 text-amber-600 dark:text-amber-400">O(n)</td>
+                    <td className="py-1.5 font-semibold text-ctp-yellow">lst.insert(0, x)</td>
+                    <td className="py-1.5 text-ctp-yellow">O(n)</td>
                     <td className="py-1.5 text-muted-foreground">Shifts all N pointers rightward</td>
                   </tr>
                   <tr>
                     <td className="py-1.5 font-semibold text-primary">x in lst / lst.index(x)</td>
-                    <td className="py-1.5 text-amber-600 dark:text-amber-400">O(n)</td>
+                    <td className="py-1.5 text-ctp-yellow">O(n)</td>
                     <td className="py-1.5 text-muted-foreground">Linear pointer scan</td>
                   </tr>
                 </tbody>
@@ -617,8 +617,8 @@ PyListObject now has 8 allocated 64-bit slots:
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Cache Locality</td>
-                  <td className="py-2 text-amber-600 dark:text-amber-400">Pointer chasing can miss L1/L2 data cache</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">Maximum SIMD & CPU cache prefetch efficiency</td>
+                  <td className="py-2 text-ctp-yellow">Pointer chasing can miss L1/L2 data cache</td>
+                  <td className="py-2 text-ctp-green">Maximum SIMD & CPU cache prefetch efficiency</td>
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Best For</td>
@@ -642,25 +642,25 @@ PyListObject now has 8 allocated 64-bit slots:
               </thead>
               <tbody className="divide-y divide-border/60 text-foreground">
                 <tr>
-                  <td className="py-2 font-bold text-rose-600 dark:text-rose-400">Reference Alias</td>
+                  <td className="py-2 font-bold text-ctp-red">Reference Alias</td>
                   <td className="py-2 font-semibold">b = a</td>
-                  <td className="py-2 text-rose-600 dark:text-rose-400">Identical (`a is b`)</td>
-                  <td className="py-2 text-rose-600 dark:text-rose-400">Shared pointers</td>
-                  <td className="py-2 text-rose-600 dark:text-rose-400">Zero isolation (mutations mirror)</td>
+                  <td className="py-2 text-ctp-red">Identical (`a is b`)</td>
+                  <td className="py-2 text-ctp-red">Shared pointers</td>
+                  <td className="py-2 text-ctp-red">Zero isolation (mutations mirror)</td>
                 </tr>
                 <tr>
-                  <td className="py-2 font-bold text-amber-600 dark:text-amber-400">Shallow Copy</td>
+                  <td className="py-2 font-bold text-ctp-yellow">Shallow Copy</td>
                   <td className="py-2 font-semibold">b = a.copy() or a[:]</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">New PyListObject</td>
-                  <td className="py-2 text-amber-600 dark:text-amber-400">Shared child pointers</td>
-                  <td className="py-2 text-amber-600 dark:text-amber-400">Outer isolated; nested shared</td>
+                  <td className="py-2 text-ctp-green">New PyListObject</td>
+                  <td className="py-2 text-ctp-yellow">Shared child pointers</td>
+                  <td className="py-2 text-ctp-yellow">Outer isolated; nested shared</td>
                 </tr>
                 <tr>
-                  <td className="py-2 font-bold text-emerald-600 dark:text-emerald-400">Deep Copy</td>
+                  <td className="py-2 font-bold text-ctp-green">Deep Copy</td>
                   <td className="py-2 font-semibold">copy.deepcopy(a)</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">New PyListObject</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">Recursively duplicated</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">Complete 100% memory isolation</td>
+                  <td className="py-2 text-ctp-green">New PyListObject</td>
+                  <td className="py-2 text-ctp-green">Recursively duplicated</td>
+                  <td className="py-2 text-ctp-green">Complete 100% memory isolation</td>
                 </tr>
               </tbody>
             </table>
@@ -681,13 +681,13 @@ PyListObject now has 8 allocated 64-bit slots:
                   <td className="py-2 font-bold text-primary">lst.append(x)</td>
                   <td className="py-2">Any single object x</td>
                   <td className="py-2">Appends x as a single element at index len</td>
-                  <td className="py-2 text-amber-600 dark:text-amber-400">[1, 2, [3, 4]] (nested list)</td>
+                  <td className="py-2 text-ctp-yellow">[1, 2, [3, 4]] (nested list)</td>
                 </tr>
                 <tr>
-                  <td className="py-2 font-bold text-emerald-600 dark:text-emerald-400">lst.extend(iterable)</td>
+                  <td className="py-2 font-bold text-ctp-green">lst.extend(iterable)</td>
                   <td className="py-2">Any iterable (list, tuple, set)</td>
                   <td className="py-2">Iterates and appends each element individually</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">[1, 2, 3, 4] (flattened)</td>
+                  <td className="py-2 text-ctp-green">[1, 2, 3, 4] (flattened)</td>
                 </tr>
               </tbody>
             </table>
@@ -705,14 +705,14 @@ PyListObject now has 8 allocated 64-bit slots:
               </thead>
               <tbody className="divide-y divide-border/60 text-foreground">
                 <tr>
-                  <td className="py-2 font-bold text-amber-600 dark:text-amber-400">list.pop(0)</td>
-                  <td className="py-2 text-amber-600 dark:text-amber-400">O(n) Linear</td>
+                  <td className="py-2 font-bold text-ctp-yellow">list.pop(0)</td>
+                  <td className="py-2 text-ctp-yellow">O(n) Linear</td>
                   <td className="py-2">Shifts all remaining N-1 pointers leftward</td>
                   <td className="py-2">Small lists (&lt; 100 items) or rare front evictions</td>
                 </tr>
                 <tr>
-                  <td className="py-2 font-bold text-emerald-600 dark:text-emerald-400">collections.deque.popleft()</td>
-                  <td className="py-2 text-emerald-600 dark:text-emerald-400">O(1) Constant</td>
+                  <td className="py-2 font-bold text-ctp-green">collections.deque.popleft()</td>
+                  <td className="py-2 text-ctp-green">O(1) Constant</td>
                   <td className="py-2">Doubly-linked block buffer; moves block pointer</td>
                   <td className="py-2">High-throughput FIFO queues, breadth-first search</td>
                 </tr>
@@ -781,7 +781,7 @@ PyListObject now has 8 allocated 64-bit slots:
                     >
                       {copiedSnippetIndex === sandboxCategory ? (
                         <>
-                          <Check className="h-3 w-3 text-emerald-500" />
+                          <Check className="h-3 w-3 text-ctp-green" />
                           <span>Copied</span>
                         </>
                       ) : (
@@ -823,10 +823,10 @@ PyListObject now has 8 allocated 64-bit slots:
                   <span
                     className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
                       idx === 0
-                        ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                        ? "border border-ctp-green/30 bg-ctp-green/10 text-ctp-green"
                         : idx === 1
-                        ? "border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                        : "border border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                        ? "border border-ctp-yellow/30 bg-ctp-yellow/10 text-ctp-yellow"
+                        : "border border-ctp-red/30 bg-ctp-red/10 text-ctp-red"
                     }`}
                   >
                     {heading.tier?.label || ex.difficulty || `Tier ${idx + 1}`}
@@ -876,7 +876,7 @@ PyListObject now has 8 allocated 64-bit slots:
       {/* 07: COMMON ANTI-PATTERNS & PITFALLS */}
       <section id="anti-patterns" className="space-y-6 pt-4">
         <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Bug className="h-5 w-5 text-rose-500" />
+          <Bug className="h-5 w-5 text-ctp-red" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             07 / Anti-Patterns & Memory Pitfalls
           </h2>
@@ -893,7 +893,7 @@ PyListObject now has 8 allocated 64-bit slots:
               className="flex flex-col justify-between rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
             >
               <div className="space-y-2">
-                <div className="flex items-center gap-1.5 text-rose-600 dark:text-rose-400">
+                <div className="flex items-center gap-1.5 text-ctp-red">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
                   <h3 className="font-mono text-xs font-bold tracking-tight">
                     {pit.name}
@@ -906,8 +906,8 @@ PyListObject now has 8 allocated 64-bit slots:
               </div>
 
               <div className="space-y-2">
-                <div className="rounded-md border border-rose-500/30 bg-rose-500/5 p-2.5">
-                  <span className="font-mono text-[10px] font-bold uppercase text-rose-600 dark:text-rose-400">
+                <div className="rounded-md border border-ctp-red/30 bg-ctp-red/5 p-2.5">
+                  <span className="font-mono text-[10px] font-bold uppercase text-ctp-red">
                     Buggy Code
                   </span>
                   <pre className="mt-1 overflow-x-auto font-mono text-xs text-foreground">
@@ -915,8 +915,8 @@ PyListObject now has 8 allocated 64-bit slots:
                   </pre>
                 </div>
 
-                <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-2.5">
-                  <span className="font-mono text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400">
+                <div className="rounded-md border border-ctp-green/30 bg-ctp-green/5 p-2.5">
+                  <span className="font-mono text-[10px] font-bold uppercase text-ctp-green">
                     Defensive Fix
                   </span>
                   <pre className="mt-1 overflow-x-auto font-mono text-xs text-foreground">
@@ -1069,7 +1069,7 @@ PyListObject now has 8 allocated 64-bit slots:
                   <span className="font-mono text-xs text-muted-foreground">
                     {ex.difficulty} • {ex.type}
                   </span>
-                  <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="rounded-md bg-ctp-green/10 px-2 py-0.5 font-mono text-xs font-semibold text-ctp-green">
                     +{ex.xp_reward || 5} XP
                   </span>
                 </div>
@@ -1091,8 +1091,8 @@ PyListObject now has 8 allocated 64-bit slots:
               )}
 
               {ex.hints && ex.hints.length > 0 && (
-                <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 space-y-1">
-                  <span className="font-mono text-xs font-bold text-amber-600 dark:text-amber-400 uppercase">
+                <div className="rounded-lg border border-ctp-yellow/20 bg-ctp-yellow/5 p-3 space-y-1">
+                  <span className="font-mono text-xs font-bold text-ctp-yellow uppercase">
                     Hints & Guardrails
                   </span>
                   <ul className="list-disc pl-4 text-xs text-muted-foreground space-y-0.5">
@@ -1132,8 +1132,8 @@ PyListObject now has 8 allocated 64-bit slots:
               </div>
 
               {revealedSolutions[idx] && (
-                <div className="space-y-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4">
-                  <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase">
+                <div className="space-y-3 rounded-lg border border-ctp-green/30 bg-ctp-green/5 p-4">
+                  <span className="font-mono text-xs font-bold text-ctp-green uppercase">
                     Verified Reference Solution
                   </span>
                   <pre className="overflow-x-auto rounded bg-card p-3 font-mono text-xs text-foreground border border-border/80">
@@ -1223,7 +1223,7 @@ PyListObject now has 8 allocated 64-bit slots:
       {/* 12: KEY TAKEAWAYS & ARCHITECTURAL MENTAL MODELS */}
       <section id="takeaways-glossary" className="space-y-6 pt-4">
         <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+          <CheckCircle2 className="h-5 w-5 text-ctp-green" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             12 / Key Takeaways & Core Invariants
           </h2>
@@ -1235,7 +1235,7 @@ PyListObject now has 8 allocated 64-bit slots:
               key={idx}
               className="flex items-start gap-3 rounded-lg border border-border/80 bg-card p-4 shadow-2xs"
             >
-              <div className="mt-0.5 rounded-full bg-emerald-500/10 p-1 text-emerald-600 dark:text-emerald-400 shrink-0">
+              <div className="mt-0.5 rounded-full bg-ctp-green/10 p-1 text-ctp-green shrink-0">
                 <Check className="h-3.5 w-3.5" />
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
@@ -1256,7 +1256,7 @@ PyListObject now has 8 allocated 64-bit slots:
       {/* 13: KNOWLEDGE CHECK (INTERACTIVE QUIZ) */}
       <section id="quiz-booster" className="space-y-6 pt-4">
         <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Zap className="h-5 w-5 text-amber-500" />
+          <Zap className="h-5 w-5 text-ctp-yellow" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             13 / Knowledge Check: Quiz Booster
           </h2>
@@ -1285,7 +1285,7 @@ PyListObject now has 8 allocated 64-bit slots:
                   {isSubmitted && (
                     <span
                       className={`font-mono text-xs font-bold ${
-                        isCorrect ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
+                        isCorrect ? "text-ctp-green" : "text-ctp-red"
                       }`}
                     >
                       {isCorrect ? "✓ Correct (+10 XP)" : "✗ Incorrect"}
@@ -1310,9 +1310,9 @@ PyListObject now has 8 allocated 64-bit slots:
 
                     if (isSubmitted) {
                       if (optIdx === q.answer) {
-                        optStyle = "border-emerald-500/50 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold";
+                        optStyle = "border-ctp-green/50 bg-ctp-green/10 text-ctp-green font-bold";
                       } else if (isSelected) {
-                        optStyle = "border-rose-500/50 bg-rose-500/10 text-rose-600 dark:text-rose-400";
+                        optStyle = "border-ctp-red/50 bg-ctp-red/10 text-ctp-red";
                       }
                     } else if (isSelected) {
                       optStyle = "border-primary bg-primary/10 text-primary font-semibold";

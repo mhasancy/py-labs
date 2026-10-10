@@ -65,7 +65,7 @@ export default async function HomePage() {
       {/* ── Hero section with code rain background ── */}
       <section className="relative overflow-hidden rounded-2xl">
         <div className="hero-aura -top-20 -left-20 h-80 w-80 bg-primary/25" />
-        <div className="hero-aura -bottom-20 -right-20 h-80 w-80 bg-violet-500/20" />
+        <div className="hero-aura -bottom-20 -right-20 h-80 w-80 bg-ctp-mauve/20" />
         <div className="glass-card card-glow-top relative overflow-hidden rounded-2xl border border-primary/25 p-6 sm:p-8 lg:p-10 gradient-border-spin">
           <CodeRain className="opacity-65 dark:opacity-75" />
 
@@ -222,7 +222,7 @@ export default async function HomePage() {
         <section
           id="why-sign-up"
           tabIndex={-1}
-          className="scroll-mt-20 rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 via-card to-violet-500/10 p-5 sm:p-8 slide-up relative overflow-hidden card-glow-top"
+          className="scroll-mt-20 rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 via-card to-ctp-mauve/10 p-5 sm:p-8 slide-up relative overflow-hidden card-glow-top"
         >
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>

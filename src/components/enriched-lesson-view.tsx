@@ -245,10 +245,10 @@ export function EnrichedLessonView({
       badge: "Level 1",
       title: "Core Foundation & Mental Model",
       subtitle: "The primary definitions, core ideas, and conceptual framework",
-      pillClass: "border-cyan-500/30 bg-cyan-500/10 text-cyan-600 dark:text-cyan-300",
-      dotClass: "bg-cyan-500",
-      activeTabClass: "border-cyan-500/60 bg-cyan-500/15 ring-2 ring-cyan-500/25 shadow-xs text-cyan-700 dark:text-cyan-300 font-bold",
-      accentBorder: "border-cyan-500/30 border-l-4 border-l-cyan-400 bg-cyan-500/[0.04] dark:bg-cyan-500/[0.08]",
+      pillClass: "border-ctp-sapphire/30 bg-ctp-sapphire/10 text-ctp-sapphire",
+      dotClass: "bg-ctp-sapphire",
+      activeTabClass: "border-ctp-sapphire/60 bg-ctp-sapphire/15 ring-2 ring-ctp-sapphire/25 shadow-xs text-ctp-sapphire font-bold",
+      accentBorder: "border-ctp-sapphire/30 border-l-4 border-l-ctp-sapphire bg-ctp-sapphire/[0.04]",
       summary: "Understand the high-level intent, foundational concepts, and real-world intuition before diving into code mechanics.",
     },
     {
@@ -256,10 +256,10 @@ export function EnrichedLessonView({
       badge: "Level 2",
       title: "Core Mechanics & Working Syntax",
       subtitle: "How statements execute, expressions evaluate, and patterns behave",
-      pillClass: "border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-300",
-      dotClass: "bg-violet-500",
-      activeTabClass: "border-violet-500/60 bg-violet-500/15 ring-2 ring-violet-500/25 shadow-xs text-violet-700 dark:text-violet-300 font-bold",
-      accentBorder: "border-violet-500/30 border-l-4 border-l-violet-500 bg-violet-500/[0.04] dark:bg-violet-500/[0.08]",
+      pillClass: "border-ctp-mauve/30 bg-ctp-mauve/10 text-ctp-mauve",
+      dotClass: "bg-ctp-mauve",
+      activeTabClass: "border-ctp-mauve/60 bg-ctp-mauve/15 ring-2 ring-ctp-mauve/25 shadow-xs text-ctp-mauve font-bold",
+      accentBorder: "border-ctp-mauve/30 border-l-4 border-l-ctp-mauve bg-ctp-mauve/[0.04]",
       summary: "Observe how Python executes these statements line-by-line, allocates memory, and handles variables and expressions.",
     },
     {
@@ -267,10 +267,10 @@ export function EnrichedLessonView({
       badge: "Level 3",
       title: "Deep Dive Architecture & Production Mastery",
       subtitle: "Under-the-hood engine dynamics, memory lifecycle, and professional conventions",
-      pillClass: "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-300",
-      dotClass: "bg-amber-500",
-      activeTabClass: "border-amber-500/60 bg-amber-500/15 ring-2 ring-amber-500/25 shadow-xs text-amber-700 dark:text-amber-300 font-bold",
-      accentBorder: "border-amber-500/30 border-l-4 border-l-amber-500 bg-amber-500/[0.04] dark:bg-amber-500/[0.08]",
+      pillClass: "border-ctp-yellow/30 bg-ctp-yellow/10 text-ctp-yellow",
+      dotClass: "bg-ctp-yellow",
+      activeTabClass: "border-ctp-yellow/60 bg-ctp-yellow/15 ring-2 ring-ctp-yellow/25 shadow-xs text-ctp-yellow font-bold",
+      accentBorder: "border-ctp-yellow/30 border-l-4 border-l-ctp-yellow bg-ctp-yellow/[0.04]",
       summary: "Master enterprise best practices, avoid performance bottlenecks, and understand CPython internals and edge cases.",
     },
   ];
@@ -334,14 +334,14 @@ export function EnrichedLessonView({
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Beginner Friendly</div>
             <div className="text-xs text-muted-fg mt-0.5">Step-by-step guidance</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
@@ -465,14 +465,14 @@ export function EnrichedLessonView({
         </div>
 
         {/* Architecture Insight · Growth Mindset */}
-        <div className="rounded-2xl border border-sky-500/25 bg-sky-500/5 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
-          <Lightbulb className="text-sky-500 shrink-0 mt-0.5" size={18} />
+        <div className="rounded-2xl border border-ctp-sky/25 bg-ctp-sky/5 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
+          <Lightbulb className="text-ctp-sky shrink-0 mt-0.5" size={18} />
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+              <span className="text-xs font-bold uppercase tracking-wider text-ctp-sky">
                 Architecture Insight · Key Perspective
               </span>
-              <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-500/20">
+              <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-ctp-sky/10 text-ctp-sky border border-ctp-sky/20">
                 Progression Ladder
               </span>
             </div>
@@ -496,16 +496,16 @@ export function EnrichedLessonView({
 
               {/* Color-Coded Mini Flow */}
               <div className="flex items-center gap-1.5 text-xs font-mono bg-bg-subtle/80 px-3 py-1.5 rounded-xl border border-border overflow-x-auto">
-                <span className="text-cyan-600 dark:text-cyan-300 font-bold flex items-center gap-1">
-                  <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" /> 1. Foundation
+                <span className="text-ctp-sapphire font-bold flex items-center gap-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-ctp-sapphire" /> 1. Foundation
                 </span>
                 <span className="text-muted-fg font-bold">➔</span>
-                <span className="text-violet-600 dark:text-violet-300 font-bold flex items-center gap-1">
-                  <span className="h-1.5 w-1.5 rounded-full bg-violet-400" /> 2. Mechanics
+                <span className="text-ctp-mauve font-bold flex items-center gap-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-ctp-mauve" /> 2. Mechanics
                 </span>
                 <span className="text-muted-fg font-bold">➔</span>
-                <span className="text-amber-600 dark:text-amber-300 font-bold flex items-center gap-1">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> 3. Mastery
+                <span className="text-ctp-yellow font-bold flex items-center gap-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-ctp-yellow" /> 3. Mastery
                 </span>
               </div>
             </div>
@@ -682,10 +682,10 @@ export function EnrichedLessonView({
               const parsed = parseTierHeading(ex.title);
               const difficultyPill =
                 ex.difficulty?.toLowerCase() === "advanced"
-                  ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25"
+                  ? "bg-ctp-red/10 text-ctp-red border-ctp-red/25"
                   : ex.difficulty?.toLowerCase() === "intermediate"
-                  ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25"
-                  : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25";
+                  ? "bg-ctp-yellow/10 text-ctp-yellow border-ctp-yellow/25"
+                  : "bg-ctp-green/10 text-ctp-green border-ctp-green/25";
 
               return (
                 <div
@@ -782,7 +782,7 @@ export function EnrichedLessonView({
       ------------------------------------------------------------- */}
       {pitfalls.length > 0 ? (
         <section id="pitfalls" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-rose-600 dark:text-rose-400">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ctp-red">
             <Bug size={14} />
             <span>04 / Common Traps to Avoid</span>
           </div>
@@ -936,8 +936,8 @@ export function EnrichedLessonView({
           </div>
 
           {/* Production Systems Context note */}
-          <div className="rounded-2xl border border-sky-500/20 bg-sky-500/5 p-4 flex items-start gap-3 shadow-2xs">
-            <Lightbulb size={16} className="text-sky-500 shrink-0 mt-0.5" />
+          <div className="rounded-2xl border border-ctp-sky/20 bg-ctp-sky/5 p-4 flex items-start gap-3 shadow-2xs">
+            <Lightbulb size={16} className="text-ctp-sky shrink-0 mt-0.5" />
             <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
               <strong>Production Systems Context:</strong> These architectural patterns illustrate how the exact language concepts you are learning govern high-throughput services and data pipelines across modern distributed systems.
             </p>
@@ -1048,7 +1048,7 @@ export function EnrichedLessonView({
         <section id="case-study" className="rounded-3xl border border-border/80 bg-card p-6 sm:p-10 space-y-6 shadow-xs scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div className="space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+              <span className="text-xs font-bold uppercase tracking-wider text-ctp-mauve">
                 Industry Architecture Deep Dive
               </span>
               <h2 className="text-xl sm:text-2xl font-bold text-foreground">
@@ -1101,7 +1101,7 @@ export function EnrichedLessonView({
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                 Step-by-Step Guided Coding Labs
               </h2>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-ctp-green/30 bg-ctp-green/10 px-3 py-1 text-xs font-semibold text-ctp-green">
                 <Sparkles size={12} />
                 {guidedExercises.length} Structured Challenges
               </span>
@@ -1118,10 +1118,10 @@ export function EnrichedLessonView({
               const parsed = parseTierHeading(ex.title);
               const tierBadge =
                 idx === 0
-                  ? { label: "Level 1 · Foundation", dot: "bg-emerald-500", text: "text-emerald-700 dark:text-emerald-400", border: "border-emerald-500/25", bg: "bg-emerald-500/10" }
+                  ? { label: "Level 1 · Foundation", dot: "bg-ctp-green", text: "text-ctp-green", border: "border-ctp-green/25", bg: "bg-ctp-green/10" }
                   : idx === 1
-                  ? { label: "Level 2 · Applied", dot: "bg-amber-500", text: "text-amber-700 dark:text-amber-400", border: "border-amber-500/25", bg: "bg-amber-500/10" }
-                  : { label: "Level 3 · Architecture Lab", dot: "bg-violet-500", text: "text-violet-700 dark:text-violet-300", border: "border-violet-500/30", bg: "bg-violet-500/15" };
+                  ? { label: "Level 2 · Applied", dot: "bg-ctp-yellow", text: "text-ctp-yellow", border: "border-ctp-yellow/25", bg: "bg-ctp-yellow/10" }
+                  : { label: "Level 3 · Architecture Lab", dot: "bg-ctp-mauve", text: "text-ctp-mauve", border: "border-ctp-mauve/30", bg: "bg-ctp-mauve/15" };
 
               return (
                 <div
@@ -1147,7 +1147,7 @@ export function EnrichedLessonView({
                       </h3>
                     </div>
                     {ex.xp_reward ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/25 font-mono">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-ctp-yellow/10 text-ctp-yellow border border-ctp-yellow/25 font-mono">
                         <Zap size={12} /> +{ex.xp_reward} XP
                       </span>
                     ) : null}
@@ -1173,9 +1173,9 @@ export function EnrichedLessonView({
                         aria-expanded={areHintsRevealed}
                         aria-controls={`lab-hints-${idx}`}
                         onClick={() => toggleHint(idx)}
-                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 transition-all cursor-pointer ${focusRing}`}
+                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-ctp-yellow/30 bg-ctp-yellow/10 text-xs font-semibold text-ctp-yellow hover:bg-ctp-yellow/15 transition-all cursor-pointer ${focusRing}`}
                       >
-                        <Lightbulb size={13} className="text-amber-500" />
+                        <Lightbulb size={13} className="text-ctp-yellow" />
                         <span>
                           {areHintsRevealed ? "Hide Hints" : `Need a hint? (${ex.hints.length} available)`}
                         </span>
@@ -1184,9 +1184,9 @@ export function EnrichedLessonView({
                       {areHintsRevealed && (
                         <div
                           id={`lab-hints-${idx}`}
-                          className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4 space-y-2 text-xs sm:text-sm"
+                          className="rounded-2xl border border-ctp-yellow/25 bg-ctp-yellow/5 p-4 space-y-2 text-xs sm:text-sm"
                         >
-                          <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                          <span className="text-xs font-bold uppercase tracking-wider text-ctp-yellow">
                             Helpful Clues:
                           </span>
                           <ul className="space-y-1.5 list-disc pl-5 text-foreground/85">
@@ -1223,7 +1223,7 @@ export function EnrichedLessonView({
                   {ex.common_mistakes?.length ? (
                     <div className="rounded-2xl border border-border/80 bg-bg-subtle/40 p-4 space-y-2">
                       <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                        <Bug size={13} className="text-rose-500" /> Watch Out For:
+                        <Bug size={13} className="text-ctp-red" /> Watch Out For:
                       </span>
                       <ul className="space-y-1 list-disc pl-5 text-xs text-muted-fg">
                         {ex.common_mistakes.map((mistake, mIdx) => (
@@ -1266,10 +1266,10 @@ export function EnrichedLessonView({
                       {isSolutionRevealed && (
                         <div
                           id={`lab-solution-${idx}`}
-                          className="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-4 sm:p-5 space-y-3"
+                          className="rounded-2xl border border-ctp-green/25 bg-ctp-green/5 p-4 sm:p-5 space-y-3"
                         >
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                            <span className="font-bold text-ctp-green flex items-center gap-1.5">
                               <CheckCircle2 size={14} /> Verified Solution
                             </span>
                             <button
@@ -1432,10 +1432,10 @@ export function EnrichedLessonView({
                       {isSolutionRevealed && (
                         <div
                           id={`practice-solution-${idx}`}
-                          className="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-4 sm:p-5 space-y-3"
+                          className="rounded-2xl border border-ctp-green/25 bg-ctp-green/5 p-4 sm:p-5 space-y-3"
                         >
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                            <span className="font-bold text-ctp-green flex items-center gap-1.5">
                               <CheckCircle2 size={14} /> Reference Model Solution
                             </span>
                             <button
@@ -1529,8 +1529,8 @@ export function EnrichedLessonView({
                       ? "border-primary bg-primary text-primary-fg shadow-xs"
                       : hasAnswered
                       ? isCorrect
-                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        : "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                        ? "border-ctp-green/40 bg-ctp-green/10 text-ctp-green"
+                        : "border-ctp-red/40 bg-ctp-red/10 text-ctp-red"
                       : "border-border bg-card text-muted-fg hover:text-foreground"
                   }`}
                 >
@@ -1538,7 +1538,7 @@ export function EnrichedLessonView({
                   {hasAnswered && (
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
-                        isCorrect ? "bg-emerald-500" : "bg-rose-500"
+                        isCorrect ? "bg-ctp-green" : "bg-ctp-red"
                       }`}
                       aria-hidden="true"
                     />
@@ -1620,11 +1620,11 @@ export function EnrichedLessonView({
 
                     if (hasAnswered) {
                       if (isTargetCorrect) {
-                        btnClass = "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 font-semibold";
-                        badgeClass = "border-emerald-500/40 bg-emerald-500 text-white font-bold";
+                        btnClass = "border-ctp-green/50 bg-ctp-green/10 text-ctp-green font-semibold";
+                        badgeClass = "border-ctp-green/40 bg-ctp-green text-primary-fg font-bold";
                       } else if (isSelected) {
-                        btnClass = "border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-300 font-semibold";
-                        badgeClass = "border-rose-500/40 bg-rose-500 text-white font-bold";
+                        btnClass = "border-ctp-red/50 bg-ctp-red/10 text-ctp-red font-semibold";
+                        badgeClass = "border-ctp-red/40 bg-ctp-red text-primary-fg font-bold";
                       } else {
                         btnClass = "border-border/60 bg-bg-subtle/30 opacity-60 text-muted-fg";
                         badgeClass = "border-border/50 bg-card text-muted-fg/60";
@@ -1650,10 +1650,10 @@ export function EnrichedLessonView({
                           {opt}
                         </span>
                         {hasAnswered && isTargetCorrect && (
-                          <CheckCircle2 size={18} className="text-emerald-500 shrink-0" />
+                          <CheckCircle2 size={18} className="text-ctp-green shrink-0" />
                         )}
                         {hasAnswered && isSelected && !isTargetCorrect && (
-                          <XCircle size={18} className="text-rose-500 shrink-0" />
+                          <XCircle size={18} className="text-ctp-red shrink-0" />
                         )}
                       </button>
                     );
@@ -1665,19 +1665,19 @@ export function EnrichedLessonView({
                   <div
                     className={`rounded-2xl border p-4 sm:p-5 space-y-2 animate-in fade-in duration-200 ${
                       isCorrect
-                        ? "border-emerald-500/30 bg-emerald-500/5 text-emerald-900 dark:text-emerald-200"
-                        : "border-rose-500/30 bg-rose-500/5 text-rose-900 dark:text-rose-200"
+                        ? "border-ctp-green/30 bg-ctp-green/5 text-ctp-green"
+                        : "border-ctp-red/30 bg-ctp-red/5 text-ctp-red"
                     }`}
                   >
                     <div className="flex items-center gap-2 font-bold text-xs sm:text-sm">
                       {isCorrect ? (
                         <>
-                          <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
+                          <CheckCircle2 size={16} className="text-ctp-green shrink-0" />
                           <span>Spot on! Excellent deduction.</span>
                         </>
                       ) : (
                         <>
-                          <XCircle size={16} className="text-rose-500 shrink-0" />
+                          <XCircle size={16} className="text-ctp-red shrink-0" />
                           <span>Not quite. Let&apos;s review the core principle:</span>
                         </>
                       )}
@@ -1776,9 +1776,9 @@ export function EnrichedLessonView({
           </div>
 
           {/* Growth mindset note */}
-          <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-            <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
-              <Lightbulb size={20} className="text-sky-500 shrink-0" />
+          <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+            <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
+              <Lightbulb size={20} className="text-ctp-sky shrink-0" />
               <span>Growth Mindset: Intuition Solidifies with Hands-on Execution</span>
             </div>
             <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">

@@ -141,11 +141,11 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
             <Boxes className="h-3.5 w-3.5" />
             Module 03 / Data Structures
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/20 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-600 dark:text-amber-400">
+          <span className="inline-flex items-center gap-1 rounded-md border border-ctp-yellow/20 bg-ctp-yellow/10 px-2.5 py-1 text-xs font-medium text-ctp-yellow">
             <Award className="h-3.5 w-3.5" />
             Lesson 6 of 6 (Module Capstone)
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1 rounded-md border border-ctp-green/20 bg-ctp-green/10 px-2.5 py-1 text-xs font-medium text-ctp-green">
             <Sliders className="h-3.5 w-3.5" />
             Intermediate
           </span>
@@ -218,7 +218,7 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Learning Ladder Banner */}
-        <div className="rounded-xl border border-border/80 bg-gradient-to-r from-emerald-500/10 via-amber-500/10 to-rose-500/10 p-4">
+        <div className="rounded-xl border border-border/80 bg-gradient-to-r from-ctp-green/10 via-ctp-yellow/10 to-ctp-red/10 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-primary" />
@@ -227,15 +227,15 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-              <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-600 dark:text-emerald-400 font-semibold">
+              <span className="rounded-md border border-ctp-green/30 bg-ctp-green/10 px-2 py-0.5 text-ctp-green font-semibold">
                 🟢 Level 1: Filtering & Mapping
               </span>
               <span className="text-muted-foreground">→</span>
-              <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-amber-600 dark:text-amber-400 font-semibold">
+              <span className="rounded-md border border-ctp-yellow/30 bg-ctp-yellow/10 px-2 py-0.5 text-ctp-yellow font-semibold">
                 🟡 Level 2: Inverted Index & Sets
               </span>
               <span className="text-muted-foreground">→</span>
-              <span className="rounded-md border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-rose-600 dark:text-rose-400 font-semibold">
+              <span className="rounded-md border border-ctp-red/30 bg-ctp-red/10 px-2 py-0.5 text-ctp-red font-semibold">
                 🔴 Level 3: Matrix Transposition & Joins
               </span>
             </div>
@@ -275,7 +275,7 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-primary/40">
-            <div className="flex items-center gap-2.5 text-emerald-500">
+            <div className="flex items-center gap-2.5 text-ctp-green">
               <Layers className="h-4 w-4" />
               <h4 className="font-mono text-sm font-bold text-foreground">
                 2. The Placement Rule
@@ -289,7 +289,7 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-primary/40">
-            <div className="flex items-center gap-2.5 text-amber-500">
+            <div className="flex items-center gap-2.5 text-ctp-yellow">
               <Database className="h-4 w-4" />
               <h4 className="font-mono text-sm font-bold text-foreground">
                 3. The Four Flavors
@@ -303,7 +303,7 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-primary/40">
-            <div className="flex items-center gap-2.5 text-rose-500">
+            <div className="flex items-center gap-2.5 text-ctp-red">
               <Cpu className="h-4 w-4" />
               <h4 className="font-mono text-sm font-bold text-foreground">
                 4. PEP 709 Inlined Bytecode
@@ -333,7 +333,7 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
               "Analyze CPython PEP 709 inlined comprehension architecture and variable scope isolation.",
             ]).map((obj: string, i: number) => (
               <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ctp-green" />
                 <span>{obj}</span>
               </li>
             ))}
@@ -397,17 +397,17 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
               <p>Constructs a newly allocated, indexed mutable Python list.</p>
               <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground">
                 <div>[x * 2 for x in [1, 2, 3]]</div>
-                <div className="text-emerald-600 dark:text-emerald-400">→ [2, 4, 6]</div>
+                <div className="text-ctp-green">→ [2, 4, 6]</div>
               </div>
             </div>
           </div>
 
           <div className="rounded-xl border border-border/80 bg-card p-4">
             <div className="flex items-center justify-between border-b border-border/80 pb-2">
-              <span className="font-mono text-xs font-bold text-emerald-500">
+              <span className="font-mono text-xs font-bold text-ctp-green">
                 Set Comprehension: &#123;...&#125;
               </span>
-              <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-500">
+              <span className="rounded bg-ctp-green/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ctp-green">
                 Deduplicated
               </span>
             </div>
@@ -415,17 +415,17 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
               <p>Builds a hash-backed set, enforcing uniqueness automatically.</p>
               <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground">
                 <div>&#123;len(w) for w in [&quot;cat&quot;, &quot;dog&quot;, &quot;horse&quot;]&#125;</div>
-                <div className="text-emerald-600 dark:text-emerald-400">→ &#123;3, 5&#125;</div>
+                <div className="text-ctp-green">→ &#123;3, 5&#125;</div>
               </div>
             </div>
           </div>
 
           <div className="rounded-xl border border-border/80 bg-card p-4">
             <div className="flex items-center justify-between border-b border-border/80 pb-2">
-              <span className="font-mono text-xs font-bold text-amber-500">
+              <span className="font-mono text-xs font-bold text-ctp-yellow">
                 Dict Comprehension: &#123;k: v...&#125;
               </span>
-              <span className="rounded bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-500">
+              <span className="rounded bg-ctp-yellow/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ctp-yellow">
                 Key-Value Mapping
               </span>
             </div>
@@ -433,17 +433,17 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
               <p>Constructs an associative hash map. Requires explicit colon <code>k: v</code> pair.</p>
               <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground">
                 <div>&#123;x: x**2 for x in (1, 2, 3)&#125;</div>
-                <div className="text-emerald-600 dark:text-emerald-400">→ &#123;1: 1, 2: 4, 3: 9&#125;</div>
+                <div className="text-ctp-green">→ &#123;1: 1, 2: 4, 3: 9&#125;</div>
               </div>
             </div>
           </div>
 
           <div className="rounded-xl border border-border/80 bg-card p-4">
             <div className="flex items-center justify-between border-b border-border/80 pb-2">
-              <span className="font-mono text-xs font-bold text-rose-500">
+              <span className="font-mono text-xs font-bold text-ctp-red">
                 Generator Expression: (...)
               </span>
-              <span className="rounded bg-rose-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-rose-500">
+              <span className="rounded bg-ctp-red/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ctp-red">
                 Lazy / O(1) RAM
               </span>
             </div>
@@ -451,7 +451,7 @@ export function ComprehensionsView({ lesson }: { lesson: LessonSummary }) {
               <p>Evaluates on demand using iterator protocol. Zero eager allocation.</p>
               <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground">
                 <div>sum(x * x for x in range(1_000_000))</div>
-                <div className="text-emerald-600 dark:text-emerald-400">→ 333332833333500000</div>
+                <div className="text-ctp-green">→ 333332833333500000</div>
               </div>
             </div>
           </div>
@@ -508,8 +508,8 @@ O(N) Peak Memory            O(1) Peak Memory`}
         </div>
 
         {/* 2D Grid Aliasing Trap Deep Dive */}
-        <div className="rounded-xl border border-rose-500/20 bg-rose-500/5 p-4 sm:p-5 space-y-2">
-          <div className="flex items-center gap-2 text-rose-500">
+        <div className="rounded-xl border border-ctp-red/20 bg-ctp-red/5 p-4 sm:p-5 space-y-2">
+          <div className="flex items-center gap-2 text-ctp-red">
             <AlertTriangle className="h-4 w-4" />
             <h3 className="font-mono text-sm font-bold">
               Memory Aliasing Bug: Why [[0]*3]*3 Silently Corrupts Grids
@@ -520,7 +520,7 @@ O(N) Peak Memory            O(1) Peak Memory`}
             pointing to the <em>exact same inner list in RAM</em>. Modifying <code>grid[0][0] = 99</code>{" "}
             mutates every row because there is only one list object!
           </p>
-          <div className="rounded-lg bg-bg-subtle p-3 font-mono text-xs text-emerald-600 dark:text-emerald-400">
+          <div className="rounded-lg bg-bg-subtle p-3 font-mono text-xs text-ctp-green">
             {"# Always use nested comprehensions for independent row memory allocations:"}
             <br />
             grid = [[0 for _ in range(cols)] for _ in range(rows)]
@@ -556,31 +556,31 @@ O(N) Peak Memory            O(1) Peak Memory`}
                 <td className="p-3 font-semibold text-foreground">List Comp</td>
                 <td className="p-3">[x for x in seq]</td>
                 <td className="p-3 text-primary font-bold">list</td>
-                <td className="p-3 text-amber-500 font-bold">O(N) Eager</td>
+                <td className="p-3 text-ctp-yellow font-bold">O(N) Eager</td>
                 <td className="p-3">Preserved</td>
                 <td className="p-3">Indexed collections, UI lists, sequential data</td>
               </tr>
               <tr className="hover:bg-bg-subtle/40">
                 <td className="p-3 font-semibold text-foreground">Set Comp</td>
                 <td className="p-3">&#123;x for x in seq&#125;</td>
-                <td className="p-3 text-emerald-500 font-bold">set</td>
-                <td className="p-3 text-amber-500 font-bold">O(U) Eager</td>
-                <td className="p-3 text-emerald-500 font-bold">Deduplicated</td>
+                <td className="p-3 text-ctp-green font-bold">set</td>
+                <td className="p-3 text-ctp-yellow font-bold">O(U) Eager</td>
+                <td className="p-3 text-ctp-green font-bold">Deduplicated</td>
                 <td className="p-3">Unique tag extractors, vocabulary building</td>
               </tr>
               <tr className="hover:bg-bg-subtle/40">
                 <td className="p-3 font-semibold text-foreground">Dict Comp</td>
                 <td className="p-3">&#123;k: v for k, v in seq&#125;</td>
-                <td className="p-3 text-amber-500 font-bold">dict</td>
-                <td className="p-3 text-amber-500 font-bold">O(K) Eager</td>
-                <td className="p-3 text-rose-500 font-bold">Overwritten</td>
+                <td className="p-3 text-ctp-yellow font-bold">dict</td>
+                <td className="p-3 text-ctp-yellow font-bold">O(K) Eager</td>
+                <td className="p-3 text-ctp-red font-bold">Overwritten</td>
                 <td className="p-3">O(1) lookup tables, indexing, record transformations</td>
               </tr>
               <tr className="hover:bg-bg-subtle/40">
                 <td className="p-3 font-semibold text-foreground">Generator Exp</td>
                 <td className="p-3">(x for x in seq)</td>
-                <td className="p-3 text-rose-500 font-bold">generator</td>
-                <td className="p-3 text-emerald-500 font-bold">O(1) Lazy</td>
+                <td className="p-3 text-ctp-red font-bold">generator</td>
+                <td className="p-3 text-ctp-green font-bold">O(1) Lazy</td>
                 <td className="p-3">Preserved</td>
                 <td className="p-3">Streaming huge datasets, single-pass pipeline reductions</td>
               </tr>
@@ -841,17 +841,17 @@ O(N) Peak Memory            O(1) Peak Memory`}
             return (
               <div
                 key={idx}
-                className="overflow-hidden rounded-xl border border-rose-500/20 bg-card transition-all"
+                className="overflow-hidden rounded-xl border border-ctp-red/20 bg-card transition-all"
               >
                 <div
-                  className="flex cursor-pointer items-center justify-between border-b border-rose-500/20 bg-rose-500/5 px-4 py-3 sm:px-5"
+                  className="flex cursor-pointer items-center justify-between border-b border-ctp-red/20 bg-ctp-red/5 px-4 py-3 sm:px-5"
                   onClick={() =>
                     setExpandedPitfall((prev) => ({ ...prev, [idx]: !isExpanded }))
                   }
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <AlertTriangle className="h-4 w-4 text-rose-500" />
-                    <span className="font-mono text-xs font-bold text-rose-600 dark:text-rose-400">
+                    <AlertTriangle className="h-4 w-4 text-ctp-red" />
+                    <span className="font-mono text-xs font-bold text-ctp-red">
                       {heading.tier ? `[${heading.tier.label}] ` : ""}
                       {heading.cleanTitle}
                     </span>
@@ -873,24 +873,24 @@ O(N) Peak Memory            O(1) Peak Memory`}
                   <div className="space-y-4 p-4 sm:p-5">
                     <div className="grid gap-4 md:grid-cols-2">
                       <div className="space-y-2">
-                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-rose-500">
+                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-ctp-red">
                           <Bug className="h-3.5 w-3.5" />
                           <span>Defective Implementation</span>
                         </div>
-                        <div className="rounded-lg border border-rose-500/30 bg-rose-500/5 p-3 font-mono text-xs text-foreground">
+                        <div className="rounded-lg border border-ctp-red/30 bg-ctp-red/5 p-3 font-mono text-xs text-foreground">
                           <pre className="whitespace-pre-wrap">{pit.buggy_code}</pre>
                         </div>
-                        <div className="text-[11px] text-rose-600 dark:text-rose-400">
+                        <div className="text-[11px] text-ctp-red">
                           <strong>Failure Symptom:</strong> {pit.error_behavior}
                         </div>
                       </div>
 
                       <div className="space-y-2">
-                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-emerald-500">
+                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-ctp-green">
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           <span>Production-Safe Solution</span>
                         </div>
-                        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 font-mono text-xs text-foreground">
+                        <div className="rounded-lg border border-ctp-green/30 bg-ctp-green/5 p-3 font-mono text-xs text-foreground">
                           <pre className="whitespace-pre-wrap">{pit.how_to_fix}</pre>
                         </div>
                       </div>
@@ -974,7 +974,7 @@ O(N) Peak Memory            O(1) Peak Memory`}
                 Search Engine Corpus Indexing: Multi-Level Vocabulary Flattening
               </span>
             </div>
-            <span className="rounded bg-emerald-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+            <span className="rounded bg-ctp-green/10 px-2 py-0.5 font-mono text-xs font-semibold text-ctp-green">
               $O(1)$ Hash Map Lookups
             </span>
           </div>
@@ -1028,7 +1028,7 @@ inverted_index = {
                     </span>
                     <h3 className="font-mono text-sm font-bold text-foreground">{ex.title}</h3>
                   </div>
-                  <span className="rounded bg-amber-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-amber-600 dark:text-amber-400">
+                  <span className="rounded bg-ctp-yellow/10 px-2 py-0.5 font-mono text-xs font-semibold text-ctp-yellow">
                     {ex.difficulty || "Medium"}
                   </span>
                 </div>
@@ -1052,7 +1052,7 @@ inverted_index = {
                     onClick={() => setShowHint((prev) => ({ ...prev, [idx]: !hasHint }))}
                     className={`inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-card px-3 py-1.5 font-mono text-xs font-semibold text-foreground hover:bg-bg-subtle ${focusRing}`}
                   >
-                    <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
+                    <Lightbulb className="h-3.5 w-3.5 text-ctp-yellow" />
                     <span>{hasHint ? "Hide Hints" : "View Hints"}</span>
                   </button>
 
@@ -1067,8 +1067,8 @@ inverted_index = {
                 </div>
 
                 {hasHint && ex.hints && (
-                  <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-xs space-y-1.5 text-muted-foreground">
-                    <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
+                  <div className="rounded-lg border border-ctp-yellow/20 bg-ctp-yellow/5 p-3 text-xs space-y-1.5 text-muted-foreground">
+                    <span className="font-mono font-bold text-ctp-yellow">
                       Implementation Clues:
                     </span>
                     <ul className="list-inside list-disc space-y-1">
@@ -1081,7 +1081,7 @@ inverted_index = {
 
                 {hasSolution && (
                   <div className="space-y-3 pt-2">
-                    <div className="flex items-center gap-2 font-mono text-xs font-bold text-emerald-500">
+                    <div className="flex items-center gap-2 font-mono text-xs font-bold text-ctp-green">
                       <CheckCircle2 className="h-4 w-4" />
                       <span>Verified Model Solution:</span>
                     </div>
@@ -1113,8 +1113,8 @@ inverted_index = {
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-border/80 bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-emerald-500">Task 1</span>
-              <span className="rounded bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-500">
+              <span className="font-mono text-xs font-bold text-ctp-green">Task 1</span>
+              <span className="rounded bg-ctp-green/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-ctp-green">
                 Beginner
               </span>
             </div>
@@ -1129,8 +1129,8 @@ inverted_index = {
 
           <div className="rounded-xl border border-border/80 bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-amber-500">Task 2</span>
-              <span className="rounded bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-500">
+              <span className="font-mono text-xs font-bold text-ctp-yellow">Task 2</span>
+              <span className="rounded bg-ctp-yellow/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-ctp-yellow">
                 Intermediate
               </span>
             </div>
@@ -1145,8 +1145,8 @@ inverted_index = {
 
           <div className="rounded-xl border border-border/80 bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-rose-500">Task 3</span>
-              <span className="rounded bg-rose-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-rose-500">
+              <span className="font-mono text-xs font-bold text-ctp-red">Task 3</span>
+              <span className="rounded bg-ctp-red/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-ctp-red">
                 Advanced
               </span>
             </div>
@@ -1175,7 +1175,7 @@ inverted_index = {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-xl border border-border/80 bg-card p-5 space-y-3">
             <h3 className="flex items-center gap-2 font-mono text-sm font-bold text-foreground">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <CheckCircle2 className="h-4 w-4 text-ctp-green" />
               Core Invariants
             </h3>
             <ul className="space-y-2 text-xs text-muted-foreground">
@@ -1261,8 +1261,8 @@ inverted_index = {
                     <span
                       className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-xs font-bold ${
                         isCorrect
-                          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                          : "bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                          ? "bg-ctp-green/10 text-ctp-green"
+                          : "bg-ctp-red/10 text-ctp-red"
                       }`}
                     >
                       {isCorrect ? "Correct" : "Incorrect"}
@@ -1283,10 +1283,10 @@ inverted_index = {
                     if (isAnswered) {
                       if (optIdx === quiz.answer) {
                         optStyle =
-                          "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold";
+                          "border-ctp-green/40 bg-ctp-green/10 text-ctp-green font-semibold";
                       } else if (optIdx === selectedOpt) {
                         optStyle =
-                          "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400";
+                          "border-ctp-red/40 bg-ctp-red/10 text-ctp-red";
                       }
                     }
 
@@ -1300,7 +1300,7 @@ inverted_index = {
                       >
                         <span>{opt}</span>
                         {isAnswered && optIdx === quiz.answer && (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-ctp-green" />
                         )}
                       </button>
                     );

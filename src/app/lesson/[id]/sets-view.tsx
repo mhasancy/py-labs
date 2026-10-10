@@ -142,10 +142,10 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
   return (
     <div className="space-y-12 pb-16">
       {/* 1. Header Hero with Stats */}
-      <section className="relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-card via-card/90 to-teal-500/5 p-6 sm:p-8 lg:p-10 shadow-sm">
+      <section className="relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-card via-card/90 to-ctp-teal/5 p-6 sm:p-8 lg:p-10 shadow-sm">
         <div className="relative z-10 space-y-6">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-500/30 bg-teal-500/10 px-3 py-1 text-xs font-semibold text-teal-600 dark:text-teal-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-ctp-teal/30 bg-ctp-teal/10 px-3 py-1 text-xs font-semibold text-ctp-teal">
               <Filter className="h-3.5 w-3.5" />
               Module 04 &bull; Lesson 04
             </span>
@@ -153,7 +153,7 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
               <Zap className="h-3.5 w-3.5" />
               PySetObject Open-Addressing Hash Engine
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-ctp-green/30 bg-ctp-green/10 px-3 py-1 text-xs font-semibold text-ctp-green">
               <CheckCircle2 className="h-3.5 w-3.5" />
               O(1) Deduplication &amp; Membership
             </span>
@@ -184,7 +184,7 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             <div className="rounded-2xl border border-border/60 bg-background/60 p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-500">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ctp-teal">
                 <Filter className="h-4 w-4" />
                 Deduplication
               </div>
@@ -193,7 +193,7 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             <div className="rounded-2xl border border-border/60 bg-background/60 p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-500">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ctp-green">
                 <Cpu className="h-4 w-4" />
                 Lookup Cost
               </div>
@@ -202,7 +202,7 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             <div className="rounded-2xl border border-border/60 bg-background/60 p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-500">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ctp-yellow">
                 <ListChecks className="h-4 w-4" />
                 Challenges
               </div>
@@ -216,7 +216,7 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
           {/* Learning Objectives */}
           <div className="rounded-2xl border border-border/70 bg-background/40 p-5 mt-4">
             <h2 className="text-sm font-bold uppercase tracking-wider text-foreground flex items-center gap-2 mb-3">
-              <Sparkles className="h-4 w-4 text-teal-500" />
+              <Sparkles className="h-4 w-4 text-ctp-teal" />
               What You Will Master
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -302,8 +302,8 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
               bucket slot in memory. Duplicates cannot exist: inserting an element that already evaluates as equal
               (<code>hash(a) == hash(b)</code> and <code>a == b</code>) simply lands on the existing slot and is discarded.
             </p>
-            <div className="rounded-xl border border-teal-500/20 bg-teal-500/5 p-4 text-xs space-y-2">
-              <span className="font-semibold text-teal-600 dark:text-teal-400 flex items-center gap-1.5">
+            <div className="rounded-xl border border-ctp-teal/20 bg-ctp-teal/5 p-4 text-xs space-y-2">
+              <span className="font-semibold text-ctp-teal flex items-center gap-1.5">
                 <Filter className="h-4 w-4" />
                 The Core Mental Model: High-Speed Deduplication
               </span>
@@ -317,24 +317,24 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
 
           <div className="rounded-2xl border border-border/70 bg-card/60 p-5 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-emerald-500" />
+              <ShieldCheck className="h-4 w-4 text-ctp-green" />
               Set Invariants &amp; Rules
             </h3>
             <ul className="space-y-2.5 text-xs text-muted-foreground">
               <li className="flex items-start gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                <span className="h-1.5 w-1.5 rounded-full bg-ctp-green mt-1.5 shrink-0" />
                 <span><strong>Strict Uniqueness:</strong> Identical elements collapse into a single representation.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                <span className="h-1.5 w-1.5 rounded-full bg-ctp-green mt-1.5 shrink-0" />
                 <span><strong>Unordered Nature:</strong> Sets maintain no positional indexing (<code>s[0]</code> raises <code>TypeError</code>).</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                <span className="h-1.5 w-1.5 rounded-full bg-ctp-green mt-1.5 shrink-0" />
                 <span><strong>Hashability Required:</strong> Elements must implement <code>__hash__()</code> and <code>__eq__()</code>. Mutable lists/dicts cannot be members.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                <span className="h-1.5 w-1.5 rounded-full bg-ctp-green mt-1.5 shrink-0" />
                 <span><strong>Boolean Collisions:</strong> In Python, <code>True == 1</code> and <code>False == 0</code> with identical hashes, collapsing <code>&#123;1, True&#125;</code> to 1 item!</span>
               </li>
             </ul>
@@ -345,7 +345,7 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
       {/* 4. Section 02: Syntax Anatomy */}
       <section id="syntax-anatomy" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Terminal className="h-6 w-6 text-indigo-500" />
+          <Terminal className="h-6 w-6 text-ctp-lavender" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             02 / Syntax Anatomy &amp; Mathematical Operators
           </h2>
@@ -375,7 +375,7 @@ unique_ips = set(ips)  # {'1.1.1.1', '2.2.2.2'}`}
 
           <div className="rounded-xl border border-border/70 bg-card p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-teal-500">Mathematical Venn Operators</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-ctp-teal">Mathematical Venn Operators</span>
               <span className="text-[10px] font-mono text-muted-foreground">Algebraic Primitives</span>
             </div>
             <pre className="text-xs font-mono bg-muted/50 p-3 rounded-lg border border-border/50 text-foreground overflow-x-auto">
@@ -397,7 +397,7 @@ symmetric = a ^ b      # {1, 4} (in either, not both)`}
       {/* 5. Section 03: Open-Address Execution Engine */}
       <section id="execution-architecture" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Cpu className="h-6 w-6 text-emerald-500" />
+          <Cpu className="h-6 w-6 text-ctp-green" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             03 / CPython Architecture: The PySetObject Open-Addressing Hash Table
           </h2>
@@ -419,7 +419,7 @@ symmetric = a ^ b      # {1, 4} (in either, not both)`}
           {/* Architecture Comparison Diagram */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="rounded-xl border border-border/80 bg-background/80 p-4 space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+              <span className="text-xs font-bold uppercase tracking-wider text-ctp-teal">
                 CPython Set Table Allocation &amp; Resizing
               </span>
               <pre className="text-xs font-mono bg-muted/40 p-3 rounded border border-border/60 text-foreground overflow-x-auto">
@@ -436,8 +436,8 @@ symmetric = a ^ b      # {1, 4} (in either, not both)`}
               </pre>
             </div>
 
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+            <div className="rounded-xl border border-ctp-yellow/30 bg-ctp-yellow/5 p-4 space-y-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-ctp-yellow">
                 The Tombstone Sentinel Mechanism
               </span>
               <pre className="text-xs font-mono bg-background/80 p-3 rounded border border-border/60 text-foreground overflow-x-auto">
@@ -470,7 +470,7 @@ symmetric = a ^ b      # {1, 4} (in either, not both)`}
       {/* 6. Section 04: Syntax Matrix */}
       <section id="comparison-matrix" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Boxes className="h-6 w-6 text-amber-500" />
+          <Boxes className="h-6 w-6 text-ctp-yellow" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             04 / Syntax Matrix: Operators vs Named Methods
           </h2>
@@ -729,7 +729,7 @@ print("Resolved Policy:", role_policy[user_roles])`}
       {/* 8. Section 06: Tiered Walkthroughs */}
       <section id="walkthroughs" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Zap className="h-6 w-6 text-amber-500" />
+          <Zap className="h-6 w-6 text-ctp-yellow" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             06 / Tiered Walkthroughs: From Foundation to Mastery
           </h2>
@@ -791,7 +791,7 @@ print("Resolved Policy:", role_policy[user_roles])`}
       {/* 9. Section 07: Anti-Patterns & Common Pitfalls */}
       <section id="anti-patterns" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Bug className="h-6 w-6 text-rose-500" />
+          <Bug className="h-6 w-6 text-ctp-red" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             07 / Anti-Patterns &amp; Production Pitfalls
           </h2>
@@ -811,10 +811,10 @@ print("Resolved Policy:", role_policy[user_roles])`}
                   <AlertTriangle
                     className={`h-4 w-4 shrink-0 ${
                       isBeginner
-                        ? "text-emerald-500"
+                        ? "text-ctp-green"
                         : isIntermediate
-                        ? "text-amber-500"
-                        : "text-rose-500"
+                        ? "text-ctp-yellow"
+                        : "text-ctp-red"
                     }`}
                   />
                   <h3 className="text-sm font-bold text-foreground">
@@ -823,19 +823,19 @@ print("Resolved Policy:", role_policy[user_roles])`}
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-rose-500">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-ctp-red">
                     Defective Code Pattern
                   </span>
-                  <pre className="text-xs font-mono bg-rose-500/5 text-rose-700 dark:text-rose-300 p-2.5 rounded-lg border border-rose-500/20 overflow-x-auto">
+                  <pre className="text-xs font-mono bg-ctp-red/5 text-ctp-red p-2.5 rounded-lg border border-ctp-red/20 overflow-x-auto">
                     {pf.bad_code || pf.buggy_code}
                   </pre>
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-ctp-green">
                     Hardened Production Fix
                   </span>
-                  <pre className="text-xs font-mono bg-emerald-500/5 text-emerald-700 dark:text-emerald-300 p-2.5 rounded-lg border border-emerald-500/20 overflow-x-auto">
+                  <pre className="text-xs font-mono bg-ctp-green/5 text-ctp-green p-2.5 rounded-lg border border-ctp-green/20 overflow-x-auto">
                     {pf.good_code || pf.how_to_fix}
                   </pre>
                 </div>
@@ -853,7 +853,7 @@ print("Resolved Policy:", role_policy[user_roles])`}
       {/* 10. Section 08: Real-World Systems */}
       <section id="real-world" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Server className="h-6 w-6 text-indigo-500" />
+          <Server className="h-6 w-6 text-ctp-lavender" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             08 / Production Systems &amp; Industry Architecture
           </h2>
@@ -916,7 +916,7 @@ print("Resolved Policy:", role_policy[user_roles])`}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div className="p-4 rounded-xl border border-border/60 bg-muted/30 space-y-2">
               <h4 className="font-bold text-foreground flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-emerald-500" />
+                <ShieldCheck className="h-4 w-4 text-ctp-green" />
                 1. O(K) Multi-Permission Verification
               </h4>
               <p className="text-muted-foreground">
@@ -928,7 +928,7 @@ print("Resolved Policy:", role_policy[user_roles])`}
 
             <div className="p-4 rounded-xl border border-border/60 bg-muted/30 space-y-2">
               <h4 className="font-bold text-foreground flex items-center gap-1.5">
-                <Zap className="h-4 w-4 text-amber-500" />
+                <Zap className="h-4 w-4 text-ctp-yellow" />
                 2. Instant Denial with Intersection
               </h4>
               <p className="text-muted-foreground">
@@ -975,8 +975,8 @@ print("Resolved Policy:", role_policy[user_roles])`}
 
                 {/* Hints */}
                 {ex.hint && (
-                  <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 space-y-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+                  <div className="rounded-xl border border-ctp-yellow/20 bg-ctp-yellow/5 p-4 space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-ctp-yellow flex items-center gap-1.5">
                       <Lightbulb className="h-3.5 w-3.5" />
                       Implementation Hint
                     </span>
@@ -1028,7 +1028,7 @@ print("Resolved Policy:", role_policy[user_roles])`}
 
                   {isRevealed && (
                     <div className="mt-3 space-y-2">
-                      <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                      <span className="text-xs font-semibold text-ctp-green">
                         Production Reference Implementation
                       </span>
                       <CodeCard
@@ -1049,7 +1049,7 @@ print("Resolved Policy:", role_policy[user_roles])`}
       {/* 13. Section 11: Practice Tasks */}
       <section id="practice-tasks" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <ListChecks className="h-6 w-6 text-indigo-500" />
+          <ListChecks className="h-6 w-6 text-ctp-lavender" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             11 / Independent Practice Tasks
           </h2>
@@ -1058,7 +1058,7 @@ print("Resolved Policy:", role_policy[user_roles])`}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="rounded-2xl border border-border/70 bg-card p-5 space-y-3 shadow-sm flex flex-col justify-between">
             <div className="space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-ctp-green/10 text-ctp-green border border-ctp-green/20">
                 Task 1 &bull; Easy
               </span>
               <h3 className="text-sm font-bold text-foreground">Universal Tag Extractor</h3>
@@ -1074,7 +1074,7 @@ print("Resolved Policy:", role_policy[user_roles])`}
 
           <div className="rounded-2xl border border-border/70 bg-card p-5 space-y-3 shadow-sm flex flex-col justify-between">
             <div className="space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-ctp-yellow/10 text-ctp-yellow border border-ctp-yellow/20">
                 Task 2 &bull; Medium
               </span>
               <h3 className="text-sm font-bold text-foreground">Schema Field Verifier</h3>
@@ -1090,7 +1090,7 @@ print("Resolved Policy:", role_policy[user_roles])`}
 
           <div className="rounded-2xl border border-border/70 bg-card p-5 space-y-3 shadow-sm flex flex-col justify-between">
             <div className="space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-ctp-red/10 text-ctp-red border border-ctp-red/20">
                 Task 3 &bull; Hard
               </span>
               <h3 className="text-sm font-bold text-foreground">Graph Cycle Detector</h3>
@@ -1118,13 +1118,13 @@ print("Resolved Policy:", role_policy[user_roles])`}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="rounded-2xl border border-border/70 bg-card p-5 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <CheckCircle2 className="h-4 w-4 text-ctp-green" />
               Core Invariants &amp; Rules
             </h3>
             <ul className="space-y-2 text-xs text-muted-foreground">
               {((lessonData as any).key_takeaways || (lessonData as any).keyTakeaways || []).map((point: string, pIdx: number) => (
                 <li key={pIdx} className="flex items-start gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-ctp-green mt-1.5 shrink-0" />
                   <span>{point}</span>
                 </li>
               ))}
@@ -1162,7 +1162,7 @@ print("Resolved Policy:", role_policy[user_roles])`}
       <section id="quiz-booster" className="space-y-6 scroll-mt-28">
         <div className="flex items-center justify-between border-b border-border/70 pb-3">
           <div className="flex items-center gap-2.5">
-            <ListChecks className="h-6 w-6 text-indigo-500" />
+            <ListChecks className="h-6 w-6 text-ctp-lavender" />
             <h2 className="text-2xl font-bold tracking-tight text-foreground">
               13 / Interactive Quiz Assessment ({additionalQuizzes.length} Questions)
             </h2>
@@ -1184,8 +1184,8 @@ print("Resolved Policy:", role_policy[user_roles])`}
                 className={`rounded-2xl border p-5 sm:p-6 space-y-4 transition-colors ${
                   isSubmitted
                     ? isCorrect
-                      ? "border-emerald-500/40 bg-emerald-500/5"
-                      : "border-rose-500/40 bg-rose-500/5"
+                      ? "border-ctp-green/40 bg-ctp-green/5"
+                      : "border-ctp-red/40 bg-ctp-red/5"
                     : "border-border/70 bg-card"
                 }`}
               >
@@ -1211,9 +1211,9 @@ print("Resolved Policy:", role_policy[user_roles])`}
 
                     if (isSubmitted) {
                       if (optIdx === qItem.answer) {
-                        optStyle = "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold";
+                        optStyle = "border-ctp-green bg-ctp-green/10 text-ctp-green font-semibold";
                       } else if (isSelected) {
-                        optStyle = "border-rose-500 bg-rose-500/10 text-rose-600 dark:text-rose-400 font-semibold";
+                        optStyle = "border-ctp-red bg-ctp-red/10 text-ctp-red font-semibold";
                       } else {
                         optStyle = "border-border/40 opacity-50 text-muted-foreground";
                       }
@@ -1255,8 +1255,8 @@ print("Resolved Policy:", role_policy[user_roles])`}
                       <span
                         className={`text-xs font-bold flex items-center gap-1.5 ${
                           isCorrect
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : "text-rose-600 dark:text-rose-400"
+                            ? "text-ctp-green"
+                            : "text-ctp-red"
                         }`}
                       >
                         {isCorrect ? (
@@ -1294,7 +1294,7 @@ print("Resolved Policy:", role_policy[user_roles])`}
       {/* 16. Section 14: Study Guide & FAQ */}
       <section id="faq-reference" className="space-y-6 scroll-mt-28">
         <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Lightbulb className="h-6 w-6 text-amber-500" />
+          <Lightbulb className="h-6 w-6 text-ctp-yellow" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             14 / Study Guide &amp; Technical FAQ
           </h2>
@@ -1324,7 +1324,7 @@ print("Resolved Policy:", role_policy[user_roles])`}
               className="rounded-2xl border border-border/70 bg-card p-5 space-y-2.5 shadow-sm"
             >
               <h3 className="text-sm font-bold text-foreground flex items-start gap-2">
-                <span className="text-teal-500 font-mono font-bold">Q{fIdx + 1}:</span>
+                <span className="text-ctp-teal font-mono font-bold">Q{fIdx + 1}:</span>
                 <span>{faqItem.question}</span>
               </h3>
               <p className="text-xs text-muted-foreground leading-relaxed pl-6">

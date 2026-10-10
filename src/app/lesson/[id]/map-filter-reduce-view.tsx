@@ -171,10 +171,10 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
               <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
                 Module 06 — Functional Python
               </span>
-              <span className="rounded-md bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <span className="rounded-md bg-ctp-green/10 px-2.5 py-1 text-xs font-semibold text-ctp-green">
                 Lesson 02
               </span>
-              <span className="rounded-md bg-purple-500/10 px-2.5 py-1 text-xs font-semibold text-purple-600 dark:text-purple-400">
+              <span className="rounded-md bg-ctp-mauve/10 px-2.5 py-1 text-xs font-semibold text-ctp-mauve">
                 {(lessonData as any).difficulty || "Intermediate"}
               </span>
             </div>
@@ -188,7 +188,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
               {lesson.minutes || lessonData.readingTime} min study
             </span>
             <span className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 shadow-xs">
-              <Boxes className="size-4 text-emerald-500" />
+              <Boxes className="size-4 text-ctp-green" />
               17 Deep Sections
             </span>
           </div>
@@ -217,13 +217,13 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border/80 bg-background/50 p-4">
-            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ctp-green">
               <CheckCircle2 className="size-4" /> Core Mastery Goals
             </h2>
             <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
               {lessonData.learningObjectives.slice(0, 3).map((obj, i) => (
                 <li key={i} className="flex items-start gap-1.5">
-                  <span className="text-emerald-500 font-bold">•</span>
+                  <span className="text-ctp-green font-bold">•</span>
                   <span>{obj}</span>
                 </li>
               ))}
@@ -287,8 +287,8 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-5">
-            <div className="flex items-center gap-2 text-sm font-bold text-red-600 dark:text-red-400">
+          <div className="rounded-xl border border-ctp-red/20 bg-ctp-red/5 p-5">
+            <div className="flex items-center gap-2 text-sm font-bold text-ctp-red">
               <AlertTriangle className="size-4" /> Impure Function (Side Effects)
             </div>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
@@ -305,8 +305,8 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
             </div>
           </div>
 
-          <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-5">
-            <div className="flex items-center gap-2 text-sm font-bold text-emerald-600 dark:text-emerald-400">
+          <div className="rounded-xl border border-ctp-green/20 bg-ctp-green/5 p-5">
+            <div className="flex items-center gap-2 text-sm font-bold text-ctp-green">
               <CheckCircle2 className="size-4" /> Pure Function (Referential Transparency)
             </div>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
@@ -352,7 +352,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-              <Zap className="size-4 text-amber-500" />
+              <Zap className="size-4 text-ctp-yellow" />
               <span>O(1) Memory Footprint</span>
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
@@ -362,7 +362,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-              <GitBranch className="size-4 text-blue-500" />
+              <GitBranch className="size-4 text-ctp-blue" />
               <span>Multi-Iterable Mapping</span>
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
@@ -372,7 +372,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-              <ShieldCheck className="size-4 text-emerald-500" />
+              <ShieldCheck className="size-4 text-ctp-green" />
               <span>Shortest Termination</span>
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
@@ -437,7 +437,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
 
           <div className="rounded-xl border border-border bg-card p-5">
             <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-              <Zap className="size-4 text-amber-500" /> C-Speed Truthy Mode: filter(None, ...)
+              <Zap className="size-4 text-ctp-yellow" /> C-Speed Truthy Mode: filter(None, ...)
             </h3>
             <p className="mt-2 text-xs text-muted-foreground">
               Passing <code>None</code> as the predicate applies Python&apos;s native truth value testing directly
@@ -479,13 +479,13 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           </p>
         </div>
 
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-xs text-muted-foreground">
-          <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-bold text-sm">
+        <div className="rounded-xl border border-ctp-yellow/30 bg-ctp-yellow/5 p-4 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 text-ctp-yellow font-bold text-sm">
             <AlertTriangle className="size-4" /> The Critical Empty-Iterable Rule:
           </div>
           <p className="mt-1">
             Calling <code>reduce(func, [])</code> <em>without</em> an initializer raises a fatal{" "}
-            <code className="text-red-500 font-mono">TypeError: reduce() of empty iterable with no initial value</code>.
+            <code className="text-ctp-red font-mono">TypeError: reduce() of empty iterable with no initial value</code>.
             Always pass an explicit <code>initializer</code> (e.g. <code>0</code> for addition, <code>1</code> for product, <code>{}</code> for dictionaries)
             to ensure type stability and safety on zero-length streams.
           </p>
@@ -625,10 +625,10 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
             {/* Step 1: Filter */}
             <div className={`rounded-xl border p-3.5 transition-all ${
               pipelineCurrentStep === 0 || pipelineCurrentStep === 2
-                ? "border-emerald-500 bg-emerald-500/5"
+                ? "border-ctp-green bg-ctp-green/5"
                 : "border-border bg-card"
             }`}>
-              <div className="flex items-center justify-between text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              <div className="flex items-center justify-between text-xs font-bold text-ctp-green">
                 <span>filter({filterPredicate})</span>
                 <span className="text-[10px] text-muted-foreground font-mono">kept: {filteredItems.length}</span>
               </div>
@@ -636,7 +636,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                 {filteredItems.map((val, idx) => (
                   <span
                     key={idx}
-                    className="rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 text-[11px] font-mono font-medium"
+                    className="rounded bg-ctp-green/10 text-ctp-green px-1.5 py-0.5 text-[11px] font-mono font-medium"
                   >
                     {val}
                   </span>
@@ -647,10 +647,10 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
             {/* Step 2: Map */}
             <div className={`rounded-xl border p-3.5 transition-all ${
               pipelineCurrentStep === 0 || pipelineCurrentStep === 3
-                ? "border-blue-500 bg-blue-500/5"
+                ? "border-ctp-blue bg-ctp-blue/5"
                 : "border-border bg-card"
             }`}>
-              <div className="flex items-center justify-between text-xs font-bold text-blue-600 dark:text-blue-400">
+              <div className="flex items-center justify-between text-xs font-bold text-ctp-blue">
                 <span>map({mapTransform})</span>
                 <span className="text-[10px] text-muted-foreground font-mono">yields: {mappedItems.length}</span>
               </div>
@@ -658,7 +658,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                 {mappedItems.map((val, idx) => (
                   <span
                     key={idx}
-                    className="rounded bg-blue-500/10 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 text-[11px] font-mono font-medium"
+                    className="rounded bg-ctp-blue/10 text-ctp-blue px-1.5 py-0.5 text-[11px] font-mono font-medium"
                   >
                     {val}
                   </span>
@@ -667,13 +667,13 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* Step 3: Reduce */}
-            <div className="rounded-xl border border-purple-500/40 bg-purple-500/5 p-3.5">
-              <div className="flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400">
+            <div className="rounded-xl border border-ctp-mauve/40 bg-ctp-mauve/5 p-3.5">
+              <div className="flex items-center justify-between text-xs font-bold text-ctp-mauve">
                 <span>reduce({reduceAccumulator})</span>
                 <span className="text-[10px] text-muted-foreground font-mono">Scalar</span>
               </div>
               <div className="mt-2">
-                <span className="inline-block rounded-md bg-purple-600 px-3 py-1 text-sm font-mono font-bold text-white shadow-xs">
+                <span className="inline-block rounded-md bg-ctp-mauve px-3 py-1 text-sm font-mono font-bold text-primary-fg shadow-xs">
                   {finalReducedDisplay}
                 </span>
               </div>
@@ -705,7 +705,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
             <span className="text-xs text-muted-foreground">Runtime Trap</span>
           </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <RotateCcw className="size-6 text-amber-500" />
+            <RotateCcw className="size-6 text-ctp-yellow" />
             Lazy Iterator Exhaustion Lab
           </h2>
           <p className="text-xs text-muted-foreground mt-1">
@@ -734,7 +734,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-2">
                 <div className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/30 p-2.5">
                   <div className="text-xs font-mono">1. it = map(double, [10, 20, 30])</div>
-                  <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                  <span className="rounded bg-ctp-green/10 px-2 py-0.5 text-[10px] font-bold text-ctp-green">
                     Ready (Unconsumed)
                   </span>
                 </div>
@@ -761,14 +761,14 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                   {!exhaustionConsumedPass1 ? (
                     <span className="text-[10px] text-muted-foreground italic">Requires Pass 1</span>
                   ) : exhaustionConsumedPass2 ? (
-                    <span className="rounded bg-red-500/10 px-2 py-0.5 text-[10px] font-bold text-red-600 dark:text-red-400">
+                    <span className="rounded bg-ctp-red/10 px-2 py-0.5 text-[10px] font-bold text-ctp-red">
                       Output: [] (Exhausted!)
                     </span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => setExhaustionConsumedPass2(true)}
-                      className="rounded bg-amber-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-xs hover:bg-amber-700"
+                      className="rounded bg-ctp-yellow px-2.5 py-1 text-[11px] font-bold text-primary-fg shadow-xs hover:bg-ctp-yellow"
                     >
                       Consume Pass 2
                     </button>
@@ -777,8 +777,8 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
               </div>
             </div>
 
-            <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-4 text-xs text-muted-foreground">
-              <strong className="text-red-600 dark:text-red-400">Production Impact:</strong> Passing an iterator
+            <div className="rounded-xl border border-ctp-red/20 bg-ctp-red/5 p-4 text-xs text-muted-foreground">
+              <strong className="text-ctp-red">Production Impact:</strong> Passing an iterator
               to <code>sum(it)</code> and subsequently to <code>len(list(it))</code> causes the second operation
               to return <code>0</code> silently, resulting in fatal <code>ZeroDivisionError</code> bugs in average calculations!
             </div>
@@ -792,10 +792,10 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
               <div className="rounded-lg border border-border bg-card p-3">
                 <div className="flex justify-between text-xs font-bold text-foreground">
                   <span>map() / filter() iterator</span>
-                  <span className="font-mono text-emerald-500">~48 Bytes</span>
+                  <span className="font-mono text-ctp-green">~48 Bytes</span>
                 </div>
                 <div className="mt-1 h-2 w-full rounded-full bg-muted overflow-hidden">
-                  <div className="h-full bg-emerald-500 w-[2%]" />
+                  <div className="h-full bg-ctp-green w-[2%]" />
                 </div>
                 <p className="mt-1 text-[11px] text-muted-foreground">
                   Holds only generator pointer state and function reference. Zero heap allocation for transformed elements.
@@ -805,10 +805,10 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
               <div className="rounded-lg border border-border bg-card p-3">
                 <div className="flex justify-between text-xs font-bold text-foreground">
                   <span>Eager List [x * 2 for x in ...]</span>
-                  <span className="font-mono text-red-500">~80 Megabytes</span>
+                  <span className="font-mono text-ctp-red">~80 Megabytes</span>
                 </div>
                 <div className="mt-1 h-2 w-full rounded-full bg-muted overflow-hidden">
-                  <div className="h-full bg-red-500 w-[95%]" />
+                  <div className="h-full bg-ctp-red w-[95%]" />
                 </div>
                 <p className="mt-1 text-[11px] text-muted-foreground">
                   Immediately populates and retains all 10M pointers in memory. Risks Out-Of-Memory (OOM) crashes on large files.
@@ -847,32 +847,32 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
             <tbody className="divide-y divide-border text-muted-foreground">
               <tr>
                 <td className="p-3 font-semibold text-foreground">Evaluation Timing</td>
-                <td className="p-3 font-mono text-emerald-600 dark:text-emerald-400">Strictly Lazy (Iterators)</td>
+                <td className="p-3 font-mono text-ctp-green">Strictly Lazy (Iterators)</td>
                 <td className="p-3 font-mono">Eager `[...]` or Lazy `(...)`</td>
                 <td className="p-3">Comprehensions allow flexible choice</td>
               </tr>
               <tr>
                 <td className="p-3 font-semibold text-foreground">Lambda Call Overhead</td>
-                <td className="p-3 text-red-500 font-semibold">High (C-to-Python frame per item)</td>
-                <td className="p-3 text-emerald-500 font-semibold">Zero (Inline bytecode loop)</td>
+                <td className="p-3 text-ctp-red font-semibold">High (C-to-Python frame per item)</td>
+                <td className="p-3 text-ctp-green font-semibold">Zero (Inline bytecode loop)</td>
                 <td className="p-3">Comprehensions are ~20-30% faster for lambdas</td>
               </tr>
               <tr>
                 <td className="p-3 font-semibold text-foreground">C Built-in Performance</td>
-                <td className="p-3 text-emerald-500 font-semibold">Fastest (direct C function pointer)</td>
+                <td className="p-3 text-ctp-green font-semibold">Fastest (direct C function pointer)</td>
                 <td className="p-3">Slightly slower function calls</td>
                 <td className="p-3">Use `map(int, strings)` over `[int(x) for x in strings]`</td>
               </tr>
               <tr>
                 <td className="p-3 font-semibold text-foreground">Multi-Sequence Inputs</td>
-                <td className="p-3 text-emerald-500 font-semibold">Native parallel: `map(f, s1, s2)`</td>
+                <td className="p-3 text-ctp-green font-semibold">Native parallel: `map(f, s1, s2)`</td>
                 <td className="p-3">Requires explicit `zip()`</td>
                 <td className="p-3">`map()` excels when zipping multiple inputs</td>
               </tr>
               <tr>
                 <td className="p-3 font-semibold text-foreground">Readability &amp; PEP 8</td>
                 <td className="p-3">Can become messy when nested</td>
-                <td className="p-3 text-emerald-500 font-semibold">Idiomatic Python standard</td>
+                <td className="p-3 text-ctp-green font-semibold">Idiomatic Python standard</td>
                 <td className="p-3">Favor comprehensions for readability</td>
               </tr>
             </tbody>
@@ -1023,7 +1023,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                 className="rounded-2xl border border-border bg-card p-5 md:p-6 shadow-xs space-y-4"
               >
                 <div className="flex items-center gap-2 border-b border-border/60 pb-3">
-                  <Bug className="size-4 text-red-500" />
+                  <Bug className="size-4 text-ctp-red" />
                   {tier && (
                     <span className={tier.className}>{tier.label}</span>
                   )}
@@ -1034,10 +1034,10 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <span className="text-xs font-bold text-red-600 dark:text-red-400 flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-ctp-red flex items-center gap-1.5">
                       <AlertTriangle className="size-3.5" /> Buggy Pattern
                     </span>
-                    <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-3 font-mono text-xs text-red-600 dark:text-red-400">
+                    <div className="rounded-lg border border-ctp-red/20 bg-ctp-red/5 p-3 font-mono text-xs text-ctp-red">
                       <pre className="whitespace-pre-wrap">{pitfall.buggy_code}</pre>
                     </div>
                     <div className="text-[11px] text-muted-foreground">
@@ -1046,10 +1046,10 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                   </div>
 
                   <div className="space-y-2">
-                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-ctp-green flex items-center gap-1.5">
                       <CheckCircle2 className="size-3.5" /> Correct Production Fix
                     </span>
-                    <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 font-mono text-xs text-emerald-600 dark:text-emerald-400">
+                    <div className="rounded-lg border border-ctp-green/20 bg-ctp-green/5 p-3 font-mono text-xs text-ctp-green">
                       <pre className="whitespace-pre-wrap">{pitfall.how_to_fix}</pre>
                     </div>
                     <div className="text-[11px] text-muted-foreground">
@@ -1191,9 +1191,9 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                     let optStyle = "border-border bg-card hover:bg-muted/50 text-foreground";
                     if (isAnswered) {
                       if (optIdx === qItem.answer) {
-                        optStyle = "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-semibold";
+                        optStyle = "border-ctp-green bg-ctp-green/10 text-ctp-green font-semibold";
                       } else if (isCurrentSelected) {
-                        optStyle = "border-red-500 bg-red-500/10 text-red-700 dark:text-red-300";
+                        optStyle = "border-ctp-red bg-ctp-red/10 text-ctp-red";
                       }
                     }
 
@@ -1209,7 +1209,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                       >
                         <span>{opt}</span>
                         {isAnswered && optIdx === qItem.answer && (
-                          <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
+                          <CheckCircle2 className="size-4 shrink-0 text-ctp-green" />
                         )}
                       </button>
                     );
@@ -1219,8 +1219,8 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                 {showExplanation && (
                   <div className={`mt-3 rounded-lg border p-3 text-xs leading-relaxed ${
                     isCorrect
-                      ? "border-emerald-500/30 bg-emerald-500/5 text-emerald-800 dark:text-emerald-200"
-                      : "border-red-500/30 bg-red-500/5 text-red-800 dark:text-red-200"
+                      ? "border-ctp-green/30 bg-ctp-green/5 text-ctp-green"
+                      : "border-ctp-red/30 bg-ctp-red/5 text-ctp-red"
                   }`}>
                     <div className="font-bold mb-1">
                       {isCorrect ? "✓ Correct!" : "✗ Incorrect"}
@@ -1283,7 +1283,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                 }
                 className={`flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-all ${focusRing}`}
               >
-                <Lightbulb className="size-3.5 text-amber-500" />
+                <Lightbulb className="size-3.5 text-ctp-yellow" />
                 {revealedHints[99] ? "Hide Hints" : "View Hints"}
               </button>
 
@@ -1298,17 +1298,17 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
                 className={`flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-all ${focusRing}`}
               >
                 {revealedSolutions[99] ? (
-                  <EyeOff className="size-3.5 text-red-500" />
+                  <EyeOff className="size-3.5 text-ctp-red" />
                 ) : (
-                  <Eye className="size-3.5 text-emerald-500" />
+                  <Eye className="size-3.5 text-ctp-green" />
                 )}
                 {revealedSolutions[99] ? "Hide Solution" : "Reveal Solution"}
               </button>
             </div>
 
             {revealedHints[99] && (
-              <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-xs space-y-1 text-muted-foreground">
-                <span className="font-bold text-amber-600 dark:text-amber-400">Hints:</span>
+              <div className="rounded-xl border border-ctp-yellow/20 bg-ctp-yellow/5 p-4 text-xs space-y-1 text-muted-foreground">
+                <span className="font-bold text-ctp-yellow">Hints:</span>
                 <ul className="list-disc pl-4 space-y-1">
                   {lessonData.exercise.hints.map((hint, hIdx) => (
                     <li key={hIdx}>{hint}</li>
@@ -1318,8 +1318,8 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
             )}
 
             {revealedSolutions[99] && (
-              <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 space-y-2">
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              <div className="rounded-xl border border-ctp-green/20 bg-ctp-green/5 p-4 space-y-2">
+                <span className="text-xs font-bold text-ctp-green">
                   Model Solution:
                 </span>
                 <div className="font-mono text-xs text-foreground bg-background p-3 rounded-lg border border-border">
@@ -1357,7 +1357,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-1.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-ctp-green">
               map() / filter() Space
             </span>
             <div className="font-mono text-lg font-bold text-foreground">O(1)</div>
@@ -1367,7 +1367,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-1.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-ctp-mauve">
               functools.reduce() Space
             </span>
             <div className="font-mono text-lg font-bold text-foreground">O(1) Iterative</div>
@@ -1403,7 +1403,7 @@ export function MapFilterReduceView({ lesson }: { lesson: LessonSummary }) {
               key={idx}
               className="flex items-start gap-2.5 rounded-xl border border-border/80 bg-background/50 p-3.5 text-xs text-muted-foreground"
             >
-              <CheckCircle2 className="size-4 shrink-0 text-emerald-500 mt-0.5" />
+              <CheckCircle2 className="size-4 shrink-0 text-ctp-green mt-0.5" />
               <span>{takeaway}</span>
             </div>
           ))}

@@ -154,7 +154,7 @@ export function AdminEditNameModal({
                   : "text-muted-fg hover:text-fg"
               }`}
             >
-              <ShieldAlert size={14} className="text-amber-500" />
+              <ShieldAlert size={14} className="text-ctp-yellow" />
               <span>Issue Warning</span>
             </button>
           </div>
@@ -219,9 +219,9 @@ export function AdminEditNameModal({
           {/* Option 2: Issue Warning / Reset Name */}
           {activeTab === "warn" && (
             <div className="space-y-3.5 pt-1">
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-semibold text-amber-900 dark:text-amber-200">
-                  <AlertTriangle size={15} className="text-amber-500 shrink-0" />
+              <div className="rounded-xl border border-ctp-yellow/30 bg-ctp-yellow/10 p-3.5 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-semibold text-ctp-yellow">
+                  <AlertTriangle size={15} className="text-ctp-yellow shrink-0" />
                   <span>Flashing Action Banner Warning</span>
                 </div>
                 <p className="text-2xs text-muted-fg leading-relaxed">
@@ -233,7 +233,7 @@ export function AdminEditNameModal({
                     type="checkbox"
                     checked={resetToPlaceholder}
                     onChange={(e) => setResetToPlaceholder(e.target.checked)}
-                    className="h-4 w-4 rounded border-border text-amber-500 focus:ring-amber-500"
+                    className="h-4 w-4 rounded border-border text-ctp-yellow focus:ring-ctp-yellow"
                   />
                   <span>Also reset current name to &quot;Learner&quot;</span>
                 </label>
@@ -266,7 +266,7 @@ export function AdminEditNameModal({
                     size="sm"
                     disabled={isPending}
                     onClick={() => handleToggleWarning(true)}
-                    className="bg-amber-600 hover:bg-amber-700 text-white gap-1.5"
+                    className="bg-ctp-yellow hover:bg-ctp-yellow text-primary-fg gap-1.5"
                   >
                     <ShieldAlert size={14} />
                     <span>{isPending ? "Processing..." : "Issue Warning Flag"}</span>

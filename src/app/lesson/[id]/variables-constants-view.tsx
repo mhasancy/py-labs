@@ -250,16 +250,16 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: "score = 100",
       sampleOutput: "co_varnames: [0: 'score']",
       snippet: "score = 100",
-      btnActive: "border-cyan-500/60 bg-cyan-500/15 ring-2 ring-cyan-500/25 shadow-xs text-cyan-600 dark:text-cyan-300",
-      btnInactive: "border-cyan-500/25 bg-cyan-500/[0.03] hover:bg-cyan-500/10 hover:border-cyan-500/50 text-foreground",
-      numActive: "bg-cyan-500 text-white dark:bg-cyan-400 dark:text-gray-950 font-bold",
-      numInactive: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/25 font-bold",
-      badgeClass: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30",
-      cardStyle: "border-cyan-500/30 border-l-4 border-l-cyan-400 bg-cyan-500/[0.04] dark:bg-cyan-500/[0.08]",
-      pillStyle: "border-cyan-500/30 bg-card/90 text-cyan-600 dark:text-cyan-300",
-      dotStyle: "bg-cyan-400",
-      accentText: "text-cyan-600 dark:text-cyan-300",
-      boxBg: "border-cyan-500/20 bg-cyan-500/5",
+      btnActive: "border-ctp-sapphire/60 bg-ctp-sapphire/15 ring-2 ring-ctp-sapphire/25 shadow-xs text-ctp-sapphire",
+      btnInactive: "border-ctp-sapphire/25 bg-ctp-sapphire/[0.03] hover:bg-ctp-sapphire/10 hover:border-ctp-sapphire/50 text-foreground",
+      numActive: "bg-ctp-sapphire text-primary-fg font-bold",
+      numInactive: "bg-ctp-sapphire/15 text-ctp-sapphire border border-ctp-sapphire/25 font-bold",
+      badgeClass: "bg-ctp-sapphire/15 text-ctp-sapphire border border-ctp-sapphire/30",
+      cardStyle: "border-ctp-sapphire/30 border-l-4 border-l-ctp-sapphire bg-ctp-sapphire/[0.04]",
+      pillStyle: "border-ctp-sapphire/30 bg-card/90 text-ctp-sapphire",
+      dotStyle: "bg-ctp-sapphire",
+      accentText: "text-ctp-sapphire",
+      boxBg: "border-ctp-sapphire/20 bg-ctp-sapphire/5",
     },
     {
       step: 2,
@@ -270,16 +270,16 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: "LOAD_CONST 100",
       sampleOutput: "PyObject at 0x10A4B820 (ob_refcnt=1, ob_type=int, val=100)",
       snippet: "LOAD_CONST 100 (PyObject on heap)",
-      btnActive: "border-violet-500/60 bg-violet-500/15 ring-2 ring-violet-500/25 shadow-xs text-violet-600 dark:text-violet-300",
-      btnInactive: "border-violet-500/25 bg-violet-500/[0.03] hover:bg-violet-500/10 hover:border-violet-500/50 text-foreground",
-      numActive: "bg-violet-500 text-white dark:bg-violet-400 dark:text-gray-950 font-bold",
-      numInactive: "bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/25 font-bold",
-      badgeClass: "bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/30",
-      cardStyle: "border-violet-500/30 border-l-4 border-l-violet-400 bg-violet-500/[0.04] dark:bg-violet-500/[0.08]",
-      pillStyle: "border-violet-500/30 bg-card/90 text-violet-600 dark:text-violet-300",
-      dotStyle: "bg-violet-400",
-      accentText: "text-violet-600 dark:text-violet-300",
-      boxBg: "border-violet-500/20 bg-violet-500/5",
+      btnActive: "border-ctp-mauve/60 bg-ctp-mauve/15 ring-2 ring-ctp-mauve/25 shadow-xs text-ctp-mauve",
+      btnInactive: "border-ctp-mauve/25 bg-ctp-mauve/[0.03] hover:bg-ctp-mauve/10 hover:border-ctp-mauve/50 text-foreground",
+      numActive: "bg-ctp-mauve text-primary-fg font-bold",
+      numInactive: "bg-ctp-mauve/15 text-ctp-mauve border border-ctp-mauve/25 font-bold",
+      badgeClass: "bg-ctp-mauve/15 text-ctp-mauve border border-ctp-mauve/30",
+      cardStyle: "border-ctp-mauve/30 border-l-4 border-l-ctp-mauve bg-ctp-mauve/[0.04]",
+      pillStyle: "border-ctp-mauve/30 bg-card/90 text-ctp-mauve",
+      dotStyle: "bg-ctp-mauve",
+      accentText: "text-ctp-mauve",
+      boxBg: "border-ctp-mauve/20 bg-ctp-mauve/5",
     },
     {
       step: 3,
@@ -290,16 +290,16 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: "backup = score",
       sampleOutput: "id(score) == id(backup) ➔ 0x10A4B820 (ob_refcnt=2)",
       snippet: "STORE_FAST 0 (score points to 0x10A4B820)",
-      btnActive: "border-amber-500/60 bg-amber-500/15 ring-2 ring-amber-500/25 shadow-xs text-amber-700 dark:text-amber-300",
-      btnInactive: "border-amber-500/25 bg-amber-500/[0.03] hover:bg-amber-500/10 hover:border-amber-500/50 text-foreground",
-      numActive: "bg-amber-500 text-white dark:bg-amber-400 dark:text-gray-950 font-bold",
-      numInactive: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25 font-bold",
-      badgeClass: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30",
-      cardStyle: "border-amber-500/30 border-l-4 border-l-amber-400 bg-amber-500/[0.04] dark:bg-amber-500/[0.08]",
-      pillStyle: "border-amber-500/30 bg-card/90 text-amber-700 dark:text-amber-300",
-      dotStyle: "bg-amber-400",
-      accentText: "text-amber-700 dark:text-amber-300",
-      boxBg: "border-amber-500/20 bg-amber-500/5",
+      btnActive: "border-ctp-yellow/60 bg-ctp-yellow/15 ring-2 ring-ctp-yellow/25 shadow-xs text-ctp-yellow",
+      btnInactive: "border-ctp-yellow/25 bg-ctp-yellow/[0.03] hover:bg-ctp-yellow/10 hover:border-ctp-yellow/50 text-foreground",
+      numActive: "bg-ctp-yellow text-primary-fg font-bold",
+      numInactive: "bg-ctp-yellow/15 text-ctp-yellow border border-ctp-yellow/25 font-bold",
+      badgeClass: "bg-ctp-yellow/15 text-ctp-yellow border border-ctp-yellow/30",
+      cardStyle: "border-ctp-yellow/30 border-l-4 border-l-ctp-yellow bg-ctp-yellow/[0.04]",
+      pillStyle: "border-ctp-yellow/30 bg-card/90 text-ctp-yellow",
+      dotStyle: "bg-ctp-yellow",
+      accentText: "text-ctp-yellow",
+      boxBg: "border-ctp-yellow/20 bg-ctp-yellow/5",
     },
     {
       step: 4,
@@ -310,16 +310,16 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: "score = 200; del backup",
       sampleOutput: "ob_refcnt(100) == 0 ➔ Immediate heap memory deallocation",
       snippet: "score = 200 ➔ 100 dereferenced & reclaimed",
-      btnActive: "border-emerald-500/60 bg-emerald-500/15 ring-2 ring-emerald-500/25 shadow-xs text-emerald-700 dark:text-emerald-400",
-      btnInactive: "border-emerald-500/25 bg-emerald-500/[0.03] hover:bg-emerald-500/10 hover:border-emerald-500/50 text-foreground",
-      numActive: "bg-emerald-500 text-white dark:bg-emerald-400 dark:text-gray-950 font-bold",
-      numInactive: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 font-bold",
-      badgeClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30",
-      cardStyle: "border-emerald-500/30 border-l-4 border-l-emerald-400 bg-emerald-500/[0.04] dark:bg-emerald-500/[0.08]",
-      pillStyle: "border-emerald-500/30 bg-card/90 text-emerald-700 dark:text-emerald-400",
-      dotStyle: "bg-emerald-400",
-      accentText: "text-emerald-700 dark:text-emerald-400",
-      boxBg: "border-emerald-500/20 bg-emerald-500/5",
+      btnActive: "border-ctp-green/60 bg-ctp-green/15 ring-2 ring-ctp-green/25 shadow-xs text-ctp-green",
+      btnInactive: "border-ctp-green/25 bg-ctp-green/[0.03] hover:bg-ctp-green/10 hover:border-ctp-green/50 text-foreground",
+      numActive: "bg-ctp-green text-primary-fg font-bold",
+      numInactive: "bg-ctp-green/15 text-ctp-green border border-ctp-green/25 font-bold",
+      badgeClass: "bg-ctp-green/15 text-ctp-green border border-ctp-green/30",
+      cardStyle: "border-ctp-green/30 border-l-4 border-l-ctp-green bg-ctp-green/[0.04]",
+      pillStyle: "border-ctp-green/30 bg-card/90 text-ctp-green",
+      dotStyle: "bg-ctp-green",
+      accentText: "text-ctp-green",
+      boxBg: "border-ctp-green/20 bg-ctp-green/5",
     },
   ];
 
@@ -345,11 +345,11 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       optionB: "Identity (is): Compares physical memory addresses by checking id(a) == id(b). Evaluates True only if both point to the exact same PyObject.",
       highlight: "Always use == for comparing data values; reserve 'is' for singleton sentinel checks like 'if val is None:' or 'is True'.",
       tag: "Comparison Semantics",
-      dotClass: "bg-cyan-500",
-      activeTabClass: "border-cyan-500/60 bg-cyan-500/15 ring-2 ring-cyan-500/25 shadow-xs text-cyan-600 dark:text-cyan-300 font-bold",
-      pillClass: "border-cyan-500/20 bg-cyan-500/5 text-cyan-600 dark:text-cyan-300",
-      colorBorder: "border-cyan-500/30",
-      colorBg: "bg-cyan-500/5",
+      dotClass: "bg-ctp-sapphire",
+      activeTabClass: "border-ctp-sapphire/60 bg-ctp-sapphire/15 ring-2 ring-ctp-sapphire/25 shadow-xs text-ctp-sapphire font-bold",
+      pillClass: "border-ctp-sapphire/20 bg-ctp-sapphire/5 text-ctp-sapphire",
+      colorBorder: "border-ctp-sapphire/30",
+      colorBg: "bg-ctp-sapphire/5",
     },
     {
       title: "PEP 8 Conventions vs typing.Final Constants",
@@ -358,11 +358,11 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       optionB: "typing.Final: Adding ': Final[int] = 5' enables static linters (MyPy, Pyright) to reject accidental reassignments at build time.",
       highlight: "Combining UPPERCASE naming with typing.Final creates enforceable immutable architecture contracts across enterprise codebases.",
       tag: "Constant Contracts",
-      dotClass: "bg-violet-500",
-      activeTabClass: "border-violet-500/60 bg-violet-500/15 ring-2 ring-violet-500/25 shadow-xs text-violet-600 dark:text-violet-300 font-bold",
-      pillClass: "border-violet-500/20 bg-violet-500/5 text-violet-600 dark:text-violet-300",
-      colorBorder: "border-violet-500/30",
-      colorBg: "bg-violet-500/5",
+      dotClass: "bg-ctp-mauve",
+      activeTabClass: "border-ctp-mauve/60 bg-ctp-mauve/15 ring-2 ring-ctp-mauve/25 shadow-xs text-ctp-mauve font-bold",
+      pillClass: "border-ctp-mauve/20 bg-ctp-mauve/5 text-ctp-mauve",
+      colorBorder: "border-ctp-mauve/30",
+      colorBg: "bg-ctp-mauve/5",
     },
     {
       title: "Sequential vs Simultaneous Multiple Assignment",
@@ -371,11 +371,11 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       optionB: "Python Multiple Assignment: 'a, b = b, a' evaluates the right-hand side first into a temporary tuple, then unpacks it atomically.",
       highlight: "Simultaneous assignment eliminates intermediate temporary variables and prevents accidental overwrites in financial or game algorithms.",
       tag: "Syntax Idioms",
-      dotClass: "bg-amber-500",
-      activeTabClass: "border-amber-500/60 bg-amber-500/15 ring-2 ring-amber-500/25 shadow-xs text-amber-700 dark:text-amber-300 font-bold",
-      pillClass: "border-amber-500/20 bg-amber-500/5 text-amber-700 dark:text-amber-300",
-      colorBorder: "border-amber-500/30",
-      colorBg: "bg-amber-500/5",
+      dotClass: "bg-ctp-yellow",
+      activeTabClass: "border-ctp-yellow/60 bg-ctp-yellow/15 ring-2 ring-ctp-yellow/25 shadow-xs text-ctp-yellow font-bold",
+      pillClass: "border-ctp-yellow/20 bg-ctp-yellow/5 text-ctp-yellow",
+      colorBorder: "border-ctp-yellow/30",
+      colorBg: "bg-ctp-yellow/5",
     },
   ];
 
@@ -453,14 +453,14 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Beginner Friendly</div>
             <div className="text-xs text-muted-fg mt-0.5">Step-by-step guidance</div>
           </div>
           <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
@@ -574,13 +574,13 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-violet-500/40 transition-all">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-violet-600 dark:text-violet-400 flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-ctp-mauve flex items-center gap-1.5">
                     <Layers size={14} />
                     2. Right-to-Left Dynamic Binding
                   </span>
-                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-300 border border-violet-500/20">
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-ctp-mauve/10 text-ctp-mauve border border-ctp-mauve/20">
                     Binding
                   </span>
                 </div>
@@ -589,13 +589,13 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-emerald-500/40 transition-all">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-ctp-green/40 transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-ctp-green flex items-center gap-1.5">
                     <Cpu size={14} />
                     3. Constants &amp; typing.Final
                   </span>
-                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20">
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-ctp-green/10 text-ctp-green border border-ctp-green/20">
                     Contracts
                   </span>
                 </div>
@@ -631,7 +631,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                 Variable Assignment: Static Memory Safes vs. Dynamic Object References
               </h3>
             </div>
-            <div className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-ctp-green/30 bg-ctp-green/10 px-3 py-1.5 text-xs text-ctp-green font-semibold">
               <Zap size={13} />
               <span>1-Line Atomic Swap</span>
             </div>
@@ -651,9 +651,9 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                 </div>
                 <div className="rounded-xl border border-border bg-card p-3.5 font-mono text-xs text-muted-fg leading-relaxed overflow-x-auto">
                   <div className="text-muted-fg/60">{"// Requires temp variable & strict types"}</div>
-                  <div><span className="text-violet-500 font-semibold">int</span> a = 10;</div>
-                  <div><span className="text-violet-500 font-semibold">int</span> b = 20;</div>
-                  <div><span className="text-violet-500 font-semibold">int</span> temp = a;</div>
+                  <div><span className="text-ctp-mauve font-semibold">int</span> a = 10;</div>
+                  <div><span className="text-ctp-mauve font-semibold">int</span> b = 20;</div>
+                  <div><span className="text-ctp-mauve font-semibold">int</span> temp = a;</div>
                   <div className="text-foreground font-semibold">a = b;</div>
                   <div className="text-foreground font-semibold">b = temp;</div>
                 </div>
@@ -664,14 +664,14 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* The Python Way */}
-            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5 space-y-3 flex flex-col justify-between">
+            <div className="rounded-2xl border border-ctp-green/30 bg-ctp-green/5 p-5 space-y-3 flex flex-col justify-between">
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-emerald-600 dark:text-emerald-400">The Python Way</span>
-                  <span className="text-3xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400">1 Line · Atomic Unpack</span>
+                  <span className="text-ctp-green">The Python Way</span>
+                  <span className="text-3xs font-mono px-2.5 py-0.5 rounded-full bg-ctp-green/10 border border-ctp-green/25 text-ctp-green">1 Line · Atomic Unpack</span>
                 </div>
-                <div className="rounded-xl border border-emerald-500/20 bg-card p-3.5 font-mono text-xs text-foreground leading-relaxed">
-                  <div className="text-emerald-600 dark:text-emerald-400">{"// Instant pointer swap"}</div>
+                <div className="rounded-xl border border-ctp-green/20 bg-card p-3.5 font-mono text-xs text-foreground leading-relaxed">
+                  <div className="text-ctp-green">{"// Instant pointer swap"}</div>
                   <div>a, b = 10, 20</div>
                   <div className="text-primary font-bold text-sm mt-1">a, b = b, a</div>
                 </div>
@@ -704,7 +704,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             {/* PyObject */}
             <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-cyan-500 dark:text-cyan-400">PyObject</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">PyObject</span>
                 <Badge tone="primary" className="text-3xs">Base Struct</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -713,9 +713,9 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* Reference Counting */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-amber-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-amber-500 dark:text-amber-400">Reference Count</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">Reference Count</span>
                 <Badge tone="warn" className="text-3xs">Memory GC</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -724,9 +724,9 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* typing.Final */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-violet-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-violet-500 dark:text-violet-400">typing.Final</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">typing.Final</span>
                 <Badge tone="neutral" className="text-3xs">Constant Contract</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -735,9 +735,9 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             </div>
 
             {/* Variable Shadowing */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-emerald-500/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-emerald-500 dark:text-emerald-400">LEGB Scope</span>
+                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">LEGB Scope</span>
                 <Badge tone="good" className="text-3xs">Name Resolution</Badge>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
@@ -797,8 +797,8 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("annotation")}
               className={`px-2.5 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "annotation"
-                  ? "bg-violet-600 text-white ring-4 ring-violet-500/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-violet-600 dark:text-violet-400 hover:bg-card/80 border border-border"
+                  ? "bg-ctp-mauve text-primary-fg ring-4 ring-ctp-mauve/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-ctp-mauve hover:bg-card/80 border border-border"
               }`}
             >
               : Final[int]
@@ -810,8 +810,8 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("assign")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "assign"
-                  ? "bg-amber-500 text-white ring-4 ring-amber-500/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-amber-500 hover:bg-card/80 border border-border"
+                  ? "bg-ctp-yellow text-primary-fg ring-4 ring-ctp-yellow/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-ctp-yellow hover:bg-card/80 border border-border"
               }`}
             >
               =
@@ -823,8 +823,8 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("literal")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "literal"
-                  ? "bg-emerald-600 text-white ring-4 ring-emerald-500/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-emerald-600 dark:text-emerald-400 hover:bg-card/80 border border-border"
+                  ? "bg-ctp-green text-primary-fg ring-4 ring-ctp-green/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-ctp-green hover:bg-card/80 border border-border"
               }`}
             >
               100
@@ -838,8 +838,8 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("reassign")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "reassign"
-                  ? "bg-rose-600 text-white ring-4 ring-rose-500/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-rose-600 dark:text-rose-400 hover:bg-card/80 border border-border"
+                  ? "bg-ctp-red text-primary-fg ring-4 ring-ctp-red/20 scale-105 shadow-md font-bold"
+                  : "bg-card text-ctp-red hover:bg-card/80 border border-border"
               }`}
             >
               user_score += 25
@@ -875,9 +875,9 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-violet-600 dark:text-violet-400 bg-violet-500/10 px-2 py-0.5 rounded border border-violet-500/20">: Final[int]</span>
+                    <span className="font-mono text-sm font-bold text-ctp-mauve bg-ctp-mauve/10 px-2 py-0.5 rounded border border-ctp-mauve/20">: Final[int]</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-violet-600 dark:text-violet-400 font-bold">type annotation</strong> (Contract Metadata)
+                      is the <strong className="text-ctp-mauve font-bold">type annotation</strong> (Contract Metadata)
                     </span>
                   </div>
                   <Badge tone="neutral" className="text-xs font-mono">PEP 591 Static Check</Badge>
@@ -898,9 +898,9 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">=</span>
+                    <span className="font-mono text-sm font-bold text-ctp-yellow bg-ctp-yellow/10 px-2 py-0.5 rounded border border-ctp-yellow/20">=</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-amber-500 font-bold">assignment operator</strong> (Reference Binding)
+                      is the <strong className="text-ctp-yellow font-bold">assignment operator</strong> (Reference Binding)
                     </span>
                   </div>
                   <Badge tone="warn" className="text-xs font-mono">STORE_FAST Bytecode</Badge>
@@ -921,9 +921,9 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">100</span>
+                    <span className="font-mono text-sm font-bold text-ctp-green bg-ctp-green/10 px-2 py-0.5 rounded border border-ctp-green/20">100</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-emerald-600 dark:text-emerald-400 font-bold">value literal</strong> (Heap PyObject)
+                      is the <strong className="text-ctp-green font-bold">value literal</strong> (Heap PyObject)
                     </span>
                   </div>
                   <Badge tone="good" className="text-xs font-mono">PyLongObject Heap</Badge>
@@ -944,9 +944,9 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">user_score += 25</span>
+                    <span className="font-mono text-sm font-bold text-ctp-red bg-ctp-red/10 px-2 py-0.5 rounded border border-ctp-red/20">user_score += 25</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-rose-600 dark:text-rose-400 font-bold">augmented reassignment</strong> (Pointer Shift)
+                      is the <strong className="text-ctp-red font-bold">augmented reassignment</strong> (Pointer Shift)
                     </span>
                   </div>
                   <Badge tone="bad" className="text-xs font-mono">INPLACE_ADD</Badge>
@@ -968,10 +968,10 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3">
             {[
               { id: "identifier", label: "user_score", desc: "Variable name tag", color: "text-primary border-primary bg-primary/10" },
-              { id: "annotation", label: ": Final[int]", desc: "Type contract", color: "text-violet-600 dark:text-violet-400 border-violet-500 bg-violet-500/10" },
-              { id: "assign", label: "=", desc: "Binding operator", color: "text-amber-500 border-amber-500 bg-amber-500/10" },
-              { id: "literal", label: "100", desc: "Heap PyObject", color: "text-emerald-600 dark:text-emerald-400 border-emerald-500 bg-emerald-500/10" },
-              { id: "reassign", label: "+= 25", desc: "Augmented pointer shift", color: "text-rose-600 dark:text-rose-400 border-rose-500 bg-rose-500/10" },
+              { id: "annotation", label: ": Final[int]", desc: "Type contract", color: "text-ctp-mauve border-ctp-mauve bg-ctp-mauve/10" },
+              { id: "assign", label: "=", desc: "Binding operator", color: "text-ctp-yellow border-ctp-yellow bg-ctp-yellow/10" },
+              { id: "literal", label: "100", desc: "Heap PyObject", color: "text-ctp-green border-ctp-green bg-ctp-green/10" },
+              { id: "reassign", label: "+= 25", desc: "Augmented pointer shift", color: "text-ctp-red border-ctp-red bg-ctp-red/10" },
             ].map((chip) => (
               <button
                 key={chip.id}
@@ -1402,10 +1402,10 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               const parsed = parseTierHeading(ex.title);
               const difficultyPill =
                 ex.difficulty?.toLowerCase() === "advanced"
-                  ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25"
+                  ? "bg-ctp-red/10 text-ctp-red border-ctp-red/25"
                   : ex.difficulty?.toLowerCase() === "intermediate"
-                  ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25"
-                  : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25";
+                  ? "bg-ctp-yellow/10 text-ctp-yellow border-ctp-yellow/25"
+                  : "bg-ctp-green/10 text-ctp-green border-ctp-green/25";
 
               return (
                 <div
@@ -1498,7 +1498,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       ------------------------------------------------------------- */}
       {pitfalls.length > 0 ? (
         <section id="pitfalls" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-rose-600 dark:text-rose-400">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ctp-red">
             <Bug size={14} />
             <span>07 / Common Traps to Avoid</span>
           </div>
@@ -1748,7 +1748,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
         <section id="case-study" className="rounded-3xl border border-border/80 bg-card p-6 sm:p-10 space-y-6 shadow-xs scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div className="space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+              <span className="text-xs font-bold uppercase tracking-wider text-ctp-mauve">
                 Industry Architecture Deep Dive
               </span>
               <h2 className="text-xl sm:text-2xl font-bold text-foreground">
@@ -1801,7 +1801,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                 Step-by-Step Guided Coding Labs
               </h2>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-ctp-green/30 bg-ctp-green/10 px-3 py-1 text-xs font-semibold text-ctp-green">
                 <Sparkles size={12} />
                 {guidedExercises.length} Structured Challenges
               </span>
@@ -1818,10 +1818,10 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               const parsed = parseTierHeading(ex.title);
               const tierBadge =
                 idx === 0
-                  ? { label: "Level 1 · Foundation", dot: "bg-emerald-500", text: "text-emerald-700 dark:text-emerald-400", border: "border-emerald-500/25", bg: "bg-emerald-500/10" }
+                  ? { label: "Level 1 · Foundation", dot: "bg-ctp-green", text: "text-ctp-green", border: "border-ctp-green/25", bg: "bg-ctp-green/10" }
                   : idx === 1
-                  ? { label: "Level 2 · Applied", dot: "bg-amber-500", text: "text-amber-700 dark:text-amber-400", border: "border-amber-500/25", bg: "bg-amber-500/10" }
-                  : { label: "Level 3 · Architecture Lab", dot: "bg-violet-500", text: "text-violet-700 dark:text-violet-300", border: "border-violet-500/30", bg: "bg-violet-500/15" };
+                  ? { label: "Level 2 · Applied", dot: "bg-ctp-yellow", text: "text-ctp-yellow", border: "border-ctp-yellow/25", bg: "bg-ctp-yellow/10" }
+                  : { label: "Level 3 · Architecture Lab", dot: "bg-ctp-mauve", text: "text-ctp-mauve", border: "border-ctp-mauve/30", bg: "bg-ctp-mauve/15" };
 
               return (
                 <div
@@ -1846,7 +1846,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                       </h3>
                     </div>
                     {ex.xp_reward ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/25 font-mono">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-ctp-yellow/10 text-ctp-yellow border border-ctp-yellow/25 font-mono">
                         <Zap size={12} /> +{ex.xp_reward} XP
                       </span>
                     ) : null}
@@ -1870,9 +1870,9 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                         aria-expanded={areHintsRevealed}
                         aria-controls={`lab-hints-${idx}`}
                         onClick={() => toggleHint(idx)}
-                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 transition-all cursor-pointer ${focusRing}`}
+                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-ctp-yellow/30 bg-ctp-yellow/10 text-xs font-semibold text-ctp-yellow hover:bg-ctp-yellow/15 transition-all cursor-pointer ${focusRing}`}
                       >
-                        <Lightbulb size={13} className="text-amber-500" />
+                        <Lightbulb size={13} className="text-ctp-yellow" />
                         <span>
                           {areHintsRevealed ? "Hide Hints" : `Need a hint? (${ex.hints.length} available)`}
                         </span>
@@ -1881,9 +1881,9 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                       {areHintsRevealed && (
                         <div
                           id={`lab-hints-${idx}`}
-                          className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4 space-y-2 text-xs sm:text-sm"
+                          className="rounded-2xl border border-ctp-yellow/25 bg-ctp-yellow/5 p-4 space-y-2 text-xs sm:text-sm"
                         >
-                          <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                          <span className="text-xs font-bold uppercase tracking-wider text-ctp-yellow">
                             Helpful Clues:
                           </span>
                           <ul className="space-y-1.5 list-disc pl-5 text-foreground/85">
@@ -1918,7 +1918,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                   {ex.common_mistakes?.length ? (
                     <div className="rounded-2xl border border-border/80 bg-bg-subtle/40 p-4 space-y-2">
                       <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                        <Bug size={13} className="text-rose-500" /> Watch Out For:
+                        <Bug size={13} className="text-ctp-red" /> Watch Out For:
                       </span>
                       <ul className="space-y-1 list-disc pl-5 text-xs text-muted-fg">
                         {ex.common_mistakes.map((mistake: string, mIdx: number) => (
@@ -1960,10 +1960,10 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                       {isSolutionRevealed && (
                         <div
                           id={`lab-solution-${idx}`}
-                          className="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-4 sm:p-5 space-y-3"
+                          className="rounded-2xl border border-ctp-green/25 bg-ctp-green/5 p-4 sm:p-5 space-y-3"
                         >
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                            <span className="font-bold text-ctp-green flex items-center gap-1.5">
                               <CheckCircle2 size={14} /> Verified Solution
                             </span>
                             <button
@@ -2126,10 +2126,10 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                       {isSolutionRevealed && (
                         <div
                           id={`practice-solution-${idx}`}
-                          className="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-4 sm:p-5 space-y-3"
+                          className="rounded-2xl border border-ctp-green/25 bg-ctp-green/5 p-4 sm:p-5 space-y-3"
                         >
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                            <span className="font-bold text-ctp-green flex items-center gap-1.5">
                               <CheckCircle2 size={14} /> Reference Model Solution
                             </span>
                             <button
@@ -2187,9 +2187,9 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
 
         {/* Glossary Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-2xl border border-cyan-500/25 bg-card p-5 space-y-2 shadow-xs">
+          <div className="rounded-2xl border border-ctp-sapphire/25 bg-card p-5 space-y-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 font-mono text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-sapphire/10 text-ctp-sapphire font-mono text-xs font-bold">
                 Py
               </span>
               <h3 className="text-sm font-bold text-foreground">PyObject</h3>
@@ -2199,9 +2199,9 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-violet-500/25 bg-card p-5 space-y-2 shadow-xs">
+          <div className="rounded-2xl border border-ctp-mauve/25 bg-card p-5 space-y-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-300 font-mono text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-mauve/10 text-ctp-mauve font-mono text-xs font-bold">
                 Ref
               </span>
               <h3 className="text-sm font-bold text-foreground">Reference Counting</h3>
@@ -2211,9 +2211,9 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-amber-500/25 bg-card p-5 space-y-2 shadow-xs">
+          <div className="rounded-2xl border border-ctp-yellow/25 bg-card p-5 space-y-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 font-mono text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-yellow/10 text-ctp-yellow font-mono text-xs font-bold">
                 Int
               </span>
               <h3 className="text-sm font-bold text-foreground">Small Integer Cache</h3>
@@ -2223,9 +2223,9 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-emerald-500/25 bg-card p-5 space-y-2 shadow-xs">
+          <div className="rounded-2xl border border-ctp-green/25 bg-card p-5 space-y-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-mono text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-green/10 text-ctp-green font-mono text-xs font-bold">
                 Fin
               </span>
               <h3 className="text-sm font-bold text-foreground">typing.Final</h3>
@@ -2310,8 +2310,8 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                       ? "border-primary bg-primary text-primary-fg shadow-xs"
                       : hasAnswered
                       ? isCorrect
-                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        : "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                        ? "border-ctp-green/40 bg-ctp-green/10 text-ctp-green"
+                        : "border-ctp-red/40 bg-ctp-red/10 text-ctp-red"
                       : "border-border bg-card text-muted-fg hover:text-foreground"
                   }`}
                 >
@@ -2319,7 +2319,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                   {hasAnswered && (
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
-                        isCorrect ? "bg-emerald-500" : "bg-rose-500"
+                        isCorrect ? "bg-ctp-green" : "bg-ctp-red"
                       }`}
                       aria-hidden="true"
                     />
@@ -2397,11 +2397,11 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
 
                     if (hasAnswered) {
                       if (isTargetCorrect) {
-                        btnClass = "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 font-semibold";
-                        badgeClass = "border-emerald-500/40 bg-emerald-500 text-white font-bold";
+                        btnClass = "border-ctp-green/50 bg-ctp-green/10 text-ctp-green font-semibold";
+                        badgeClass = "border-ctp-green/40 bg-ctp-green text-primary-fg font-bold";
                       } else if (isSelected) {
-                        btnClass = "border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-300 font-semibold";
-                        badgeClass = "border-rose-500/40 bg-rose-500 text-white font-bold";
+                        btnClass = "border-ctp-red/50 bg-ctp-red/10 text-ctp-red font-semibold";
+                        badgeClass = "border-ctp-red/40 bg-ctp-red text-primary-fg font-bold";
                       } else {
                         btnClass = "border-border/60 bg-bg-subtle/30 opacity-60 text-muted-fg";
                         badgeClass = "border-border/50 bg-card text-muted-fg/60";
@@ -2427,10 +2427,10 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                           {opt}
                         </span>
                         {hasAnswered && isTargetCorrect && (
-                          <CheckCircle2 size={18} className="text-emerald-500 shrink-0" />
+                          <CheckCircle2 size={18} className="text-ctp-green shrink-0" />
                         )}
                         {hasAnswered && isSelected && !isTargetCorrect && (
-                          <XCircle size={18} className="text-rose-500 shrink-0" />
+                          <XCircle size={18} className="text-ctp-red shrink-0" />
                         )}
                       </button>
                     );
@@ -2441,19 +2441,19 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                   <div
                     className={`rounded-2xl border p-4 sm:p-5 space-y-2 animate-in fade-in duration-200 ${
                       isCorrect
-                        ? "border-emerald-500/30 bg-emerald-500/5 text-emerald-900 dark:text-emerald-200"
-                        : "border-rose-500/30 bg-rose-500/5 text-rose-900 dark:text-rose-200"
+                        ? "border-ctp-green/30 bg-ctp-green/5 text-ctp-green"
+                        : "border-ctp-red/30 bg-ctp-red/5 text-ctp-red"
                     }`}
                   >
                     <div className="flex items-center gap-2 font-bold text-xs sm:text-sm">
                       {isCorrect ? (
                         <>
-                          <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
+                          <CheckCircle2 size={16} className="text-ctp-green shrink-0" />
                           <span>Spot on! Excellent deduction.</span>
                         </>
                       ) : (
                         <>
-                          <XCircle size={16} className="text-rose-500 shrink-0" />
+                          <XCircle size={16} className="text-ctp-red shrink-0" />
                           <span>Not quite. Let&apos;s review the core principle:</span>
                         </>
                       )}
@@ -2518,9 +2518,9 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             </Badge>
           </div>
 
-          <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-            <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm sm:text-base">
-              <Lightbulb size={20} className="text-sky-500 shrink-0" />
+          <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+            <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
+              <Lightbulb size={20} className="text-ctp-sky shrink-0" />
               <span>Growth Mindset: Intuition Solidifies with Hands-on Execution</span>
             </div>
             <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
@@ -2764,14 +2764,14 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-amber-500" />
+              <Zap size={13} className="text-ctp-yellow" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
             <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
           <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-emerald-500" />
+              <Clock size={13} className="text-ctp-green" />
               <span>~3 Minutes to Complete</span>
             </div>
             <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>

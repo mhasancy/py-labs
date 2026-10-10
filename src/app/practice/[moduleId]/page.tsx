@@ -138,8 +138,8 @@ export default async function PracticeModulePage({
       </Card>
 
       {!user ? (
-        <Card className="space-y-4 p-6 sm:p-8 text-center border-amber-500/30 bg-amber-500/5" data-testid="practice-locked">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/10 text-amber-500">
+        <Card className="space-y-4 p-6 sm:p-8 text-center border-ctp-yellow/30 bg-ctp-yellow/5" data-testid="practice-locked">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-ctp-yellow/10 text-ctp-yellow">
             <Lock className="h-7 w-7" />
           </div>
           <div className="space-y-1.5 max-w-lg mx-auto">
@@ -158,8 +158,8 @@ export default async function PracticeModulePage({
           </div>
         </Card>
       ) : isPracticeLocked ? (
-        <Card className="space-y-4 p-6 sm:p-8 text-center border-amber-500/30 bg-amber-500/5" data-testid="practice-locked">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/10 text-amber-500">
+        <Card className="space-y-4 p-6 sm:p-8 text-center border-ctp-yellow/30 bg-ctp-yellow/5" data-testid="practice-locked">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-ctp-yellow/10 text-ctp-yellow">
             <Lock className="h-7 w-7" />
           </div>
           <div className="space-y-1.5 max-w-lg mx-auto">

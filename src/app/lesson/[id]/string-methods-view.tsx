@@ -146,7 +146,7 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
             <BookOpen className="h-3.5 w-3.5" />
             Lesson 5 of 6
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1 rounded-md border border-ctp-green/20 bg-ctp-green/10 px-2.5 py-1 text-xs font-medium text-ctp-green">
             <Sliders className="h-3.5 w-3.5" />
             Intermediate
           </span>
@@ -219,7 +219,7 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Learning Ladder Banner */}
-        <div className="rounded-xl border border-border/80 bg-gradient-to-r from-emerald-500/10 via-amber-500/10 to-rose-500/10 p-4">
+        <div className="rounded-xl border border-border/80 bg-gradient-to-r from-ctp-green/10 via-ctp-yellow/10 to-ctp-red/10 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-primary" />
@@ -228,15 +228,15 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-              <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-600 dark:text-emerald-400 font-semibold">
+              <span className="rounded-md border border-ctp-green/30 bg-ctp-green/10 px-2 py-0.5 text-ctp-green font-semibold">
                 🟢 Level 1: Foundations (Predicates & Case)
               </span>
               <span className="text-muted-foreground">→</span>
-              <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-amber-600 dark:text-amber-400 font-semibold">
+              <span className="rounded-md border border-ctp-yellow/30 bg-ctp-yellow/10 px-2 py-0.5 text-ctp-yellow font-semibold">
                 🟡 Level 2: Partitioning & Affixes
               </span>
               <span className="text-muted-foreground">→</span>
-              <span className="rounded-md border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-rose-600 dark:text-rose-400 font-semibold">
+              <span className="rounded-md border border-ctp-red/30 bg-ctp-red/10 px-2 py-0.5 text-ctp-red font-semibold">
                 🔴 Level 3: C-Level Translation & Formatting
               </span>
             </div>
@@ -276,7 +276,7 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-primary/40">
-            <div className="flex items-center gap-2.5 text-emerald-500">
+            <div className="flex items-center gap-2.5 text-ctp-green">
               <Globe className="h-4 w-4" />
               <h4 className="font-mono text-sm font-bold text-foreground">
                 2. Unicode Case Normalization
@@ -291,7 +291,7 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-primary/40">
-            <div className="flex items-center gap-2.5 text-amber-500">
+            <div className="flex items-center gap-2.5 text-ctp-yellow">
               <Layers className="h-4 w-4" />
               <h4 className="font-mono text-sm font-bold text-foreground">
                 3. Partitioning vs. Splitting
@@ -305,7 +305,7 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-primary/40">
-            <div className="flex items-center gap-2.5 text-rose-500">
+            <div className="flex items-center gap-2.5 text-ctp-red">
               <Cpu className="h-4 w-4" />
               <h4 className="font-mono text-sm font-bold text-foreground">
                 4. Translation & Alignment
@@ -335,7 +335,7 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
               "Format and align textual streams with .ljust(), .rjust(), .center(), and .zfill().",
             ]).map((obj: string, i: number) => (
               <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ctp-green" />
                 <span>{obj}</span>
               </li>
             ))}
@@ -379,7 +379,7 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
               </p>
               <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground">
                 <div>&quot;host: 127.0.0.1&quot;.partition(&quot;: &quot;)</div>
-                <div className="text-emerald-600 dark:text-emerald-400">
+                <div className="text-ctp-green">
                   → (&apos;host&apos;, &apos;: &apos;, &apos;127.0.0.1&apos;)
                 </div>
                 <div className="mt-1 text-muted-foreground">
@@ -392,10 +392,10 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
           {/* Card 2: removeprefix / removesuffix */}
           <div className="rounded-xl border border-border/80 bg-card p-4">
             <div className="flex items-center justify-between border-b border-border/80 pb-2">
-              <span className="font-mono text-xs font-bold text-amber-500">
+              <span className="font-mono text-xs font-bold text-ctp-yellow">
                 s.removeprefix(pfx) / removesuffix(sfx)
               </span>
-              <span className="rounded bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-500">
+              <span className="rounded bg-ctp-yellow/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ctp-yellow">
                 Python 3.9+ Exact
               </span>
             </div>
@@ -406,8 +406,8 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
               </p>
               <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground">
                 <div>&quot;https://pylabs.org&quot;.removeprefix(&quot;https://&quot;)</div>
-                <div className="text-emerald-600 dark:text-emerald-400">→ &apos;pylabs.org&apos;</div>
-                <div className="mt-1 text-rose-500">
+                <div className="text-ctp-green">→ &apos;pylabs.org&apos;</div>
+                <div className="mt-1 text-ctp-red">
                   {"//"} &quot;shop.com&quot;.strip(&quot;https://&quot;) → &apos;op.com&apos; (BUGGY!)
                 </div>
               </div>
@@ -417,10 +417,10 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
           {/* Card 3: casefold */}
           <div className="rounded-xl border border-border/80 bg-card p-4">
             <div className="flex items-center justify-between border-b border-border/80 pb-2">
-              <span className="font-mono text-xs font-bold text-emerald-500">
+              <span className="font-mono text-xs font-bold text-ctp-green">
                 s.casefold() → str
               </span>
-              <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-500">
+              <span className="rounded bg-ctp-green/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ctp-green">
                 Unicode Normalization
               </span>
             </div>
@@ -431,7 +431,7 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
               </p>
               <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground">
                 <div>&quot;straße&quot;.lower() → &apos;straße&apos;</div>
-                <div className="text-emerald-600 dark:text-emerald-400">
+                <div className="text-ctp-green">
                   &quot;straße&quot;.casefold() → &apos;strasse&apos; (matches &apos;STRASSE&apos;!)
                 </div>
               </div>
@@ -441,10 +441,10 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
           {/* Card 4: maketrans / translate */}
           <div className="rounded-xl border border-border/80 bg-card p-4">
             <div className="flex items-center justify-between border-b border-border/80 pb-2">
-              <span className="font-mono text-xs font-bold text-rose-500">
+              <span className="font-mono text-xs font-bold text-ctp-red">
                 str.maketrans() & .translate()
               </span>
-              <span className="rounded bg-rose-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-rose-500">
+              <span className="rounded bg-ctp-red/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ctp-red">
                 Single-Pass C Loop
               </span>
             </div>
@@ -455,7 +455,7 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
               </p>
               <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground">
                 <div>tbl = str.maketrans(&quot;&quot;, &quot;&quot;, &quot;!?,.&quot;)</div>
-                <div className="text-emerald-600 dark:text-emerald-400">
+                <div className="text-ctp-green">
                   &quot;Hello, World!&quot;.translate(tbl) → &apos;Hello World&apos;
                 </div>
               </div>
@@ -483,7 +483,7 @@ export function StringMethodsView({ lesson }: { lesson: LessonSummary }) {
             When parsing protocol lines (like HTTP headers or environment variables), naive code uses{" "}
             <code>key, val = line.split(&apos;:&apos;, 1)</code>. If a line is malformed or missing
             the separator, <code>split()</code> returns a 1-element list, triggering an immediate{" "}
-            <code className="text-rose-500">ValueError: not enough values to unpack</code>. In
+            <code className="text-ctp-red">ValueError: not enough values to unpack</code>. In
             contrast, <code>partition()</code> provides absolute structural safety.
           </p>
 
@@ -513,7 +513,7 @@ a, b = line.split(": ", 1)
 
         {/* Translation Table Performance Deep Dive */}
         <div className="rounded-xl border border-border/80 bg-card p-4 sm:p-5">
-          <div className="flex items-center gap-2 text-amber-500">
+          <div className="flex items-center gap-2 text-ctp-yellow">
             <Zap className="h-4 w-4" />
             <h3 className="font-mono text-sm font-bold text-foreground">
               Performance Model: Chained .replace() vs. C-Level .translate()
@@ -523,7 +523,7 @@ a, b = line.split(": ", 1)
             Every time <code>s.replace(old, new)</code> is called, CPython scans the string and
             allocates a <em>brand-new string object on the heap</em>. Chaining five replacements:
           </p>
-          <div className="mt-3 rounded-lg bg-bg-subtle p-3 font-mono text-xs text-rose-500">
+          <div className="mt-3 rounded-lg bg-bg-subtle p-3 font-mono text-xs text-ctp-red">
             s = text.replace(&quot;.&quot;, &quot;&quot;).replace(&quot;,&quot;, &quot;&quot;).replace(&quot;!&quot;, &quot;&quot;).replace(&quot;?&quot;, &quot;&quot;).replace(&quot;;&quot;, &quot;&quot;)
           </div>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
@@ -568,42 +568,42 @@ a, b = line.split(": ", 1)
                 <tr className="hover:bg-bg-subtle/40">
                   <td className="p-3 font-semibold text-foreground">ASCII Digits</td>
                   <td className="p-3">&quot;123&quot;</td>
-                  <td className="p-3 text-emerald-500 font-bold">True</td>
-                  <td className="p-3 text-emerald-500 font-bold">True</td>
-                  <td className="p-3 text-emerald-500 font-bold">True</td>
-                  <td className="p-3 text-emerald-500 font-bold">YES</td>
+                  <td className="p-3 text-ctp-green font-bold">True</td>
+                  <td className="p-3 text-ctp-green font-bold">True</td>
+                  <td className="p-3 text-ctp-green font-bold">True</td>
+                  <td className="p-3 text-ctp-green font-bold">YES</td>
                 </tr>
                 <tr className="hover:bg-bg-subtle/40">
                   <td className="p-3 font-semibold text-foreground">Arabic-Indic Digits</td>
                   <td className="p-3">&quot;٣٤٥&quot;</td>
-                  <td className="p-3 text-emerald-500 font-bold">True</td>
-                  <td className="p-3 text-emerald-500 font-bold">True</td>
-                  <td className="p-3 text-emerald-500 font-bold">True</td>
-                  <td className="p-3 text-emerald-500 font-bold">YES (int(&apos;٣&apos;)==3)</td>
+                  <td className="p-3 text-ctp-green font-bold">True</td>
+                  <td className="p-3 text-ctp-green font-bold">True</td>
+                  <td className="p-3 text-ctp-green font-bold">True</td>
+                  <td className="p-3 text-ctp-green font-bold">YES (int(&apos;٣&apos;)==3)</td>
                 </tr>
                 <tr className="hover:bg-bg-subtle/40">
                   <td className="p-3 font-semibold text-foreground">Superscript Digits</td>
                   <td className="p-3">&quot;²&quot;</td>
-                  <td className="p-3 text-rose-500 font-bold">False</td>
-                  <td className="p-3 text-emerald-500 font-bold">True</td>
-                  <td className="p-3 text-emerald-500 font-bold">True</td>
-                  <td className="p-3 text-rose-500 font-bold">NO (ValueError!)</td>
+                  <td className="p-3 text-ctp-red font-bold">False</td>
+                  <td className="p-3 text-ctp-green font-bold">True</td>
+                  <td className="p-3 text-ctp-green font-bold">True</td>
+                  <td className="p-3 text-ctp-red font-bold">NO (ValueError!)</td>
                 </tr>
                 <tr className="hover:bg-bg-subtle/40">
                   <td className="p-3 font-semibold text-foreground">Vulgar Fractions</td>
                   <td className="p-3">&quot;½&quot;</td>
-                  <td className="p-3 text-rose-500 font-bold">False</td>
-                  <td className="p-3 text-rose-500 font-bold">False</td>
-                  <td className="p-3 text-emerald-500 font-bold">True</td>
-                  <td className="p-3 text-rose-500 font-bold">NO (ValueError!)</td>
+                  <td className="p-3 text-ctp-red font-bold">False</td>
+                  <td className="p-3 text-ctp-red font-bold">False</td>
+                  <td className="p-3 text-ctp-green font-bold">True</td>
+                  <td className="p-3 text-ctp-red font-bold">NO (ValueError!)</td>
                 </tr>
                 <tr className="hover:bg-bg-subtle/40">
                   <td className="p-3 font-semibold text-foreground">Roman Numerals</td>
                   <td className="p-3">&quot;Ⅳ&quot;</td>
-                  <td className="p-3 text-rose-500 font-bold">False</td>
-                  <td className="p-3 text-rose-500 font-bold">False</td>
-                  <td className="p-3 text-emerald-500 font-bold">True</td>
-                  <td className="p-3 text-rose-500 font-bold">NO (ValueError!)</td>
+                  <td className="p-3 text-ctp-red font-bold">False</td>
+                  <td className="p-3 text-ctp-red font-bold">False</td>
+                  <td className="p-3 text-ctp-green font-bold">True</td>
+                  <td className="p-3 text-ctp-red font-bold">NO (ValueError!)</td>
                 </tr>
               </tbody>
             </table>
@@ -630,30 +630,30 @@ a, b = line.split(": ", 1)
                 <tr className="hover:bg-bg-subtle/40">
                   <td className="p-3 font-semibold text-foreground">s.split()</td>
                   <td className="p-3">&quot;  a   b  \n&quot;</td>
-                  <td className="p-3 text-emerald-500 font-bold">[&apos;a&apos;, &apos;b&apos;]</td>
+                  <td className="p-3 text-ctp-green font-bold">[&apos;a&apos;, &apos;b&apos;]</td>
                   <td className="p-3">Discarded</td>
                   <td className="p-3">No (variable len)</td>
                 </tr>
                 <tr className="hover:bg-bg-subtle/40">
                   <td className="p-3 font-semibold text-foreground">s.split(&apos; &apos;)</td>
                   <td className="p-3">&quot; a  b &quot;</td>
-                  <td className="p-3 text-rose-500 font-bold">[&apos;&apos;, &apos;a&apos;, &apos;&apos;, &apos;b&apos;, &apos;&apos;]</td>
-                  <td className="p-3 text-rose-500 font-bold">Preserved!</td>
+                  <td className="p-3 text-ctp-red font-bold">[&apos;&apos;, &apos;a&apos;, &apos;&apos;, &apos;b&apos;, &apos;&apos;]</td>
+                  <td className="p-3 text-ctp-red font-bold">Preserved!</td>
                   <td className="p-3">No (variable len)</td>
                 </tr>
                 <tr className="hover:bg-bg-subtle/40">
                   <td className="p-3 font-semibold text-foreground">s.partition(&apos;=&apos;)</td>
                   <td className="p-3">&quot;timeout=30&quot;</td>
-                  <td className="p-3 text-emerald-500 font-bold">(&apos;timeout&apos;, &apos;=&apos;, &apos;30&apos;)</td>
+                  <td className="p-3 text-ctp-green font-bold">(&apos;timeout&apos;, &apos;=&apos;, &apos;30&apos;)</td>
                   <td className="p-3">N/A</td>
-                  <td className="p-3 text-emerald-500 font-bold">YES (always 3)</td>
+                  <td className="p-3 text-ctp-green font-bold">YES (always 3)</td>
                 </tr>
                 <tr className="hover:bg-bg-subtle/40">
                   <td className="p-3 font-semibold text-foreground">s.rpartition(&apos;.&apos;)</td>
                   <td className="p-3">&quot;archive.tar.gz&quot;</td>
-                  <td className="p-3 text-emerald-500 font-bold">(&apos;archive.tar&apos;, &apos;.&apos;, &apos;gz&apos;)</td>
+                  <td className="p-3 text-ctp-green font-bold">(&apos;archive.tar&apos;, &apos;.&apos;, &apos;gz&apos;)</td>
                   <td className="p-3">N/A</td>
-                  <td className="p-3 text-emerald-500 font-bold">YES (always 3)</td>
+                  <td className="p-3 text-ctp-green font-bold">YES (always 3)</td>
                 </tr>
               </tbody>
             </table>
@@ -917,17 +917,17 @@ a, b = line.split(": ", 1)
             return (
               <div
                 key={idx}
-                className="overflow-hidden rounded-xl border border-rose-500/20 bg-card transition-all"
+                className="overflow-hidden rounded-xl border border-ctp-red/20 bg-card transition-all"
               >
                 <div
-                  className="flex cursor-pointer items-center justify-between border-b border-rose-500/20 bg-rose-500/5 px-4 py-3 sm:px-5"
+                  className="flex cursor-pointer items-center justify-between border-b border-ctp-red/20 bg-ctp-red/5 px-4 py-3 sm:px-5"
                   onClick={() =>
                     setExpandedPitfall((prev) => ({ ...prev, [idx]: !isExpanded }))
                   }
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <AlertTriangle className="h-4 w-4 text-rose-500" />
-                    <span className="font-mono text-xs font-bold text-rose-600 dark:text-rose-400">
+                    <AlertTriangle className="h-4 w-4 text-ctp-red" />
+                    <span className="font-mono text-xs font-bold text-ctp-red">
                       {heading.tier ? `[${heading.tier.label}] ` : ""}
                       {heading.cleanTitle}
                     </span>
@@ -950,25 +950,25 @@ a, b = line.split(": ", 1)
                     <div className="grid gap-4 md:grid-cols-2">
                       {/* Buggy Side */}
                       <div className="space-y-2">
-                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-rose-500">
+                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-ctp-red">
                           <Bug className="h-3.5 w-3.5" />
                           <span>Defective Implementation</span>
                         </div>
-                        <div className="rounded-lg border border-rose-500/30 bg-rose-500/5 p-3 font-mono text-xs text-foreground">
+                        <div className="rounded-lg border border-ctp-red/30 bg-ctp-red/5 p-3 font-mono text-xs text-foreground">
                           <pre className="whitespace-pre-wrap">{pit.buggy_code}</pre>
                         </div>
-                        <div className="text-[11px] text-rose-600 dark:text-rose-400">
+                        <div className="text-[11px] text-ctp-red">
                           <strong>Failure Symptom:</strong> {pit.error_behavior}
                         </div>
                       </div>
 
                       {/* Fixed Side */}
                       <div className="space-y-2">
-                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-emerald-500">
+                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-ctp-green">
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           <span>Production-Safe Solution</span>
                         </div>
-                        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 font-mono text-xs text-foreground">
+                        <div className="rounded-lg border border-ctp-green/30 bg-ctp-green/5 p-3 font-mono text-xs text-foreground">
                           <pre className="whitespace-pre-wrap">{pit.how_to_fix}</pre>
                         </div>
                       </div>
@@ -1053,7 +1053,7 @@ a, b = line.split(": ", 1)
                 Architecture Study: Ingesting 50,000 Payment Webhooks/sec
               </span>
             </div>
-            <span className="rounded bg-emerald-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+            <span className="rounded bg-ctp-green/10 px-2 py-0.5 font-mono text-xs font-semibold text-ctp-green">
               Zero-Intermediate Allocations
             </span>
           </div>
@@ -1069,10 +1069,10 @@ a, b = line.split(": ", 1)
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <span className="font-mono text-xs font-bold text-rose-500">
+              <span className="font-mono text-xs font-bold text-ctp-red">
                 ❌ Before: Chained Regex & Repeated Replace
               </span>
-              <div className="rounded-lg border border-rose-500/20 bg-rose-500/5 p-3 font-mono text-xs text-foreground">
+              <div className="rounded-lg border border-ctp-red/20 bg-ctp-red/5 p-3 font-mono text-xs text-foreground">
                 <pre className="whitespace-pre-wrap">
 {`# 5 intermediate allocations per header!
 def clean_header(h: str) -> str:
@@ -1085,10 +1085,10 @@ def clean_header(h: str) -> str:
             </div>
 
             <div className="space-y-2">
-              <span className="font-mono text-xs font-bold text-emerald-500">
+              <span className="font-mono text-xs font-bold text-ctp-green">
                 ✅ After: Precompiled C Translation Table
               </span>
-              <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 font-mono text-xs text-foreground">
+              <div className="rounded-lg border border-ctp-green/20 bg-ctp-green/5 p-3 font-mono text-xs text-foreground">
                 <pre className="whitespace-pre-wrap">
 {`# 1 single pass in C, zero intermediate copies
 FORBIDDEN = "$!#%"
@@ -1128,7 +1128,7 @@ def clean_header(h: str) -> str:
                     </span>
                     <h3 className="font-mono text-sm font-bold text-foreground">{ex.title}</h3>
                   </div>
-                  <span className="rounded bg-amber-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-amber-600 dark:text-amber-400">
+                  <span className="rounded bg-ctp-yellow/10 px-2 py-0.5 font-mono text-xs font-semibold text-ctp-yellow">
                     {ex.difficulty || "Medium"}
                   </span>
                 </div>
@@ -1154,7 +1154,7 @@ def clean_header(h: str) -> str:
                     onClick={() => setShowHint((prev) => ({ ...prev, [idx]: !hasHint }))}
                     className={`inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-card px-3 py-1.5 font-mono text-xs font-semibold text-foreground hover:bg-bg-subtle ${focusRing}`}
                   >
-                    <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
+                    <Lightbulb className="h-3.5 w-3.5 text-ctp-yellow" />
                     <span>{hasHint ? "Hide Hints" : "View Hints"}</span>
                   </button>
 
@@ -1170,8 +1170,8 @@ def clean_header(h: str) -> str:
 
                 {/* Hints Panel */}
                 {hasHint && ex.hints && (
-                  <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-xs space-y-1.5 text-muted-foreground">
-                    <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
+                  <div className="rounded-lg border border-ctp-yellow/20 bg-ctp-yellow/5 p-3 text-xs space-y-1.5 text-muted-foreground">
+                    <span className="font-mono font-bold text-ctp-yellow">
                       Implementation Clues:
                     </span>
                     <ul className="list-inside list-disc space-y-1">
@@ -1185,7 +1185,7 @@ def clean_header(h: str) -> str:
                 {/* Solution Panel */}
                 {hasSolution && (
                   <div className="space-y-3 pt-2">
-                    <div className="flex items-center gap-2 font-mono text-xs font-bold text-emerald-500">
+                    <div className="flex items-center gap-2 font-mono text-xs font-bold text-ctp-green">
                       <CheckCircle2 className="h-4 w-4" />
                       <span>Verified Model Solution:</span>
                     </div>
@@ -1217,8 +1217,8 @@ def clean_header(h: str) -> str:
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-border/80 bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-emerald-500">Task 1</span>
-              <span className="rounded bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-500">
+              <span className="font-mono text-xs font-bold text-ctp-green">Task 1</span>
+              <span className="rounded bg-ctp-green/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-ctp-green">
                 Beginner
               </span>
             </div>
@@ -1233,8 +1233,8 @@ def clean_header(h: str) -> str:
 
           <div className="rounded-xl border border-border/80 bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-amber-500">Task 2</span>
-              <span className="rounded bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-500">
+              <span className="font-mono text-xs font-bold text-ctp-yellow">Task 2</span>
+              <span className="rounded bg-ctp-yellow/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-ctp-yellow">
                 Intermediate
               </span>
             </div>
@@ -1249,8 +1249,8 @@ def clean_header(h: str) -> str:
 
           <div className="rounded-xl border border-border/80 bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-rose-500">Task 3</span>
-              <span className="rounded bg-rose-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-rose-500">
+              <span className="font-mono text-xs font-bold text-ctp-red">Task 3</span>
+              <span className="rounded bg-ctp-red/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-ctp-red">
                 Advanced
               </span>
             </div>
@@ -1280,7 +1280,7 @@ def clean_header(h: str) -> str:
           {/* Key Takeaways */}
           <div className="rounded-xl border border-border/80 bg-card p-5 space-y-3">
             <h3 className="flex items-center gap-2 font-mono text-sm font-bold text-foreground">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <CheckCircle2 className="h-4 w-4 text-ctp-green" />
               Core Invariants
             </h3>
             <ul className="space-y-2 text-xs text-muted-foreground">
@@ -1369,8 +1369,8 @@ def clean_header(h: str) -> str:
                     <span
                       className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-xs font-bold ${
                         isCorrect
-                          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                          : "bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                          ? "bg-ctp-green/10 text-ctp-green"
+                          : "bg-ctp-red/10 text-ctp-red"
                       }`}
                     >
                       {isCorrect ? "Correct" : "Incorrect"}
@@ -1391,10 +1391,10 @@ def clean_header(h: str) -> str:
                     if (isAnswered) {
                       if (optIdx === quiz.answer) {
                         optStyle =
-                          "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold";
+                          "border-ctp-green/40 bg-ctp-green/10 text-ctp-green font-semibold";
                       } else if (optIdx === selectedOpt) {
                         optStyle =
-                          "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400";
+                          "border-ctp-red/40 bg-ctp-red/10 text-ctp-red";
                       }
                     }
 
@@ -1408,7 +1408,7 @@ def clean_header(h: str) -> str:
                       >
                         <span>{opt}</span>
                         {isAnswered && optIdx === quiz.answer && (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-ctp-green" />
                         )}
                       </button>
                     );
