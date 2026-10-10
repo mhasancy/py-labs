@@ -1627,7 +1627,7 @@
   },
   "docs/evidence/sbom.all.cdx.json": {
     "mtime": 1790620300.2155354,
-    "seen": 1791571772.8691123,
+    "seen": 1791614330.2460754,
     "ast_hash": "",
     "semantic_hash": ""
   },
@@ -1645,7 +1645,7 @@
   },
   "docs/evidence/v171-accessibility-results.json": {
     "mtime": 1791472279.8774095,
-    "seen": 1791571772.8691168,
+    "seen": 1791614330.2460792,
     "ast_hash": "",
     "semantic_hash": ""
   },
@@ -5838,9 +5838,9 @@
     "semantic_hash": "18087794253dd16d48b804d1f0cfb2b2"
   },
   "docs/AGENT_LOG.md": {
-    "mtime": 1791578595.92906,
-    "seen": 1791578621.2756436,
-    "ast_hash": "065ac53ee961807e18fac7bbd4a2acae",
+    "mtime": 1791618288.0702682,
+    "seen": 1791618325.7726202,
+    "ast_hash": "f762e52493b9572fd7cf51747bddf97b",
     "semantic_hash": ""
   },
   "docs/DESIGN_SYSTEM.md": {
@@ -5856,9 +5856,9 @@
     "semantic_hash": "907f9e3fee63bffcde227316d2af1ab3"
   },
   "src/app/lesson/[id]/what-is-python-view.tsx": {
-    "mtime": 1791578432.1806383,
-    "seen": 1791578621.2471993,
-    "ast_hash": "47ddeecfcd8d70bde651459324aa06b5",
+    "mtime": 1791618242.6484084,
+    "seen": 1791618325.7376456,
+    "ast_hash": "6859f9ba87d57835ef36574eb009c61c",
     "semantic_hash": ""
   },
   "src/components/enriched-lesson-view.tsx": {
@@ -7056,8 +7056,8 @@
     "semantic_hash": ""
   },
   "src/content/search-lessons.json": {
-    "mtime": 1791534620.8155406,
-    "seen": 1791571772.8696167,
+    "mtime": 1791578166.8777206,
+    "seen": 1791614330.2466543,
     "ast_hash": "",
     "semantic_hash": ""
   },

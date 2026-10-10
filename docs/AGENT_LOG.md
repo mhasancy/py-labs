@@ -23,6 +23,66 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-10-10 — What-is-Python lesson: content accuracy, numbering, a11y pass
+
+- **Agent:** Claude Code (Sonnet 5.5, Impeccable critique follow-up), branch perf/free-plan-cpu
+- **Goal:** Work through the HANDOFF.md to-do list: consistent title, correct Java card and intro, softened unsupported claims, no section numbering, merged myths, fewer jump links, robot grid hidden from screen readers, faster robot.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx`, `content/m1.json` and `content/enriched/what-is-python.json` (lesson title restored to "Introduction to Python"; regenerated `src/content/bundle.json` and `search-lessons.json` via `pnpm content`), `docs/AGENT_LOG.md`.
+- **Rationale:** Beginner pass: jargon replaced in plain language, tap targets 44px on mobile, 2x2 hero cards, Study Guide/FAQ collapsed at page end. CDN caching was investigated but NOT implemented (root layout reads user/theme/nonce; see session summary). Section numbers were inconsistent and carried no information, so they were dropped rather than renumbered. The two myth sets became one grid of five cards.
+- **Risks:** Removed header pills (`#history`, `#surprises`, `#myths`, `#study-guide`, `#faq`, `#path`) still exist as anchors. The Oops! traceback wording and the lesson-quiz question count are not changed here.
+- **Rollback:** `git checkout HEAD -- src/app/lesson/[id]/what-is-python-view.tsx`
+- **Evidence:** `tsc --noEmit` and `eslint --max-warnings=0` on the file ran with no output; no TESTING_EVIDENCE.md addendum written.
+
+---
+
+## 2026-10-10 — Animate Python Turtle drawing one line at a time
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Replace instantaneous shape appearance in the Section 03/04 Turtle graphics canvas with a smooth step-by-step line-by-line animated drawing effect (480ms per segment with active pen tip cursor), fix the 5-point star path to follow the 5 intersecting lines of `t.forward(140); t.right(144)`, and add a Replay button with re-triggerable shape buttons.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx`, `docs/AGENT_LOG.md`.
+- **Rationale:** Rather than completing the full shape in a few frames (60ms), segment interpolation lets the learner clearly observe the turtle pen moving and drawing each line one at a time, reinforcing how Python executes loops and instructions sequentially.
+- **Risks:** None. Pure canvas animation enhancement.
+- **Rollback:** `git checkout HEAD~1 -- src/app/lesson/[id]/what-is-python-view.tsx`
+- **Evidence:** `pnpm exec eslint src/app/lesson/[id]/what-is-python-view.tsx --max-warnings=0` and `pnpm typecheck` passed with 0 errors.
+
+---
+
+## 2026-10-10 — Move Your Learning Plan section before Ready for Your Next Step
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Relocate the "Your Learning Plan" (`#path`) checklist section so that it appears immediately before the "Ready for Your Next Step?" (`#quiz`) conclusion section, and update header navigation pill order accordingly.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx`, `docs/AGENT_LOG.md`.
+- **Rationale:** Aligns pedagogical flow so learners review Takeaways and Study Guide/FAQs first, check off their lesson accomplishments on the Learning Plan, and then proceed directly to the Quiz and Next Lesson.
+- **Risks:** None. Pure section ordering change.
+- **Rollback:** `git checkout HEAD~1 -- src/app/lesson/[id]/what-is-python-view.tsx`
+- **Evidence:** `pnpm exec eslint src/app/lesson/[id]/what-is-python-view.tsx --max-warnings=0` and `pnpm typecheck` passed with 0 errors.
+
+---
+
+## 2026-10-10 — Shorten Key Takeaways summary and streamline single-column FAQ collapsible cards
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Make Section 14 Key Takeaways less wordy to serve as a true crisp summary (punchy 1-sentence points), shorten FAQ answers to concise 1-2 sentence explanations, keep the section title cleanly as "Frequently Asked Questions" (no "optional" label), remove section name badges (`contextRef`) from each FAQ card, and display each collapsible FAQ card as a single full-width row (`space-y-3`) rather than a 2-column grid.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx`, `docs/AGENT_LOG.md`.
+- **Rationale:** Reduces cognitive load by turning long paragraphs into light, scannable summary bullets, while a single-column stacked accordion gives full width to questions and answers without card crowding.
+- **Risks:** None. Pure UI/content refinement.
+- **Rollback:** `git checkout HEAD~1 -- src/app/lesson/[id]/what-is-python-view.tsx`
+- **Evidence:** `pnpm exec eslint src/app/lesson/[id]/what-is-python-view.tsx --max-warnings=0` and `pnpm typecheck` passed with 0 errors.
+
+---
+
+## 2026-10-10 — Match Section 14 Key Takeaways layout to user mockup with simplified text
+
+- **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu
+- **Goal:** Update Section 14 Key Takeaways in `src/app/lesson/[id]/what-is-python-view.tsx` to match the user's provided screenshot layout (light rounded outer container `rounded-3xl border border-primary/20 bg-primary/5 p-5 sm:p-7`, 2-column card list, compact `bg-card` cards with `CheckCircle2` icon on the left) with simplified, non-intimidating wording across all 7 core points.
+- **Files changed:** `src/app/lesson/[id]/what-is-python-view.tsx`, `docs/AGENT_LOG.md`.
+- **Rationale:** Perfectly reproduces the user's reference UI component with clean flex items and removes dense academic jargon while keeping the 7 foundational insights.
+- **Risks:** None. Pure UI and copy refinement.
+- **Rollback:** `git checkout HEAD~1 -- src/app/lesson/[id]/what-is-python-view.tsx`
+- **Evidence:** `pnpm exec eslint src/app/lesson/[id]/what-is-python-view.tsx --max-warnings=0` and `pnpm typecheck` passed cleanly with 0 errors.
+
+---
+
 ## 2026-10-10 — Section 09 Knowledge Check 2-column layout and Technical version label update
 
 - **Agent:** Antigravity (Gemini 3.8 Flash), branch perf/free-plan-cpu

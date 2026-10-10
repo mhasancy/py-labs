@@ -7,7 +7,7 @@
   "lessons": [
     {
       "id": "what-is-python",
-      "title": "What is Python?",
+      "title": "Introduction to Python",
       "summary": "Discover Guido van Rossum's design philosophy, the CPython execution model, and Python's core advantages.",
       "minutes": 15,
       "blocks": [
