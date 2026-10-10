@@ -99,7 +99,7 @@ export function FileUploader({
   const status = showStatus ? (
     failed ? (
       <p
-        className="mt-3 flex items-start gap-2 rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-xs font-medium text-bad"
+        className="mt-3 flex items-start gap-2 rounded-lg border border-danger-border bg-danger-subtle px-3 py-2 text-xs font-medium text-danger-text"
         role="alert"
         data-testid="text-upload-status"
       >
@@ -108,7 +108,7 @@ export function FileUploader({
       </p>
     ) : (
       <p
-        className="mt-3 flex items-start gap-2 rounded-lg border border-good/30 bg-good/10 px-3 py-2 text-xs font-medium text-good"
+        className="mt-3 flex items-start gap-2 rounded-lg border border-success-border bg-success-subtle px-3 py-2 text-xs font-medium text-success-text"
         role="status"
         data-testid="text-upload-status"
       >
@@ -118,7 +118,7 @@ export function FileUploader({
     )
   ) : isPending ? (
     <p
-      className="mt-3 flex items-center gap-2 rounded-lg border border-warn/30 bg-warn/10 px-3 py-2 text-xs font-medium text-warn"
+      className="mt-3 flex items-center gap-2 rounded-lg border border-warning-border bg-warning-subtle px-3 py-2 text-xs font-medium text-warning-text"
       role="status"
       data-testid="text-upload-status"
     >
@@ -128,14 +128,14 @@ export function FileUploader({
   ) : null;
 
   return (
-    <Card className="space-y-4 hover-lift p-6 border-border/80 h-full flex flex-col justify-between">
+    <Card className="space-y-4 hover-lift p-6 border-border h-full flex flex-col justify-between">
       <div className="flex items-start gap-3">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0 mt-0.5">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-subtle text-primary-text shrink-0 mt-0.5">
           <UploadCloud size={18} />
         </div>
         <div>
-          <h2 className="text-lg font-bold text-fg">Upload a file</h2>
-          <p className="mt-0.5 text-sm text-muted-fg">
+          <h2 className="text-lg font-bold text-foreground">Upload a file</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">
             Drag a file onto the box, or choose one from your computer.
           </p>
         </div>
@@ -143,14 +143,14 @@ export function FileUploader({
 
       {isGlobalLimitReached ? (
         <div
-          className="flex items-start gap-2.5 rounded-xl border border-bad/30 bg-bad/10 p-3.5 text-xs text-bad"
+          className="flex items-start gap-2.5 rounded-xl border border-danger-border bg-danger-subtle p-3.5 text-xs text-danger-text"
           role="alert"
           data-testid="alert-storage-paused"
         >
-          <AlertTriangle size={16} className="mt-0.5 shrink-0 text-bad" />
+          <AlertTriangle size={16} className="mt-0.5 shrink-0 text-danger-text" />
           <div className="space-y-1">
             <p className="font-semibold">Storage capacity or operation limit reached</p>
-            <p className="leading-relaxed text-bad/90">
+            <p className="leading-relaxed text-danger-text">
               Uploads from all users are temporarily paused to protect the free storage allocation.
               Capacity becomes available after confirmed deletion; monthly operation limits reset next month. An administrator must lift an emergency pause.
             </p>
@@ -205,27 +205,27 @@ export function FileUploader({
             }}
             className={
               isGlobalLimitReached
-                ? "block cursor-not-allowed rounded-xl border border-dashed border-border/40 bg-bg-subtle/50 py-3 px-4 text-center opacity-60"
+                ? "block cursor-not-allowed rounded-xl border border-dashed border-border-subtle bg-muted py-3 px-4 text-center opacity-60"
                 : dragging
                   ? "block cursor-pointer rounded-xl border border-dashed border-primary bg-accent py-3 px-4 text-center transition-colors"
-                  : "block cursor-pointer rounded-xl border border-dashed border-border bg-bg-subtle py-3 px-4 text-center transition-colors hover:border-primary/50"
+                  : "block cursor-pointer rounded-xl border border-dashed border-border bg-muted py-3 px-4 text-center transition-colors hover:border-primary-border"
             }
             data-testid="dropzone"
           >
-            <UploadCloud size={20} className="mx-auto text-primary" />
+            <UploadCloud size={20} className="mx-auto text-primary-text" />
             <div
               className={
                 isGlobalLimitReached
-                  ? "mt-1.5 block cursor-not-allowed text-xs sm:text-sm font-medium text-muted-fg"
+                  ? "mt-1.5 block cursor-not-allowed text-xs sm:text-sm font-medium text-muted-foreground"
                   : "mt-1.5 block text-xs sm:text-sm font-semibold"
               }
             >
-              <span className={isGlobalLimitReached ? "" : "text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary"}>
+              <span className={isGlobalLimitReached ? "" : "text-primary-text underline decoration-primary-border underline-offset-4 hover:decoration-primary"}>
                 {isGlobalLimitReached ? "Uploads currently paused" : "Choose a file"}
               </span>
-              {!isGlobalLimitReached ? <span className="text-muted-fg font-normal"> or drop it here</span> : null}
+              {!isGlobalLimitReached ? <span className="text-muted-foreground font-normal"> or drop it here</span> : null}
             </div>
-            <p className="mt-1 text-2xs break-words text-muted-fg">
+            <p className="mt-1 text-2xs break-words text-muted-foreground">
               {isGlobalLimitReached
                 ? "Storage capacity or operation limit reached · Uploads paused"
                 : chosen

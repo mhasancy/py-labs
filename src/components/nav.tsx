@@ -195,7 +195,7 @@ export async function Nav() {
 
   return (
     <>
-      <header id="navigation" tabIndex={-1} aria-label="Site navigation" className="fixed top-0 left-0 right-0 z-50 w-full border-b border-border/80 nav-glass nav-gradient-line nav-scroll-hide">
+      <header id="navigation" tabIndex={-1} aria-label="Site navigation" className="fixed top-0 left-0 right-0 z-50 w-full border-b border-border nav-glass nav-gradient-line nav-scroll-hide">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 sm:gap-3 px-3 sm:px-6">
         {/* 1. Pylabs Logo */}
         <HomeLogoLink />
@@ -216,10 +216,10 @@ export async function Nav() {
                 variant="ghost"
                 size="sm"
                 aria-label="Course"
-                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 data-testid="link-course"
               >
-                <GraduationCap size={15} className="text-primary" />
+                <GraduationCap size={15} className="text-primary-text" />
                 <span className="hidden xl:inline">Course</span>
               </ButtonLink>
             </NavTooltip>
@@ -230,10 +230,10 @@ export async function Nav() {
                 variant="ghost"
                 size="sm"
                 aria-label="Practice"
-                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 data-testid="link-practice"
               >
-                <Code2 size={15} className="text-primary" />
+                <Code2 size={15} className="text-primary-text" />
                 <span className="hidden xl:inline">Practice</span>
               </ButtonLink>
             </NavTooltip>
@@ -244,10 +244,10 @@ export async function Nav() {
                 variant="ghost"
                 size="sm"
                 aria-label="Playground"
-                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 data-testid="link-playground"
               >
-                <TerminalSquare size={15} className="text-primary" />
+                <TerminalSquare size={15} className="text-primary-text" />
                 <span className="hidden xl:inline">Playground</span>
               </ButtonLink>
             </NavTooltip>
@@ -258,10 +258,10 @@ export async function Nav() {
                 variant="ghost"
                 size="sm"
                 aria-label="Drive"
-                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 xl:px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 data-testid="link-drive"
               >
-                <HardDrive size={15} className="text-primary" />
+                <HardDrive size={15} className="text-primary-text" />
                 <span className="hidden xl:inline">Drive</span>
               </ButtonLink>
             </NavTooltip>
@@ -296,7 +296,7 @@ export async function Nav() {
                   href="/signin"
                   variant="ghost"
                   size="sm"
-                  className="text-muted-fg hover:text-fg"
+                  className="text-muted-foreground hover:text-foreground"
                 >
                   Sign in
                 </ButtonLink>
@@ -319,7 +319,7 @@ export async function Nav() {
             <summary
               className={cn(
                 buttonClass({ variant: "ghost", size: "icon" }),
-                "cursor-pointer list-none size-9 sm:size-8.5 rounded-md border border-border/70 hover:bg-bg-subtle flex items-center justify-center",
+                "cursor-pointer list-none size-9 sm:size-8.5 rounded-md border border-border hover:bg-muted flex items-center justify-center",
               )}
               aria-label="Open navigation menu"
               title="Navigation menu"
@@ -338,7 +338,7 @@ export async function Nav() {
                 <div className="relative flex items-center">
                   <Search
                     size={14}
-                    className="pointer-events-none absolute left-2.5 text-muted-fg"
+                    className="pointer-events-none absolute left-2.5 text-muted-foreground"
                     aria-hidden="true"
                   />
                   <input
@@ -347,23 +347,23 @@ export async function Nav() {
                     type="search"
                     autoComplete="off"
                     placeholder="Search the course"
-                    className="h-10 w-full rounded-lg border border-border bg-input-bg pl-8 pr-3 text-base text-fg outline-none placeholder:text-muted-fg/70 focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors md:text-sm"
+                    className="h-10 w-full rounded-lg border border-border bg-popover pl-8 pr-3 text-base text-foreground outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary-border transition-colors md:text-sm"
                     data-testid="input-mobile-search"
                   />
                 </div>
               </form>
               {drawerSections.map((section, idx) => (
-                <div key={section.title} className={cn("space-y-0.5", idx > 0 && "border-t border-border/60 pt-2")}>
-                  <div className="px-2 pb-1 text-3xs font-bold uppercase tracking-wider text-muted-fg/70">
+                <div key={section.title} className={cn("space-y-0.5", idx > 0 && "border-t border-border-subtle pt-2")}>
+                  <div className="px-2 pb-1 text-3xs font-bold uppercase tracking-wider text-muted-foreground">
                     {section.title}
                   </div>
                   {section.links.map((link) => (
                     <Link
                       key={link.href}
                       href={link.href}
-                      className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+                      className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                     >
-                      {link.icon ? <link.icon size={14} className="shrink-0 text-primary" /> : null}
+                      {link.icon ? <link.icon size={14} className="shrink-0 text-primary-text" /> : null}
                       <span>{link.label}</span>
                     </Link>
                   ))}
@@ -376,7 +376,7 @@ export async function Nav() {
                     {user.role === "admin" ? (
                       <Link
                         href="/admin"
-                        className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-accent"
+                        className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-semibold text-primary-text hover:bg-accent"
                       >
                         <Shield size={14} />
                         Admin console
@@ -385,7 +385,7 @@ export async function Nav() {
                     <form action={signOut}>
                       <button
                         type="submit"
-                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-bad hover:bg-bad/10 transition-colors cursor-pointer"
+                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-danger-text hover:bg-danger-subtle transition-colors cursor-pointer"
                       >
                         <LogOut size={14} />
                         Sign out
@@ -404,7 +404,7 @@ export async function Nav() {
                     </ButtonLink>
                     <Link
                       href="/signin"
-                      className="block text-center rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-fg hover:text-fg hover:bg-accent transition-colors"
+                      className="block text-center rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
                     >
                       Sign in
                     </Link>
@@ -426,12 +426,12 @@ export async function Nav() {
 
 export function Footer() {
   return (
-    <footer className="border-t border-border/80 bg-card/85 backdrop-blur-md py-2.5 sm:py-3 footer-gradient-top relative z-10">
-      <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-4 text-xs sm:text-sm text-muted-fg sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <footer className="border-t border-border bg-card backdrop-blur-md py-2.5 sm:py-3 footer-gradient-top relative z-10">
+      <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-4 text-xs sm:text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p className="flex items-center gap-2 font-medium">
-          <Logo size={17} className="text-primary" />
-          <span className="text-fg font-semibold">PyLabs</span>
-          <span className="text-muted-fg/60">|</span>
+          <Logo size={17} className="text-primary-text" />
+          <span className="text-foreground font-semibold">PyLabs</span>
+          <span className="text-muted-foreground">|</span>
           <span>Learn Python by writing it.</span>
         </p>
 
@@ -439,37 +439,37 @@ export function Footer() {
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <Link
             href="/docs"
-            className="font-medium text-muted-fg hover:text-fg hover:underline transition-colors"
+            className="font-medium text-muted-foreground hover:text-foreground hover:underline transition-colors"
             data-testid="link-footer-docs"
           >
             Docs
           </Link>
-          <span className="text-muted-fg/40">·</span>
+          <span className="text-muted-foreground">·</span>
           <Link
             href="/certificate/verify"
-            className="font-medium text-muted-fg hover:text-fg hover:underline transition-colors"
+            className="font-medium text-muted-foreground hover:text-foreground hover:underline transition-colors"
             data-testid="link-footer-verify"
           >
             Verify Certificate
           </Link>
-          <span className="text-muted-fg/40">·</span>
+          <span className="text-muted-foreground">·</span>
           <Link
             href="/privacy"
-            className="font-medium text-muted-fg hover:text-fg hover:underline transition-colors"
+            className="font-medium text-muted-foreground hover:text-foreground hover:underline transition-colors"
             data-testid="link-footer-privacy"
           >
             Privacy
           </Link>
-          <span className="text-muted-fg/40">·</span>
+          <span className="text-muted-foreground">·</span>
           <Link
             href="/terms"
-            className="font-medium text-muted-fg hover:text-fg hover:underline transition-colors"
+            className="font-medium text-muted-foreground hover:text-foreground hover:underline transition-colors"
             data-testid="link-footer-terms"
           >
             Terms
           </Link>
-          <span className="text-muted-fg/40">·</span>
-          <span className="font-semibold text-fg/80">{DISPLAY_VERSION}</span>
+          <span className="text-muted-foreground">·</span>
+          <span className="font-semibold text-foreground">{DISPLAY_VERSION}</span>
         </div>
 
         <p className="flex items-center gap-1.5 text-xs">
@@ -498,7 +498,7 @@ export function Footer() {
                 d="M17.472 14.382c-.301-.15-1.78-.878-2.056-.979-.276-.1-.476-.15-.676.15-.2.301-.777.979-.953 1.18-.175.2-.351.226-.652.075-.301-.15-1.272-.469-2.423-1.496-.895-.799-1.5-1.786-1.675-2.087-.176-.301-.019-.464.132-.614.136-.135.301-.351.451-.527.151-.175.201-.301.302-.502.1-.2.05-.376-.025-.526-.075-.15-.677-1.633-.928-2.237-.245-.589-.494-.509-.677-.518-.175-.008-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.512c0 1.482 1.079 2.912 1.23 3.113.15.2 2.124 3.243 5.145 4.548.718.311 1.28.497 1.717.636.722.23 1.378.197 1.9.12.58-.088 1.78-.728 2.03-1.431.251-.703.251-1.305.176-1.431-.075-.126-.276-.201-.577-.351z"
               />
             </svg>
-            <span className="font-semibold text-primary group-hover:underline">
+            <span className="font-semibold text-primary-text group-hover:underline">
               Mahadi
             </span>
           </a>

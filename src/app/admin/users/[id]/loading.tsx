@@ -11,9 +11,9 @@ export default function AdminUserDetailLoading() {
       {/* Crumbs */}
       <div className="flex items-center gap-2">
         <Skeleton className="h-4 w-24" />
-        <span className="text-muted-fg/40">/</span>
+        <span className="text-muted-foreground">/</span>
         <Skeleton className="h-4 w-16" />
-        <span className="text-muted-fg/40">/</span>
+        <span className="text-muted-foreground">/</span>
         <Skeleton className="h-4 w-32" />
       </div>
 
@@ -81,7 +81,7 @@ export default function AdminUserDetailLoading() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} className="rounded-lg border border-border/60 bg-bg/50 p-3 space-y-2">
+              <div key={i} className="rounded-lg border border-border-subtle bg-background p-3 space-y-2">
                 <Skeleton className="h-4 w-24" />
                 <Skeleton className="h-3 w-full" />
                 <Skeleton className="h-3 w-16" />
@@ -100,7 +100,7 @@ export default function AdminUserDetailLoading() {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               {Array.from({ length: 4 }, (_, i) => (
-                <div key={i} className="rounded-lg border border-border/60 bg-bg/50 p-3 space-y-2">
+                <div key={i} className="rounded-lg border border-border-subtle bg-background p-3 space-y-2">
                   <div className="flex justify-between">
                     <Skeleton className="h-4 w-28" />
                     <Skeleton className="h-4 w-12" />
@@ -119,7 +119,7 @@ export default function AdminUserDetailLoading() {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               {Array.from({ length: 4 }, (_, i) => (
-                <div key={i} className="rounded-lg border border-border/60 bg-bg/50 p-3 space-y-2">
+                <div key={i} className="rounded-lg border border-border-subtle bg-background p-3 space-y-2">
                   <div className="flex justify-between">
                     <Skeleton className="h-4 w-28" />
                     <Skeleton className="h-4 w-12" />
@@ -143,7 +143,7 @@ export default function AdminUserDetailLoading() {
         </div>
         <div className="space-y-2">
           {Array.from({ length: 3 }, (_, i) => (
-            <div key={i} className="flex items-center justify-between rounded-lg border border-border/60 p-3">
+            <div key={i} className="flex items-center justify-between rounded-lg border border-border-subtle p-3">
               <div className="space-y-1">
                 <Skeleton className="h-4 w-48" />
                 <Skeleton className="h-3 w-24" />
@@ -165,7 +165,7 @@ export default function AdminUserDetailLoading() {
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           {Array.from({ length: 2 }, (_, i) => (
-            <div key={i} className="rounded-lg border border-border/60 p-3 space-y-2">
+            <div key={i} className="rounded-lg border border-border-subtle p-3 space-y-2">
               <Skeleton className="h-4 w-32" />
               <Skeleton className="h-3 w-44" />
               <Skeleton className="h-3 w-28" />

@@ -5,25 +5,25 @@ import { Slot } from "radix-ui";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all duration-200 ease-out outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg]:transition-transform [&_svg]:duration-200 hover:[&_svg.lucide-arrow-right]:translate-x-1 hover:[&_svg.lucide-arrow-left]:-translate-x-1 hover:[&_svg:not(.lucide-arrow-right):not(.lucide-arrow-left)]:scale-110",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all duration-200 ease-out outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-danger aria-invalid:ring-danger-border hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg]:transition-transform [&_svg]:duration-200 hover:[&_svg.lucide-arrow-right]:translate-x-1 hover:[&_svg.lucide-arrow-left]:-translate-x-1 hover:[&_svg:not(.lucide-arrow-right):not(.lucide-arrow-left)]:scale-110",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-sm hover:bg-primary/95 hover:shadow-md hover:shadow-primary/25",
+          "bg-primary text-primary-foreground shadow-sm hover:bg-primary hover:shadow-md hover:shadow-primary-border",
         destructive:
-          "bg-destructive text-primary-fg shadow-sm hover:bg-destructive/90 hover:shadow-md hover:shadow-destructive/25 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40",
+          "bg-danger text-danger-foreground shadow-sm hover:bg-danger hover:shadow-md hover:shadow-danger-border focus-visible:ring-danger-border",
         outline:
-          "border border-primary/50 bg-primary/10 text-primary shadow-xs hover:border-primary hover:bg-primary hover:text-primary-fg dark:border-primary/50 dark:bg-primary/10 dark:hover:bg-primary dark:hover:text-primary-fg",
+          "border border-primary-border bg-primary-subtle text-primary-text shadow-xs hover:border-primary hover:bg-primary hover:text-primary-foreground",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80 hover:shadow-sm",
+          "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary hover:shadow-sm",
         warn:
-          "border border-warn/40 bg-warn/10 text-warn shadow-xs hover:border-warn/60 hover:bg-warn/20",
+          "border border-warning-border bg-warning-subtle text-warning-text shadow-xs hover:border-warning-border hover:bg-warning-subtle",
         "danger-outline":
-          "border border-bad/50 bg-bad/10 text-bad shadow-xs hover:border-bad hover:bg-bad hover:text-primary-fg",
+          "border border-danger-border bg-danger-subtle text-danger-text shadow-xs hover:border-danger hover:bg-danger hover:text-danger-foreground",
         ghost:
-          "hover:bg-accent hover:text-accent-foreground hover:shadow-xs dark:hover:bg-accent/50",
-        link: "text-primary underline-offset-4 hover:underline hover:translate-y-0",
+          "hover:bg-accent hover:text-accent-foreground hover:shadow-xs",
+        link: "text-primary-text underline-offset-4 hover:underline hover:translate-y-0",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",

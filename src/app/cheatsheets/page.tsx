@@ -38,22 +38,22 @@ export default function CheatSheetsPage() {
             href={`/cheatsheet/${sheet.moduleId}`}
             className="block"
           >
-            <Card className="flex h-full flex-col gap-3 transition-colors hover:border-primary/45 hover:bg-primary/5">
+            <Card className="flex h-full flex-col gap-3 transition-colors hover:border-primary-border hover:bg-primary-subtle">
               <div className="flex items-start justify-between gap-3">
-                <FileText size={20} className="text-primary" />
+                <FileText size={20} className="text-primary-text" />
                 <Badge tone="primary">{sheet.rows} rows</Badge>
               </div>
               <div className="space-y-1">
                 <h2 className="font-semibold">{sheet.title}</h2>
-                <p className="text-sm leading-relaxed text-muted-fg">
+                <p className="text-sm leading-relaxed text-muted-foreground">
                   {sheet.intro}
                 </p>
               </div>
               <div className="mt-auto flex items-center justify-between text-sm">
-                <span className="text-muted-fg">
+                <span className="text-muted-foreground">
                   {sheet.moduleTitle}
                 </span>
-                <span className="inline-flex items-center gap-1 font-medium text-primary">
+                <span className="inline-flex items-center gap-1 font-medium text-primary-text">
                   Open <ArrowRight size={15} />
                 </span>
               </div>

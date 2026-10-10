@@ -57,19 +57,19 @@ export function NotesList({ notes }: NotesListProps) {
             <li key={note.id}>
               <Link
                 href={`/lesson/${note.lessonId}`}
-                className="block rounded-xl border border-border bg-card p-4 shadow-[var(--shadow-card)] transition-colors hover:border-primary/50 hover:bg-bg-subtle sm:p-5"
+                className="block rounded-xl border border-border bg-card p-4 shadow-[var(--shadow-card)] transition-colors hover:border-primary-border hover:bg-muted sm:p-5"
                 data-testid={`link-note-${note.id}`}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <h2 className="font-semibold">{note.title}</h2>
                   <time
                     dateTime={new Date(note.updatedAt).toISOString()}
-                    className="text-xs text-muted-fg"
+                    className="text-xs text-muted-foreground"
                   >
                     Updated {formatDate(note.updatedAt)}
                   </time>
                 </div>
-                <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-sm leading-relaxed text-muted-fg">
+                <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
                   {note.body}
                 </p>
               </Link>

@@ -36,7 +36,7 @@ import lessonData from "../../../../content/lessons/strings.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 function renderCodePills(text: string): React.ReactNode {
   const parts = text.split(/(`[^`]+`)/g);
@@ -46,7 +46,7 @@ function renderCodePills(text: string): React.ReactNode {
       return (
         <code
           key={i}
-          className="mx-0.5 inline-block rounded-md border border-border/80 bg-bg-subtle/80 dark:bg-card/90 px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
+          className="mx-0.5 inline-block rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
         >
           {code}
         </code>
@@ -172,20 +172,20 @@ export function StringsView({ lesson }: { lesson: LessonSummary }) {
   return (
     <div className="space-y-12 pb-16">
       {/* 00: HEADER & METADATA BADGES */}
-      <header className="space-y-4 border-b border-border/80 pb-6">
+      <header className="space-y-4 border-b border-border pb-6">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/20 bg-primary/10 px-2.5 py-1 font-mono text-xs font-semibold text-primary">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-primary-border bg-primary-subtle px-2.5 py-1 font-mono text-xs font-semibold text-primary-text">
             <Boxes className="h-3.5 w-3.5" />
             MODULE 03 • DATA STRUCTURES
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-border/80 bg-bg-subtle/70 px-2.5 py-1 font-mono text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2.5 py-1 font-mono text-xs text-muted-foreground">
             LESSON 04 OF 06
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-border/80 bg-bg-subtle/70 px-2.5 py-1 font-mono text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2.5 py-1 font-mono text-xs text-muted-foreground">
             <Clock className="h-3.5 w-3.5" />
             15 MIN READ
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-ctp-green/20 bg-ctp-green/10 px-2.5 py-1 font-mono text-xs font-semibold text-ctp-green">
+          <span className="inline-flex items-center gap-1 rounded-md border border-success-border bg-success-subtle px-2.5 py-1 font-mono text-xs font-semibold text-success-text">
             <Sparkles className="h-3.5 w-3.5" />
             5-10 XP PER LAB
           </span>
@@ -204,7 +204,7 @@ export function StringsView({ lesson }: { lesson: LessonSummary }) {
           <div className="flex items-center">
             <button
               onClick={() => handleNavScroll("left")}
-              className="mr-1 hidden rounded-md p-1.5 text-muted-foreground hover:bg-bg-subtle hover:text-foreground md:block"
+              className="mr-1 hidden rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground md:block"
               aria-label="Scroll subnav left"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -222,7 +222,7 @@ export function StringsView({ lesson }: { lesson: LessonSummary }) {
                     className={`shrink-0 rounded-full px-3 py-1 font-mono text-xs font-medium transition-all ${
                       isActive
                         ? "bg-primary text-primary-foreground shadow-xs"
-                        : "border border-border/70 bg-bg-subtle/60 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                        : "border border-border bg-muted text-muted-foreground hover:border-primary-border hover:text-foreground"
                     } ${focusRing}`}
                   >
                     {item.label}
@@ -232,7 +232,7 @@ export function StringsView({ lesson }: { lesson: LessonSummary }) {
             </div>
             <button
               onClick={() => handleNavScroll("right")}
-              className="ml-1 hidden rounded-md p-1.5 text-muted-foreground hover:bg-bg-subtle hover:text-foreground md:block"
+              className="ml-1 hidden rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground md:block"
               aria-label="Scroll subnav right"
             >
               <ChevronRight className="h-4 w-4" />
@@ -243,17 +243,17 @@ export function StringsView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 01: CONCEPT FOUNDATIONS */}
       <section id="foundations" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <BookOpen className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <BookOpen className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             01 / Concept Foundations: Unicode Sequences, PEP 393 & Immutability
           </h2>
         </div>
 
         {/* Mental Model Callout */}
-        <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 shadow-xs">
+        <div className="rounded-xl border border-primary-border bg-primary-subtle p-5 shadow-xs">
           <div className="flex items-start gap-3">
-            <div className="rounded-lg bg-primary/10 p-2 text-primary">
+            <div className="rounded-lg bg-primary-subtle p-2 text-primary-text">
               <Lightbulb className="h-5 w-5" />
             </div>
             <div className="space-y-1">
@@ -280,50 +280,50 @@ export function StringsView({ lesson }: { lesson: LessonSummary }) {
               The Quadratic Concatenation Loop Trap (O(N²))
             </h3>
             <p>
-              Because strings are strictly immutable, writing <code className="text-xs font-semibold bg-bg-subtle px-1 py-0.5 rounded text-foreground">result += chunk</code> inside a loop allocates a new string buffer and copies all accumulated characters on every iteration ($1 + 2 + \dots + N = O(N^2)$).
+              Because strings are strictly immutable, writing <code className="text-xs font-semibold bg-muted px-1 py-0.5 rounded text-foreground">result += chunk</code> inside a loop allocates a new string buffer and copies all accumulated characters on every iteration ($1 + 2 + \dots + N = O(N^2)$).
             </p>
             <p>
-              <strong className="text-foreground">The Production Standard:</strong> Accumulate text fragments in a list and call <code className="text-xs font-semibold bg-bg-subtle px-1 py-0.5 rounded text-foreground">&quot;&quot;.join(pieces)</code>. List appending is amortized $O(1)$, and <code className="text-foreground font-mono">.join()</code> pre-calculates the exact total buffer size needed, copying characters in linear $O(N)$ time.
+              <strong className="text-foreground">The Production Standard:</strong> Accumulate text fragments in a list and call <code className="text-xs font-semibold bg-muted px-1 py-0.5 rounded text-foreground">&quot;&quot;.join(pieces)</code>. List appending is amortized $O(1)$, and <code className="text-foreground font-mono">.join()</code> pre-calculates the exact total buffer size needed, copying characters in linear $O(N)$ time.
             </p>
           </div>
 
-          <div className="space-y-4 rounded-xl border border-border/80 bg-card p-5 shadow-xs">
-            <h4 className="text-sm font-bold uppercase tracking-wider text-primary">
+          <div className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-xs">
+            <h4 className="text-sm font-bold uppercase tracking-wider text-primary-text">
               PEP 393 Flexible String Representation
             </h4>
             <div className="overflow-x-auto">
               <table className="w-full text-left font-mono text-xs">
                 <thead>
-                  <tr className="border-b border-border/80 text-muted-foreground">
+                  <tr className="border-b border-border text-muted-foreground">
                     <th className="pb-2">Unicode Level</th>
                     <th className="pb-2">Max Code Point</th>
                     <th className="pb-2">Bytes / Char</th>
                     <th className="pb-2">Typical Content</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/60 text-foreground">
+                <tbody className="divide-y divide-border-subtle text-foreground">
                   <tr>
-                    <td className="py-2 font-semibold text-primary">Latin-1</td>
+                    <td className="py-2 font-semibold text-primary-text">Latin-1</td>
                     <td className="py-2">&lt; 256</td>
-                    <td className="py-2 text-ctp-green font-bold">1 byte</td>
+                    <td className="py-2 text-success-text font-bold">1 byte</td>
                     <td className="py-2 text-muted-foreground">ASCII, English, Western European</td>
                   </tr>
                   <tr>
-                    <td className="py-2 font-semibold text-primary">UCS-2</td>
+                    <td className="py-2 font-semibold text-primary-text">UCS-2</td>
                     <td className="py-2">&lt; 65,536</td>
-                    <td className="py-2 text-primary font-bold">2 bytes</td>
+                    <td className="py-2 text-primary-text font-bold">2 bytes</td>
                     <td className="py-2 text-muted-foreground">Cyrillic, Greek, Hebrew, Arabic, CJK</td>
                   </tr>
                   <tr>
-                    <td className="py-2 font-semibold text-primary">UCS-4</td>
+                    <td className="py-2 font-semibold text-primary-text">UCS-4</td>
                     <td className="py-2">&ge; 65,536</td>
-                    <td className="py-2 text-ctp-yellow font-bold">4 bytes</td>
+                    <td className="py-2 text-warning-text font-bold">4 bytes</td>
                     <td className="py-2 text-muted-foreground">Emojis (🚀), historic scripts, math symbols</td>
                   </tr>
                   <tr>
-                    <td className="py-2 font-semibold text-ctp-green">Indexing</td>
+                    <td className="py-2 font-semibold text-success-text">Indexing</td>
                     <td className="py-2">Any String</td>
-                    <td className="py-2 text-ctp-green font-bold">O(1)</td>
+                    <td className="py-2 text-success-text font-bold">O(1)</td>
                     <td className="py-2 text-muted-foreground">Uniform byte width guarantees direct offset math</td>
                   </tr>
                 </tbody>
@@ -338,11 +338,11 @@ export function StringsView({ lesson }: { lesson: LessonSummary }) {
             Side-by-Side: Naive Quadratic Loop vs. High-Performance List Join
           </h4>
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="rounded-lg border border-border/80 bg-card p-3 shadow-2xs">
-              <span className="font-mono text-xs font-semibold text-ctp-red">
+            <div className="rounded-lg border border-border bg-card p-3 shadow-2xs">
+              <span className="font-mono text-xs font-semibold text-danger-text">
                 Quadratic Loop Bottleneck (O(N²))
               </span>
-              <pre className="mt-2 overflow-x-auto rounded bg-bg-subtle p-3 font-mono text-xs text-foreground">
+              <pre className="mt-2 overflow-x-auto rounded bg-muted p-3 font-mono text-xs text-foreground">
 {`# BAD: Quadratic memory reallocations
 output = ""
 for line in large_stream:
@@ -350,11 +350,11 @@ for line in large_stream:
 # Execution takes seconds/minutes on large payloads`}
               </pre>
             </div>
-            <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 shadow-2xs">
-              <span className="font-mono text-xs font-semibold text-ctp-green">
+            <div className="rounded-lg border border-primary-border bg-primary-subtle p-3 shadow-2xs">
+              <span className="font-mono text-xs font-semibold text-success-text">
                 Production Standard List Join (O(N))
               </span>
-              <pre className="mt-2 overflow-x-auto rounded bg-bg-subtle p-3 font-mono text-xs text-foreground">
+              <pre className="mt-2 overflow-x-auto rounded bg-muted p-3 font-mono text-xs text-foreground">
 {`# GOOD: Linear memory allocation
 chunks = []
 for line in large_stream:
@@ -368,8 +368,8 @@ output = "\\n".join(chunks)  # Pre-computes exact buffer size; copies once!`}
 
       {/* 02: SYNTAX ANATOMY */}
       <section id="syntax-anatomy" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Code className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Code className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             02 / Syntax Anatomy: Fluent Text Sanitization Pipelines
           </h2>
@@ -380,7 +380,7 @@ output = "\\n".join(chunks)  # Pre-computes exact buffer size; copies once!`}
         </p>
 
         {/* Interactive Code Anatomy Banner */}
-        <div className="rounded-xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
+        <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-base sm:text-lg">
             {[
               { id: 0, text: "clean_email =", label: "Output Assignment" },
@@ -395,7 +395,7 @@ output = "\\n".join(chunks)  # Pre-computes exact buffer size; copies once!`}
                 className={`rounded-lg px-3 py-1.5 transition-all ${
                   selectedToken === token.id
                     ? "bg-primary text-primary-foreground font-bold shadow-xs scale-105"
-                    : "bg-bg-subtle hover:bg-border/60 text-foreground font-medium"
+                    : "bg-muted hover:bg-border text-foreground font-medium"
                 } ${focusRing}`}
               >
                 {token.text}
@@ -403,10 +403,10 @@ output = "\\n".join(chunks)  # Pre-computes exact buffer size; copies once!`}
             ))}
           </div>
 
-          <div className="min-h-[72px] rounded-lg border border-border/70 bg-bg-subtle/60 p-4">
+          <div className="min-h-[72px] rounded-lg border border-border bg-muted p-4">
             {selectedToken === 0 && (
               <div className="space-y-1">
-                <span className="font-mono text-xs font-semibold uppercase text-primary">Token 1: Output Assignment (`clean_email =`)</span>
+                <span className="font-mono text-xs font-semibold uppercase text-primary-text">Token 1: Output Assignment (`clean_email =`)</span>
                 <p className="text-xs text-muted-foreground">
                   Because strings are immutable, methods return brand-new string objects on the heap. Assigning the return value preserves the cleaned result.
                 </p>
@@ -414,7 +414,7 @@ output = "\\n".join(chunks)  # Pre-computes exact buffer size; copies once!`}
             )}
             {selectedToken === 1 && (
               <div className="space-y-1">
-                <span className="font-mono text-xs font-semibold uppercase text-primary">Token 2: Source String (`raw_input`)</span>
+                <span className="font-mono text-xs font-semibold uppercase text-primary-text">Token 2: Source String (`raw_input`)</span>
                 <p className="text-xs text-muted-foreground">
                   The original string received from an HTTP request or database cursor. It remains completely unmodified in memory throughout the pipeline.
                 </p>
@@ -422,7 +422,7 @@ output = "\\n".join(chunks)  # Pre-computes exact buffer size; copies once!`}
             )}
             {selectedToken === 2 && (
               <div className="space-y-1">
-                <span className="font-mono text-xs font-semibold uppercase text-primary">Token 3: Whitespace Trimmer (`.strip()`)</span>
+                <span className="font-mono text-xs font-semibold uppercase text-primary-text">Token 3: Whitespace Trimmer (`.strip()`)</span>
                 <p className="text-xs text-muted-foreground">
                   Removes all leading and trailing whitespace characters (<code className="text-foreground">\s, \t, \n, \r</code>). Internal spaces between characters are left untouched.
                 </p>
@@ -430,7 +430,7 @@ output = "\\n".join(chunks)  # Pre-computes exact buffer size; copies once!`}
             )}
             {selectedToken === 3 && (
               <div className="space-y-1">
-                <span className="font-mono text-xs font-semibold uppercase text-primary">Token 4: Case Normalizer (`.lower()`)</span>
+                <span className="font-mono text-xs font-semibold uppercase text-primary-text">Token 4: Case Normalizer (`.lower()`)</span>
                 <p className="text-xs text-muted-foreground">
                   Converts all alphabetic characters to lowercase, ensuring canonical representation for database indexing and identity comparison.
                 </p>
@@ -438,7 +438,7 @@ output = "\\n".join(chunks)  # Pre-computes exact buffer size; copies once!`}
             )}
             {selectedToken === 4 && (
               <div className="space-y-1">
-                <span className="font-mono text-xs font-semibold uppercase text-primary">Token 5: Delimiter Partition & Index (`.split(&apos;@&apos;)[0]`)</span>
+                <span className="font-mono text-xs font-semibold uppercase text-primary-text">Token 5: Delimiter Partition & Index (`.split(&apos;@&apos;)[0]`)</span>
                 <p className="text-xs text-muted-foreground">
                   Partitions the string around the <code className="text-foreground">&apos;@&apos;</code> delimiter into a list of strings, and immediately indexes slot 0 to extract the username local-part.
                 </p>
@@ -455,8 +455,8 @@ output = "\\n".join(chunks)  # Pre-computes exact buffer size; copies once!`}
 
       {/* 03: EXECUTION ARCHITECTURE & PEP 393 ENGINE */}
       <section id="execution-architecture" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Cpu className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Cpu className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             03 / Execution Architecture: PEP 393 Memory Engine
           </h2>
@@ -467,7 +467,7 @@ output = "\\n".join(chunks)  # Pre-computes exact buffer size; copies once!`}
         </p>
 
         {/* Stepper Component */}
-        <div className="rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-5">
+        <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-5">
           <div className="grid grid-cols-4 gap-2">
             {[
               { step: 0, title: "1. Code Point Scan", badge: "Max Ordinal" },
@@ -480,24 +480,24 @@ output = "\\n".join(chunks)  # Pre-computes exact buffer size; copies once!`}
                 onClick={() => setActiveStep(s.step)}
                 className={`flex flex-col items-center rounded-lg p-2.5 text-center transition-all ${
                   activeStep === s.step
-                    ? "border border-primary/40 bg-primary/10 text-primary font-bold shadow-2xs"
-                    : "border border-border/60 bg-bg-subtle/50 text-muted-foreground hover:text-foreground"
+                    ? "border border-primary-border bg-primary-subtle text-primary-text font-bold shadow-2xs"
+                    : "border border-border-subtle bg-muted text-muted-foreground hover:text-foreground"
                 } ${focusRing}`}
               >
                 <span className="font-mono text-xs">{s.title}</span>
-                <span className="mt-1 font-mono text-[10px] text-muted-foreground">{s.badge}</span>
+                <span className="mt-1 font-mono text-3xs text-muted-foreground">{s.badge}</span>
               </button>
             ))}
           </div>
 
-          <div className="rounded-lg border border-border/70 bg-bg-subtle/60 p-4 space-y-3 font-mono text-xs">
+          <div className="rounded-lg border border-border bg-muted p-4 space-y-3 font-mono text-xs">
             {activeStep === 0 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">Stage 1: Maximum Unicode Code Point Inspection</span>
+                <span className="font-bold text-primary-text uppercase">Stage 1: Maximum Unicode Code Point Inspection</span>
                 <p className="text-muted-foreground">
                   During string creation, CPython scans the input code points. If all code points are below 256, it selects Latin-1. If any code point is between 256 and 65535, it chooses UCS-2. If any code point is 65536 or higher (like emojis), it promotes to UCS-4.
                 </p>
-                <pre className="rounded bg-card p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-card p-3 text-foreground border border-border overflow-x-auto">
 {`String 1: "PyLabs"     -> max code point: 121 ('y')    -> 1 Byte/Char (Latin-1)
 String 2: "Москва"     -> max code point: 1084 ('в')   -> 2 Bytes/Char (UCS-2)
 String 3: "Rocket 🚀"   -> max code point: 128640 ('🚀') -> 4 Bytes/Char (UCS-4)`}
@@ -506,11 +506,11 @@ String 3: "Rocket 🚀"   -> max code point: 128640 ('🚀') -> 4 Bytes/Char (UC
             )}
             {activeStep === 1 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">Stage 2: Compact Inline Struct Allocation</span>
+                <span className="font-bold text-primary-text uppercase">Stage 2: Compact Inline Struct Allocation</span>
                 <p className="text-muted-foreground">
                   CPython allocates a <code className="text-foreground">PyASCIIObject</code> or <code className="text-foreground">PyCompactUnicodeObject</code>. Because every character in the string shares the exact same byte width, indexing <code className="text-foreground">s[i]</code> is computed as <code className="text-foreground">base_ptr + (i * char_width)</code> in constant $O(1)$ time!
                 </p>
-                <pre className="rounded bg-card p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-card p-3 text-foreground border border-border overflow-x-auto">
 {`Memory Calculation for ASCII 'PyLabs' (6 chars):
   Header (48B) + (6 * 1B) + 1B (null terminator) = 55 Bytes!
 Zero memory wasted on unused Unicode bitplanes.`}
@@ -519,11 +519,11 @@ Zero memory wasted on unused Unicode bitplanes.`}
             )}
             {activeStep === 2 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">Stage 3: String Interning & O(1) Pointer Comparison</span>
+                <span className="font-bold text-primary-text uppercase">Stage 3: String Interning & O(1) Pointer Comparison</span>
                 <p className="text-muted-foreground">
                   CPython automatically interns identifiers, dictionary keys, and single characters in an internal hash table. If two variables reference interned strings, Python tests <code className="text-foreground">a is b</code> (pointer equality) before comparing characters, executing lookups in instantaneous $O(1)$ time.
                 </p>
-                <pre className="rounded bg-card p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-card p-3 text-foreground border border-border overflow-x-auto">
 {`Interned String Comparison:
   a = "user_role"
   b = "user_role"
@@ -533,11 +533,11 @@ Zero memory wasted on unused Unicode bitplanes.`}
             )}
             {activeStep === 3 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">Stage 4: Buffer Pre-Allocation in str.join()</span>
+                <span className="font-bold text-primary-text uppercase">Stage 4: Buffer Pre-Allocation in str.join()</span>
                 <p className="text-muted-foreground">
                   When you execute <code className="text-foreground">&quot;,&quot;.join(list_of_strings)</code>, CPython performs two fast linear passes: Pass 1 sums character lengths and determines the maximum Unicode level. Pass 2 allocates the exact destination buffer once and copies characters without resizing.
                 </p>
-                <pre className="rounded bg-card p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-card p-3 text-foreground border border-border overflow-x-auto">
 {`Linear str.join() Lifecycle:
   Pass 1: Total bytes = sum(len(s)) + (len(lst) - 1) * len(sep)
   Memory: Allocate single buffer of exact size
@@ -551,8 +551,8 @@ Zero memory wasted on unused Unicode bitplanes.`}
 
       {/* 04: COMPARISON MATRIX */}
       <section id="comparison-matrix" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Sliders className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Sliders className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             04 / Sequence Comparison Matrix: Architecture & Trade-Offs
           </h2>
@@ -571,7 +571,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
               className={`rounded-lg px-3.5 py-1.5 font-mono text-xs font-semibold transition-all ${
                 matrixTab === tab.id
                   ? "bg-primary text-primary-foreground shadow-xs"
-                  : "border border-border/70 bg-bg-subtle/60 text-muted-foreground hover:text-foreground"
+                  : "border border-border bg-muted text-muted-foreground hover:text-foreground"
               } ${focusRing}`}
             >
               {tab.label}
@@ -579,36 +579,36 @@ Zero memory wasted on unused Unicode bitplanes.`}
           ))}
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="overflow-x-auto rounded-xl border border-border bg-card p-4 shadow-xs">
           {matrixTab === "str-list" && (
             <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-border/80 text-muted-foreground">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-2">Dimension</th>
-                  <th className="pb-2 text-primary">Python String (`str`)</th>
+                  <th className="pb-2 text-primary-text">Python String (`str`)</th>
                   <th className="pb-2 text-foreground">List of Characters (`list[str]`)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-foreground">
+              <tbody className="divide-y divide-border-subtle text-foreground">
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Mutability</td>
-                  <td className="py-2 text-ctp-green font-bold">Immutable (cannot alter in-place)</td>
-                  <td className="py-2 text-ctp-yellow font-bold">Mutable (can replace items: chars[0] = &apos;x&apos;)</td>
+                  <td className="py-2 text-success-text font-bold">Immutable (cannot alter in-place)</td>
+                  <td className="py-2 text-warning-text font-bold">Mutable (can replace items: chars[0] = &apos;x&apos;)</td>
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Memory Layout</td>
-                  <td className="py-2 text-primary">Contiguous raw character bytes (PEP 393)</td>
+                  <td className="py-2 text-primary-text">Contiguous raw character bytes (PEP 393)</td>
                   <td className="py-2">Array of 64-bit pointers to 1-char PyASCIIObjects</td>
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Memory Overhead</td>
-                  <td className="py-2 text-ctp-green">Extremely compact (1 byte/char for ASCII)</td>
-                  <td className="py-2 text-ctp-red">Huge (~50 bytes per character pointer + object)</td>
+                  <td className="py-2 text-success-text">Extremely compact (1 byte/char for ASCII)</td>
+                  <td className="py-2 text-danger-text">Huge (~50 bytes per character pointer + object)</td>
                 </tr>
                 <tr>
                   <td className="py-2 font-bold text-muted-foreground">Dict Key Validity</td>
-                  <td className="py-2 text-ctp-green">Yes (hashable)</td>
-                  <td className="py-2 text-ctp-red">No (TypeError: unhashable type: &apos;list&apos;)</td>
+                  <td className="py-2 text-success-text">Yes (hashable)</td>
+                  <td className="py-2 text-danger-text">No (TypeError: unhashable type: &apos;list&apos;)</td>
                 </tr>
               </tbody>
             </table>
@@ -617,24 +617,24 @@ Zero memory wasted on unused Unicode bitplanes.`}
           {matrixTab === "find-index" && (
             <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-border/80 text-muted-foreground">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-2">Method</th>
                   <th className="pb-2">On Match</th>
                   <th className="pb-2">On Missing Item</th>
                   <th className="pb-2">Boolean Pitfall</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-foreground">
+              <tbody className="divide-y divide-border-subtle text-foreground">
                 <tr>
-                  <td className="py-2 font-bold text-ctp-green">s.find(sub)</td>
+                  <td className="py-2 font-bold text-success-text">s.find(sub)</td>
                   <td className="py-2">Returns lowest index integer</td>
-                  <td className="py-2 text-ctp-yellow font-bold">Returns -1 (no exception)</td>
-                  <td className="py-2 text-ctp-red">`if s.find(sub):` is buggy because -1 evaluates to True!</td>
+                  <td className="py-2 text-warning-text font-bold">Returns -1 (no exception)</td>
+                  <td className="py-2 text-danger-text">`if s.find(sub):` is buggy because -1 evaluates to True!</td>
                 </tr>
                 <tr>
-                  <td className="py-2 font-bold text-primary">s.index(sub)</td>
+                  <td className="py-2 font-bold text-primary-text">s.index(sub)</td>
                   <td className="py-2">Returns lowest index integer</td>
-                  <td className="py-2 text-ctp-red font-bold">Raises ValueError: substring not found</td>
+                  <td className="py-2 text-danger-text font-bold">Raises ValueError: substring not found</td>
                   <td className="py-2 text-muted-foreground">Requires try/except or `in` check before calling</td>
                 </tr>
               </tbody>
@@ -644,25 +644,25 @@ Zero memory wasted on unused Unicode bitplanes.`}
           {matrixTab === "concat-join" && (
             <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-border/80 text-muted-foreground">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-2">Approach</th>
                   <th className="pb-2">Time Complexity</th>
                   <th className="pb-2">Memory Allocations</th>
                   <th className="pb-2">Scale Behavior (100k Items)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-foreground">
+              <tbody className="divide-y divide-border-subtle text-foreground">
                 <tr>
-                  <td className="py-2 font-bold text-ctp-red">Loop with += (s += chunk)</td>
-                  <td className="py-2 text-ctp-red font-bold">O(N²) Quadratic</td>
+                  <td className="py-2 font-bold text-danger-text">Loop with += (s += chunk)</td>
+                  <td className="py-2 text-danger-text font-bold">O(N²) Quadratic</td>
                   <td className="py-2">N separate malloc/free reallocations</td>
-                  <td className="py-2 text-ctp-red">Severe seconds/minutes latency bottleneck</td>
+                  <td className="py-2 text-danger-text">Severe seconds/minutes latency bottleneck</td>
                 </tr>
                 <tr>
-                  <td className="py-2 font-bold text-ctp-green">List Append & join()</td>
-                  <td className="py-2 text-ctp-green font-bold">O(N) Linear</td>
+                  <td className="py-2 font-bold text-success-text">List Append & join()</td>
+                  <td className="py-2 text-success-text font-bold">O(N) Linear</td>
                   <td className="py-2">1 single destination buffer allocation</td>
-                  <td className="py-2 text-ctp-green">Sub-millisecond high-throughput execution</td>
+                  <td className="py-2 text-success-text">Sub-millisecond high-throughput execution</td>
                 </tr>
               </tbody>
             </table>
@@ -671,28 +671,28 @@ Zero memory wasted on unused Unicode bitplanes.`}
           {matrixTab === "pep393" && (
             <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-border/80 text-muted-foreground">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-2">Kind</th>
                   <th className="pb-2">Max Ordinal</th>
                   <th className="pb-2">Width</th>
                   <th className="pb-2">Example</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-foreground">
+              <tbody className="divide-y divide-border-subtle text-foreground">
                 <tr>
-                  <td className="py-2 font-bold text-ctp-green">Latin-1</td>
+                  <td className="py-2 font-bold text-success-text">Latin-1</td>
                   <td className="py-2">&lt; 256</td>
                   <td className="py-2 font-bold">1 Byte</td>
                   <td className="py-2 font-mono">&quot;Hello World&quot;</td>
                 </tr>
                 <tr>
-                  <td className="py-2 font-bold text-primary">UCS-2</td>
+                  <td className="py-2 font-bold text-primary-text">UCS-2</td>
                   <td className="py-2">&lt; 65,536</td>
                   <td className="py-2 font-bold">2 Bytes</td>
                   <td className="py-2 font-mono">&quot;Python 编程&quot;</td>
                 </tr>
                 <tr>
-                  <td className="py-2 font-bold text-ctp-yellow">UCS-4</td>
+                  <td className="py-2 font-bold text-warning-text">UCS-4</td>
                   <td className="py-2">&ge; 65,536</td>
                   <td className="py-2 font-bold">4 Bytes</td>
                   <td className="py-2 font-mono">&quot;Cloudflare 🚀&quot;</td>
@@ -705,8 +705,8 @@ Zero memory wasted on unused Unicode bitplanes.`}
 
       {/* 05: SYNTAX SANDBOX & CODE REFERENCE */}
       <section id="syntax-reference" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Terminal className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Terminal className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             05 / Syntax Sandbox & Text Snippets
           </h2>
@@ -742,7 +742,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
                     className={`rounded-lg px-2.5 py-1.5 text-left font-mono text-xs transition-all truncate ${
                       sandboxCategory === idx
                         ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-                        : "border border-border/70 bg-bg-subtle/60 text-muted-foreground hover:text-foreground"
+                        : "border border-border bg-muted text-muted-foreground hover:text-foreground"
                     } ${focusRing}`}
                   >
                     {idx + 1}. {snip.title}
@@ -751,18 +751,18 @@ Zero memory wasted on unused Unicode bitplanes.`}
               </div>
 
               {snippetCards[sandboxCategory] && (
-                <div className="rounded-xl border border-border/80 bg-card p-4 shadow-xs space-y-3">
+                <div className="rounded-xl border border-border bg-card p-4 shadow-xs space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-primary uppercase">
+                    <span className="font-mono text-xs font-bold text-primary-text uppercase">
                       Pattern {sandboxCategory + 1}: {snippetCards[sandboxCategory].title}
                     </span>
                     <button
                       onClick={() => copyCode(snippetCards[sandboxCategory].code, sandboxCategory)}
-                      className={`inline-flex items-center gap-1 rounded-md border border-border/70 bg-bg-subtle px-2 py-1 font-mono text-xs text-muted-foreground hover:text-foreground ${focusRing}`}
+                      className={`inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2 py-1 font-mono text-xs text-muted-foreground hover:text-foreground ${focusRing}`}
                     >
                       {copiedSnippetIndex === sandboxCategory ? (
                         <>
-                          <Check className="h-3 w-3 text-ctp-green" />
+                          <Check className="h-3 w-3 text-success-text" />
                           <span>Copied</span>
                         </>
                       ) : (
@@ -773,7 +773,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
                       )}
                     </button>
                   </div>
-                  <pre className="overflow-x-auto rounded-lg bg-bg-subtle/80 p-4 font-mono text-xs text-foreground border border-border/60">
+                  <pre className="overflow-x-auto rounded-lg bg-muted p-4 font-mono text-xs text-foreground border border-border-subtle">
                     {snippetCards[sandboxCategory].code}
                   </pre>
                 </div>
@@ -785,8 +785,8 @@ Zero memory wasted on unused Unicode bitplanes.`}
 
       {/* 06: TIERED WALKTHROUGHS */}
       <section id="walkthroughs" className="space-y-8 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Layers className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Layers className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             06 / Tiered Walkthrough Examples: Production Text Engines
           </h2>
@@ -797,17 +797,17 @@ Zero memory wasted on unused Unicode bitplanes.`}
           return (
             <div
               key={idx}
-              className="rounded-xl border border-border/80 bg-card p-6 shadow-xs space-y-4"
+              className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                 <div className="flex items-center gap-2">
                   <span
                     className={`rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
                       idx === 0
-                        ? "border border-ctp-green/30 bg-ctp-green/10 text-ctp-green"
+                        ? "border border-success-border bg-success-subtle text-success-text"
                         : idx === 1
-                        ? "border border-ctp-yellow/30 bg-ctp-yellow/10 text-ctp-yellow"
-                        : "border border-ctp-red/30 bg-ctp-red/10 text-ctp-red"
+                        ? "border border-warning-border bg-warning-subtle text-warning-text"
+                        : "border border-danger-border bg-danger-subtle text-danger-text"
                     }`}
                   >
                     {heading.tier?.label || ex.difficulty || `Tier ${idx + 1}`}
@@ -841,7 +841,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
                 />
               </div>
 
-              <div className="rounded-lg border border-border/60 bg-bg-subtle/50 p-4 space-y-1">
+              <div className="rounded-lg border border-border-subtle bg-muted p-4 space-y-1">
                 <h4 className="text-xs font-bold text-foreground uppercase">
                   Engineering Deep Dive
                 </h4>
@@ -856,8 +856,8 @@ Zero memory wasted on unused Unicode bitplanes.`}
 
       {/* 07: COMMON ANTI-PATTERNS & PITFALLS */}
       <section id="anti-patterns" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Bug className="h-5 w-5 text-ctp-red" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Bug className="h-5 w-5 text-danger-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             07 / Anti-Patterns & String Pitfalls
           </h2>
@@ -871,10 +871,10 @@ Zero memory wasted on unused Unicode bitplanes.`}
           {pitfalls.map((pit: any, idx: number) => (
             <div
               key={idx}
-              className="flex flex-col justify-between rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
+              className="flex flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-xs space-y-4"
             >
               <div className="space-y-2">
-                <div className="flex items-center gap-1.5 text-ctp-red">
+                <div className="flex items-center gap-1.5 text-danger-text">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
                   <h3 className="font-mono text-xs font-bold tracking-tight">
                     {pit.name}
@@ -887,8 +887,8 @@ Zero memory wasted on unused Unicode bitplanes.`}
               </div>
 
               <div className="space-y-2">
-                <div className="rounded-md border border-ctp-red/30 bg-ctp-red/5 p-2.5">
-                  <span className="font-mono text-[10px] font-bold uppercase text-ctp-red">
+                <div className="rounded-md border border-danger-border bg-danger-subtle p-2.5">
+                  <span className="font-mono text-3xs font-bold uppercase text-danger-text">
                     Buggy Code
                   </span>
                   <pre className="mt-1 overflow-x-auto font-mono text-xs text-foreground">
@@ -896,8 +896,8 @@ Zero memory wasted on unused Unicode bitplanes.`}
                   </pre>
                 </div>
 
-                <div className="rounded-md border border-ctp-green/30 bg-ctp-green/5 p-2.5">
-                  <span className="font-mono text-[10px] font-bold uppercase text-ctp-green">
+                <div className="rounded-md border border-success-border bg-success-subtle p-2.5">
+                  <span className="font-mono text-3xs font-bold uppercase text-success-text">
                     Defensive Fix
                   </span>
                   <pre className="mt-1 overflow-x-auto font-mono text-xs text-foreground">
@@ -906,7 +906,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
                 </div>
               </div>
 
-              <p className="text-xs text-muted-foreground italic border-t border-border/60 pt-2">
+              <p className="text-xs text-muted-foreground italic border-t border-border-subtle pt-2">
                 <strong>Why it happens: </strong>
                 {pit.why_it_happens}
               </p>
@@ -917,8 +917,8 @@ Zero memory wasted on unused Unicode bitplanes.`}
 
       {/* 08: REAL-WORLD INDUSTRY SYSTEMS */}
       <section id="real-world" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Server className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Server className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             08 / Real-World Industry Systems
           </h2>
@@ -932,11 +932,11 @@ Zero memory wasted on unused Unicode bitplanes.`}
           {realWorld.map((rw: any, idx: number) => (
             <div
               key={idx}
-              className="flex flex-col justify-between rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
+              className="flex flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-xs space-y-4"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-primary">
+                  <span className="rounded-md border border-primary-border bg-primary-subtle px-2 py-0.5 font-mono text-3xs font-bold uppercase text-primary-text">
                     {rw.industry}
                   </span>
                 </div>
@@ -949,18 +949,18 @@ Zero memory wasted on unused Unicode bitplanes.`}
               </div>
 
               <div className="space-y-2">
-                <pre className="overflow-x-auto rounded-lg bg-bg-subtle p-3 font-mono text-xs text-foreground border border-border/70">
+                <pre className="overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs text-foreground border border-border">
                   {rw.code}
                 </pre>
                 {rw.output && (
-                  <div className="rounded-md bg-card/80 p-2 font-mono text-[11px] text-muted-foreground border border-border/60">
-                    <span className="font-semibold text-primary">Output: </span>
+                  <div className="rounded-md bg-card p-2 font-mono text-2xs text-muted-foreground border border-border-subtle">
+                    <span className="font-semibold text-primary-text">Output: </span>
                     {rw.output.trim()}
                   </div>
                 )}
               </div>
 
-              <p className="text-xs text-muted-foreground border-t border-border/60 pt-2">
+              <p className="text-xs text-muted-foreground border-t border-border-subtle pt-2">
                 {rw.explanation}
               </p>
             </div>
@@ -971,19 +971,19 @@ Zero memory wasted on unused Unicode bitplanes.`}
       {/* 09: INDUSTRY CASE STUDY */}
       {caseStudy && (
         <section id="case-study" className="space-y-6 pt-4">
-          <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-            <Globe className="h-5 w-5 text-primary" />
+          <div className="flex items-center gap-2 border-b border-border pb-2">
+            <Globe className="h-5 w-5 text-primary-text" />
             <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
               09 / Deep Dive Case Study: {caseStudy.company}
             </h2>
           </div>
 
-          <div className="rounded-xl border border-primary/30 bg-primary/5 p-6 shadow-xs space-y-4">
+          <div className="rounded-xl border border-primary-border bg-primary-subtle p-6 shadow-xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary-text">
                 Distributed Version Control Scale
               </span>
-              <span className="rounded-full bg-primary/15 px-3 py-1 font-mono text-xs text-primary font-semibold">
+              <span className="rounded-full bg-primary-subtle px-3 py-1 font-mono text-xs text-primary-text font-semibold">
                 {caseStudy.scale}
               </span>
             </div>
@@ -993,22 +993,22 @@ Zero memory wasted on unused Unicode bitplanes.`}
             </p>
 
             <div className="space-y-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-primary">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-primary-text">
                 Git Commit Hook & Semantic Prefix Parser
               </h4>
-              <pre className="overflow-x-auto rounded-lg bg-card p-4 font-mono text-xs text-foreground border border-border/80">
+              <pre className="overflow-x-auto rounded-lg bg-card p-4 font-mono text-xs text-foreground border border-border">
                 {caseStudy.code_pattern}
               </pre>
             </div>
 
-            <div className="space-y-2 border-t border-primary/20 pt-3">
+            <div className="space-y-2 border-t border-primary-border pt-3">
               <h4 className="text-xs font-bold uppercase tracking-wider text-foreground">
                 Architectural Takeaways
               </h4>
               <ul className="space-y-1 text-xs text-muted-foreground">
                 {caseStudy.key_takeaways?.map((item: string, i: number) => (
                   <li key={i} className="flex items-center gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-primary-text shrink-0" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -1020,8 +1020,8 @@ Zero memory wasted on unused Unicode bitplanes.`}
 
       {/* 10: GUIDED EXERCISES */}
       <section id="guided-exercises" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <ListChecks className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <ListChecks className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             10 / Guided Exercises
           </h2>
@@ -1035,11 +1035,11 @@ Zero memory wasted on unused Unicode bitplanes.`}
           {guidedExercises.map((ex: any, idx: number) => (
             <div
               key={idx}
-              className="rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
+              className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-xs font-bold text-primary">
+                  <span className="rounded-md border border-primary-border bg-primary-subtle px-2 py-0.5 font-mono text-xs font-bold text-primary-text">
                     Lab {idx + 1}
                   </span>
                   <h3 className="text-base font-bold text-foreground">
@@ -1050,7 +1050,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
                   <span className="font-mono text-xs text-muted-foreground">
                     {ex.difficulty} • {ex.type}
                   </span>
-                  <span className="rounded-md bg-ctp-green/10 px-2 py-0.5 font-mono text-xs font-semibold text-ctp-green">
+                  <span className="rounded-md bg-success-subtle px-2 py-0.5 font-mono text-xs font-semibold text-success-text">
                     +{ex.xp_reward || 5} XP
                   </span>
                 </div>
@@ -1065,15 +1065,15 @@ Zero memory wasted on unused Unicode bitplanes.`}
                   <span className="font-mono text-xs font-semibold text-muted-foreground">
                     Starter Code
                   </span>
-                  <pre className="overflow-x-auto rounded-lg bg-bg-subtle p-3 font-mono text-xs text-foreground border border-border/70">
+                  <pre className="overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs text-foreground border border-border">
                     {ex.starter_code}
                   </pre>
                 </div>
               )}
 
               {ex.hints && ex.hints.length > 0 && (
-                <div className="rounded-lg border border-ctp-yellow/20 bg-ctp-yellow/5 p-3 space-y-1">
-                  <span className="font-mono text-xs font-bold text-ctp-yellow uppercase">
+                <div className="rounded-lg border border-warning-border bg-warning-subtle p-3 space-y-1">
+                  <span className="font-mono text-xs font-bold text-warning-text uppercase">
                     Hints & Guardrails
                   </span>
                   <ul className="list-disc pl-4 text-xs text-muted-foreground space-y-0.5">
@@ -1084,7 +1084,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
                 </div>
               )}
 
-              <div className="flex items-center justify-between border-t border-border/70 pt-3">
+              <div className="flex items-center justify-between border-t border-border pt-3">
                 <button
                   onClick={() =>
                     setRevealedSolutions((prev) => ({
@@ -1092,7 +1092,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
                       [idx]: !prev[idx],
                     }))
                   }
-                  className={`inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-bg-subtle px-3 py-1.5 font-mono text-xs font-semibold text-foreground hover:bg-border/60 ${focusRing}`}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted px-3 py-1.5 font-mono text-xs font-semibold text-foreground hover:bg-border ${focusRing}`}
                 >
                   {revealedSolutions[idx] ? (
                     <>
@@ -1113,19 +1113,19 @@ Zero memory wasted on unused Unicode bitplanes.`}
               </div>
 
               {revealedSolutions[idx] && (
-                <div className="space-y-3 rounded-lg border border-ctp-green/30 bg-ctp-green/5 p-4">
-                  <span className="font-mono text-xs font-bold text-ctp-green uppercase">
+                <div className="space-y-3 rounded-lg border border-success-border bg-success-subtle p-4">
+                  <span className="font-mono text-xs font-bold text-success-text uppercase">
                     Verified Reference Solution
                   </span>
-                  <pre className="overflow-x-auto rounded bg-card p-3 font-mono text-xs text-foreground border border-border/80">
+                  <pre className="overflow-x-auto rounded bg-card p-3 font-mono text-xs text-foreground border border-border">
                     {ex.solution}
                   </pre>
                   {ex.expected_output && (
                     <div className="space-y-1">
-                      <span className="font-mono text-[10px] font-semibold text-muted-foreground uppercase">
+                      <span className="font-mono text-3xs font-semibold text-muted-foreground uppercase">
                         Standard Output
                       </span>
-                      <pre className="overflow-x-auto rounded bg-bg-subtle p-2 font-mono text-[11px] text-muted-foreground border border-border/60">
+                      <pre className="overflow-x-auto rounded bg-muted p-2 font-mono text-2xs text-muted-foreground border border-border-subtle">
                         {ex.expected_output}
                       </pre>
                     </div>
@@ -1139,8 +1139,8 @@ Zero memory wasted on unused Unicode bitplanes.`}
 
       {/* 11: HANDS-ON PRACTICE TASKS */}
       <section id="practice-tasks" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Terminal className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Terminal className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             11 / Hands-On Practice Tasks
           </h2>
@@ -1154,11 +1154,11 @@ Zero memory wasted on unused Unicode bitplanes.`}
           {practiceTasks.map((task: any, idx: number) => (
             <div
               key={idx}
-              className="flex flex-col justify-between rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
+              className="flex flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-xs space-y-4"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-xs font-bold text-primary">
+                  <span className="rounded-md border border-primary-border bg-primary-subtle px-2 py-0.5 font-mono text-xs font-bold text-primary-text">
                     Project {idx + 1}
                   </span>
                   <span className="font-mono text-xs text-muted-foreground">
@@ -1191,7 +1191,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
                   <span className="font-mono text-xs font-semibold text-muted-foreground">
                     Starter Code
                   </span>
-                  <pre className="overflow-x-auto rounded bg-bg-subtle p-2.5 font-mono text-xs text-foreground border border-border/70">
+                  <pre className="overflow-x-auto rounded bg-muted p-2.5 font-mono text-xs text-foreground border border-border">
                     {task.starter_code}
                   </pre>
                 </div>
@@ -1203,8 +1203,8 @@ Zero memory wasted on unused Unicode bitplanes.`}
 
       {/* 12: KEY TAKEAWAYS & ARCHITECTURAL MENTAL MODELS */}
       <section id="takeaways-glossary" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <CheckCircle2 className="h-5 w-5 text-ctp-green" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <CheckCircle2 className="h-5 w-5 text-success-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             12 / Key Takeaways & Core Invariants
           </h2>
@@ -1214,9 +1214,9 @@ Zero memory wasted on unused Unicode bitplanes.`}
           {(enriched.key_takeaways || []).map((point: string, idx: number) => (
             <div
               key={idx}
-              className="flex items-start gap-3 rounded-lg border border-border/80 bg-card p-4 shadow-2xs"
+              className="flex items-start gap-3 rounded-lg border border-border bg-card p-4 shadow-2xs"
             >
-              <div className="mt-0.5 rounded-full bg-ctp-green/10 p-1 text-ctp-green shrink-0">
+              <div className="mt-0.5 rounded-full bg-success-subtle p-1 text-success-text shrink-0">
                 <Check className="h-3.5 w-3.5" />
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
@@ -1227,7 +1227,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
         </div>
 
         {enriched.summary_next_steps && (
-          <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-xs leading-relaxed text-muted-foreground">
+          <div className="rounded-xl border border-primary-border bg-primary-subtle p-4 text-xs leading-relaxed text-muted-foreground">
             <span className="font-bold text-foreground">Summary & Forward Look: </span>
             {enriched.summary_next_steps}
           </div>
@@ -1236,8 +1236,8 @@ Zero memory wasted on unused Unicode bitplanes.`}
 
       {/* 13: KNOWLEDGE CHECK (INTERACTIVE QUIZ) */}
       <section id="quiz-booster" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Zap className="h-5 w-5 text-ctp-yellow" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Zap className="h-5 w-5 text-warning-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             13 / Knowledge Check: Quiz Booster
           </h2>
@@ -1257,16 +1257,16 @@ Zero memory wasted on unused Unicode bitplanes.`}
             return (
               <div
                 key={q.id || idx}
-                className="rounded-xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
+                className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-bold text-primary uppercase">
+                  <span className="font-mono text-xs font-bold text-primary-text uppercase">
                     Question {idx + 1} • {q.kind || "concept"} ({q.difficulty || "medium"})
                   </span>
                   {isSubmitted && (
                     <span
                       className={`font-mono text-xs font-bold ${
-                        isCorrect ? "text-ctp-green" : "text-ctp-red"
+                        isCorrect ? "text-success-text" : "text-danger-text"
                       }`}
                     >
                       {isCorrect ? "✓ Correct (+10 XP)" : "✗ Incorrect"}
@@ -1277,7 +1277,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
                 <div className="text-sm font-medium text-foreground">
                   <div
                     dangerouslySetInnerHTML={{
-                      __html: q.q.replace(/<pre>/g, "<pre class='mt-2 p-3 bg-bg-subtle rounded-md font-mono text-xs border border-border/80 overflow-x-auto text-foreground'>"),
+                      __html: q.q.replace(/<pre>/g, "<pre class='mt-2 p-3 bg-muted rounded-md font-mono text-xs border border-border overflow-x-auto text-foreground'>"),
                     }}
                   />
                 </div>
@@ -1286,16 +1286,16 @@ Zero memory wasted on unused Unicode bitplanes.`}
                   {q.options.map((opt: string, optIdx: number) => {
                     const isSelected = selectedIdx === optIdx;
                     let optStyle =
-                      "border-border/70 bg-bg-subtle/50 text-foreground hover:bg-border/60";
+                      "border-border bg-muted text-foreground hover:bg-border";
 
                     if (isSubmitted) {
                       if (optIdx === q.answer) {
-                        optStyle = "border-ctp-green/50 bg-ctp-green/10 text-ctp-green font-bold";
+                        optStyle = "border-success-border bg-success-subtle text-success-text font-bold";
                       } else if (isSelected) {
-                        optStyle = "border-ctp-red/50 bg-ctp-red/10 text-ctp-red";
+                        optStyle = "border-danger-border bg-danger-subtle text-danger-text";
                       }
                     } else if (isSelected) {
-                      optStyle = "border-primary bg-primary/10 text-primary font-semibold";
+                      optStyle = "border-primary bg-primary-subtle text-primary-text font-semibold";
                     }
 
                     return (
@@ -1306,7 +1306,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
                         className={`w-full rounded-lg border p-3 text-left font-mono text-xs transition-all ${optStyle} ${focusRing}`}
                       >
                         <div className="flex items-center gap-2">
-                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border/80 text-[10px]">
+                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border text-3xs">
                             {String.fromCharCode(65 + optIdx)}
                           </span>
                           <span>{opt}</span>
@@ -1316,12 +1316,12 @@ Zero memory wasted on unused Unicode bitplanes.`}
                   })}
                 </div>
 
-                <div className="flex items-center justify-between border-t border-border/70 pt-3">
+                <div className="flex items-center justify-between border-t border-border pt-3">
                   {!isSubmitted ? (
                     <button
                       onClick={() => handleQuizSubmit(q.id)}
                       disabled={!isAnswered}
-                      className={`rounded-lg bg-primary px-4 py-1.5 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 ${focusRing}`}
+                      className={`rounded-lg bg-primary px-4 py-1.5 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary disabled:opacity-50 ${focusRing}`}
                     >
                       Submit Answer
                     </button>
@@ -1340,8 +1340,8 @@ Zero memory wasted on unused Unicode bitplanes.`}
 
       {/* 14: RECOMMENDED SEARCHES & STUDY GUIDE */}
       <section id="faq-reference" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Search className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Search className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             14 / Recommended Searches, Cheat Sheet & FAQ
           </h2>
@@ -1349,7 +1349,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
 
         {/* Recommended Google Searches */}
         <div className="space-y-3">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-primary">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-primary-text">
             Curated Google Searches & Deep Dive References
           </h3>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -1384,13 +1384,13 @@ Zero memory wasted on unused Unicode bitplanes.`}
                 href={`https://www.google.com/search?q=${encodeURIComponent(item.q)}`}
                 target="_blank"
                 rel="noreferrer"
-                className={`rounded-lg border border-border/80 bg-card p-3 shadow-2xs transition-all hover:border-primary/40 hover:bg-bg-subtle/70 ${focusRing}`}
+                className={`rounded-lg border border-border bg-card p-3 shadow-2xs transition-all hover:border-primary-border hover:bg-muted ${focusRing}`}
               >
-                <div className="flex items-center gap-1.5 text-primary font-mono text-xs font-semibold">
+                <div className="flex items-center gap-1.5 text-primary-text font-mono text-xs font-semibold">
                   <Search className="h-3 w-3" />
                   <span className="truncate">{item.q}</span>
                 </div>
-                <p className="mt-1 text-[11px] text-muted-foreground leading-normal">
+                <p className="mt-1 text-2xs text-muted-foreground leading-normal">
                   {item.why}
                 </p>
               </a>
@@ -1423,12 +1423,12 @@ Zero memory wasted on unused Unicode bitplanes.`}
             ].map((card, idx) => (
               <div
                 key={idx}
-                className="rounded-lg border border-border/80 bg-card p-3 shadow-2xs space-y-1"
+                className="rounded-lg border border-border bg-card p-3 shadow-2xs space-y-1"
               >
-                <span className="font-mono text-xs font-bold text-primary">
+                <span className="font-mono text-xs font-bold text-primary-text">
                   {card.name}
                 </span>
-                <code className="block font-mono text-[10px] text-muted-foreground">
+                <code className="block font-mono text-3xs text-muted-foreground">
                   {card.syntax}
                 </code>
                 <p className="text-xs text-muted-foreground">{card.desc}</p>
@@ -1442,7 +1442,7 @@ Zero memory wasted on unused Unicode bitplanes.`}
           <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
             Frequently Asked Questions
           </h3>
-          <div className="divide-y divide-border/60 rounded-xl border border-border/80 bg-card shadow-xs">
+          <div className="divide-y divide-border-subtle rounded-xl border border-border bg-card shadow-xs">
             {(enriched.faq || []).map((faqItem: any, idx: number) => {
               const isOpen = openFaq[idx];
               return (
@@ -1469,17 +1469,17 @@ Zero memory wasted on unused Unicode bitplanes.`}
       </section>
 
       {/* FOOTER NAVIGATION */}
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border/80 pt-6">
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
         <Link
           href="/lesson/tuples"
-          className={`inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-card px-4 py-2 font-mono text-xs font-semibold text-foreground hover:bg-bg-subtle ${focusRing}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-4 py-2 font-mono text-xs font-semibold text-foreground hover:bg-muted ${focusRing}`}
         >
           <ChevronLeft className="h-4 w-4" />
           <span>Previous: Tuples & Sequence Unpacking</span>
         </Link>
         <Link
           href="/lesson/string-methods"
-          className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary/90 ${focusRing}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary ${focusRing}`}
         >
           <span>Next: String Methods & Text Sanitization</span>
           <ArrowRight className="h-4 w-4" />

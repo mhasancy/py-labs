@@ -30,7 +30,7 @@ import lessonData from "../../../../content/lessons/modules-packages.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "01 / Foundations" },
@@ -124,18 +124,18 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       {/* 01. HERO & METADATA */}
       <section
         id="foundations"
-        className="rounded-2xl border border-border bg-gradient-to-br from-card via-card to-card/60 p-6 md:p-8 shadow-sm"
+        className="rounded-2xl border border-border bg-gradient-to-br from-card via-card to-card p-6 md:p-8 shadow-sm"
       >
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle pb-6">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+              <span className="rounded-md bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text">
                 Module 06 — Functional Python
               </span>
-              <span className="rounded-md bg-ctp-green/10 px-2.5 py-1 text-xs font-semibold text-ctp-green">
+              <span className="rounded-md bg-success-subtle px-2.5 py-1 text-xs font-semibold text-success-text">
                 Lesson 03
               </span>
-              <span className="rounded-md bg-ctp-mauve/10 px-2.5 py-1 text-xs font-semibold text-ctp-mauve">
+              <span className="rounded-md bg-highlight-subtle px-2.5 py-1 text-xs font-semibold text-highlight-text">
                 {(lessonData as any).difficulty || "Intermediate"}
               </span>
             </div>
@@ -145,11 +145,11 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <div className="flex items-center gap-3 text-sm text-muted-foreground">
             <span className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 shadow-xs">
-              <Clock className="size-4 text-primary" />
+              <Clock className="size-4 text-primary-text" />
               {lesson.minutes || lessonData.readingTime} min study
             </span>
             <span className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 shadow-xs">
-              <FolderTree className="size-4 text-ctp-green" />
+              <FolderTree className="size-4 text-success-text" />
               17 Deep Sections
             </span>
           </div>
@@ -161,15 +161,15 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
 
         {/* PREREQUISITES & OBJECTIVES */}
         <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-border/80 bg-background/50 p-4">
-            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary">
+          <div className="rounded-xl border border-border bg-background p-4">
+            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary-text">
               <Sparkles className="size-4" /> Prerequisites &amp; Prior Knowledge
             </h2>
             <div className="mt-2.5 flex flex-wrap gap-2">
               {lessonData.prerequisites.map((prereq) => (
                 <span
                   key={prereq}
-                  className="rounded-md border border-border/60 bg-muted/40 px-2.5 py-1 text-xs font-medium text-foreground"
+                  className="rounded-md border border-border-subtle bg-muted px-2.5 py-1 text-xs font-medium text-foreground"
                 >
                   `{prereq}`
                 </span>
@@ -177,14 +177,14 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
             </div>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-background/50 p-4">
-            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ctp-green">
+          <div className="rounded-xl border border-border bg-background p-4">
+            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-success-text">
               <CheckCircle2 className="size-4" /> Core Mastery Goals
             </h2>
             <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
               {lessonData.learningObjectives.slice(0, 3).map((obj, i) => (
                 <li key={i} className="flex items-start gap-1.5">
-                  <span className="text-ctp-green font-bold">•</span>
+                  <span className="text-success-text font-bold">•</span>
                   <span>{obj}</span>
                 </li>
               ))}
@@ -196,7 +196,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       {/* STICKY QUICK-JUMP NAVIGATION */}
       <nav
         aria-label="Lesson sections"
-        className="sticky top-16 z-30 -mx-2 rounded-xl border border-border/80 bg-card/95 px-3 py-2.5 backdrop-blur-md shadow-xs md:mx-0"
+        className="sticky top-16 z-30 -mx-2 rounded-xl border border-border bg-card px-3 py-2.5 backdrop-blur-md shadow-xs md:mx-0"
       >
         <div
           ref={navTrackRef}
@@ -226,7 +226,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       <section id="import-machinery" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 02
             </span>
             <span className="text-muted-foreground">/</span>
@@ -248,8 +248,8 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
         {/* 4-STEP IMPORT LIFECYCLE */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
           <div className="rounded-xl border border-border bg-card p-4 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-primary">
-              <span className="rounded-full bg-primary/10 px-2 py-0.5">1</span>
+            <div className="flex items-center gap-2 text-xs font-bold text-primary-text">
+              <span className="rounded-full bg-primary-subtle px-2 py-0.5">1</span>
               <span>sys.modules Cache</span>
             </div>
             <p className="text-xs text-muted-foreground">
@@ -258,8 +258,8 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-ctp-yellow">
-              <span className="rounded-full bg-ctp-yellow/10 px-2 py-0.5">2</span>
+            <div className="flex items-center gap-2 text-xs font-bold text-warning-text">
+              <span className="rounded-full bg-warning-subtle px-2 py-0.5">2</span>
               <span>sys.path Search</span>
             </div>
             <p className="text-xs text-muted-foreground">
@@ -268,8 +268,8 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-ctp-blue">
-              <span className="rounded-full bg-ctp-blue/10 px-2 py-0.5">3</span>
+            <div className="flex items-center gap-2 text-xs font-bold text-info-text">
+              <span className="rounded-full bg-info-subtle px-2 py-0.5">3</span>
               <span>Bytecode .pyc</span>
             </div>
             <p className="text-xs text-muted-foreground">
@@ -278,8 +278,8 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-ctp-green">
-              <span className="rounded-full bg-ctp-green/10 px-2 py-0.5">4</span>
+            <div className="flex items-center gap-2 text-xs font-bold text-success-text">
+              <span className="rounded-full bg-success-subtle px-2 py-0.5">4</span>
               <span>Execution &amp; Binding</span>
             </div>
             <p className="text-xs text-muted-foreground">
@@ -303,7 +303,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       <section id="import-varieties" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 03
             </span>
             <span className="text-muted-foreground">/</span>
@@ -316,7 +316,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
 
         <div className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-border bg-muted/50 font-semibold text-foreground">
+            <thead className="border-b border-border bg-muted font-semibold text-foreground">
               <tr>
                 <th className="p-3">Import Style</th>
                 <th className="p-3">Syntax Pattern</th>
@@ -327,27 +327,27 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
             <tbody className="divide-y divide-border text-muted-foreground">
               <tr>
                 <td className="p-3 font-semibold text-foreground">Direct Module</td>
-                <td className="p-3 font-mono text-primary">import math</td>
+                <td className="p-3 font-mono text-primary-text">import math</td>
                 <td className="p-3">Binds `math`. Access via `math.sqrt()`</td>
-                <td className="p-3 text-ctp-green font-semibold">Recommended (clear provenance)</td>
+                <td className="p-3 text-success-text font-semibold">Recommended (clear provenance)</td>
               </tr>
               <tr>
                 <td className="p-3 font-semibold text-foreground">Specific Names</td>
-                <td className="p-3 font-mono text-primary">from math import sqrt, pi</td>
+                <td className="p-3 font-mono text-primary-text">from math import sqrt, pi</td>
                 <td className="p-3">Binds only `sqrt` and `pi` directly in local scope</td>
                 <td className="p-3">Excellent for frequently called functions</td>
               </tr>
               <tr>
                 <td className="p-3 font-semibold text-foreground">Aliased</td>
-                <td className="p-3 font-mono text-primary">import numpy as np</td>
+                <td className="p-3 font-mono text-primary-text">import numpy as np</td>
                 <td className="p-3">Binds alias to module or function</td>
                 <td className="p-3">Standard for ecosystem conventions (np, pd, plt)</td>
               </tr>
               <tr>
                 <td className="p-3 font-semibold text-foreground">Wildcard (Star)</td>
-                <td className="p-3 font-mono text-ctp-red">from math import *</td>
-                <td className="p-3 text-ctp-red">Dumps all public symbols into local scope</td>
-                <td className="p-3 text-ctp-red font-bold">Anti-pattern! Pollutes scope and shadows variables</td>
+                <td className="p-3 font-mono text-danger-text">from math import *</td>
+                <td className="p-3 text-danger-text">Dumps all public symbols into local scope</td>
+                <td className="p-3 text-danger-text font-bold">Anti-pattern! Pollutes scope and shadows variables</td>
               </tr>
             </tbody>
           </table>
@@ -367,7 +367,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       <section id="introspection" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 04
             </span>
             <span className="text-muted-foreground">/</span>
@@ -380,7 +380,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="rounded-xl border border-border bg-card p-4 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-primary font-mono">
+            <div className="flex items-center gap-2 text-xs font-bold text-primary-text font-mono">
               <Search className="size-4" /> dir(module)
             </div>
             <p className="text-xs text-muted-foreground">
@@ -389,7 +389,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-ctp-green font-mono">
+            <div className="flex items-center gap-2 text-xs font-bold text-success-text font-mono">
               <FileText className="size-4" /> help(module)
             </div>
             <p className="text-xs text-muted-foreground">
@@ -398,7 +398,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-ctp-mauve font-mono">
+            <div className="flex items-center gap-2 text-xs font-bold text-highlight-text font-mono">
               <Boxes className="size-4" /> vars(module)
             </div>
             <p className="text-xs text-muted-foreground">
@@ -421,7 +421,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       <section id="stdlib-tour" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 05
             </span>
             <span className="text-muted-foreground">/</span>
@@ -435,15 +435,15 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
         <div className="prose-lesson text-muted-foreground">
           <p>
             The standard library numerical modules provide rock-solid C-level math and pseudo-random numbers.
-            Using <code className="text-primary font-mono">random.seed()</code> sets the internal Mersenne Twister state,
+            Using <code className="text-primary-text font-mono">random.seed()</code> sets the internal Mersenne Twister state,
             making pseudo-random outputs 100% deterministic and repeatable for unit tests.
           </p>
         </div>
 
-        <div className="rounded-xl border border-ctp-yellow/30 bg-ctp-yellow/5 p-4 text-xs text-muted-foreground">
-          <strong className="text-ctp-yellow">Security Invariant:</strong> Never use <code>random</code> for passwords,
+        <div className="rounded-xl border border-warning-border bg-warning-subtle p-4 text-xs text-muted-foreground">
+          <strong className="text-warning-text">Security Invariant:</strong> Never use <code>random</code> for passwords,
           cryptographic keys, auth tokens, or session IDs! The Mersenne Twister PRNG can be reversed from 624 observed outputs.
-          Always use Python&apos;s cryptographically secure <code className="text-primary font-mono">secrets</code> module instead.
+          Always use Python&apos;s cryptographically secure <code className="text-primary-text font-mono">secrets</code> module instead.
         </div>
 
         <div className="mt-4">
@@ -459,18 +459,18 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       {/* 06. INTERACTIVE IMPORT & NAMESPACE LAB */}
       <section
         id="import-lab"
-        className="rounded-2xl border border-primary/30 bg-primary/[0.02] p-6 shadow-sm space-y-6"
+        className="rounded-2xl border border-primary-border bg-primary-subtle p-6 shadow-sm space-y-6"
       >
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 06
             </span>
             <span className="text-muted-foreground">/</span>
             <span className="text-xs text-muted-foreground">Interactive Simulator</span>
           </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <Workflow className="size-6 text-primary" />
+            <Workflow className="size-6 text-primary-text" />
             Interactive Import &amp; Namespace Visualizer
           </h2>
           <p className="text-xs text-muted-foreground mt-1">
@@ -487,7 +487,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
                 onClick={() => setImportStyle("direct")}
                 className={`rounded-lg border p-2.5 text-xs text-left font-medium transition-all ${
                   importStyle === "direct"
-                    ? "border-primary bg-primary/10 text-primary font-bold"
+                    ? "border-primary bg-primary-subtle text-primary-text font-bold"
                     : "border-border bg-card text-muted-foreground hover:bg-muted"
                 } ${focusRing}`}
               >
@@ -499,7 +499,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
                 onClick={() => setImportStyle("specific")}
                 className={`rounded-lg border p-2.5 text-xs text-left font-medium transition-all ${
                   importStyle === "specific"
-                    ? "border-primary bg-primary/10 text-primary font-bold"
+                    ? "border-primary bg-primary-subtle text-primary-text font-bold"
                     : "border-border bg-card text-muted-foreground hover:bg-muted"
                 } ${focusRing}`}
               >
@@ -511,7 +511,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
                 onClick={() => setImportStyle("alias")}
                 className={`rounded-lg border p-2.5 text-xs text-left font-medium transition-all ${
                   importStyle === "alias"
-                    ? "border-primary bg-primary/10 text-primary font-bold"
+                    ? "border-primary bg-primary-subtle text-primary-text font-bold"
                     : "border-border bg-card text-muted-foreground hover:bg-muted"
                 } ${focusRing}`}
               >
@@ -523,7 +523,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
                 onClick={() => setImportStyle("wildcard")}
                 className={`rounded-lg border p-2.5 text-xs text-left font-medium transition-all ${
                   importStyle === "wildcard"
-                    ? "border-ctp-red bg-ctp-red/10 text-ctp-red font-bold"
+                    ? "border-danger bg-danger-subtle text-danger-text font-bold"
                     : "border-border bg-card text-muted-foreground hover:bg-muted"
                 } ${focusRing}`}
               >
@@ -535,39 +535,39 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
           <div className="rounded-xl border border-border bg-card p-4 space-y-3">
             <div className="flex items-center justify-between text-xs font-bold text-foreground">
               <span>Caller Scope (globals() dictionary):</span>
-              <span className="font-mono text-[10px] text-muted-foreground">
+              <span className="font-mono text-3xs text-muted-foreground">
                 {importStyle === "wildcard" ? "75+ Symbols Injected" : "1 Symbol Injected"}
               </span>
             </div>
 
-            <div className="rounded-lg bg-muted/50 p-3 font-mono text-xs space-y-1">
+            <div className="rounded-lg bg-muted p-3 font-mono text-xs space-y-1">
               {importStyle === "direct" && (
                 <>
-                  <div className="text-ctp-green font-bold">&quot;math&quot;: &lt;module &apos;math&apos; (built-in)&gt;</div>
-                  <div className="text-[11px] text-muted-foreground">Access: math.sqrt(25), math.pi, math.sin(0)</div>
+                  <div className="text-success-text font-bold">&quot;math&quot;: &lt;module &apos;math&apos; (built-in)&gt;</div>
+                  <div className="text-2xs text-muted-foreground">Access: math.sqrt(25), math.pi, math.sin(0)</div>
                 </>
               )}
               {importStyle === "specific" && (
                 <>
-                  <div className="text-ctp-green font-bold">&quot;sqrt&quot;: &lt;built-in function sqrt&gt;</div>
-                  <div className="text-[11px] text-muted-foreground">Access: sqrt(25) directly. &apos;math&apos; is NOT in scope!</div>
+                  <div className="text-success-text font-bold">&quot;sqrt&quot;: &lt;built-in function sqrt&gt;</div>
+                  <div className="text-2xs text-muted-foreground">Access: sqrt(25) directly. &apos;math&apos; is NOT in scope!</div>
                 </>
               )}
               {importStyle === "alias" && (
                 <>
-                  <div className="text-ctp-green font-bold">&quot;m&quot;: &lt;module &apos;math&apos; (built-in)&gt;</div>
-                  <div className="text-[11px] text-muted-foreground">Access: m.sqrt(25). &apos;math&apos; is NOT bound!</div>
+                  <div className="text-success-text font-bold">&quot;m&quot;: &lt;module &apos;math&apos; (built-in)&gt;</div>
+                  <div className="text-2xs text-muted-foreground">Access: m.sqrt(25). &apos;math&apos; is NOT bound!</div>
                 </>
               )}
               {importStyle === "wildcard" && (
-                <div className="space-y-1 text-ctp-red">
+                <div className="space-y-1 text-danger-text">
                   <div className="font-bold flex items-center gap-1">
                     <AlertTriangle className="size-3.5" /> Scope Flooded with 75 Symbols:
                   </div>
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-2xs text-muted-foreground">
                     &apos;acos&apos;, &apos;asin&apos;, &apos;atan&apos;, &apos;ceil&apos;, &apos;cos&apos;, &apos;degrees&apos;, &apos;e&apos;, &apos;exp&apos;, &apos;pi&apos;, &apos;sin&apos;, &apos;sqrt&apos;, ...
                   </div>
-                  <div className="text-[10px] text-ctp-red italic mt-1">
+                  <div className="text-3xs text-danger-text italic mt-1">
                     ⚠️ Hazard: If your script already defined `pi = 3.14` or `def sin(): pass`, it is silently overwritten!
                   </div>
                 </div>
@@ -584,14 +584,14 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       >
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 07
             </span>
             <span className="text-muted-foreground">/</span>
             <span className="text-xs text-muted-foreground">Filesystem Architecture</span>
           </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <FolderTree className="size-6 text-primary" />
+            <FolderTree className="size-6 text-primary-text" />
             Structuring Hierarchical Packages with __init__.py
           </h2>
           <p className="text-xs text-muted-foreground mt-1">
@@ -607,7 +607,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
             </span>
             <div className="space-y-1 text-xs font-mono">
               <div className="flex items-center gap-1.5 text-foreground font-bold">
-                <Folder className="size-3.5 text-ctp-yellow" /> my_app/
+                <Folder className="size-3.5 text-warning-text" /> my_app/
               </div>
               <div className="pl-4 space-y-1">
                 <button
@@ -644,7 +644,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
                   <FileCode className="size-3" /> models.py
                 </button>
                 <div className="flex items-center gap-1.5 text-foreground font-bold pt-1">
-                  <Folder className="size-3 text-ctp-yellow" /> utils/
+                  <Folder className="size-3 text-warning-text" /> utils/
                 </div>
                 <div className="pl-4">
                   <button
@@ -666,13 +666,13 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
           {/* CODE VIEWER FOR SELECTED FILE */}
           <div className="md:col-span-2 space-y-2">
             <div className="flex items-center justify-between text-xs font-bold text-foreground border-b border-border pb-2">
-              <span className="font-mono text-primary">
+              <span className="font-mono text-primary-text">
                 my_app/{selectedFile === "init" ? "__init__.py" : selectedFile === "core" ? "core.py" : selectedFile === "models" ? "models.py" : "utils/helpers.py"}
               </span>
               <span className="text-muted-foreground">Source Inspection</span>
             </div>
 
-            <div className="rounded-xl border border-border bg-muted/40 p-4 font-mono text-xs">
+            <div className="rounded-xl border border-border bg-muted p-4 font-mono text-xs">
               {selectedFile === "init" && (
                 <pre className="whitespace-pre-wrap">{`# my_app/__init__.py\n"""Top-level package initialization and public API exposure."""\nfrom .core import Engine\nfrom .models import UserAccount\n\n__all__ = ["Engine", "UserAccount"]\n__version__ = "1.0.0"\nprint("my_app package initialized!")`}</pre>
               )}
@@ -694,7 +694,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       <section id="export-control" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 08
             </span>
             <span className="text-muted-foreground">/</span>
@@ -707,7 +707,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
 
         <div className="prose-lesson text-muted-foreground">
           <p>
-            Inside a module or package, defining <code className="text-primary font-mono font-semibold">__all__ = [&apos;sym1&apos;, &apos;sym2&apos;]</code> dictates
+            Inside a module or package, defining <code className="text-primary-text font-mono font-semibold">__all__ = [&apos;sym1&apos;, &apos;sym2&apos;]</code> dictates
             the exact explicit list of symbols exported when another module executes <code>from my_package import *</code>.
             Internal helper functions and private variables (prefixed with <code>_</code>) are automatically excluded.
           </p>
@@ -730,14 +730,14 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       >
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 09
             </span>
             <span className="text-muted-foreground">/</span>
             <span className="text-xs text-muted-foreground">CLI vs Library Pattern</span>
           </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <Terminal className="size-6 text-primary" />
+            <Terminal className="size-6 text-primary-text" />
             The if __name__ == &apos;__main__&apos; Execution Guard
           </h2>
           <p className="text-xs text-muted-foreground mt-1">
@@ -775,27 +775,27 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
               </div>
             </div>
 
-            <div className="rounded-xl border border-border bg-muted/40 p-4 font-mono text-xs space-y-1">
+            <div className="rounded-xl border border-border bg-muted p-4 font-mono text-xs space-y-1">
               <div className="text-muted-foreground"># Inside script.py:</div>
               <div>def calculate_area(w, h): return w * h</div>
-              <div className="text-primary font-bold mt-2">if __name__ == &quot;__main__&quot;:</div>
-              <div className="pl-4 text-ctp-green">print(&quot;Executing standalone CLI run...&quot;)</div>
-              <div className="pl-4 text-ctp-green">print(&quot;Area:&quot;, calculate_area(10, 5))</div>
+              <div className="text-primary-text font-bold mt-2">if __name__ == &quot;__main__&quot;:</div>
+              <div className="pl-4 text-success-text">print(&quot;Executing standalone CLI run...&quot;)</div>
+              <div className="pl-4 text-success-text">print(&quot;Area:&quot;, calculate_area(10, 5))</div>
             </div>
           </div>
 
           <div className="rounded-xl border border-border bg-background p-4 space-y-3">
             <div className="flex justify-between text-xs font-bold text-foreground">
               <span>Interpreter Variable Value:</span>
-              <span className="font-mono text-primary">
+              <span className="font-mono text-primary-text">
                 __name__ = &quot;{executionMode === "direct" ? "__main__" : "script"}&quot;
               </span>
             </div>
 
-            <div className="rounded-lg bg-muted/60 p-3 font-mono text-xs">
-              <div className="text-[11px] text-muted-foreground uppercase font-bold mb-1">Standard Output:</div>
+            <div className="rounded-lg bg-muted p-3 font-mono text-xs">
+              <div className="text-2xs text-muted-foreground uppercase font-bold mb-1">Standard Output:</div>
               {executionMode === "direct" ? (
-                <div className="text-ctp-green space-y-0.5">
+                <div className="text-success-text space-y-0.5">
                   <div>Executing standalone CLI run...</div>
                   <div>Area: 50</div>
                 </div>
@@ -819,7 +819,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       <section id="circular-imports" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 10
             </span>
             <span className="text-muted-foreground">/</span>
@@ -835,13 +835,13 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
             A <strong className="text-foreground">circular import</strong> occurs when Module A imports Module B, and Module B
             simultaneously imports Module A. Because Python creates the module object in <code>sys.modules</code> before its top-level
             code has completed, one module will attempt to access attributes that do not yet exist, raising:
-            <code className="text-ctp-red font-mono ml-1 font-bold">ImportError: cannot import name ... from partially initialized module</code>.
+            <code className="text-danger-text font-mono ml-1 font-bold">ImportError: cannot import name ... from partially initialized module</code>.
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="rounded-xl border border-ctp-green/20 bg-ctp-green/5 p-4 space-y-1.5">
-            <div className="text-xs font-bold text-ctp-green">
+          <div className="rounded-xl border border-success-border bg-success-subtle p-4 space-y-1.5">
+            <div className="text-xs font-bold text-success-text">
               1. Extract Shared Leaf Module
             </div>
             <p className="text-xs text-muted-foreground">
@@ -850,8 +850,8 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
-          <div className="rounded-xl border border-ctp-blue/20 bg-ctp-blue/5 p-4 space-y-1.5">
-            <div className="text-xs font-bold text-ctp-blue">
+          <div className="rounded-xl border border-info-border bg-info-subtle p-4 space-y-1.5">
+            <div className="text-xs font-bold text-info-text">
               2. Deferred In-Function Import
             </div>
             <p className="text-xs text-muted-foreground">
@@ -860,8 +860,8 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
-          <div className="rounded-xl border border-ctp-mauve/20 bg-ctp-mauve/5 p-4 space-y-1.5">
-            <div className="text-xs font-bold text-ctp-mauve">
+          <div className="rounded-xl border border-highlight-border bg-highlight-subtle p-4 space-y-1.5">
+            <div className="text-xs font-bold text-highlight-text">
               3. Import Module Object Directly
             </div>
             <p className="text-xs text-muted-foreground">
@@ -885,7 +885,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       <section id="code-walkthroughs" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 11
             </span>
             <span className="text-muted-foreground">/</span>
@@ -904,7 +904,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
                 key={idx}
                 className="rounded-2xl border border-border bg-card p-5 md:p-6 shadow-xs space-y-4"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2">
                     {tier && (
                       <span className={tier.className}>{tier.label}</span>
@@ -940,7 +940,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       <section id="pitfalls-antipatterns" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 12
             </span>
             <span className="text-muted-foreground">/</span>
@@ -959,8 +959,8 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
                 key={idx}
                 className="rounded-2xl border border-border bg-card p-5 md:p-6 shadow-xs space-y-4"
               >
-                <div className="flex items-center gap-2 border-b border-border/60 pb-3">
-                  <Bug className="size-4 text-ctp-red" />
+                <div className="flex items-center gap-2 border-b border-border-subtle pb-3">
+                  <Bug className="size-4 text-danger-text" />
                   {tier && (
                     <span className={tier.className}>{tier.label}</span>
                   )}
@@ -971,25 +971,25 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <span className="text-xs font-bold text-ctp-red flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-danger-text flex items-center gap-1.5">
                       <AlertTriangle className="size-3.5" /> Buggy Pattern
                     </span>
-                    <div className="rounded-lg border border-ctp-red/20 bg-ctp-red/5 p-3 font-mono text-xs text-ctp-red">
+                    <div className="rounded-lg border border-danger-border bg-danger-subtle p-3 font-mono text-xs text-danger-text">
                       <pre className="whitespace-pre-wrap">{pitfall.buggy_code}</pre>
                     </div>
-                    <div className="text-[11px] text-muted-foreground">
+                    <div className="text-2xs text-muted-foreground">
                       <strong>Why it fails:</strong> {pitfall.why_it_happens}
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <span className="text-xs font-bold text-ctp-green flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-success-text flex items-center gap-1.5">
                       <CheckCircle2 className="size-3.5" /> Correct Production Fix
                     </span>
-                    <div className="rounded-lg border border-ctp-green/20 bg-ctp-green/5 p-3 font-mono text-xs text-ctp-green">
+                    <div className="rounded-lg border border-success-border bg-success-subtle p-3 font-mono text-xs text-success-text">
                       <pre className="whitespace-pre-wrap">{pitfall.how_to_fix}</pre>
                     </div>
-                    <div className="text-[11px] text-muted-foreground">
+                    <div className="text-2xs text-muted-foreground">
                       <strong>Expected:</strong> {pitfall.error_behavior || "Clean modular execution"}
                     </div>
                   </div>
@@ -1004,7 +1004,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       <section id="enterprise-packaging" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 13
             </span>
             <span className="text-muted-foreground">/</span>
@@ -1024,10 +1024,10 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         <div className="rounded-xl border border-border bg-card p-4 space-y-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold text-primary-text">
             <Server className="size-4" /> Standard Production Layout
           </div>
-          <div className="font-mono text-xs text-muted-foreground bg-muted/40 p-3 rounded-lg">
+          <div className="font-mono text-xs text-muted-foreground bg-muted p-3 rounded-lg">
             <div>project_root/</div>
             <div className="pl-4">├── src/</div>
             <div className="pl-8">└── service_name/</div>
@@ -1044,7 +1044,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       <section id="real-world" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 14
             </span>
             <span className="text-muted-foreground">/</span>
@@ -1062,7 +1062,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
               className="rounded-2xl border border-border bg-card p-5 shadow-xs flex flex-col justify-between"
             >
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-semibold text-primary">
+                <div className="flex items-center justify-between text-xs font-semibold text-primary-text">
                   <span>{rw.industry || "Enterprise"}</span>
                   <Server className="size-4" />
                 </div>
@@ -1073,7 +1073,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
               </div>
 
               {rw.code && (
-                <div className="mt-4 rounded-lg bg-muted/60 p-3 font-mono text-[11px] text-foreground">
+                <div className="mt-4 rounded-lg bg-muted p-3 font-mono text-2xs text-foreground">
                   <pre className="whitespace-pre-wrap">{rw.code}</pre>
                 </div>
               )}
@@ -1089,14 +1089,14 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       >
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 15
             </span>
             <span className="text-muted-foreground">/</span>
             <span className="text-xs text-muted-foreground">Knowledge Verification</span>
           </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <ListChecks className="size-6 text-primary" />
+            <ListChecks className="size-6 text-primary-text" />
             Comprehensive Self-Check Quiz Booster
           </h2>
           <p className="text-xs text-muted-foreground mt-1">
@@ -1114,11 +1114,11 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
             return (
               <div
                 key={qItem.id || qIdx}
-                className="rounded-xl border border-border/80 bg-background/50 p-4 md:p-5 space-y-3"
+                className="rounded-xl border border-border bg-background p-4 md:p-5 space-y-3"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                       Question {qIdx + 1} of {quizList.length} • {qItem.kind || "concept"} ({qItem.difficulty || "medium"})
                     </span>
                     <div
@@ -1131,12 +1131,12 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 pt-2">
                   {qItem.options.map((opt: string, optIdx: number) => {
                     const isCurrentSelected = selectedOpt === optIdx;
-                    let optStyle = "border-border bg-card hover:bg-muted/50 text-foreground";
+                    let optStyle = "border-border bg-card hover:bg-muted text-foreground";
                     if (isAnswered) {
                       if (optIdx === qItem.answer) {
-                        optStyle = "border-ctp-green bg-ctp-green/10 text-ctp-green font-semibold";
+                        optStyle = "border-success bg-success-subtle text-success-text font-semibold";
                       } else if (isCurrentSelected) {
-                        optStyle = "border-ctp-red bg-ctp-red/10 text-ctp-red";
+                        optStyle = "border-danger bg-danger-subtle text-danger-text";
                       }
                     }
 
@@ -1152,7 +1152,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
                       >
                         <span>{opt}</span>
                         {isAnswered && optIdx === qItem.answer && (
-                          <CheckCircle2 className="size-4 shrink-0 text-ctp-green" />
+                          <CheckCircle2 className="size-4 shrink-0 text-success-text" />
                         )}
                       </button>
                     );
@@ -1162,8 +1162,8 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
                 {showExplanation && (
                   <div className={`mt-3 rounded-lg border p-3 text-xs leading-relaxed ${
                     isCorrect
-                      ? "border-ctp-green/30 bg-ctp-green/5 text-ctp-green"
-                      : "border-ctp-red/30 bg-ctp-red/5 text-ctp-red"
+                      ? "border-success-border bg-success-subtle text-success-text"
+                      : "border-danger-border bg-danger-subtle text-danger-text"
                   }`}>
                     <div className="font-bold mb-1">
                       {isCorrect ? "✓ Correct!" : "✗ Incorrect"}
@@ -1181,7 +1181,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       <section id="guided-exercises" className="space-y-6">
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 16
             </span>
             <span className="text-muted-foreground">/</span>
@@ -1193,9 +1193,9 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {lessonData.exercise && (
-          <div className="rounded-2xl border border-primary/30 bg-card p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-border/60 pb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+          <div className="rounded-2xl border border-primary-border bg-card p-6 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
                 <Terminal className="size-4" /> Official Lesson Challenge
               </span>
               <span className="text-xs font-medium text-muted-foreground">
@@ -1226,7 +1226,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
                 }
                 className={`flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-all ${focusRing}`}
               >
-                <Lightbulb className="size-3.5 text-ctp-yellow" />
+                <Lightbulb className="size-3.5 text-warning-text" />
                 {revealedHints[99] ? "Hide Hints" : "View Hints"}
               </button>
 
@@ -1241,17 +1241,17 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
                 className={`flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-all ${focusRing}`}
               >
                 {revealedSolutions[99] ? (
-                  <EyeOff className="size-3.5 text-ctp-red" />
+                  <EyeOff className="size-3.5 text-danger-text" />
                 ) : (
-                  <Eye className="size-3.5 text-ctp-green" />
+                  <Eye className="size-3.5 text-success-text" />
                 )}
                 {revealedSolutions[99] ? "Hide Solution" : "Reveal Solution"}
               </button>
             </div>
 
             {revealedHints[99] && (
-              <div className="rounded-xl border border-ctp-yellow/20 bg-ctp-yellow/5 p-4 text-xs space-y-1 text-muted-foreground">
-                <span className="font-bold text-ctp-yellow">Hints:</span>
+              <div className="rounded-xl border border-warning-border bg-warning-subtle p-4 text-xs space-y-1 text-muted-foreground">
+                <span className="font-bold text-warning-text">Hints:</span>
                 <ul className="list-disc pl-4 space-y-1">
                   {lessonData.exercise.hints.map((hint, hIdx) => (
                     <li key={hIdx}>{hint}</li>
@@ -1261,8 +1261,8 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
             )}
 
             {revealedSolutions[99] && (
-              <div className="rounded-xl border border-ctp-green/20 bg-ctp-green/5 p-4 space-y-2">
-                <span className="text-xs font-bold text-ctp-green">
+              <div className="rounded-xl border border-success-border bg-success-subtle p-4 space-y-2">
+                <span className="text-xs font-bold text-success-text">
                   Model Solution:
                 </span>
                 <div className="font-mono text-xs text-foreground bg-background p-3 rounded-lg border border-border">
@@ -1277,18 +1277,18 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
       {/* 17. KEY TAKEAWAYS, CHEATSHEET & NEXT LESSON BRIDGE */}
       <section
         id="takeaways-cheatsheet"
-        className="rounded-2xl border border-border bg-gradient-to-br from-card via-card to-card/60 p-6 md:p-8 shadow-sm space-y-6"
+        className="rounded-2xl border border-border bg-gradient-to-br from-card via-card to-card p-6 md:p-8 shadow-sm space-y-6"
       >
         <div className="border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Section 17
             </span>
             <span className="text-muted-foreground">/</span>
             <span className="text-xs text-muted-foreground">Summary &amp; Forward Path</span>
           </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <FileText className="size-6 text-primary" />
+            <FileText className="size-6 text-primary-text" />
             Key Takeaways &amp; Architectural Cheatsheet
           </h2>
         </div>
@@ -1297,18 +1297,18 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
           {lessonData.keyTakeaways.map((takeaway, idx) => (
             <div
               key={idx}
-              className="flex items-start gap-2.5 rounded-xl border border-border/80 bg-background/50 p-3.5 text-xs text-muted-foreground"
+              className="flex items-start gap-2.5 rounded-xl border border-border bg-background p-3.5 text-xs text-muted-foreground"
             >
-              <CheckCircle2 className="size-4 shrink-0 text-ctp-green mt-0.5" />
+              <CheckCircle2 className="size-4 shrink-0 text-success-text mt-0.5" />
               <span>{takeaway}</span>
             </div>
           ))}
         </div>
 
         {/* FORWARD LESSON BRIDGE */}
-        <div className="mt-8 rounded-xl border border-primary/30 bg-primary/5 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mt-8 rounded-xl border border-primary-border bg-primary-subtle p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="space-y-1 text-center sm:text-left">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
               Up Next in Module 06
             </span>
             <h3 className="text-base font-bold text-foreground">
@@ -1320,7 +1320,7 @@ export function ModulesPackagesView({ lesson }: { lesson: LessonSummary }) {
           </div>
           <Link
             href="/lesson/decorators"
-            className={`flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90 transition-all shrink-0 ${focusRing}`}
+            className={`flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary transition-all shrink-0 ${focusRing}`}
           >
             <span>Continue to Decorators</span>
             <ArrowRight className="size-4" />

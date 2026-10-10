@@ -94,7 +94,7 @@ test("the password checklist stays quiet until typing starts, then tracks each r
   const passwordBox = page.getByTestId("input-password");
   // Met rules are green and unmet ones red; the colour class is the only signal
   // the component exposes, so that is what is asserted.
-  const met = rules.locator("li.text-good");
+  const met = rules.locator("li.text-success-text");
 
   await passwordBox.fill("abc");
   await expect(rules).toBeVisible();
@@ -196,7 +196,7 @@ test("the change-password form carries its own copy of the checklist", async ({
   await expect(rules).toHaveCount(0);
   await page.getByTestId("input-new-password").fill("abc");
   await expect(rules).toBeVisible();
-  await expect(rules.locator("li.text-good")).toHaveCount(1);
+  await expect(rules.locator("li.text-success-text")).toHaveCount(1);
   // The signup checklist must not leak onto this page and confuse the counts.
   await expect(page.getByTestId("password-rules")).toHaveCount(0);
 });

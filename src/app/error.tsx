@@ -18,10 +18,10 @@ export default function ErrorPage({
 
   return (
     <div className="page-center pop-in">
-      <div className="w-full max-w-xl p-7 sm:p-10 text-center glass-card border border-bad/30 rounded-2xl shadow-xl">
-        <p className="text-sm font-semibold uppercase tracking-wider text-bad">Something went wrong</p>
-        <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-fg">This page could not load.</h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-fg mx-auto max-w-md">
+      <div className="w-full max-w-xl p-7 sm:p-10 text-center glass-card border border-danger-border rounded-2xl shadow-xl">
+        <p className="text-sm font-semibold uppercase tracking-wider text-danger-text">Something went wrong</p>
+        <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-foreground">This page could not load.</h1>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground mx-auto max-w-md">
           The request could not finish. Check the latest state before retrying a change.
         </p>
         <Button
@@ -32,7 +32,7 @@ export default function ErrorPage({
           Try again
         </Button>
         {safeDigest(error.digest) ? (
-          <p className="mt-4 text-xs text-muted-fg">Reference: {safeDigest(error.digest)}</p>
+          <p className="mt-4 text-xs text-muted-foreground">Reference: {safeDigest(error.digest)}</p>
         ) : null}
       </div>
     </div>

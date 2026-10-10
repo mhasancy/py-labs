@@ -34,7 +34,7 @@ import lessonData from "../../../../content/lessons/sets-dicts.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "01 / Foundations" },
@@ -136,21 +136,21 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
   return (
     <div className="space-y-12 pb-16">
       {/* 1. HEADER & HERO */}
-      <header className="space-y-4 border-b border-border/80 pb-8">
+      <header className="space-y-4 border-b border-border pb-8">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-primary-border bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text">
             <Boxes className="h-3.5 w-3.5" />
             Module 04 / Dictionaries &amp; Sets
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-border/80 bg-bg-subtle px-2.5 py-1 text-xs font-medium text-muted-foreground">
+          <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
             <Layers className="h-3.5 w-3.5" />
             Lesson 1 of 6
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-ctp-green/20 bg-ctp-green/10 px-2.5 py-1 text-xs font-medium text-ctp-green">
+          <span className="inline-flex items-center gap-1 rounded-md border border-success-border bg-success-subtle px-2.5 py-1 text-xs font-medium text-success-text">
             <Sliders className="h-3.5 w-3.5" />
             Intermediate
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md border border-border/80 bg-bg-subtle px-2.5 py-1 text-xs font-medium text-muted-foreground">
+          <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
             <Clock className="h-3.5 w-3.5" />
             15 min read
           </span>
@@ -167,13 +167,13 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
       </header>
 
       {/* 2. STICKY SUB-NAV */}
-      <div className="sticky top-16 z-30 -mx-4 border-y border-border/80 bg-background/95 px-4 py-2.5 backdrop-blur-md sm:mx-0 sm:rounded-xl sm:border">
+      <div className="sticky top-16 z-30 -mx-4 border-y border-border bg-background px-4 py-2.5 backdrop-blur-md sm:mx-0 sm:rounded-xl sm:border">
         <div className="relative flex items-center">
           <button
             type="button"
             onClick={() => handleNavScroll("left")}
             aria-label="Scroll sub-navigation left"
-            className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:bg-bg-subtle sm:flex"
+            className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:bg-muted sm:flex"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -189,7 +189,7 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
                 className={`whitespace-nowrap rounded-md px-3 py-1 font-mono text-xs font-semibold transition-colors ${
                   activeSection === item.id
                     ? "bg-primary text-primary-foreground shadow-2xs"
-                    : "text-muted-foreground hover:bg-bg-subtle hover:text-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 } ${focusRing}`}
               >
                 {item.label}
@@ -200,7 +200,7 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
             type="button"
             onClick={() => handleNavScroll("right")}
             aria-label="Scroll sub-navigation right"
-            className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:bg-bg-subtle sm:flex"
+            className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:bg-muted sm:flex"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -210,7 +210,7 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
       {/* 3. SECTION 1: FOUNDATIONS */}
       <section id="foundations" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             01
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -219,24 +219,24 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Learning Ladder Banner */}
-        <div className="rounded-xl border border-border/80 bg-gradient-to-r from-ctp-green/10 via-ctp-yellow/10 to-ctp-red/10 p-4">
+        <div className="rounded-xl border border-border bg-gradient-to-r from-success-subtle via-warning-subtle to-danger-subtle p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-primary" />
+              <Sparkles className="h-5 w-5 text-primary-text" />
               <span className="font-mono text-xs font-bold uppercase tracking-wider text-foreground">
                 3-Tier Learning Ladder
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-              <span className="rounded-md border border-ctp-green/30 bg-ctp-green/10 px-2 py-0.5 text-ctp-green font-semibold">
+              <span className="rounded-md border border-success-border bg-success-subtle px-2 py-0.5 text-success-text font-semibold">
                 🟢 Level 1: Set Algebra &amp; RBAC
               </span>
               <span className="text-muted-foreground">→</span>
-              <span className="rounded-md border border-ctp-yellow/30 bg-ctp-yellow/10 px-2 py-0.5 text-ctp-yellow font-semibold">
+              <span className="rounded-md border border-warning-border bg-warning-subtle px-2 py-0.5 text-warning-text font-semibold">
                 🟡 Level 2: Tag Pipelines &amp; Safe .get()
               </span>
               <span className="text-muted-foreground">→</span>
-              <span className="rounded-md border border-ctp-red/30 bg-ctp-red/10 px-2 py-0.5 text-ctp-red font-semibold">
+              <span className="rounded-md border border-danger-border bg-danger-subtle px-2 py-0.5 text-danger-text font-semibold">
                 🔴 Level 3: Crawler Deduplication Gateway
               </span>
             </div>
@@ -244,9 +244,9 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Why this matters alert */}
-        <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 sm:p-5">
+        <div className="rounded-xl border border-primary-border bg-primary-subtle p-4 sm:p-5">
           <div className="flex items-start gap-3">
-            <Zap className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+            <Zap className="mt-0.5 h-5 w-5 shrink-0 text-primary-text" />
             <div className="space-y-1">
               <h3 className="text-sm font-semibold text-foreground">
                 Why Master Sets &amp; Dictionaries?
@@ -261,8 +261,8 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
 
         {/* 4 Architectural Pillar Cards */}
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-primary/40">
-            <div className="flex items-center gap-2.5 text-primary">
+          <div className="rounded-xl border border-border bg-card p-4 transition-all hover:border-primary-border">
+            <div className="flex items-center gap-2.5 text-primary-text">
               <Hash className="h-4 w-4" />
               <h4 className="font-mono text-sm font-bold text-foreground">
                 1. O(1) Hash Table Foundations
@@ -275,8 +275,8 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-primary/40">
-            <div className="flex items-center gap-2.5 text-ctp-green">
+          <div className="rounded-xl border border-border bg-card p-4 transition-all hover:border-primary-border">
+            <div className="flex items-center gap-2.5 text-success-text">
               <ShieldCheck className="h-4 w-4" />
               <h4 className="font-mono text-sm font-bold text-foreground">
                 2. The Hashable Protocol
@@ -290,8 +290,8 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-primary/40">
-            <div className="flex items-center gap-2.5 text-ctp-yellow">
+          <div className="rounded-xl border border-border bg-card p-4 transition-all hover:border-primary-border">
+            <div className="flex items-center gap-2.5 text-warning-text">
               <Layers className="h-4 w-4" />
               <h4 className="font-mono text-sm font-bold text-foreground">
                 3. Mathematical Set Algebra
@@ -304,8 +304,8 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
             </p>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-primary/40">
-            <div className="flex items-center gap-2.5 text-ctp-red">
+          <div className="rounded-xl border border-border bg-card p-4 transition-all hover:border-primary-border">
+            <div className="flex items-center gap-2.5 text-danger-text">
               <Database className="h-4 w-4" />
               <h4 className="font-mono text-sm font-bold text-foreground">
                 4. Safe Retrieval &amp; Fallbacks
@@ -320,9 +320,9 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Learning Objectives Checklist */}
-        <div className="rounded-xl border border-border/80 bg-card p-4 sm:p-5">
+        <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
           <h3 className="flex items-center gap-2 font-mono text-sm font-bold text-foreground">
-            <ListChecks className="h-4 w-4 text-primary" />
+            <ListChecks className="h-4 w-4 text-primary-text" />
             Curriculum Learning Objectives
           </h3>
           <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
@@ -335,7 +335,7 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
               "Implement high-performance data processing patterns: membership testing and relational filtering.",
             ]).map((obj: string, i: number) => (
               <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ctp-green" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success-text" />
                 <span>{obj}</span>
               </li>
             ))}
@@ -346,7 +346,7 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
       {/* 4. SECTION 2: SYNTAX ANATOMY */}
       <section id="syntax-anatomy" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             02
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -355,8 +355,8 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* The {} Trap Callout Box */}
-        <div className="rounded-xl border border-ctp-yellow/30 bg-ctp-yellow/5 p-4 sm:p-5 space-y-3">
-          <div className="flex items-center gap-2 font-mono text-xs font-bold text-ctp-yellow">
+        <div className="rounded-xl border border-warning-border bg-warning-subtle p-4 sm:p-5 space-y-3">
+          <div className="flex items-center gap-2 font-mono text-xs font-bold text-warning-text">
             <AlertTriangle className="h-4 w-4" />
             <span>Python Syntax Trap: Empty Dictionary vs. Empty Set</span>
           </div>
@@ -365,16 +365,16 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
             2.3, the empty curly braces <code>&#123;&#125;</code> were already reserved for dictionaries!
           </p>
           <div className="grid gap-3 sm:grid-cols-2 font-mono text-xs">
-            <div className="rounded-lg border border-ctp-red/20 bg-ctp-red/5 p-3">
-              <span className="text-ctp-red font-bold">d = &#123;&#125;</span>
-              <p className="mt-1 text-muted-foreground text-[11px]">
+            <div className="rounded-lg border border-danger-border bg-danger-subtle p-3">
+              <span className="text-danger-text font-bold">d = &#123;&#125;</span>
+              <p className="mt-1 text-muted-foreground text-2xs">
                 Creates an empty <strong>dict</strong>! Calling <code>d.add(1)</code> triggers{" "}
-                <code className="text-ctp-red">AttributeError: &apos;dict&apos; object has no attribute &apos;add&apos;</code>.
+                <code className="text-danger-text">AttributeError: &apos;dict&apos; object has no attribute &apos;add&apos;</code>.
               </p>
             </div>
-            <div className="rounded-lg border border-ctp-green/20 bg-ctp-green/5 p-3">
-              <span className="text-ctp-green font-bold">s = set()</span>
-              <p className="mt-1 text-muted-foreground text-[11px]">
+            <div className="rounded-lg border border-success-border bg-success-subtle p-3">
+              <span className="text-success-text font-bold">s = set()</span>
+              <p className="mt-1 text-muted-foreground text-2xs">
                 Creates an empty <strong>set</strong>! Calling <code>s.add(1)</code> succeeds and
                 stores <code>&#123;1&#125;</code>.
               </p>
@@ -385,18 +385,18 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
         {/* Visual Anatomy Grid */}
         <div className="grid gap-4 md:grid-cols-2">
           {/* Card 1: Set Operators */}
-          <div className="rounded-xl border border-border/80 bg-card p-4">
-            <div className="flex items-center justify-between border-b border-border/80 pb-2">
-              <span className="font-mono text-xs font-bold text-primary">
+          <div className="rounded-xl border border-border bg-card p-4">
+            <div className="flex items-center justify-between border-b border-border pb-2">
+              <span className="font-mono text-xs font-bold text-primary-text">
                 Set Operators: | &amp; - ^
               </span>
-              <span className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary">
+              <span className="rounded bg-primary-subtle px-1.5 py-0.5 font-mono text-3xs font-semibold text-primary-text">
                 Mathematical Algebra
               </span>
             </div>
             <div className="mt-3 space-y-2 text-xs text-muted-foreground">
               <p>Direct relational operators between two Python sets:</p>
-              <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground space-y-1">
+              <div className="rounded-lg bg-muted p-2.5 font-mono text-2xs text-foreground space-y-1">
                 <div>a | b  {"//"} Union (elements in either)</div>
                 <div>a &amp; b  {"//"} Intersection (elements in both)</div>
                 <div>a - b  {"//"} Difference (in a but not in b)</div>
@@ -406,23 +406,23 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Card 2: Safe Dict Access */}
-          <div className="rounded-xl border border-border/80 bg-card p-4">
-            <div className="flex items-center justify-between border-b border-border/80 pb-2">
-              <span className="font-mono text-xs font-bold text-ctp-green">
+          <div className="rounded-xl border border-border bg-card p-4">
+            <div className="flex items-center justify-between border-b border-border pb-2">
+              <span className="font-mono text-xs font-bold text-success-text">
                 d.get(key, fallback)
               </span>
-              <span className="rounded bg-ctp-green/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ctp-green">
+              <span className="rounded bg-success-subtle px-1.5 py-0.5 font-mono text-3xs font-semibold text-success-text">
                 Crash-Proof
               </span>
             </div>
             <div className="mt-3 space-y-2 text-xs text-muted-foreground">
               <p>Safe value extraction with optional default fallback:</p>
-              <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground">
+              <div className="rounded-lg bg-muted p-2.5 font-mono text-2xs text-foreground">
                 <div>user = &#123;&quot;role&quot;: &quot;admin&quot;&#125;</div>
-                <div className="text-ctp-green">
+                <div className="text-success-text">
                   user.get(&quot;email&quot;, &quot;none&quot;) → &apos;none&apos;
                 </div>
-                <div className="mt-1 text-ctp-red">
+                <div className="mt-1 text-danger-text">
                   user[&quot;email&quot;] → Raises KeyError!
                 </div>
               </div>
@@ -430,20 +430,20 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Card 3: remove vs discard */}
-          <div className="rounded-xl border border-border/80 bg-card p-4">
-            <div className="flex items-center justify-between border-b border-border/80 pb-2">
-              <span className="font-mono text-xs font-bold text-ctp-yellow">
+          <div className="rounded-xl border border-border bg-card p-4">
+            <div className="flex items-center justify-between border-b border-border pb-2">
+              <span className="font-mono text-xs font-bold text-warning-text">
                 s.discard(x) vs. s.remove(x)
               </span>
-              <span className="rounded bg-ctp-yellow/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ctp-yellow">
+              <span className="rounded bg-warning-subtle px-1.5 py-0.5 font-mono text-3xs font-semibold text-warning-text">
                 Idempotency
               </span>
             </div>
             <div className="mt-3 space-y-2 text-xs text-muted-foreground">
               <p>Deleting items from a set:</p>
-              <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground space-y-1">
+              <div className="rounded-lg bg-muted p-2.5 font-mono text-2xs text-foreground space-y-1">
                 <div>s.discard(&quot;missing&quot;) → Safe! Does nothing.</div>
-                <div className="text-ctp-red">
+                <div className="text-danger-text">
                   s.remove(&quot;missing&quot;) → Raises KeyError!
                 </div>
               </div>
@@ -451,20 +451,20 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Card 4: frozenset */}
-          <div className="rounded-xl border border-border/80 bg-card p-4">
-            <div className="flex items-center justify-between border-b border-border/80 pb-2">
-              <span className="font-mono text-xs font-bold text-ctp-red">
+          <div className="rounded-xl border border-border bg-card p-4">
+            <div className="flex items-center justify-between border-b border-border pb-2">
+              <span className="font-mono text-xs font-bold text-danger-text">
                 frozenset([items])
               </span>
-              <span className="rounded bg-ctp-red/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ctp-red">
+              <span className="rounded bg-danger-subtle px-1.5 py-0.5 font-mono text-3xs font-semibold text-danger-text">
                 Immutable Set
               </span>
             </div>
             <div className="mt-3 space-y-2 text-xs text-muted-foreground">
               <p>An immutable, hashable set suitable as a dictionary key:</p>
-              <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground">
+              <div className="rounded-lg bg-muted p-2.5 font-mono text-2xs text-foreground">
                 <div>fs = frozenset([&quot;read&quot;, &quot;write&quot;])</div>
-                <div className="text-ctp-green">
+                <div className="text-success-text">
                   cache = &#123;fs: &quot;token_abc&quot;&#125;  {"//"} Valid key!
                 </div>
               </div>
@@ -476,7 +476,7 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
       {/* 5. SECTION 3: EXECUTION ARCHITECTURE & HASH TABLE ENGINE */}
       <section id="execution-architecture" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             03
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -484,8 +484,8 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
           </h2>
         </div>
 
-        <div className="rounded-xl border border-border/80 bg-card p-4 sm:p-5 space-y-4">
-          <div className="flex items-center gap-2 text-primary">
+        <div className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4">
+          <div className="flex items-center gap-2 text-primary-text">
             <Cpu className="h-4 w-4" />
             <h3 className="font-mono text-sm font-bold text-foreground">
               How CPython Resolves Lookups in Amortized O(1) Time
@@ -500,7 +500,7 @@ export function SetsDictsView({ lesson }: { lesson: LessonSummary }) {
           </p>
 
           {/* ASCII Architecture Diagram */}
-          <div className="overflow-x-auto rounded-lg border border-border/80 bg-bg-subtle/80 p-3 sm:p-4 font-mono text-xs text-foreground">
+          <div className="overflow-x-auto rounded-lg border border-border bg-muted p-3 sm:p-4 font-mono text-xs text-foreground">
             <pre className="leading-tight">
 {`Visual Architecture: Hash Table Lookup Mechanics
 
@@ -520,8 +520,8 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
         </div>
 
         {/* The Golden Rule of Hashability */}
-        <div className="rounded-xl border border-border/80 bg-card p-4 sm:p-5 space-y-3">
-          <div className="flex items-center gap-2 text-ctp-green">
+        <div className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-3">
+          <div className="flex items-center gap-2 text-success-text">
             <ShieldCheck className="h-4 w-4" />
             <h3 className="font-mono text-sm font-bold text-foreground">
               The Golden Rule of Hashability: Why Mutable Lists Crash As Keys
@@ -532,7 +532,7 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
             <code>__hash__()</code> and <code>__eq__()</code>. The hash must remain <strong>constant</strong>{" "}
             for the object&apos;s entire lifetime. If Python permitted mutable lists as keys:
           </p>
-          <div className="rounded-lg bg-bg-subtle p-3 font-mono text-xs text-ctp-red">
+          <div className="rounded-lg bg-muted p-3 font-mono text-xs text-danger-text">
             k = [1, 2]<br />
             d[k] = &quot;data&quot;   {"//"} Placed in bucket #3 based on hash([1, 2])<br />
             k.append(3)    {"//"} MUTATION! Hash changes, but item remains in bucket #3!<br />
@@ -548,7 +548,7 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
       {/* 6. SECTION 4: COMPARISON MATRIX */}
       <section id="comparison-matrix" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             04
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -556,9 +556,9 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
           </h2>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border/80">
+        <div className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full text-left font-mono text-xs">
-            <thead className="border-b border-border/80 bg-bg-subtle/80 text-foreground">
+            <thead className="border-b border-border bg-muted text-foreground">
               <tr>
                 <th className="p-3">Data Structure</th>
                 <th className="p-3">Syntax</th>
@@ -569,51 +569,51 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
                 <th className="p-3">Hashable?</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/80 bg-card text-muted-foreground">
-              <tr className="hover:bg-bg-subtle/40">
+            <tbody className="divide-y divide-border bg-card text-muted-foreground">
+              <tr className="hover:bg-muted">
                 <td className="p-3 font-semibold text-foreground">List (list)</td>
                 <td className="p-3">[1, 2, 3]</td>
-                <td className="p-3 text-ctp-red font-bold">O(N) search</td>
-                <td className="p-3 text-ctp-green font-bold">Yes</td>
-                <td className="p-3 text-ctp-green font-bold">Allowed</td>
+                <td className="p-3 text-danger-text font-bold">O(N) search</td>
+                <td className="p-3 text-success-text font-bold">Yes</td>
+                <td className="p-3 text-success-text font-bold">Allowed</td>
                 <td className="p-3">Insertion Index (0..N-1)</td>
-                <td className="p-3 text-ctp-red font-bold">No</td>
+                <td className="p-3 text-danger-text font-bold">No</td>
               </tr>
-              <tr className="hover:bg-bg-subtle/40">
+              <tr className="hover:bg-muted">
                 <td className="p-3 font-semibold text-foreground">Tuple (tuple)</td>
                 <td className="p-3">(1, 2, 3)</td>
-                <td className="p-3 text-ctp-red font-bold">O(N) search</td>
-                <td className="p-3 text-ctp-red font-bold">No</td>
-                <td className="p-3 text-ctp-green font-bold">Allowed</td>
+                <td className="p-3 text-danger-text font-bold">O(N) search</td>
+                <td className="p-3 text-danger-text font-bold">No</td>
+                <td className="p-3 text-success-text font-bold">Allowed</td>
                 <td className="p-3">Insertion Index (0..N-1)</td>
-                <td className="p-3 text-ctp-green font-bold">Yes (if contents are)</td>
+                <td className="p-3 text-success-text font-bold">Yes (if contents are)</td>
               </tr>
-              <tr className="hover:bg-bg-subtle/40">
+              <tr className="hover:bg-muted">
                 <td className="p-3 font-semibold text-foreground">Set (set)</td>
                 <td className="p-3">&#123;1, 2, 3&#125;</td>
-                <td className="p-3 text-ctp-green font-bold">O(1) average</td>
-                <td className="p-3 text-ctp-green font-bold">Yes</td>
-                <td className="p-3 text-ctp-red font-bold">Deduplicated</td>
+                <td className="p-3 text-success-text font-bold">O(1) average</td>
+                <td className="p-3 text-success-text font-bold">Yes</td>
+                <td className="p-3 text-danger-text font-bold">Deduplicated</td>
                 <td className="p-3">Unordered</td>
-                <td className="p-3 text-ctp-red font-bold">No</td>
+                <td className="p-3 text-danger-text font-bold">No</td>
               </tr>
-              <tr className="hover:bg-bg-subtle/40">
+              <tr className="hover:bg-muted">
                 <td className="p-3 font-semibold text-foreground">Dict (dict)</td>
                 <td className="p-3">&#123;&quot;k&quot;: &quot;v&quot;&#125;</td>
-                <td className="p-3 text-ctp-green font-bold">O(1) average</td>
-                <td className="p-3 text-ctp-green font-bold">Yes</td>
-                <td className="p-3 text-ctp-red font-bold">Unique Keys</td>
+                <td className="p-3 text-success-text font-bold">O(1) average</td>
+                <td className="p-3 text-success-text font-bold">Yes</td>
+                <td className="p-3 text-danger-text font-bold">Unique Keys</td>
                 <td className="p-3">Insertion Order (3.7+)</td>
-                <td className="p-3 text-ctp-red font-bold">No</td>
+                <td className="p-3 text-danger-text font-bold">No</td>
               </tr>
-              <tr className="hover:bg-bg-subtle/40">
+              <tr className="hover:bg-muted">
                 <td className="p-3 font-semibold text-foreground">FrozenSet (frozenset)</td>
                 <td className="p-3">frozenset([1, 2])</td>
-                <td className="p-3 text-ctp-green font-bold">O(1) average</td>
-                <td className="p-3 text-ctp-red font-bold">No</td>
-                <td className="p-3 text-ctp-red font-bold">Deduplicated</td>
+                <td className="p-3 text-success-text font-bold">O(1) average</td>
+                <td className="p-3 text-danger-text font-bold">No</td>
+                <td className="p-3 text-danger-text font-bold">Deduplicated</td>
                 <td className="p-3">Unordered</td>
-                <td className="p-3 text-ctp-green font-bold">Yes</td>
+                <td className="p-3 text-success-text font-bold">Yes</td>
               </tr>
             </tbody>
           </table>
@@ -623,7 +623,7 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
       {/* 7. SECTION 5: SYNTAX REFERENCE & SANDBOX */}
       <section id="syntax-reference" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             05
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -632,7 +632,7 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
         </div>
 
         {/* Category Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-border/80 pb-3">
+        <div className="flex flex-wrap gap-2 border-b border-border pb-3">
           {[
             { id: "literals", label: "Set & Dict Literals" },
             { id: "setmath", label: "Set Algebra (|, &, -, ^)" },
@@ -648,7 +648,7 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
               className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition-all ${
                 activeCategory === tab.id
                   ? "bg-primary text-primary-foreground shadow-2xs"
-                  : "border border-border/80 bg-card text-muted-foreground hover:bg-bg-subtle hover:text-foreground"
+                  : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
               } ${focusRing}`}
             >
               {tab.label}
@@ -657,7 +657,7 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
         </div>
 
         {/* Tab Content Box */}
-        <div className="rounded-xl border border-border/80 bg-card p-4 sm:p-5">
+        <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
           {activeCategory === "literals" && (
             <div className="space-y-3">
               <h3 className="font-mono text-sm font-bold text-foreground">
@@ -765,7 +765,7 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
       {/* 8. SECTION 6: TIERED CODE WALKTHROUGHS */}
       <section id="walkthroughs" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             06
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -781,17 +781,17 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
             return (
               <div
                 key={idx}
-                className="overflow-hidden rounded-xl border border-border/80 bg-card transition-all"
+                className="overflow-hidden rounded-xl border border-border bg-card transition-all"
               >
                 <div
-                  className="flex cursor-pointer items-center justify-between border-b border-border/80 bg-bg-subtle/50 px-4 py-3 sm:px-5"
+                  className="flex cursor-pointer items-center justify-between border-b border-border bg-muted px-4 py-3 sm:px-5"
                   onClick={() =>
                     setExpandedExample((prev) => ({ ...prev, [idx]: !isExpanded }))
                   }
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     {heading.tier && (
-                      <span className="rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 font-mono text-xs font-semibold text-primary">
+                      <span className="rounded-md border border-primary-border bg-primary-subtle px-2 py-0.5 font-mono text-xs font-semibold text-primary-text">
                         {heading.tier.label}
                       </span>
                     )}
@@ -802,7 +802,7 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
                   <button
                     type="button"
                     aria-label="Toggle walkthrough details"
-                    className="rounded p-1 text-muted-foreground hover:bg-bg-subtle hover:text-foreground"
+                    className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
                     {isExpanded ? (
                       <ChevronRight className="h-4 w-4 rotate-90 transition-transform" />
@@ -814,9 +814,9 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
 
                 {isExpanded && (
                   <div className="space-y-4 p-4 sm:p-5">
-                    <div className="rounded-lg border border-border/80 bg-bg-subtle/60 p-3 sm:p-4">
+                    <div className="rounded-lg border border-border bg-muted p-3 sm:p-4">
                       <div className="flex items-center gap-2 text-xs font-mono font-bold text-foreground">
-                        <Terminal className="h-3.5 w-3.5 text-primary" />
+                        <Terminal className="h-3.5 w-3.5 text-primary-text" />
                         Engineering Requirement
                       </div>
                       <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
@@ -831,8 +831,8 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
                       runnable={true}
                     />
 
-                    <div className="rounded-lg border border-primary/10 bg-primary/5 p-3 sm:p-4">
-                      <div className="flex items-center gap-2 text-xs font-mono font-bold text-primary">
+                    <div className="rounded-lg border border-primary-border bg-primary-subtle p-3 sm:p-4">
+                      <div className="flex items-center gap-2 text-xs font-mono font-bold text-primary-text">
                         <Lightbulb className="h-3.5 w-3.5" />
                         Architectural Breakdown &amp; Performance Highlights
                       </div>
@@ -851,7 +851,7 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
       {/* 9. SECTION 7: ANTI-PATTERNS & PITFALLS */}
       <section id="anti-patterns" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             07
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -872,17 +872,17 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
             return (
               <div
                 key={idx}
-                className="overflow-hidden rounded-xl border border-ctp-red/20 bg-card transition-all"
+                className="overflow-hidden rounded-xl border border-danger-border bg-card transition-all"
               >
                 <div
-                  className="flex cursor-pointer items-center justify-between border-b border-ctp-red/20 bg-ctp-red/5 px-4 py-3 sm:px-5"
+                  className="flex cursor-pointer items-center justify-between border-b border-danger-border bg-danger-subtle px-4 py-3 sm:px-5"
                   onClick={() =>
                     setExpandedPitfall((prev) => ({ ...prev, [idx]: !isExpanded }))
                   }
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <AlertTriangle className="h-4 w-4 text-ctp-red" />
-                    <span className="font-mono text-xs font-bold text-ctp-red">
+                    <AlertTriangle className="h-4 w-4 text-danger-text" />
+                    <span className="font-mono text-xs font-bold text-danger-text">
                       {heading.tier ? `[${heading.tier.label}] ` : ""}
                       {heading.cleanTitle}
                     </span>
@@ -890,7 +890,7 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
                   <button
                     type="button"
                     aria-label="Toggle pitfall view"
-                    className="rounded p-1 text-muted-foreground hover:bg-bg-subtle hover:text-foreground"
+                    className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
                     {isExpanded ? (
                       <ChevronRight className="h-4 w-4 rotate-90 transition-transform" />
@@ -904,30 +904,30 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
                   <div className="space-y-4 p-4 sm:p-5">
                     <div className="grid gap-4 md:grid-cols-2">
                       <div className="space-y-2">
-                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-ctp-red">
+                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-danger-text">
                           <Bug className="h-3.5 w-3.5" />
                           <span>Defective Implementation</span>
                         </div>
-                        <div className="rounded-lg border border-ctp-red/30 bg-ctp-red/5 p-3 font-mono text-xs text-foreground">
+                        <div className="rounded-lg border border-danger-border bg-danger-subtle p-3 font-mono text-xs text-foreground">
                           <pre className="whitespace-pre-wrap">{pit.buggy_code}</pre>
                         </div>
-                        <div className="text-[11px] text-ctp-red">
+                        <div className="text-2xs text-danger-text">
                           <strong>Failure Symptom:</strong> {pit.error_behavior}
                         </div>
                       </div>
 
                       <div className="space-y-2">
-                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-ctp-green">
+                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-success-text">
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           <span>Production-Safe Solution</span>
                         </div>
-                        <div className="rounded-lg border border-ctp-green/30 bg-ctp-green/5 p-3 font-mono text-xs text-foreground">
+                        <div className="rounded-lg border border-success-border bg-success-subtle p-3 font-mono text-xs text-foreground">
                           <pre className="whitespace-pre-wrap">{pit.how_to_fix}</pre>
                         </div>
                       </div>
                     </div>
 
-                    <div className="rounded-lg border border-border/80 bg-bg-subtle p-3 text-xs leading-relaxed text-muted-foreground">
+                    <div className="rounded-lg border border-border bg-muted p-3 text-xs leading-relaxed text-muted-foreground">
                       <strong>Root Cause:</strong> {pit.why_it_happens}
                     </div>
                   </div>
@@ -941,7 +941,7 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
       {/* 10. SECTION 8: REAL-WORLD SYSTEMS */}
       <section id="real-world" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             08
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -956,15 +956,15 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
             return (
               <div
                 key={idx}
-                className="flex flex-col justify-between rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-primary/40 sm:p-5"
+                className="flex flex-col justify-between rounded-xl border border-border bg-card p-4 transition-all hover:border-primary-border sm:p-5"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="rounded bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-bold text-primary">
+                    <span className="rounded bg-primary-subtle px-2 py-0.5 font-mono text-3xs font-bold text-primary-text">
                       {rw.industry || "Infrastructure"}
                     </span>
                     {heading.tier && (
-                      <span className="font-mono text-[10px] text-muted-foreground">
+                      <span className="font-mono text-3xs text-muted-foreground">
                         {heading.tier.label}
                       </span>
                     )}
@@ -973,11 +973,11 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
                     {heading.cleanTitle}
                   </h3>
                   <p className="text-xs text-muted-foreground">{rw.company_context}</p>
-                  <div className="rounded-lg bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground">
+                  <div className="rounded-lg bg-muted p-2.5 font-mono text-2xs text-foreground">
                     <pre className="whitespace-pre-wrap">{rw.code}</pre>
                   </div>
                 </div>
-                <div className="mt-4 border-t border-border/80 pt-3 text-[11px] text-muted-foreground">
+                <div className="mt-4 border-t border-border pt-3 text-2xs text-muted-foreground">
                   {rw.explanation}
                 </div>
               </div>
@@ -989,7 +989,7 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
       {/* 11. SECTION 9: INDUSTRY CASE STUDY */}
       <section id="case-study" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             09
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -997,15 +997,15 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
           </h2>
         </div>
 
-        <div className="rounded-xl border border-border/80 bg-card p-5 sm:p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/80 pb-3">
+        <div className="rounded-xl border border-border bg-card p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <div className="flex items-center gap-2">
-              <Server className="h-4 w-4 text-primary" />
+              <Server className="h-4 w-4 text-primary-text" />
               <span className="font-mono text-sm font-bold text-foreground">
                 Security Architecture: Zero-Loop Token Scope Authorization
               </span>
             </div>
-            <span className="rounded bg-ctp-green/10 px-2 py-0.5 font-mono text-xs font-semibold text-ctp-green">
+            <span className="rounded bg-success-subtle px-2 py-0.5 font-mono text-xs font-semibold text-success-text">
               Sub-Microsecond Evaluation
             </span>
           </div>
@@ -1019,7 +1019,7 @@ Key: "admin" ---> hash("admin") = 8392104928103948123
             per request.
           </p>
 
-          <div className="rounded-lg border border-border/80 bg-bg-subtle p-3.5 font-mono text-xs text-foreground">
+          <div className="rounded-lg border border-border bg-muted p-3.5 font-mono text-xs text-foreground">
             <pre className="whitespace-pre-wrap">
 {`# Precompiled FrozenSet Requirements on Route Definition:
 ROUTE_SCOPES = frozenset(["billing:read", "billing:export"])
@@ -1035,7 +1035,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
       {/* 12. SECTION 10: GUIDED EXERCISES */}
       <section id="guided-exercises" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             10
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -1049,15 +1049,15 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
             const hasHint = showHint[idx] ?? false;
 
             return (
-              <div key={ex.id || idx} className="rounded-xl border border-border/80 bg-card p-5 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/80 pb-3">
+              <div key={ex.id || idx} className="rounded-xl border border-border bg-card p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="rounded-md bg-primary/10 px-2 py-0.5 font-mono text-xs font-bold text-primary">
+                    <span className="rounded-md bg-primary-subtle px-2 py-0.5 font-mono text-xs font-bold text-primary-text">
                       Lab {idx + 1}
                     </span>
                     <h3 className="font-mono text-sm font-bold text-foreground">{ex.title}</h3>
                   </div>
-                  <span className="rounded bg-ctp-yellow/10 px-2 py-0.5 font-mono text-xs font-semibold text-ctp-yellow">
+                  <span className="rounded bg-warning-subtle px-2 py-0.5 font-mono text-xs font-semibold text-warning-text">
                     {ex.difficulty || "Medium"}
                   </span>
                 </div>
@@ -1070,7 +1070,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                   <div className="flex items-center justify-between text-xs font-mono text-muted-foreground">
                     <span>Starter Template:</span>
                   </div>
-                  <div className="rounded-lg border border-border/80 bg-bg-subtle p-3 font-mono text-xs text-foreground">
+                  <div className="rounded-lg border border-border bg-muted p-3 font-mono text-xs text-foreground">
                     <pre className="whitespace-pre-wrap">{ex.starter_code}</pre>
                   </div>
                 </div>
@@ -1079,16 +1079,16 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                   <button
                     type="button"
                     onClick={() => setShowHint((prev) => ({ ...prev, [idx]: !hasHint }))}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-card px-3 py-1.5 font-mono text-xs font-semibold text-foreground hover:bg-bg-subtle ${focusRing}`}
+                    className={`inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 font-mono text-xs font-semibold text-foreground hover:bg-muted ${focusRing}`}
                   >
-                    <Lightbulb className="h-3.5 w-3.5 text-ctp-yellow" />
+                    <Lightbulb className="h-3.5 w-3.5 text-warning-text" />
                     <span>{hasHint ? "Hide Hints" : "View Hints"}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setShowSolution((prev) => ({ ...prev, [idx]: !hasSolution }))}
-                    className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary/90 ${focusRing}`}
+                    className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary ${focusRing}`}
                   >
                     {hasSolution ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                     <span>{hasSolution ? "Hide Solution" : "Reveal Verified Solution"}</span>
@@ -1096,8 +1096,8 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                 </div>
 
                 {hasHint && ex.hints && (
-                  <div className="rounded-lg border border-ctp-yellow/20 bg-ctp-yellow/5 p-3 text-xs space-y-1.5 text-muted-foreground">
-                    <span className="font-mono font-bold text-ctp-yellow">
+                  <div className="rounded-lg border border-warning-border bg-warning-subtle p-3 text-xs space-y-1.5 text-muted-foreground">
+                    <span className="font-mono font-bold text-warning-text">
                       Implementation Clues:
                     </span>
                     <ul className="list-inside list-disc space-y-1">
@@ -1110,7 +1110,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
 
                 {hasSolution && (
                   <div className="space-y-3 pt-2">
-                    <div className="flex items-center gap-2 font-mono text-xs font-bold text-ctp-green">
+                    <div className="flex items-center gap-2 font-mono text-xs font-bold text-success-text">
                       <CheckCircle2 className="h-4 w-4" />
                       <span>Verified Model Solution:</span>
                     </div>
@@ -1131,7 +1131,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
       {/* 13. SECTION 11: PRACTICE TASKS */}
       <section id="practice-tasks" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             11
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -1140,10 +1140,10 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-border/80 bg-card p-4 space-y-3">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-ctp-green">Task 1</span>
-              <span className="rounded bg-ctp-green/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-ctp-green">
+              <span className="font-mono text-xs font-bold text-success-text">Task 1</span>
+              <span className="rounded bg-success-subtle px-2 py-0.5 font-mono text-3xs font-semibold text-success-text">
                 Beginner
               </span>
             </div>
@@ -1156,10 +1156,10 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
             </p>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-card p-4 space-y-3">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-ctp-yellow">Task 2</span>
-              <span className="rounded bg-ctp-yellow/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-ctp-yellow">
+              <span className="font-mono text-xs font-bold text-warning-text">Task 2</span>
+              <span className="rounded bg-warning-subtle px-2 py-0.5 font-mono text-3xs font-semibold text-warning-text">
                 Intermediate
               </span>
             </div>
@@ -1172,10 +1172,10 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
             </p>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-card p-4 space-y-3">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-ctp-red">Task 3</span>
-              <span className="rounded bg-ctp-red/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-ctp-red">
+              <span className="font-mono text-xs font-bold text-danger-text">Task 3</span>
+              <span className="rounded bg-danger-subtle px-2 py-0.5 font-mono text-3xs font-semibold text-danger-text">
                 Advanced
               </span>
             </div>
@@ -1193,7 +1193,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
       {/* 14. SECTION 12: KEY TAKEAWAYS & CHEAT SHEET */}
       <section id="takeaways-glossary" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             12
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -1202,9 +1202,9 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-border/80 bg-card p-5 space-y-3">
+          <div className="rounded-xl border border-border bg-card p-5 space-y-3">
             <h3 className="flex items-center gap-2 font-mono text-sm font-bold text-foreground">
-              <CheckCircle2 className="h-4 w-4 text-ctp-green" />
+              <CheckCircle2 className="h-4 w-4 text-success-text" />
               Core Invariants
             </h3>
             <ul className="space-y-2 text-xs text-muted-foreground">
@@ -1225,9 +1225,9 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
             </ul>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-card p-5 space-y-3">
+          <div className="rounded-xl border border-border bg-card p-5 space-y-3">
             <h3 className="flex items-center gap-2 font-mono text-sm font-bold text-foreground">
-              <FileText className="h-4 w-4 text-primary" />
+              <FileText className="h-4 w-4 text-primary-text" />
               Quick Reference Card
             </h3>
             <div className="space-y-1.5 font-mono text-xs text-muted-foreground">
@@ -1242,7 +1242,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                 "d.keys() / d.values() — Iterate over keys / values.",
                 "frozenset(iterable) — Immutable, hashable set suitable as dict key.",
               ]).map((cs: string, i: number) => (
-                <div key={i} className="rounded bg-bg-subtle/80 p-1.5">
+                <div key={i} className="rounded bg-muted p-1.5">
                   {cs}
                 </div>
               ))}
@@ -1254,7 +1254,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
       {/* 15. SECTION 13: QUIZ BOOSTER */}
       <section id="quiz-booster" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             13
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -1276,11 +1276,11 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
             return (
               <div
                 key={quiz.id || qIdx}
-                className="rounded-xl border border-border/80 bg-card p-4 sm:p-5 space-y-3"
+                className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-3"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="rounded bg-primary/10 px-2 py-0.5 font-mono text-xs font-bold text-primary">
+                    <span className="rounded bg-primary-subtle px-2 py-0.5 font-mono text-xs font-bold text-primary-text">
                       Q{qIdx + 1}
                     </span>
                     <span className="font-mono text-xs text-muted-foreground capitalize">
@@ -1291,8 +1291,8 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                     <span
                       className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-xs font-bold ${
                         isCorrect
-                          ? "bg-ctp-green/10 text-ctp-green"
-                          : "bg-ctp-red/10 text-ctp-red"
+                          ? "bg-success-subtle text-success-text"
+                          : "bg-danger-subtle text-danger-text"
                       }`}
                     >
                       {isCorrect ? "Correct" : "Incorrect"}
@@ -1308,15 +1308,15 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                 <div className="grid gap-2 sm:grid-cols-2 pt-1">
                   {quiz.options.map((opt: string, optIdx: number) => {
                     let optStyle =
-                      "border-border/80 bg-card text-muted-foreground hover:bg-bg-subtle hover:text-foreground";
+                      "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground";
 
                     if (isAnswered) {
                       if (optIdx === quiz.answer) {
                         optStyle =
-                          "border-ctp-green/40 bg-ctp-green/10 text-ctp-green font-semibold";
+                          "border-success-border bg-success-subtle text-success-text font-semibold";
                       } else if (optIdx === selectedOpt) {
                         optStyle =
-                          "border-ctp-red/40 bg-ctp-red/10 text-ctp-red";
+                          "border-danger-border bg-danger-subtle text-danger-text";
                       }
                     }
 
@@ -1330,7 +1330,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                       >
                         <span>{opt}</span>
                         {isAnswered && optIdx === quiz.answer && (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-ctp-green" />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-success-text" />
                         )}
                       </button>
                     );
@@ -1338,7 +1338,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                 </div>
 
                 {isAnswered && (
-                  <div className="rounded-lg border border-border/80 bg-bg-subtle p-3 text-xs leading-relaxed text-muted-foreground">
+                  <div className="rounded-lg border border-border bg-muted p-3 text-xs leading-relaxed text-muted-foreground">
                     <strong className="text-foreground">Explanation: </strong>
                     {quiz.explain}
                   </div>
@@ -1352,7 +1352,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
       {/* 16. SECTION 14: FAQ & STUDY GUIDE */}
       <section id="faq-reference" className="space-y-6 pt-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-mono font-bold text-primary">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-xs font-mono font-bold text-primary-text">
             14
           </span>
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -1360,7 +1360,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
           </h2>
         </div>
 
-        <div className="rounded-xl border border-border/80 bg-card p-5 space-y-4">
+        <div className="rounded-xl border border-border bg-card p-5 space-y-4">
           <div className="space-y-4">
             {(enriched.faq || [
               {
@@ -1384,7 +1384,7 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
                   "Use s.discard(x) when you want idempotent removal (remove x if it exists, otherwise do nothing). Use s.remove(x) only when the absence of x indicates an exceptional error condition that should raise a KeyError.",
               },
             ]).map((faqItem: any, i: number) => (
-              <div key={i} className="border-b border-border/80 pb-3 last:border-none last:pb-0">
+              <div key={i} className="border-b border-border pb-3 last:border-none last:pb-0">
                 <h3 className="font-mono text-xs font-bold text-foreground">
                   Q: {faqItem.question}
                 </h3>
@@ -1398,17 +1398,17 @@ def authorize_request(token_scopes: frozenset[str]) -> bool:
       </section>
 
       {/* 17. FOOTER NAVIGATION */}
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border/80 pt-6">
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
         <Link
           href="/lesson/comprehensions"
-          className={`inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-card px-4 py-2 font-mono text-xs font-semibold text-foreground hover:bg-bg-subtle ${focusRing}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-4 py-2 font-mono text-xs font-semibold text-foreground hover:bg-muted ${focusRing}`}
         >
           <ChevronLeft className="h-4 w-4" />
           <span>Previous: List Comprehensions</span>
         </Link>
         <Link
           href="/lesson/dictionaries"
-          className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary/90 ${focusRing}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary ${focusRing}`}
         >
           <span>Next: Dictionaries &amp; Hash Maps</span>
           <ArrowRight className="h-4 w-4" />

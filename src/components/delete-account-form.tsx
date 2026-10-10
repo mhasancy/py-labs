@@ -12,7 +12,7 @@ export function DeleteAccountForm() {
   const [confirmation, setConfirmation] = useState("");
   return (
     <form action={action} className="space-y-3" aria-describedby="account-erasure-description">
-      <p id="account-erasure-description" className="text-sm text-muted-fg">
+      <p id="account-erasure-description" className="text-sm text-muted-foreground">
         Download files you want to keep first. Deletion removes your profile, progress,
         certificates, shares and linked feedback, then signs out every device. Stored
         files enter a monitored deletion queue. This cannot be undone from this account.
@@ -27,7 +27,7 @@ export function DeleteAccountForm() {
         autoComplete="off" spellCheck={false} disabled={pending}
         className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-primary"
       />
-      {state.message ? <p role="alert" className="text-sm text-bad">{state.message}</p> : null}
+      {state.message ? <p role="alert" className="text-sm text-danger-text">{state.message}</p> : null}
       <Button type="submit" variant="danger-outline" disabled={pending || confirmation !== "DELETE"}
         data-testid="button-delete-account">
         {pending ? "Deleting account…" : "Permanently delete my account"}

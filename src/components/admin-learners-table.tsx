@@ -60,16 +60,16 @@ function SortHeader({
       <button
         type="button"
         onClick={() => onSort(field)}
-        className="group inline-flex items-center gap-1 font-medium hover:text-fg transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded"
+        className="group inline-flex items-center gap-1 font-medium hover:text-foreground transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded"
         title={`Sort by ${label}`}
       >
         <span>{label}</span>
-        <span className="shrink-0 text-muted-fg group-hover:text-fg">
+        <span className="shrink-0 text-muted-foreground group-hover:text-foreground">
           {isActive ? (
             sort.order === "asc" ? (
-              <ArrowUp size={13} className="text-primary font-bold" />
+              <ArrowUp size={13} className="text-primary-text font-bold" />
             ) : (
-              <ArrowDown size={13} className="text-primary font-bold" />
+              <ArrowDown size={13} className="text-primary-text font-bold" />
             )
           ) : (
             <ArrowUpDown size={12} className="opacity-40 group-hover:opacity-100" />
@@ -234,12 +234,12 @@ export function AdminLearnersTable({
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-semibold">Learner Directory</h2>
-              <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+              <span className="rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
                 {filteredUsers.length}{" "}
                 {filteredUsers.length !== initialUsers.length ? `of ${totalLearners}` : "learners"}
               </span>
             </div>
-            <p className="mt-1 text-sm text-muted-fg">
+            <p className="mt-1 text-sm text-muted-foreground">
               Instant search, filtering, and management for all registered accounts.
             </p>
           </div>
@@ -251,7 +251,7 @@ export function AdminLearnersTable({
             </label>
             <Search
               size={16}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-fg"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
             />
             <Input
               id={searchId}
@@ -266,7 +266,7 @@ export function AdminLearnersTable({
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-fg hover:text-fg cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground cursor-pointer"
                 title="Clear search"
                 aria-label="Clear search"
               >
@@ -277,19 +277,19 @@ export function AdminLearnersTable({
         </div>
 
         {/* Filter Controls Row */}
-        <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-border/70 text-xs">
-          <div className="inline-flex items-center gap-1.5 text-muted-fg font-medium mr-1">
+        <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-border text-xs">
+          <div className="inline-flex items-center gap-1.5 text-muted-foreground font-medium mr-1">
             <Filter size={14} />
             <span>Filter:</span>
           </div>
 
           {/* Role Filter */}
-          <div className="inline-flex rounded-lg border border-border bg-bg-subtle/50 p-0.5">
+          <div className="inline-flex rounded-lg border border-border bg-muted p-0.5">
             <button
               type="button"
               onClick={() => setRoleFilter("all")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
-                roleFilter === "all" ? "bg-card text-fg shadow-xs" : "text-muted-fg hover:text-fg"
+                roleFilter === "all" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               All Roles
@@ -298,7 +298,7 @@ export function AdminLearnersTable({
               type="button"
               onClick={() => setRoleFilter("learner")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
-                roleFilter === "learner" ? "bg-card text-fg shadow-xs" : "text-muted-fg hover:text-fg"
+                roleFilter === "learner" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Learners
@@ -307,7 +307,7 @@ export function AdminLearnersTable({
               type="button"
               onClick={() => setRoleFilter("admin")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
-                roleFilter === "admin" ? "bg-card text-fg shadow-xs" : "text-muted-fg hover:text-fg"
+                roleFilter === "admin" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Admins
@@ -315,12 +315,12 @@ export function AdminLearnersTable({
           </div>
 
           {/* Status Filter */}
-          <div className="inline-flex rounded-lg border border-border bg-bg-subtle/50 p-0.5">
+          <div className="inline-flex rounded-lg border border-border bg-muted p-0.5">
             <button
               type="button"
               onClick={() => setStatusFilter("all")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
-                statusFilter === "all" ? "bg-card text-fg shadow-xs" : "text-muted-fg hover:text-fg"
+                statusFilter === "all" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               All Status
@@ -329,7 +329,7 @@ export function AdminLearnersTable({
               type="button"
               onClick={() => setStatusFilter("active")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
-                statusFilter === "active" ? "bg-card text-fg shadow-xs" : "text-muted-fg hover:text-fg"
+                statusFilter === "active" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Active
@@ -338,7 +338,7 @@ export function AdminLearnersTable({
               type="button"
               onClick={() => setStatusFilter("banned")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
-                statusFilter === "banned" ? "bg-card text-fg shadow-xs" : "text-muted-fg hover:text-fg"
+                statusFilter === "banned" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Banned
@@ -346,14 +346,14 @@ export function AdminLearnersTable({
           </div>
 
           {/* Leaderboard Filter */}
-          <div className="inline-flex rounded-lg border border-border bg-bg-subtle/50 p-0.5">
+          <div className="inline-flex rounded-lg border border-border bg-muted p-0.5">
             <button
               type="button"
               onClick={() => setLeaderboardFilter("all")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
                 leaderboardFilter === "all"
-                  ? "bg-card text-fg shadow-xs"
-                  : "text-muted-fg hover:text-fg"
+                  ? "bg-card text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               All Board
@@ -363,8 +363,8 @@ export function AdminLearnersTable({
               onClick={() => setLeaderboardFilter("shown")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
                 leaderboardFilter === "shown"
-                  ? "bg-card text-good shadow-xs font-semibold"
-                  : "text-muted-fg hover:text-fg"
+                  ? "bg-card text-success-text shadow-xs font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Shown
@@ -374,8 +374,8 @@ export function AdminLearnersTable({
               onClick={() => setLeaderboardFilter("off")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
                 leaderboardFilter === "off"
-                  ? "bg-card text-warn shadow-xs font-semibold"
-                  : "text-muted-fg hover:text-fg"
+                  ? "bg-card text-warning-text shadow-xs font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               0 XP (Off)
@@ -385,8 +385,8 @@ export function AdminLearnersTable({
               onClick={() => setLeaderboardFilter("hidden")}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors cursor-pointer ${
                 leaderboardFilter === "hidden"
-                  ? "bg-card text-fg shadow-xs font-semibold"
-                  : "text-muted-fg hover:text-fg"
+                  ? "bg-card text-foreground shadow-xs font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Hidden
@@ -400,7 +400,7 @@ export function AdminLearnersTable({
               variant="ghost"
               size="sm"
               onClick={handleResetFilters}
-              className="cursor-pointer gap-1 text-xs text-muted-fg hover:text-fg h-7"
+              className="cursor-pointer gap-1 text-xs text-muted-foreground hover:text-foreground h-7"
             >
               <RotateCcw size={12} />
               Reset
@@ -413,7 +413,7 @@ export function AdminLearnersTable({
       {sortedUsers.length ? (
         <div className="mt-5 overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-bg-subtle text-xs text-muted-fg border-b border-border">
+            <thead className="bg-muted text-xs text-muted-foreground border-b border-border">
               <tr>
                 {/* 3. SL Column */}
                 <th className="px-2.5 py-3 font-medium w-12 text-center">SL</th>
@@ -442,14 +442,14 @@ export function AdminLearnersTable({
                 return (
                   <tr
                     key={row.id}
-                    className={`transition-colors hover:bg-primary/5 ${
+                    className={`transition-colors hover:bg-primary-subtle ${
                       /* 8. Zebra Striping (Alternate Row Highlight) */
-                      index % 2 === 1 ? "bg-bg-subtle/35 dark:bg-bg-subtle/20" : "bg-card"
+                      index % 2 === 1 ? "bg-muted" : "bg-card"
                     }`}
                     data-testid={`row-admin-user-${row.id}`}
                   >
                     {/* 3. SL cell */}
-                    <td className="px-2.5 py-3 text-center text-xs font-mono font-medium text-muted-fg">
+                    <td className="px-2.5 py-3 text-center text-xs font-mono font-medium text-muted-foreground">
                       {serial}
                     </td>
 
@@ -458,13 +458,13 @@ export function AdminLearnersTable({
                       <div className="flex flex-col gap-0.5 whitespace-nowrap">
                         <Link
                           href={`/admin/users/${row.id}`}
-                          className="font-medium text-fg hover:text-primary hover:underline transition-colors cursor-pointer whitespace-nowrap"
+                          className="font-medium text-foreground hover:text-primary-text hover:underline transition-colors cursor-pointer whitespace-nowrap"
                           data-testid={`link-admin-user-${row.id}`}
                         >
                           {row.name ?? "Learner"}
                         </Link>
                         <div
-                          className="inline-flex items-center text-xs text-muted-fg whitespace-nowrap"
+                          className="inline-flex items-center text-xs text-muted-foreground whitespace-nowrap"
                           data-testid={`text-admin-username-${row.id}`}
                         >
                           <UserHandle username={row.username} size="xs" />
@@ -473,8 +473,8 @@ export function AdminLearnersTable({
                     </td>
 
                     {/* Email */}
-                    <td className="px-3 py-3 text-muted-fg">
-                      <span className="font-sans text-xs text-fg/90">
+                    <td className="px-3 py-3 text-muted-foreground">
+                      <span className="font-sans text-xs text-foreground">
                         {isPlaceholderEmail(row.email)
                           ? (row.username ? `${row.username}@mahadi.net` : "No email")
                           : row.email}
@@ -501,10 +501,10 @@ export function AdminLearnersTable({
                     </td>
 
                     {/* Lessons */}
-                    <td className="px-2.5 py-3 text-muted-fg">{row.lessonsCompleted}</td>
+                    <td className="px-2.5 py-3 text-muted-foreground">{row.lessonsCompleted}</td>
 
                     {/* Accuracy */}
-                    <td className="px-2.5 py-3 text-muted-fg">{row.accuracy}%</td>
+                    <td className="px-2.5 py-3 text-muted-foreground">{row.accuracy}%</td>
 
                     {/* Leaderboard toggle */}
                     <td className="px-3 py-3 whitespace-nowrap">
@@ -517,7 +517,7 @@ export function AdminLearnersTable({
                     </td>
 
                     {/* Last seen: twoLine format (11:40 AM +6 \n Sep 3, 2026) */}
-                    <td className="px-3 py-3 text-xs text-muted-fg whitespace-nowrap">
+                    <td className="px-3 py-3 text-xs text-muted-foreground whitespace-nowrap">
                       <ClientDate stamp={row.lastSeenAt} twoLine />
                     </td>
 
@@ -538,8 +538,8 @@ export function AdminLearnersTable({
           </table>
         </div>
       ) : (
-        <div className="mt-5 rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-fg">
-          <p className="font-medium text-fg">No learners found</p>
+        <div className="mt-5 rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+          <p className="font-medium text-foreground">No learners found</p>
           <p className="mt-1 text-xs">
             {hasActiveFilters
               ? "No learners match your current search or filter combination."
@@ -561,7 +561,7 @@ export function AdminLearnersTable({
 
       {/* Pagination summary */}
       {totalPages > 1 ? (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-xs text-muted-fg">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-xs text-muted-foreground">
           <span>
             Page {currentPage} of {totalPages} ({totalLearners.toLocaleString()} learners total)
           </span>
@@ -569,7 +569,7 @@ export function AdminLearnersTable({
             {currentPage > 1 ? (
               <Link
                 href={`/admin/learners?page=${currentPage - 1}${search ? `&q=${encodeURIComponent(search)}` : ""}${sort.field ? `&sort=${sort.field}&order=${sort.order}` : ""}`}
-                className="rounded border border-border px-3 py-1 font-medium hover:bg-bg-subtle cursor-pointer transition-colors"
+                className="rounded border border-border px-3 py-1 font-medium hover:bg-muted cursor-pointer transition-colors"
               >
                 Previous
               </Link>
@@ -577,7 +577,7 @@ export function AdminLearnersTable({
             {currentPage < totalPages ? (
               <Link
                 href={`/admin/learners?page=${currentPage + 1}${search ? `&q=${encodeURIComponent(search)}` : ""}${sort.field ? `&sort=${sort.field}&order=${sort.order}` : ""}`}
-                className="rounded border border-border px-3 py-1 font-medium hover:bg-bg-subtle cursor-pointer transition-colors"
+                className="rounded border border-border px-3 py-1 font-medium hover:bg-muted cursor-pointer transition-colors"
               >
                 Next
               </Link>

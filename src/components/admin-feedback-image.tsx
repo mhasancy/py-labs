@@ -26,7 +26,7 @@ export function AdminFeedbackImage({
       <Button variant="ghost"
         type="button"
         onClick={() => setOpen(true)}
-        className="group relative block max-w-sm overflow-hidden rounded-lg border border-border bg-bg/80 p-1 transition-all hover:border-primary/50 hover:shadow-md text-left"
+        className="group relative block max-w-sm overflow-hidden rounded-lg border border-border bg-background p-1 transition-all hover:border-primary-border hover:shadow-md text-left"
         title="Click to view full screenshot"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -35,8 +35,8 @@ export function AdminFeedbackImage({
           alt={alt}
           className="max-h-40 w-full rounded object-contain transition-transform group-hover:scale-[1.02]"
         />
-        <div className="absolute inset-0 flex items-center justify-center bg-code-bg opacity-0 transition-opacity group-hover:opacity-100">
-          <span className="flex items-center gap-1.5 rounded-md bg-card/90 px-2.5 py-1 text-xs font-medium text-fg shadow">
+        <div className="absolute inset-0 flex items-center justify-center bg-muted opacity-0 transition-opacity group-hover:opacity-100">
+          <span className="flex items-center gap-1.5 rounded-md bg-card px-2.5 py-1 text-xs font-medium text-foreground shadow">
             <Maximize2 size={13} /> View full image
           </span>
         </div>
@@ -49,7 +49,7 @@ export function AdminFeedbackImage({
               Feedback Screenshot Preview
             </DialogTitle>
           </DialogHeader>
-          <div className="mt-3 flex items-center justify-center overflow-auto max-h-[78vh] rounded-lg bg-bg-subtle/30 p-2">
+          <div className="mt-3 flex items-center justify-center overflow-auto max-h-[78vh] rounded-lg bg-muted p-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={src}

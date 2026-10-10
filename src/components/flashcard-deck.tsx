@@ -153,11 +153,11 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
   return (
     <div className="space-y-5">
       {!signedIn ? (
-        <Card className="border-primary/30 bg-primary/5 p-4 text-sm text-muted-fg">
+        <Card className="border-primary-border bg-primary-subtle p-4 text-sm text-muted-foreground">
           Flashcards work without an account.{" "}
           <Link
             href="/signin"
-            className="font-medium text-primary underline underline-offset-2"
+            className="font-medium text-primary-text underline underline-offset-2"
           >
             Sign in
           </Link>{" "}
@@ -183,7 +183,7 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
           </Field>
           <div className="flex items-center gap-2">
             <Badge tone="primary">{deckTitle}</Badge>
-            <span className="text-sm tabular-nums text-muted-fg">
+            <span className="text-sm tabular-nums text-muted-foreground">
               {cardIndex + 1}/{cards.length}
             </span>
           </div>
@@ -194,18 +194,18 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
         {/* Offset layers behind the active card sell the "stack of cards" look. */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-6 -bottom-2.5 h-full rounded-3xl border border-border/50 bg-bg-subtle/70"
+          className="absolute inset-x-6 -bottom-2.5 h-full rounded-3xl border border-border-subtle bg-muted"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-x-3 -bottom-1.5 h-full rounded-3xl border border-border/70 bg-card/80"
+          className="absolute inset-x-3 -bottom-1.5 h-full rounded-3xl border border-border bg-card"
         />
 
         <div
           className={cn(
             "flashcard-surface group relative overflow-hidden rounded-3xl border bg-card p-5 shadow-[var(--shadow-card)] outline-none transition-all sm:p-8",
-            "cursor-pointer focus-visible:ring-2 focus-visible:ring-primary/30",
-            flipped ? "border-good/30" : "border-primary/25",
+            "cursor-pointer focus-visible:ring-2 focus-visible:ring-primary-border",
+            flipped ? "border-success-border" : "border-primary-border",
           )}
           tabIndex={0}
           onKeyDown={handleCardKeys}
@@ -218,8 +218,8 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
             className={cn(
               "absolute inset-x-0 top-0 h-1 transition-colors",
               flipped
-                ? "bg-gradient-to-r from-good/0 via-good/70 to-good/0"
-                : "bg-gradient-to-r from-primary/0 via-primary/70 to-primary/0",
+                ? "bg-gradient-to-r from-success-subtle via-success to-success-subtle"
+                : "bg-gradient-to-r from-primary-subtle via-primary to-primary-subtle",
             )}
           />
 
@@ -228,12 +228,12 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
               {flipped ? <Lightbulb size={13} /> : <HelpCircle size={13} />}
               {flipped ? "Answer" : "Question"}
             </Badge>
-            <span className="hidden items-center gap-1.5 text-xs text-muted-fg sm:inline-flex">
-              <kbd className="rounded-md border border-border/60 bg-bg-subtle px-1.5 py-0.5 font-mono text-2xs font-semibold text-fg">
+            <span className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:inline-flex">
+              <kbd className="rounded-md border border-border-subtle bg-muted px-1.5 py-0.5 font-mono text-2xs font-semibold text-foreground">
                 Space
               </kbd>
               or
-              <kbd className="rounded-md border border-border/60 bg-bg-subtle px-1.5 py-0.5 font-mono text-2xs font-semibold text-fg">
+              <kbd className="rounded-md border border-border-subtle bg-muted px-1.5 py-0.5 font-mono text-2xs font-semibold text-foreground">
                 Enter
               </kbd>
               to flip
@@ -247,29 +247,29 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
                 className="flashcard-face-in flex min-h-[15rem] flex-col justify-center sm:min-h-[17rem]"
                 data-testid="text-card-back"
               >
-                <p className="text-2xs font-bold tracking-[0.2em] text-good uppercase">
+                <p className="text-2xs font-bold tracking-[0.2em] text-success-text uppercase">
                   Correct answer
                 </p>
                 {currentBack?.status === "ready" ? (
                   <>
-                    <div className="mt-3 text-xl font-semibold break-words text-fg leading-relaxed sm:text-2xl">
+                    <div className="mt-3 text-xl font-semibold break-words text-foreground leading-relaxed sm:text-2xl">
                       <QuizText text={currentBack.answer} />
                     </div>
-                    <div className="mt-6 rounded-2xl border border-border/60 bg-bg-subtle/50 p-4">
-                      <p className="text-2xs font-bold tracking-[0.2em] text-muted-fg uppercase">
+                    <div className="mt-6 rounded-2xl border border-border-subtle bg-muted p-4">
+                      <p className="text-2xs font-bold tracking-[0.2em] text-muted-foreground uppercase">
                         Explanation
                       </p>
-                      <div className="mt-2 text-sm leading-relaxed text-muted-fg">
+                      <div className="mt-2 text-sm leading-relaxed text-muted-foreground">
                         <QuizText text={currentBack.explain} />
                       </div>
                     </div>
                   </>
                 ) : currentBack?.status === "error" ? (
-                  <p role="alert" className="mt-3 text-sm font-medium text-bad" data-testid="text-card-error">
+                  <p role="alert" className="mt-3 text-sm font-medium text-danger-text" data-testid="text-card-error">
                     {currentBack.message}
                   </p>
                 ) : (
-                  <p role="status" className="mt-3 text-sm text-muted-fg">
+                  <p role="status" className="mt-3 text-sm text-muted-foreground">
                     Loading answer…
                   </p>
                 )}
@@ -280,7 +280,7 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
                 className="flashcard-face-in flex min-h-[15rem] flex-col justify-center sm:min-h-[17rem]"
                 data-testid="text-card-front"
               >
-                <p className="text-center text-2xs font-bold tracking-[0.2em] text-primary uppercase">
+                <p className="text-center text-2xs font-bold tracking-[0.2em] text-primary-text uppercase">
                   Prompt
                 </p>
                 {/*
@@ -288,17 +288,17 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
                   <pre> code block — so QuizPrompt keeps the same trust boundary
                   while rendering each snippet as a numbered, highlighted block.
                 */}
-                <div className="mt-4 text-left text-xl font-semibold tracking-wide leading-relaxed text-fg sm:text-2xl">
+                <div className="mt-4 text-left text-xl font-semibold tracking-wide leading-relaxed text-foreground sm:text-2xl">
                   <QuizPrompt html={currentCard.q} />
                 </div>
-                <p className="mt-6 text-center text-xs text-muted-fg/80">
+                <p className="mt-6 text-center text-xs text-muted-foreground">
                   Click the card or press Space to reveal the answer
                 </p>
               </div>
             )}
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-5">
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-5">
             <Button
               type="button"
               variant="outline"

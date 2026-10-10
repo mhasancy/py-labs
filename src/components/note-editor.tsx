@@ -60,9 +60,9 @@ export function NoteEditor({
 
   if (!signedIn) {
     return (
-      <Card className="my-8 border-primary/30 bg-primary/5">
+      <Card className="my-8 border-primary-border bg-primary-subtle">
         <h2 className="text-lg font-semibold">Your notes</h2>
-        <p className="mt-2 text-sm text-muted-fg">
+        <p className="mt-2 text-sm text-muted-foreground">
           Sign in to keep private notes alongside this lesson.
         </p>
         <ButtonLink href="/signin" size="sm" className="mt-4">
@@ -79,15 +79,15 @@ export function NoteEditor({
       <div className="flex items-baseline justify-between gap-4">
         <div>
           <h2 className="text-lg font-semibold">Your notes</h2>
-          <p className="mt-1 text-sm text-muted-fg">
+          <p className="mt-1 text-sm text-muted-foreground">
             Keep the details you want to revisit in one place.
           </p>
         </div>
         <p
           className={
             status === "error"
-              ? "shrink-0 text-xs font-medium text-bad"
-              : "shrink-0 text-xs font-medium text-muted-fg"
+              ? "shrink-0 text-xs font-medium text-danger-text"
+              : "shrink-0 text-xs font-medium text-muted-foreground"
           }
           data-testid="text-note-status"
           role="status"
@@ -105,7 +105,7 @@ export function NoteEditor({
         rows={7}
         maxLength={8000}
         placeholder="Write a note about this lesson…"
-        className="mt-4 min-h-36 w-full resize-y rounded-lg border border-border bg-bg px-3 py-2.5 text-sm leading-relaxed outline-none placeholder:text-muted-fg/70 focus:border-primary focus:ring-2 focus:ring-primary/25"
+        className="mt-4 min-h-36 w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-sm leading-relaxed outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary-border"
         data-testid="input-note"
       />
     </section>

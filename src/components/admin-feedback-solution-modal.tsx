@@ -60,7 +60,7 @@ export function AdminFeedbackSolutionModal({
       <DialogTrigger asChild>
         <button
           type="button"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary transition-all hover:bg-primary/20 hover:border-primary/50"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-primary-border bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text transition-all hover:bg-primary-subtle hover:border-primary-border"
           title="Send solution notification to learner"
           data-testid={`btn-reply-feedback-${userId}`}
         >
@@ -71,29 +71,29 @@ export function AdminFeedbackSolutionModal({
 
       <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader className="space-y-1">
-          <div className="flex items-center gap-2 text-primary">
+          <div className="flex items-center gap-2 text-primary-text">
             <MessageSquare size={18} />
             <DialogTitle className="text-base font-semibold">
               Send Solution to Learner
             </DialogTitle>
           </div>
-          <DialogDescription className="text-xs text-muted-fg">
+          <DialogDescription className="text-xs text-muted-foreground">
             Dispatch an in-app notification directly to this learner with your resolution or instructions.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="rounded-lg bg-bg-subtle/90 border border-border/80 p-3 text-xs space-y-1">
-          <p className="font-semibold text-fg">
+        <div className="rounded-lg bg-muted border border-border p-3 text-xs space-y-1">
+          <p className="font-semibold text-foreground">
             Recipient: {userName ?? "Learner"} (@ {userUsername ?? `user${userId}`})
           </p>
-          <p className="text-muted-fg line-clamp-2">
+          <p className="text-muted-foreground line-clamp-2">
             <strong>Feedback:</strong> {feedbackMessage}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-fg">
+            <label className="text-xs font-semibold text-foreground">
               Solution Message (sent as in-app notification)
             </label>
             <textarea
@@ -102,19 +102,19 @@ export function AdminFeedbackSolutionModal({
               required
               placeholder="Explain the fix, resolution, or instructions for this learner..."
               defaultValue={`Hi ${userName?.split(" ")[0] ?? "there"},\n\nWe have resolved the issue you reported. Please try again, and feel free to let us know if you need any more help!`}
-              className="w-full rounded-lg border border-border bg-bg p-3 text-sm text-fg placeholder:text-muted-fg/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-lg border border-border bg-background p-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
 
           {error && (
-            <div className="flex items-center gap-1.5 rounded-lg border border-bad/30 bg-bad/10 p-2.5 text-xs text-bad">
+            <div className="flex items-center gap-1.5 rounded-lg border border-danger-border bg-danger-subtle p-2.5 text-xs text-danger-text">
               <AlertCircle size={14} />
               <span>{error}</span>
             </div>
           )}
 
           {success && (
-            <div className="flex items-center gap-1.5 rounded-lg border border-good/30 bg-good/10 p-2.5 text-xs text-good">
+            <div className="flex items-center gap-1.5 rounded-lg border border-success-border bg-success-subtle p-2.5 text-xs text-success-text">
               <CheckCircle2 size={14} />
               <span>Solution notification sent to learner!</span>
             </div>

@@ -58,9 +58,9 @@ export default async function CertificatePage() {
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <div>
                   <h2 className="flex items-center gap-2 text-lg font-semibold">
-                    <BookOpen size={18} className="text-primary" /> Complete every lesson
+                    <BookOpen size={18} className="text-primary-text" /> Complete every lesson
                   </h2>
-                  <p className="mt-1 text-sm text-muted-fg">
+                  <p className="mt-1 text-sm text-muted-foreground">
                     {LESSONS.length - lessonsCompleted} lesson
                     {LESSONS.length - lessonsCompleted === 1
                       ? " remains"
@@ -77,7 +77,7 @@ export default async function CertificatePage() {
                 label="Lessons completed"
                 className="mt-4"
               />
-              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border/60 pt-4">
+              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border-subtle pt-4">
                 <ButtonLink
                   href={nextIncompleteLesson ? `/lesson/${nextIncompleteLesson.id}` : "/course"}
                   size="sm"
@@ -97,9 +97,9 @@ export default async function CertificatePage() {
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <div>
                   <h2 className="flex items-center gap-2 text-lg font-semibold">
-                    <GraduationCap size={18} className="text-primary" /> Score 80% on the final exam
+                    <GraduationCap size={18} className="text-primary-text" /> Score 80% on the final exam
                   </h2>
-                  <p className="mt-1 text-sm text-muted-fg">
+                  <p className="mt-1 text-sm text-muted-foreground">
                     {finalExam
                       ? `Your best score is ${finalExam.best}/${finalExam.total} (${finalScore}%). You need 80% to pass.`
                       : "Take the 30-question final exam covering all six modules to certify your skills."}
@@ -114,7 +114,7 @@ export default async function CertificatePage() {
                 label="Final exam score"
                 className="mt-4"
               />
-              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border/60 pt-4">
+              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border-subtle pt-4">
                 <ButtonLink href="/exam/final" size="sm" data-testid="button-take-final-exam">
                   {finalExam ? "Retake final exam" : "Take final exam"}
                   <ArrowRight size={14} className="ml-1.5" />
@@ -141,38 +141,38 @@ export default async function CertificatePage() {
       <section
         id="certificate"
         data-testid="certificate"
-        className="certificate rounded-2xl border-2 border-primary/35 bg-card p-6 shadow-[var(--shadow-card)] sm:p-10"
+        className="certificate rounded-2xl border-2 border-primary-border bg-card p-6 shadow-[var(--shadow-card)] sm:p-10"
       >
-        <div className="flex items-start justify-between gap-5 text-primary">
+        <div className="flex items-start justify-between gap-5 text-primary-text">
           <Logo size={54} />
           <Award size={36} aria-hidden="true" />
         </div>
         <div className="mt-10 border-y border-border py-8 text-center sm:py-12">
-          <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">
+          <p className="text-xs font-semibold tracking-[0.18em] text-primary-text uppercase">
             Certificate of completion
           </p>
-          <p className="mt-6 text-sm text-muted-fg">This certifies that</p>
+          <p className="mt-6 text-sm text-muted-foreground">This certifies that</p>
           <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
             {issuance.recipient_name}
           </h2>
-          <p className="mt-7 text-sm text-muted-fg">has completed</p>
+          <p className="mt-7 text-sm text-muted-foreground">has completed</p>
           <p className="mt-2 text-xl font-semibold">
             PyLabs | Python from scratch
           </p>
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-muted-fg">
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground">
             The course lessons were completed and the server-scored final exam
             was passed with a score of at least 80%.
           </p>
         </div>
         <div className="mt-7 grid gap-5 text-sm sm:grid-cols-3">
           <div>
-            <p className="text-xs font-medium tracking-wide text-muted-fg uppercase">
+            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
               Issue date
             </p>
             <p className="mt-1 font-medium">{formatDate(completionAt)}</p>
           </div>
           <div>
-            <p className="text-xs font-medium tracking-wide text-muted-fg uppercase">
+            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
               Assessment standard
             </p>
             <p className="mt-1 font-medium tabular-nums">
@@ -180,7 +180,7 @@ export default async function CertificatePage() {
             </p>
           </div>
           <div>
-            <p className="text-xs font-medium tracking-wide text-muted-fg uppercase">
+            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
               Verification ID
             </p>
             <p className="mt-1 break-all font-mono text-xs font-medium">
@@ -189,7 +189,7 @@ export default async function CertificatePage() {
           </div>
         </div>
         <p className="mt-5 text-sm"><a className="underline" href={`/certificate/verify/${verificationId}`}>Verify this certificate</a>. Completion is based on lesson participation and a server-scored, unproctored final exam.</p>
-        <div className="mt-9 flex items-center gap-2 border-t border-border pt-5 text-sm text-good">
+        <div className="mt-9 flex items-center gap-2 border-t border-border pt-5 text-sm text-success-text">
           <CheckCircle2 size={17} /> Server-scored course completion
         </div>
       </section>

@@ -94,29 +94,29 @@ export default async function ReviewPage() {
 
       <Card className="p-5 sm:p-6">
         <div className="flex items-start gap-3">
-          <div className="rounded-lg bg-accent p-2 text-primary">
+          <div className="rounded-lg bg-accent p-2 text-primary-text">
             <Clock3 size={18} />
           </div>
           <div className="min-w-0">
             <Badge tone="primary">How the schedule works</Badge>
             <h2 className="mt-3 text-xl font-semibold">A small box ladder</h2>
-            <p className="mt-2 text-sm text-muted-fg">
+            <p className="mt-2 text-sm text-muted-foreground">
               Missed questions start again at {intervalLabel(0)}. Each correct
               recall advances one box, widening the wait from {intervals}; an
               incorrect answer returns it to the first box.
             </p>
-            <p className="mt-3 text-sm text-muted-fg">
+            <p className="mt-3 text-sm text-muted-foreground">
               The schedule follows evidence that spreading practice supports
               lasting retention. Read{" "}
               <a
-                className="font-medium text-primary underline underline-offset-2"
+                className="font-medium text-primary-text underline underline-offset-2"
                 href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6760123/"
               >
                 Latimier et al.
               </a>{" "}
               on spacing schedules and{" "}
               <a
-                className="font-medium text-primary underline underline-offset-2"
+                className="font-medium text-primary-text underline underline-offset-2"
                 href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3983480/"
               >
                 Pastötter &amp; Bäuml
@@ -126,18 +126,18 @@ export default async function ReviewPage() {
           </div>
         </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-lg bg-bg-subtle p-3">
-            <BookOpenCheck size={17} className="text-primary" />
+          <div className="rounded-lg bg-muted p-3">
+            <BookOpenCheck size={17} className="text-primary-text" />
             <p className="mt-2 text-sm font-medium">Recall, not rereading</p>
           </div>
-          <div className="rounded-lg bg-bg-subtle p-3">
-            <Layers3 size={17} className="text-primary" />
+          <div className="rounded-lg bg-muted p-3">
+            <Layers3 size={17} className="text-primary-text" />
             <p className="mt-2 text-sm font-medium">
               One predictable box at a time
             </p>
           </div>
-          <div className="rounded-lg bg-bg-subtle p-3">
-            <Trophy size={17} className="text-primary" />
+          <div className="rounded-lg bg-muted p-3">
+            <Trophy size={17} className="text-primary-text" />
             <p className="mt-2 text-sm font-medium">Long waits mark mastery</p>
           </div>
         </div>

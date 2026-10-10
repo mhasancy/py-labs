@@ -85,7 +85,7 @@ export function CodeRain({ className = "" }: { className?: string }) {
 
     // Colours come from the theme palette, read per frame so a flavour switch applies live.
     const rootStyle = getComputedStyle(document.documentElement);
-    const palette = (name: string) => rootStyle.getPropertyValue(`--ctp-${name}`).trim();
+    const palette = (name: string) => rootStyle.getPropertyValue(`--${name}`).trim();
 
     let lastTime = 0;
     const fps = 18;
@@ -98,12 +98,12 @@ export function CodeRain({ className = "" }: { className?: string }) {
       if (delta < interval) return;
       lastTime = currentTime - (delta % interval);
 
-      const green = palette("green");
-      const cyan = palette("sapphire");
+      const green = palette("success");
+      const cyan = palette("primary");
 
       // Translucent fade over previous frame
       ctx.globalAlpha = 0.18;
-      ctx.fillStyle = palette("base");
+      ctx.fillStyle = palette("background");
       ctx.fillRect(0, 0, width, height);
       ctx.globalAlpha = 1;
 

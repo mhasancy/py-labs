@@ -9,31 +9,31 @@ export default async function VerifyPage({params}:{params:Promise<{id:string}>})
         <PageHeader
           title={result.valid ? "Certificate verified" : "Certificate is not valid"}
         />
-        <Card className="space-y-4 p-6 sm:p-8 glass-card border border-primary/20">
+        <Card className="space-y-4 p-6 sm:p-8 glass-card border border-primary-border">
           {"courseName" in result ? (
             <div className="space-y-3 text-sm">
               <p>
-                <strong className="text-fg">Recipient:</strong>{" "}
-                <span className="text-muted-fg">{result.recipientName}</span>
+                <strong className="text-foreground">Recipient:</strong>{" "}
+                <span className="text-muted-foreground">{result.recipientName}</span>
               </p>
               <p>
-                <strong className="text-fg">Course:</strong>{" "}
-                <span className="text-muted-fg">{result.courseName}</span>
+                <strong className="text-foreground">Course:</strong>{" "}
+                <span className="text-muted-foreground">{result.courseName}</span>
               </p>
               <p>
-                <strong className="text-fg">Issued:</strong>{" "}
-                <span className="text-muted-fg">
+                <strong className="text-foreground">Issued:</strong>{" "}
+                <span className="text-muted-foreground">
                   {new Date(result.issuedAt).toISOString().slice(0, 10)}
                 </span>
               </p>
-              <p className="pt-2 border-t border-border/70 text-xs text-muted-fg leading-relaxed">
+              <p className="pt-2 border-t border-border text-xs text-muted-foreground leading-relaxed">
                 {result.revoked
                   ? "This certificate has been revoked."
                   : "This record confirms course completion and an 80% server-scored final exam. It is not a proctored identity or skills qualification."}
               </p>
             </div>
           ) : (
-            <p className="text-sm text-bad font-medium">No matching valid issuance record was found.</p>
+            <p className="text-sm text-danger-text font-medium">No matching valid issuance record was found.</p>
           )}
           <ButtonLink href="/certificate/verify" variant="outline" className="w-full sm:w-auto">
             Check another certificate

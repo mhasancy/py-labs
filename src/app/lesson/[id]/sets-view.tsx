@@ -35,7 +35,7 @@ import lessonData from "../../../../content/lessons/sets.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "01 / Foundations" },
@@ -142,18 +142,18 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
   return (
     <div className="space-y-12 pb-16">
       {/* 1. Header Hero with Stats */}
-      <section className="relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-card via-card/90 to-ctp-teal/5 p-6 sm:p-8 lg:p-10 shadow-sm">
+      <section className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-card via-card to-success-subtle p-6 sm:p-8 lg:p-10 shadow-sm">
         <div className="relative z-10 space-y-6">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-ctp-teal/30 bg-ctp-teal/10 px-3 py-1 text-xs font-semibold text-ctp-teal">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-subtle px-3 py-1 text-xs font-semibold text-success-text">
               <Filter className="h-3.5 w-3.5" />
               Module 04 &bull; Lesson 04
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-border bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary-text">
               <Zap className="h-3.5 w-3.5" />
               PySetObject Open-Addressing Hash Engine
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-ctp-green/30 bg-ctp-green/10 px-3 py-1 text-xs font-semibold text-ctp-green">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-subtle px-3 py-1 text-xs font-semibold text-success-text">
               <CheckCircle2 className="h-3.5 w-3.5" />
               O(1) Deduplication &amp; Membership
             </span>
@@ -172,9 +172,9 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
 
           {/* Quick Stats Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2">
-            <div className="rounded-2xl border border-border/60 bg-background/60 p-4 backdrop-blur-sm">
+            <div className="rounded-2xl border border-border-subtle bg-background p-4 backdrop-blur-sm">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <Clock className="h-4 w-4 text-primary" />
+                <Clock className="h-4 w-4 text-primary-text" />
                 Est. Duration
               </div>
               <p className="mt-2 text-2xl font-bold text-foreground">
@@ -183,8 +183,8 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
               <p className="text-xs text-muted-foreground mt-0.5">Hash table deep dive</p>
             </div>
 
-            <div className="rounded-2xl border border-border/60 bg-background/60 p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ctp-teal">
+            <div className="rounded-2xl border border-border-subtle bg-background p-4 backdrop-blur-sm">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-success-text">
                 <Filter className="h-4 w-4" />
                 Deduplication
               </div>
@@ -192,8 +192,8 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
               <p className="text-xs text-muted-foreground mt-0.5">Hash + equality identity</p>
             </div>
 
-            <div className="rounded-2xl border border-border/60 bg-background/60 p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ctp-green">
+            <div className="rounded-2xl border border-border-subtle bg-background p-4 backdrop-blur-sm">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-success-text">
                 <Cpu className="h-4 w-4" />
                 Lookup Cost
               </div>
@@ -201,8 +201,8 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
               <p className="text-xs text-muted-foreground mt-0.5">Open-address hash lookup</p>
             </div>
 
-            <div className="rounded-2xl border border-border/60 bg-background/60 p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ctp-yellow">
+            <div className="rounded-2xl border border-border-subtle bg-background p-4 backdrop-blur-sm">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-warning-text">
                 <ListChecks className="h-4 w-4" />
                 Challenges
               </div>
@@ -214,9 +214,9 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Learning Objectives */}
-          <div className="rounded-2xl border border-border/70 bg-background/40 p-5 mt-4">
+          <div className="rounded-2xl border border-border bg-background p-5 mt-4">
             <h2 className="text-sm font-bold uppercase tracking-wider text-foreground flex items-center gap-2 mb-3">
-              <Sparkles className="h-4 w-4 text-ctp-teal" />
+              <Sparkles className="h-4 w-4 text-success-text" />
               What You Will Master
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -229,7 +229,7 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
                 "Deploy immutable frozenset keys for set nesting and Role-Based Access Control (RBAC) engines."
               ].map((obj: string, i: number) => (
                 <div key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-muted-foreground">
-                  <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-4 w-4 text-primary-text shrink-0 mt-0.5" />
                   <span>{obj}</span>
                 </div>
               ))}
@@ -239,12 +239,12 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
       </section>
 
       {/* 2. Sticky Sub-Nav with Scrollspy & Chevrons */}
-      <div className="sticky top-16 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 bg-background/90 backdrop-blur-md border-y border-border/60 py-2.5">
+      <div className="sticky top-16 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 bg-background backdrop-blur-md border-y border-border-subtle py-2.5">
         <div className="relative flex items-center max-w-7xl mx-auto">
           <button
             onClick={() => handleNavScroll("left")}
             aria-label="Scroll left"
-            className={`hidden sm:flex items-center justify-center p-1.5 rounded-lg border border-border/60 bg-card hover:bg-accent text-muted-foreground hover:text-foreground mr-2 shrink-0 ${focusRing}`}
+            className={`hidden sm:flex items-center justify-center p-1.5 rounded-lg border border-border-subtle bg-card hover:bg-accent text-muted-foreground hover:text-foreground mr-2 shrink-0 ${focusRing}`}
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -262,7 +262,7 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
                   className={`px-3 py-1.5 rounded-full font-medium whitespace-nowrap transition-colors shrink-0 ${focusRing} ${
                     isActive
                       ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground hover:bg-accent/60"
+                      : "text-muted-foreground hover:text-foreground hover:bg-accent"
                   }`}
                 >
                   {item.label}
@@ -274,7 +274,7 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
           <button
             onClick={() => handleNavScroll("right")}
             aria-label="Scroll right"
-            className={`hidden sm:flex items-center justify-center p-1.5 rounded-lg border border-border/60 bg-card hover:bg-accent text-muted-foreground hover:text-foreground ml-2 shrink-0 ${focusRing}`}
+            className={`hidden sm:flex items-center justify-center p-1.5 rounded-lg border border-border-subtle bg-card hover:bg-accent text-muted-foreground hover:text-foreground ml-2 shrink-0 ${focusRing}`}
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -283,8 +283,8 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 3. Section 01: Deep Foundations */}
       <section id="foundations" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Layers className="h-6 w-6 text-primary" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Layers className="h-6 w-6 text-primary-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             01 / Deep Architectural Foundations
           </h2>
@@ -302,8 +302,8 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
               bucket slot in memory. Duplicates cannot exist: inserting an element that already evaluates as equal
               (<code>hash(a) == hash(b)</code> and <code>a == b</code>) simply lands on the existing slot and is discarded.
             </p>
-            <div className="rounded-xl border border-ctp-teal/20 bg-ctp-teal/5 p-4 text-xs space-y-2">
-              <span className="font-semibold text-ctp-teal flex items-center gap-1.5">
+            <div className="rounded-xl border border-success-border bg-success-subtle p-4 text-xs space-y-2">
+              <span className="font-semibold text-success-text flex items-center gap-1.5">
                 <Filter className="h-4 w-4" />
                 The Core Mental Model: High-Speed Deduplication
               </span>
@@ -315,26 +315,26 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border/70 bg-card/60 p-5 space-y-3">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-ctp-green" />
+              <ShieldCheck className="h-4 w-4 text-success-text" />
               Set Invariants &amp; Rules
             </h3>
             <ul className="space-y-2.5 text-xs text-muted-foreground">
               <li className="flex items-start gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-ctp-green mt-1.5 shrink-0" />
+                <span className="h-1.5 w-1.5 rounded-full bg-success mt-1.5 shrink-0" />
                 <span><strong>Strict Uniqueness:</strong> Identical elements collapse into a single representation.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-ctp-green mt-1.5 shrink-0" />
+                <span className="h-1.5 w-1.5 rounded-full bg-success mt-1.5 shrink-0" />
                 <span><strong>Unordered Nature:</strong> Sets maintain no positional indexing (<code>s[0]</code> raises <code>TypeError</code>).</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-ctp-green mt-1.5 shrink-0" />
+                <span className="h-1.5 w-1.5 rounded-full bg-success mt-1.5 shrink-0" />
                 <span><strong>Hashability Required:</strong> Elements must implement <code>__hash__()</code> and <code>__eq__()</code>. Mutable lists/dicts cannot be members.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-ctp-green mt-1.5 shrink-0" />
+                <span className="h-1.5 w-1.5 rounded-full bg-success mt-1.5 shrink-0" />
                 <span><strong>Boolean Collisions:</strong> In Python, <code>True == 1</code> and <code>False == 0</code> with identical hashes, collapsing <code>&#123;1, True&#125;</code> to 1 item!</span>
               </li>
             </ul>
@@ -344,20 +344,20 @@ export function SetsView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 4. Section 02: Syntax Anatomy */}
       <section id="syntax-anatomy" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Terminal className="h-6 w-6 text-ctp-lavender" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Terminal className="h-6 w-6 text-info-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             02 / Syntax Anatomy &amp; Mathematical Operators
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-xl border border-border/70 bg-card p-5 space-y-3">
+          <div className="rounded-xl border border-border bg-card p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">Literal &amp; Constructor</span>
-              <span className="text-[10px] font-mono text-muted-foreground">Essential Forms</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-primary-text">Literal &amp; Constructor</span>
+              <span className="text-3xs font-mono text-muted-foreground">Essential Forms</span>
             </div>
-            <pre className="text-xs font-mono bg-muted/50 p-3 rounded-lg border border-border/50 text-foreground overflow-x-auto">
+            <pre className="text-xs font-mono bg-muted p-3 rounded-lg border border-border-subtle text-foreground overflow-x-auto">
 {`# 1. Non-empty literal syntax
 tags = {"cloud", "security", "docker"}
 
@@ -373,12 +373,12 @@ unique_ips = set(ips)  # {'1.1.1.1', '2.2.2.2'}`}
             </p>
           </div>
 
-          <div className="rounded-xl border border-border/70 bg-card p-5 space-y-3">
+          <div className="rounded-xl border border-border bg-card p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-ctp-teal">Mathematical Venn Operators</span>
-              <span className="text-[10px] font-mono text-muted-foreground">Algebraic Primitives</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-success-text">Mathematical Venn Operators</span>
+              <span className="text-3xs font-mono text-muted-foreground">Algebraic Primitives</span>
             </div>
-            <pre className="text-xs font-mono bg-muted/50 p-3 rounded-lg border border-border/50 text-foreground overflow-x-auto">
+            <pre className="text-xs font-mono bg-muted p-3 rounded-lg border border-border-subtle text-foreground overflow-x-auto">
 {`a = {1, 2, 3}
 b = {2, 3, 4}
 
@@ -396,14 +396,14 @@ symmetric = a ^ b      # {1, 4} (in either, not both)`}
 
       {/* 5. Section 03: Open-Address Execution Engine */}
       <section id="execution-architecture" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Cpu className="h-6 w-6 text-ctp-green" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Cpu className="h-6 w-6 text-success-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             03 / CPython Architecture: The PySetObject Open-Addressing Hash Table
           </h2>
         </div>
 
-        <div className="rounded-2xl border border-border/70 bg-card p-6 space-y-6">
+        <div className="rounded-2xl border border-border bg-card p-6 space-y-6">
           <div className="space-y-3">
             <h3 className="text-base font-bold text-foreground">
               How CPython Implements Sets: Hash Tables, Tombstones &amp; Load Factors
@@ -418,11 +418,11 @@ symmetric = a ^ b      # {1, 4} (in either, not both)`}
 
           {/* Architecture Comparison Diagram */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="rounded-xl border border-border/80 bg-background/80 p-4 space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-ctp-teal">
+            <div className="rounded-xl border border-border bg-background p-4 space-y-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-success-text">
                 CPython Set Table Allocation &amp; Resizing
               </span>
-              <pre className="text-xs font-mono bg-muted/40 p-3 rounded border border-border/60 text-foreground overflow-x-auto">
+              <pre className="text-xs font-mono bg-muted p-3 rounded border border-border-subtle text-foreground overflow-x-auto">
 {`1. Initial Allocation:
    Starts with 8 slots (PySet_MINSIZE).
 
@@ -436,11 +436,11 @@ symmetric = a ^ b      # {1, 4} (in either, not both)`}
               </pre>
             </div>
 
-            <div className="rounded-xl border border-ctp-yellow/30 bg-ctp-yellow/5 p-4 space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-ctp-yellow">
+            <div className="rounded-xl border border-warning-border bg-warning-subtle p-4 space-y-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-warning-text">
                 The Tombstone Sentinel Mechanism
               </span>
-              <pre className="text-xs font-mono bg-background/80 p-3 rounded border border-border/60 text-foreground overflow-x-auto">
+              <pre className="text-xs font-mono bg-background p-3 rounded border border-border-subtle text-foreground overflow-x-auto">
 {`When you delete an element with s.discard(elem):
 - CPython CANNOT mark the slot NULL/empty!
 - Doing so would break linear collision probe chains!
@@ -451,15 +451,15 @@ symmetric = a ^ b      # {1, 4} (in either, not both)`}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs pt-2">
-            <div className="p-3.5 rounded-xl border border-border/60 bg-muted/30">
+            <div className="p-3.5 rounded-xl border border-border-subtle bg-muted">
               <p className="font-semibold text-foreground mb-1">1. Hash Caching</p>
               <p className="text-muted-foreground">Each entry stores the 64-bit hash. Probing compares integers first before running expensive <code>__eq__()</code> checks.</p>
             </div>
-            <div className="p-3.5 rounded-xl border border-border/60 bg-muted/30">
+            <div className="p-3.5 rounded-xl border border-border-subtle bg-muted">
               <p className="font-semibold text-foreground mb-1">2. Identity Bypass</p>
               <p className="text-muted-foreground">Sets check pointer identity (<code>a is b</code>) before equality. This is why <code>float(&apos;nan&apos;)</code> deduplicates if pointing to identical references.</p>
             </div>
-            <div className="p-3.5 rounded-xl border border-border/60 bg-muted/30">
+            <div className="p-3.5 rounded-xl border border-border-subtle bg-muted">
               <p className="font-semibold text-foreground mb-1">3. frozenset Flags</p>
               <p className="text-muted-foreground"><code>frozenset</code> uses the exact same struct with mutating methods disabled and <code>Py_TPFLAGS_IMMUTABLE</code> enabled for dict key usage.</p>
             </div>
@@ -469,16 +469,16 @@ symmetric = a ^ b      # {1, 4} (in either, not both)`}
 
       {/* 6. Section 04: Syntax Matrix */}
       <section id="comparison-matrix" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Boxes className="h-6 w-6 text-ctp-yellow" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Boxes className="h-6 w-6 text-warning-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             04 / Syntax Matrix: Operators vs Named Methods
           </h2>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-border/70 bg-card shadow-sm">
+        <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-sm">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="border-b border-border/70 bg-muted/50 font-bold uppercase tracking-wider text-foreground">
+            <thead className="border-b border-border bg-muted font-bold uppercase tracking-wider text-foreground">
               <tr>
                 <th className="p-3.5 sm:p-4">Mathematical Operation</th>
                 <th className="p-3.5 sm:p-4">Operator (Sets Only)</th>
@@ -487,8 +487,8 @@ symmetric = a ^ b      # {1, 4} (in either, not both)`}
                 <th className="p-3.5 sm:p-4">Mathematical Meaning</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/60 text-muted-foreground">
-              <tr className="bg-primary/5">
+            <tbody className="divide-y divide-border-subtle text-muted-foreground">
+              <tr className="bg-primary-subtle">
                 <td className="p-3.5 sm:p-4 font-bold text-foreground">Union</td>
                 <td className="p-3.5 sm:p-4 font-mono"><code>s1 | s2</code></td>
                 <td className="p-3.5 sm:p-4 font-mono"><code>s1.union(it)</code></td>
@@ -537,15 +537,15 @@ symmetric = a ^ b      # {1, 4} (in either, not both)`}
 
       {/* 7. Section 05: Syntax Reference Sandbox */}
       <section id="syntax-reference" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Sliders className="h-6 w-6 text-primary" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Sliders className="h-6 w-6 text-primary-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             05 / Interactive Syntax Reference Sandbox
           </h2>
         </div>
 
         <div className="space-y-4">
-          <div className="flex flex-wrap gap-2 border-b border-border/60 pb-2">
+          <div className="flex flex-wrap gap-2 border-b border-border-subtle pb-2">
             {[
               { id: "creation", label: "1. Creation & Deduplication" },
               { id: "mutation", label: "2. add() vs discard()" },
@@ -559,7 +559,7 @@ symmetric = a ^ b      # {1, 4} (in either, not both)`}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${focusRing} ${
                   syntaxTab === tab.id
                     ? "bg-primary text-primary-foreground shadow-sm"
-                    : "bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground"
+                    : "bg-muted hover:bg-muted text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {tab.label}
@@ -567,7 +567,7 @@ symmetric = a ^ b      # {1, 4} (in either, not both)`}
             ))}
           </div>
 
-          <div className="rounded-2xl border border-border/70 bg-card p-5">
+          <div className="rounded-2xl border border-border bg-card p-5">
             {syntaxTab === "creation" && (
               <div className="space-y-3">
                 <h4 className="text-sm font-bold text-foreground">Set Creation &amp; In-Memory Deduplication</h4>
@@ -728,8 +728,8 @@ print("Resolved Policy:", role_policy[user_roles])`}
 
       {/* 8. Section 06: Tiered Walkthroughs */}
       <section id="walkthroughs" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Zap className="h-6 w-6 text-ctp-yellow" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Zap className="h-6 w-6 text-warning-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             06 / Tiered Walkthroughs: From Foundation to Mastery
           </h2>
@@ -741,16 +741,16 @@ print("Resolved Policy:", role_policy[user_roles])`}
             return (
               <div
                 key={idx}
-                className="rounded-2xl border border-border/70 bg-card p-6 space-y-4 shadow-sm"
+                className="rounded-2xl border border-border bg-card p-6 space-y-4 shadow-sm"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2">
                     {parsed.tier ? (
                       <span className={parsed.tier.className}>
                         {parsed.tier.label}
                       </span>
                     ) : (
-                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-primary-border">
                         Level {idx + 1}
                       </span>
                     )}
@@ -777,7 +777,7 @@ print("Resolved Policy:", role_policy[user_roles])`}
                 />
 
                 {ex.explanation && (
-                  <div className="rounded-xl border border-border/60 bg-muted/30 p-3.5 text-xs text-muted-foreground leading-relaxed">
+                  <div className="rounded-xl border border-border-subtle bg-muted p-3.5 text-xs text-muted-foreground leading-relaxed">
                     <strong className="text-foreground">Architectural Insight: </strong>
                     {ex.explanation}
                   </div>
@@ -790,8 +790,8 @@ print("Resolved Policy:", role_policy[user_roles])`}
 
       {/* 9. Section 07: Anti-Patterns & Common Pitfalls */}
       <section id="anti-patterns" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Bug className="h-6 w-6 text-ctp-red" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Bug className="h-6 w-6 text-danger-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             07 / Anti-Patterns &amp; Production Pitfalls
           </h2>
@@ -805,16 +805,16 @@ print("Resolved Policy:", role_policy[user_roles])`}
             return (
               <div
                 key={idx}
-                className="rounded-2xl border border-border/70 bg-card p-5 space-y-3.5 shadow-sm"
+                className="rounded-2xl border border-border bg-card p-5 space-y-3.5 shadow-sm"
               >
                 <div className="flex items-center gap-2">
                   <AlertTriangle
                     className={`h-4 w-4 shrink-0 ${
                       isBeginner
-                        ? "text-ctp-green"
+                        ? "text-success-text"
                         : isIntermediate
-                        ? "text-ctp-yellow"
-                        : "text-ctp-red"
+                        ? "text-warning-text"
+                        : "text-danger-text"
                     }`}
                   />
                   <h3 className="text-sm font-bold text-foreground">
@@ -823,24 +823,24 @@ print("Resolved Policy:", role_policy[user_roles])`}
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-ctp-red">
+                  <span className="text-2xs font-bold uppercase tracking-wider text-danger-text">
                     Defective Code Pattern
                   </span>
-                  <pre className="text-xs font-mono bg-ctp-red/5 text-ctp-red p-2.5 rounded-lg border border-ctp-red/20 overflow-x-auto">
+                  <pre className="text-xs font-mono bg-danger-subtle text-danger-text p-2.5 rounded-lg border border-danger-border overflow-x-auto">
                     {pf.bad_code || pf.buggy_code}
                   </pre>
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-ctp-green">
+                  <span className="text-2xs font-bold uppercase tracking-wider text-success-text">
                     Hardened Production Fix
                   </span>
-                  <pre className="text-xs font-mono bg-ctp-green/5 text-ctp-green p-2.5 rounded-lg border border-ctp-green/20 overflow-x-auto">
+                  <pre className="text-xs font-mono bg-success-subtle text-success-text p-2.5 rounded-lg border border-success-border overflow-x-auto">
                     {pf.good_code || pf.how_to_fix}
                   </pre>
                 </div>
 
-                <div className="rounded-lg bg-muted/40 p-2.5 text-xs text-muted-foreground">
+                <div className="rounded-lg bg-muted p-2.5 text-xs text-muted-foreground">
                   <strong className="text-foreground">Why It Happens: </strong>
                   {pf.explanation || pf.why_it_happens}
                 </div>
@@ -852,8 +852,8 @@ print("Resolved Policy:", role_policy[user_roles])`}
 
       {/* 10. Section 08: Real-World Systems */}
       <section id="real-world" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Server className="h-6 w-6 text-ctp-lavender" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Server className="h-6 w-6 text-info-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             08 / Production Systems &amp; Industry Architecture
           </h2>
@@ -863,10 +863,10 @@ print("Resolved Policy:", role_policy[user_roles])`}
           {realWorld.map((rw: any, idx: number) => (
             <div
               key={idx}
-              className="rounded-2xl border border-border/70 bg-card p-5 space-y-3.5 shadow-sm flex flex-col justify-between"
+              className="rounded-2xl border border-border bg-card p-5 space-y-3.5 shadow-sm flex flex-col justify-between"
             >
               <div className="space-y-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                <span className="text-3xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-primary-border">
                   {rw.industry || "Cloud Systems"}
                 </span>
                 <h3 className="text-sm font-bold text-foreground">{rw.title}</h3>
@@ -877,11 +877,11 @@ print("Resolved Policy:", role_policy[user_roles])`}
 
               {rw.code && (
                 <div className="space-y-2 pt-2">
-                  <pre className="text-xs font-mono bg-muted/60 p-2.5 rounded-lg border border-border/60 text-foreground overflow-x-auto">
+                  <pre className="text-xs font-mono bg-muted p-2.5 rounded-lg border border-border-subtle text-foreground overflow-x-auto">
                     {rw.code}
                   </pre>
                   {rw.explanation && (
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-2xs text-muted-foreground">
                       {rw.explanation}
                     </p>
                   )}
@@ -894,14 +894,14 @@ print("Resolved Policy:", role_policy[user_roles])`}
 
       {/* 11. Section 09: Industry Case Study */}
       <section id="case-study" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Database className="h-6 w-6 text-primary" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Database className="h-6 w-6 text-primary-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             09 / Engineering Case Study: High-Speed RBAC Authorization Gate
           </h2>
         </div>
 
-        <div className="rounded-2xl border border-border/70 bg-card p-6 space-y-6">
+        <div className="rounded-2xl border border-border bg-card p-6 space-y-6">
           <div className="space-y-3">
             <h3 className="text-lg font-bold text-foreground">
               Architecture Analysis: Role-Based Access Control via Set Subset Algebra
@@ -914,9 +914,9 @@ print("Resolved Policy:", role_policy[user_roles])`}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div className="p-4 rounded-xl border border-border/60 bg-muted/30 space-y-2">
+            <div className="p-4 rounded-xl border border-border-subtle bg-muted space-y-2">
               <h4 className="font-bold text-foreground flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-ctp-green" />
+                <ShieldCheck className="h-4 w-4 text-success-text" />
                 1. O(K) Multi-Permission Verification
               </h4>
               <p className="text-muted-foreground">
@@ -926,9 +926,9 @@ print("Resolved Policy:", role_policy[user_roles])`}
               </p>
             </div>
 
-            <div className="p-4 rounded-xl border border-border/60 bg-muted/30 space-y-2">
+            <div className="p-4 rounded-xl border border-border-subtle bg-muted space-y-2">
               <h4 className="font-bold text-foreground flex items-center gap-1.5">
-                <Zap className="h-4 w-4 text-ctp-yellow" />
+                <Zap className="h-4 w-4 text-warning-text" />
                 2. Instant Denial with Intersection
               </h4>
               <p className="text-muted-foreground">
@@ -942,8 +942,8 @@ print("Resolved Policy:", role_policy[user_roles])`}
 
       {/* 12. Section 10: Guided Exercises */}
       <section id="guided-exercises" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Terminal className="h-6 w-6 text-primary" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Terminal className="h-6 w-6 text-primary-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             10 / Guided Labs: Hands-On Implementation
           </h2>
@@ -955,11 +955,11 @@ print("Resolved Policy:", role_policy[user_roles])`}
             return (
               <div
                 key={ex.id || idx}
-                className="rounded-2xl border border-border/70 bg-card p-6 space-y-4 shadow-sm"
+                className="rounded-2xl border border-border bg-card p-6 space-y-4 shadow-sm"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-primary-border">
                       Lab {idx + 1}
                     </span>
                     <h3 className="text-base font-bold text-foreground">{ex.title}</h3>
@@ -975,8 +975,8 @@ print("Resolved Policy:", role_policy[user_roles])`}
 
                 {/* Hints */}
                 {ex.hint && (
-                  <div className="rounded-xl border border-ctp-yellow/20 bg-ctp-yellow/5 p-4 space-y-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-ctp-yellow flex items-center gap-1.5">
+                  <div className="rounded-xl border border-warning-border bg-warning-subtle p-4 space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-warning-text flex items-center gap-1.5">
                       <Lightbulb className="h-3.5 w-3.5" />
                       Implementation Hint
                     </span>
@@ -997,7 +997,7 @@ print("Resolved Policy:", role_policy[user_roles])`}
 
                 {/* Test Verification */}
                 {ex.tests && (
-                  <div className="rounded-xl border border-border/60 bg-muted/20 p-4 space-y-2">
+                  <div className="rounded-xl border border-border-subtle bg-muted p-4 space-y-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       Verification Test Cases
                     </span>
@@ -1011,7 +1011,7 @@ print("Resolved Policy:", role_policy[user_roles])`}
                 <div className="pt-2">
                   <button
                     onClick={() => toggleSolution(ex.id)}
-                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border/70 bg-card hover:bg-accent text-xs font-semibold text-foreground transition-colors ${focusRing}`}
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-accent text-xs font-semibold text-foreground transition-colors ${focusRing}`}
                   >
                     {isRevealed ? (
                       <>
@@ -1028,7 +1028,7 @@ print("Resolved Policy:", role_policy[user_roles])`}
 
                   {isRevealed && (
                     <div className="mt-3 space-y-2">
-                      <span className="text-xs font-semibold text-ctp-green">
+                      <span className="text-xs font-semibold text-success-text">
                         Production Reference Implementation
                       </span>
                       <CodeCard
@@ -1048,17 +1048,17 @@ print("Resolved Policy:", role_policy[user_roles])`}
 
       {/* 13. Section 11: Practice Tasks */}
       <section id="practice-tasks" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <ListChecks className="h-6 w-6 text-ctp-lavender" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <ListChecks className="h-6 w-6 text-info-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             11 / Independent Practice Tasks
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="rounded-2xl border border-border/70 bg-card p-5 space-y-3 shadow-sm flex flex-col justify-between">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-3 shadow-sm flex flex-col justify-between">
             <div className="space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-ctp-green/10 text-ctp-green border border-ctp-green/20">
+              <span className="text-3xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-success-subtle text-success-text border border-success-border">
                 Task 1 &bull; Easy
               </span>
               <h3 className="text-sm font-bold text-foreground">Universal Tag Extractor</h3>
@@ -1067,14 +1067,14 @@ print("Resolved Policy:", role_policy[user_roles])`}
                 the set of tags shared across every article in the collection. Return an empty set if input is empty.
               </p>
             </div>
-            <div className="text-[11px] text-muted-foreground font-mono bg-muted/40 p-2.5 rounded-lg border border-border/50">
+            <div className="text-2xs text-muted-foreground font-mono bg-muted p-2.5 rounded-lg border border-border-subtle">
               Target: In-place intersection_update
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border/70 bg-card p-5 space-y-3 shadow-sm flex flex-col justify-between">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-3 shadow-sm flex flex-col justify-between">
             <div className="space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-ctp-yellow/10 text-ctp-yellow border border-ctp-yellow/20">
+              <span className="text-3xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-warning-subtle text-warning-text border border-warning-border">
                 Task 2 &bull; Medium
               </span>
               <h3 className="text-sm font-bold text-foreground">Schema Field Verifier</h3>
@@ -1083,14 +1083,14 @@ print("Resolved Policy:", role_policy[user_roles])`}
                 Return missing required fields and unexpected forbidden fields in a single pass.
               </p>
             </div>
-            <div className="text-[11px] text-muted-foreground font-mono bg-muted/40 p-2.5 rounded-lg border border-border/50">
+            <div className="text-2xs text-muted-foreground font-mono bg-muted p-2.5 rounded-lg border border-border-subtle">
               Target: Set difference algebra (req - keys)
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border/70 bg-card p-5 space-y-3 shadow-sm flex flex-col justify-between">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-3 shadow-sm flex flex-col justify-between">
             <div className="space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-ctp-red/10 text-ctp-red border border-ctp-red/20">
+              <span className="text-3xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-danger-subtle text-danger-text border border-danger-border">
                 Task 3 &bull; Hard
               </span>
               <h3 className="text-sm font-bold text-foreground">Graph Cycle Detector</h3>
@@ -1099,7 +1099,7 @@ print("Resolved Policy:", role_policy[user_roles])`}
                 preventing recursive infinite loops in dependency resolution trees.
               </p>
             </div>
-            <div className="text-[11px] text-muted-foreground font-mono bg-muted/40 p-2.5 rounded-lg border border-border/50">
+            <div className="text-2xs text-muted-foreground font-mono bg-muted p-2.5 rounded-lg border border-border-subtle">
               Target: Visited set O(1) containment
             </div>
           </div>
@@ -1108,32 +1108,32 @@ print("Resolved Policy:", role_policy[user_roles])`}
 
       {/* 14. Section 12: Key Takeaways & Cheat Sheet */}
       <section id="takeaways-glossary" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <FileText className="h-6 w-6 text-primary" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <FileText className="h-6 w-6 text-primary-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             12 / Key Takeaways &amp; Quick Cheat Sheet
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="rounded-2xl border border-border/70 bg-card p-5 space-y-3">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-ctp-green" />
+              <CheckCircle2 className="h-4 w-4 text-success-text" />
               Core Invariants &amp; Rules
             </h3>
             <ul className="space-y-2 text-xs text-muted-foreground">
               {((lessonData as any).key_takeaways || (lessonData as any).keyTakeaways || []).map((point: string, pIdx: number) => (
                 <li key={pIdx} className="flex items-start gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-ctp-green mt-1.5 shrink-0" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-success mt-1.5 shrink-0" />
                   <span>{point}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-border/70 bg-card p-5 space-y-3">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-              <Hash className="h-4 w-4 text-primary" />
+              <Hash className="h-4 w-4 text-primary-text" />
               Cheat Sheet Reference
             </h3>
             <div className="space-y-1.5 font-mono text-xs text-muted-foreground">
@@ -1149,7 +1149,7 @@ print("Resolved Policy:", role_policy[user_roles])`}
                 "s1 <= s2 — Subset test (every item in s1 exists in s2).",
                 "frozenset(it) — Immutable hashable set for dict keys."
               ].map((cs: string, cIdx: number) => (
-                <div key={cIdx} className="p-2 rounded bg-muted/30 border border-border/40">
+                <div key={cIdx} className="p-2 rounded bg-muted border border-border-subtle">
                   {cs}
                 </div>
               ))}
@@ -1160,9 +1160,9 @@ print("Resolved Policy:", role_policy[user_roles])`}
 
       {/* 15. Section 13: Quiz Booster */}
       <section id="quiz-booster" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center justify-between border-b border-border/70 pb-3">
+        <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2.5">
-            <ListChecks className="h-6 w-6 text-ctp-lavender" />
+            <ListChecks className="h-6 w-6 text-info-text" />
             <h2 className="text-2xl font-bold tracking-tight text-foreground">
               13 / Interactive Quiz Assessment ({additionalQuizzes.length} Questions)
             </h2>
@@ -1184,9 +1184,9 @@ print("Resolved Policy:", role_policy[user_roles])`}
                 className={`rounded-2xl border p-5 sm:p-6 space-y-4 transition-colors ${
                   isSubmitted
                     ? isCorrect
-                      ? "border-ctp-green/40 bg-ctp-green/5"
-                      : "border-ctp-red/40 bg-ctp-red/5"
-                    : "border-border/70 bg-card"
+                      ? "border-success-border bg-success-subtle"
+                      : "border-danger-border bg-danger-subtle"
+                    : "border-border bg-card"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -1207,18 +1207,18 @@ print("Resolved Policy:", role_policy[user_roles])`}
                   {qItem.options.map((opt: string, optIdx: number) => {
                     const isSelected = selectedOpt === optIdx;
                     let optStyle =
-                      "border-border/60 hover:border-primary/50 hover:bg-accent/40 text-foreground";
+                      "border-border-subtle hover:border-primary-border hover:bg-accent text-foreground";
 
                     if (isSubmitted) {
                       if (optIdx === qItem.answer) {
-                        optStyle = "border-ctp-green bg-ctp-green/10 text-ctp-green font-semibold";
+                        optStyle = "border-success bg-success-subtle text-success-text font-semibold";
                       } else if (isSelected) {
-                        optStyle = "border-ctp-red bg-ctp-red/10 text-ctp-red font-semibold";
+                        optStyle = "border-danger bg-danger-subtle text-danger-text font-semibold";
                       } else {
-                        optStyle = "border-border/40 opacity-50 text-muted-foreground";
+                        optStyle = "border-border-subtle opacity-50 text-muted-foreground";
                       }
                     } else if (isSelected) {
-                      optStyle = "border-primary bg-primary/10 text-primary font-semibold";
+                      optStyle = "border-primary bg-primary-subtle text-primary-text font-semibold";
                     }
 
                     return (
@@ -1255,8 +1255,8 @@ print("Resolved Policy:", role_policy[user_roles])`}
                       <span
                         className={`text-xs font-bold flex items-center gap-1.5 ${
                           isCorrect
-                            ? "text-ctp-green"
-                            : "text-ctp-red"
+                            ? "text-success-text"
+                            : "text-danger-text"
                         }`}
                       >
                         {isCorrect ? (
@@ -1280,7 +1280,7 @@ print("Resolved Policy:", role_policy[user_roles])`}
                 </div>
 
                 {isSubmitted && qItem.explain && (
-                  <div className="rounded-xl border border-border/60 bg-muted/40 p-3 text-xs text-muted-foreground leading-relaxed">
+                  <div className="rounded-xl border border-border-subtle bg-muted p-3 text-xs text-muted-foreground leading-relaxed">
                     <strong className="text-foreground">Explanation: </strong>
                     {qItem.explain}
                   </div>
@@ -1293,8 +1293,8 @@ print("Resolved Policy:", role_policy[user_roles])`}
 
       {/* 16. Section 14: Study Guide & FAQ */}
       <section id="faq-reference" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2.5 border-b border-border/70 pb-3">
-          <Lightbulb className="h-6 w-6 text-ctp-yellow" />
+        <div className="flex items-center gap-2.5 border-b border-border pb-3">
+          <Lightbulb className="h-6 w-6 text-warning-text" />
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             14 / Study Guide &amp; Technical FAQ
           </h2>
@@ -1321,10 +1321,10 @@ print("Resolved Policy:", role_policy[user_roles])`}
           ].map((faqItem: any, fIdx: number) => (
             <div
               key={fIdx}
-              className="rounded-2xl border border-border/70 bg-card p-5 space-y-2.5 shadow-sm"
+              className="rounded-2xl border border-border bg-card p-5 space-y-2.5 shadow-sm"
             >
               <h3 className="text-sm font-bold text-foreground flex items-start gap-2">
-                <span className="text-ctp-teal font-mono font-bold">Q{fIdx + 1}:</span>
+                <span className="text-success-text font-mono font-bold">Q{fIdx + 1}:</span>
                 <span>{faqItem.question}</span>
               </h3>
               <p className="text-xs text-muted-foreground leading-relaxed pl-6">
@@ -1336,11 +1336,11 @@ print("Resolved Policy:", role_policy[user_roles])`}
       </section>
 
       {/* 17. Lesson Completion & Navigation Footer */}
-      <section className="pt-8 border-t border-border/70">
+      <section className="pt-8 border-t border-border">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <Link
             href="/lesson/dict-methods"
-            className={`inline-flex items-center gap-2 px-5 py-3 rounded-2xl border border-border/70 bg-card hover:bg-accent text-sm font-semibold text-foreground transition-all shadow-sm ${focusRing}`}
+            className={`inline-flex items-center gap-2 px-5 py-3 rounded-2xl border border-border bg-card hover:bg-accent text-sm font-semibold text-foreground transition-all shadow-sm ${focusRing}`}
           >
             <ChevronLeft className="h-4 w-4" />
             Previous: Dictionary Methods &amp; Merging

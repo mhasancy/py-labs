@@ -21,11 +21,11 @@ export default async function AdminActivityPage() {
     return (
       <div className="mx-auto max-w-xl">
         <Card className="p-6 text-center">
-          <ShieldAlert size={30} className="mx-auto text-warn" />
+          <ShieldAlert size={30} className="mx-auto text-warning-text" />
           <h1 className="mt-4 text-2xl font-semibold">
             You need an admin account
           </h1>
-          <p className="mt-2 text-sm text-muted-fg">
+          <p className="mt-2 text-sm text-muted-foreground">
             This console is only available to administrators.
           </p>
         </Card>
@@ -56,10 +56,10 @@ export default async function AdminActivityPage() {
 
       <Card className="min-w-0 p-5 sm:p-6">
         <div className="flex items-center gap-2 border-b border-border pb-4">
-          <Activity size={20} className="text-primary" />
+          <Activity size={20} className="text-primary-text" />
           <div>
             <h2 className="text-xl font-semibold">Audit Event Feed</h2>
-            <p className="mt-0.5 text-xs text-muted-fg">
+            <p className="mt-0.5 text-xs text-muted-foreground">
               Displaying the last {activity.length} recorded platform events.
             </p>
           </div>
@@ -70,30 +70,30 @@ export default async function AdminActivityPage() {
             {activity.map((event) => (
               <li
                 key={event.id}
-                className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-bg-subtle/30 px-3.5 py-2.5 transition-colors hover:bg-bg-subtle/60"
+                className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted px-3.5 py-2.5 transition-colors hover:bg-muted"
               >
                 <div className="flex min-w-0 items-center gap-2 truncate">
                   <Badge tone="neutral" className="shrink-0">
                     {event.kind.replace(/-/g, " ")}
                   </Badge>
-                  <span className="truncate text-sm font-semibold text-fg">
+                  <span className="truncate text-sm font-semibold text-foreground">
                     {event.name ?? event.email ?? "System"}
                   </span>
                   {event.detail ? (
-                    <span className="truncate text-sm text-muted-fg">
+                    <span className="truncate text-sm text-muted-foreground">
                       {event.detail}
                     </span>
                   ) : null}
                 </div>
                 <ClientDate
                   stamp={event.createdAt}
-                  className="shrink-0 whitespace-nowrap text-xs text-muted-fg"
+                  className="shrink-0 whitespace-nowrap text-xs text-muted-foreground"
                 />
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-5 rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-fg">
+          <p className="mt-5 rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
             No activity recorded yet.
           </p>
         )}

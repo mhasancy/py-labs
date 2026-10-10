@@ -59,7 +59,7 @@ export function SharedFileList({ files }: SharedFileListProps) {
     <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-[var(--shadow-card)]">
       <table className="w-full text-left border-collapse text-sm">
         <thead>
-          <tr className="border-b border-border bg-bg-subtle/50 text-xs font-semibold text-muted-fg uppercase tracking-wider">
+          <tr className="border-b border-border bg-muted text-xs font-semibold text-muted-foreground uppercase tracking-wider">
             <th scope="col" className="py-3.5 px-4 w-12 text-center">SL</th>
             <th scope="col" className="py-3.5 px-4">Filename</th>
             <th scope="col" className="py-3.5 px-4 whitespace-nowrap">Size</th>
@@ -68,7 +68,7 @@ export function SharedFileList({ files }: SharedFileListProps) {
             <th scope="col" className="py-3.5 px-4 text-right whitespace-nowrap">Actions</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-border/60">
+        <tbody className="divide-y divide-border-subtle">
           {files.map((file, index) => {
             const fileKind = (file.kind as FileKind) in KIND_ICONS ? (file.kind as FileKind) : "other";
             const Icon = KIND_ICONS[fileKind];
@@ -78,19 +78,19 @@ export function SharedFileList({ files }: SharedFileListProps) {
             return (
               <tr
                 key={file.id}
-                className="transition-colors hover:bg-muted/30 even:bg-muted/10"
+                className="transition-colors hover:bg-muted even:bg-muted"
                 data-testid={`shared-file-${file.id}`}
               >
-                <td className="py-3.5 px-4 text-xs font-mono text-muted-fg text-center tabular-nums">
+                <td className="py-3.5 px-4 text-xs font-mono text-muted-foreground text-center tabular-nums">
                   {index + 1}
                 </td>
                 <td className="py-3.5 px-4">
                   <div className="flex items-center gap-2.5 min-w-[180px]">
-                    <Icon size={17} className="shrink-0 text-primary" aria-hidden />
-                    <span className="font-medium text-fg break-all">{file.name}</span>
+                    <Icon size={17} className="shrink-0 text-primary-text" aria-hidden />
+                    <span className="font-medium text-foreground break-all">{file.name}</span>
                   </div>
                 </td>
-                <td className="py-3.5 px-4 text-xs text-muted-fg font-mono tabular-nums whitespace-nowrap">
+                <td className="py-3.5 px-4 text-xs text-muted-foreground font-mono tabular-nums whitespace-nowrap">
                   {file.sizeLabel}
                 </td>
                 <td className="py-3.5 px-4 whitespace-nowrap">
@@ -110,7 +110,7 @@ export function SharedFileList({ files }: SharedFileListProps) {
                       <a
                         href={`/api/files/${file.id}`}
                         aria-label="Download file"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-accent hover:text-fg"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                         data-testid={`link-shared-download-${file.id}`}
                       >
                         <Download size={18} />
@@ -121,7 +121,7 @@ export function SharedFileList({ files }: SharedFileListProps) {
                         <Link
                           href={`/playground?fileId=${file.id}`}
                           aria-label="Open in Python Playground"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-primary transition-colors hover:bg-primary/10"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-primary-text transition-colors hover:bg-primary-subtle"
                         >
                           <Play size={18} />
                         </Link>

@@ -56,7 +56,7 @@ export function DailyGoalForm({
     >
       {compact ? (
         <>
-          <label htmlFor="daily-goal" className="text-sm font-medium text-fg">
+          <label htmlFor="daily-goal" className="text-sm font-medium text-foreground">
             Daily goal
           </label>
           <Input
@@ -71,7 +71,7 @@ export function DailyGoalForm({
             className="h-8 w-14 text-center"
             data-testid="input-daily-goal"
           />
-          <span className="whitespace-nowrap text-sm text-muted-fg">
+          <span className="whitespace-nowrap text-sm text-muted-foreground">
             activities
           </span>
           <Button
@@ -113,8 +113,8 @@ export function DailyGoalForm({
         <p
           className={
             status.ok
-              ? "basis-full rounded-lg border border-good/30 bg-good/10 px-3 py-2 text-sm font-medium text-good"
-              : "basis-full rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-sm font-medium text-bad"
+              ? "basis-full rounded-lg border border-success-border bg-success-subtle px-3 py-2 text-sm font-medium text-success-text"
+              : "basis-full rounded-lg border border-danger-border bg-danger-subtle px-3 py-2 text-sm font-medium text-danger-text"
           }
           role={status.ok ? "status" : "alert"}
           data-testid="text-daily-goal-status"

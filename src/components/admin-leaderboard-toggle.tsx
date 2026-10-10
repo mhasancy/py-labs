@@ -58,25 +58,25 @@ export function AdminLeaderboardToggle({
       } ${
         included
           ? isVisibleOnBoard
-            ? "border-good/30 bg-good/10 text-good hover:bg-good/20"
-            : "border-warn/30 bg-warn/10 text-warn hover:bg-warn/20"
-          : "border-border bg-bg-subtle text-muted-fg hover:border-fg/20 hover:text-fg dark:bg-card dark:hover:bg-bg-subtle"
+            ? "border-success-border bg-success-subtle text-success-text hover:bg-success-subtle"
+            : "border-warning-border bg-warning-subtle text-warning-text hover:bg-warning-subtle"
+          : "border-border bg-muted text-muted-foreground hover:border-foreground hover:text-foreground"
       }`}
       data-testid={`toggle-leaderboard-${userId}`}
     >
       {isPending ? (
-        <Loader2 size={size === "sm" ? 12 : 14} className="animate-spin text-primary shrink-0" />
+        <Loader2 size={size === "sm" ? 12 : 14} className="animate-spin text-primary-text shrink-0" />
       ) : included ? (
         <Trophy
           size={size === "sm" ? 12 : 14}
           className={`shrink-0 ${
             isVisibleOnBoard
-              ? "text-good"
-              : "text-warn"
+              ? "text-success-text"
+              : "text-warning-text"
           }`}
         />
       ) : (
-        <EyeOff size={size === "sm" ? 12 : 14} className="shrink-0 text-muted-fg" />
+        <EyeOff size={size === "sm" ? 12 : 14} className="shrink-0 text-muted-foreground" />
       )}
 
       <span className="font-semibold tracking-tight">
@@ -88,9 +88,9 @@ export function AdminLeaderboardToggle({
         className={`ml-0.5 size-1.5 rounded-full transition-colors ${
           included
             ? isVisibleOnBoard
-              ? "bg-good"
-              : "bg-warn"
-            : "bg-muted-fg/40"
+              ? "bg-success"
+              : "bg-warning"
+            : "bg-muted-foreground"
         }`}
       />
     </button>

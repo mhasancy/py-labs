@@ -35,7 +35,7 @@ import lessonData from "../../../../content/lessons/inheritance.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 function renderCodePills(text: string): React.ReactNode {
   const parts = text.split(/(`[^`]+`)/g);
@@ -45,7 +45,7 @@ function renderCodePills(text: string): React.ReactNode {
       return (
         <code
           key={i}
-          className="mx-0.5 inline-block rounded-md border border-border/80 bg-bg-subtle/80 dark:bg-card/90 px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
+          className="mx-0.5 inline-block rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
         >
           {code}
         </code>
@@ -194,19 +194,19 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
       label: "1. Subclass overrides",
       code: "class SMSGateway(Notifier):\n  def send(self, msg):\n    return f'[SMS] {msg}'",
       desc: "A subclass defines a method with the same name as the parent's — calling it on the subclass instance runs this version instead of the parent's.",
-      cls: "border-primary/60 bg-primary/15 text-primary",
+      cls: "border-primary-border bg-primary-subtle text-primary-text",
     },
     super: {
       label: "2. super() extends, not replaces",
       code: "class Employee(Person):\n  def __init__(self, name, salary):\n    super().__init__(name)\n    self.salary = salary",
       desc: "super().__init__() is a proxy call to the next class in the MRO — it lets a subclass reuse and build on parent initialization instead of duplicating it.",
-      cls: "border-ctp-yellow/60 bg-ctp-yellow/15 text-ctp-yellow",
+      cls: "border-warning-border bg-warning-subtle text-warning-text",
     },
     mro: {
       label: "3. __mro__ resolves the chain",
       code: "Employee.__mro__\n# (Employee, Person, object)",
       desc: "For multiple inheritance, Python computes a linear order (C3 Linearization) that determines exactly which class's method wins and what super() calls next.",
-      cls: "border-ctp-mauve/60 bg-ctp-mauve/15 text-ctp-mauve",
+      cls: "border-highlight-border bg-highlight-subtle text-highlight-text",
     },
   };
 
@@ -214,7 +214,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
     subtype: {
       label: "Subtype polymorphism",
       icon: Network,
-      color: "text-primary",
+      color: "text-primary-text",
       items: [
         { sig: "isinstance(obj, StorageEngine)", desc: "True for the base class and any subclass — guarantees a shared ancestry and interface." },
         { sig: "issubclass(MemoryStorage, StorageEngine)", desc: "Checks the class relationship directly, without needing an instance." },
@@ -223,7 +223,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
     duck: {
       label: "Duck typing",
       icon: GitBranch,
-      color: "text-ctp-sapphire",
+      color: "text-primary-text",
       items: [
         { sig: "if hasattr(obj, 'save'): obj.save()", desc: "Prioritizes behavior over ancestry — any object with the right method works, related or not." },
       ],
@@ -231,7 +231,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
     resolution: {
       label: "Method resolution",
       icon: Sliders,
-      color: "text-ctp-mauve",
+      color: "text-highlight-text",
       items: [
         { sig: "ClassName.__mro__", desc: "The exact linear order Python searches for attributes and methods across the inheritance tree." },
       ],
@@ -241,10 +241,10 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
   return (
     <div className="space-y-12 sm:space-y-14">
       {/* HERO */}
-      <header className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-b from-primary/10 via-card to-card p-6 sm:p-10 space-y-6 shadow-xs">
+      <header className="relative overflow-hidden rounded-3xl border border-primary-border bg-gradient-to-b from-primary-subtle via-card to-card p-6 sm:p-10 space-y-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/15 px-3.5 py-1 text-xs font-bold text-primary">
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary-border bg-primary-subtle px-3.5 py-1 text-xs font-bold text-primary-text">
               <BookOpen size={13} />
               MODULE 09 · LESSON 04
             </div>
@@ -255,14 +255,14 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             {lesson.title}
           </h1>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             {lesson.summary ||
               "Override parent behavior in subclasses, extend it safely with super(), and use isinstance/issubclass to write polymorphic code across an inheritance tree."}
           </p>
         </div>
 
-        <div className="pt-2 border-t border-border/50">
-          <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg/80 block mb-2">
+        <div className="pt-2 border-t border-border-subtle">
+          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block mb-2">
             Core Learning Milestones:
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -274,43 +274,43 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
             ].map((milestone, idx) => (
               <div
                 key={idx}
-                className="rounded-xl border border-border/70 bg-bg-subtle/40 p-2.5 space-y-0.5"
+                className="rounded-xl border border-border bg-muted p-2.5 space-y-0.5"
               >
                 <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                  <Check size={13} className="text-primary shrink-0" />
+                  <Check size={13} className="text-primary-text shrink-0" />
                   <span>{milestone.label}</span>
                 </div>
-                <div className="text-2xs text-muted-fg pl-4">{milestone.sub}</div>
+                <div className="text-2xs text-muted-foreground pl-4">{milestone.sub}</div>
               </div>
             ))}
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
-          <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-primary text-xs font-semibold uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-primary-text text-xs font-semibold uppercase tracking-wider">
               <Clock size={14} /> Estimated Time
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
               {lesson.minutes} Minutes
             </div>
-            <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
+            <div className="text-xs text-muted-foreground mt-0.5">Comprehensive deep dive</div>
           </div>
-          <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-success-text text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Intermediate</div>
-            <div className="text-xs text-muted-fg mt-0.5">Builds on Method Flavors</div>
+            <div className="text-xs text-muted-foreground mt-0.5">Builds on Method Flavors</div>
           </div>
-          <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-warning-text text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
               {lesson.quizCount} Questions
             </div>
-            <div className="text-xs text-muted-fg mt-0.5">
+            <div className="text-xs text-muted-foreground mt-0.5">
               +{lesson.quizCount * 2 + 5} XP Potential
             </div>
           </div>
@@ -329,7 +329,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
             type="button"
             aria-label="Scroll navigation left"
             onClick={() => scrollNav("left")}
-            className="hidden sm:flex absolute -left-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border/80 bg-card/90 text-muted-fg shadow-xs backdrop-blur-md hover:bg-bg-subtle hover:text-foreground cursor-pointer transition-all"
+            className="hidden sm:flex absolute -left-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs backdrop-blur-md hover:bg-muted hover:text-foreground cursor-pointer transition-all"
           >
             <ChevronLeft size={14} />
           </button>
@@ -338,7 +338,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
             ref={navScrollRef}
             role="tablist"
             aria-label="Lesson sections"
-            className="w-full rounded-2xl border border-border/80 bg-card/90 dark:bg-card/80 backdrop-blur-md p-1.5 shadow-xs flex items-center justify-start gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth"
+            className="w-full rounded-2xl border border-border bg-card backdrop-blur-md p-1.5 shadow-xs flex items-center justify-start gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth"
           >
             {quickNavItems.map((item) => {
               const isActive = activeSection === item.id;
@@ -356,8 +356,8 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
                   }}
                   className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap border ${focusRing} ${
                     isActive
-                      ? "bg-primary text-primary-fg border-primary shadow-xs font-semibold"
-                      : "border-border/60 bg-bg-subtle/50 text-muted-fg hover:text-foreground hover:bg-bg-subtle hover:border-border"
+                      ? "bg-primary text-primary-foreground border-primary shadow-xs font-semibold"
+                      : "border-border-subtle bg-muted text-muted-foreground hover:text-foreground hover:bg-muted hover:border-border"
                   }`}
                 >
                   {item.label}
@@ -370,7 +370,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
             type="button"
             aria-label="Scroll navigation right"
             onClick={() => scrollNav("right")}
-            className="hidden sm:flex absolute -right-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border/80 bg-card/90 text-muted-fg shadow-xs backdrop-blur-md hover:bg-bg-subtle hover:text-foreground cursor-pointer transition-all"
+            className="hidden sm:flex absolute -right-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs backdrop-blur-md hover:bg-muted hover:text-foreground cursor-pointer transition-all"
           >
             <ChevronRight size={14} />
           </button>
@@ -379,7 +379,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 01 / FOUNDATIONS */}
       <section id="foundations" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Compass size={14} />
           <span>01 / Foundations</span>
         </div>
@@ -388,7 +388,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Subclasses Specialize, super() Extends
           </h2>
-          <div className="text-sm sm:text-base text-foreground/85 leading-relaxed space-y-3">
+          <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
               When a subclass defines a method with the same name as its parent, calling that method on a subclass instance runs the subclass&apos;s version — this is <strong>method overriding</strong>. It lets each subclass specialize shared behavior without touching the parent.
             </p>
@@ -396,21 +396,21 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
               {renderCodePills("`super()`")} is not a hardcoded reference to &quot;the parent class&quot; — it&apos;s a dynamic proxy that dispatches to the next class in the runtime <strong>Method Resolution Order (MRO)</strong>, which Python computes with an algorithm called C3 Linearization.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
-              <div className="rounded-2xl border border-bad/25 bg-bad/[0.03] p-4 sm:p-5 space-y-2">
-                <span className="text-xs font-bold text-bad flex items-center gap-1.5">
+              <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-2">
+                <span className="text-xs font-bold text-danger-text flex items-center gap-1.5">
                   <XCircle size={14} /> Skipping base initialization
                 </span>
-                <div className="rounded-lg border border-border/80 bg-card p-3 font-mono text-xs text-foreground/85">
+                <div className="rounded-lg border border-border bg-card p-3 font-mono text-xs text-foreground">
                   {"def __init__(self, name, salary):"}
                   <br />
                   {"  self.salary = salary  # name never set!"}
                 </div>
               </div>
-              <div className="rounded-2xl border border-good/25 bg-good/[0.03] p-4 sm:p-5 space-y-2">
-                <span className="text-xs font-bold text-good flex items-center gap-1.5">
+              <div className="rounded-2xl border border-success-border bg-success-subtle p-4 sm:p-5 space-y-2">
+                <span className="text-xs font-bold text-success-text flex items-center gap-1.5">
                   <CheckCircle2 size={14} /> Extending via super()
                 </span>
-                <div className="rounded-lg border border-border/80 bg-card p-3 font-mono text-xs text-foreground/85">
+                <div className="rounded-lg border border-border bg-card p-3 font-mono text-xs text-foreground">
                   {"def __init__(self, name, salary):"}
                   <br />
                   {"  super().__init__(name)"}
@@ -422,19 +422,19 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:p-6 space-y-2">
-          <div className="flex items-center gap-2 text-primary font-bold text-sm">
+        <div className="rounded-2xl border border-primary-border bg-primary-subtle p-5 sm:p-6 space-y-2">
+          <div className="flex items-center gap-2 text-primary-text font-bold text-sm">
             <Zap size={16} /> Think of it like this:
           </div>
-          <p className="text-sm text-foreground/90 leading-relaxed">
+          <p className="text-sm text-foreground leading-relaxed">
             Inheritance is like <strong>a franchise inheriting the parent company&apos;s playbook</strong>: each location (subclass) can override a specific procedure (method) for local needs, but calling {"super()"} is like phoning corporate headquarters to run their standard process first, then adding your own steps on top.
           </p>
         </div>
 
-        <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div className="space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
                 Full Contract in Action
               </span>
               <h3 className="text-lg sm:text-xl font-bold text-foreground">
@@ -442,7 +442,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
               </h3>
             </div>
           </div>
-          <p className="text-sm text-muted-fg leading-relaxed">
+          <p className="text-sm text-muted-foreground leading-relaxed">
             Run the snippet below to see two subclasses override the same parent method differently:
           </p>
           <CodeCard
@@ -454,44 +454,44 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
           />
         </div>
 
-        <div className="rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/5 to-transparent p-5 sm:p-6 space-y-4 shadow-xs">
-          <div className="flex items-center gap-2 text-primary font-bold text-sm tracking-wide uppercase">
+        <div className="rounded-2xl border border-primary-border bg-gradient-to-b from-primary-subtle to-transparent p-5 sm:p-6 space-y-4 shadow-xs">
+          <div className="flex items-center gap-2 text-primary-text font-bold text-sm tracking-wide uppercase">
             <Zap size={16} /> Inheritance Glossary: Core Concepts
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">Overriding</span>
+                <span className="font-bold text-sm text-foreground font-mono text-primary-text">Overriding</span>
                 <Badge tone="primary" className="text-3xs">Specialize</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 A subclass redefining a method with the same name as the parent&apos;s replaces that behavior for its instances.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-warning-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">super()</span>
+                <span className="font-bold text-sm text-foreground font-mono text-warning-text">super()</span>
                 <Badge tone="warn" className="text-3xs">Proxy</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 A dynamic proxy to the next class in the MRO — not a hardcoded reference to the immediate parent.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-highlight-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">__mro__</span>
+                <span className="font-bold text-sm text-foreground font-mono text-highlight-text">__mro__</span>
                 <Badge tone="neutral" className="text-3xs">Order</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 The linear class order Python computed via C3 Linearization for attribute and method lookup.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-success-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">isinstance()</span>
+                <span className="font-bold text-sm text-foreground font-mono text-success-text">isinstance()</span>
                 <Badge tone="good" className="text-3xs">Polymorphism</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 Confirms an object shares ancestry with a class, enabling code that works across an entire subtype tree.
               </p>
             </div>
@@ -501,7 +501,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 02 / MRO WALKER */}
       <section id="mro-walker" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Sliders size={14} />
           <span>02 / super() &amp; MRO Walker</span>
         </div>
@@ -511,7 +511,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
             <h3 className="text-xl font-bold text-foreground">
               Step Through Overriding, super(), and the MRO
             </h3>
-            <p className="text-sm text-muted-fg">
+            <p className="text-sm text-muted-foreground">
               Click through the three concepts that together make inheritance work correctly:
             </p>
           </div>
@@ -519,7 +519,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
           <div
             role="group"
             aria-label="Inheritance concept: select one to inspect"
-            className="rounded-2xl border border-border bg-bg-subtle/80 p-4 sm:p-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm font-mono"
+            className="rounded-2xl border border-border bg-muted p-4 sm:p-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm font-mono"
           >
             {(["override", "super", "mro"] as const).map((step) => (
               <button
@@ -529,8 +529,8 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
                 onClick={() => setMroStep(step)}
                 className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer border ${focusRing} ${
                   mroStep === step
-                    ? "bg-primary text-primary-fg ring-4 ring-primary/20 scale-105 shadow-md font-bold border-primary"
-                    : "bg-card text-primary hover:bg-card/80 border-border"
+                    ? "bg-primary text-primary-foreground ring-4 ring-primary-border scale-105 shadow-md font-bold border-primary"
+                    : "bg-card text-primary-text hover:bg-card border-border"
                 }`}
               >
                 {mroSteps[step].label}
@@ -543,10 +543,10 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
               <Terminal size={14} />
               <span>{mroSteps[mroStep].label}</span>
             </div>
-            <div className="rounded-xl border border-border/80 bg-card p-3 font-mono text-xs text-foreground/85 whitespace-pre-wrap">
+            <div className="rounded-xl border border-border bg-card p-3 font-mono text-xs text-foreground whitespace-pre-wrap">
               {mroSteps[mroStep].code}
             </div>
-            <p className="text-xs sm:text-sm leading-relaxed text-foreground/90">{mroSteps[mroStep].desc}</p>
+            <p className="text-xs sm:text-sm leading-relaxed text-foreground">{mroSteps[mroStep].desc}</p>
           </div>
         </div>
       </section>
@@ -554,19 +554,19 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
       {/* 03 / POLYMORPHISM MATRIX */}
       <section id="polymorphism-matrix" className="space-y-6 scroll-mt-28">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
             <GitBranch size={14} />
             <span>03 / Polymorphism Reference</span>
           </div>
-          <div className="flex items-center gap-1.5 bg-bg-subtle/80 p-1 rounded-xl border border-border text-xs">
+          <div className="flex items-center gap-1.5 bg-muted p-1 rounded-xl border border-border text-xs">
             <button
               type="button"
               aria-pressed={matrixMode === "cards"}
               onClick={() => setMatrixMode("cards")}
               className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border ${focusRing} ${
                 matrixMode === "cards"
-                  ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
-                  : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
+                  ? "bg-primary text-primary-foreground border-transparent shadow-xs font-bold"
+                  : "border-border bg-card text-muted-foreground shadow-xs hover:text-foreground"
               }`}
             >
               By Category
@@ -577,8 +577,8 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setMatrixMode("table")}
               className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border ${focusRing} ${
                 matrixMode === "table"
-                  ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
-                  : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
+                  ? "bg-primary text-primary-foreground border-transparent shadow-xs font-bold"
+                  : "border-border bg-card text-muted-foreground shadow-xs hover:text-foreground"
               }`}
             >
               Full Table
@@ -590,7 +590,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Subtype Polymorphism vs Duck Typing
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             Both let one function handle many types — knowing which one you&apos;re relying on avoids surprises.
           </p>
         </div>
@@ -607,11 +607,11 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
                     {group.label}
                   </h4>
                   {group.items.map((item, idx) => (
-                    <div key={idx} className="rounded-2xl border border-border bg-bg-subtle/40 p-4 sm:p-5 space-y-1.5">
+                    <div key={idx} className="rounded-2xl border border-border bg-muted p-4 sm:p-5 space-y-1.5">
                       <code className={`font-mono text-sm font-bold ${group.color}`}>
                         {item.sig}
                       </code>
-                      <p className="text-sm text-foreground/85 leading-relaxed">{item.desc}</p>
+                      <p className="text-sm text-foreground leading-relaxed">{item.desc}</p>
                     </div>
                   ))}
                 </div>
@@ -620,14 +620,14 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
           </div>
         ) : (
           <div className="relative rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
-            <div className="border-b border-border bg-bg-subtle/40 px-5 sm:px-6 py-4">
+            <div className="border-b border-border bg-muted px-5 sm:px-6 py-4">
               <h3 className="font-bold text-foreground text-base">Complete Polymorphism Reference</h3>
-              <p className="text-xs sm:text-sm text-muted-fg">Every pattern across all three categories</p>
+              <p className="text-xs sm:text-sm text-muted-foreground">Every pattern across all three categories</p>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm">
                 <thead>
-                  <tr className="border-b border-border bg-bg-subtle/60 text-muted-fg text-xs uppercase font-mono">
+                  <tr className="border-b border-border bg-muted text-muted-foreground text-xs uppercase font-mono">
                     <th className="p-4">Category</th>
                     <th className="p-4">Pattern</th>
                     <th className="p-4">Notes</th>
@@ -636,10 +636,10 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
                 <tbody className="divide-y divide-border">
                   {(Object.keys(polymorphismGroups) as Array<keyof typeof polymorphismGroups>).flatMap((key) =>
                     polymorphismGroups[key].items.map((item, idx) => (
-                      <tr key={`${key}-${idx}`} className="hover:bg-bg-subtle/30">
-                        <td className="p-4 text-muted-fg">{idx === 0 ? polymorphismGroups[key].label : ""}</td>
+                      <tr key={`${key}-${idx}`} className="hover:bg-muted">
+                        <td className="p-4 text-muted-foreground">{idx === 0 ? polymorphismGroups[key].label : ""}</td>
                         <td className={`p-4 font-mono font-bold ${polymorphismGroups[key].color}`}>{item.sig}</td>
-                        <td className="p-4 text-muted-fg">{item.desc}</td>
+                        <td className="p-4 text-muted-foreground">{item.desc}</td>
                       </tr>
                     )),
                   )}
@@ -652,7 +652,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 04 / WORKED EXAMPLES */}
       <section id="examples" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <BookOpen size={14} />
           <span>04 / Hands-on Examples</span>
         </div>
@@ -661,7 +661,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Worked Hands-on Walkthroughs
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             Progress step-by-step from overriding through super()-based extension to polymorphic introspection:
           </p>
         </div>
@@ -676,11 +676,11 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
             ][idx] || { label: `Walkthrough 0${idx + 1}`, sub: "Practice", tag: "Practice" };
 
             return (
-              <div key={idx} className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+              <div key={idx} className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/25">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text border border-primary-border">
                         {meta.label} · {meta.sub}
                       </span>
                       {parsed.tier ? (
@@ -693,29 +693,29 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
                 </div>
 
                 {ex.problem ? (
-                  <div className="rounded-2xl border border-border bg-bg-subtle/50 p-4 sm:p-5 space-y-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                      <HelpCircle size={14} className="text-primary" /> Problem Scenario
+                  <div className="rounded-2xl border border-border bg-muted p-4 sm:p-5 space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <HelpCircle size={14} className="text-primary-text" /> Problem Scenario
                     </span>
-                    <p className="text-sm text-foreground/90 leading-relaxed">{ex.problem}</p>
+                    <p className="text-sm text-foreground leading-relaxed">{ex.problem}</p>
                   </div>
                 ) : null}
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs text-muted-fg">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
                     <span className="font-bold uppercase tracking-wider flex items-center gap-1.5">
-                      <Code2 size={14} className="text-good" /> Executable Solution
+                      <Code2 size={14} className="text-success-text" /> Executable Solution
                     </span>
                     <button
                       type="button"
                       aria-label="Copy code to clipboard"
                       aria-live="polite"
                       onClick={() => handleCopy(ex.solution || ex.code, `ex-${idx}`)}
-                      className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-bg-subtle transition-colors ${focusRing}`}
+                      className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-muted transition-colors ${focusRing}`}
                     >
                       {copiedSnippet === `ex-${idx}` ? (
                         <>
-                          <Check size={12} className="text-good" />
+                          <Check size={12} className="text-success-text" />
                           <span>Copied!</span>
                         </>
                       ) : (
@@ -731,10 +731,10 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
 
                 {ex.explanation ? (
                   <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                      <Zap size={14} className="text-primary" /> Step-by-Step Explanation
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <Zap size={14} className="text-primary-text" /> Step-by-Step Explanation
                     </span>
-                    <div className="text-sm text-foreground/90 leading-relaxed space-y-3">
+                    <div className="text-sm text-foreground leading-relaxed space-y-3">
                       {ex.explanation.split("\n\n").map((para: string, pIdx: number) => (
                         <p key={pIdx}>{renderCodePills(para)}</p>
                       ))}
@@ -749,7 +749,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 05 / PITFALLS */}
       <section id="pitfalls" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Bug size={14} />
           <span>05 / Traps to Avoid</span>
         </div>
@@ -758,7 +758,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Common Traps &amp; How to Avoid Them
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             Study the mistakes and clean fixes below before building your own class hierarchies:
           </p>
         </div>
@@ -767,10 +767,10 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
           {pitfalls.map((pit: any, idx: number) => {
             const parsed = parseTierHeading(pit.name);
             return (
-              <div key={idx} className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+              <div key={idx} className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-bad/10 text-bad text-xs font-bold font-mono">!</span>
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-danger-subtle text-danger-text text-xs font-bold font-mono">!</span>
                     <span className="text-sm sm:text-base font-bold text-foreground">
                       Trap {idx + 1}: {parsed.cleanTitle}
                     </span>
@@ -779,35 +779,35 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <div className="rounded-2xl border border-bad/25 bg-bad/[0.03] p-4 sm:p-5 space-y-3">
-                    <div className="flex items-center justify-between text-bad text-xs font-bold uppercase tracking-wider">
+                  <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-3">
+                    <div className="flex items-center justify-between text-danger-text text-xs font-bold uppercase tracking-wider">
                       <span className="flex items-center gap-1.5"><XCircle size={14} /> The Bug (Avoid)</span>
                       <span className="text-2xs font-mono">Buggy Code</span>
                     </div>
-                    <div className="rounded-xl border border-bad/20 bg-card p-3 font-mono text-xs text-bad leading-relaxed overflow-x-auto min-h-[52px]">
+                    <div className="rounded-xl border border-danger-border bg-card p-3 font-mono text-xs text-danger-text leading-relaxed overflow-x-auto min-h-[52px]">
                       <code className="whitespace-pre-wrap break-words">{pit.buggy_code}</code>
                     </div>
                     {pit.error_behavior ? (
                       <div className="space-y-1">
-                        <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg">What Happens:</span>
-                        <div className="rounded-lg border border-border/80 bg-bg-subtle/60 px-3 py-2 font-mono text-xs text-foreground/85 leading-relaxed overflow-x-auto">
+                        <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">What Happens:</span>
+                        <div className="rounded-lg border border-border bg-muted px-3 py-2 font-mono text-xs text-foreground leading-relaxed overflow-x-auto">
                           <span className="break-words">{renderCodePills(pit.error_behavior)}</span>
                         </div>
                       </div>
                     ) : null}
                   </div>
 
-                  <div className="rounded-2xl border border-good/25 bg-good/[0.03] p-4 sm:p-5 space-y-3">
-                    <div className="flex items-center justify-between text-good text-xs font-bold uppercase tracking-wider">
+                  <div className="rounded-2xl border border-success-border bg-success-subtle p-4 sm:p-5 space-y-3">
+                    <div className="flex items-center justify-between text-success-text text-xs font-bold uppercase tracking-wider">
                       <span className="flex items-center gap-1.5"><CheckCircle2 size={14} /> The Clean Fix</span>
                       <span className="text-2xs font-mono">Corrected Code</span>
                     </div>
-                    <div className="rounded-xl border border-good/20 bg-card p-3 font-mono text-xs text-good leading-relaxed overflow-x-auto min-h-[52px]">
+                    <div className="rounded-xl border border-success-border bg-card p-3 font-mono text-xs text-success-text leading-relaxed overflow-x-auto min-h-[52px]">
                       <code className="whitespace-pre-wrap break-words">{pit.how_to_fix}</code>
                     </div>
                     <div className="space-y-1">
-                      <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg">Recommended Practice:</span>
-                      <div className="rounded-lg border border-border/80 bg-bg-subtle/60 px-3 py-2 text-xs text-foreground/85 leading-relaxed">
+                      <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">Recommended Practice:</span>
+                      <div className="rounded-lg border border-border bg-muted px-3 py-2 text-xs text-foreground leading-relaxed">
                         <span>Always call super().__init__() in a subclass constructor to preserve base-class invariants.</span>
                       </div>
                     </div>
@@ -815,11 +815,11 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
                 </div>
 
                 {pit.why_it_happens ? (
-                  <div className="rounded-2xl border border-border bg-bg-subtle/40 p-4 sm:p-5 space-y-1.5">
-                    <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                  <div className="rounded-2xl border border-border bg-muted p-4 sm:p-5 space-y-1.5">
+                    <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
                       <Zap size={13} /> Why It Happens
                     </span>
-                    <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">{renderCodePills(pit.why_it_happens)}</p>
+                    <p className="text-xs sm:text-sm text-foreground leading-relaxed">{renderCodePills(pit.why_it_happens)}</p>
                   </div>
                 ) : null}
               </div>
@@ -830,7 +830,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 06 / REAL-WORLD */}
       <section id="real-world" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Server size={14} />
           <span>06 / Real-World Systems</span>
         </div>
@@ -839,7 +839,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Real-World Systems in Action
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             See how scripts, backend services, and enterprise codebases build on inheritance and polymorphism:
           </p>
         </div>
@@ -849,7 +849,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
             const parsed = parseTierHeading(rw.title);
             const cleanTitle = parsed.cleanTitle || rw.title;
             return (
-              <div key={idx} className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+              <div key={idx} className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
@@ -862,35 +862,35 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="rounded-2xl border border-border bg-bg-subtle/50 p-4 sm:p-5 space-y-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                      <Globe size={14} className="text-primary" /> Organization Context
+                  <div className="rounded-2xl border border-border bg-muted p-4 sm:p-5 space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <Globe size={14} className="text-primary-text" /> Organization Context
                     </span>
-                    <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">{rw.company_context}</p>
+                    <p className="text-xs sm:text-sm text-foreground leading-relaxed">{rw.company_context}</p>
                   </div>
-                  <div className="rounded-2xl border border-primary/25 bg-primary/5 p-4 sm:p-5 space-y-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                  <div className="rounded-2xl border border-primary-border bg-primary-subtle p-4 sm:p-5 space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
                       <Zap size={14} /> Why This Pattern Works Here
                     </span>
-                    <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">{rw.explanation}</p>
+                    <p className="text-xs sm:text-sm text-foreground leading-relaxed">{rw.explanation}</p>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs text-muted-fg">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
                     <span className="font-bold uppercase tracking-wider flex items-center gap-1.5">
-                      <Code2 size={14} className="text-good" /> Production Code Wrapper
+                      <Code2 size={14} className="text-success-text" /> Production Code Wrapper
                     </span>
                     <button
                       type="button"
                       aria-label="Copy code to clipboard"
                       aria-live="polite"
                       onClick={() => handleCopy(rw.code, `rw-${idx}`)}
-                      className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-bg-subtle transition-colors ${focusRing}`}
+                      className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-muted transition-colors ${focusRing}`}
                     >
                       {copiedSnippet === `rw-${idx}` ? (
                         <>
-                          <Check size={12} className="text-good" />
+                          <Check size={12} className="text-success-text" />
                           <span>Copied!</span>
                         </>
                       ) : (
@@ -911,10 +911,10 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 07 / CASE STUDY (optional) */}
       {caseStudy ? (
-        <section id="case-study" className="rounded-3xl border border-border/80 bg-card p-6 sm:p-10 space-y-6 shadow-xs scroll-mt-28">
+        <section id="case-study" className="rounded-3xl border border-border bg-card p-6 sm:p-10 space-y-6 shadow-xs scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">
+              <div className="h-10 w-10 rounded-2xl bg-primary-subtle flex items-center justify-center text-primary-text font-bold text-lg">
                 {(caseStudy.company || "?").charAt(0)}
               </div>
               <div>
@@ -925,13 +925,13 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-2xl border border-border bg-bg-subtle/50 p-5 space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">Operational Scale</span>
-              <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed font-medium">{caseStudy.scale}</p>
+            <div className="rounded-2xl border border-border bg-muted p-5 space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Operational Scale</span>
+              <p className="text-xs sm:text-sm text-foreground leading-relaxed font-medium">{caseStudy.scale}</p>
             </div>
-            <div className="rounded-2xl border border-border bg-bg-subtle/50 p-5 space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">How They Use It</span>
-              <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">{caseStudy.how_they_use_it}</p>
+            <div className="rounded-2xl border border-border bg-muted p-5 space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">How They Use It</span>
+              <p className="text-xs sm:text-sm text-foreground leading-relaxed">{caseStudy.how_they_use_it}</p>
             </div>
           </div>
         </section>
@@ -940,18 +940,18 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
       {/* 08 / PRACTICE TASKS (optional) */}
       {practiceTasks.length > 0 ? (
         <section id="practice-tasks" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
             <Terminal size={14} />
             <span>Practice Tasks</span>
           </div>
           <div className="space-y-8">
             {practiceTasks.map((task: any, idx: number) => (
-              <div key={idx} className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+              <div key={idx} className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
                   <h3 className="text-lg sm:text-xl font-bold text-foreground">{task.title}</h3>
                   <Badge tone="primary" className="text-xs font-mono">CHALLENGE #{idx + 1}</Badge>
                 </div>
-                <p className="text-sm text-foreground/90 leading-relaxed">{task.description}</p>
+                <p className="text-sm text-foreground leading-relaxed">{task.description}</p>
                 <CodeCard code={task.starterCode} caption={`${(task.title || "task").toLowerCase().replace(/[^a-z0-9]+/g, "_")}.py`} runnable={true} />
               </div>
             ))}
@@ -961,7 +961,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 09 / KEY TAKEAWAYS */}
       <section id="key-takeaways" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <CheckCircle2 size={14} />
           <span>Key Takeaways</span>
         </div>
@@ -970,12 +970,12 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
             Key Points &amp; Concept Review
           </h2>
         </div>
-        <div className="rounded-3xl border border-primary/20 bg-primary/5 p-6 sm:p-8 space-y-4 shadow-xs">
+        <div className="rounded-3xl border border-primary-border bg-primary-subtle p-6 sm:p-8 space-y-4 shadow-xs">
           <ul className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm">
             {keyTakeaways.map((point: string, pIdx: number) => (
               <li key={pIdx} className="flex items-start gap-2.5 rounded-xl border border-border bg-card p-3.5 shadow-2xs">
-                <CheckCircle2 size={16} className="text-primary shrink-0 mt-0.5" />
-                <span className="text-foreground/90 leading-relaxed font-medium">{renderCodePills(point)}</span>
+                <CheckCircle2 size={16} className="text-primary-text shrink-0 mt-0.5" />
+                <span className="text-foreground leading-relaxed font-medium">{renderCodePills(point)}</span>
               </li>
             ))}
           </ul>
@@ -985,7 +985,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
       {/* 10 / QUIZ BOOSTER (optional) */}
       {quizBooster.length > 0 ? (
         <section id="quiz-booster" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
             <HelpCircle size={14} />
             <span>Interactive Knowledge Check</span>
           </div>
@@ -993,10 +993,10 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
       ) : null}
 
       {/* 11 / STUDY GUIDE & REFERENCES HUB */}
-      <section id="study-guide" className="space-y-6 pt-8 border-t border-border/80 scroll-mt-28">
+      <section id="study-guide" className="space-y-6 pt-8 border-t border-border scroll-mt-28">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
               <Compass size={14} />
               <span>Study Guide &amp; References</span>
             </div>
@@ -1007,12 +1007,12 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
           <Badge tone="primary" className="text-xs font-mono">FAQ &amp; References</Badge>
         </div>
 
-        <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-          <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
-            <Lightbulb size={20} className="text-ctp-sky shrink-0" />
+        <div className="rounded-3xl border border-info-border bg-gradient-to-r from-info-subtle via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+          <div className="flex items-center gap-2.5 text-info-text font-bold text-sm sm:text-base">
+            <Lightbulb size={20} className="text-info-text shrink-0" />
             <span>Growth Mindset: The MRO Clicks Once You Print It</span>
           </div>
-          <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
+          <p className="text-sm sm:text-base text-foreground leading-relaxed">
             {"super()"} feels abstract until you actually print {"ClassName.__mro__"} for a hierarchy you wrote yourself — <strong>it&apos;s completely fine if multiple inheritance order confuses you at first;</strong> most working Python developers rarely go past two or three levels deep.
           </p>
         </div>
@@ -1020,32 +1020,32 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
         {faqList.length > 0 ? (
           <div className="space-y-4">
             <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base border-b border-border pb-3">
-              <HelpCircle size={16} className="text-primary" />
+              <HelpCircle size={16} className="text-primary-text" />
               <span>Frequently Asked Questions &amp; Expert Insights</span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {faqList.map((item: any, fIdx: number) => (
-                <div key={fIdx} className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 space-y-3 shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between">
+                <div key={fIdx} className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-3 shadow-xs hover:border-primary-border transition-all flex flex-col justify-between">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/25 mt-0.5">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary-text border border-primary-border mt-0.5">
                       <HelpCircle size={15} />
                     </div>
                     <span className="text-xs sm:text-sm font-bold text-foreground leading-snug">{item.question}</span>
                   </div>
-                  <p className="text-xs sm:text-sm text-muted-fg leading-relaxed pl-10">{renderCodePills(item.answer)}</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed pl-10">{renderCodePills(item.answer)}</p>
                 </div>
               ))}
             </div>
           </div>
         ) : null}
 
-        <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-              <Search size={16} className="text-primary" />
+              <Search size={16} className="text-primary-text" />
               <span>What Else You Can Search For &amp; Explore</span>
             </div>
-            <span className="text-xs text-muted-fg font-mono">Curated Deep-Dive Searches</span>
+            <span className="text-xs text-muted-foreground font-mono">Curated Deep-Dive Searches</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {[
@@ -1061,19 +1061,19 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
                 href={`https://www.google.com/search?q=${encodeURIComponent(item.query)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex flex-col justify-between rounded-2xl border border-border bg-bg-subtle/40 hover:border-primary/50 hover:bg-card hover:shadow-xs transition-all p-4 space-y-2"
+                className="group flex flex-col justify-between rounded-2xl border border-border bg-muted hover:border-primary-border hover:bg-card hover:shadow-xs transition-all p-4 space-y-2"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-primary group-hover:underline">
-                      <Globe size={13} className="text-primary/70 group-hover:text-primary shrink-0 transition-colors" />
+                    <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-primary-text group-hover:underline">
+                      <Globe size={13} className="text-primary-text group-hover:text-primary-text shrink-0 transition-colors" />
                       <span>&ldquo;{item.query}&rdquo;</span>
                     </div>
-                    <ExternalLink size={12} className="text-muted-fg group-hover:text-primary shrink-0 transition-colors" />
+                    <ExternalLink size={12} className="text-muted-foreground group-hover:text-primary-text shrink-0 transition-colors" />
                   </div>
-                  <p className="text-xs text-muted-fg leading-relaxed">{item.desc}</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
                 </div>
-                <div className="flex items-center gap-1 text-2xs font-semibold text-primary/80 group-hover:text-primary pt-1">
+                <div className="flex items-center gap-1 text-2xs font-semibold text-primary-text group-hover:text-primary-text pt-1">
                   <span>Search on Google</span>
                   <ExternalLink size={11} className="transition-transform group-hover:translate-x-0.5" />
                 </div>
@@ -1082,32 +1082,32 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-              <BookOpen size={16} className="text-primary" />
+              <BookOpen size={16} className="text-primary-text" />
               <span>Related Built-in References Right Here</span>
             </div>
-            <span className="text-xs text-muted-fg font-mono">PyLabs Library Docs</span>
+            <span className="text-xs text-muted-foreground font-mono">PyLabs Library Docs</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">Official External Guides:</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Official External Guides:</span>
             <a
               href="https://docs.python.org/3/library/functions.html#super"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
+              className="inline-flex items-center gap-1.5 text-xs text-primary-text hover:underline font-medium"
             >
               <span>Python Docs — super()</span>
               <ExternalLink size={12} />
             </a>
-            <span className="text-muted-fg/40 text-xs">·</span>
+            <span className="text-muted-foreground text-xs">·</span>
             <a
               href="https://docs.python.org/3/tutorial/classes.html#inheritance"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
+              className="inline-flex items-center gap-1.5 text-xs text-primary-text hover:underline font-medium"
             >
               <span>Python Tutorial — Inheritance</span>
               <ExternalLink size={12} />
@@ -1117,17 +1117,17 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
       </section>
 
       {/* READY FOR ACTION */}
-      <section className="rounded-3xl border border-primary/30 bg-gradient-to-b from-primary/10 via-card to-card p-6 sm:p-10 shadow-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-6">
+      <section className="rounded-3xl border border-primary-border bg-gradient-to-b from-primary-subtle via-card to-card p-6 sm:p-10 shadow-sm space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-6">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
               <Sparkles size={14} />
               <span>Ready for Action</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
               You&apos;ve Mastered Inheritance &amp; Polymorphism!
             </h2>
-            <p className="text-sm text-muted-fg leading-relaxed">
+            <p className="text-sm text-muted-foreground leading-relaxed">
               You understand overriding, super(), the MRO, and polymorphic code. Now lock in your knowledge with hands-on practice.
             </p>
           </div>
@@ -1145,7 +1145,7 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
                 window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
               }
             }}
-            className={`shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-fg shadow-sm hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer ${focusRing}`}
+            className={`shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-sm hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer ${focusRing}`}
           >
             <span>Start Practice &amp; Quiz</span>
             <ArrowRight size={16} />
@@ -1153,26 +1153,26 @@ export function InheritanceView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <CheckCircle2 size={13} className="text-primary" />
+              <CheckCircle2 size={13} className="text-primary-text" />
               <span>Hands-on Code Challenge</span>
             </div>
-            <p className="text-xs text-muted-fg">Build a small subclass hierarchy that overrides and extends via super().</p>
+            <p className="text-xs text-muted-foreground">Build a small subclass hierarchy that overrides and extends via super().</p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-ctp-yellow" />
+              <Zap size={13} className="text-warning-text" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
-            <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
+            <p className="text-xs text-muted-foreground">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-ctp-green" />
+              <Clock size={13} className="text-success-text" />
               <span>~3 Minutes to Complete</span>
             </div>
-            <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>
+            <p className="text-xs text-muted-foreground">Bite-sized knowledge check with instant explanations for every question.</p>
           </div>
         </div>
       </section>

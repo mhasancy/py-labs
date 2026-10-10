@@ -149,7 +149,7 @@ function AchievementCard({
       <div className="flex items-start justify-between gap-2.5">
         <div
           className={`rounded-lg p-2 ${
-            earned ? "bg-accent text-primary" : "bg-bg-subtle text-muted-fg"
+            earned ? "bg-accent text-primary-text" : "bg-muted text-muted-foreground"
           }`}
         >
           <Icon size={18} />
@@ -163,12 +163,12 @@ function AchievementCard({
         )}
       </div>
       <h2 className="mt-2.5 text-sm font-semibold">{achievement.title}</h2>
-      <p className="mt-0.5 text-xs leading-relaxed text-muted-fg line-clamp-2">{achievement.body}</p>
+      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground line-clamp-2">{achievement.body}</p>
       {stats ? (
         <div className="mt-3 space-y-1.5">
           {progress ? (
             <>
-              <div className="flex justify-between gap-3 text-2xs text-muted-fg">
+              <div className="flex justify-between gap-3 text-2xs text-muted-foreground">
                 <span>Progress</span>
                 <span className="tabular-nums font-medium">
                   {progress.value.toLocaleString()}/
@@ -185,7 +185,7 @@ function AchievementCard({
             // The final-exam badge is intentionally binary, so instead of a
             // count it reports the best score against the pass mark.
             <>
-              <div className="flex justify-between gap-3 text-2xs text-muted-fg">
+              <div className="flex justify-between gap-3 text-2xs text-muted-foreground">
                 <span>Progress</span>
                 <span className="tabular-nums font-medium">
                   {stats.finalExamScore}/{Math.round(FINAL_PASS_RATIO * 100)}
@@ -205,7 +205,7 @@ function AchievementCard({
         </div>
       ) : null}
       {achievement.code === "final-exam" && earned ? (
-        <div className="mt-3.5 pt-2 border-t border-border/60">
+        <div className="mt-3.5 pt-2 border-t border-border-subtle">
           <ButtonLink
             href="/certificate"
             size="sm"
@@ -213,7 +213,7 @@ function AchievementCard({
             className="w-full text-xs gap-1.5"
             data-testid="link-badge-certificate"
           >
-            <Award size={13} className="text-primary" />
+            <Award size={13} className="text-primary-text" />
             <span>View Certificate</span>
           </ButtonLink>
         </div>
@@ -244,7 +244,7 @@ export default async function AchievementsPage() {
             </div>
           }
         />
-        <Card className="border-primary/30 bg-primary/5 p-4 text-sm text-muted-fg">
+        <Card className="border-primary-border bg-primary-subtle p-4 text-sm text-muted-foreground">
           You are viewing the full catalogue. Sign in to see earned dates and
           progress toward each milestone.
         </Card>
@@ -338,7 +338,7 @@ export default async function AchievementsPage() {
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <h3 className="flex items-center gap-2 text-base font-semibold">
-              <Trophy size={17} className="text-primary" aria-hidden="true" />{" "}
+              <Trophy size={17} className="text-primary-text" aria-hidden="true" />{" "}
               Unlocked milestones
             </h3>
             <Badge tone="good" className="text-xs font-bold">
@@ -366,7 +366,7 @@ export default async function AchievementsPage() {
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <h3 className="flex items-center gap-2 text-base font-semibold">
-              <RefreshCw size={17} className="text-primary" aria-hidden="true" />{" "}
+              <RefreshCw size={17} className="text-primary-text" aria-hidden="true" />{" "}
               In progress
             </h3>
             <Badge tone="primary" className="text-xs font-bold">
@@ -393,8 +393,8 @@ export default async function AchievementsPage() {
       {lockedList.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <h3 className="flex items-center gap-2 text-base font-semibold text-muted-fg">
-              <Target size={17} className="text-primary" aria-hidden="true" />{" "}
+            <h3 className="flex items-center gap-2 text-base font-semibold text-muted-foreground">
+              <Target size={17} className="text-primary-text" aria-hidden="true" />{" "}
               Still ahead
             </h3>
             <Badge tone="neutral" className="text-xs">

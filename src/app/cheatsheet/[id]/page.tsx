@@ -77,7 +77,7 @@ export default async function CheatSheetPage({
         {sheet.sections.map((section) => (
           <section key={section.heading}>
             <h2 className="mb-3 flex items-center gap-2 text-xl font-semibold">
-              <span className="rounded-md bg-primary/10 p-1.5 text-primary">
+              <span className="rounded-md bg-primary-subtle p-1.5 text-primary-text">
                 <Terminal size={14} />
               </span>
               {section.heading}
@@ -89,10 +89,10 @@ export default async function CheatSheetPage({
                   className="grid gap-3 border-b border-border p-4 last:border-b-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-6"
                 >
                   <PythonCode code={row.code} />
-                  <div className="flex items-start gap-2 self-center text-sm leading-relaxed text-muted-fg">
+                  <div className="flex items-start gap-2 self-center text-sm leading-relaxed text-muted-foreground">
                     <Lightbulb
                       size={14}
-                      className="mt-0.5 shrink-0 text-primary/70"
+                      className="mt-0.5 shrink-0 text-primary-text"
                       aria-hidden="true"
                     />
                     <div dangerouslySetInnerHTML={{ __html: row.note }} />

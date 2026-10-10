@@ -36,8 +36,8 @@ export function SecurityQuestionsForm({
 
   return (
     <form action={submit} className="space-y-4">
-      <p className="flex items-start gap-2 rounded-lg border border-primary/20 bg-accent/55 px-3 py-2 text-sm text-muted-fg">
-        <ShieldQuestion size={16} className="mt-0.5 shrink-0 text-primary" />
+      <p className="flex items-start gap-2 rounded-lg border border-primary-border bg-accent px-3 py-2 text-sm text-muted-foreground">
+        <ShieldQuestion size={16} className="mt-0.5 shrink-0 text-primary-text" />
         Answers are stored as one-way hashes. Choose facts you will remember but
         other people are unlikely to know.
       </p>
@@ -62,8 +62,8 @@ export function SecurityQuestionsForm({
           role={state.ok ? "status" : "alert"}
           className={
             state.ok
-              ? "rounded-lg border border-good/30 bg-good/10 px-3 py-2 text-sm font-medium text-good"
-              : "rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-sm font-medium text-bad"
+              ? "rounded-lg border border-success-border bg-success-subtle px-3 py-2 text-sm font-medium text-success-text"
+              : "rounded-lg border border-danger-border bg-danger-subtle px-3 py-2 text-sm font-medium text-danger-text"
           }
           data-testid="text-security-question-status"
         >

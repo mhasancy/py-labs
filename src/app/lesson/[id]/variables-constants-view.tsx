@@ -41,7 +41,7 @@ import lessonData from "../../../../content/lessons/variables-constants.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 function renderCodePills(text: string): React.ReactNode {
   const parts = text.split(/(`[^`]+`)/g);
@@ -51,7 +51,7 @@ function renderCodePills(text: string): React.ReactNode {
       return (
         <code
           key={i}
-          className="mx-0.5 inline-block rounded-md border border-border/80 bg-bg-subtle/80 dark:bg-card/90 px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
+          className="mx-0.5 inline-block rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground shadow-2xs"
         >
           {code}
         </code>
@@ -250,16 +250,16 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: "score = 100",
       sampleOutput: "co_varnames: [0: 'score']",
       snippet: "score = 100",
-      btnActive: "border-ctp-sapphire/60 bg-ctp-sapphire/15 ring-2 ring-ctp-sapphire/25 shadow-xs text-ctp-sapphire",
-      btnInactive: "border-ctp-sapphire/25 bg-ctp-sapphire/[0.03] hover:bg-ctp-sapphire/10 hover:border-ctp-sapphire/50 text-foreground",
-      numActive: "bg-ctp-sapphire text-primary-fg font-bold",
-      numInactive: "bg-ctp-sapphire/15 text-ctp-sapphire border border-ctp-sapphire/25 font-bold",
-      badgeClass: "bg-ctp-sapphire/15 text-ctp-sapphire border border-ctp-sapphire/30",
-      cardStyle: "border-ctp-sapphire/30 border-l-4 border-l-ctp-sapphire bg-ctp-sapphire/[0.04]",
-      pillStyle: "border-ctp-sapphire/30 bg-card/90 text-ctp-sapphire",
-      dotStyle: "bg-ctp-sapphire",
-      accentText: "text-ctp-sapphire",
-      boxBg: "border-ctp-sapphire/20 bg-ctp-sapphire/5",
+      btnActive: "border-primary-border bg-primary-subtle ring-2 ring-primary-border shadow-xs text-primary-text",
+      btnInactive: "border-primary-border bg-primary-subtle hover:bg-primary-subtle hover:border-primary-border text-foreground",
+      numActive: "bg-primary text-primary-foreground font-bold",
+      numInactive: "bg-primary-subtle text-primary-text border border-primary-border font-bold",
+      badgeClass: "bg-primary-subtle text-primary-text border border-primary-border",
+      cardStyle: "border-primary-border border-l-4 border-l-primary bg-primary-subtle",
+      pillStyle: "border-primary-border bg-card text-primary-text",
+      dotStyle: "bg-primary",
+      accentText: "text-primary-text",
+      boxBg: "border-primary-border bg-primary-subtle",
     },
     {
       step: 2,
@@ -270,16 +270,16 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: "LOAD_CONST 100",
       sampleOutput: "PyObject at 0x10A4B820 (ob_refcnt=1, ob_type=int, val=100)",
       snippet: "LOAD_CONST 100 (PyObject on heap)",
-      btnActive: "border-ctp-mauve/60 bg-ctp-mauve/15 ring-2 ring-ctp-mauve/25 shadow-xs text-ctp-mauve",
-      btnInactive: "border-ctp-mauve/25 bg-ctp-mauve/[0.03] hover:bg-ctp-mauve/10 hover:border-ctp-mauve/50 text-foreground",
-      numActive: "bg-ctp-mauve text-primary-fg font-bold",
-      numInactive: "bg-ctp-mauve/15 text-ctp-mauve border border-ctp-mauve/25 font-bold",
-      badgeClass: "bg-ctp-mauve/15 text-ctp-mauve border border-ctp-mauve/30",
-      cardStyle: "border-ctp-mauve/30 border-l-4 border-l-ctp-mauve bg-ctp-mauve/[0.04]",
-      pillStyle: "border-ctp-mauve/30 bg-card/90 text-ctp-mauve",
-      dotStyle: "bg-ctp-mauve",
-      accentText: "text-ctp-mauve",
-      boxBg: "border-ctp-mauve/20 bg-ctp-mauve/5",
+      btnActive: "border-highlight-border bg-highlight-subtle ring-2 ring-highlight-border shadow-xs text-highlight-text",
+      btnInactive: "border-highlight-border bg-highlight-subtle hover:bg-highlight-subtle hover:border-highlight-border text-foreground",
+      numActive: "bg-highlight text-highlight-foreground font-bold",
+      numInactive: "bg-highlight-subtle text-highlight-text border border-highlight-border font-bold",
+      badgeClass: "bg-highlight-subtle text-highlight-text border border-highlight-border",
+      cardStyle: "border-highlight-border border-l-4 border-l-highlight bg-highlight-subtle",
+      pillStyle: "border-highlight-border bg-card text-highlight-text",
+      dotStyle: "bg-highlight",
+      accentText: "text-highlight-text",
+      boxBg: "border-highlight-border bg-highlight-subtle",
     },
     {
       step: 3,
@@ -290,16 +290,16 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: "backup = score",
       sampleOutput: "id(score) == id(backup) ➔ 0x10A4B820 (ob_refcnt=2)",
       snippet: "STORE_FAST 0 (score points to 0x10A4B820)",
-      btnActive: "border-ctp-yellow/60 bg-ctp-yellow/15 ring-2 ring-ctp-yellow/25 shadow-xs text-ctp-yellow",
-      btnInactive: "border-ctp-yellow/25 bg-ctp-yellow/[0.03] hover:bg-ctp-yellow/10 hover:border-ctp-yellow/50 text-foreground",
-      numActive: "bg-ctp-yellow text-primary-fg font-bold",
-      numInactive: "bg-ctp-yellow/15 text-ctp-yellow border border-ctp-yellow/25 font-bold",
-      badgeClass: "bg-ctp-yellow/15 text-ctp-yellow border border-ctp-yellow/30",
-      cardStyle: "border-ctp-yellow/30 border-l-4 border-l-ctp-yellow bg-ctp-yellow/[0.04]",
-      pillStyle: "border-ctp-yellow/30 bg-card/90 text-ctp-yellow",
-      dotStyle: "bg-ctp-yellow",
-      accentText: "text-ctp-yellow",
-      boxBg: "border-ctp-yellow/20 bg-ctp-yellow/5",
+      btnActive: "border-warning-border bg-warning-subtle ring-2 ring-warning-border shadow-xs text-warning-text",
+      btnInactive: "border-warning-border bg-warning-subtle hover:bg-warning-subtle hover:border-warning-border text-foreground",
+      numActive: "bg-warning text-warning-foreground font-bold",
+      numInactive: "bg-warning-subtle text-warning-text border border-warning-border font-bold",
+      badgeClass: "bg-warning-subtle text-warning-text border border-warning-border",
+      cardStyle: "border-warning-border border-l-4 border-l-warning bg-warning-subtle",
+      pillStyle: "border-warning-border bg-card text-warning-text",
+      dotStyle: "bg-warning",
+      accentText: "text-warning-text",
+      boxBg: "border-warning-border bg-warning-subtle",
     },
     {
       step: 4,
@@ -310,16 +310,16 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       sampleInput: "score = 200; del backup",
       sampleOutput: "ob_refcnt(100) == 0 ➔ Immediate heap memory deallocation",
       snippet: "score = 200 ➔ 100 dereferenced & reclaimed",
-      btnActive: "border-ctp-green/60 bg-ctp-green/15 ring-2 ring-ctp-green/25 shadow-xs text-ctp-green",
-      btnInactive: "border-ctp-green/25 bg-ctp-green/[0.03] hover:bg-ctp-green/10 hover:border-ctp-green/50 text-foreground",
-      numActive: "bg-ctp-green text-primary-fg font-bold",
-      numInactive: "bg-ctp-green/15 text-ctp-green border border-ctp-green/25 font-bold",
-      badgeClass: "bg-ctp-green/15 text-ctp-green border border-ctp-green/30",
-      cardStyle: "border-ctp-green/30 border-l-4 border-l-ctp-green bg-ctp-green/[0.04]",
-      pillStyle: "border-ctp-green/30 bg-card/90 text-ctp-green",
-      dotStyle: "bg-ctp-green",
-      accentText: "text-ctp-green",
-      boxBg: "border-ctp-green/20 bg-ctp-green/5",
+      btnActive: "border-success-border bg-success-subtle ring-2 ring-success-border shadow-xs text-success-text",
+      btnInactive: "border-success-border bg-success-subtle hover:bg-success-subtle hover:border-success-border text-foreground",
+      numActive: "bg-success text-success-foreground font-bold",
+      numInactive: "bg-success-subtle text-success-text border border-success-border font-bold",
+      badgeClass: "bg-success-subtle text-success-text border border-success-border",
+      cardStyle: "border-success-border border-l-4 border-l-success bg-success-subtle",
+      pillStyle: "border-success-border bg-card text-success-text",
+      dotStyle: "bg-success",
+      accentText: "text-success-text",
+      boxBg: "border-success-border bg-success-subtle",
     },
   ];
 
@@ -333,10 +333,10 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       highlight: "Python's reference model allows multiple variables to share the same immutable object safely with zero duplicate RAM overhead.",
       tag: "Memory Model",
       dotClass: "bg-primary",
-      activeTabClass: "border-primary bg-primary text-primary-fg shadow-xs font-bold",
-      pillClass: "border-primary/20 bg-primary/5 text-primary",
-      colorBorder: "border-primary/30",
-      colorBg: "bg-primary/5",
+      activeTabClass: "border-primary bg-primary text-primary-foreground shadow-xs font-bold",
+      pillClass: "border-primary-border bg-primary-subtle text-primary-text",
+      colorBorder: "border-primary-border",
+      colorBg: "bg-primary-subtle",
     },
     {
       title: "Value Equality (==) vs Object Identity (is)",
@@ -345,11 +345,11 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       optionB: "Identity (is): Compares physical memory addresses by checking id(a) == id(b). Evaluates True only if both point to the exact same PyObject.",
       highlight: "Always use == for comparing data values; reserve 'is' for singleton sentinel checks like 'if val is None:' or 'is True'.",
       tag: "Comparison Semantics",
-      dotClass: "bg-ctp-sapphire",
-      activeTabClass: "border-ctp-sapphire/60 bg-ctp-sapphire/15 ring-2 ring-ctp-sapphire/25 shadow-xs text-ctp-sapphire font-bold",
-      pillClass: "border-ctp-sapphire/20 bg-ctp-sapphire/5 text-ctp-sapphire",
-      colorBorder: "border-ctp-sapphire/30",
-      colorBg: "bg-ctp-sapphire/5",
+      dotClass: "bg-primary",
+      activeTabClass: "border-primary-border bg-primary-subtle ring-2 ring-primary-border shadow-xs text-primary-text font-bold",
+      pillClass: "border-primary-border bg-primary-subtle text-primary-text",
+      colorBorder: "border-primary-border",
+      colorBg: "bg-primary-subtle",
     },
     {
       title: "PEP 8 Conventions vs typing.Final Constants",
@@ -358,11 +358,11 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       optionB: "typing.Final: Adding ': Final[int] = 5' enables static linters (MyPy, Pyright) to reject accidental reassignments at build time.",
       highlight: "Combining UPPERCASE naming with typing.Final creates enforceable immutable architecture contracts across enterprise codebases.",
       tag: "Constant Contracts",
-      dotClass: "bg-ctp-mauve",
-      activeTabClass: "border-ctp-mauve/60 bg-ctp-mauve/15 ring-2 ring-ctp-mauve/25 shadow-xs text-ctp-mauve font-bold",
-      pillClass: "border-ctp-mauve/20 bg-ctp-mauve/5 text-ctp-mauve",
-      colorBorder: "border-ctp-mauve/30",
-      colorBg: "bg-ctp-mauve/5",
+      dotClass: "bg-highlight",
+      activeTabClass: "border-highlight-border bg-highlight-subtle ring-2 ring-highlight-border shadow-xs text-highlight-text font-bold",
+      pillClass: "border-highlight-border bg-highlight-subtle text-highlight-text",
+      colorBorder: "border-highlight-border",
+      colorBg: "bg-highlight-subtle",
     },
     {
       title: "Sequential vs Simultaneous Multiple Assignment",
@@ -371,11 +371,11 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       optionB: "Python Multiple Assignment: 'a, b = b, a' evaluates the right-hand side first into a temporary tuple, then unpacks it atomically.",
       highlight: "Simultaneous assignment eliminates intermediate temporary variables and prevents accidental overwrites in financial or game algorithms.",
       tag: "Syntax Idioms",
-      dotClass: "bg-ctp-yellow",
-      activeTabClass: "border-ctp-yellow/60 bg-ctp-yellow/15 ring-2 ring-ctp-yellow/25 shadow-xs text-ctp-yellow font-bold",
-      pillClass: "border-ctp-yellow/20 bg-ctp-yellow/5 text-ctp-yellow",
-      colorBorder: "border-ctp-yellow/30",
-      colorBg: "bg-ctp-yellow/5",
+      dotClass: "bg-warning",
+      activeTabClass: "border-warning-border bg-warning-subtle ring-2 ring-warning-border shadow-xs text-warning-text font-bold",
+      pillClass: "border-warning-border bg-warning-subtle text-warning-text",
+      colorBorder: "border-warning-border",
+      colorBg: "bg-warning-subtle",
     },
   ];
 
@@ -384,14 +384,14 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       {/* -------------------------------------------------------------
           HERO & OVERVIEW SECTION
       ------------------------------------------------------------- */}
-      <header className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-b from-primary/10 via-card to-card p-6 sm:p-10 space-y-6 shadow-xs">
+      <header className="relative overflow-hidden rounded-3xl border border-primary-border bg-gradient-to-b from-primary-subtle via-card to-card p-6 sm:p-10 space-y-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/15 px-3.5 py-1 text-xs font-bold text-primary">
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary-border bg-primary-subtle px-3.5 py-1 text-xs font-bold text-primary-text">
               <BookOpen size={13} />
               MODULE 01 · LESSON 04
             </div>
-            <span className="text-muted-fg text-xs font-mono">Python Basics</span>
+            <span className="text-muted-foreground text-xs font-mono">Python Basics</span>
           </div>
         </div>
 
@@ -399,74 +399,74 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             {lesson.title}
           </h1>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             {lesson.summary}
           </p>
         </div>
 
         {/* Quick Topic Milestones Grid */}
-        <div className="pt-2 border-t border-border/50">
-          <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg/80 block mb-2">
+        <div className="pt-2 border-t border-border-subtle">
+          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block mb-2">
             Core Learning Milestones:
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-2.5 space-y-0.5">
+            <div className="rounded-xl border border-border bg-muted p-2.5 space-y-0.5">
               <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <Check size={13} className="text-primary shrink-0" />
+                <Check size={13} className="text-primary-text shrink-0" />
                 <span>Object References</span>
               </div>
-              <div className="text-2xs text-muted-fg pl-4">Heap PyObjects</div>
+              <div className="text-2xs text-muted-foreground pl-4">Heap PyObjects</div>
             </div>
-            <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-2.5 space-y-0.5">
+            <div className="rounded-xl border border-border bg-muted p-2.5 space-y-0.5">
               <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <Check size={13} className="text-primary shrink-0" />
+                <Check size={13} className="text-primary-text shrink-0" />
                 <span>Dynamic Binding</span>
               </div>
-              <div className="text-2xs text-muted-fg pl-4">Right-to-left eval</div>
+              <div className="text-2xs text-muted-foreground pl-4">Right-to-left eval</div>
             </div>
-            <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-2.5 space-y-0.5">
+            <div className="rounded-xl border border-border bg-muted p-2.5 space-y-0.5">
               <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <Check size={13} className="text-primary shrink-0" />
+                <Check size={13} className="text-primary-text shrink-0" />
                 <span>Multiple Swap</span>
               </div>
-              <div className="text-2xs text-muted-fg pl-4">Atomic tuple unpack</div>
+              <div className="text-2xs text-muted-foreground pl-4">Atomic tuple unpack</div>
             </div>
-            <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-2.5 space-y-0.5">
+            <div className="rounded-xl border border-border bg-muted p-2.5 space-y-0.5">
               <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <Check size={13} className="text-primary shrink-0" />
+                <Check size={13} className="text-primary-text shrink-0" />
                 <span>typing.Final</span>
               </div>
-              <div className="text-2xs text-muted-fg pl-4">Constant contracts</div>
+              <div className="text-2xs text-muted-foreground pl-4">Constant contracts</div>
             </div>
           </div>
         </div>
 
         {/* 3-Stat Metric Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
-          <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-primary text-xs font-semibold uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-primary-text text-xs font-semibold uppercase tracking-wider">
               <Clock size={14} /> Estimated Time
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
               {lesson.minutes} Minutes
             </div>
-            <div className="text-xs text-muted-fg mt-0.5">Comprehensive deep dive</div>
+            <div className="text-xs text-muted-foreground mt-0.5">Comprehensive deep dive</div>
           </div>
-          <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-ctp-green text-xs font-semibold uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-success-text text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 size={14} /> Difficulty Level
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground">Beginner Friendly</div>
-            <div className="text-xs text-muted-fg mt-0.5">Step-by-step guidance</div>
+            <div className="text-xs text-muted-foreground mt-0.5">Step-by-step guidance</div>
           </div>
-          <div className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-ctp-yellow text-xs font-semibold uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-warning-text text-xs font-semibold uppercase tracking-wider">
               <Zap size={14} /> Knowledge Check
             </div>
             <div className="mt-1.5 text-xl font-bold text-foreground tabular-nums">
               {lesson.quizCount} Questions
             </div>
-            <div className="text-xs text-muted-fg mt-0.5">
+            <div className="text-xs text-muted-foreground mt-0.5">
               +{lesson.quizCount * 2 + 5} XP Potential
             </div>
           </div>
@@ -487,7 +487,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             type="button"
             aria-label="Scroll navigation left"
             onClick={() => scrollNav("left")}
-            className="hidden sm:flex absolute -left-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border/80 bg-card/90 text-muted-fg shadow-xs backdrop-blur-md hover:bg-bg-subtle hover:text-foreground cursor-pointer transition-all"
+            className="hidden sm:flex absolute -left-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs backdrop-blur-md hover:bg-muted hover:text-foreground cursor-pointer transition-all"
           >
             <ChevronLeft size={14} />
           </button>
@@ -496,7 +496,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             ref={navScrollRef}
             role="tablist"
             aria-label="Lesson sections"
-            className="w-full rounded-2xl border border-border/80 bg-card/90 dark:bg-card/80 backdrop-blur-md p-1.5 shadow-xs flex items-center justify-start gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth"
+            className="w-full rounded-2xl border border-border bg-card backdrop-blur-md p-1.5 shadow-xs flex items-center justify-start gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth"
           >
             {quickNavItems.map((item) => {
               const isActive = activeSection === item.id;
@@ -514,8 +514,8 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                   }}
                   className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap border ${focusRing} ${
                     isActive
-                      ? "bg-primary text-primary-fg border-primary shadow-xs font-semibold"
-                      : "border-border/60 bg-bg-subtle/50 text-muted-fg hover:text-foreground hover:bg-bg-subtle hover:border-border"
+                      ? "bg-primary text-primary-foreground border-primary shadow-xs font-semibold"
+                      : "border-border-subtle bg-muted text-muted-foreground hover:text-foreground hover:bg-muted hover:border-border"
                   }`}
                 >
                   {item.label}
@@ -528,7 +528,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             type="button"
             aria-label="Scroll navigation right"
             onClick={() => scrollNav("right")}
-            className="hidden sm:flex absolute -right-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border/80 bg-card/90 text-muted-fg shadow-xs backdrop-blur-md hover:bg-bg-subtle hover:text-foreground cursor-pointer transition-all"
+            className="hidden sm:flex absolute -right-2 z-10 h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs backdrop-blur-md hover:bg-muted hover:text-foreground cursor-pointer transition-all"
           >
             <ChevronRight size={14} />
           </button>
@@ -539,7 +539,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           01 / FOUNDATIONS: Origins & Mental Model
       ------------------------------------------------------------- */}
       <section id="foundations" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Compass size={14} />
           <span>01 / Foundations</span>
         </div>
@@ -548,7 +548,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             The Philosophy of Dynamic Binding &amp; The Name Tag Model
           </h2>
-          <div className="text-sm sm:text-base text-foreground/85 leading-relaxed space-y-3">
+          <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3">
             <p>
               In traditional programming languages like C, C++, or Java, declaring a variable reserves a <strong>fixed, physical memory locker</strong> of a specific byte size (such as 4 bytes for an integer). You cannot fit a string into an integer locker, and the variable name permanently identifies that physical slot in RAM.
             </p>
@@ -559,47 +559,47 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               Technically, computer scientists describe Python variable architecture through three foundational pillars:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
-              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-primary/40 transition-all">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-primary-border transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-primary flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-primary-text flex items-center gap-1.5">
                     <Terminal size={14} />
                     1. Name Tags on Heap Objects
                   </span>
-                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-primary-border">
                     PyObject
                   </span>
                 </div>
-                <p className="text-xs text-foreground/90 leading-relaxed font-medium">
+                <p className="text-xs text-foreground leading-relaxed font-medium">
                   Variables are not containers with physical capacities; they are reference pointers bound to heap-allocated objects that track their own type and memory.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-highlight-border transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-ctp-mauve flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-highlight-text flex items-center gap-1.5">
                     <Layers size={14} />
                     2. Right-to-Left Dynamic Binding
                   </span>
-                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-ctp-mauve/10 text-ctp-mauve border border-ctp-mauve/20">
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-highlight-subtle text-highlight-text border border-highlight-border">
                     Binding
                   </span>
                 </div>
-                <p className="text-xs text-foreground/90 leading-relaxed font-medium">
+                <p className="text-xs text-foreground leading-relaxed font-medium">
                   The assignment operator {renderCodePills("`=`")} evaluates the right-hand expression completely before binding the identifier on the left. Multiple assignment allows atomic state swapping.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-ctp-green/40 transition-all">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2.5 shadow-xs hover:border-success-border transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-ctp-green flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-success-text flex items-center gap-1.5">
                     <Cpu size={14} />
                     3. Constants &amp; typing.Final
                   </span>
-                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-ctp-green/10 text-ctp-green border border-ctp-green/20">
+                  <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-success-subtle text-success-text border border-success-border">
                     Contracts
                   </span>
                 </div>
-                <p className="text-xs text-foreground/90 leading-relaxed font-medium">
+                <p className="text-xs text-foreground leading-relaxed font-medium">
                   While Python has no native {renderCodePills("`const`")} keyword, PEP 8 uppercase naming signals constant intent, and {renderCodePills("`typing.Final`")} enforces immutability via static analysis.
                 </p>
               </div>
@@ -611,72 +611,72 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Analogy Callout Card */}
-        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:p-6 space-y-2">
-          <div className="flex items-center gap-2 text-primary font-bold text-sm">
+        <div className="rounded-2xl border border-primary-border bg-primary-subtle p-5 sm:p-6 space-y-2">
+          <div className="flex items-center gap-2 text-primary-text font-bold text-sm">
             <Zap size={16} /> Think of it like this:
           </div>
-          <p className="text-sm text-foreground/90 leading-relaxed">
+          <p className="text-sm text-foreground leading-relaxed">
             Think of Python variables like <strong>adhesive luggage tags</strong> at an airport: the piece of luggage (the string, integer, or list) exists independently in the baggage terminal (the heap). You simply write a name on a sticker (the variable name) and slap it onto the bag. When you reassign a variable, you peel the sticker off and slap it onto a different bag!
           </p>
         </div>
 
         {/* Side-by-Side Language Contrast */}
-        <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div className="space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
                 Why Python Shines: Clarity &amp; Ergonomics
               </span>
               <h3 className="text-lg sm:text-xl font-bold text-foreground">
                 Variable Assignment: Static Memory Safes vs. Dynamic Object References
               </h3>
             </div>
-            <div className="inline-flex items-center gap-1.5 rounded-xl border border-ctp-green/30 bg-ctp-green/10 px-3 py-1.5 text-xs text-ctp-green font-semibold">
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-success-border bg-success-subtle px-3 py-1.5 text-xs text-success-text font-semibold">
               <Zap size={13} />
               <span>1-Line Atomic Swap</span>
             </div>
           </div>
 
-          <p className="text-sm text-muted-fg leading-relaxed">
+          <p className="text-sm text-muted-foreground leading-relaxed">
             Compare how statically typed languages demand explicit type declarations and clunky temporary variables just to swap values—while Python accomplishes dynamic binding and swaps in a single expressive line:
           </p>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
             {/* Traditional Languages */}
-            <div className="rounded-2xl border border-border bg-bg-subtle/60 p-5 space-y-3 flex flex-col justify-between">
+            <div className="rounded-2xl border border-border bg-muted p-5 space-y-3 flex flex-col justify-between">
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-muted-fg">Traditional Languages (Java / C++)</span>
-                  <span className="text-3xs font-mono px-2.5 py-0.5 rounded-full bg-card border border-border text-muted-fg">3-Step Temp Swap</span>
+                  <span className="text-muted-foreground">Traditional Languages (Java / C++)</span>
+                  <span className="text-3xs font-mono px-2.5 py-0.5 rounded-full bg-card border border-border text-muted-foreground">3-Step Temp Swap</span>
                 </div>
-                <div className="rounded-xl border border-border bg-card p-3.5 font-mono text-xs text-muted-fg leading-relaxed overflow-x-auto">
-                  <div className="text-muted-fg/60">{"// Requires temp variable & strict types"}</div>
-                  <div><span className="text-ctp-mauve font-semibold">int</span> a = 10;</div>
-                  <div><span className="text-ctp-mauve font-semibold">int</span> b = 20;</div>
-                  <div><span className="text-ctp-mauve font-semibold">int</span> temp = a;</div>
+                <div className="rounded-xl border border-border bg-card p-3.5 font-mono text-xs text-muted-foreground leading-relaxed overflow-x-auto">
+                  <div className="text-muted-foreground">{"// Requires temp variable & strict types"}</div>
+                  <div><span className="text-highlight-text font-semibold">int</span> a = 10;</div>
+                  <div><span className="text-highlight-text font-semibold">int</span> b = 20;</div>
+                  <div><span className="text-highlight-text font-semibold">int</span> temp = a;</div>
                   <div className="text-foreground font-semibold">a = b;</div>
                   <div className="text-foreground font-semibold">b = temp;</div>
                 </div>
               </div>
-              <p className="text-xs text-muted-fg">
+              <p className="text-xs text-muted-foreground">
                 Fixed memory types, mandatory temporary variables, and rigid storage lockers.
               </p>
             </div>
 
             {/* The Python Way */}
-            <div className="rounded-2xl border border-ctp-green/30 bg-ctp-green/5 p-5 space-y-3 flex flex-col justify-between">
+            <div className="rounded-2xl border border-success-border bg-success-subtle p-5 space-y-3 flex flex-col justify-between">
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-ctp-green">The Python Way</span>
-                  <span className="text-3xs font-mono px-2.5 py-0.5 rounded-full bg-ctp-green/10 border border-ctp-green/25 text-ctp-green">1 Line · Atomic Unpack</span>
+                  <span className="text-success-text">The Python Way</span>
+                  <span className="text-3xs font-mono px-2.5 py-0.5 rounded-full bg-success-subtle border border-success-border text-success-text">1 Line · Atomic Unpack</span>
                 </div>
-                <div className="rounded-xl border border-ctp-green/20 bg-card p-3.5 font-mono text-xs text-foreground leading-relaxed">
-                  <div className="text-ctp-green">{"// Instant pointer swap"}</div>
+                <div className="rounded-xl border border-success-border bg-card p-3.5 font-mono text-xs text-foreground leading-relaxed">
+                  <div className="text-success-text">{"// Instant pointer swap"}</div>
                   <div>a, b = 10, 20</div>
-                  <div className="text-primary font-bold text-sm mt-1">a, b = b, a</div>
+                  <div className="text-primary-text font-bold text-sm mt-1">a, b = b, a</div>
                 </div>
               </div>
-              <p className="text-xs text-foreground/90 font-medium">
+              <p className="text-xs text-foreground font-medium">
                 Dynamic reference swapping via implicit tuple packing—no temp variable needed!
               </p>
             </div>
@@ -692,55 +692,55 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         {/* Memory & Variables Glossary */}
-        <div className="rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/5 to-transparent p-5 sm:p-6 space-y-4 shadow-xs">
-          <div className="flex items-center gap-2 text-primary font-bold text-sm tracking-wide uppercase">
+        <div className="rounded-2xl border border-primary-border bg-gradient-to-b from-primary-subtle to-transparent p-5 sm:p-6 space-y-4 shadow-xs">
+          <div className="flex items-center gap-2 text-primary-text font-bold text-sm tracking-wide uppercase">
             <Zap size={16} /> Memory &amp; Variables Glossary: Core Object Architecture
           </div>
-          <p className="text-sm text-muted-fg leading-relaxed">
+          <p className="text-sm text-muted-foreground leading-relaxed">
             Master the core architectural concepts governing Python memory management, reference counting, and constant contracts:
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
             {/* PyObject */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-primary-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-sapphire">PyObject</span>
+                <span className="font-bold text-sm text-foreground font-mono text-primary-text">PyObject</span>
                 <Badge tone="primary" className="text-3xs">Base Struct</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 The foundational C struct that every Python value inherits. It contains an internal reference counter ({renderCodePills("`ob_refcnt`")}) and a pointer to the object type descriptor ({renderCodePills("`ob_type`")}).
               </p>
             </div>
 
             {/* Reference Counting */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-yellow/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-warning-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-yellow">Reference Count</span>
+                <span className="font-bold text-sm text-foreground font-mono text-warning-text">Reference Count</span>
                 <Badge tone="warn" className="text-3xs">Memory GC</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 CPython&apos;s automatic memory mechanism: every time a variable is bound to an object, its reference count increments. When variables go out of scope or are reassigned, it decrements; at 0, memory is instantly reclaimed.
               </p>
             </div>
 
             {/* typing.Final */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-mauve/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-highlight-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-mauve">typing.Final</span>
+                <span className="font-bold text-sm text-foreground font-mono text-highlight-text">typing.Final</span>
                 <Badge tone="neutral" className="text-3xs">Constant Contract</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 A PEP 591 typing qualifier that declares a name cannot be reassigned or overridden. While Python won&apos;t halt runtime assignment, static type checkers (MyPy, Pyright) flag violations as fatal build errors.
               </p>
             </div>
 
             {/* Variable Shadowing */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-ctp-green/40 transition-all">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-1.5 shadow-xs hover:border-success-border transition-all">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-foreground font-mono text-ctp-green">LEGB Scope</span>
+                <span className="font-bold text-sm text-foreground font-mono text-success-text">LEGB Scope</span>
                 <Badge tone="good" className="text-3xs">Name Resolution</Badge>
               </div>
-              <p className="text-sm text-foreground/85 leading-relaxed">
+              <p className="text-sm text-foreground leading-relaxed">
                 The order Python searches for variable names: Local, Enclosing, Global, Built-in. Naming a local variable {renderCodePills("`print`")} shadows the built-in function, hiding it from subsequent calls in that scope.
               </p>
             </div>
@@ -752,7 +752,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           02 / INTERACTIVE SYNTAX ANATOMY EXPLORER
       ------------------------------------------------------------- */}
       <section id="syntax-explorer" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Sliders size={14} />
           <span>02 / Syntax Anatomy</span>
         </div>
@@ -763,11 +763,11 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               <h3 className="text-xl font-bold text-foreground">
                 Interactive Syntax Inspector: Anatomy of a Variable Statement
               </h3>
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary-subtle text-primary-text border border-primary-border">
                 Click any token below to inspect!
               </span>
             </div>
-            <p className="text-sm text-muted-fg">
+            <p className="text-sm text-muted-foreground">
               Every token in a Python variable assignment has a specific role. Click each part of the code below to see what it does, why it matters, and common pitfalls to avoid:
             </p>
           </div>
@@ -776,7 +776,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           <div
             role="group"
             aria-label="Parts of the variable statement: select one to inspect"
-            className="rounded-2xl border border-border bg-bg-subtle/80 p-4 sm:p-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base font-mono"
+            className="rounded-2xl border border-border bg-muted p-4 sm:p-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base font-mono"
           >
             <button
               type="button"
@@ -784,8 +784,8 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("identifier")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "identifier"
-                  ? "bg-primary text-primary-fg ring-4 ring-primary/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-primary hover:bg-card/80 border border-border"
+                  ? "bg-primary text-primary-foreground ring-4 ring-primary-border scale-105 shadow-md font-bold"
+                  : "bg-card text-primary-text hover:bg-card border border-border"
               }`}
             >
               user_score
@@ -797,8 +797,8 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("annotation")}
               className={`px-2.5 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "annotation"
-                  ? "bg-ctp-mauve text-primary-fg ring-4 ring-ctp-mauve/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-ctp-mauve hover:bg-card/80 border border-border"
+                  ? "bg-highlight text-highlight-foreground ring-4 ring-highlight-border scale-105 shadow-md font-bold"
+                  : "bg-card text-highlight-text hover:bg-card border border-border"
               }`}
             >
               : Final[int]
@@ -810,8 +810,8 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("assign")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "assign"
-                  ? "bg-ctp-yellow text-primary-fg ring-4 ring-ctp-yellow/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-ctp-yellow hover:bg-card/80 border border-border"
+                  ? "bg-warning text-warning-foreground ring-4 ring-warning-border scale-105 shadow-md font-bold"
+                  : "bg-card text-warning-text hover:bg-card border border-border"
               }`}
             >
               =
@@ -823,14 +823,14 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("literal")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "literal"
-                  ? "bg-ctp-green text-primary-fg ring-4 ring-ctp-green/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-ctp-green hover:bg-card/80 border border-border"
+                  ? "bg-success text-success-foreground ring-4 ring-success-border scale-105 shadow-md font-bold"
+                  : "bg-card text-success-text hover:bg-card border border-border"
               }`}
             >
               100
             </button>
 
-            <span className="text-muted-fg font-bold">➔</span>
+            <span className="text-muted-foreground font-bold">➔</span>
 
             <button
               type="button"
@@ -838,8 +838,8 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setActiveToken("reassign")}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${focusRing} ${
                 activeToken === "reassign"
-                  ? "bg-ctp-red text-primary-fg ring-4 ring-ctp-red/20 scale-105 shadow-md font-bold"
-                  : "bg-card text-ctp-red hover:bg-card/80 border border-border"
+                  ? "bg-danger text-danger-foreground ring-4 ring-danger-border scale-105 shadow-md font-bold"
+                  : "bg-card text-danger-text hover:bg-card border border-border"
               }`}
             >
               user_score += 25
@@ -847,23 +847,23 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Token Breakdown Detail Card */}
-          <div className="rounded-2xl border border-border bg-bg-subtle/40 p-5 sm:p-6 space-y-4">
+          <div className="rounded-2xl border border-border bg-muted p-5 sm:p-6 space-y-4">
             {activeToken === "identifier" && (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-primary bg-primary/10 px-2 py-0.5 rounded border border-primary/20">user_score</span>
+                    <span className="font-mono text-sm font-bold text-primary-text bg-primary-subtle px-2 py-0.5 rounded border border-primary-border">user_score</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-primary font-bold">variable identifier</strong> (Symbol Name Tag)
+                      is the <strong className="text-primary-text font-bold">variable identifier</strong> (Symbol Name Tag)
                     </span>
                   </div>
                   <Badge tone="primary" className="text-xs font-mono">co_varnames Slot</Badge>
                 </div>
-                <p className="text-sm text-foreground/90 leading-relaxed">
+                <p className="text-sm text-foreground leading-relaxed">
                   An <strong>identifier</strong> is a label bound to a Python object in a symbol table. It must follow PEP 8 snake_case standards: starting with an alphabetical letter or underscore, containing alphanumeric characters, and avoiding collisions with Python reserved keywords like {renderCodePills("`class`")}, {renderCodePills("`def`")}, or {renderCodePills("`if`")}.
                 </p>
-                <div className="rounded-xl border border-bad/20 bg-bad/5 p-3 text-xs text-foreground/80 flex items-start gap-2">
-                  <AlertTriangle size={15} className="text-bad shrink-0 mt-0.5" />
+                <div className="rounded-xl border border-danger-border bg-danger-subtle p-3 text-xs text-foreground flex items-start gap-2">
+                  <AlertTriangle size={15} className="text-danger-text shrink-0 mt-0.5" />
                   <span>
                     <strong>Common Pitfall:</strong> Starting a variable name with a digit like {renderCodePills("`2nd_score = 100`")} or using reserved keywords like {renderCodePills("`class = \"Bio\"`")}, which immediately raises {renderCodePills("`SyntaxError: invalid syntax`")}.
                   </span>
@@ -873,20 +873,20 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
 
             {activeToken === "annotation" && (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-ctp-mauve bg-ctp-mauve/10 px-2 py-0.5 rounded border border-ctp-mauve/20">: Final[int]</span>
+                    <span className="font-mono text-sm font-bold text-highlight-text bg-highlight-subtle px-2 py-0.5 rounded border border-highlight-border">: Final[int]</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-ctp-mauve font-bold">type annotation</strong> (Contract Metadata)
+                      is the <strong className="text-highlight-text font-bold">type annotation</strong> (Contract Metadata)
                     </span>
                   </div>
                   <Badge tone="neutral" className="text-xs font-mono">PEP 591 Static Check</Badge>
                 </div>
-                <p className="text-sm text-foreground/90 leading-relaxed">
+                <p className="text-sm text-foreground leading-relaxed">
                   <strong>Type annotations</strong> provide metadata for static type checkers like MyPy and Pyright. Annotating a variable with {renderCodePills("`Final[int]`")} signals to your IDE and CI pipeline that this binding must never be reassigned, effectively establishing compile-time constant immutability.
                 </p>
-                <div className="rounded-xl border border-bad/20 bg-bad/5 p-3 text-xs text-foreground/80 flex items-start gap-2">
-                  <AlertTriangle size={15} className="text-bad shrink-0 mt-0.5" />
+                <div className="rounded-xl border border-danger-border bg-danger-subtle p-3 text-xs text-foreground flex items-start gap-2">
+                  <AlertTriangle size={15} className="text-danger-text shrink-0 mt-0.5" />
                   <span>
                     <strong>Common Pitfall:</strong> Assuming type hints enforce runtime protection. Python itself never validates annotations at execution time; writing {renderCodePills("`score: int = \"high\"`")} runs without crashing unless static analysis is run.
                   </span>
@@ -896,20 +896,20 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
 
             {activeToken === "assign" && (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-ctp-yellow bg-ctp-yellow/10 px-2 py-0.5 rounded border border-ctp-yellow/20">=</span>
+                    <span className="font-mono text-sm font-bold text-warning-text bg-warning-subtle px-2 py-0.5 rounded border border-warning-border">=</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-ctp-yellow font-bold">assignment operator</strong> (Reference Binding)
+                      is the <strong className="text-warning-text font-bold">assignment operator</strong> (Reference Binding)
                     </span>
                   </div>
                   <Badge tone="warn" className="text-xs font-mono">STORE_FAST Bytecode</Badge>
                 </div>
-                <p className="text-sm text-foreground/90 leading-relaxed">
+                <p className="text-sm text-foreground leading-relaxed">
                   The assignment operator {renderCodePills("`=`")} creates a reference binding. Python always evaluates the right-hand side first. Once the object exists on the heap, Python stores its memory pointer into the local variable slot corresponding to the left-hand name. It does <em>not</em> copy or duplicate the object.
                 </p>
-                <div className="rounded-xl border border-bad/20 bg-bad/5 p-3 text-xs text-foreground/80 flex items-start gap-2">
-                  <AlertTriangle size={15} className="text-bad shrink-0 mt-0.5" />
+                <div className="rounded-xl border border-danger-border bg-danger-subtle p-3 text-xs text-foreground flex items-start gap-2">
+                  <AlertTriangle size={15} className="text-danger-text shrink-0 mt-0.5" />
                   <span>
                     <strong>Common Pitfall:</strong> Confusing single equals {renderCodePills("`=`")} (assignment) with double equals {renderCodePills("`==`")} (equality test). Writing {renderCodePills("`if score = 100:`")} triggers a syntax error.
                   </span>
@@ -919,20 +919,20 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
 
             {activeToken === "literal" && (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-ctp-green bg-ctp-green/10 px-2 py-0.5 rounded border border-ctp-green/20">100</span>
+                    <span className="font-mono text-sm font-bold text-success-text bg-success-subtle px-2 py-0.5 rounded border border-success-border">100</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-ctp-green font-bold">value literal</strong> (Heap PyObject)
+                      is the <strong className="text-success-text font-bold">value literal</strong> (Heap PyObject)
                     </span>
                   </div>
                   <Badge tone="good" className="text-xs font-mono">PyLongObject Heap</Badge>
                 </div>
-                <p className="text-sm text-foreground/90 leading-relaxed">
+                <p className="text-sm text-foreground leading-relaxed">
                   The number <strong>100</strong> is an integer object on the heap. Because 100 falls within Python&apos;s small integer caching range (-5 to 256), CPython reuses a pre-allocated singleton rather than allocating new memory. Any variable assigned to 100 points to this exact same heap address!
                 </p>
-                <div className="rounded-xl border border-bad/20 bg-bad/5 p-3 text-xs text-foreground/80 flex items-start gap-2">
-                  <AlertTriangle size={15} className="text-bad shrink-0 mt-0.5" />
+                <div className="rounded-xl border border-danger-border bg-danger-subtle p-3 text-xs text-foreground flex items-start gap-2">
+                  <AlertTriangle size={15} className="text-danger-text shrink-0 mt-0.5" />
                   <span>
                     <strong>Common Pitfall:</strong> Writing large numeric literals with commas like {renderCodePills("`1,000,000`")}. Python interprets commas as tuple delimiters, creating {renderCodePills("`(1, 0, 0)`")}. Always use underscores: {renderCodePills("`1_000_000`")}.
                   </span>
@@ -942,20 +942,20 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
 
             {activeToken === "reassign" && (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-ctp-red bg-ctp-red/10 px-2 py-0.5 rounded border border-ctp-red/20">user_score += 25</span>
+                    <span className="font-mono text-sm font-bold text-danger-text bg-danger-subtle px-2 py-0.5 rounded border border-danger-border">user_score += 25</span>
                     <span className="text-sm font-bold text-foreground">
-                      is the <strong className="text-ctp-red font-bold">augmented reassignment</strong> (Pointer Shift)
+                      is the <strong className="text-danger-text font-bold">augmented reassignment</strong> (Pointer Shift)
                     </span>
                   </div>
                   <Badge tone="bad" className="text-xs font-mono">INPLACE_ADD</Badge>
                 </div>
-                <p className="text-sm text-foreground/90 leading-relaxed">
+                <p className="text-sm text-foreground leading-relaxed">
                   Because integers are immutable in Python, {renderCodePills("`user_score += 25`")} does <strong>not</strong> modify the number 100 in place. Instead, CPython computes {renderCodePills("`100 + 25 = 125`")}, allocates or retrieves the integer object 125, and moves the {renderCodePills("`user_score`")} pointer tag to the new object.
                 </p>
-                <div className="rounded-xl border border-bad/20 bg-bad/5 p-3 text-xs text-foreground/80 flex items-start gap-2">
-                  <AlertTriangle size={15} className="text-bad shrink-0 mt-0.5" />
+                <div className="rounded-xl border border-danger-border bg-danger-subtle p-3 text-xs text-foreground flex items-start gap-2">
+                  <AlertTriangle size={15} className="text-danger-text shrink-0 mt-0.5" />
                   <span>
                     <strong>Common Pitfall:</strong> Assuming {renderCodePills("`user_score++`")} exists in Python. Python does not support post-increment or pre-increment operators; use {renderCodePills("`user_score += 1`")}.
                   </span>
@@ -967,11 +967,11 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           {/* 5 Summary Action Chips */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3">
             {[
-              { id: "identifier", label: "user_score", desc: "Variable name tag", color: "text-primary border-primary bg-primary/10" },
-              { id: "annotation", label: ": Final[int]", desc: "Type contract", color: "text-ctp-mauve border-ctp-mauve bg-ctp-mauve/10" },
-              { id: "assign", label: "=", desc: "Binding operator", color: "text-ctp-yellow border-ctp-yellow bg-ctp-yellow/10" },
-              { id: "literal", label: "100", desc: "Heap PyObject", color: "text-ctp-green border-ctp-green bg-ctp-green/10" },
-              { id: "reassign", label: "+= 25", desc: "Augmented pointer shift", color: "text-ctp-red border-ctp-red bg-ctp-red/10" },
+              { id: "identifier", label: "user_score", desc: "Variable name tag", color: "text-primary-text border-primary bg-primary-subtle" },
+              { id: "annotation", label: ": Final[int]", desc: "Type contract", color: "text-highlight-text border-highlight bg-highlight-subtle" },
+              { id: "assign", label: "=", desc: "Binding operator", color: "text-warning-text border-warning bg-warning-subtle" },
+              { id: "literal", label: "100", desc: "Heap PyObject", color: "text-success-text border-success bg-success-subtle" },
+              { id: "reassign", label: "+= 25", desc: "Augmented pointer shift", color: "text-danger-text border-danger bg-danger-subtle" },
             ].map((chip) => (
               <button
                 key={chip.id}
@@ -979,11 +979,11 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                 aria-pressed={activeToken === chip.id}
                 onClick={() => setActiveToken(chip.id as any)}
                 className={`text-left rounded-xl p-2.5 sm:p-3 border transition-all cursor-pointer ${focusRing} ${
-                  activeToken === chip.id ? chip.color + " shadow-xs font-bold" : "border-border bg-card hover:bg-bg-subtle text-foreground"
+                  activeToken === chip.id ? chip.color + " shadow-xs font-bold" : "border-border bg-card hover:bg-muted text-foreground"
                 }`}
               >
                 <div className="text-xs font-mono font-bold truncate">{chip.label}</div>
-                <div className="text-2xs text-muted-fg mt-0.5 truncate">{chip.desc}</div>
+                <div className="text-2xs text-muted-foreground mt-0.5 truncate">{chip.desc}</div>
               </button>
             ))}
           </div>
@@ -995,20 +995,20 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       ------------------------------------------------------------- */}
       <section id="architecture" className="space-y-6 scroll-mt-28">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
             <Server size={14} />
             <span>03 / Execution Architecture</span>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-bg-subtle/80 p-1 rounded-xl border border-border text-xs">
+          <div className="flex items-center gap-1.5 bg-muted p-1 rounded-xl border border-border text-xs">
             <button
               type="button"
               aria-pressed={engineMode === "stepper"}
               onClick={() => setEngineMode("stepper")}
               className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border ${focusRing} ${
                 engineMode === "stepper"
-                  ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
-                  : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
+                  ? "bg-primary text-primary-foreground border-transparent shadow-xs font-bold"
+                  : "border-border bg-card text-muted-foreground shadow-xs hover:text-foreground"
               }`}
             >
               Interactive Stepper
@@ -1019,8 +1019,8 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setEngineMode("flow")}
               className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border ${focusRing} ${
                 engineMode === "flow"
-                  ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
-                  : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
+                  ? "bg-primary text-primary-foreground border-transparent shadow-xs font-bold"
+                  : "border-border bg-card text-muted-foreground shadow-xs hover:text-foreground"
               }`}
             >
               Full Pipeline Flow
@@ -1032,7 +1032,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             How CPython Binds Variables in Memory
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             Follow the 4-stage journey from symbol registration to bytecode emission, heap allocation, and reference counting garbage collection:
           </p>
         </div>
@@ -1066,7 +1066,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                       </span>
                     </div>
                     <div className="space-y-0.5">
-                      <div className="text-xs font-mono font-bold uppercase text-muted-fg">
+                      <div className="text-xs font-mono font-bold uppercase text-muted-foreground">
                         Stage 0{stage.step}
                       </div>
                       <div className="text-xs sm:text-sm font-bold text-foreground leading-snug line-clamp-2">
@@ -1083,10 +1083,10 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               const stage = variableStages[activeStage - 1];
               return (
                 <div className={`rounded-2xl p-5 sm:p-6 space-y-4 shadow-xs ${stage.cardStyle}`}>
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/50 pb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                     <div className="flex items-center gap-2">
                       <span className={`h-2.5 w-2.5 rounded-full ${stage.dotStyle}`} />
-                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-muted-fg">
+                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
                         STAGE 0{stage.step} OF 04
                       </span>
                     </div>
@@ -1099,23 +1099,23 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                     <h3 className="text-lg sm:text-xl font-bold text-foreground">
                       {stage.title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed font-medium">
+                    <p className="text-xs sm:text-sm text-foreground leading-relaxed font-medium">
                       {stage.whatHappens}
                     </p>
                   </div>
 
                   {/* Input vs Output Box */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-                    <div className="rounded-xl border border-border/80 bg-card p-3.5 space-y-1">
-                      <div className="text-2xs font-bold uppercase tracking-wider text-muted-fg">
+                    <div className="rounded-xl border border-border bg-card p-3.5 space-y-1">
+                      <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                         Input Expression / State:
                       </div>
                       <div className="font-mono text-xs text-foreground font-semibold">
                         {stage.sampleInput}
                       </div>
                     </div>
-                    <div className="rounded-xl border border-border/80 bg-card p-3.5 space-y-1">
-                      <div className="text-2xs font-bold uppercase tracking-wider text-muted-fg">
+                    <div className="rounded-xl border border-border bg-card p-3.5 space-y-1">
+                      <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                         Runtime Internal State:
                       </div>
                       <div className="font-mono text-xs text-foreground font-semibold">
@@ -1129,7 +1129,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                     <span className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5">
                       <Zap size={13} className={stage.accentText} /> CPython Engine Internals:
                     </span>
-                    <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-foreground leading-relaxed">
                       {stage.internals}
                     </p>
                   </div>
@@ -1140,7 +1140,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                       type="button"
                       disabled={activeStage === 1}
                       onClick={() => setActiveStage((prev) => Math.max(1, prev - 1))}
-                      className="px-3.5 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-muted-fg hover:text-foreground disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
                     >
                       ◀ Previous Stage
                     </button>
@@ -1148,7 +1148,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                       <button
                         type="button"
                         onClick={() => setActiveStage((prev) => Math.min(4, prev + 1))}
-                        className="px-4 py-1.5 rounded-xl border border-primary bg-primary text-primary-fg text-xs font-bold hover:opacity-90 transition-all cursor-pointer flex items-center gap-1 shadow-xs"
+                        className="px-4 py-1.5 rounded-xl border border-primary bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-all cursor-pointer flex items-center gap-1 shadow-xs"
                       >
                         <span>Next Stage</span>
                         <ChevronRight size={14} />
@@ -1157,7 +1157,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                       <button
                         type="button"
                         onClick={() => scrollToSection("matrix")}
-                        className="px-4 py-1.5 rounded-xl border border-primary bg-primary text-primary-fg text-xs font-bold hover:opacity-90 transition-all cursor-pointer flex items-center gap-1 shadow-xs"
+                        className="px-4 py-1.5 rounded-xl border border-primary bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-all cursor-pointer flex items-center gap-1 shadow-xs"
                       >
                         <span>Explore Matrix</span>
                         <ChevronRight size={14} />
@@ -1177,7 +1177,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                 className={`rounded-2xl p-5 sm:p-6 space-y-3 border shadow-xs ${stage.cardStyle}`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono font-bold uppercase text-muted-fg">
+                  <span className="text-xs font-mono font-bold uppercase text-muted-foreground">
                     Stage 0{stage.step}
                   </span>
                   <span className={`text-2xs font-mono px-2 py-0.5 rounded-full border ${stage.badgeClass}`}>
@@ -1185,7 +1185,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                   </span>
                 </div>
                 <h3 className="text-base font-bold text-foreground">{stage.title}</h3>
-                <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+                <p className="text-xs sm:text-sm text-foreground leading-relaxed">
                   {stage.internals}
                 </p>
               </div>
@@ -1199,20 +1199,20 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       ------------------------------------------------------------- */}
       <section id="matrix" className="space-y-6 scroll-mt-28">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
             <Sliders size={14} />
             <span>04 / Architecture Comparison Matrix</span>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-bg-subtle/80 p-1 rounded-xl border border-border text-xs">
+          <div className="flex items-center gap-1.5 bg-muted p-1 rounded-xl border border-border text-xs">
             <button
               type="button"
               aria-pressed={matrixMode === "cards"}
               onClick={() => setMatrixMode("cards")}
               className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border ${focusRing} ${
                 matrixMode === "cards"
-                  ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
-                  : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
+                  ? "bg-primary text-primary-foreground border-transparent shadow-xs font-bold"
+                  : "border-border bg-card text-muted-foreground shadow-xs hover:text-foreground"
               }`}
             >
               Interactive Tabs
@@ -1223,8 +1223,8 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => setMatrixMode("table")}
               className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border ${focusRing} ${
                 matrixMode === "table"
-                  ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
-                  : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
+                  ? "bg-primary text-primary-foreground border-transparent shadow-xs font-bold"
+                  : "border-border bg-card text-muted-foreground shadow-xs hover:text-foreground"
               }`}
             >
               Side-by-Side Table
@@ -1236,7 +1236,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Variables &amp; Constants Decision Matrix
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             Compare essential Python variable mechanisms against traditional language paradigms and production idioms:
           </p>
         </div>
@@ -1256,7 +1256,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                     className={`p-3 rounded-xl border text-left transition-all cursor-pointer text-xs ${focusRing} ${
                       isSelected
                         ? dim.activeTabClass
-                        : "border-border bg-bg-subtle/50 text-muted-fg hover:text-foreground"
+                        : "border-border bg-muted text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     <div className="font-bold truncate">{dim.title}</div>
@@ -1272,7 +1272,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               return (
                 <div className={`rounded-2xl p-5 sm:p-6 space-y-4 border ${dim.colorBorder} ${dim.colorBg}`}>
                   <div className="space-y-1">
-                    <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       Core Architectural Question:
                     </span>
                     <h3 className="text-lg sm:text-xl font-bold text-foreground">
@@ -1281,29 +1281,29 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="rounded-xl border border-border/80 bg-card p-4 space-y-1.5">
-                      <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+                    <div className="rounded-xl border border-border bg-card p-4 space-y-1.5">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                         Traditional / Alternative Model:
                       </span>
-                      <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-foreground leading-relaxed">
                         {dim.optionA}
                       </p>
                     </div>
-                    <div className="rounded-xl border border-primary/20 bg-card p-4 space-y-1.5">
-                      <span className="text-xs font-bold uppercase tracking-wider text-primary">
+                    <div className="rounded-xl border border-primary-border bg-card p-4 space-y-1.5">
+                      <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
                         Python Architecture Model:
                       </span>
-                      <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-foreground leading-relaxed">
                         {dim.optionB}
                       </p>
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-primary/25 bg-card/90 p-4 space-y-1">
-                    <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                  <div className="rounded-xl border border-primary-border bg-card p-4 space-y-1">
+                    <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
                       <Lightbulb size={13} /> Production Insight:
                     </span>
-                    <p className="text-xs sm:text-sm text-foreground/90 font-medium">
+                    <p className="text-xs sm:text-sm text-foreground font-medium">
                       {dim.highlight}
                     </p>
                   </div>
@@ -1316,22 +1316,22 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-xs">
             <table className="w-full text-left text-xs sm:text-sm border-collapse">
               <thead>
-                <tr className="border-b border-border bg-bg-subtle/70 text-foreground font-bold">
+                <tr className="border-b border-border bg-muted text-foreground font-bold">
                   <th className="p-3.5 sm:p-4">Dimension</th>
                   <th className="p-3.5 sm:p-4">Traditional / Baseline</th>
                   <th className="p-3.5 sm:p-4">Python Engine Model</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60">
+              <tbody className="divide-y divide-border-subtle">
                 {matrixDimensions.map((dim, idx) => (
-                  <tr key={idx} className="hover:bg-bg-subtle/30">
+                  <tr key={idx} className="hover:bg-muted">
                     <td className="p-3.5 sm:p-4 font-bold text-foreground align-top">
                       {dim.title}
                     </td>
-                    <td className="p-3.5 sm:p-4 text-muted-fg align-top leading-relaxed">
+                    <td className="p-3.5 sm:p-4 text-muted-foreground align-top leading-relaxed">
                       {dim.optionA}
                     </td>
-                    <td className="p-3.5 sm:p-4 text-foreground/90 align-top leading-relaxed font-medium">
+                    <td className="p-3.5 sm:p-4 text-foreground align-top leading-relaxed font-medium">
                       {dim.optionB}
                     </td>
                   </tr>
@@ -1347,7 +1347,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       ------------------------------------------------------------- */}
       {enriched.syntax_reference ? (
         <section id="syntax-reference" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
             <Terminal size={14} />
             <span>05 / Syntax Reference</span>
           </div>
@@ -1356,15 +1356,15 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
               Essential Syntax &amp; Language Grammar
             </h2>
-            <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
               Standard Python variable assignment rules, operator precedence, and constant conventions:
             </p>
           </div>
 
-          <div className="rounded-3xl border border-primary/30 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+          <div className="rounded-3xl border border-primary-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-                <Code2 size={16} className="text-primary" />
+                <Code2 size={16} className="text-primary-text" />
                 <span>Variable Syntax Specification</span>
               </div>
               <Badge tone="primary" className="text-3xs font-mono">Python 3</Badge>
@@ -1383,7 +1383,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       ------------------------------------------------------------- */}
       {workedExamples.length > 0 ? (
         <section id="examples" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
             <BookOpen size={14} />
             <span>06 / Hands-on Walkthroughs</span>
           </div>
@@ -1392,7 +1392,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
               Step-by-Step Hands-on Walkthroughs
             </h2>
-            <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
               Progress through practical implementations, from baseline state management to enterprise microservice configuration:
             </p>
           </div>
@@ -1402,15 +1402,15 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               const parsed = parseTierHeading(ex.title);
               const difficultyPill =
                 ex.difficulty?.toLowerCase() === "advanced"
-                  ? "bg-ctp-red/10 text-ctp-red border-ctp-red/25"
+                  ? "bg-danger-subtle text-danger-text border-danger-border"
                   : ex.difficulty?.toLowerCase() === "intermediate"
-                  ? "bg-ctp-yellow/10 text-ctp-yellow border-ctp-yellow/25"
-                  : "bg-ctp-green/10 text-ctp-green border-ctp-green/25";
+                  ? "bg-warning-subtle text-warning-text border-warning-border"
+                  : "bg-success-subtle text-success-text border-success-border";
 
               return (
                 <div
                   key={idx}
-                  className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs"
+                  className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                     <div className="space-y-1.5">
@@ -1432,30 +1432,30 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                   </div>
 
                   {ex.problem ? (
-                    <div className="rounded-2xl border border-border bg-bg-subtle/50 p-4 sm:p-5 space-y-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                        <HelpCircle size={14} className="text-primary" /> Problem Scenario
+                    <div className="rounded-2xl border border-border bg-muted p-4 sm:p-5 space-y-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                        <HelpCircle size={14} className="text-primary-text" /> Problem Scenario
                       </span>
-                      <p className="text-sm text-foreground/90 leading-relaxed font-medium">
+                      <p className="text-sm text-foreground leading-relaxed font-medium">
                         {ex.problem}
                       </p>
                     </div>
                   ) : null}
 
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs text-muted-fg">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
                       <span className="font-bold uppercase tracking-wider flex items-center gap-1.5">
-                        <Code2 size={14} className="text-good" /> Executable Solution
+                        <Code2 size={14} className="text-success-text" /> Executable Solution
                       </span>
                       <button
                         type="button"
                         aria-label="Copy code to clipboard"
                         onClick={() => handleCopy(ex.solution || ex.code || "", `ex-${idx}`)}
-                        className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-bg-subtle transition-colors ${focusRing}`}
+                        className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-muted transition-colors ${focusRing}`}
                       >
                         {copiedSnippet === `ex-${idx}` ? (
                           <>
-                            <Check size={12} className="text-good" />
+                            <Check size={12} className="text-success-text" />
                             <span>Copied!</span>
                           </>
                         ) : (
@@ -1476,10 +1476,10 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
 
                   {ex.explanation ? (
                     <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
-                      <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                        <Zap size={14} className="text-primary" /> Step-by-Step Explanation
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                        <Zap size={14} className="text-primary-text" /> Step-by-Step Explanation
                       </span>
-                      <div className="text-sm text-foreground/90 leading-relaxed space-y-3">
+                      <div className="text-sm text-foreground leading-relaxed space-y-3">
                         {ex.explanation.split("\n\n").map((para: string, pIdx: number) => (
                           <p key={pIdx}>{renderCodePills(para)}</p>
                         ))}
@@ -1498,7 +1498,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       ------------------------------------------------------------- */}
       {pitfalls.length > 0 ? (
         <section id="pitfalls" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ctp-red">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-danger-text">
             <Bug size={14} />
             <span>07 / Common Traps to Avoid</span>
           </div>
@@ -1507,7 +1507,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
               Frequent Traps &amp; How to Avoid Them
             </h2>
-            <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
               Study common syntax violations, reserved keyword collisions, and memory aliasing bugs:
             </p>
           </div>
@@ -1519,11 +1519,11 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               return (
                 <div
                   key={idx}
-                  className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs"
+                  className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
                     <div className="flex items-center gap-2">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-bad/10 text-bad text-xs font-bold font-mono">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-danger-subtle text-danger-text text-xs font-bold font-mono">
                         !
                       </span>
                       <span className="text-sm sm:text-base font-bold text-foreground">
@@ -1539,18 +1539,18 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
 
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     {/* The Bug (Avoid) */}
-                    <div className="rounded-2xl border border-bad/25 bg-bad/[0.03] p-4 sm:p-5 space-y-3">
-                      <div className="flex items-center justify-between text-bad text-xs font-bold uppercase tracking-wider">
+                    <div className="rounded-2xl border border-danger-border bg-danger-subtle p-4 sm:p-5 space-y-3">
+                      <div className="flex items-center justify-between text-danger-text text-xs font-bold uppercase tracking-wider">
                         <span className="flex items-center gap-1.5"><XCircle size={14} /> The Bug (Avoid)</span>
                         <span className="text-2xs font-mono">Buggy Code</span>
                       </div>
-                      <div className="rounded-xl border border-bad/20 bg-card p-3 font-mono text-xs text-bad leading-relaxed overflow-x-auto min-h-[52px]">
+                      <div className="rounded-xl border border-danger-border bg-card p-3 font-mono text-xs text-danger-text leading-relaxed overflow-x-auto min-h-[52px]">
                         <code className="whitespace-pre-wrap break-words">{pit.buggy_code}</code>
                       </div>
                       {pit.error_behavior ? (
                         <div className="space-y-1">
-                          <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg">What Happens:</span>
-                          <div className="rounded-lg border border-border/80 bg-bg-subtle/60 px-3 py-2 font-mono text-xs text-foreground/85 leading-relaxed overflow-x-auto">
+                          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">What Happens:</span>
+                          <div className="rounded-lg border border-border bg-muted px-3 py-2 font-mono text-xs text-foreground leading-relaxed overflow-x-auto">
                             <span className="break-words">{renderCodePills(pit.error_behavior)}</span>
                           </div>
                         </div>
@@ -1558,17 +1558,17 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                     </div>
 
                     {/* The Clean Fix */}
-                    <div className="rounded-2xl border border-good/25 bg-good/[0.03] p-4 sm:p-5 space-y-3">
-                      <div className="flex items-center justify-between text-good text-xs font-bold uppercase tracking-wider">
+                    <div className="rounded-2xl border border-success-border bg-success-subtle p-4 sm:p-5 space-y-3">
+                      <div className="flex items-center justify-between text-success-text text-xs font-bold uppercase tracking-wider">
                         <span className="flex items-center gap-1.5"><CheckCircle2 size={14} /> The Clean Fix</span>
                         <span className="text-2xs font-mono">Corrected Code</span>
                       </div>
-                      <div className="rounded-xl border border-good/20 bg-card p-3 font-mono text-xs text-good leading-relaxed overflow-x-auto min-h-[52px]">
+                      <div className="rounded-xl border border-success-border bg-card p-3 font-mono text-xs text-success-text leading-relaxed overflow-x-auto min-h-[52px]">
                         <code className="whitespace-pre-wrap break-words">{pit.how_to_fix}</code>
                       </div>
                       <div className="space-y-1">
-                        <span className="text-2xs font-bold uppercase tracking-wider text-muted-fg">Recommended Practice:</span>
-                        <div className="rounded-lg border border-border/80 bg-bg-subtle/60 px-3 py-2 text-xs text-foreground/85 leading-relaxed">
+                        <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">Recommended Practice:</span>
+                        <div className="rounded-lg border border-border bg-muted px-3 py-2 text-xs text-foreground leading-relaxed">
                           <span>Follow PEP 8 identifier guidelines and write explicit, defensive variable bindings.</span>
                         </div>
                       </div>
@@ -1576,11 +1576,11 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                   </div>
 
                   {pit.why_it_happens ? (
-                    <div className="rounded-2xl border border-border bg-bg-subtle/40 p-4 sm:p-5 space-y-1.5">
-                      <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                    <div className="rounded-2xl border border-border bg-muted p-4 sm:p-5 space-y-1.5">
+                      <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
                         <Zap size={13} /> Why It Happens
                       </span>
-                      <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-foreground leading-relaxed">
                         {renderCodePills(pit.why_it_happens)}
                       </p>
                     </div>
@@ -1598,20 +1598,20 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       {realWorld.length > 0 ? (
         <section id="real-world" className="space-y-6 scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
               <Server size={14} />
               <span>08 / Real-World Systems</span>
             </div>
 
-            <div className="flex items-center gap-1.5 bg-bg-subtle/80 p-1 rounded-xl border border-border text-xs overflow-x-auto">
+            <div className="flex items-center gap-1.5 bg-muted p-1 rounded-xl border border-border text-xs overflow-x-auto">
               <button
                 type="button"
                 aria-pressed={systemFilter === "all"}
                 onClick={() => setSystemFilter("all")}
                 className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border ${focusRing} ${
                   systemFilter === "all"
-                    ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
-                    : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
+                    ? "bg-primary text-primary-foreground border-transparent shadow-xs font-bold"
+                    : "border-border bg-card text-muted-foreground shadow-xs hover:text-foreground"
                 }`}
               >
                 All Systems ({realWorld.length})
@@ -1627,8 +1627,8 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                     onClick={() => setSystemFilter(idx)}
                     className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer border whitespace-nowrap ${focusRing} ${
                       isSelected
-                        ? "bg-primary text-primary-fg border-transparent shadow-xs font-bold"
-                        : "border-border bg-card text-muted-fg shadow-xs hover:text-foreground"
+                        ? "bg-primary text-primary-foreground border-transparent shadow-xs font-bold"
+                        : "border-border bg-card text-muted-foreground shadow-xs hover:text-foreground"
                     }`}
                   >
                     {shortLabel}
@@ -1642,7 +1642,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
               Production Architecture in Action
             </h2>
-            <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
               Explore how high-throughput systems leverage typing.Final constants and reference memory models:
             </p>
           </div>
@@ -1658,7 +1658,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                 return (
                   <div
                     key={actualIdx}
-                    className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs"
+                    className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                       <div className="space-y-1.5">
@@ -1682,20 +1682,20 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="rounded-2xl border border-border bg-bg-subtle/50 p-4 sm:p-5 space-y-2">
-                        <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                          <Globe size={14} className="text-primary" /> Organization Context
+                      <div className="rounded-2xl border border-border bg-muted p-4 sm:p-5 space-y-2">
+                        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                          <Globe size={14} className="text-primary-text" /> Organization Context
                         </span>
-                        <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+                        <p className="text-xs sm:text-sm text-foreground leading-relaxed">
                           {rw.company_context || rw.scenario || "Mission-critical enterprise infrastructure deployed in production environments."}
                         </p>
                       </div>
 
-                      <div className="rounded-2xl border border-primary/25 bg-primary/5 p-4 sm:p-5 space-y-2">
-                        <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                      <div className="rounded-2xl border border-primary-border bg-primary-subtle p-4 sm:p-5 space-y-2">
+                        <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
                           <Zap size={14} /> Why Python Works Here
                         </span>
-                        <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+                        <p className="text-xs sm:text-sm text-foreground leading-relaxed">
                           {rw.explanation || "Python provides expressive syntax, robust typing annotations, and deterministic reference tracking."}
                         </p>
                       </div>
@@ -1703,19 +1703,19 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
 
                     {rw.code ? (
                       <div className="space-y-2">
-                        <div className="flex items-center justify-between text-xs text-muted-fg">
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
                           <span className="font-bold uppercase tracking-wider flex items-center gap-1.5">
-                            <Code2 size={14} className="text-good" /> Production Code Wrapper
+                            <Code2 size={14} className="text-success-text" /> Production Code Wrapper
                           </span>
                           <button
                             type="button"
                             aria-label="Copy code to clipboard"
                             onClick={() => handleCopy(rw.code || "", `rw-${actualIdx}`)}
-                            className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-bg-subtle transition-colors ${focusRing}`}
+                            className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-muted transition-colors ${focusRing}`}
                           >
                             {copiedSnippet === `rw-${actualIdx}` ? (
                               <>
-                                <Check size={12} className="text-good" />
+                                <Check size={12} className="text-success-text" />
                                 <span>Copied!</span>
                               </>
                             ) : (
@@ -1745,10 +1745,10 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           09 / CASE STUDY (if available)
       ------------------------------------------------------------- */}
       {caseStudy ? (
-        <section id="case-study" className="rounded-3xl border border-border/80 bg-card p-6 sm:p-10 space-y-6 shadow-xs scroll-mt-28">
+        <section id="case-study" className="rounded-3xl border border-border bg-card p-6 sm:p-10 space-y-6 shadow-xs scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div className="space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-ctp-mauve">
+              <span className="text-xs font-bold uppercase tracking-wider text-highlight-text">
                 Industry Architecture Deep Dive
               </span>
               <h2 className="text-xl sm:text-2xl font-bold text-foreground">
@@ -1761,7 +1761,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {caseStudy.architecture_overview || caseStudy.how_they_use_it ? (
-            <p className="text-sm text-foreground/90 leading-relaxed">
+            <p className="text-sm text-foreground leading-relaxed">
               {caseStudy.architecture_overview || caseStudy.how_they_use_it}
             </p>
           ) : null}
@@ -1772,11 +1772,11 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
 
           {caseStudy.key_takeaways?.length ? (
             <div className="space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">Architecture Takeaways:</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-primary-text">Architecture Takeaways:</span>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
                 {caseStudy.key_takeaways.map((takeaway: string, tIdx: number) => (
-                  <li key={tIdx} className="flex items-start gap-2 rounded-xl border border-border bg-bg-subtle/50 p-3">
-                    <CheckCircle2 size={14} className="text-primary shrink-0 mt-0.5" />
+                  <li key={tIdx} className="flex items-start gap-2 rounded-xl border border-border bg-muted p-3">
+                    <CheckCircle2 size={14} className="text-primary-text shrink-0 mt-0.5" />
                     <span>{takeaway}</span>
                   </li>
                 ))}
@@ -1791,7 +1791,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       ------------------------------------------------------------- */}
       {guidedExercises.length > 0 ? (
         <section id="guided-exercises" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
             <Code size={14} />
             <span>10 / Guided Coding Labs</span>
           </div>
@@ -1801,12 +1801,12 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                 Step-by-Step Guided Coding Labs
               </h2>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-ctp-green/30 bg-ctp-green/10 px-3 py-1 text-xs font-semibold text-ctp-green">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-subtle px-3 py-1 text-xs font-semibold text-success-text">
                 <Sparkles size={12} />
                 {guidedExercises.length} Structured Challenges
               </span>
             </div>
-            <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
               Work through these guided challenges to practice simultaneous swapping, naming rules, and augmented assignments. Follow the instructions and run your code:
             </p>
           </div>
@@ -1818,15 +1818,15 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               const parsed = parseTierHeading(ex.title);
               const tierBadge =
                 idx === 0
-                  ? { label: "Level 1 · Foundation", dot: "bg-ctp-green", text: "text-ctp-green", border: "border-ctp-green/25", bg: "bg-ctp-green/10" }
+                  ? { label: "Level 1 · Foundation", dot: "bg-success", text: "text-success-text", border: "border-success-border", bg: "bg-success-subtle" }
                   : idx === 1
-                  ? { label: "Level 2 · Applied", dot: "bg-ctp-yellow", text: "text-ctp-yellow", border: "border-ctp-yellow/25", bg: "bg-ctp-yellow/10" }
-                  : { label: "Level 3 · Architecture Lab", dot: "bg-ctp-mauve", text: "text-ctp-mauve", border: "border-ctp-mauve/30", bg: "bg-ctp-mauve/15" };
+                  ? { label: "Level 2 · Applied", dot: "bg-warning", text: "text-warning-text", border: "border-warning-border", bg: "bg-warning-subtle" }
+                  : { label: "Level 3 · Architecture Lab", dot: "bg-highlight", text: "text-highlight-text", border: "border-highlight-border", bg: "bg-highlight-subtle" };
 
               return (
                 <div
                   key={idx}
-                  className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs"
+                  className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                     <div className="space-y-1.5">
@@ -1836,7 +1836,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                           <span>{tierBadge.label}</span>
                         </span>
                         {ex.type ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-bg-subtle text-muted-fg border border-border">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-muted text-muted-foreground border border-border">
                             {ex.type}
                           </span>
                         ) : null}
@@ -1846,18 +1846,18 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                       </h3>
                     </div>
                     {ex.xp_reward ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-ctp-yellow/10 text-ctp-yellow border border-ctp-yellow/25 font-mono">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-warning-subtle text-warning-text border border-warning-border font-mono">
                         <Zap size={12} /> +{ex.xp_reward} XP
                       </span>
                     ) : null}
                   </div>
 
                   {ex.instructions ? (
-                    <div className="rounded-2xl border border-border bg-bg-subtle/50 p-4 sm:p-5 space-y-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                        <HelpCircle size={14} className="text-primary" /> Goal &amp; Specifications
+                    <div className="rounded-2xl border border-border bg-muted p-4 sm:p-5 space-y-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                        <HelpCircle size={14} className="text-primary-text" /> Goal &amp; Specifications
                       </span>
-                      <p className="text-sm text-foreground/90 leading-relaxed font-medium">
+                      <p className="text-sm text-foreground leading-relaxed font-medium">
                         {ex.instructions}
                       </p>
                     </div>
@@ -1870,9 +1870,9 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                         aria-expanded={areHintsRevealed}
                         aria-controls={`lab-hints-${idx}`}
                         onClick={() => toggleHint(idx)}
-                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-ctp-yellow/30 bg-ctp-yellow/10 text-xs font-semibold text-ctp-yellow hover:bg-ctp-yellow/15 transition-all cursor-pointer ${focusRing}`}
+                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-warning-border bg-warning-subtle text-xs font-semibold text-warning-text hover:bg-warning-subtle transition-all cursor-pointer ${focusRing}`}
                       >
-                        <Lightbulb size={13} className="text-ctp-yellow" />
+                        <Lightbulb size={13} className="text-warning-text" />
                         <span>
                           {areHintsRevealed ? "Hide Hints" : `Need a hint? (${ex.hints.length} available)`}
                         </span>
@@ -1881,12 +1881,12 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                       {areHintsRevealed && (
                         <div
                           id={`lab-hints-${idx}`}
-                          className="rounded-2xl border border-ctp-yellow/25 bg-ctp-yellow/5 p-4 space-y-2 text-xs sm:text-sm"
+                          className="rounded-2xl border border-warning-border bg-warning-subtle p-4 space-y-2 text-xs sm:text-sm"
                         >
-                          <span className="text-xs font-bold uppercase tracking-wider text-ctp-yellow">
+                          <span className="text-xs font-bold uppercase tracking-wider text-warning-text">
                             Helpful Clues:
                           </span>
-                          <ul className="space-y-1.5 list-disc pl-5 text-foreground/85">
+                          <ul className="space-y-1.5 list-disc pl-5 text-foreground">
                             {ex.hints.map((hint: string, hIdx: number) => (
                               <li key={hIdx} className="leading-relaxed">
                                 {renderCodePills(hint)}
@@ -1900,11 +1900,11 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
 
                   {ex.starter_code ? (
                     <div className="space-y-2">
-                      <div className="flex items-center justify-between text-xs text-muted-fg">
+                      <div className="flex items-center justify-between text-xs text-muted-foreground">
                         <span className="font-bold uppercase tracking-wider flex items-center gap-1.5">
-                          <Terminal size={14} className="text-primary" /> Interactive Workspace
+                          <Terminal size={14} className="text-primary-text" /> Interactive Workspace
                         </span>
-                        <span className="text-2xs text-muted-fg">Edit &amp; click &ldquo;Run Code&rdquo; to test</span>
+                        <span className="text-2xs text-muted-foreground">Edit &amp; click &ldquo;Run Code&rdquo; to test</span>
                       </div>
                       <CodeCard
                         code={stripCodeFences(ex.starter_code)}
@@ -1916,11 +1916,11 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                   ) : null}
 
                   {ex.common_mistakes?.length ? (
-                    <div className="rounded-2xl border border-border/80 bg-bg-subtle/40 p-4 space-y-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                        <Bug size={13} className="text-ctp-red" /> Watch Out For:
+                    <div className="rounded-2xl border border-border bg-muted p-4 space-y-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                        <Bug size={13} className="text-danger-text" /> Watch Out For:
                       </span>
-                      <ul className="space-y-1 list-disc pl-5 text-xs text-muted-fg">
+                      <ul className="space-y-1 list-disc pl-5 text-xs text-muted-foreground">
                         {ex.common_mistakes.map((mistake: string, mIdx: number) => (
                           <li key={mIdx}>{renderCodePills(mistake)}</li>
                         ))}
@@ -1929,29 +1929,29 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                   ) : null}
 
                   {ex.solution ? (
-                    <div className="space-y-3 pt-1 border-t border-border/60">
+                    <div className="space-y-3 pt-1 border-t border-border-subtle">
                       <div className="flex items-center justify-between">
                         <button
                           type="button"
                           aria-expanded={isSolutionRevealed}
                           aria-controls={`lab-solution-${idx}`}
                           onClick={() => toggleExerciseSolution(idx)}
-                          className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-border bg-bg-subtle/80 hover:bg-card text-xs font-semibold text-foreground transition-all cursor-pointer ${focusRing}`}
+                          className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-border bg-muted hover:bg-card text-xs font-semibold text-foreground transition-all cursor-pointer ${focusRing}`}
                         >
                           {isSolutionRevealed ? (
                             <>
-                              <EyeOff size={13} className="text-muted-fg" />
+                              <EyeOff size={13} className="text-muted-foreground" />
                               <span>Hide Reference Solution</span>
                             </>
                           ) : (
                             <>
-                              <Eye size={13} className="text-primary" />
+                              <Eye size={13} className="text-primary-text" />
                               <span>Reveal Reference Solution</span>
                             </>
                           )}
                         </button>
                         {isSolutionRevealed && (
-                          <span className="text-2xs text-muted-fg">
+                          <span className="text-2xs text-muted-foreground">
                             Compare your approach with the verified solution
                           </span>
                         )}
@@ -1960,21 +1960,21 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                       {isSolutionRevealed && (
                         <div
                           id={`lab-solution-${idx}`}
-                          className="rounded-2xl border border-ctp-green/25 bg-ctp-green/5 p-4 sm:p-5 space-y-3"
+                          className="rounded-2xl border border-success-border bg-success-subtle p-4 sm:p-5 space-y-3"
                         >
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-bold text-ctp-green flex items-center gap-1.5">
+                            <span className="font-bold text-success-text flex items-center gap-1.5">
                               <CheckCircle2 size={14} /> Verified Solution
                             </span>
                             <button
                               type="button"
                               aria-label="Copy solution code"
                               onClick={() => handleCopy(ex.solution || "", `lab-sol-${idx}`)}
-                              className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-bg-subtle transition-colors ${focusRing}`}
+                              className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-muted transition-colors ${focusRing}`}
                             >
                               {copiedSnippet === `lab-sol-${idx}` ? (
                                 <>
-                                  <Check size={12} className="text-good" />
+                                  <Check size={12} className="text-success-text" />
                                   <span>Copied!</span>
                                 </>
                               ) : (
@@ -2007,7 +2007,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       ------------------------------------------------------------- */}
       {practiceTasks.length > 0 ? (
         <section id="practice-tasks" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
             <ListChecks size={14} />
             <span>11 / Open-Ended Practice Tasks</span>
           </div>
@@ -2016,7 +2016,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
               Open-Ended Practice Tasks
             </h2>
-            <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
               Apply what you&apos;ve learned with these hands-on challenges. Write your solution in the browser editor, meet the specifications, and verify your output:
             </p>
           </div>
@@ -2028,16 +2028,16 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               return (
                 <div
                   key={idx}
-                  className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs"
+                  className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/25">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text border border-primary-border">
                           Task 0{idx + 1} · Open-Ended Challenge
                         </span>
                         {task.estimated_time_minutes ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-bg-subtle text-muted-fg border border-border">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-muted text-muted-foreground border border-border">
                             <Clock size={12} /> ~{task.estimated_time_minutes} mins
                           </span>
                         ) : null}
@@ -2052,25 +2052,25 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                   </div>
 
                   {task.description ? (
-                    <div className="rounded-2xl border border-border bg-bg-subtle/50 p-4 sm:p-5 space-y-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                        <HelpCircle size={14} className="text-primary" /> Challenge Scenario
+                    <div className="rounded-2xl border border-border bg-muted p-4 sm:p-5 space-y-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                        <HelpCircle size={14} className="text-primary-text" /> Challenge Scenario
                       </span>
-                      <p className="text-sm text-foreground/90 leading-relaxed font-medium">
+                      <p className="text-sm text-foreground leading-relaxed font-medium">
                         {task.description}
                       </p>
                     </div>
                   ) : null}
 
                   {task.requirements?.length ? (
-                    <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:p-5 space-y-2.5">
-                      <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                    <div className="rounded-2xl border border-primary-border bg-primary-subtle p-4 sm:p-5 space-y-2.5">
+                      <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
                         <CheckCircle2 size={14} /> Requirements
                       </span>
-                      <ul className="space-y-2 text-xs sm:text-sm text-foreground/90">
+                      <ul className="space-y-2 text-xs sm:text-sm text-foreground">
                         {task.requirements.map((req: string, rIdx: number) => (
                           <li key={rIdx} className="flex items-start gap-2.5">
-                            <CheckCircle2 size={15} className="text-primary shrink-0 mt-0.5" />
+                            <CheckCircle2 size={15} className="text-primary-text shrink-0 mt-0.5" />
                             <span className="leading-relaxed">{renderCodePills(req)}</span>
                           </li>
                         ))}
@@ -2080,11 +2080,11 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
 
                   {task.starter_code ? (
                     <div className="space-y-2">
-                      <div className="flex items-center justify-between text-xs text-muted-fg">
+                      <div className="flex items-center justify-between text-xs text-muted-foreground">
                         <span className="font-bold uppercase tracking-wider flex items-center gap-1.5">
-                          <Code2 size={14} className="text-good" /> Starter Template
+                          <Code2 size={14} className="text-success-text" /> Starter Template
                         </span>
-                        <span className="text-2xs text-muted-fg">Edit &amp; click &ldquo;Run Code&rdquo;</span>
+                        <span className="text-2xs text-muted-foreground">Edit &amp; click &ldquo;Run Code&rdquo;</span>
                       </div>
                       <CodeCard
                         code={stripCodeFences(task.starter_code)}
@@ -2095,29 +2095,29 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                   ) : null}
 
                   {task.solution ? (
-                    <div className="space-y-3 pt-1 border-t border-border/60">
+                    <div className="space-y-3 pt-1 border-t border-border-subtle">
                       <div className="flex items-center justify-between">
                         <button
                           type="button"
                           aria-expanded={isSolutionRevealed}
                           aria-controls={`practice-solution-${idx}`}
                           onClick={() => toggleSolution(idx)}
-                          className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-border bg-bg-subtle/80 hover:bg-card text-xs font-semibold text-foreground transition-all cursor-pointer ${focusRing}`}
+                          className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-border bg-muted hover:bg-card text-xs font-semibold text-foreground transition-all cursor-pointer ${focusRing}`}
                         >
                           {isSolutionRevealed ? (
                             <>
-                              <EyeOff size={13} className="text-muted-fg" />
+                              <EyeOff size={13} className="text-muted-foreground" />
                               <span>Hide Model Solution</span>
                             </>
                           ) : (
                             <>
-                              <Eye size={13} className="text-primary" />
+                              <Eye size={13} className="text-primary-text" />
                               <span>Show Model Solution</span>
                             </>
                           )}
                         </button>
                         {isSolutionRevealed && (
-                          <span className="text-2xs text-muted-fg">
+                          <span className="text-2xs text-muted-foreground">
                             Compare your approach against the reference code
                           </span>
                         )}
@@ -2126,21 +2126,21 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                       {isSolutionRevealed && (
                         <div
                           id={`practice-solution-${idx}`}
-                          className="rounded-2xl border border-ctp-green/25 bg-ctp-green/5 p-4 sm:p-5 space-y-3"
+                          className="rounded-2xl border border-success-border bg-success-subtle p-4 sm:p-5 space-y-3"
                         >
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-bold text-ctp-green flex items-center gap-1.5">
+                            <span className="font-bold text-success-text flex items-center gap-1.5">
                               <CheckCircle2 size={14} /> Reference Model Solution
                             </span>
                             <button
                               type="button"
                               aria-label="Copy solution code"
                               onClick={() => handleCopy(task.solution || "", `task-sol-${idx}`)}
-                              className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-bg-subtle transition-colors ${focusRing}`}
+                              className={`inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-2xs font-medium hover:bg-muted transition-colors ${focusRing}`}
                             >
                               {copiedSnippet === `task-sol-${idx}` ? (
                                 <>
-                                  <Check size={12} className="text-good" />
+                                  <Check size={12} className="text-success-text" />
                                   <span>Copied!</span>
                                 </>
                               ) : (
@@ -2171,7 +2171,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           12 / CORE ARCHITECTURE GLOSSARY & KEY TAKEAWAYS
       ------------------------------------------------------------- */}
       <section id="key-takeaways" className="space-y-6 scroll-mt-28">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
           <Sparkles size={14} />
           <span>12 / Key Takeaways &amp; Glossary</span>
         </div>
@@ -2180,57 +2180,57 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Core Architecture Glossary: Key Concepts Demystified
           </h2>
-          <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             Essential reference terminology defining Python&apos;s runtime memory management and symbol bindings:
           </p>
         </div>
 
         {/* Glossary Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-2xl border border-ctp-sapphire/25 bg-card p-5 space-y-2 shadow-xs">
+          <div className="rounded-2xl border border-primary-border bg-card p-5 space-y-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-sapphire/10 text-ctp-sapphire font-mono text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-subtle text-primary-text font-mono text-xs font-bold">
                 Py
               </span>
               <h3 className="text-sm font-bold text-foreground">PyObject</h3>
             </div>
-            <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               The fundamental base C structure for all Python data on the heap. Contains reference counter <code>ob_refcnt</code> and type descriptor pointer <code>ob_type</code>.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-ctp-mauve/25 bg-card p-5 space-y-2 shadow-xs">
+          <div className="rounded-2xl border border-highlight-border bg-card p-5 space-y-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-mauve/10 text-ctp-mauve font-mono text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-highlight-subtle text-highlight-text font-mono text-xs font-bold">
                 Ref
               </span>
               <h3 className="text-sm font-bold text-foreground">Reference Counting</h3>
             </div>
-            <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               CPython&apos;s primary garbage collector mechanism. Tracks how many variables point to an object. When count reaches zero, memory is deallocated instantly.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-ctp-yellow/25 bg-card p-5 space-y-2 shadow-xs">
+          <div className="rounded-2xl border border-warning-border bg-card p-5 space-y-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-yellow/10 text-ctp-yellow font-mono text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-warning-subtle text-warning-text font-mono text-xs font-bold">
                 Int
               </span>
               <h3 className="text-sm font-bold text-foreground">Small Integer Cache</h3>
             </div>
-            <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               Pre-allocated global array of integer singletons from -5 to 256 created at interpreter startup to optimize common counting and loop operations.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-ctp-green/25 bg-card p-5 space-y-2 shadow-xs">
+          <div className="rounded-2xl border border-success-border bg-card p-5 space-y-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ctp-green/10 text-ctp-green font-mono text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-success-subtle text-success-text font-mono text-xs font-bold">
                 Fin
               </span>
               <h3 className="text-sm font-bold text-foreground">typing.Final</h3>
             </div>
-            <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               PEP 591 typing construct that specifies an identifier is immutable, allowing linters and type checkers to catch reassignments before runtime.
             </p>
           </div>
@@ -2238,15 +2238,15 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
 
         {/* Key Takeaways */}
         {keyTakeaways.length > 0 ? (
-          <div className="rounded-3xl border border-primary/20 bg-primary/5 p-6 sm:p-8 space-y-4 shadow-xs mt-6">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+          <div className="rounded-3xl border border-primary-border bg-primary-subtle p-6 sm:p-8 space-y-4 shadow-xs mt-6">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
               <Sparkles size={14} /> Architectural Review Points:
             </span>
             <ul className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm">
               {keyTakeaways.map((point: string, pIdx: number) => (
                 <li key={pIdx} className="flex items-start gap-2.5 rounded-xl border border-border bg-card p-3.5 shadow-2xs">
-                  <CheckCircle2 size={16} className="text-primary shrink-0 mt-0.5" />
-                  <span className="text-foreground/90 leading-relaxed font-medium">{renderCodePills(point)}</span>
+                  <CheckCircle2 size={16} className="text-primary-text shrink-0 mt-0.5" />
+                  <span className="text-foreground leading-relaxed font-medium">{renderCodePills(point)}</span>
                 </li>
               ))}
             </ul>
@@ -2259,7 +2259,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       ------------------------------------------------------------- */}
       {quizBooster.length > 0 ? (
         <section id="quiz-booster" className="space-y-6 scroll-mt-28">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
             <HelpCircle size={14} />
             <span>13 / Knowledge Assessment Quiz Booster</span>
           </div>
@@ -2269,11 +2269,11 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                 Self-Check Concept Booster
               </h2>
-              <span className="text-xs font-mono px-3 py-1 rounded-full bg-primary/10 border border-primary/25 text-primary font-bold">
+              <span className="text-xs font-mono px-3 py-1 rounded-full bg-primary-subtle border border-primary-border text-primary-text font-bold">
                 {Object.keys(selectedQuizAnswers).length} / {quizBooster.length} Answered
               </span>
             </div>
-            <p className="text-sm sm:text-base text-muted-fg leading-relaxed">
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
               Test your understanding with these practice questions before moving to the scored exam. Select an answer to reveal instant feedback and detailed explanations:
             </p>
           </div>
@@ -2307,19 +2307,19 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                   onClick={() => setActiveQuizIndex(qIdx)}
                   className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${focusRing} ${
                     isActive
-                      ? "border-primary bg-primary text-primary-fg shadow-xs"
+                      ? "border-primary bg-primary text-primary-foreground shadow-xs"
                       : hasAnswered
                       ? isCorrect
-                        ? "border-ctp-green/40 bg-ctp-green/10 text-ctp-green"
-                        : "border-ctp-red/40 bg-ctp-red/10 text-ctp-red"
-                      : "border-border bg-card text-muted-fg hover:text-foreground"
+                        ? "border-success-border bg-success-subtle text-success-text"
+                        : "border-danger-border bg-danger-subtle text-danger-text"
+                      : "border-border bg-card text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <span>Q{qIdx + 1}</span>
                   {hasAnswered && (
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
-                        isCorrect ? "bg-ctp-green" : "bg-ctp-red"
+                        isCorrect ? "bg-success" : "bg-danger"
                       }`}
                       aria-hidden="true"
                     />
@@ -2346,26 +2346,26 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                 id={`quiz-panel-${activeQuizIndex}`}
                 role="tabpanel"
                 aria-labelledby={`quiz-tab-${activeQuizIndex}`}
-                className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-xs"
+                className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs"
               >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-primary/10 text-primary font-mono text-xs font-bold border border-primary/25">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-primary-subtle text-primary-text font-mono text-xs font-bold border border-primary-border">
                       {activeQuizIndex + 1}
                     </span>
-                    <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       Question {activeQuizIndex + 1} of {quizBooster.length}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-2">
                     {currentQ.difficulty && (
-                      <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-bg-subtle text-muted-fg border border-border capitalize">
+                      <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border capitalize">
                         {currentQ.difficulty}
                       </span>
                     )}
                     {currentQ.kind && (
-                      <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 capitalize">
+                      <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-primary-border capitalize">
                         {currentQ.kind.replace(/-/g, " ")}
                       </span>
                     )}
@@ -2377,7 +2377,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                     {promptText}
                   </h3>
                   {promptCode ? (
-                    <div className="rounded-xl border border-border bg-bg-subtle p-3.5 font-mono text-xs text-foreground overflow-x-auto leading-relaxed">
+                    <div className="rounded-xl border border-border bg-muted p-3.5 font-mono text-xs text-foreground overflow-x-auto leading-relaxed">
                       {promptCode}
                     </div>
                   ) : null}
@@ -2392,19 +2392,19 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                     const isSelected = selectedOpt === optIdx;
                     const isTargetCorrect = optIdx === currentQ.answer;
 
-                    let btnClass = "border-border bg-bg-subtle/50 hover:bg-card hover:border-primary/40 text-foreground";
-                    let badgeClass = "border-border bg-card text-muted-fg";
+                    let btnClass = "border-border bg-muted hover:bg-card hover:border-primary-border text-foreground";
+                    let badgeClass = "border-border bg-card text-muted-foreground";
 
                     if (hasAnswered) {
                       if (isTargetCorrect) {
-                        btnClass = "border-ctp-green/50 bg-ctp-green/10 text-ctp-green font-semibold";
-                        badgeClass = "border-ctp-green/40 bg-ctp-green text-primary-fg font-bold";
+                        btnClass = "border-success-border bg-success-subtle text-success-text font-semibold";
+                        badgeClass = "border-success-border bg-success text-success-foreground font-bold";
                       } else if (isSelected) {
-                        btnClass = "border-ctp-red/50 bg-ctp-red/10 text-ctp-red font-semibold";
-                        badgeClass = "border-ctp-red/40 bg-ctp-red text-primary-fg font-bold";
+                        btnClass = "border-danger-border bg-danger-subtle text-danger-text font-semibold";
+                        badgeClass = "border-danger-border bg-danger text-danger-foreground font-bold";
                       } else {
-                        btnClass = "border-border/60 bg-bg-subtle/30 opacity-60 text-muted-fg";
-                        badgeClass = "border-border/50 bg-card text-muted-fg/60";
+                        btnClass = "border-border-subtle bg-muted opacity-60 text-muted-foreground";
+                        badgeClass = "border-border-subtle bg-card text-muted-foreground";
                       }
                     }
 
@@ -2427,10 +2427,10 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                           {opt}
                         </span>
                         {hasAnswered && isTargetCorrect && (
-                          <CheckCircle2 size={18} className="text-ctp-green shrink-0" />
+                          <CheckCircle2 size={18} className="text-success-text shrink-0" />
                         )}
                         {hasAnswered && isSelected && !isTargetCorrect && (
-                          <XCircle size={18} className="text-ctp-red shrink-0" />
+                          <XCircle size={18} className="text-danger-text shrink-0" />
                         )}
                       </button>
                     );
@@ -2441,42 +2441,42 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                   <div
                     className={`rounded-2xl border p-4 sm:p-5 space-y-2 animate-in fade-in duration-200 ${
                       isCorrect
-                        ? "border-ctp-green/30 bg-ctp-green/5 text-ctp-green"
-                        : "border-ctp-red/30 bg-ctp-red/5 text-ctp-red"
+                        ? "border-success-border bg-success-subtle text-success-text"
+                        : "border-danger-border bg-danger-subtle text-danger-text"
                     }`}
                   >
                     <div className="flex items-center gap-2 font-bold text-xs sm:text-sm">
                       {isCorrect ? (
                         <>
-                          <CheckCircle2 size={16} className="text-ctp-green shrink-0" />
+                          <CheckCircle2 size={16} className="text-success-text shrink-0" />
                           <span>Spot on! Excellent deduction.</span>
                         </>
                       ) : (
                         <>
-                          <XCircle size={16} className="text-ctp-red shrink-0" />
+                          <XCircle size={16} className="text-danger-text shrink-0" />
                           <span>Not quite. Let&apos;s review the core principle:</span>
                         </>
                       )}
                     </div>
                     {currentQ.explain && (
-                      <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed pl-6">
+                      <p className="text-xs sm:text-sm text-foreground leading-relaxed pl-6">
                         {renderCodePills(currentQ.explain)}
                       </p>
                     )}
                   </div>
                 )}
 
-                <div className="flex items-center justify-between pt-2 border-t border-border/60">
+                <div className="flex items-center justify-between pt-2 border-t border-border-subtle">
                   <button
                     type="button"
                     disabled={activeQuizIndex === 0}
                     onClick={() => setActiveQuizIndex((prev) => Math.max(0, prev - 1))}
-                    className="px-3.5 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-muted-fg hover:text-foreground disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
                   >
                     ◀ Previous
                   </button>
 
-                  <div className="flex items-center gap-1.5 text-xs text-muted-fg font-mono">
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
                     <span>{activeQuizIndex + 1}</span>
                     <span>/</span>
                     <span>{quizBooster.length}</span>
@@ -2486,7 +2486,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                     type="button"
                     disabled={activeQuizIndex === quizBooster.length - 1}
                     onClick={() => setActiveQuizIndex((prev) => Math.min(quizBooster.length - 1, prev + 1))}
-                    className="px-4 py-1.5 rounded-xl border border-primary bg-primary text-primary-fg text-xs font-bold hover:opacity-90 disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer flex items-center gap-1 shadow-xs"
+                    className="px-4 py-1.5 rounded-xl border border-primary bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer flex items-center gap-1 shadow-xs"
                   >
                     <span>Next</span>
                     <ChevronRight size={14} />
@@ -2502,10 +2502,10 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           14 / STUDY GUIDE & FAQ
       ------------------------------------------------------------- */}
       {faqList.length > 0 ? (
-        <section id="study-guide" className="space-y-6 pt-8 border-t border-border/80 scroll-mt-28">
+        <section id="study-guide" className="space-y-6 pt-8 border-t border-border scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
                 <CheckCircle2 size={14} />
                 <span>14 / Study Guide &amp; FAQ</span>
               </div>
@@ -2518,12 +2518,12 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             </Badge>
           </div>
 
-          <div className="rounded-3xl border border-ctp-sky/30 bg-gradient-to-r from-ctp-sky/10 via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
-            <div className="flex items-center gap-2.5 text-ctp-sky font-bold text-sm sm:text-base">
-              <Lightbulb size={20} className="text-ctp-sky shrink-0" />
+          <div className="rounded-3xl border border-info-border bg-gradient-to-r from-info-subtle via-card to-card p-6 sm:p-7 shadow-xs space-y-3">
+            <div className="flex items-center gap-2.5 text-info-text font-bold text-sm sm:text-base">
+              <Lightbulb size={20} className="text-info-text shrink-0" />
               <span>Growth Mindset: Intuition Solidifies with Hands-on Execution</span>
             </div>
-            <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
+            <p className="text-sm sm:text-base text-foreground leading-relaxed">
               Mastery develops through iterative experimentation. Every software engineer refines their mental models by testing code, observing outputs, and troubleshooting errors. <strong>Return to these references anytime as you build your own projects.</strong>
             </p>
           </div>
@@ -2533,17 +2533,17 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
             {faqList.map((item: any, fIdx: number) => (
               <div
                 key={fIdx}
-                className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 space-y-3 shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between"
+                className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-3 shadow-xs hover:border-primary-border transition-all flex flex-col justify-between"
               >
                 <div className="flex items-start gap-3">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/25 mt-0.5">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary-text border border-primary-border mt-0.5">
                     <HelpCircle size={15} />
                   </div>
                   <span className="text-xs sm:text-sm font-bold text-foreground leading-snug">
                     {item.question}
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-muted-fg leading-relaxed pl-10">
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed pl-10">
                   {renderCodePills(item.answer)}
                 </p>
               </div>
@@ -2551,15 +2551,15 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Curated Google Search Cards */}
-          <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+          <div className="rounded-3xl border border-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-                <Search size={16} className="text-primary" />
+                <Search size={16} className="text-primary-text" />
                 <span>What Else You Can Search For &amp; Explore</span>
               </div>
-              <span className="text-xs text-muted-fg font-mono">Curated Deep-Dive Searches</span>
+              <span className="text-xs text-muted-foreground font-mono">Curated Deep-Dive Searches</span>
             </div>
-            <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+            <p className="text-xs sm:text-sm text-foreground leading-relaxed">
               Curious to dive deeper into Python&apos;s memory architecture, variables, and constants? Here are high-yield search terms with clear, practical explanations:
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -2594,21 +2594,21 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                   href={`https://www.google.com/search?q=${encodeURIComponent(item.query)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex flex-col justify-between rounded-2xl border border-border bg-bg-subtle/40 hover:border-primary/50 hover:bg-card hover:shadow-xs transition-all p-4 space-y-2"
+                  className="group flex flex-col justify-between rounded-2xl border border-border bg-muted hover:border-primary-border hover:bg-card hover:shadow-xs transition-all p-4 space-y-2"
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-primary group-hover:underline">
-                        <Globe size={13} className="text-primary/70 group-hover:text-primary shrink-0 transition-colors" />
+                      <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-primary-text group-hover:underline">
+                        <Globe size={13} className="text-primary-text group-hover:text-primary-text shrink-0 transition-colors" />
                         <span>&ldquo;{item.query}&rdquo;</span>
                       </div>
-                      <ExternalLink size={12} className="text-muted-fg group-hover:text-primary shrink-0 transition-colors" />
+                      <ExternalLink size={12} className="text-muted-foreground group-hover:text-primary-text shrink-0 transition-colors" />
                     </div>
-                    <p className="text-xs text-muted-fg leading-relaxed">
+                    <p className="text-xs text-muted-foreground leading-relaxed">
                       {item.desc}
                     </p>
                   </div>
-                  <div className="flex items-center gap-1 text-2xs font-semibold text-primary/80 group-hover:text-primary pt-1">
+                  <div className="flex items-center gap-1 text-2xs font-semibold text-primary-text group-hover:text-primary-text pt-1">
                     <span>Search on Google</span>
                     <ExternalLink size={11} className="transition-transform group-hover:translate-x-0.5" />
                   </div>
@@ -2618,15 +2618,15 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
           </div>
 
           {/* Built-in Reference Cards */}
-          <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-7 space-y-4 shadow-xs">
+          <div className="rounded-3xl border border-border bg-card p-6 sm:p-7 space-y-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2 font-bold text-foreground text-sm sm:text-base">
-                <BookOpen size={16} className="text-primary" />
+                <BookOpen size={16} className="text-primary-text" />
                 <span>Related Built-in References Right Here</span>
               </div>
-              <span className="text-xs text-muted-fg font-mono">PyLabs Library Docs</span>
+              <span className="text-xs text-muted-foreground font-mono">PyLabs Library Docs</span>
             </div>
-            <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+            <p className="text-xs sm:text-sm text-foreground leading-relaxed">
               Explore comprehensive syntax breakdowns, parameter tables, and runnable examples right inside this platform:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -2653,22 +2653,22 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                 <Link
                   key={idx}
                   href={ref.href}
-                  className="group flex flex-col justify-between rounded-2xl border border-border bg-bg-subtle/30 hover:border-primary/50 hover:bg-card p-4 space-y-2 transition-all shadow-2xs"
+                  className="group flex flex-col justify-between rounded-2xl border border-border bg-muted hover:border-primary-border hover:bg-card p-4 space-y-2 transition-all shadow-2xs"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-sm font-bold text-primary group-hover:underline">
+                      <span className="font-mono text-sm font-bold text-primary-text group-hover:underline">
                         {ref.name}
                       </span>
                       <Badge tone="neutral" className="text-3xs font-mono">
                         {ref.badge}
                       </Badge>
                     </div>
-                    <p className="text-xs text-muted-fg leading-relaxed">
+                    <p className="text-xs text-muted-foreground leading-relaxed">
                       {ref.desc}
                     </p>
                   </div>
-                  <div className="flex items-center gap-1 text-2xs font-semibold text-primary/80 group-hover:text-primary pt-1">
+                  <div className="flex items-center gap-1 text-2xs font-semibold text-primary-text group-hover:text-primary-text pt-1">
                     <span>View reference</span>
                     <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
                   </div>
@@ -2678,34 +2678,34 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
 
             {/* External Authoritative Documentation Links */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Official External Guides:
               </span>
               <a
                 href="https://docs.python.org/3/tutorial/introduction.html#using-python-as-a-calculator"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
+                className="inline-flex items-center gap-1.5 text-xs text-primary-text hover:underline font-medium"
               >
                 <span>Python 3 Official Tutorial — Variables &amp; Types</span>
                 <ExternalLink size={12} />
               </a>
-              <span className="text-muted-fg/40 text-xs">·</span>
+              <span className="text-muted-foreground text-xs">·</span>
               <a
                 href="https://peps.python.org/pep-0591/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
+                className="inline-flex items-center gap-1.5 text-xs text-primary-text hover:underline font-medium"
               >
                 <span>PEP 591 — Adding a Final Qualifier to typing</span>
                 <ExternalLink size={12} />
               </a>
-              <span className="text-muted-fg/40 text-xs">·</span>
+              <span className="text-muted-foreground text-xs">·</span>
               <a
                 href="https://docs.python.org/3/reference/datamodel.html#objects-values-and-types"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
+                className="inline-flex items-center gap-1.5 text-xs text-primary-text hover:underline font-medium"
               >
                 <span>Python Data Model — Objects, values, and types</span>
                 <ExternalLink size={12} />
@@ -2718,17 +2718,17 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
       {/* -------------------------------------------------------------
           Ready for Action: Bridge to Practice & Quiz
       ------------------------------------------------------------- */}
-      <section className="rounded-3xl border border-primary/30 bg-gradient-to-b from-primary/10 via-card to-card p-6 sm:p-10 shadow-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-6">
+      <section className="rounded-3xl border border-primary-border bg-gradient-to-b from-primary-subtle via-card to-card p-6 sm:p-10 shadow-sm space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-6">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary-text">
               <Sparkles size={14} />
               <span>Ready for Action</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
               You&apos;ve Mastered Variables &amp; Constants!
             </h2>
-            <p className="text-sm text-muted-fg leading-relaxed">
+            <p className="text-sm text-muted-foreground leading-relaxed">
               You understand reference pointers, dynamic heap bindings, small integer caching, and immutability contracts. Now prove your knowledge with hands-on exercises.
             </p>
           </div>
@@ -2747,7 +2747,7 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
                 window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
               }
             }}
-            className={`shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-fg shadow-sm hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer ${focusRing}`}
+            className={`shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-sm hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer ${focusRing}`}
           >
             <span>Start Practice &amp; Quiz</span>
             <ArrowRight size={16} />
@@ -2755,26 +2755,26 @@ export function VariablesConstantsView({ lesson }: { lesson: LessonSummary }) {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <CheckCircle2 size={13} className="text-primary" />
+              <CheckCircle2 size={13} className="text-primary-text" />
               <span>Hands-on Code Challenge</span>
             </div>
-            <p className="text-xs text-muted-fg">Swap user coordinates and declare immutable configuration parameters.</p>
+            <p className="text-xs text-muted-foreground">Swap user coordinates and declare immutable configuration parameters.</p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Zap size={13} className="text-ctp-yellow" />
+              <Zap size={13} className="text-warning-text" />
               <span>+{lesson.quizCount * 2 + 10} XP Reward</span>
             </div>
-            <p className="text-xs text-muted-fg">Earn experience points toward your developer rank as soon as you pass.</p>
+            <p className="text-xs text-muted-foreground">Earn experience points toward your developer rank as soon as you pass.</p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-1">
+          <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-              <Clock size={13} className="text-ctp-green" />
+              <Clock size={13} className="text-success-text" />
               <span>~3 Minutes to Complete</span>
             </div>
-            <p className="text-xs text-muted-fg">Bite-sized knowledge check with instant explanations for every question.</p>
+            <p className="text-xs text-muted-foreground">Bite-sized knowledge check with instant explanations for every question.</p>
           </div>
         </div>
       </section>

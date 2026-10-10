@@ -144,7 +144,7 @@ describe("quiz answer text", () => {
       <QuizText text="What type of value does input() return?" />,
     );
     expect(html).toContain("cm-builtin");
-    expect(html).toContain("bg-bg-subtle/70");
+    expect(html).toContain("bg-muted");
     expect(html).not.toContain('data-testid="quiz-code-block"');
   });
 

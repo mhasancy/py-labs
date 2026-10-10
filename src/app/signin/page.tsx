@@ -30,7 +30,7 @@ export default async function SignInPage({
     <div className="page-center slide-up">
       <div className="w-full max-w-md space-y-4">
         {reason === "reauthenticate" ? (
-          <p role="status" className="rounded-lg border border-warn/35 bg-warn/10 px-3 py-2 text-sm">
+          <p role="status" className="rounded-lg border border-warning-border bg-warning-subtle px-3 py-2 text-sm">
             Confirm your sign-in again to continue with this security-sensitive action.
           </p>
         ) : null}
@@ -38,7 +38,7 @@ export default async function SignInPage({
           <div>
             <p
               role="status"
-              className="rounded-lg border border-good/35 bg-good/10 px-3 py-2 text-sm font-medium text-good"
+              className="rounded-lg border border-success-border bg-success-subtle px-3 py-2 text-sm font-medium text-success-text"
               data-testid="text-reset-done"
             >
               Password updated. Sign in with your new password.
@@ -49,7 +49,7 @@ export default async function SignInPage({
           <div>
             <p
               role="status"
-              className="rounded-lg border border-warn/35 bg-warn/10 px-3 py-2 text-sm font-medium text-warn"
+              className="rounded-lg border border-warning-border bg-warning-subtle px-3 py-2 text-sm font-medium text-warning-text"
             >
               Your session expired. Sign in again to continue where you left off.
             </p>

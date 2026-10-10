@@ -54,11 +54,11 @@ export default async function LessonQuizPage({
         ]}
       />
       <header className="mb-6 border-b border-border pb-6">
-        <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">
+        <p className="text-xs font-semibold tracking-[0.14em] text-primary-text uppercase">
           Practice quiz
         </p>
         <h1 className="mt-2 text-3xl font-semibold">{lesson.title}</h1>
-        <p className="mt-2 text-sm text-muted-fg">
+        <p className="mt-2 text-sm text-muted-foreground">
           Ten questions with explanations after submission, so you can correct course as
           you go.
         </p>

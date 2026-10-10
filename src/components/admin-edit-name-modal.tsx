@@ -110,36 +110,36 @@ export function AdminEditNameModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader className="space-y-1">
-          <div className="flex items-center gap-2 text-primary">
+          <div className="flex items-center gap-2 text-primary-text">
             <User size={18} />
             <DialogTitle className="text-base font-semibold">
               Name Moderation & Profile Settings
             </DialogTitle>
           </div>
-          <DialogDescription className="text-xs text-muted-fg">
+          <DialogDescription className="text-xs text-muted-foreground">
             Choose whether to issue a name-change warning to the learner or directly set their verified name.
           </DialogDescription>
         </DialogHeader>
 
         <div className="pt-2 space-y-4">
-          <div className="rounded-lg bg-bg-subtle/80 border border-border/80 p-2.5 text-xs text-muted-fg flex items-center justify-between">
+          <div className="rounded-lg bg-muted border border-border p-2.5 text-xs text-muted-foreground flex items-center justify-between">
             <span>
-              Target: <strong className="text-fg">{currentName}</strong>
+              Target: <strong className="text-foreground">{currentName}</strong>
             </span>
             {username ? (
-              <span className="font-mono text-2xs text-muted-fg">@{username}</span>
+              <span className="font-mono text-2xs text-muted-foreground">@{username}</span>
             ) : null}
           </div>
 
           {/* Mode Selector Tabs */}
-          <div className="grid grid-cols-2 gap-1 rounded-xl bg-bg-subtle p-1 border border-border/70 text-xs">
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 border border-border text-xs">
             <button
               type="button"
               onClick={() => setActiveTab("set")}
               className={`flex items-center justify-center gap-1.5 rounded-lg py-2 font-medium transition-colors ${
                 activeTab === "set"
-                  ? "bg-bg text-fg shadow-xs"
-                  : "text-muted-fg hover:text-fg"
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <User size={14} />
@@ -150,11 +150,11 @@ export function AdminEditNameModal({
               onClick={() => setActiveTab("warn")}
               className={`flex items-center justify-center gap-1.5 rounded-lg py-2 font-medium transition-colors ${
                 activeTab === "warn"
-                  ? "bg-bg text-fg shadow-xs"
-                  : "text-muted-fg hover:text-fg"
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <ShieldAlert size={14} className="text-ctp-yellow" />
+              <ShieldAlert size={14} className="text-warning-text" />
               <span>Issue Warning</span>
             </button>
           </div>
@@ -164,7 +164,7 @@ export function AdminEditNameModal({
             <form onSubmit={handleSetDirectName} className="space-y-3.5 pt-1">
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-fg">First Name</label>
+                  <label className="text-xs font-semibold text-foreground">First Name</label>
                   <Input
                     type="text"
                     required
@@ -177,7 +177,7 @@ export function AdminEditNameModal({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-fg">Last Name</label>
+                  <label className="text-xs font-semibold text-foreground">Last Name</label>
                   <Input
                     type="text"
                     value={lastName}
@@ -189,7 +189,7 @@ export function AdminEditNameModal({
                 </div>
               </div>
 
-              <p className="text-2xs text-muted-fg">
+              <p className="text-2xs text-muted-foreground">
                 Directly sets this learner&apos;s display name and clears any active name change warning flags.
               </p>
 
@@ -219,21 +219,21 @@ export function AdminEditNameModal({
           {/* Option 2: Issue Warning / Reset Name */}
           {activeTab === "warn" && (
             <div className="space-y-3.5 pt-1">
-              <div className="rounded-xl border border-ctp-yellow/30 bg-ctp-yellow/10 p-3.5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-semibold text-ctp-yellow">
-                  <AlertTriangle size={15} className="text-ctp-yellow shrink-0" />
+              <div className="rounded-xl border border-warning-border bg-warning-subtle p-3.5 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-semibold text-warning-text">
+                  <AlertTriangle size={15} className="text-warning-text shrink-0" />
                   <span>Flashing Action Banner Warning</span>
                 </div>
-                <p className="text-2xs text-muted-fg leading-relaxed">
+                <p className="text-2xs text-muted-foreground leading-relaxed">
                   When enabled, the learner sees an eye-catching, flashing warning banner at the top of their screen directing them to set a valid First and Last Name.
                 </p>
 
-                <label className="flex items-center gap-2 pt-1 cursor-pointer select-none text-xs text-fg">
+                <label className="flex items-center gap-2 pt-1 cursor-pointer select-none text-xs text-foreground">
                   <input
                     type="checkbox"
                     checked={resetToPlaceholder}
                     onChange={(e) => setResetToPlaceholder(e.target.checked)}
-                    className="h-4 w-4 rounded border-border text-ctp-yellow focus:ring-ctp-yellow"
+                    className="h-4 w-4 rounded border-border text-warning-text focus:ring-warning"
                   />
                   <span>Also reset current name to &quot;Learner&quot;</span>
                 </label>
@@ -266,7 +266,7 @@ export function AdminEditNameModal({
                     size="sm"
                     disabled={isPending}
                     onClick={() => handleToggleWarning(true)}
-                    className="bg-ctp-yellow hover:bg-ctp-yellow text-primary-fg gap-1.5"
+                    className="bg-warning hover:bg-warning text-warning-foreground gap-1.5"
                   >
                     <ShieldAlert size={14} />
                     <span>{isPending ? "Processing..." : "Issue Warning Flag"}</span>
@@ -277,14 +277,14 @@ export function AdminEditNameModal({
           )}
 
           {error && (
-            <div className="flex items-center gap-1.5 rounded-lg border border-bad/30 bg-bad/10 p-2.5 text-xs text-bad">
+            <div className="flex items-center gap-1.5 rounded-lg border border-danger-border bg-danger-subtle p-2.5 text-xs text-danger-text">
               <AlertCircle size={14} className="shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {success && (
-            <div className="flex items-center gap-1.5 rounded-lg border border-good/30 bg-good/10 p-2.5 text-xs text-good">
+            <div className="flex items-center gap-1.5 rounded-lg border border-success-border bg-success-subtle p-2.5 text-xs text-success-text">
               <CheckCircle2 size={14} className="shrink-0" />
               <span>{success}</span>
             </div>

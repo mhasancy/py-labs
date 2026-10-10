@@ -31,11 +31,11 @@ export default async function AdminLearnersPage({
     return (
       <div className="mx-auto max-w-xl">
         <Card className="p-6 text-center">
-          <ShieldAlert size={30} className="mx-auto text-warn" />
+          <ShieldAlert size={30} className="mx-auto text-warning-text" />
           <h1 className="mt-4 text-2xl font-semibold">
             You need an admin account
           </h1>
-          <p className="mt-2 text-sm text-muted-fg">
+          <p className="mt-2 text-sm text-muted-foreground">
             This console is only available to administrators.
           </p>
         </Card>

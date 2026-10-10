@@ -57,27 +57,27 @@ export function FontSizeControl({
     return (
       <div
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/90 px-2 py-1 shadow-sm backdrop-blur-sm",
+          "inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2 py-1 shadow-sm backdrop-blur-sm",
           className,
         )}
         role="group"
         aria-label="Font size controls"
       >
-        <span className="flex items-center gap-1 text-xs font-medium text-muted-fg pr-1">
-          <Type size={13} className="text-primary" />
-          <span className="font-semibold text-fg">{formattedCurrent}</span>
+        <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground pr-1">
+          <Type size={13} className="text-primary-text" />
+          <span className="font-semibold text-foreground">{formattedCurrent}</span>
         </span>
 
         {/* Scope selector pill */}
-        <div className="flex rounded-md border border-border/60 bg-bg-subtle/80 p-0.5 text-2xs">
+        <div className="flex rounded-md border border-border-subtle bg-muted p-0.5 text-2xs">
           <button
             type="button"
             onClick={() => setScope("global")}
             className={cn(
               "flex items-center gap-1 rounded px-1.5 py-0.5 font-medium transition cursor-pointer select-none",
               scope === "global"
-                ? "bg-card text-primary font-semibold shadow-xs"
-                : "text-muted-fg hover:text-fg",
+                ? "bg-card text-primary-text font-semibold shadow-xs"
+                : "text-muted-foreground hover:text-foreground",
             )}
             title="Changes apply to all pages globally"
           >
@@ -90,8 +90,8 @@ export function FontSizeControl({
             className={cn(
               "flex items-center gap-1 rounded px-1.5 py-0.5 font-medium transition cursor-pointer select-none",
               scope === "local"
-                ? "bg-card text-primary font-semibold shadow-xs"
-                : "text-muted-fg hover:text-fg",
+                ? "bg-card text-primary-text font-semibold shadow-xs"
+                : "text-muted-foreground hover:text-foreground",
             )}
             title="Changes apply to this page only"
           >
@@ -101,14 +101,14 @@ export function FontSizeControl({
         </div>
 
         {/* Action Buttons: Decrease, Reset, Increase */}
-        <div className="flex items-center gap-0.5 pl-1 border-l border-border/60">
+        <div className="flex items-center gap-0.5 pl-1 border-l border-border-subtle">
           <Button
             type="button"
             variant="ghost"
             size="sm"
             onClick={decrease}
             disabled={!canDecrease}
-            className="h-7 w-7 p-0 text-muted-fg hover:text-fg cursor-pointer"
+            className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground cursor-pointer"
             aria-label="Decrease font size"
             title="Decrease font size"
           >
@@ -121,7 +121,7 @@ export function FontSizeControl({
             size="sm"
             onClick={reset}
             disabled={!canReset}
-            className="h-7 px-1.5 text-xs font-medium text-muted-fg hover:text-fg cursor-pointer"
+            className="h-7 px-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer"
             aria-label={
               scope === "local"
                 ? "Reset to global font size"
@@ -143,7 +143,7 @@ export function FontSizeControl({
             size="sm"
             onClick={increase}
             disabled={!canIncrease}
-            className="h-7 w-7 p-0 text-muted-fg hover:text-fg cursor-pointer"
+            className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground cursor-pointer"
             aria-label="Increase font size"
             title="Increase font size"
           >
@@ -176,9 +176,9 @@ export function FontSizeControl({
             <Button
               type="button"
               aria-label="Adjust font size"
-              className="size-8.5 rounded-full shadow-lg shadow-primary/25 border border-primary/40 bg-primary hover:bg-primary-hover text-primary-fg opacity-60 hover:opacity-80 hover:scale-105 active:scale-95 transition-all duration-200 flex items-center justify-center p-0 cursor-pointer ring-2 ring-primary/25 hover:ring-primary/50"
+              className="size-8.5 rounded-full shadow-lg shadow-primary-border border border-primary-border bg-primary hover:opacity-90 text-primary-foreground opacity-60 hover:opacity-80 hover:scale-105 active:scale-95 transition-all duration-200 flex items-center justify-center p-0 cursor-pointer ring-2 ring-primary-border hover:ring-primary-border"
             >
-              <Type size={15} className="text-primary-fg stroke-[2.5]" />
+              <Type size={15} className="text-primary-foreground stroke-[2.5]" />
             </Button>
           </PopoverTrigger>
           <PopoverContent
@@ -186,18 +186,18 @@ export function FontSizeControl({
             side="top"
             sideOffset={12}
             style={{ zoom: "calc(1 / var(--font-scale, 1))" }}
-            className="w-72 p-3 rounded-xl border border-border/80 bg-card/95 backdrop-blur-xl shadow-xl z-50"
+            className="w-72 p-3 rounded-xl border border-border bg-card backdrop-blur-xl shadow-xl z-50"
           >
             {/* Header */}
             <div
-              className="animate-dropdown-item flex items-center justify-between pb-2 mb-2.5 border-b border-border/70"
+              className="animate-dropdown-item flex items-center justify-between pb-2 mb-2.5 border-b border-border"
               style={{ animationDelay: "0ms" }}
             >
-              <div className="flex items-center gap-1.5 font-semibold text-xs text-fg">
-                <Type size={14} className="text-primary" />
+              <div className="flex items-center gap-1.5 font-semibold text-xs text-foreground">
+                <Type size={14} className="text-primary-text" />
                 <span>Text Size &amp; Zoom</span>
               </div>
-              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">
+              <span className="rounded-full bg-primary-subtle px-2 py-0.5 text-xs font-bold text-primary-text">
                 {formattedCurrent}
               </span>
             </div>
@@ -207,10 +207,10 @@ export function FontSizeControl({
               className="animate-dropdown-item mb-3"
               style={{ animationDelay: "45ms" }}
             >
-              <span className="block text-2xs font-bold uppercase tracking-wider text-muted-fg/70 mb-1">
+              <span className="block text-2xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
                 Where to apply:
               </span>
-              <div className="grid grid-cols-2 gap-1 rounded-lg border border-border/70 bg-bg-subtle p-1 text-xs">
+              <div className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-muted p-1 text-xs">
                 <button
                   type="button"
                   onClick={(e) => {
@@ -220,8 +220,8 @@ export function FontSizeControl({
                   className={cn(
                     "flex items-center justify-center gap-1.5 rounded-md py-1.5 font-medium transition cursor-pointer select-none",
                     scope === "global"
-                      ? "bg-card text-primary font-semibold shadow-xs"
-                      : "text-muted-fg hover:text-fg",
+                      ? "bg-card text-primary-text font-semibold shadow-xs"
+                      : "text-muted-foreground hover:text-foreground",
                   )}
                   title="Scale text on every page"
                 >
@@ -237,8 +237,8 @@ export function FontSizeControl({
                   className={cn(
                     "flex items-center justify-center gap-1.5 rounded-md py-1.5 font-medium transition cursor-pointer select-none",
                     scope === "local"
-                      ? "bg-card text-primary font-semibold shadow-xs"
-                      : "text-muted-fg hover:text-fg",
+                      ? "bg-card text-primary-text font-semibold shadow-xs"
+                      : "text-muted-foreground hover:text-foreground",
                   )}
                   title="Override text size on this page only"
                 >
@@ -246,7 +246,7 @@ export function FontSizeControl({
                   <span>This Page</span>
                 </button>
               </div>
-              <p className="mt-1 text-3xs text-muted-fg/60">
+              <p className="mt-1 text-3xs text-muted-foreground">
                 {scope === "global"
                   ? "Changes apply to all pages."
                   : "Overrides size on the current page only."}
@@ -283,7 +283,7 @@ export function FontSizeControl({
                   reset();
                 }}
                 disabled={!canReset}
-                className="px-2.5 text-xs h-8 text-muted-fg hover:text-fg cursor-pointer"
+                className="px-2.5 text-xs h-8 text-muted-foreground hover:text-foreground cursor-pointer"
                 title={
                   scope === "local"
                     ? "Clear per-page override"
@@ -313,7 +313,7 @@ export function FontSizeControl({
 
             {/* Presets */}
             <div
-              className="animate-dropdown-item grid grid-cols-4 gap-1 pt-1.5 border-t border-border/60"
+              className="animate-dropdown-item grid grid-cols-4 gap-1 pt-1.5 border-t border-border-subtle"
               style={{ animationDelay: "135ms" }}
             >
               {FONT_SCALE_PRESETS.map((p) => {
@@ -329,8 +329,8 @@ export function FontSizeControl({
                     className={cn(
                       "rounded py-1 text-center text-xs transition cursor-pointer select-none",
                       isSelected
-                        ? "bg-primary text-primary-fg font-semibold"
-                        : "bg-bg-subtle/80 text-muted-fg hover:bg-bg-subtle hover:text-fg",
+                        ? "bg-primary text-primary-foreground font-semibold"
+                        : "bg-muted text-muted-foreground hover:bg-muted hover:text-foreground",
                     )}
                   >
                     {p.label}
@@ -341,7 +341,7 @@ export function FontSizeControl({
 
             {/* Status Note */}
             <p
-              className="animate-dropdown-item mt-2.5 text-3xs text-muted-fg/80 flex items-center justify-between"
+              className="animate-dropdown-item mt-2.5 text-3xs text-muted-foreground flex items-center justify-between"
               style={{ animationDelay: "180ms" }}
             >
               <span>
@@ -351,7 +351,7 @@ export function FontSizeControl({
                     : "Using global size on this page"
                   : "Applies to every page"}
               </span>
-              <span className="text-good flex items-center gap-0.5 font-medium">
+              <span className="text-success-text flex items-center gap-0.5 font-medium">
                 <Check size={10} /> Saved
               </span>
             </p>
@@ -369,20 +369,20 @@ export function FontSizeControl({
         className={cn(
           "inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors outline-hidden cursor-pointer select-none",
           isOpen
-            ? "text-primary bg-primary/10 font-semibold"
-            : "text-muted-fg hover:bg-accent hover:text-fg",
+            ? "text-primary-text bg-primary-subtle font-semibold"
+            : "text-muted-foreground hover:bg-accent hover:text-foreground",
           className,
         )}
         aria-label="Text size menu"
         data-testid="button-font-size-nav"
       >
-        <Type size={15} className="text-muted-fg" />
+        <Type size={15} className="text-muted-foreground" />
         <span>{formattedCurrent}</span>
         <ChevronDown
           size={13}
           className={cn(
-            "transition-transform duration-200 text-muted-fg/80",
-            isOpen && "rotate-180 text-primary",
+            "transition-transform duration-200 text-muted-foreground",
+            isOpen && "rotate-180 text-primary-text",
           )}
         />
       </DropdownMenuTrigger>
@@ -390,18 +390,18 @@ export function FontSizeControl({
       <DropdownMenuContent
         align="end"
         sideOffset={8}
-        className="w-72 p-2.5 rounded-xl border border-border/80 bg-card/95 backdrop-blur-xl shadow-xl z-50"
+        className="w-72 p-2.5 rounded-xl border border-border bg-card backdrop-blur-xl shadow-xl z-50"
       >
         {/* Header */}
         <div
-          className="animate-dropdown-item flex items-center justify-between pb-2 mb-2.5 border-b border-border/70"
+          className="animate-dropdown-item flex items-center justify-between pb-2 mb-2.5 border-b border-border"
           style={{ animationDelay: "0ms" }}
         >
-          <div className="flex items-center gap-1.5 font-semibold text-xs text-fg">
-            <Type size={14} className="text-primary" />
+          <div className="flex items-center gap-1.5 font-semibold text-xs text-foreground">
+            <Type size={14} className="text-primary-text" />
             <span>Text Size &amp; Zoom</span>
           </div>
-          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">
+          <span className="rounded-full bg-primary-subtle px-2 py-0.5 text-xs font-bold text-primary-text">
             {formattedCurrent}
           </span>
         </div>
@@ -411,10 +411,10 @@ export function FontSizeControl({
           className="animate-dropdown-item mb-3"
           style={{ animationDelay: "45ms" }}
         >
-          <span className="block text-3xs font-bold uppercase tracking-wider text-muted-fg/70 mb-1">
+          <span className="block text-3xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
             Apply setting:
           </span>
-          <div className="grid grid-cols-2 gap-1 rounded-lg border border-border/70 bg-bg-subtle p-1 text-xs">
+          <div className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-muted p-1 text-xs">
             <button
               type="button"
               onClick={(e) => {
@@ -424,8 +424,8 @@ export function FontSizeControl({
               className={cn(
                 "flex items-center justify-center gap-1.5 rounded-md py-1 font-medium transition cursor-pointer select-none",
                 scope === "global"
-                  ? "bg-card text-primary font-semibold shadow-xs"
-                  : "text-muted-fg hover:text-fg",
+                  ? "bg-card text-primary-text font-semibold shadow-xs"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Globe size={12} />
@@ -440,8 +440,8 @@ export function FontSizeControl({
               className={cn(
                 "flex items-center justify-center gap-1.5 rounded-md py-1 font-medium transition cursor-pointer select-none",
                 scope === "local"
-                  ? "bg-card text-primary font-semibold shadow-xs"
-                  : "text-muted-fg hover:text-fg",
+                  ? "bg-card text-primary-text font-semibold shadow-xs"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               <FileText size={12} />
@@ -480,7 +480,7 @@ export function FontSizeControl({
               reset();
             }}
             disabled={!canReset}
-            className="px-2.5 text-xs h-8 text-muted-fg hover:text-fg cursor-pointer"
+            className="px-2.5 text-xs h-8 text-muted-foreground hover:text-foreground cursor-pointer"
             title={
               scope === "local"
                 ? "Reset this page to global font size"
@@ -510,7 +510,7 @@ export function FontSizeControl({
 
         {/* Quick Presets */}
         <div
-          className="animate-dropdown-item grid grid-cols-4 gap-1 pt-1.5 border-t border-border/60"
+          className="animate-dropdown-item grid grid-cols-4 gap-1 pt-1.5 border-t border-border-subtle"
           style={{ animationDelay: "135ms" }}
         >
           {FONT_SCALE_PRESETS.map((p) => {
@@ -526,8 +526,8 @@ export function FontSizeControl({
                 className={cn(
                   "rounded py-1 text-center text-xs transition cursor-pointer select-none",
                   isSelected
-                    ? "bg-primary text-primary-fg font-semibold"
-                    : "bg-bg-subtle/80 text-muted-fg hover:bg-bg-subtle hover:text-fg",
+                    ? "bg-primary text-primary-foreground font-semibold"
+                    : "bg-muted text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
                 {p.label}
@@ -538,7 +538,7 @@ export function FontSizeControl({
 
         {/* Status Note */}
         <p
-          className="animate-dropdown-item mt-2.5 text-3xs text-muted-fg/80 flex items-center justify-between"
+          className="animate-dropdown-item mt-2.5 text-3xs text-muted-foreground flex items-center justify-between"
           style={{ animationDelay: "180ms" }}
         >
           <span>
@@ -548,7 +548,7 @@ export function FontSizeControl({
                 : "Using global setting"
               : "Applies to all pages"}
           </span>
-          <span className="text-good flex items-center gap-0.5 font-medium">
+          <span className="text-success-text flex items-center gap-0.5 font-medium">
             <Check size={10} /> Saved
           </span>
         </p>

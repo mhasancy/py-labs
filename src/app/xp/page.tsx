@@ -47,41 +47,41 @@ export default async function XpTrackerPage() {
         <section className="space-y-6">
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h2 className="text-xl font-semibold flex items-center gap-2">
-              <Trophy className="h-5 w-5 text-primary" /> Your XP Summary
+              <Trophy className="h-5 w-5 text-primary-text" /> Your XP Summary
             </h2>
             <Badge tone="good" className="text-xs">Active Learner</Badge>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             <Card className="p-4 flex items-center gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary-text">
                 <Zap className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-fg">Total Verified XP</p>
-                <p className="text-2xl font-bold tabular-nums text-fg">{snapshot.xp} XP</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Total Verified XP</p>
+                <p className="text-2xl font-bold tabular-nums text-foreground">{snapshot.xp} XP</p>
               </div>
             </Card>
 
             <Card className="p-4 flex items-center gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ctp-yellow/10 text-ctp-yellow">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-warning-subtle text-warning-text">
                 <Award className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-fg">Global Rank</p>
-                <p className="text-2xl font-bold tabular-nums text-fg">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Global Rank</p>
+                <p className="text-2xl font-bold tabular-nums text-foreground">
                   {rank ? `#${rank}` : "Unranked"}
                 </p>
               </div>
             </Card>
 
             <Card className="p-4 flex items-center gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ctp-peach/10 text-ctp-peach">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-warning-subtle text-warning-text">
                 <Flame className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-fg">Active Streak</p>
-                <p className="text-2xl font-bold tabular-nums text-fg">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Active Streak</p>
+                <p className="text-2xl font-bold tabular-nums text-foreground">
                   {snapshot.streak} {snapshot.streak === 1 ? "day" : "days"}
                 </p>
               </div>
@@ -90,31 +90,31 @@ export default async function XpTrackerPage() {
 
           {/* Category breakdown */}
           <Card className="p-5 space-y-4">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-fg flex items-center gap-2">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
               <Layers className="h-4 w-4" /> Earned XP by Category
             </h3>
             <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
-              <div className="rounded-lg border border-border/70 bg-bg-subtle/40 p-3">
-                <p className="text-xs text-muted-fg">Lessons & Study</p>
-                <p className="text-lg font-bold tabular-nums text-fg mt-0.5">
+              <div className="rounded-lg border border-border bg-muted p-3">
+                <p className="text-xs text-muted-foreground">Lessons & Study</p>
+                <p className="text-lg font-bold tabular-nums text-foreground mt-0.5">
                   {(breakdown.lesson ?? 0) + (breakdown.docs_study ?? 0) + (breakdown.cheatsheet_study ?? 0)} XP
                 </p>
               </div>
-              <div className="rounded-lg border border-border/70 bg-bg-subtle/40 p-3">
-                <p className="text-xs text-muted-fg">Practice & Exercises</p>
-                <p className="text-lg font-bold tabular-nums text-fg mt-0.5">
+              <div className="rounded-lg border border-border bg-muted p-3">
+                <p className="text-xs text-muted-foreground">Practice & Exercises</p>
+                <p className="text-lg font-bold tabular-nums text-foreground mt-0.5">
                   {(breakdown.exercise ?? 0) + (breakdown.worked_example ?? 0)} XP
                 </p>
               </div>
-              <div className="rounded-lg border border-border/70 bg-bg-subtle/40 p-3">
-                <p className="text-xs text-muted-fg">Quizzes & Exams</p>
-                <p className="text-lg font-bold tabular-nums text-fg mt-0.5">
+              <div className="rounded-lg border border-border bg-muted p-3">
+                <p className="text-xs text-muted-foreground">Quizzes & Exams</p>
+                <p className="text-lg font-bold tabular-nums text-foreground mt-0.5">
                   {(breakdown.quiz ?? 0) + (breakdown.final_exam ?? 0)} XP
                 </p>
               </div>
-              <div className="rounded-lg border border-border/70 bg-bg-subtle/40 p-3">
-                <p className="text-xs text-muted-fg">Account & Exploration</p>
-                <p className="text-lg font-bold tabular-nums text-fg mt-0.5">
+              <div className="rounded-lg border border-border bg-muted p-3">
+                <p className="text-xs text-muted-foreground">Account & Exploration</p>
+                <p className="text-lg font-bold tabular-nums text-foreground mt-0.5">
                   {(breakdown.account ?? 0) + (breakdown.one_time_reward ?? 0) + (breakdown.profile_name ?? 0)} XP
                 </p>
               </div>
@@ -124,14 +124,14 @@ export default async function XpTrackerPage() {
           {/* Activity Log */}
           <Card className="p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-fg flex items-center gap-2">
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
                 <History className="h-4 w-4" /> Recent XP Events Log
               </h3>
-              <span className="text-xs text-muted-fg">{events.length} recorded events</span>
+              <span className="text-xs text-muted-foreground">{events.length} recorded events</span>
             </div>
 
             {events.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-fg">
+              <p className="py-6 text-center text-sm text-muted-foreground">
                 No recent XP events recorded yet. Complete lessons, quizzes, or practice exercises to see your history!
               </p>
             ) : (
@@ -139,13 +139,13 @@ export default async function XpTrackerPage() {
                 {events.map((evt) => (
                   <div
                     key={evt.id}
-                    className="flex items-center justify-between rounded-lg border border-border/50 bg-bg-subtle/30 px-3 py-2 text-xs"
+                    className="flex items-center justify-between rounded-lg border border-border-subtle bg-muted px-3 py-2 text-xs"
                   >
                     <div className="space-y-0.5">
-                      <p className="font-medium text-fg">
+                      <p className="font-medium text-foreground">
                         {evt.detail ?? evt.source.replace(/_/g, " ")}
                       </p>
-                      <p className="text-2xs text-muted-fg">
+                      <p className="text-2xs text-muted-foreground">
                         <ClientDate stamp={evt.createdAt} />
                       </p>
                     </div>
@@ -163,11 +163,11 @@ export default async function XpTrackerPage() {
         </section>
       ) : (
         <Card className="p-6 text-center space-y-3">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary-subtle text-primary-text">
             <Sparkles className="h-6 w-6" />
           </div>
           <h2 className="text-lg font-semibold">Track Your Learning Progress</h2>
-          <p className="text-sm text-muted-fg max-w-md mx-auto">
+          <p className="text-sm text-muted-foreground max-w-md mx-auto">
             Sign in to track your personal XP earnings, view your activity log, and compete on the global leaderboard.
           </p>
           <div className="pt-2">
@@ -180,9 +180,9 @@ export default async function XpTrackerPage() {
       <section className="space-y-6">
         <div className="border-b border-border pb-3">
           <h2 className="text-xl font-semibold flex items-center gap-2">
-            <Info className="h-5 w-5 text-primary" /> How PyLabs XP Works
+            <Info className="h-5 w-5 text-primary-text" /> How PyLabs XP Works
           </h2>
-          <p className="text-sm text-muted-fg mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Every point in PyLabs is earned through verified engagement. Here is the complete reward breakdown:
           </p>
         </div>
@@ -190,9 +190,9 @@ export default async function XpTrackerPage() {
         <div className="grid gap-6 md:grid-cols-2">
           {/* Section 1: Reading & Study Time */}
           <Card className="p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-border/40 pb-3">
+            <div className="flex items-center justify-between border-b border-border-subtle pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-ctp-blue/10 text-ctp-blue">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-info-subtle text-info-text">
                   <Clock className="h-4 w-4" />
                 </div>
                 <h3 className="font-semibold text-base">1. Reading & Study Timers</h3>
@@ -200,36 +200,36 @@ export default async function XpTrackerPage() {
               <Badge tone="neutral" className="text-2xs">Time-Based</Badge>
             </div>
             <div className="space-y-2.5 text-xs">
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+              <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-fg">Lessons &amp; Projects</p>
-                  <p className="text-muted-fg leading-relaxed">
+                  <p className="font-medium text-foreground">Lessons &amp; Projects</p>
+                  <p className="text-muted-foreground leading-relaxed">
                     Earn +5 XP for each completed lesson, and +10 XP for each project completion.
                   </p>
                 </div>
                 <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+5 / +10 XP</Badge>
               </div>
 
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+              <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-fg">Cheat Sheets</p>
-                  <p className="text-muted-fg leading-relaxed">Awarded after completing 2 minutes of focused study.</p>
+                  <p className="font-medium text-foreground">Cheat Sheets</p>
+                  <p className="text-muted-foreground leading-relaxed">Awarded after completing 2 minutes of focused study.</p>
                 </div>
                 <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+3 XP</Badge>
               </div>
 
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+              <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-fg">Documentation</p>
-                  <p className="text-muted-fg leading-relaxed">Awarded after completing 2 minutes of active reading.</p>
+                  <p className="font-medium text-foreground">Documentation</p>
+                  <p className="text-muted-foreground leading-relaxed">Awarded after completing 2 minutes of active reading.</p>
                 </div>
                 <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+5 XP</Badge>
               </div>
 
-              <div className="flex items-center gap-2 rounded-lg border border-ctp-yellow/20 bg-ctp-yellow/5 p-2.5 text-2xs text-muted-fg">
-                <Info className="h-4 w-4 shrink-0 text-ctp-yellow" />
+              <div className="flex items-center gap-2 rounded-lg border border-warning-border bg-warning-subtle p-2.5 text-2xs text-muted-foreground">
+                <Info className="h-4 w-4 shrink-0 text-warning-text" />
                 <span>
-                  <strong className="text-fg">Anti-Abuse Rule:</strong> Timers automatically pause when you switch tabs, leave the window, or have multiple sessions open across devices.
+                  <strong className="text-foreground">Anti-Abuse Rule:</strong> Timers automatically pause when you switch tabs, leave the window, or have multiple sessions open across devices.
                 </span>
               </div>
             </div>
@@ -237,9 +237,9 @@ export default async function XpTrackerPage() {
 
           {/* Section 2: Practice & Exercises */}
           <Card className="p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-border/40 pb-3">
+            <div className="flex items-center justify-between border-b border-border-subtle pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-ctp-green/10 text-ctp-green">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-success-subtle text-success-text">
                   <FileCode className="h-4 w-4" />
                 </div>
                 <h3 className="font-semibold text-base">2. Coding Practice & Exercises</h3>
@@ -247,40 +247,40 @@ export default async function XpTrackerPage() {
               <Badge tone="neutral" className="text-2xs">Skill-Based</Badge>
             </div>
             <div className="space-y-2.5 text-xs">
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+              <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-fg">Base Exercise XP</p>
-                  <p className="text-muted-fg leading-relaxed">
+                  <p className="font-medium text-foreground">Base Exercise XP</p>
+                  <p className="text-muted-foreground leading-relaxed">
                     Tiered by difficulty: 5 XP (Easy), 10 XP (Medium), 15 XP (Hard), 20 XP (Very Hard).
                   </p>
                 </div>
                 <Badge tone="good" className="shrink-0 font-semibold tabular-nums">5 – 20 XP</Badge>
               </div>
 
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+              <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-fg">Worked Examples</p>
-                  <p className="text-muted-fg leading-relaxed">
+                  <p className="font-medium text-foreground">Worked Examples</p>
+                  <p className="text-muted-foreground leading-relaxed">
                     Earned once per lesson when you meaningfully edit starter code and run it to produce fresh output without errors.
                   </p>
                 </div>
                 <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+1 XP</Badge>
               </div>
 
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+              <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-fg">Proportional Hint Penalty</p>
-                  <p className="text-muted-fg leading-relaxed">
+                  <p className="font-medium text-foreground">Proportional Hint Penalty</p>
+                  <p className="text-muted-foreground leading-relaxed">
                     Each hint costs 10% of base XP (rounded to nearest whole number, min 1 XP). XP cannot drop below 0.
                   </p>
                 </div>
                 <Badge tone="bad" className="shrink-0 font-semibold tabular-nums">-10% / hint</Badge>
               </div>
 
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+              <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-fg">Solution Reveal</p>
-                  <p className="text-muted-fg leading-relaxed">
+                  <p className="font-medium text-foreground">Solution Reveal</p>
+                  <p className="text-muted-foreground leading-relaxed">
                     Viewing the solution immediately zeroes out the XP for that exercise.
                   </p>
                 </div>
@@ -291,9 +291,9 @@ export default async function XpTrackerPage() {
 
           {/* Section 3: Quizzes & Assessments */}
           <Card className="p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-border/40 pb-3">
+            <div className="flex items-center justify-between border-b border-border-subtle pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-ctp-mauve/10 text-ctp-mauve">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-highlight-subtle text-highlight-text">
                   <HelpCircle className="h-4 w-4" />
                 </div>
                 <h3 className="font-semibold text-base">3. Quizzes & Assessments</h3>
@@ -301,34 +301,34 @@ export default async function XpTrackerPage() {
               <Badge tone="neutral" className="text-2xs">Evaluation</Badge>
             </div>
             <div className="space-y-2.5 text-xs">
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+              <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-fg">Correct Answer</p>
-                  <p className="text-muted-fg leading-relaxed">Each correct answer on your first completed attempt adds +2 XP.</p>
+                  <p className="font-medium text-foreground">Correct Answer</p>
+                  <p className="text-muted-foreground leading-relaxed">Each correct answer on your first completed attempt adds +2 XP.</p>
                 </div>
                 <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+2 XP</Badge>
               </div>
 
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+              <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-fg">Incorrect Answer</p>
-                  <p className="text-muted-fg leading-relaxed">Each incorrect answer on your first attempt costs -2 XP; the net award never goes below zero.</p>
+                  <p className="font-medium text-foreground">Incorrect Answer</p>
+                  <p className="text-muted-foreground leading-relaxed">Each incorrect answer on your first attempt costs -2 XP; the net award never goes below zero.</p>
                 </div>
                 <Badge tone="bad" className="shrink-0 font-semibold tabular-nums">-2 XP</Badge>
               </div>
 
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+              <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-fg">Perfect Bonus</p>
-                  <p className="text-muted-fg leading-relaxed">One-time +10 XP when your first completed attempt is a 100% score. Later attempts, including improved or perfect retakes, earn nothing.</p>
+                  <p className="font-medium text-foreground">Perfect Bonus</p>
+                  <p className="text-muted-foreground leading-relaxed">One-time +10 XP when your first completed attempt is a 100% score. Later attempts, including improved or perfect retakes, earn nothing.</p>
                 </div>
                 <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+10 XP</Badge>
               </div>
 
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+              <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-fg">Final Comprehensive Exam</p>
-                  <p className="text-muted-fg leading-relaxed">Passing the final exam (80%+ score) awards certification. Quiz XP follows the first-attempt rules above; there is no separate exam bonus.</p>
+                  <p className="font-medium text-foreground">Final Comprehensive Exam</p>
+                  <p className="text-muted-foreground leading-relaxed">Passing the final exam (80%+ score) awards certification. Quiz XP follows the first-attempt rules above; there is no separate exam bonus.</p>
                 </div>
                 <Badge tone="neutral" className="shrink-0 font-semibold tabular-nums">Certificate</Badge>
               </div>
@@ -337,9 +337,9 @@ export default async function XpTrackerPage() {
 
           {/* Section 4: Account & Profile */}
           <Card className="p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-border/40 pb-3">
+            <div className="flex items-center justify-between border-b border-border-subtle pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-ctp-sapphire/10 text-ctp-sapphire">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-subtle text-primary-text">
                   <UserCheck className="h-4 w-4" />
                 </div>
                 <h3 className="font-semibold text-base">4. Account Security & Identity</h3>
@@ -347,40 +347,40 @@ export default async function XpTrackerPage() {
               <Badge tone="neutral" className="text-2xs">One-Time</Badge>
             </div>
             <div className="space-y-2.5 text-xs">
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+              <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-fg">Security Questions</p>
-                  <p className="text-muted-fg leading-relaxed">One-time setup reward for registering 3 security questions.</p>
+                  <p className="font-medium text-foreground">Security Questions</p>
+                  <p className="text-muted-foreground leading-relaxed">One-time setup reward for registering 3 security questions.</p>
                 </div>
                 <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+10 XP</Badge>
               </div>
 
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+              <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-fg">Google Account Link</p>
-                  <p className="text-muted-fg leading-relaxed">One-time reward for linking Google OAuth sign-in.</p>
+                  <p className="font-medium text-foreground">Google Account Link</p>
+                  <p className="text-muted-foreground leading-relaxed">One-time reward for linking Google OAuth sign-in.</p>
                 </div>
                 <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+10 XP</Badge>
               </div>
 
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+              <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-fg">Phone Verification</p>
-                  <p className="text-muted-fg leading-relaxed">One-time reward for verifying a valid phone number via SMS.</p>
+                  <p className="font-medium text-foreground">Phone Verification</p>
+                  <p className="text-muted-foreground leading-relaxed">One-time reward for verifying a valid phone number via SMS.</p>
                 </div>
                 <Badge tone="good" className="shrink-0 font-semibold tabular-nums">+10 XP</Badge>
               </div>
 
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+              <div className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-muted p-2.5">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-fg">Meaningful Full Name</p>
-                  <p className="text-muted-fg leading-relaxed">
+                  <p className="font-medium text-foreground">Meaningful Full Name</p>
+                  <p className="text-muted-foreground leading-relaxed">
                     Setting your full real name (&quot;First Last&quot;) earns +20 XP. Changing to a placeholder incurs penalty.
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-1 shrink-0">
                   <Badge tone="good" className="font-semibold tabular-nums">+20 XP</Badge>
-                  <span className="text-3xs text-bad font-medium">-20 XP</span>
+                  <span className="text-3xs text-danger-text font-medium">-20 XP</span>
                 </div>
               </div>
             </div>
@@ -389,78 +389,78 @@ export default async function XpTrackerPage() {
 
         {/* Section 5: Exploration & One-Time Rewards */}
         <Card className="p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-border/40 pb-3">
+          <div className="flex items-center justify-between border-b border-border-subtle pb-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-ctp-yellow/10 text-ctp-yellow">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-warning-subtle text-warning-text">
                 <Compass className="h-4 w-4" />
               </div>
               <h3 className="font-semibold text-base">5. Exploration & One-Time Milestones</h3>
             </div>
             <Badge tone="good" className="font-semibold tabular-nums">+5 XP Each</Badge>
           </div>
-          <p className="text-xs text-muted-fg">
+          <p className="text-xs text-muted-foreground">
             PyLabs rewards discovering key tools and features across the platform:
           </p>
           <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3 text-xs">
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-border-subtle bg-muted p-2.5">
               <span className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-good shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-success-text shrink-0" />
                 <span>First bookmark saved</span>
               </span>
               <Badge tone="good" className="text-3xs px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
             </div>
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-border-subtle bg-muted p-2.5">
               <span className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-good shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-success-text shrink-0" />
                 <span>First visit to Bookmarks</span>
               </span>
               <Badge tone="good" className="text-3xs px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
             </div>
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-border-subtle bg-muted p-2.5">
               <span className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-good shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-success-text shrink-0" />
                 <span>First visit to XP Tracker</span>
               </span>
               <Badge tone="good" className="text-3xs px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
             </div>
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-border-subtle bg-muted p-2.5">
               <span className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-good shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-success-text shrink-0" />
                 <span>First personal note written</span>
               </span>
               <Badge tone="good" className="text-3xs px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
             </div>
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-border-subtle bg-muted p-2.5">
               <span className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-good shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-success-text shrink-0" />
                 <span>First code run in Playground</span>
               </span>
               <Badge tone="good" className="text-3xs px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
             </div>
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-border-subtle bg-muted p-2.5">
               <span className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-good shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-success-text shrink-0" />
                 <span>First daily learning goal set</span>
               </span>
               <Badge tone="good" className="text-3xs px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
             </div>
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-border-subtle bg-muted p-2.5">
               <span className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-good shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-success-text shrink-0" />
                 <span>First visit to Reference docs</span>
               </span>
               <Badge tone="good" className="text-3xs px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
             </div>
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-border-subtle bg-muted p-2.5">
               <span className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-good shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-success-text shrink-0" />
                 <span>First visit to Terms</span>
               </span>
               <Badge tone="good" className="text-3xs px-1.5 py-0.5 tabular-nums">+5 XP</Badge>
             </div>
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-bg-subtle/30 p-2.5">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-border-subtle bg-muted p-2.5">
               <span className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-good shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-success-text shrink-0" />
                 <span>First visit to Privacy Policy</span>
               </span>
               <Badge tone="good" className="text-3xs px-1.5 py-0.5 tabular-nums">+5 XP</Badge>

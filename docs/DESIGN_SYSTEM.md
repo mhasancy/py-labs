@@ -6,8 +6,8 @@ How PyLabs looks, where each piece of styling lives, and how to change it withou
 
 | Layer | File | Owns |
 |---|---|---|
-| Tokens | `src/app/globals.css` (`:root`, `.dark`) | Palette slots (`--ctp-*`), editor tokens (`--syn-*`), roles, the card shadow, the radius |
-| Tailwind bridge | `src/app/globals.css` (`@theme inline`) | Exposes roles and slots as utilities (`bg-card`, `text-muted-fg`, `text-ctp-green`) and removes the Tailwind default palette |
+| Tokens | `src/app/globals.css` (`:root`, `.dark`) | The 38 colour tokens, code-text tokens (`--syn-*`), the card shadow, the radius |
+| Tailwind bridge | `src/app/globals.css` (`@theme inline`) | Exposes the tokens as utilities (`bg-card`, `text-muted-foreground`, `bg-success-subtle`) and removes the Tailwind default palette |
 | Base | `@layer base` | Body, headings, focus ring, selection, the navigation font-size lock |
 | Components | `@layer components` | `.card`, `.prose-lesson` (lesson body text) |
 | Effects | unlayered, after the layers | Named animations and decorations (table below) |
@@ -19,65 +19,67 @@ Unlayered CSS beats every Tailwind utility regardless of specificity. Only put a
 
 ## Rules for agents
 
-These are binding for any AI agent or person changing UI. `tests/theme-tokens.test.ts` enforces the colour rules in `pnpm test`.
+These are binding for any AI agent or person changing UI. `tests/theme-tokens.test.ts` enforces rules 1 to 5 in `pnpm test`.
 
-1. **Never write a colour value** in a component: no hex, `rgb()`, `hsl()`, `oklch()`, no arbitrary classes like `bg-[#fff]`, no inline `style` colours. Canvas code reads tokens with `getComputedStyle` (see `src/components/code-rain.tsx`).
-2. **Never use Tailwind's default palette** (`bg-slate-100`, `text-emerald-600`, `bg-white`, `bg-black/50`). It is removed from the build, so those classes produce no CSS.
-3. **Pick a role first, a palette slot second.** If the colour has a job (page, card, body text, action, success, error), use the role utility from the roles table. Use a `ctp-*` slot only to tell things apart inside a lesson or diagram.
-4. **No `dark:` colour pairs.** A token already changes with the theme. `dark:` is only for non-colour differences (an opacity, a shadow size).
-5. **Tints by opacity, not by new shades:** `bg-ctp-green/10`, `border-ctp-green/30`, `text-ctp-green`. Do not fade text (`text-muted-fg/60`); it breaks the contrast rule.
-6. **A new colour is a palette slot,** added to both `:root` and `.dark` in `globals.css` plus one `--color-*` line in `@theme inline`, and it needs the owner's approval. Do not change existing slot values to restyle one screen.
-7. **Spacing, radius and type come from the scales below.** No arbitrary values (`p-[13px]`, `text-[11px]`, `rounded-[10px]`).
+1. **Use only the colour tokens below.** No hex, `rgb()`, `hsl()`, `oklch()`, no arbitrary classes like `bg-[#fff]`, no inline `style` colours, no Tailwind default palette (`bg-slate-100`, `text-emerald-600`, `bg-white`). Canvas code reads tokens with `getComputedStyle` (see `src/components/code-rain.tsx`).
+2. **Choose the family by meaning, then the step by job.** Success is always `success`, an error is always `danger`. Never pick a family because the colour looks nice on that screen.
+3. **No opacity on a colour token.** Write `bg-success-subtle`, never `bg-success/10`. `bg-scrim/60` is the one exception. If a design needs a strength that does not exist, it is a new named step in `globals.css`, in both themes, with the owner's approval.
+4. **No `dark:` colour classes.** Every token already changes with the theme.
+5. **No pixel text sizes** (`text-[11px]`); they ignore the reader's font-size setting. Use the type scale.
+6. **Code text uses `text-syn-*`,** never a family colour, so code looks the same in a lesson, the editor and the terminal.
+7. **Spacing, radius, weight and shadow come from the scales below** for all new work.
 8. **Reuse before adding:** kit components in `src/components/ui.tsx`, then the effects catalog. Do not write a new keyframe or a one-off card style.
 9. **Do not restyle** the allowlisted literals: the Google and WhatsApp marks, `app/global-error.tsx`, the `theme-color` meta in `app/layout.tsx`.
 
 ## Color tokens
 
-Colour has two layers, both in `src/app/globals.css`. The structure and slot names are borrowed from the [Catppuccin style guide](https://github.com/catppuccin/catppuccin/blob/main/docs/style-guide.md); the values are PyLabs' own (slate and ocean cyan in light, cyber-dark and electric cyan in dark).
+All values are declared once in `src/app/globals.css` (`:root` for light, `.dark` for dark) and exposed to Tailwind in `@theme inline`. Names follow shadcn/ui.
 
-### Roles: use these first
+### Families: pick by meaning
 
-| Role | Tailwind | Slot (light / dark if different) | Use for |
+| Family | Use for | Light solid / text | Dark |
 |---|---|---|---|
-| `--bg` | `bg-bg` | base | Page background |
-| `--bg-subtle` | `bg-bg-subtle` | mantle | Inset areas, table heads, progress track, secondary buttons |
-| `--card` | `bg-card` | paper | Cards, popovers, anything raised off the page |
-| `--code-bg` | `bg-code-bg` | mantle | Inline code, code wells, output blocks |
-| `--input-bg` / `--panel-bg` / `--terminal-bg` | `bg-input-bg`… | paper / crust, mantle, crust | Form fields, dialogs, the output terminal |
-| `--border` | `border-border` | surface0 | Every border and divider (also the default border colour) |
-| `--input` | `border-input` | surface0 / surface1 | Form-field outlines |
-| `--fg` | `text-fg` | text | Body text and headings |
-| `--muted-fg` | `text-muted-fg` | subtext0 | Secondary text, labels, hints, captions |
-| `--primary` | `bg-primary`, `text-primary` | sapphire | Actions, links, focus ring, selection, the brand colour |
-| `--primary-hover` | `bg-primary-hover` | sapphire mixed 15% toward text | Hovered primary buttons |
-| `--primary-fg` | `text-primary-fg` | paper / base | Text and icons on a solid colour fill |
-| `--accent` | `bg-accent` | sapphire at 10% | Hovered menu items, callouts |
-| `--good` / `--warn` / `--bad` | `text-good`, `bg-bad/10`… | good / warn / bad | Grading outcomes, validation and alerts only |
-| `--ring` | `ring-ring` | sapphire at 32% | Focus glow on inputs |
-| scrim | `bg-scrim/60` | text / crust | Dimmer behind a dialog; shadow tint |
+| `primary` | Actions, links, the main idea, brand | `#0b6a83` / `#0b6a83` | `#22d3ee` |
+| `success` | Correct, passed, output, "do this" | `#059669` / `#05664a` | `#34d399` |
+| `warning` | Caution, tips that prevent mistakes | `#d97706` / `#964307` | `#fbbf24` |
+| `danger` | Errors, failed, "avoid this", destructive actions | `#e11d48` / `#b3123a` | `#fb7185` |
+| `highlight` | Concepts, a second emphasis beside primary | `#7c3aed` / `#7c3aed` | `#a78bfa` |
+| `info` | Neutral notes, a third category | `#0284c7` / `#0369a1` | `#38bdf8` |
 
-The shadcn names (`--background`, `--foreground`, `--muted`, `--destructive`, `--sidebar-*`, `--chart-1…5`) are aliases of these roles, so shadcn primitives follow the theme with no extra work.
+### Steps: pick by job
 
-### Palette slots: for telling things apart
+Every family has the same five steps. Replace `X` with the family name.
 
-Use these inside lessons, diagrams and data displays, as `text-ctp-<slot>`, `bg-ctp-<slot>/10`, `border-ctp-<slot>/30`. Keep one meaning per colour within a lesson.
-
-| Slot | Looks like | Convention |
+| Step | Class | Use for |
 |---|---|---|
-| `green` | emerald | Correct, output, "do this", success examples |
-| `yellow` | amber | Caution, tips, strings and values worth noticing |
-| `red` | rose | Errors, "avoid this", exceptions |
-| `mauve` | violet | Concepts, keywords, a second highlight beside cyan |
-| `sapphire` | brand cyan | The primary idea; same colour as `--primary` |
-| `sky`, `blue`, `lavender` | sky, blue, indigo | Extra categories when a lesson needs more than four |
-| `teal`, `peach`, `pink` | teal, orange, pink | Rare accents; check that an existing category will not do first |
-| `overlay0…2`, `surface0…2` | greys | Subtle text and stronger borders when a role is not enough |
+| Solid | `bg-X` | Filled badges, dots, progress bars, primary buttons, accent bars (`border-l-4 border-X`) |
+| On solid | `text-X-foreground` | Text and icons on the solid fill |
+| Text | `text-X-text` | Coloured labels and icons on a page, card or tint |
+| Tint fill | `bg-X-subtle` | Callouts, soft badges, selected rows |
+| Tint border | `border-X-border` | Border of a tinted or outlined element, focus rings |
 
-Status roles (`good`/`warn`/`bad`) are darker than `green`/`yellow`/`red` in light mode so that small text passes contrast. Use the role for real feedback to the learner and the slot for illustration.
+A callout is always `border border-X-border bg-X-subtle` with `text-X-text` for its label and `text-foreground` for its sentences.
 
-Editor and syntax colours are separate `--syn-*` tokens (the Python documentation's Pygments palette). Only the CodeMirror theme uses them.
+### Neutrals
 
-**Contrast rule.** Every text role reaches WCAG AA 4.5:1 on `--bg` and `--bg-subtle` in both themes; `tests/accessibility-tokens.test.ts` measures it. Palette accents in light mode are for labels, icons, borders and tints; for a sentence of text use `text-fg` or `text-muted-fg`.
+| Token | Class | Use for |
+|---|---|---|
+| `background` | `bg-background` | Page |
+| `muted` | `bg-muted` | Inset areas, table heads, code wells, secondary buttons |
+| `card` | `bg-card` | Cards and raised panels (translucent in dark) |
+| `popover` | `bg-popover` | Opaque surfaces: inputs, dialogs, menus, terminal |
+| `border` | `border-border` | Borders and dividers |
+| `border-subtle` | `border-border-subtle` | Hairlines inside a card |
+| `foreground` | `text-foreground` | Body text and headings |
+| `muted-foreground` | `text-muted-foreground` | Secondary text, labels, captions |
+
+`bg-scrim/60` dims the page behind a dialog. The shadcn names (`secondary`, `accent`, `destructive`, `input`, `ring`, `sidebar-*`, `chart-*`) are aliases for the primitives in `src/components/ui/`; do not use them in app code.
+
+### Code text
+
+`text-syn-fg`, `-keyword`, `-string`, `-number`, `-comment`, `-operator`, `-def`, `-builtin`, `-meta`. Values are Catppuccin Latte in light and Mocha in dark, assigned per the Catppuccin style guide. Code backgrounds are the site's own: `bg-muted` for editors and code blocks, `bg-popover` for the terminal. Latte's green and yellow are below 4.5:1 on a light background; this was accepted with the choice of Latte.
+
+**Contrast rule.** Every `X-text`, `foreground` and `muted-foreground` reaches WCAG AA 4.5:1 on `background`, `muted` and `popover` in both themes, and text on a solid fill reaches 3:1. `tests/accessibility-tokens.test.ts` measures it. Syntax tokens are not measured.
 ## Shape, type and elevation
 
 - **Radius:** `--radius` is `0.75rem`. `rounded-sm/md/lg/xl` derive from it; `.card` uses `--radius-card` (same value).
@@ -92,23 +94,22 @@ Editor and syntax colours are separate `--syn-*` tokens (the Python documentatio
   | `text-2xs` | 11px (0.6875rem) | Captions, metadata, table hints |
   | `text-code` | 13px (0.8125rem) | Code blocks and program output |
   | `text-md` | 15px (0.9375rem) | Lesson prose and quiz prompts |
-- **Spacing:** Tailwind's 4px scale only. The conventions already in the code:
+- **Scales for new work.** Existing pages still contain values outside these scales; do not add more.
 
-  | Where | Use |
+  | Thing | Allowed |
   |---|---|
-  | Between page sections | `space-y-6` |
-  | Inside a card or panel | `space-y-3` (dense: `space-y-2`) |
-  | Card padding | `p-5` (kit default); compact `p-4`; hero and feature panels `p-6`; nested boxes `p-3` |
-  | Icon beside text, chips in a row | `gap-1.5` or `gap-2` |
-  | Cards in a grid | `gap-3` or `gap-4` |
-  | Pills and badges | `px-2 py-0.5` |
-  | Buttons and inputs | From the kit; do not hand-set padding |
-- **Radius by element:** pills, dots and avatars `rounded-full`; buttons, inputs, code blocks `rounded-lg`; cards and nested boxes `rounded-xl`; page sections and hero panels `rounded-2xl`; small tags `rounded-md`.
-- **Which text size:** page title `text-2xl`/`text-3xl`; section heading `text-xl`; card heading `text-base` or `text-lg`; UI text `text-sm`; lesson prose `text-md`; metadata `text-xs`; captions `text-2xs`; counters `text-3xs`. Learner-facing sentences are never smaller than `text-sm`.- **Font size control:** `html` font size is `100% × --font-scale` (the learner's A−/A+ setting, applied before first paint). The header, mobile drawer and dropdown menus divide it back out, so navigation stays at 16px while content scales. Anything positioned under the header uses `--nav-h` (`top-(--nav-h)`), not `top-14`, because the header does not grow with the setting.
+  | Text size | `3xs`, `2xs`, `xs`, `sm`, `base`, `lg`, `xl`, `2xl`, `3xl`, `4xl` |
+  | Weight | `font-medium`, `font-semibold`, `font-bold` |
+  | Letter spacing | `tracking-tight` (headings), default, `tracking-wider` (small caps labels) |
+  | Line height | default, `leading-snug` (headings), `leading-relaxed` (prose) |
+  | Spacing step | 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 12 |
+  | Radius | `rounded-md` tags, `rounded-lg` controls and code, `rounded-xl` cards, `rounded-2xl` sections, `rounded-full` pills |
+  | Shadow | none, `shadow-xs`, `shadow-card` |
+- **Font size control:** `html` font size is `100% × --font-scale` (the learner's A−/A+ setting, applied before first paint). The header, mobile drawer and dropdown menus divide it back out, so navigation stays at 16px while content scales. Anything positioned under the header uses `--nav-h` (`top-(--nav-h)`), not `top-14`, because the header does not grow with the setting.
 
 ## Themes
 
-The theme is a cookie (`MahadiLabs_theme`, see `src/lib/theme.ts`), read on the server so `<html class="dark">` is correct in the first byte with no flash. Dark is the default. Tailwind's `dark:` variant is bound to `.dark` (`@custom-variant dark`). Colour never needs a `dark:` pair: the palette slots change with the theme. `dark:` is for non-colour differences only.
+The theme is a cookie (`MahadiLabs_theme`, see `src/lib/theme.ts`), read on the server so `<html class="dark">` is correct in the first byte with no flash. Dark is the default. Tailwind's `dark:` variant is bound to `.dark` (`@custom-variant dark`). Colour never needs a `dark:` pair: every token changes with the theme. `dark:` is for non-colour differences only.
 
 ## Components
 
@@ -164,6 +165,8 @@ Baselines live in `.visual-baseline/` (not committed): they depend on the machin
 ## Known debt
 
 - `text-secondary-fg` (4 uses) and `bg-bg-subtle-foreground` (1 use) name colours that are not defined, so they do nothing. Replace them with a real role when touching those files.
-- The 2026-10-10 token migration converted lesson views mechanically. Tailwind hues that shared a slot (emerald/green/lime, rose/red, violet/purple, amber/yellow) and shade steps (500 vs 600) now render as one colour per theme; only the home page and one lesson were checked by eye.
+- The 2026-10-10 token migration converted pages mechanically. Hues that merged into one family (red/rose, violet/purple, sky/blue/indigo) can no longer tell two things apart in a lesson, and only a sample of pages was checked by eye.
+- Hand-coloured code inside lesson views still uses family colours, not `text-syn-*`.
+- Existing pages use type, spacing, radius and shadow values outside the documented scales (for example `rounded-3xl`, spacing step 3.5, `font-extrabold`). Merging them moves pixels and needs a screenshot pass.
 - On a 412px phone (Pixel 7 emulation) five pages are wider than the screen: dashboard 675px, quizzes 618px, practice 552px, lessons 509px, admin files 419px. `overflow-x: clip` on `html` hides the sideways scroll, so the extra width is cut off. Found by the first screenshot run; fixing it changes the layout, so it needs owner approval.
 - The header spacer in `src/components/nav.tsx` lost its `nav-spacer` class in an earlier change, so at a non-default text size (A−/A+) the spacer scales while the header does not, and content starts a few pixels too high or low. Restoring the class is identical at 100% and fixes other sizes; it needs owner approval because it changes layout at those sizes.

@@ -40,14 +40,14 @@ export function FurtherReading({
 
   return (
     <section
-      className="rounded-xl border border-border bg-bg-subtle/40 p-4 sm:p-5"
+      className="rounded-xl border border-border bg-muted p-4 sm:p-5"
       data-testid="further-reading"
     >
       <h2 className="flex items-center gap-2 text-base font-semibold">
-        <BookOpen size={16} className="text-primary" />
+        <BookOpen size={16} className="text-primary-text" />
         References &amp; Further Reading
       </h2>
-      <p className="mt-1 text-sm text-muted-fg">
+      <p className="mt-1 text-sm text-muted-foreground">
         Related entries from PyLabs&apos;s own reference library.
       </p>
       <ul className="mt-3 space-y-2 text-sm">
@@ -55,12 +55,12 @@ export function FurtherReading({
           <li key={reference.url}>
             <Link
               href={reference.url}
-              className="font-medium text-primary hover:underline"
+              className="font-medium text-primary-text hover:underline"
             >
               {reference.label}
             </Link>
             {reference.note ? (
-              <span className="text-muted-fg"> ({reference.note})</span>
+              <span className="text-muted-foreground"> ({reference.note})</span>
             ) : null}
           </li>
         ))}
@@ -77,11 +77,11 @@ function WorkedExampleCard({
   if (!example) return null;
   return (
     <div
-      className="rounded-xl border border-primary/30 bg-primary/5 p-4 sm:p-5"
+      className="rounded-xl border border-primary-border bg-primary-subtle p-4 sm:p-5"
       data-testid="worked-example"
     >
       <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-        <Lightbulb size={18} className="text-primary" />
+        <Lightbulb size={18} className="text-primary-text" />
         Worked example
       </h2>
       <p className="mt-2 text-md w-full max-w-none">{example.scenario}</p>
@@ -95,7 +95,7 @@ function WorkedExampleCard({
       </div>
       {example.steps?.length ? (
         <div className="mt-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-fg">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             How it works, step by step
           </p>
           <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm">

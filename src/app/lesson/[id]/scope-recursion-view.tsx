@@ -29,7 +29,7 @@ import lessonData from "../../../../content/lessons/scope-recursion.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "01 / Foundations" },
@@ -243,7 +243,7 @@ export function ScopeRecursionView({ lesson }: { lesson: LessonSummary }) {
       {/* 00 / Sticky Horizontal Sub-Nav */}
       <nav
         aria-label="Lesson sections"
-        className="sticky top-16 z-30 -mx-4 border-b border-border/70 bg-bg/90 px-4 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6"
+        className="sticky top-16 z-30 -mx-4 border-b border-border bg-background px-4 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6"
       >
         <div
           ref={navTrackRef}
@@ -255,8 +255,8 @@ export function ScopeRecursionView({ lesson }: { lesson: LessonSummary }) {
               onClick={() => scrollTo(item.id)}
               className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${focusRing} ${
                 activeTab === item.id
-                  ? "bg-primary text-primary-fg shadow-sm"
-                  : "text-muted-fg hover:bg-muted/60 hover:text-fg"
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
               {item.label}
@@ -269,55 +269,55 @@ export function ScopeRecursionView({ lesson }: { lesson: LessonSummary }) {
       <section id="foundations" className="space-y-6 pt-2">
         <header className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-md bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+            <span className="rounded-md bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
               Module 05 &bull; Lesson 04
             </span>
-            <span className="rounded-md bg-secondary/15 px-2.5 py-0.5 text-xs font-semibold text-secondary-fg">
+            <span className="rounded-md bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-fg">
               {(lessonData as any).difficulty || "Intermediate"}
             </span>
-            <span className="flex items-center gap-1 text-xs text-muted-fg">
+            <span className="flex items-center gap-1 text-xs text-muted-foreground">
               <Clock size={12} /> {lesson.minutes || 15} mins read
             </span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-fg sm:text-4xl">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             {lessonData.title || "Variable Scope & the LEGB Rule"}
           </h1>
-          <p className="text-base text-muted-fg sm:text-lg">
+          <p className="text-base text-muted-foreground sm:text-lg">
             {lessonData.summary ||
               "Navigate Local, Enclosing, Global, and Built-in namespaces, closures, and the nonlocal keyword."}
           </p>
         </header>
 
         {/* Mental Model Glass Domes */}
-        <div className="rounded-2xl border border-border/80 bg-muted/20 p-5 sm:p-6">
+        <div className="rounded-2xl border border-border bg-muted p-5 sm:p-6">
           <div className="flex items-start gap-3">
-            <div className="rounded-xl bg-primary/10 p-2.5 text-primary">
+            <div className="rounded-xl bg-primary-subtle p-2.5 text-primary-text">
               <Layers size={22} />
             </div>
             <div className="space-y-2">
-              <h2 className="text-lg font-semibold text-fg">
+              <h2 className="text-lg font-semibold text-foreground">
                 The Concentric Glass Domes Mental Model
               </h2>
-              <p className="text-sm leading-relaxed text-muted-fg">
+              <p className="text-sm leading-relaxed text-muted-foreground">
                 {lessonData.mental_model ||
                   "Think of variable scope as a series of concentric glass domes. When Python looks for a variable name, it starts inside your innermost local dome (the currently running function). If it finds the name there, it uses it immediately. If not, it looks out into any enclosing domes (nested functions), then through the module-level global dome, and finally out into the planetary built-in universe."}
               </p>
               <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-4">
-                <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-center">
-                  <div className="text-xs font-semibold uppercase text-primary">L - Local</div>
-                  <div className="text-xs text-muted-fg">Current function frame</div>
+                <div className="rounded-lg border border-primary-border bg-primary-subtle p-3 text-center">
+                  <div className="text-xs font-semibold uppercase text-primary-text">L - Local</div>
+                  <div className="text-xs text-muted-foreground">Current function frame</div>
                 </div>
-                <div className="rounded-lg border border-ctp-blue/20 bg-ctp-blue/5 p-3 text-center">
-                  <div className="text-xs font-semibold uppercase text-ctp-blue">E - Enclosing</div>
-                  <div className="text-xs text-muted-fg">Outer nested functions</div>
+                <div className="rounded-lg border border-info-border bg-info-subtle p-3 text-center">
+                  <div className="text-xs font-semibold uppercase text-info-text">E - Enclosing</div>
+                  <div className="text-xs text-muted-foreground">Outer nested functions</div>
                 </div>
-                <div className="rounded-lg border border-ctp-yellow/20 bg-ctp-yellow/5 p-3 text-center">
-                  <div className="text-xs font-semibold uppercase text-ctp-yellow">G - Global</div>
-                  <div className="text-xs text-muted-fg">Module namespace</div>
+                <div className="rounded-lg border border-warning-border bg-warning-subtle p-3 text-center">
+                  <div className="text-xs font-semibold uppercase text-warning-text">G - Global</div>
+                  <div className="text-xs text-muted-foreground">Module namespace</div>
                 </div>
-                <div className="rounded-lg border border-ctp-green/20 bg-ctp-green/5 p-3 text-center">
-                  <div className="text-xs font-semibold uppercase text-ctp-green">B - Built-in</div>
-                  <div className="text-xs text-muted-fg">Universal Python built-ins</div>
+                <div className="rounded-lg border border-success-border bg-success-subtle p-3 text-center">
+                  <div className="text-xs font-semibold uppercase text-success-text">B - Built-in</div>
+                  <div className="text-xs text-muted-foreground">Universal Python built-ins</div>
                 </div>
               </div>
             </div>
@@ -327,48 +327,48 @@ export function ScopeRecursionView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 02 / Syntax Anatomy */}
       <section id="syntax-anatomy" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Terminal className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Terminal className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             02 / Scope Directives &amp; Syntax Anatomy
           </h2>
         </div>
-        <p className="text-sm text-muted-fg">
+        <p className="text-sm text-muted-foreground">
           Python looks outward automatically to read variables, but modifying or reassigning an outer variable requires explicit declaration keywords.
         </p>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-border/80 bg-muted/10 p-5">
+          <div className="rounded-xl border border-border bg-muted p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
                 The global Keyword
               </span>
-              <span className="rounded bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+              <span className="rounded bg-primary-subtle px-2 py-0.5 text-3xs font-medium text-primary-text">
                 Module Rebinding
               </span>
             </div>
-            <pre className="mt-3 overflow-x-auto rounded-lg bg-code-bg p-3 font-mono text-xs text-fg">
+            <pre className="mt-3 overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs text-foreground">
               {`total_requests = 0  # Global scope
 
 def handle_request():
     global total_requests
     total_requests += 1  # Reassigns module variable`}
             </pre>
-            <p className="mt-2 text-xs text-muted-fg">
+            <p className="mt-2 text-xs text-muted-foreground">
               Instructs the compiler that assignments to <code>total_requests</code> target the module&apos;s global <code>__dict__</code>, not a new local variable.
             </p>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-muted/10 p-5">
+          <div className="rounded-xl border border-border bg-muted p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-ctp-blue">
+              <span className="text-xs font-bold uppercase tracking-wider text-info-text">
                 The nonlocal Keyword
               </span>
-              <span className="rounded bg-ctp-blue/10 px-2 py-0.5 text-[10px] font-medium text-ctp-blue">
+              <span className="rounded bg-info-subtle px-2 py-0.5 text-3xs font-medium text-info-text">
                 Lexical Closures
               </span>
             </div>
-            <pre className="mt-3 overflow-x-auto rounded-lg bg-code-bg p-3 font-mono text-xs text-fg">
+            <pre className="mt-3 overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs text-foreground">
               {`def make_counter():
     count = 0  # Enclosing scope
     def increment():
@@ -377,7 +377,7 @@ def handle_request():
         return count
     return increment`}
             </pre>
-            <p className="mt-2 text-xs text-muted-fg">
+            <p className="mt-2 text-xs text-muted-foreground">
               Binds the variable to the nearest enclosing non-global function scope using a heap-allocated closure cell.
             </p>
           </div>
@@ -386,39 +386,39 @@ def handle_request():
 
       {/* 03 / CPython Internals */}
       <section id="under-the-hood" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Cpu className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Cpu className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             03 / CPython Virtual Machine Internals &amp; Frame Stacks
           </h2>
         </div>
 
-        <div className="space-y-4 rounded-xl border border-border/80 bg-muted/15 p-5">
-          <p className="text-sm leading-relaxed text-muted-fg">
+        <div className="space-y-4 rounded-xl border border-border bg-muted p-5">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             Under the hood, CPython resolves scopes using statically compiled symbol tables, specialized bytecode instructions, and heap-allocated cell objects:
           </p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-lg border border-border/60 bg-bg p-3.5 space-y-1.5">
-              <div className="text-xs font-semibold text-primary">1. Fastlocals &amp; LOAD_FAST</div>
-              <p className="text-xs text-muted-fg">
+            <div className="rounded-lg border border-border-subtle bg-background p-3.5 space-y-1.5">
+              <div className="text-xs font-semibold text-primary-text">1. Fastlocals &amp; LOAD_FAST</div>
+              <p className="text-xs text-muted-foreground">
                 Local function variables bypass hash lookups. CPython compiler assigns them to indexed slots in the frame&apos;s <code>fastlocals</code> C array, accessed in single nanoseconds via <code>LOAD_FAST</code>.
               </p>
             </div>
-            <div className="rounded-lg border border-border/60 bg-bg p-3.5 space-y-1.5">
-              <div className="text-xs font-semibold text-ctp-blue">2. Closures &amp; PyCellObject</div>
-              <p className="text-xs text-muted-fg">
+            <div className="rounded-lg border border-border-subtle bg-background p-3.5 space-y-1.5">
+              <div className="text-xs font-semibold text-info-text">2. Closures &amp; PyCellObject</div>
+              <p className="text-xs text-muted-foreground">
                 Enclosing variables survive outer function termination because CPython allocates a <code>PyCellObject</code> on the heap. Both outer and inner functions hold pointers to this cell via <code>LOAD_DEREF</code>.
               </p>
             </div>
-            <div className="rounded-lg border border-border/60 bg-bg p-3.5 space-y-1.5">
-              <div className="text-xs font-semibold text-ctp-yellow">3. Compile-Time Assignment Flag</div>
-              <p className="text-xs text-muted-fg">
+            <div className="rounded-lg border border-border-subtle bg-background p-3.5 space-y-1.5">
+              <div className="text-xs font-semibold text-warning-text">3. Compile-Time Assignment Flag</div>
+              <p className="text-xs text-muted-foreground">
                 If an assignment (<code>x = 10</code>) appears anywhere in a function body, CPython statically flags <code>x</code> as local for the <em>entire</em> function. Reading it before that line raises <code>UnboundLocalError</code>.
               </p>
             </div>
-            <div className="rounded-lg border border-border/60 bg-bg p-3.5 space-y-1.5">
-              <div className="text-xs font-semibold text-ctp-green">4. Recursion &amp; No TCO</div>
-              <p className="text-xs text-muted-fg">
+            <div className="rounded-lg border border-border-subtle bg-background p-3.5 space-y-1.5">
+              <div className="text-xs font-semibold text-success-text">4. Recursion &amp; No TCO</div>
+              <p className="text-xs text-muted-foreground">
                 Python deliberately omits Tail Call Optimization (TCO) to preserve pristine stack traces. Each call pushes a new <code>_PyInterpreterFrame</code>, guarded by <code>sys.getrecursionlimit()</code> (default 1000).
               </p>
             </div>
@@ -428,16 +428,16 @@ def handle_request():
 
       {/* 04 / Scope Comparison Matrix */}
       <section id="comparison-matrix" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Boxes className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Boxes className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             04 / Scope Layer Comparison Matrix
           </h2>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border/80">
+        <div className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full text-left text-xs">
-            <thead className="bg-muted/40 font-semibold uppercase tracking-wider text-muted-fg">
+            <thead className="bg-muted font-semibold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="p-3">Layer / Keyword</th>
                 <th className="p-3">Search Order</th>
@@ -446,34 +446,34 @@ def handle_request():
                 <th className="p-3">CPython Bytecode</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/60 font-mono text-[11px]">
-              <tr className="hover:bg-muted/10">
-                <td className="p-3 font-sans font-medium text-fg">Local (L)</td>
-                <td className="p-3 text-primary font-bold">1st</td>
-                <td className="p-3 font-sans text-muted-fg">Frame fastlocals array</td>
+            <tbody className="divide-y divide-border-subtle font-mono text-2xs">
+              <tr className="hover:bg-muted">
+                <td className="p-3 font-sans font-medium text-foreground">Local (L)</td>
+                <td className="p-3 text-primary-text font-bold">1st</td>
+                <td className="p-3 font-sans text-muted-foreground">Frame fastlocals array</td>
                 <td className="p-3">x = val</td>
-                <td className="p-3 text-ctp-green">LOAD_FAST</td>
+                <td className="p-3 text-success-text">LOAD_FAST</td>
               </tr>
-              <tr className="hover:bg-muted/10">
-                <td className="p-3 font-sans font-medium text-fg">Enclosing (E)</td>
-                <td className="p-3 text-ctp-blue font-bold">2nd</td>
-                <td className="p-3 font-sans text-muted-fg">Heap PyCellObject</td>
+              <tr className="hover:bg-muted">
+                <td className="p-3 font-sans font-medium text-foreground">Enclosing (E)</td>
+                <td className="p-3 text-info-text font-bold">2nd</td>
+                <td className="p-3 font-sans text-muted-foreground">Heap PyCellObject</td>
                 <td className="p-3">nonlocal x</td>
-                <td className="p-3 text-ctp-blue">LOAD_DEREF</td>
+                <td className="p-3 text-info-text">LOAD_DEREF</td>
               </tr>
-              <tr className="hover:bg-muted/10">
-                <td className="p-3 font-sans font-medium text-fg">Global (G)</td>
-                <td className="p-3 text-ctp-yellow font-bold">3rd</td>
-                <td className="p-3 font-sans text-muted-fg">Module __dict__ hash table</td>
+              <tr className="hover:bg-muted">
+                <td className="p-3 font-sans font-medium text-foreground">Global (G)</td>
+                <td className="p-3 text-warning-text font-bold">3rd</td>
+                <td className="p-3 font-sans text-muted-foreground">Module __dict__ hash table</td>
                 <td className="p-3">global x</td>
-                <td className="p-3 text-ctp-yellow">LOAD_GLOBAL</td>
+                <td className="p-3 text-warning-text">LOAD_GLOBAL</td>
               </tr>
-              <tr className="hover:bg-muted/10">
-                <td className="p-3 font-sans font-medium text-fg">Built-in (B)</td>
-                <td className="p-3 text-ctp-mauve font-bold">4th</td>
-                <td className="p-3 font-sans text-muted-fg">builtins module dict</td>
-                <td className="p-3 text-muted-fg">Read-only</td>
-                <td className="p-3 text-ctp-mauve">LOAD_GLOBAL (fallback)</td>
+              <tr className="hover:bg-muted">
+                <td className="p-3 font-sans font-medium text-foreground">Built-in (B)</td>
+                <td className="p-3 text-highlight-text font-bold">4th</td>
+                <td className="p-3 font-sans text-muted-foreground">builtins module dict</td>
+                <td className="p-3 text-muted-foreground">Read-only</td>
+                <td className="p-3 text-highlight-text">LOAD_GLOBAL (fallback)</td>
               </tr>
             </tbody>
           </table>
@@ -482,9 +482,9 @@ def handle_request():
 
       {/* 05 / Syntax Reference Table */}
       <section id="syntax-reference" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <FileText className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <FileText className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             05 / Official Syntax Reference
           </h2>
         </div>
@@ -493,18 +493,18 @@ def handle_request():
           {((lessonData as any).syntax_reference_table || []).map((row: any, idx: number) => (
             <div
               key={idx}
-              className="flex flex-col gap-2 rounded-xl border border-border/80 bg-muted/10 p-4 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-2 rounded-xl border border-border bg-muted p-4 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-fg">{row.scope_layer_keyword}</span>
-                  <span className="rounded bg-primary/10 px-2 py-0.5 font-mono text-[10px] text-primary">
+                  <span className="font-semibold text-foreground">{row.scope_layer_keyword}</span>
+                  <span className="rounded bg-primary-subtle px-2 py-0.5 font-mono text-3xs text-primary-text">
                     {row.search_precedence}
                   </span>
                 </div>
-                <p className="text-xs text-muted-fg">{row.lifetime_behavior}</p>
+                <p className="text-xs text-muted-foreground">{row.lifetime_behavior}</p>
               </div>
-              <div className="font-mono text-xs text-muted-fg bg-code-bg px-3 py-1.5 rounded-lg border border-border/50">
+              <div className="font-mono text-xs text-muted-foreground bg-muted px-3 py-1.5 rounded-lg border border-border-subtle">
                 <code>{row.example}</code>
               </div>
             </div>
@@ -514,9 +514,9 @@ def handle_request():
 
       {/* 06 / Code Walkthroughs */}
       <section id="walkthroughs" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Sparkles className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Sparkles className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             06 / Tiered Code Walkthroughs &amp; Worked Examples
           </h2>
         </div>
@@ -528,7 +528,7 @@ def handle_request():
             return (
               <div
                 key={idx}
-                className="space-y-3 rounded-2xl border border-border/80 bg-muted/10 p-5 sm:p-6"
+                className="space-y-3 rounded-2xl border border-border bg-muted p-5 sm:p-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -537,13 +537,13 @@ def handle_request():
                         {tier.label}
                       </span>
                     )}
-                    <h3 className="text-base font-semibold text-fg">{cleanTitle}</h3>
+                    <h3 className="text-base font-semibold text-foreground">{cleanTitle}</h3>
                   </div>
-                  <span className="text-xs font-medium text-muted-fg">
+                  <span className="text-xs font-medium text-muted-foreground">
                     {example.difficulty || "Core"}
                   </span>
                 </div>
-                <p className="text-sm text-muted-fg">
+                <p className="text-sm text-muted-foreground">
                   {example.description || example.problem || example.explanation}
                 </p>
                 <CodeCard
@@ -562,28 +562,28 @@ def handle_request():
 
       {/* 07 / Interactive LEGB Scope Simulator */}
       <section id="interactive-legb" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Sliders className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Sliders className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             07 / Interactive LEGB Scope Resolution Simulator
           </h2>
         </div>
-        <p className="text-sm text-muted-fg">
+        <p className="text-sm text-muted-foreground">
           Toggle which scopes contain variable <code>x</code> or apply scope keywords. Observe CPython&apos;s exact name resolution priority and bytecode generation.
         </p>
 
-        <div className="rounded-2xl border border-border/80 bg-muted/15 p-5 sm:p-6 space-y-6">
+        <div className="rounded-2xl border border-border bg-muted p-5 sm:p-6 space-y-6">
           {/* Controls */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
-            <div className="space-y-2 rounded-xl border border-border/60 bg-bg p-3.5">
-              <span className="text-xs font-semibold text-fg">Active Scopes Defining &apos;x&apos;</span>
+            <div className="space-y-2 rounded-xl border border-border-subtle bg-background p-3.5">
+              <span className="text-xs font-semibold text-foreground">Active Scopes Defining &apos;x&apos;</span>
               <div className="space-y-1.5 text-xs">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={hasLocal}
                     onChange={(e) => setHasLocal(e.target.checked)}
-                    className="rounded border-border text-primary focus:ring-primary"
+                    className="rounded border-border text-primary-text focus:ring-primary"
                   />
                   <span>Local (L): <code>x = &apos;local_val&apos;</code></span>
                 </label>
@@ -592,7 +592,7 @@ def handle_request():
                     type="checkbox"
                     checked={hasEnclosing}
                     onChange={(e) => setHasEnclosing(e.target.checked)}
-                    className="rounded border-border text-primary focus:ring-primary"
+                    className="rounded border-border text-primary-text focus:ring-primary"
                   />
                   <span>Enclosing (E): <code>x = &apos;outer_val&apos;</code></span>
                 </label>
@@ -601,7 +601,7 @@ def handle_request():
                     type="checkbox"
                     checked={hasGlobal}
                     onChange={(e) => setHasGlobal(e.target.checked)}
-                    className="rounded border-border text-primary focus:ring-primary"
+                    className="rounded border-border text-primary-text focus:ring-primary"
                   />
                   <span>Global (G): <code>x = &apos;global_val&apos;</code></span>
                 </label>
@@ -610,15 +610,15 @@ def handle_request():
                     type="checkbox"
                     checked={hasBuiltin}
                     onChange={(e) => setHasBuiltin(e.target.checked)}
-                    className="rounded border-border text-primary focus:ring-primary"
+                    className="rounded border-border text-primary-text focus:ring-primary"
                   />
                   <span>Built-in (B): <code>x = &apos;builtin_val&apos;</code></span>
                 </label>
               </div>
             </div>
 
-            <div className="space-y-2 rounded-xl border border-border/60 bg-bg p-3.5">
-              <span className="text-xs font-semibold text-fg">Scope Directive Keyword</span>
+            <div className="space-y-2 rounded-xl border border-border-subtle bg-background p-3.5">
+              <span className="text-xs font-semibold text-foreground">Scope Directive Keyword</span>
               <div className="space-y-1.5 text-xs">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -627,7 +627,7 @@ def handle_request():
                     value="none"
                     checked={scopeDirective === "none"}
                     onChange={() => setScopeDirective("none")}
-                    className="text-primary focus:ring-primary"
+                    className="text-primary-text focus:ring-primary"
                   />
                   <span>None (standard LEGB)</span>
                 </label>
@@ -638,7 +638,7 @@ def handle_request():
                     value="global"
                     checked={scopeDirective === "global"}
                     onChange={() => setScopeDirective("global")}
-                    className="text-primary focus:ring-primary"
+                    className="text-primary-text focus:ring-primary"
                   />
                   <span><code>global x</code> (rebind module)</span>
                 </label>
@@ -649,15 +649,15 @@ def handle_request():
                     value="nonlocal"
                     checked={scopeDirective === "nonlocal"}
                     onChange={() => setScopeDirective("nonlocal")}
-                    className="text-primary focus:ring-primary"
+                    className="text-primary-text focus:ring-primary"
                   />
                   <span><code>nonlocal x</code> (rebind outer)</span>
                 </label>
               </div>
             </div>
 
-            <div className="space-y-2 rounded-xl border border-border/60 bg-bg p-3.5">
-              <span className="text-xs font-semibold text-fg">Compiler Edge Scenario</span>
+            <div className="space-y-2 rounded-xl border border-border-subtle bg-background p-3.5">
+              <span className="text-xs font-semibold text-foreground">Compiler Edge Scenario</span>
               <div className="space-y-2 text-xs">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -665,11 +665,11 @@ def handle_request():
                     checked={hasUnboundAssignment}
                     onChange={(e) => setHasUnboundAssignment(e.target.checked)}
                     disabled={scopeDirective !== "none"}
-                    className="rounded border-border text-primary focus:ring-primary"
+                    className="rounded border-border text-primary-text focus:ring-primary"
                   />
                   <span>Later assignment in body (<code>x = 99</code>)</span>
                 </label>
-                <p className="text-[11px] text-muted-fg">
+                <p className="text-2xs text-muted-foreground">
                   Simulates reading <code>x</code> before its assignment inside the same function body.
                 </p>
               </div>
@@ -678,15 +678,15 @@ def handle_request():
 
           {/* Visual Step Trace */}
           <div className="space-y-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Resolution Pipeline
             </span>
             <div className="grid grid-cols-4 gap-2 text-center text-xs">
               <div
                 className={`rounded-lg p-2.5 border transition-all ${
                   legbResult.resolvedIn.startsWith("Local")
-                    ? "border-primary bg-primary/20 font-bold text-primary shadow"
-                    : "border-border/50 bg-code-bg text-muted-fg opacity-60"
+                    ? "border-primary bg-primary-subtle font-bold text-primary-text shadow"
+                    : "border-border-subtle bg-muted text-muted-foreground opacity-60"
                 }`}
               >
                 1. Local (L)
@@ -694,8 +694,8 @@ def handle_request():
               <div
                 className={`rounded-lg p-2.5 border transition-all ${
                   legbResult.resolvedIn.startsWith("Enclosing")
-                    ? "border-ctp-blue bg-ctp-blue/20 font-bold text-ctp-blue shadow"
-                    : "border-border/50 bg-code-bg text-muted-fg opacity-60"
+                    ? "border-info bg-info-subtle font-bold text-info-text shadow"
+                    : "border-border-subtle bg-muted text-muted-foreground opacity-60"
                 }`}
               >
                 2. Enclosing (E)
@@ -703,8 +703,8 @@ def handle_request():
               <div
                 className={`rounded-lg p-2.5 border transition-all ${
                   legbResult.resolvedIn.startsWith("Global")
-                    ? "border-ctp-yellow bg-ctp-yellow/20 font-bold text-ctp-yellow shadow"
-                    : "border-border/50 bg-code-bg text-muted-fg opacity-60"
+                    ? "border-warning bg-warning-subtle font-bold text-warning-text shadow"
+                    : "border-border-subtle bg-muted text-muted-foreground opacity-60"
                 }`}
               >
                 3. Global (G)
@@ -712,8 +712,8 @@ def handle_request():
               <div
                 className={`rounded-lg p-2.5 border transition-all ${
                   legbResult.resolvedIn.startsWith("Built-in")
-                    ? "border-ctp-mauve bg-ctp-mauve/20 font-bold text-ctp-mauve shadow"
-                    : "border-border/50 bg-code-bg text-muted-fg opacity-60"
+                    ? "border-highlight bg-highlight-subtle font-bold text-highlight-text shadow"
+                    : "border-border-subtle bg-muted text-muted-foreground opacity-60"
                 }`}
               >
                 4. Built-in (B)
@@ -725,46 +725,46 @@ def handle_request():
           <div
             className={`rounded-xl border p-4 space-y-2 ${
               legbResult.status === "success"
-                ? "border-primary/40 bg-primary/10"
-                : "border-ctp-red/40 bg-ctp-red/10"
+                ? "border-primary-border bg-primary-subtle"
+                : "border-danger-border bg-danger-subtle"
             }`}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 {legbResult.status === "success" ? (
-                  <CheckCircle2 size={18} className="text-primary" />
+                  <CheckCircle2 size={18} className="text-primary-text" />
                 ) : (
-                  <AlertTriangle size={18} className="text-ctp-red" />
+                  <AlertTriangle size={18} className="text-danger-text" />
                 )}
-                <span className="font-semibold text-sm text-fg">
+                <span className="font-semibold text-sm text-foreground">
                   Resolution: {legbResult.resolvedIn}
                 </span>
               </div>
-              <span className="font-mono text-xs rounded bg-code-bg px-2 py-0.5 text-muted-fg">
+              <span className="font-mono text-xs rounded bg-muted px-2 py-0.5 text-muted-foreground">
                 Bytecode: {legbResult.bytecode}
               </span>
             </div>
-            <p className="text-xs text-muted-fg leading-relaxed">{legbResult.desc}</p>
+            <p className="text-xs text-muted-foreground leading-relaxed">{legbResult.desc}</p>
           </div>
         </div>
       </section>
 
       {/* 08 / Interactive Call Stack & Recursion Lab */}
       <section id="interactive-recursion" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Workflow className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Workflow className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             08 / Interactive Recursion &amp; Call Stack Unwinding Lab
           </h2>
         </div>
-        <p className="text-sm text-muted-fg">
+        <p className="text-sm text-muted-foreground">
           Step through a recursive <code>factorial(n)</code> invocation. Watch the call stack push independent interpreter frames and then unwind as results return.
         </p>
 
-        <div className="rounded-2xl border border-border/80 bg-muted/15 p-5 sm:p-6 space-y-6">
+        <div className="rounded-2xl border border-border bg-muted p-5 sm:p-6 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <label className="text-xs font-semibold text-fg">Select Input n:</label>
+              <label className="text-xs font-semibold text-foreground">Select Input n:</label>
               <div className="flex items-center gap-1.5">
                 {[1, 2, 3, 4, 5].map((val) => (
                   <button
@@ -775,8 +775,8 @@ def handle_request():
                     }}
                     className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
                       recursionN === val
-                        ? "bg-primary text-primary-fg shadow"
-                        : "bg-muted/40 text-muted-fg hover:text-fg"
+                        ? "bg-primary text-primary-foreground shadow"
+                        : "bg-muted text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     n = {val}
@@ -789,11 +789,11 @@ def handle_request():
               <button
                 onClick={() => setUnwindingStep((prev) => Math.max(0, prev - 1))}
                 disabled={unwindingStep === 0}
-                className="rounded-lg border border-border px-3 py-1 text-xs font-medium text-fg disabled:opacity-40"
+                className="rounded-lg border border-border px-3 py-1 text-xs font-medium text-foreground disabled:opacity-40"
               >
                 &larr; Previous Step
               </button>
-              <span className="text-xs font-mono text-muted-fg">
+              <span className="text-xs font-mono text-muted-foreground">
                 Step {unwindingStep} of {maxUnwindSteps}
               </span>
               <button
@@ -801,7 +801,7 @@ def handle_request():
                   setUnwindingStep((prev) => Math.min(maxUnwindSteps, prev + 1))
                 }
                 disabled={unwindingStep === maxUnwindSteps}
-                className="rounded-lg bg-primary px-3 py-1 text-xs font-medium text-primary-fg disabled:opacity-40"
+                className="rounded-lg bg-primary px-3 py-1 text-xs font-medium text-primary-foreground disabled:opacity-40"
               >
                 Next Step &rarr;
               </button>
@@ -809,8 +809,8 @@ def handle_request():
           </div>
 
           {/* Call Stack Graphic */}
-          <div className="rounded-xl border border-border/70 bg-code-bg p-4 space-y-3">
-            <div className="flex items-center justify-between text-xs text-muted-fg border-b border-border/50 pb-2">
+          <div className="rounded-xl border border-border bg-muted p-4 space-y-3">
+            <div className="flex items-center justify-between text-xs text-muted-foreground border-b border-border-subtle pb-2">
               <span className="font-semibold uppercase tracking-wider">
                 _PyInterpreterFrame Stack (Top = Active Frame)
               </span>
@@ -818,7 +818,7 @@ def handle_request():
             </div>
 
             {currentFrames.length === 0 ? (
-              <div className="py-6 text-center text-xs text-muted-fg">
+              <div className="py-6 text-center text-xs text-muted-foreground">
                 Click &ldquo;Next Step&rdquo; to begin pushing frames onto the call stack.
               </div>
             ) : (
@@ -828,12 +828,12 @@ def handle_request():
                     key={idx}
                     className={`flex items-center justify-between rounded-lg border p-3 text-xs transition-all ${
                       idx === currentFrames.length - 1
-                        ? "border-primary bg-primary/20 text-fg font-semibold shadow"
-                        : "border-border/60 bg-muted/20 text-muted-fg"
+                        ? "border-primary bg-primary-subtle text-foreground font-semibold shadow"
+                        : "border-border-subtle bg-muted text-muted-foreground"
                     }`}
                   >
                     <div className="flex items-center gap-2 font-mono">
-                      <span className="rounded bg-scrim/60 px-1.5 py-0.5 text-[10px] text-primary">
+                      <span className="rounded bg-scrim/60 px-1.5 py-0.5 text-3xs text-primary-text">
                         Frame #{frame.n}
                       </span>
                       <span>{frame.call}</span>
@@ -849,9 +849,9 @@ def handle_request():
 
       {/* 09 / Common Anti-Patterns & Pitfalls */}
       <section id="anti-patterns" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <AlertTriangle className="text-ctp-yellow" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <AlertTriangle className="text-warning-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             09 / Common Anti-Patterns &amp; Pitfalls
           </h2>
         </div>
@@ -860,29 +860,29 @@ def handle_request():
           {pitfalls.map((pitfall: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-3 rounded-2xl border border-ctp-yellow/20 bg-ctp-yellow/5 p-5"
+              className="space-y-3 rounded-2xl border border-warning-border bg-warning-subtle p-5"
             >
-              <div className="flex items-center gap-2 text-ctp-yellow font-semibold text-sm">
+              <div className="flex items-center gap-2 text-warning-text font-semibold text-sm">
                 <Bug size={16} />
                 <span>{pitfall.name || pitfall.title}</span>
               </div>
-              <p className="text-xs text-muted-fg leading-relaxed">
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 {pitfall.explanation}
               </p>
               <div className="space-y-2">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-ctp-red">
+                  <span className="text-3xs font-bold uppercase tracking-wider text-danger-text">
                     Flawed Implementation
                   </span>
-                  <pre className="mt-1 overflow-x-auto rounded-lg bg-code-bg p-2.5 font-mono text-[11px] text-ctp-red">
+                  <pre className="mt-1 overflow-x-auto rounded-lg bg-muted p-2.5 font-mono text-2xs text-danger-text">
                     {pitfall.bad_code}
                   </pre>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-ctp-green">
+                  <span className="text-3xs font-bold uppercase tracking-wider text-success-text">
                     Correct Pattern
                   </span>
-                  <pre className="mt-1 overflow-x-auto rounded-lg bg-code-bg p-2.5 font-mono text-[11px] text-ctp-green">
+                  <pre className="mt-1 overflow-x-auto rounded-lg bg-muted p-2.5 font-mono text-2xs text-success-text">
                     {pitfall.good_code}
                   </pre>
                 </div>
@@ -894,9 +894,9 @@ def handle_request():
 
       {/* 10 / Edge Cases */}
       <section id="edge-cases" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <ShieldCheck className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <ShieldCheck className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             10 / Compiler Edge Cases &amp; Quirks
           </h2>
         </div>
@@ -905,15 +905,15 @@ def handle_request():
           {edgeCases.map((ec: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-2 rounded-xl border border-border/80 bg-muted/15 p-4"
+              className="space-y-2 rounded-xl border border-border bg-muted p-4"
             >
-              <div className="font-semibold text-sm text-fg">{ec.case}</div>
-              <p className="text-xs text-muted-fg leading-relaxed">{ec.behavior}</p>
-              <pre className="overflow-x-auto rounded-lg bg-code-bg p-2.5 font-mono text-[11px] text-fg">
+              <div className="font-semibold text-sm text-foreground">{ec.case}</div>
+              <p className="text-xs text-muted-foreground leading-relaxed">{ec.behavior}</p>
+              <pre className="overflow-x-auto rounded-lg bg-muted p-2.5 font-mono text-2xs text-foreground">
                 {ec.example}
               </pre>
               {ec.output && (
-                <div className="text-[11px] text-muted-fg font-mono bg-code-bg p-2 rounded">
+                <div className="text-2xs text-muted-foreground font-mono bg-muted p-2 rounded">
                   Output: {ec.output.trim()}
                 </div>
               )}
@@ -924,9 +924,9 @@ def handle_request():
 
       {/* 11 / Memory & Performance Tradeoffs */}
       <section id="performance" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Zap className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Zap className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             11 / Execution Performance &amp; Memory Tradeoffs
           </h2>
         </div>
@@ -936,12 +936,12 @@ def handle_request():
             ([key, desc]: [string, any], idx: number) => (
               <div
                 key={idx}
-                className="space-y-1.5 rounded-xl border border-border/70 bg-muted/10 p-4"
+                className="space-y-1.5 rounded-xl border border-border bg-muted p-4"
               >
-                <div className="text-xs font-bold uppercase tracking-wider text-primary">
+                <div className="text-xs font-bold uppercase tracking-wider text-primary-text">
                   {key.replace(/_/g, " ")}
                 </div>
-                <p className="text-xs text-muted-fg leading-relaxed">{desc}</p>
+                <p className="text-xs text-muted-foreground leading-relaxed">{desc}</p>
               </div>
             ),
           )}
@@ -950,30 +950,30 @@ def handle_request():
 
       {/* 12 / Production Workflow */}
       <section id="workflow" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Workflow className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Workflow className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             12 / Engineering Workflow: Choosing Scope Patterns
           </h2>
         </div>
 
-        <div className="space-y-3 rounded-2xl border border-border/80 bg-muted/15 p-5">
+        <div className="space-y-3 rounded-2xl border border-border bg-muted p-5">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-border/60 bg-bg p-4 space-y-2">
-              <span className="text-xs font-bold text-primary">Rule 1: Pure Functions First</span>
-              <p className="text-xs text-muted-fg">
+            <div className="rounded-xl border border-border-subtle bg-background p-4 space-y-2">
+              <span className="text-xs font-bold text-primary-text">Rule 1: Pure Functions First</span>
+              <p className="text-xs text-muted-foreground">
                 Always pass parameters in and return values out. Avoid mutating module globals or using <code>global</code> unless managing singleton lifecycle state.
               </p>
             </div>
-            <div className="rounded-xl border border-border/60 bg-bg p-4 space-y-2">
-              <span className="text-xs font-bold text-ctp-blue">Rule 2: Closures for Factories</span>
-              <p className="text-xs text-muted-fg">
+            <div className="rounded-xl border border-border-subtle bg-background p-4 space-y-2">
+              <span className="text-xs font-bold text-info-text">Rule 2: Closures for Factories</span>
+              <p className="text-xs text-muted-foreground">
                 Use <code>nonlocal</code> inside nested function factories (e.g. rate limiters, caching decorators) where persistent private state is required without building a class.
               </p>
             </div>
-            <div className="rounded-xl border border-border/60 bg-bg p-4 space-y-2">
-              <span className="text-xs font-bold text-ctp-green">Rule 3: Tail Loops &gt; Deep Recursion</span>
-              <p className="text-xs text-muted-fg">
+            <div className="rounded-xl border border-border-subtle bg-background p-4 space-y-2">
+              <span className="text-xs font-bold text-success-text">Rule 3: Tail Loops &gt; Deep Recursion</span>
+              <p className="text-xs text-muted-foreground">
                 Python has no TCO. For tree traversals with unbounded depth (&gt; 1000 items), convert recursion into an iterative loop with an explicit list stack.
               </p>
             </div>
@@ -983,9 +983,9 @@ def handle_request():
 
       {/* 13 / Real-World Applications */}
       <section id="real-world" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Server className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Server className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             13 / Real-World Production Architecture
           </h2>
         </div>
@@ -994,13 +994,13 @@ def handle_request():
           {realWorld.map((app: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-2 rounded-xl border border-border/80 bg-muted/10 p-4"
+              className="space-y-2 rounded-xl border border-border bg-muted p-4"
             >
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary-text">
                 {app.industry || "System Engineering"}
               </span>
-              <h3 className="text-sm font-semibold text-fg">{app.title}</h3>
-              <p className="text-xs text-muted-fg leading-relaxed">
+              <h3 className="text-sm font-semibold text-foreground">{app.title}</h3>
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 {app.description || app.company_context || app.explanation}
               </p>
             </div>
@@ -1010,14 +1010,14 @@ def handle_request():
 
       {/* 14 / Self-Check Quiz Booster */}
       <section id="quiz-booster" className="space-y-6">
-        <div className="flex items-center justify-between border-b border-border/70 pb-3">
+        <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <ListChecks className="text-primary" size={20} />
-            <h2 className="text-xl font-bold tracking-tight text-fg">
+            <ListChecks className="text-primary-text" size={20} />
+            <h2 className="text-xl font-bold tracking-tight text-foreground">
               14 / Instant Self-Check Quiz Booster
             </h2>
           </div>
-          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+          <span className="rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
             {quizList.length} Questions
           </span>
         </div>
@@ -1031,15 +1031,15 @@ def handle_request():
             return (
               <div
                 key={qItem.id || idx}
-                className="space-y-3 rounded-2xl border border-border/80 bg-muted/10 p-5"
+                className="space-y-3 rounded-2xl border border-border bg-muted p-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
+                    <span className="text-3xs font-bold uppercase tracking-wider text-primary-text">
                       Question {idx + 1} of {quizList.length} &bull; {qItem.difficulty || "Core"}
                     </span>
                     <div
-                      className="text-sm font-medium text-fg"
+                      className="text-sm font-medium text-foreground"
                       dangerouslySetInnerHTML={{ __html: qItem.q }}
                     />
                   </div>
@@ -1047,8 +1047,8 @@ def handle_request():
                     <span
                       className={`shrink-0 rounded px-2 py-0.5 text-xs font-semibold ${
                         isCorrect
-                          ? "bg-ctp-green/15 text-ctp-green"
-                          : "bg-ctp-red/15 text-ctp-red"
+                          ? "bg-success-subtle text-success-text"
+                          : "bg-danger-subtle text-danger-text"
                       }`}
                     >
                       {isCorrect ? "Correct" : "Try Again"}
@@ -1061,11 +1061,11 @@ def handle_request():
                   {qItem.options.map((opt: string, optIdx: number) => {
                     const isChosen = selected === optIdx;
                     let optStyle =
-                      "border-border/70 bg-bg text-muted-fg hover:border-primary/50 hover:text-fg";
+                      "border-border bg-background text-muted-foreground hover:border-primary-border hover:text-foreground";
                     if (isChosen) {
                       optStyle = isCorrect
-                        ? "border-ctp-green bg-ctp-green/15 text-ctp-green font-semibold"
-                        : "border-ctp-red bg-ctp-red/15 text-ctp-red font-semibold";
+                        ? "border-success bg-success-subtle text-success-text font-semibold"
+                        : "border-danger bg-danger-subtle text-danger-text font-semibold";
                     }
 
                     return (
@@ -1083,7 +1083,7 @@ def handle_request():
                         }}
                         className={`flex items-center gap-2 rounded-xl border p-3 text-left text-xs transition-all ${focusRing} ${optStyle}`}
                       >
-                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[10px]">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-3xs">
                           {String.fromCharCode(65 + optIdx)}
                         </span>
                         <span className="leading-snug">{opt}</span>
@@ -1094,8 +1094,8 @@ def handle_request():
 
                 {/* Explanation */}
                 {isRevealed && (
-                  <div className="rounded-xl border border-border/60 bg-code-bg p-3.5 text-xs text-muted-fg leading-relaxed">
-                    <span className="font-semibold text-fg">Explanation: </span>
+                  <div className="rounded-xl border border-border-subtle bg-muted p-3.5 text-xs text-muted-foreground leading-relaxed">
+                    <span className="font-semibold text-foreground">Explanation: </span>
                     {qItem.explain}
                   </div>
                 )}
@@ -1107,9 +1107,9 @@ def handle_request():
 
       {/* 15 / Guided Practice Labs */}
       <section id="guided-exercises" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Lightbulb className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Lightbulb className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             15 / Guided Practice Labs &amp; Test Suites
           </h2>
         </div>
@@ -1122,38 +1122,38 @@ def handle_request():
             return (
               <div
                 key={ex.id || idx}
-                className="space-y-4 rounded-2xl border border-border/80 bg-muted/10 p-5 sm:p-6"
+                className="space-y-4 rounded-2xl border border-border bg-muted p-5 sm:p-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="rounded bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                    <span className="rounded bg-primary-subtle px-2 py-0.5 text-xs font-semibold text-primary-text">
                       Lab {idx + 1}
                     </span>
-                    <h3 className="text-base font-semibold text-fg">{ex.title}</h3>
+                    <h3 className="text-base font-semibold text-foreground">{ex.title}</h3>
                   </div>
-                  <span className="text-xs font-medium text-muted-fg">
+                  <span className="text-xs font-medium text-muted-foreground">
                     Difficulty: {ex.difficulty}
                   </span>
                 </div>
 
-                <p className="text-sm text-muted-fg leading-relaxed">{ex.problem}</p>
+                <p className="text-sm text-muted-foreground leading-relaxed">{ex.problem}</p>
 
                 {/* Starter Code */}
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Starter Code
                   </span>
-                  <pre className="mt-1 overflow-x-auto rounded-xl bg-code-bg p-3 font-mono text-xs text-fg">
+                  <pre className="mt-1 overflow-x-auto rounded-xl bg-muted p-3 font-mono text-xs text-foreground">
                     {ex.starter_code}
                   </pre>
                 </div>
 
                 {/* Verification Suite */}
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-muted-fg">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Automated Verification Assertions
                   </span>
-                  <pre className="mt-1 overflow-x-auto rounded-xl bg-code-bg p-3 font-mono text-xs text-ctp-green">
+                  <pre className="mt-1 overflow-x-auto rounded-xl bg-muted p-3 font-mono text-xs text-success-text">
                     {ex.tests}
                   </pre>
                 </div>
@@ -1168,7 +1168,7 @@ def handle_request():
                           [idx]: !prev[idx],
                         }))
                       }
-                      className="rounded-lg border border-border px-3 py-1 text-xs font-medium text-muted-fg hover:text-fg"
+                      className="rounded-lg border border-border px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground"
                     >
                       {isHintRevealed ? "Hide Hint" : "Need a Hint?"}
                     </button>
@@ -1180,7 +1180,7 @@ def handle_request():
                         [idx]: !prev[idx],
                       }))
                     }
-                    className="flex items-center gap-1 rounded-lg bg-primary/10 px-3 py-1 text-xs font-medium text-primary hover:bg-primary/20"
+                    className="flex items-center gap-1 rounded-lg bg-primary-subtle px-3 py-1 text-xs font-medium text-primary-text hover:bg-primary-subtle"
                   >
                     {isSolRevealed ? (
                       <>
@@ -1195,18 +1195,18 @@ def handle_request():
                 </div>
 
                 {isHintRevealed && (
-                  <div className="rounded-xl border border-ctp-yellow/20 bg-ctp-yellow/10 p-3 text-xs text-ctp-yellow">
+                  <div className="rounded-xl border border-warning-border bg-warning-subtle p-3 text-xs text-warning-text">
                     <strong>Hint: </strong>
                     {ex.hint}
                   </div>
                 )}
 
                 {isSolRevealed && (
-                  <div className="space-y-2 rounded-xl border border-ctp-green/30 bg-code-bg p-4">
-                    <span className="text-xs font-bold uppercase tracking-wider text-ctp-green">
+                  <div className="space-y-2 rounded-xl border border-success-border bg-muted p-4">
+                    <span className="text-xs font-bold uppercase tracking-wider text-success-text">
                       Official Reference Solution
                     </span>
-                    <pre className="overflow-x-auto font-mono text-xs text-ctp-green">
+                    <pre className="overflow-x-auto font-mono text-xs text-success-text">
                       {ex.solution_code}
                     </pre>
                   </div>
@@ -1219,9 +1219,9 @@ def handle_request():
 
       {/* 16 / Debugging Lab */}
       <section id="debugging-lab" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <Bug className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <Bug className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             16 / Production Debugging Lab
           </h2>
         </div>
@@ -1230,20 +1230,20 @@ def handle_request():
           {((lessonData as any).debugging_scenarios || []).map((scenario: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-2 rounded-xl border border-border/80 bg-muted/15 p-4"
+              className="space-y-2 rounded-xl border border-border bg-muted p-4"
             >
-              <span className="text-xs font-bold text-ctp-red">
+              <span className="text-xs font-bold text-danger-text">
                 Issue: {scenario.scenario}
               </span>
-              <div className="text-xs text-muted-fg">
+              <div className="text-xs text-muted-foreground">
                 <strong>Symptom: </strong>
                 <code>{scenario.symptom}</code>
               </div>
-              <div className="text-xs text-muted-fg">
+              <div className="text-xs text-muted-foreground">
                 <strong>Root Cause: </strong>
                 {scenario.cause}
               </div>
-              <div className="rounded-lg bg-ctp-green/10 p-2.5 text-xs text-ctp-green">
+              <div className="rounded-lg bg-success-subtle p-2.5 text-xs text-success-text">
                 <strong>Resolution: </strong>
                 {scenario.resolution}
               </div>
@@ -1254,20 +1254,20 @@ def handle_request():
 
       {/* 17 / Cheatsheet & Key Takeaways */}
       <section id="takeaways-cheatsheet" className="space-y-6">
-        <div className="flex items-center gap-2 border-b border-border/70 pb-3">
-          <CheckCircle2 className="text-primary" size={20} />
-          <h2 className="text-xl font-bold tracking-tight text-fg">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <CheckCircle2 className="text-primary-text" size={20} />
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             17 / Key Takeaways &amp; Executive Summary
           </h2>
         </div>
 
-        <div className="space-y-4 rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:p-6">
-          <ul className="space-y-2 text-xs text-muted-fg sm:text-sm">
+        <div className="space-y-4 rounded-2xl border border-primary-border bg-primary-subtle p-5 sm:p-6">
+          <ul className="space-y-2 text-xs text-muted-foreground sm:text-sm">
             {((lessonData as any).key_takeaways || (lessonData as any).keyTakeaways || []).map(
               (point: string, idx: number) => (
                 <li key={idx} className="flex items-start gap-2">
                   <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                  <span className="text-fg">{point}</span>
+                  <span className="text-foreground">{point}</span>
                 </li>
               ),
             )}

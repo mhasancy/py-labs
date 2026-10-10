@@ -43,7 +43,7 @@ export default function FilesLoading() {
               </div>
             </div>
           </div>
-          <div className="pt-3 border-t border-border/60">
+          <div className="pt-3 border-t border-border-subtle">
             <Skeleton className="h-3 w-56" />
           </div>
         </div>
@@ -54,7 +54,7 @@ export default function FilesLoading() {
             <Skeleton className="h-8 w-8 rounded-lg" />
             <Skeleton className="h-5 w-32" />
           </div>
-          <div className="border-2 border-dashed border-border/80 rounded-xl p-8 flex flex-col items-center justify-center space-y-3 min-h-[160px]">
+          <div className="border-2 border-dashed border-border rounded-xl p-8 flex flex-col items-center justify-center space-y-3 min-h-[160px]">
             <Skeleton className="h-10 w-10 rounded-full" />
             <Skeleton className="h-4 w-44" />
             <Skeleton className="h-9 w-28 rounded-lg" />
@@ -73,7 +73,7 @@ export default function FilesLoading() {
 
         <div className="rounded-xl border border-border bg-card p-5 space-y-4">
           <Skeleton className="h-9 w-full max-w-xs rounded-lg" />
-          <div className="divide-y divide-border/60">
+          <div className="divide-y divide-border-subtle">
             {Array.from({ length: 4 }, (_, i) => (
               <div key={i} className="py-3.5 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">

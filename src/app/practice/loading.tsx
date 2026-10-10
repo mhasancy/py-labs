@@ -44,7 +44,7 @@ export default function PracticeLoading() {
               <Skeleton className="h-3.5 w-full" />
               <Skeleton className="h-3.5 w-4/5" />
             </div>
-            <div className="space-y-2 pt-3 border-t border-border/50">
+            <div className="space-y-2 pt-3 border-t border-border-subtle">
               <div className="flex items-center justify-between text-xs">
                 <Skeleton className="h-3 w-20" />
                 <Skeleton className="h-3 w-10" />

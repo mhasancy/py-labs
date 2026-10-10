@@ -157,18 +157,18 @@ export function QuizRunner({
     const signinUrl = `/signin?next=${encodeURIComponent(nextPath)}`;
     const signupUrl = `/signup?next=${encodeURIComponent(nextPath)}`;
     return (
-      <Card className="space-y-4 p-6 sm:p-8 text-center border-border/80" data-testid="quiz-locked">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+      <Card className="space-y-4 p-6 sm:p-8 text-center border-border" data-testid="quiz-locked">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary-subtle text-primary-text">
           <Lock className="h-7 w-7" />
         </div>
         <div className="space-y-1.5 max-w-md mx-auto">
           <div className="flex items-center justify-center gap-2">
-            <h3 className="text-xl font-semibold text-fg">{title}</h3>
+            <h3 className="text-xl font-semibold text-foreground">{title}</h3>
             <Badge tone="warn" className="gap-1 text-xs">
               <Lock size={11} /> Locked
             </Badge>
           </div>
-          <p className="text-sm text-muted-fg leading-relaxed">
+          <p className="text-sm text-muted-foreground leading-relaxed">
             You must be signed in to take this {mode === "exam" ? "exam" : "quiz"}. Sign in to test your understanding, track your answers, and earn XP.
           </p>
         </div>
@@ -198,11 +198,11 @@ export function QuizRunner({
 
     return (
       <Card className="space-y-3 p-6 text-center" data-testid="quiz-locked">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-ctp-yellow/10 text-ctp-yellow">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-warning-subtle text-warning-text">
           <Lock className="h-6 w-6" />
         </div>
         <h2 className="text-xl font-semibold">{title}</h2>
-        <p className="text-sm text-muted-fg max-w-lg mx-auto leading-relaxed">
+        <p className="text-sm text-muted-foreground max-w-lg mx-auto leading-relaxed">
           {lockedReason || defaultReason}
         </p>
         <div className="pt-2">
@@ -218,15 +218,15 @@ export function QuizRunner({
 
   return (
     <div className="space-y-4">
-      {message ? <p role="alert" className="rounded border border-bad/40 bg-bad/5 p-3 text-sm">{message}</p> : null}
+      {message ? <p role="alert" className="rounded border border-danger-border bg-danger-subtle p-3 text-sm">{message}</p> : null}
       {!attempt ? (
         <Card className="space-y-3 p-6 text-center" data-testid="quiz-start">
           <h2 className="text-xl font-semibold">{title}</h2>
           <p>{questions.length} questions. You have 15 seconds per question. Answers and explanations appear after final submission.</p>
-          <p className="text-xs text-muted-fg">
-            Scoring: <span className="font-medium text-good">+2 XP correct</span>,{" "}
-            <span className="font-medium text-bad">-2 XP incorrect</span>,{" "}
-            <span className="font-medium text-primary">+10 XP perfect bonus</span>.{" "}
+          <p className="text-xs text-muted-foreground">
+            Scoring: <span className="font-medium text-success-text">+2 XP correct</span>,{" "}
+            <span className="font-medium text-danger-text">-2 XP incorrect</span>,{" "}
+            <span className="font-medium text-primary-text">+10 XP perfect bonus</span>.{" "}
             XP is awarded only on your first completed attempt; retakes earn nothing.
           </p>
           {best ? (
@@ -236,12 +236,12 @@ export function QuizRunner({
                   Completed ({best.best}/{best.total})
                 </Badge>
               </div>
-              <p className="text-xs text-muted-fg">
+              <p className="text-xs text-muted-foreground">
                 You have already completed this quiz. Retakes are for practice without re-awarding XP.
               </p>
             </div>
           ) : (
-            <p className="text-sm text-muted-fg">
+            <p className="text-sm text-muted-foreground">
               Earn XP on your first completed attempt.
             </p>
           )}
@@ -253,11 +253,11 @@ export function QuizRunner({
       ) : result ? (
         <Card className="space-y-4 p-6" data-testid="quiz-results">
           <div className="flex items-start gap-3">
-            <Trophy aria-hidden="true" className="mt-1 h-6 w-6 shrink-0 text-primary" />
+            <Trophy aria-hidden="true" className="mt-1 h-6 w-6 shrink-0 text-primary-text" />
             <div>
               <h2 ref={resultHeading} tabIndex={-1} className="text-xl font-semibold outline-none">{result.score} / {result.total} correct ({percent}%)</h2>
               <QuizXpAward earnedXp={result.xpEarned} />
-              <p className="mt-2 text-sm text-muted-fg">Finished in {Math.floor(result.seconds / 60)}:{String(result.seconds % 60).padStart(2, "0")}. {result.xpEarned === null ? "Your result was saved." : "Your result and XP award were saved."}</p>
+              <p className="mt-2 text-sm text-muted-foreground">Finished in {Math.floor(result.seconds / 60)}:{String(result.seconds % 60).padStart(2, "0")}. {result.xpEarned === null ? "Your result was saved." : "Your result and XP award were saved."}</p>
             </div>
           </div>
           <Progress value={percent} label="Assessment score" />
@@ -269,13 +269,13 @@ export function QuizRunner({
         </Card>
       ) : question ? (
         <Card className="space-y-4 p-6" data-testid="quiz" aria-busy={busy}>
-          <div className="flex items-center justify-between border-b border-border/60 pb-3">
+          <div className="flex items-center justify-between border-b border-border-subtle pb-3">
             <div>
               <h2 className="font-semibold">{title}</h2>
-              <p role="status" aria-live="polite" className="text-xs text-muted-fg">Question {index + 1} of {attempt.questions.length}</p>
+              <p role="status" aria-live="polite" className="text-xs text-muted-foreground">Question {index + 1} of {attempt.questions.length}</p>
             </div>
             {secondsLeft !== null ? (
-              <div className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-medium tabular-nums ${secondsLeft <= 60 ? "bg-bad/10 text-bad animate-pulse" : "bg-bg-subtle text-fg"}`}>
+              <div className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-medium tabular-nums ${secondsLeft <= 60 ? "bg-danger-subtle text-danger-text animate-pulse" : "bg-muted text-foreground"}`}>
                 <Clock size={15} />
                 <span>{Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}</span>
               </div>
@@ -304,8 +304,8 @@ export function QuizRunner({
               <Button onClick={finish} disabled={busy} data-testid="button-finish-quiz">{busy ? "Submitting…" : "Finish quiz"}</Button>
             )}
           </div>
-          <p className="text-xs text-muted-fg">{answered} of {attempt.questions.length} answered. Missing answers count as incorrect.</p>
-          <p className="text-xs text-muted-fg">Your selected answer is highlighted. Correct answers appear after you finish.</p>
+          <p className="text-xs text-muted-foreground">{answered} of {attempt.questions.length} answered. Missing answers count as incorrect.</p>
+          <p className="text-xs text-muted-foreground">Your selected answer is highlighted. Correct answers appear after you finish.</p>
         </Card>
       ) : null}
     </div>

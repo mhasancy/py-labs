@@ -84,8 +84,8 @@ export function AdminRecoveryActions({
           role={result.ok ? "status" : "alert"}
           className={
             result.ok
-              ? "rounded-lg border border-good/30 bg-good/10 p-3 text-sm text-good"
-              : "rounded-lg border border-bad/30 bg-bad/10 p-3 text-sm text-bad"
+              ? "rounded-lg border border-success-border bg-success-subtle p-3 text-sm text-success-text"
+              : "rounded-lg border border-danger-border bg-danger-subtle p-3 text-sm text-danger-text"
           }
           data-testid={`text-recovery-decision-${requestId}`}
         >

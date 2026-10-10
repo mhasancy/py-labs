@@ -64,18 +64,18 @@ export default async function HomePage() {
 
       {/* ── Hero section with code rain background ── */}
       <section className="relative overflow-hidden rounded-2xl">
-        <div className="hero-aura -top-20 -left-20 h-80 w-80 bg-primary/25" />
-        <div className="hero-aura -bottom-20 -right-20 h-80 w-80 bg-ctp-mauve/20" />
-        <div className="glass-card card-glow-top relative overflow-hidden rounded-2xl border border-primary/25 p-6 sm:p-8 lg:p-10 gradient-border-spin">
+        <div className="hero-aura -top-20 -left-20 h-80 w-80 bg-primary-subtle" />
+        <div className="hero-aura -bottom-20 -right-20 h-80 w-80 bg-highlight-subtle" />
+        <div className="glass-card card-glow-top relative overflow-hidden rounded-2xl border border-primary-border p-6 sm:p-8 lg:p-10 gradient-border-spin">
           <CodeRain className="opacity-65 dark:opacity-75" />
 
           <div className="relative z-10 grid gap-8 lg:grid-cols-12 lg:items-stretch">
             {/* Left Column: Hero Copy & CTA Controls */}
             <div className="space-y-5 lg:col-span-7 flex flex-col justify-between">
               <div className="space-y-4">
-                <div className="flex items-center gap-2 text-primary slide-up slide-up-1">
+                <div className="flex items-center gap-2 text-primary-text slide-up slide-up-1">
                   <Logo size={30} />
-                  <span className="text-xs font-bold tracking-[0.2em] uppercase text-primary">
+                  <span className="text-xs font-bold tracking-[0.2em] uppercase text-primary-text">
                     PyLabs
                   </span>
                 </div>
@@ -84,7 +84,7 @@ export default async function HomePage() {
                   <TypewriterHeading />
                 </div>
 
-                <p className="max-w-xl text-base text-muted-fg sm:text-lg slide-up slide-up-3 leading-relaxed">
+                <p className="max-w-xl text-base text-muted-foreground sm:text-lg slide-up slide-up-3 leading-relaxed">
                   {STATS.modules} modules, {STATS.lessons} lessons, {STATS.exercises}{" "}
                   graded exercises and {STATS.questions} quiz questions: taking you from your
                   first <code>print()</code> to classes, generators and four small
@@ -98,13 +98,13 @@ export default async function HomePage() {
                     href={`/lesson/${nextUp.id}`}
                     size="lg"
                     data-testid="button-start"
-                    className="pulse-ring bg-primary text-primary-fg font-semibold hover:bg-primary-hover shadow-lg shadow-primary/20"
+                    className="pulse-ring bg-primary text-primary-foreground font-semibold hover:opacity-90 shadow-lg shadow-primary-border"
                   >
                     {completed > 0 ? "Continue learning" : "Start module 1"}
                     <ArrowRight size={16} />
                   </ButtonLink>
-                  <ButtonLink href="/playground" size="lg" variant="outline" className="border-border/80 hover:border-primary/50">
-                    <Terminal size={16} className="text-primary" /> Open playground
+                  <ButtonLink href="/playground" size="lg" variant="outline" className="border-border hover:border-primary-border">
+                    <Terminal size={16} className="text-primary-text" /> Open playground
                   </ButtonLink>
                   {user ? null : (
                     <CreateIdBenefitsLink />
@@ -117,12 +117,12 @@ export default async function HomePage() {
                       <span className="font-medium">
                         {completed} of {LESSONS.length} lessons complete
                       </span>
-                      <span className="text-primary font-mono font-semibold tabular-nums">
+                      <span className="text-primary-text font-mono font-semibold tabular-nums">
                         {progress.xp} XP
                       </span>
                     </div>
                     <Progress value={pct} label="Course progress" className="progress-shimmer" />
-                    <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-fg">
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                       <span>Up next:</span>
                       <ButtonLink
                         href={`/lesson/${nextUp.id}`}
@@ -153,13 +153,13 @@ export default async function HomePage() {
         {HIGHLIGHTS.map(({ icon: Icon, title, body }) => (
           <Card
             key={title}
-            className="space-y-2 hover-lift card-glow-top p-5 sm:p-6 border-border/80 hover:border-primary/40"
+            className="space-y-2 hover-lift card-glow-top p-5 sm:p-6 border-border hover:border-primary-border"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-subtle text-primary-text border border-primary-border">
               <Icon size={18} />
             </div>
-            <h2 className="text-md font-bold text-fg pt-1">{title}</h2>
-            <p className="text-xs leading-relaxed text-muted-fg">{body}</p>
+            <h2 className="text-md font-bold text-foreground pt-1">{title}</h2>
+            <p className="text-xs leading-relaxed text-muted-foreground">{body}</p>
           </Card>
         ))}
       </section>
@@ -169,7 +169,7 @@ export default async function HomePage() {
         <div className="flex flex-wrap items-end justify-between gap-3 slide-up">
           <div>
             <h2 className="text-2xl font-extrabold gradient-heading">The Course Syllabus</h2>
-            <p className="mt-1 text-sm text-muted-fg">
+            <p className="mt-1 text-sm text-muted-foreground">
               Work through it in order, or jump to whatever you need.
             </p>
           </div>
@@ -191,16 +191,16 @@ export default async function HomePage() {
                   href={`/module/${courseModule.id}`}
                   className="block h-full"
                 >
-                  <Card className="hover-lift card-glow-top flex h-full flex-col justify-between space-y-0 p-5 sm:p-6 border-border/80 hover:border-primary/45">
+                  <Card className="hover-lift card-glow-top flex h-full flex-col justify-between space-y-0 p-5 sm:p-6 border-border hover:border-primary-border">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
                         <Badge tone="primary">Module {index + 1}</Badge>
-                        <span className="text-xs text-muted-fg tabular-nums font-medium">
+                        <span className="text-xs text-muted-foreground tabular-nums font-medium">
                           {doneCount}/{courseModule.lessons.length} lessons
                         </span>
                       </div>
-                      <h3 className="font-bold text-base text-fg">{courseModule.title}</h3>
-                      <p className="text-xs leading-relaxed text-muted-fg">
+                      <h3 className="font-bold text-base text-foreground">{courseModule.title}</h3>
+                      <p className="text-xs leading-relaxed text-muted-foreground">
                         {courseModule.blurb}
                       </p>
                     </div>
@@ -222,15 +222,15 @@ export default async function HomePage() {
         <section
           id="why-sign-up"
           tabIndex={-1}
-          className="scroll-mt-20 rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 via-card to-ctp-mauve/10 p-5 sm:p-8 slide-up relative overflow-hidden card-glow-top"
+          className="scroll-mt-20 rounded-2xl border border-primary-border bg-gradient-to-r from-primary-subtle via-card to-highlight-subtle p-5 sm:p-8 slide-up relative overflow-hidden card-glow-top"
         >
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-text">
                 Free learner ID
               </p>
               <h2 className="mt-1 text-2xl font-extrabold gradient-heading">What an ID Gets You</h2>
-              <p className="mt-1 max-w-2xl text-sm text-muted-fg leading-relaxed">
+              <p className="mt-1 max-w-2xl text-sm text-muted-foreground leading-relaxed">
                 Store your files, save lesson and exercise progress, keep quiz
                 marks, use review tools, collect XP and continue on another
                 device. The course itself stays open without an account.
@@ -254,7 +254,7 @@ export default async function HomePage() {
       <section className="card flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8 gradient-border-spin rounded-xl slide-up card-glow-top">
         <div>
           <h2 className="text-xl font-extrabold gradient-heading">Ready to be tested?</h2>
-          <p className="mt-1 max-w-xl text-sm text-muted-fg leading-relaxed">
+          <p className="mt-1 max-w-xl text-sm text-muted-foreground leading-relaxed">
             Quizzes are front and center, featuring {STATS.questions}{" "}
             questions across lesson checks, six module exams and a {30}-question
             final drawn from the whole bank.
@@ -262,12 +262,12 @@ export default async function HomePage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <ButtonLink href="/practice" variant="outline">
-            <Code2 size={16} className="text-primary" /> Coding practice
+            <Code2 size={16} className="text-primary-text" /> Coding practice
           </ButtonLink>
           <ButtonLink href="/quizzes" variant="outline">
             Browse quizzes
           </ButtonLink>
-          <ButtonLink href="/exam/final" className="bg-primary text-primary-fg font-semibold hover:bg-primary-hover shadow-md shadow-primary/20">Final exam</ButtonLink>
+          <ButtonLink href="/exam/final" className="bg-primary text-primary-foreground font-semibold hover:opacity-90 shadow-md shadow-primary-border">Final exam</ButtonLink>
         </div>
       </section>
     </div>

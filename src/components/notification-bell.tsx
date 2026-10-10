@@ -147,13 +147,13 @@ export function NotificationBell({
     switch (type) {
       case "update":
       case "feature":
-        return <Sparkles size={13} className="text-primary shrink-0" />;
+        return <Sparkles size={13} className="text-primary-text shrink-0" />;
       case "alert":
-        return <AlertTriangle size={13} className="text-warn shrink-0" />;
+        return <AlertTriangle size={13} className="text-warning-text shrink-0" />;
       case "feedback_reply":
-        return <MessageSquare size={13} className="text-good shrink-0" />;
+        return <MessageSquare size={13} className="text-success-text shrink-0" />;
       default:
-        return <Info size={13} className="text-muted-fg shrink-0" />;
+        return <Info size={13} className="text-muted-foreground shrink-0" />;
     }
   };
 
@@ -168,18 +168,18 @@ export function NotificationBell({
         aria-label={`Notifications (${unreadCount} unread)`}
         data-testid="button-notification-bell"
         className={cn(
-          "relative inline-flex size-9 shrink-0 cursor-pointer select-none items-center justify-center rounded-md border border-border/70 bg-card/90 text-fg shadow-xs transition-all hover:border-border hover:bg-bg-subtle focus:outline-none focus:ring-2 focus:ring-primary/40",
-          open && "border-primary/50 bg-primary/10 text-primary",
+          "relative inline-flex size-9 shrink-0 cursor-pointer select-none items-center justify-center rounded-md border border-border bg-card text-foreground shadow-xs transition-all hover:border-border hover:bg-muted focus:outline-none focus:ring-2 focus:ring-primary-border",
+          open && "border-primary-border bg-primary-subtle text-primary-text",
         )}
       >
-        <Bell size={16} className={unreadCount > 0 ? "text-primary" : "text-muted-fg"} />
+        <Bell size={16} className={unreadCount > 0 ? "text-primary-text" : "text-muted-foreground"} />
 
         {/* Compact unread count — no pulse, tucked into the button corner so
             the trigger keeps its shape when a new notification arrives. */}
         {unreadCount > 0 ? (
           <span
             data-testid="badge-notification-count"
-            className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-bad px-1 text-3xs font-bold text-primary-fg tabular-nums ring-2 ring-card"
+            className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-3xs font-bold text-danger-foreground tabular-nums ring-2 ring-card"
           >
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
@@ -195,14 +195,14 @@ export function NotificationBell({
         sideOffset={8}
         aria-label="Notifications"
         data-testid="popover-notifications"
-        className="z-50 w-[320px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-border/80 bg-card/95 p-0 shadow-xl backdrop-blur-xl sm:w-[350px]"
+        className="z-50 w-[320px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-border bg-card p-0 shadow-xl backdrop-blur-xl sm:w-[350px]"
       >
         {/* Popover Header — icon-only actions keep one row at any width */}
-        <div className="flex items-center justify-between gap-2 border-b border-border/80 bg-bg-subtle/40 px-3 py-2">
+        <div className="flex items-center justify-between gap-2 border-b border-border bg-muted px-3 py-2">
           <div className="flex min-w-0 items-center gap-1.5">
-            <h3 className="text-xs font-semibold text-fg">Notifications</h3>
+            <h3 className="text-xs font-semibold text-foreground">Notifications</h3>
             {unreadCount > 0 ? (
-              <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-3xs font-bold tabular-nums text-primary">
+              <span className="rounded-full bg-primary-subtle px-1.5 py-0.5 text-3xs font-bold tabular-nums text-primary-text">
                 {unreadCount} new
               </span>
             ) : null}
@@ -214,12 +214,12 @@ export function NotificationBell({
                 type="button"
                 onClick={handleMarkAllRead}
                 disabled={isPending}
-                className="size-7 rounded-md p-0 text-muted-fg transition-colors hover:bg-bg-subtle hover:text-fg"
+                className="size-7 rounded-md p-0 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 title="Mark all as read"
                 aria-label="Mark all notifications as read"
                 data-testid="button-mark-all-read"
               >
-                <CheckCheck size={13} className="text-primary" />
+                <CheckCheck size={13} className="text-primary-text" />
               </Button>
             ) : null}
 
@@ -228,7 +228,7 @@ export function NotificationBell({
                 type="button"
                 onClick={handleClearAll}
                 disabled={isPending}
-                className="size-7 rounded-md p-0 text-muted-fg transition-colors hover:bg-bad/10 hover:text-bad"
+                className="size-7 rounded-md p-0 text-muted-foreground transition-colors hover:bg-danger-subtle hover:text-danger-text"
                 title="Clear all notifications"
                 aria-label="Clear all notifications"
                 data-testid="button-clear-all-notifications"
@@ -240,7 +240,7 @@ export function NotificationBell({
             <Button variant="ghost"
               type="button"
               onClick={() => setOpen(false)}
-              className="size-7 rounded-md p-0 text-muted-fg transition-colors hover:bg-bg-subtle hover:text-fg"
+              className="size-7 rounded-md p-0 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               aria-label="Close notifications"
             >
               <X size={13} />
@@ -249,13 +249,13 @@ export function NotificationBell({
         </div>
 
         {mutationError ? (
-          <p role="alert" className="border-b border-border/80 bg-bad/10 px-3 py-1.5 text-2xs font-medium text-bad">
+          <p role="alert" className="border-b border-border bg-danger-subtle px-3 py-1.5 text-2xs font-medium text-danger-text">
             {mutationError}
           </p>
         ) : null}
 
         {/* Notifications List */}
-        <div className="max-h-[320px] divide-y divide-border/60 overflow-y-auto">
+        <div className="max-h-[320px] divide-y divide-border-subtle overflow-y-auto">
           {notifications.length > 0 ? (
             notifications.map((item, idx) => (
               <div
@@ -265,8 +265,8 @@ export function NotificationBell({
                 style={{ animationDelay: `${idx * 45}ms` }}
                 className={`animate-dropdown-item cursor-pointer p-2.5 transition-colors ${
                   !item.isRead
-                    ? "bg-primary/5 hover:bg-primary/10"
-                    : "hover:bg-bg-subtle/70"
+                    ? "bg-primary-subtle hover:bg-primary-subtle"
+                    : "hover:bg-muted"
                 }`}
               >
                 <div className="flex items-start gap-2">
@@ -274,32 +274,32 @@ export function NotificationBell({
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1.5">
-                      <h4 className="truncate text-2xs font-semibold text-fg transition-colors group-hover:text-primary">
+                      <h4 className="truncate text-2xs font-semibold text-foreground transition-colors group-hover:text-primary-text">
                         {item.title}
                       </h4>
                       {!item.isRead ? (
                         <span
-                          className="size-1.5 shrink-0 rounded-full bg-primary ring-2 ring-primary/20"
+                          className="size-1.5 shrink-0 rounded-full bg-primary ring-2 ring-primary-border"
                           title="Unread"
                         />
                       ) : null}
                     </div>
 
-                    <p className="mt-0.5 line-clamp-2 text-2xs leading-snug text-muted-fg">
+                    <p className="mt-0.5 line-clamp-2 text-2xs leading-snug text-muted-foreground">
                       {item.message}
                     </p>
 
                     <div className="mt-1 flex items-center justify-between gap-2">
                       <ClientDate
                         stamp={item.createdAt}
-                        className="text-3xs tabular-nums text-muted-fg/80"
+                        className="text-3xs tabular-nums text-muted-foreground"
                       />
 
                       <div className="flex shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
                         <Button variant="ghost"
                           type="button"
                           onClick={() => handleOpenDetail(item)}
-                          className="size-6 rounded p-0 text-muted-fg transition-colors hover:bg-bg-subtle hover:text-fg"
+                          className="size-6 rounded p-0 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                           aria-label={`View notification: ${item.title}`}
                           data-testid={`link-view-notification-${item.id}`}
                           title="View notification details"
@@ -312,7 +312,7 @@ export function NotificationBell({
                             type="button"
                             disabled={isPending}
                             onClick={() => handleMarkRead(item.id)}
-                            className="size-6 rounded p-0 text-muted-fg transition-colors hover:bg-bg-subtle hover:text-fg"
+                            className="size-6 rounded p-0 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                             aria-label={`Mark as read: ${item.title}`}
                             title="Mark as read"
                           >
@@ -324,7 +324,7 @@ export function NotificationBell({
                           type="button"
                           disabled={isPending}
                           onClick={() => handleClear(item.id)}
-                          className="size-6 rounded p-0 text-muted-fg transition-colors hover:bg-bad/10 hover:text-bad"
+                          className="size-6 rounded p-0 text-muted-foreground transition-colors hover:bg-danger-subtle hover:text-danger-text"
                           aria-label={`Clear notification: ${item.title}`}
                           title="Clear notification"
                           data-testid={`btn-clear-notification-${item.id}`}
@@ -339,8 +339,8 @@ export function NotificationBell({
             ))
           ) : (
             <div className="p-6 text-center">
-              <Bell size={22} className="mx-auto text-muted-fg/40" />
-              <p className="mt-2 text-2xs font-medium text-muted-fg">
+              <Bell size={22} className="mx-auto text-muted-foreground" />
+              <p className="mt-2 text-2xs font-medium text-muted-foreground">
                 No notifications right now
               </p>
             </div>
@@ -348,11 +348,11 @@ export function NotificationBell({
         </div>
 
         {/* Popover Footer */}
-        <div className="flex items-center justify-between border-t border-border/80 bg-bg-subtle/50 px-3 py-2 text-2xs text-muted-fg">
+        <div className="flex items-center justify-between border-t border-border bg-muted px-3 py-2 text-2xs text-muted-foreground">
           <Link
             href="/notifications"
             onClick={() => setOpen(false)}
-            className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-primary-text hover:underline"
             data-testid="link-view-all-footer"
           >
             <span>View all</span>
@@ -369,39 +369,39 @@ export function NotificationBell({
         >
           <DialogContent
             showCloseButton={false}
-            className="sm:max-w-lg border border-border bg-card/95 backdrop-blur-xl p-6 shadow-2xl"
+            className="sm:max-w-lg border border-border bg-card backdrop-blur-xl p-6 shadow-2xl"
           >
-            <DialogHeader className="space-y-2 border-b border-border/70 pb-4">
+            <DialogHeader className="space-y-2 border-b border-border pb-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-primary-border bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
                   {getTypeIcon(detailedItem.type)}
                   <span className="capitalize">{detailedItem.type.replace(/_/g, " ")}</span>
                 </span>
                 {detailedItem.version && (
-                  <span className="rounded-md border border-border bg-bg-subtle px-2 py-0.5 text-2xs font-mono text-muted-fg">
+                  <span className="rounded-md border border-border bg-muted px-2 py-0.5 text-2xs font-mono text-muted-foreground">
                     {detailedItem.version}
                   </span>
                 )}
-                <span className="ml-auto text-xs text-muted-fg">
+                <span className="ml-auto text-xs text-muted-foreground">
                   <ClientDate stamp={detailedItem.createdAt} />
                 </span>
               </div>
-              <DialogTitle className="text-base sm:text-lg font-bold text-fg leading-snug">
+              <DialogTitle className="text-base sm:text-lg font-bold text-foreground leading-snug">
                 {detailedItem.title}
               </DialogTitle>
             </DialogHeader>
 
             <div className="py-4">
-              <div className="text-sm leading-relaxed text-fg/90 whitespace-pre-wrap break-words rounded-xl bg-bg-subtle/50 p-4 border border-border/50 max-h-[300px] overflow-y-auto">
+              <div className="text-sm leading-relaxed text-foreground whitespace-pre-wrap break-words rounded-xl bg-muted p-4 border border-border-subtle max-h-[300px] overflow-y-auto">
                 {detailedItem.message}
               </div>
             </div>
 
-            <DialogFooter className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border/70 sm:justify-between">
+            <DialogFooter className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border sm:justify-between">
               <Link
                 href={`/notifications?id=${detailedItem.id}`}
                 onClick={() => setDetailedItem(null)}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-fg hover:text-primary transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-primary-text transition-colors"
                 data-testid="link-view-in-full-page"
               >
                 <span>Open in Notifications page</span>

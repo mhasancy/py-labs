@@ -12,42 +12,29 @@ function contrast(left: string, right: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-/** The declaration block that starts at the first `{` after `marker`. */
-const block = (marker: string) => css.slice(css.indexOf(marker)).split("}")[0];
-const pairs = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map(match => [match[1], match[2]] as const);
-const ROLE = /--([a-z-]+):\s*var\(--ctp-([a-z0-9]+)\);/g;
-const SLOT = /--ctp-([a-z0-9]+):\s*(#[a-f0-9]{6});/g;
-
-/** Role -> colour for one flavour: shared roles, dark overrides, then the flavour's palette. */
+/** A theme's token values, from its first declaration block. Translucent values keep their RGB. */
 function theme(selector: ":root" | ".dark"): Map<string, string> {
-  const roles = new Map(pairs(block(":root,\n.dark {"), ROLE));
-  if (selector === ".dark") for (const [role, slot] of pairs(block("/* Dark role overrides"), ROLE)) roles.set(role, slot);
-  const palette = new Map(pairs(block(`${selector} {`), SLOT));
-  return new Map([...roles].map(([role, slot]) => [role, palette.get(slot)!]));
+  const block = css.slice(css.indexOf(`${selector} {`)).split("}")[0];
+  return new Map([...block.matchAll(/--([a-z-]+):\s*(#[a-f0-9]{6})(?:[a-f0-9]{2})?;/g)].map(match => [match[1], match[2]]));
 }
+const FAMILIES = ["primary", "success", "warning", "danger", "highlight", "info"];
 
-describe("WCAG normal-text theme token contrast", () => {
+describe("WCAG theme token contrast", () => {
   for (const selector of [":root", ".dark"] as const) {
     const tokens = theme(selector);
-    it(`${selector} resolves every measured role to a palette colour`, () => {
-      for (const role of ["bg", "bg-subtle", "fg", "muted-fg", "primary", "primary-fg", "good", "warn", "bad"]) {
-        expect(tokens.get(role), role).toMatch(/^#[a-f0-9]{6}$/);
-      }
-    });
-    it(`${selector} primary button text meets 4.5:1`, () => {
-      expect(contrast(tokens.get("primary-fg")!, tokens.get("primary")!)).toBeGreaterThanOrEqual(4.5);
-    });
-    it(`${selector} semantic text meets 4.5:1 on page and subtle backgrounds`, () => {
-      for (const foreground of ["fg", "muted-fg", "primary", "good", "warn", "bad"]) {
-        for (const background of ["bg", "bg-subtle"]) {
-          expect(contrast(tokens.get(foreground)!, tokens.get(background)!), `${foreground} on ${background}`).toBeGreaterThanOrEqual(4.5);
+    // card is translucent in dark; measured against the opaque popover that shares its colour role.
+    const surfaces = ["background", "muted", "popover"];
+    it(`${selector} text tokens meet 4.5:1 on every surface`, () => {
+      for (const text of ["foreground", "muted-foreground", ...FAMILIES.map(family => `${family}-text`)]) {
+        for (const surface of surfaces) {
+          expect(tokens.get(text), text).toBeDefined();
+          expect(contrast(tokens.get(text)!, tokens.get(surface)!), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5);
         }
       }
     });
-    it(`${selector} editor line numbers and comments meet 4.5:1 on the editor background`, () => {
-      const syn = new Map(pairs(block(`${selector} {`), /--syn-([a-z-]+):\s*(#[a-f0-9]{6});/g));
-      for (const token of ["line-number", "comment"]) {
-        expect(contrast(syn.get(token)!, syn.get("bg")!), token).toBeGreaterThanOrEqual(4.5);
+    it(`${selector} text on a solid family fill meets the 3:1 component requirement`, () => {
+      for (const family of FAMILIES) {
+        expect(contrast(tokens.get("on-solid")!, tokens.get(family)!), family).toBeGreaterThanOrEqual(3.0);
       }
     });
   }

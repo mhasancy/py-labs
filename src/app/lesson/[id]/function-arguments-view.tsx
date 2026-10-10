@@ -36,7 +36,7 @@ import lessonData from "../../../../content/lessons/function-arguments.json";
 import { parseTierHeading } from "@/lib/level-tiers";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border";
 
 const NAV_ITEMS = [
   { id: "foundations", label: "01 / Foundations" },
@@ -184,14 +184,14 @@ export function FunctionArgumentsView({ lesson }: { lesson: LessonSummary }) {
       {/* STICKY SUB-NAVIGATION */}
       <nav
         aria-label="Lesson Sub-navigation"
-        className="sticky top-16 z-30 -mx-4 border-b border-border/80 bg-background/95 px-4 py-2 backdrop-blur-md supports-backdrop-filter:bg-background/80 sm:-mx-6 sm:px-6"
+        className="sticky top-16 z-30 -mx-4 border-b border-border bg-background px-4 py-2 backdrop-blur-md supports-backdrop-filter:bg-background sm:-mx-6 sm:px-6"
       >
         <div className="relative flex items-center">
           <button
             type="button"
             onClick={() => handleNavScroll("left")}
             aria-label="Scroll navigation left"
-            className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-card text-muted-foreground hover:bg-bg-subtle hover:text-foreground md:flex ${focusRing}`}
+            className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground md:flex ${focusRing}`}
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -209,7 +209,7 @@ export function FunctionArgumentsView({ lesson }: { lesson: LessonSummary }) {
                   className={`shrink-0 rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition-all ${
                     isActive
                       ? "bg-primary text-primary-foreground shadow-xs"
-                      : "text-muted-foreground hover:bg-bg-subtle hover:text-foreground"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   } ${focusRing}`}
                 >
                   {item.label}
@@ -222,7 +222,7 @@ export function FunctionArgumentsView({ lesson }: { lesson: LessonSummary }) {
             type="button"
             onClick={() => handleNavScroll("right")}
             aria-label="Scroll navigation right"
-            className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-card text-muted-foreground hover:bg-bg-subtle hover:text-foreground md:flex ${focusRing}`}
+            className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground md:flex ${focusRing}`}
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -230,12 +230,12 @@ export function FunctionArgumentsView({ lesson }: { lesson: LessonSummary }) {
       </nav>
 
       {/* HEADER SECTION */}
-      <header className="space-y-4 border-b border-border/80 pb-6">
+      <header className="space-y-4 border-b border-border pb-6">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1 font-mono text-xs font-bold text-primary">
+          <span className="rounded-md border border-primary-border bg-primary-subtle px-2.5 py-1 font-mono text-xs font-bold text-primary-text">
             Module 05 / Lesson 02
           </span>
-          <span className="rounded-md border border-border/80 bg-bg-subtle/80 px-2.5 py-1 font-mono text-xs text-muted-foreground">
+          <span className="rounded-md border border-border bg-muted px-2.5 py-1 font-mono text-xs text-muted-foreground">
             {(lessonData as any).difficulty || "Intermediate"}
           </span>
           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
@@ -262,13 +262,13 @@ export function FunctionArgumentsView({ lesson }: { lesson: LessonSummary }) {
 
         <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-muted-foreground">
           <div className="flex items-center gap-1.5">
-            <CheckCircle2 className="h-4 w-4 text-ctp-green" />
+            <CheckCircle2 className="h-4 w-4 text-success-text" />
             <span>
               Prerequisites: <strong>functions</strong>
             </span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Boxes className="h-4 w-4 text-primary" />
+            <Boxes className="h-4 w-4 text-primary-text" />
             <span>Architecture: Parameter Binding Protocol &amp; Sentinel Defenses</span>
           </div>
         </div>
@@ -276,8 +276,8 @@ export function FunctionArgumentsView({ lesson }: { lesson: LessonSummary }) {
 
       {/* 01: FOUNDATIONS & MENTAL MODEL */}
       <section id="foundations" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Layers className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Layers className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             01 / Mental Model: Mail Slots, Named Tags &amp; The Mutable Trap
           </h2>
@@ -294,9 +294,9 @@ export function FunctionArgumentsView({ lesson }: { lesson: LessonSummary }) {
         </p>
 
         {/* Tabbed Visualizer */}
-        <div className="rounded-xl border border-border/80 bg-card p-4 shadow-xs sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-3">
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
+        <div className="rounded-xl border border-border bg-card p-4 shadow-xs sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary-text">
               Interactive Parameter Visualizer
             </span>
             <div className="flex gap-1.5">
@@ -313,7 +313,7 @@ export function FunctionArgumentsView({ lesson }: { lesson: LessonSummary }) {
                   className={`rounded-md px-3 py-1 font-mono text-xs font-medium transition-all ${
                     mentalModelTab === tab.id
                       ? "bg-primary text-primary-foreground shadow-xs"
-                      : "border border-border/70 bg-bg-subtle text-muted-foreground hover:text-foreground"
+                      : "border border-border bg-muted text-muted-foreground hover:text-foreground"
                   } ${focusRing}`}
                 >
                   {tab.label}
@@ -325,8 +325,8 @@ export function FunctionArgumentsView({ lesson }: { lesson: LessonSummary }) {
           <div className="pt-4 font-mono text-xs">
             {mentalModelTab === "mail-slots" && (
               <div className="space-y-3">
-                <div className="rounded-lg border border-border/80 bg-bg-subtle/50 p-4">
-                  <pre className="overflow-x-auto text-[11px] text-foreground">
+                <div className="rounded-lg border border-border bg-muted p-4">
+                  <pre className="overflow-x-auto text-2xs text-foreground">
 {`Function Signature: def configure(host, port=80, *, ssl=True):
                                   ▲      ▲          ▲
                                   │      │          └─ Keyword-Only (must be named)
@@ -349,11 +349,11 @@ Call 4: configure(port=8080, host='10.0.0.1') => host='10.0.0.1', port=8080, ssl
 
             {mentalModelTab === "mutable-trap" && (
               <div className="space-y-3">
-                <div className="rounded-lg border border-ctp-red/30 bg-ctp-red/10 p-3">
-                  <span className="font-bold text-ctp-red">
+                <div className="rounded-lg border border-danger-border bg-danger-subtle p-3">
+                  <span className="font-bold text-danger-text">
                     The Danger: def log(event, items=[])
                   </span>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
+                  <p className="mt-1 text-2xs text-muted-foreground">
                     Python evaluates <code className="text-foreground">[]</code>{" "}
                     ONCE when compiling the function definition into{" "}
                     <code className="text-foreground">func.__defaults__</code>.
@@ -361,11 +361,11 @@ Call 4: configure(port=8080, host='10.0.0.1') => host='10.0.0.1', port=8080, ssl
                     share and mutate that exact same list in memory!
                   </p>
                 </div>
-                <div className="rounded-lg border border-ctp-green/30 bg-ctp-green/10 p-3">
-                  <span className="font-bold text-ctp-green">
+                <div className="rounded-lg border border-success-border bg-success-subtle p-3">
+                  <span className="font-bold text-success-text">
                     The Fix: def log(event, items=None)
                   </span>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
+                  <p className="mt-1 text-2xs text-muted-foreground">
                     Use <code className="text-foreground">None</code> as an
                     immutable sentinel. If{" "}
                     <code className="text-foreground">items is None</code>,
@@ -379,21 +379,21 @@ Call 4: configure(port=8080, host='10.0.0.1') => host='10.0.0.1', port=8080, ssl
             {mentalModelTab === "unpacking" && (
               <div className="space-y-3">
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-lg border border-border/80 bg-bg-subtle/60 p-3">
-                    <span className="font-bold text-primary">
+                  <div className="rounded-lg border border-border bg-muted p-3">
+                    <span className="font-bold text-primary-text">
                       *iterable Unpacking
                     </span>
-                    <pre className="mt-1 text-[11px] text-foreground">
+                    <pre className="mt-1 text-2xs text-foreground">
 {`coords = [37.77, -122.41]
 plot_point(*coords)
 # Equivalent to: plot_point(37.77, -122.41)`}
                     </pre>
                   </div>
-                  <div className="rounded-lg border border-border/80 bg-bg-subtle/60 p-3">
-                    <span className="font-bold text-primary">
+                  <div className="rounded-lg border border-border bg-muted p-3">
+                    <span className="font-bold text-primary-text">
                       **dict Unpacking
                     </span>
-                    <pre className="mt-1 text-[11px] text-foreground">
+                    <pre className="mt-1 text-2xs text-foreground">
 {`opts = {'timeout': 10, 'retries': 3}
 fetch_data('url', **opts)
 # Equivalent to: fetch_data('url', timeout=10, retries=3)`}
@@ -408,63 +408,63 @@ fetch_data('url', **opts)
 
       {/* 02: SYNTAX ANATOMY */}
       <section id="syntax-anatomy" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Workflow className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Workflow className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             02 / Syntax Anatomy: Positional-Only, Defaults, *args &amp; **kwargs
           </h2>
         </div>
 
-        <div className="rounded-xl border border-border/80 bg-card p-5 shadow-xs">
-          <pre className="rounded-lg bg-bg-subtle p-4 font-mono text-xs text-foreground overflow-x-auto border border-border/70">
+        <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
+          <pre className="rounded-lg bg-muted p-4 font-mono text-xs text-foreground overflow-x-auto border border-border">
 {`#   [1]         [2]   [3]         [4]      [5]    [6]          [7]
     def request(verb, /, timeout=30, *headers, auth, debug=False, **extra):
         """Standard HTTP request dispatcher with structured signature."""`}
           </pre>
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 font-mono text-xs">
-            <div className="rounded-lg border border-border/70 bg-bg-subtle/50 p-2.5">
-              <span className="font-bold text-primary">[1] verb:</span>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+            <div className="rounded-lg border border-border bg-muted p-2.5">
+              <span className="font-bold text-primary-text">[1] verb:</span>
+              <p className="mt-1 text-2xs text-muted-foreground">
                 Positional-only parameter (preceding /). Cannot be called as{" "}
                 <code className="text-foreground">verb=&apos;GET&apos;</code>.
               </p>
             </div>
-            <div className="rounded-lg border border-border/70 bg-bg-subtle/50 p-2.5">
-              <span className="font-bold text-primary">[2] / delimiter:</span>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+            <div className="rounded-lg border border-border bg-muted p-2.5">
+              <span className="font-bold text-primary-text">[2] / delimiter:</span>
+              <p className="mt-1 text-2xs text-muted-foreground">
                 PEP 570 positional boundary. All prior parameters are positional-only.
               </p>
             </div>
-            <div className="rounded-lg border border-border/70 bg-bg-subtle/50 p-2.5">
-              <span className="font-bold text-primary">[3] timeout=30:</span>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+            <div className="rounded-lg border border-border bg-muted p-2.5">
+              <span className="font-bold text-primary-text">[3] timeout=30:</span>
+              <p className="mt-1 text-2xs text-muted-foreground">
                 Standard parameter with default value stored in{" "}
                 <code className="text-foreground">__defaults__</code>.
               </p>
             </div>
-            <div className="rounded-lg border border-border/70 bg-bg-subtle/50 p-2.5">
-              <span className="font-bold text-primary">[4] *headers:</span>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+            <div className="rounded-lg border border-border bg-muted p-2.5">
+              <span className="font-bold text-primary-text">[4] *headers:</span>
+              <p className="mt-1 text-2xs text-muted-foreground">
                 Variadic positional arguments gathered into an immutable tuple.
               </p>
             </div>
-            <div className="rounded-lg border border-border/70 bg-bg-subtle/50 p-2.5">
-              <span className="font-bold text-primary">[5] auth:</span>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+            <div className="rounded-lg border border-border bg-muted p-2.5">
+              <span className="font-bold text-primary-text">[5] auth:</span>
+              <p className="mt-1 text-2xs text-muted-foreground">
                 Required keyword-only argument (following *headers). Must be named.
               </p>
             </div>
-            <div className="rounded-lg border border-border/70 bg-bg-subtle/50 p-2.5">
-              <span className="font-bold text-primary">[6] debug=False:</span>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+            <div className="rounded-lg border border-border bg-muted p-2.5">
+              <span className="font-bold text-primary-text">[6] debug=False:</span>
+              <p className="mt-1 text-2xs text-muted-foreground">
                 Keyword-only with default stored in{" "}
                 <code className="text-foreground">__kwdefaults__</code>.
               </p>
             </div>
-            <div className="rounded-lg border border-border/70 bg-bg-subtle/50 p-2.5">
-              <span className="font-bold text-primary">[7] **extra:</span>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+            <div className="rounded-lg border border-border bg-muted p-2.5">
+              <span className="font-bold text-primary-text">[7] **extra:</span>
+              <p className="mt-1 text-2xs text-muted-foreground">
                 Variadic keyword arguments collected into a mutable dict.
               </p>
             </div>
@@ -474,16 +474,16 @@ fetch_data('url', **opts)
 
       {/* 03: UNDER THE HOOD: CPYTHON BINDING PROTOCOL */}
       <section id="under-the-hood" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Cpu className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Cpu className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             03 / Under the Hood: CPython Argument Binding Protocol (Objects/call.c)
           </h2>
         </div>
 
-        <div className="rounded-xl border border-border/80 bg-card p-4 shadow-xs sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
+        <div className="rounded-xl border border-border bg-card p-4 shadow-xs sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary-text">
               CPython Binding Stages
             </span>
             <div className="flex gap-1.5">
@@ -494,7 +494,7 @@ fetch_data('url', **opts)
                   className={`h-7 px-3 rounded-md font-mono text-xs font-semibold transition-all ${
                     cpythonStep === stepIdx
                       ? "bg-primary text-primary-foreground shadow-xs"
-                      : "border border-border/70 bg-bg-subtle text-muted-foreground hover:text-foreground"
+                      : "border border-border bg-muted text-muted-foreground hover:text-foreground"
                   } ${focusRing}`}
                 >
                   Stage {stepIdx + 1}
@@ -506,7 +506,7 @@ fetch_data('url', **opts)
           <div className="pt-4 font-mono text-xs">
             {cpythonStep === 0 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Stage 1: Positional Argument Placement
                 </span>
                 <p className="text-muted-foreground">
@@ -518,7 +518,7 @@ fetch_data('url', **opts)
                   ) are validated to ensure no keyword name attempts to bind to
                   them.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`fastlocals[0] = evaluated_arg_0
 fastlocals[1] = evaluated_arg_1`}
                 </pre>
@@ -527,7 +527,7 @@ fastlocals[1] = evaluated_arg_1`}
 
             {cpythonStep === 1 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Stage 2: Keyword Argument Resolution &amp; Conflict Checks
                 </span>
                 <p className="text-muted-foreground">
@@ -541,7 +541,7 @@ fastlocals[1] = evaluated_arg_1`}
                   . Keyword-only parameters are populated from the remaining
                   keywords.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`if (fastlocals[target_idx] != NULL) {
     PyErr_Format(PyExc_TypeError, "%s() got multiple values for argument '%s'", ...);
 }`}
@@ -551,7 +551,7 @@ fastlocals[1] = evaluated_arg_1`}
 
             {cpythonStep === 2 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Stage 3: Default Argument Injection (__defaults__ &amp; __kwdefaults__)
                 </span>
                 <p className="text-muted-foreground">
@@ -563,7 +563,7 @@ fastlocals[1] = evaluated_arg_1`}
                   for keyword-only parameters). These objects are NOT cloned—the
                   exact same pointer is copied into fastlocals!
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`fastlocals[missing_idx] = func->__defaults__[offset];
 Py_INCREF(fastlocals[missing_idx]);`}
                 </pre>
@@ -572,7 +572,7 @@ Py_INCREF(fastlocals[missing_idx]);`}
 
             {cpythonStep === 3 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Stage 4: Surplus Collection (*args &amp; **kwargs)
                 </span>
                 <p className="text-muted-foreground">
@@ -583,7 +583,7 @@ Py_INCREF(fastlocals[missing_idx]);`}
                   set, any unmatched keyword arguments are stored in a new{" "}
                   <code className="text-foreground">PyDictObject</code>.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`fastlocals[args_idx] = PyTuple_FromArray(surplus_args, surplus_count);
 fastlocals[kwargs_idx] = surplus_kw_dict;`}
                 </pre>
@@ -595,8 +595,8 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
 
       {/* 04: COMPARISON MATRIX */}
       <section id="comparison-matrix" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Sliders className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Sliders className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             04 / Comparison Matrix: Parameter Flavors &amp; Call Strategies
           </h2>
@@ -615,7 +615,7 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
               className={`rounded-lg px-3.5 py-1.5 font-mono text-xs font-semibold transition-all ${
                 matrixTab === tab.id
                   ? "bg-primary text-primary-foreground shadow-xs"
-                  : "border border-border/70 bg-bg-subtle/60 text-muted-foreground hover:text-foreground"
+                  : "border border-border bg-muted text-muted-foreground hover:text-foreground"
               } ${focusRing}`}
             >
               {tab.label}
@@ -623,11 +623,11 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
           ))}
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="overflow-x-auto rounded-xl border border-border bg-card p-4 shadow-xs">
           {matrixTab === "pos-vs-kw" && (
             <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-border/80 text-muted-foreground">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-2">Parameter Type</th>
                   <th className="pb-2">Matching Mechanism</th>
                   <th className="pb-2">Call Syntax</th>
@@ -635,23 +635,23 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
                   <th className="pb-2">Primary Advantage</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-foreground">
+              <tbody className="divide-y divide-border-subtle text-foreground">
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">Positional</td>
+                  <td className="py-2.5 font-bold text-primary-text">Positional</td>
                   <td className="py-2.5">Index order in argument list</td>
-                  <td className="py-2.5 font-semibold text-ctp-green">
+                  <td className="py-2.5 font-semibold text-success-text">
                     fn(1, 2)
                   </td>
-                  <td className="py-2.5 text-ctp-yellow">Strictly ordered</td>
+                  <td className="py-2.5 text-warning-text">Strictly ordered</td>
                   <td className="py-2.5">Fastest CPU execution; concise</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">Keyword</td>
+                  <td className="py-2.5 font-bold text-primary-text">Keyword</td>
                   <td className="py-2.5">Parameter name lookup</td>
-                  <td className="py-2.5 font-semibold text-ctp-green">
+                  <td className="py-2.5 font-semibold text-success-text">
                     fn(b=2, a=1)
                   </td>
-                  <td className="py-2.5 text-ctp-green">Order-independent</td>
+                  <td className="py-2.5 text-success-text">Order-independent</td>
                   <td className="py-2.5">Self-documenting; safe refactoring</td>
                 </tr>
               </tbody>
@@ -661,7 +661,7 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
           {matrixTab === "default-vs-sentinel" && (
             <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-border/80 text-muted-foreground">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-2">Approach</th>
                   <th className="pb-2">Definition Syntax</th>
                   <th className="pb-2">Evaluation Timing</th>
@@ -669,32 +669,32 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
                   <th className="pb-2">Safety Verdict</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-foreground">
+              <tbody className="divide-y divide-border-subtle text-foreground">
                 <tr>
-                  <td className="py-2.5 font-bold text-ctp-red">
+                  <td className="py-2.5 font-bold text-danger-text">
                     Mutable Default
                   </td>
                   <td className="py-2.5">
                     <code className="text-foreground">def f(x=[])</code>
                   </td>
                   <td className="py-2.5">Once at compile/definition</td>
-                  <td className="py-2.5 text-ctp-red">
+                  <td className="py-2.5 text-danger-text">
                     Shared across all calls!
                   </td>
-                  <td className="py-2.5 text-ctp-red">Severe bug hazard</td>
+                  <td className="py-2.5 text-danger-text">Severe bug hazard</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-ctp-green">
+                  <td className="py-2.5 font-bold text-success-text">
                     None Sentinel
                   </td>
                   <td className="py-2.5">
                     <code className="text-foreground">def f(x=None)</code>
                   </td>
                   <td className="py-2.5">Instantiated per invocation</td>
-                  <td className="py-2.5 text-ctp-green">
+                  <td className="py-2.5 text-success-text">
                     Independent per call
                   </td>
-                  <td className="py-2.5 text-ctp-green">Production idiomatic</td>
+                  <td className="py-2.5 text-success-text">Production idiomatic</td>
                 </tr>
               </tbody>
             </table>
@@ -703,7 +703,7 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
           {matrixTab === "args-vs-kwargs" && (
             <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-border/80 text-muted-foreground">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-2">Variadic Parameter</th>
                   <th className="pb-2">Data Structure</th>
                   <th className="pb-2">Mutability</th>
@@ -711,20 +711,20 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
                   <th className="pb-2">Primary Use Case</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-foreground">
+              <tbody className="divide-y divide-border-subtle text-foreground">
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">*args</td>
+                  <td className="py-2.5 font-bold text-primary-text">*args</td>
                   <td className="py-2.5">tuple</td>
-                  <td className="py-2.5 text-ctp-yellow">Immutable</td>
+                  <td className="py-2.5 text-warning-text">Immutable</td>
                   <td className="py-2.5">() (empty tuple)</td>
                   <td className="py-2.5">
                     Math operators, aggregation (sum, max)
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">**kwargs</td>
+                  <td className="py-2.5 font-bold text-primary-text">**kwargs</td>
                   <td className="py-2.5">dict</td>
-                  <td className="py-2.5 text-ctp-green">Mutable</td>
+                  <td className="py-2.5 text-success-text">Mutable</td>
                   <td className="py-2.5">&#123;&#125; (empty dict)</td>
                   <td className="py-2.5">
                     Config options, wrapper forwarding, ORMs
@@ -737,7 +737,7 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
           {matrixTab === "posonly-vs-kwonly" && (
             <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-border/80 text-muted-foreground">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-2">Constraint</th>
                   <th className="pb-2">Delimiter</th>
                   <th className="pb-2">PEP Reference</th>
@@ -745,14 +745,14 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
                   <th className="pb-2">API Benefit</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-foreground">
+              <tbody className="divide-y divide-border-subtle text-foreground">
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">
+                  <td className="py-2.5 font-bold text-primary-text">
                     Positional-Only
                   </td>
                   <td className="py-2.5 font-bold text-foreground">/</td>
                   <td className="py-2.5">PEP 570 (Python 3.8)</td>
-                  <td className="py-2.5 text-ctp-yellow">
+                  <td className="py-2.5 text-warning-text">
                     Cannot use keyword names
                   </td>
                   <td className="py-2.5">
@@ -760,10 +760,10 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-primary">Keyword-Only</td>
+                  <td className="py-2.5 font-bold text-primary-text">Keyword-Only</td>
                   <td className="py-2.5 font-bold text-foreground">*</td>
                   <td className="py-2.5">PEP 3102 (Python 3.0)</td>
-                  <td className="py-2.5 text-ctp-green">
+                  <td className="py-2.5 text-success-text">
                     Must use keyword names
                   </td>
                   <td className="py-2.5">
@@ -779,17 +779,17 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
 
       {/* 05: SYNTAX REFERENCE TABLE */}
       <section id="syntax-reference" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <FileText className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <FileText className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             05 / Syntax Reference: Parameter Signatures &amp; Constraints
           </h2>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="overflow-x-auto rounded-xl border border-border bg-card p-4 shadow-xs">
           <table className="w-full text-left font-mono text-xs">
             <thead>
-              <tr className="border-b border-border/80 text-muted-foreground">
+              <tr className="border-b border-border text-muted-foreground">
                 <th className="pb-2">Parameter Type</th>
                 <th className="pb-2">Syntax</th>
                 <th className="pb-2">Definition Order</th>
@@ -797,21 +797,21 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
                 <th className="pb-2">Notes</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/60 text-foreground">
+            <tbody className="divide-y divide-border-subtle text-foreground">
               {(lessonData as any).syntax_reference_table?.map(
                 (row: any, idx: number) => (
-                  <tr key={idx} className="hover:bg-bg-subtle/50">
-                    <td className="py-2.5 font-bold text-primary">
+                  <tr key={idx} className="hover:bg-muted">
+                    <td className="py-2.5 font-bold text-primary-text">
                       {row.parameter_type}
                     </td>
-                    <td className="py-2.5 font-semibold text-ctp-green">
+                    <td className="py-2.5 font-semibold text-success-text">
                       {row.syntax}
                     </td>
                     <td className="py-2.5 text-muted-foreground">
                       {row.definition_order}
                     </td>
                     <td className="py-2.5 font-semibold">{row.call_syntax}</td>
-                    <td className="py-2.5 text-[11px] text-muted-foreground">
+                    <td className="py-2.5 text-2xs text-muted-foreground">
                       {row.notes}
                     </td>
                   </tr>
@@ -824,8 +824,8 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
 
       {/* 06: CORE CODE EXAMPLES (WALKTHROUGHS) */}
       <section id="walkthroughs" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Terminal className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Terminal className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             06 / Core Code Walkthroughs: 7 Argument Design Patterns
           </h2>
@@ -840,7 +840,7 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
               className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition-all ${
                 exampleTab === idx
                   ? "bg-primary text-primary-foreground shadow-xs"
-                  : "border border-border/70 bg-bg-subtle/60 text-muted-foreground hover:text-foreground"
+                  : "border border-border bg-muted text-muted-foreground hover:text-foreground"
               } ${focusRing}`}
             >
               Ex 0{idx + 1}: {ex.title?.split(":")[0] || `Pattern ${idx + 1}`}
@@ -850,7 +850,7 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
 
         {/* Active Example Card */}
         {workedExamples[exampleTab] && (
-          <div className="space-y-4 rounded-xl border border-border/80 bg-card p-5 shadow-xs">
+          <div className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-xs">
             <div>
               <h3 className="text-base font-bold text-foreground sm:text-lg">
                 {workedExamples[exampleTab].title}
@@ -880,8 +880,8 @@ fastlocals[kwargs_idx] = surplus_kw_dict;`}
 
       {/* 07: INTERACTIVE PLAYGROUND & SANDBOX */}
       <section id="playground" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Zap className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Zap className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             07 / Interactive Playground: Keyword Arguments &amp; Sentinel Isolation
           </h2>
@@ -929,8 +929,8 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
 
       {/* 08: COMMON PITFALLS & ANTI-PATTERNS */}
       <section id="anti-patterns" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Bug className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Bug className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             08 / Common Pitfalls &amp; Anti-Patterns
           </h2>
@@ -940,10 +940,10 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
           {pitfalls.map((pitfall: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
+              className="space-y-3 rounded-xl border border-border bg-card p-5 shadow-xs"
             >
               <div className="flex items-start gap-2">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-ctp-yellow" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning-text" />
                 <h3 className="text-sm font-bold text-foreground">
                   {pitfall.name || pitfall.title}
                 </h3>
@@ -955,10 +955,10 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
 
               {pitfall.bad_code && (
                 <div className="space-y-1">
-                  <span className="font-mono text-[11px] font-bold text-ctp-red">
+                  <span className="font-mono text-2xs font-bold text-danger-text">
                     ❌ Anti-Pattern:
                   </span>
-                  <pre className="rounded bg-ctp-red/10 p-2.5 font-mono text-[11px] text-foreground border border-ctp-red/30 overflow-x-auto">
+                  <pre className="rounded bg-danger-subtle p-2.5 font-mono text-2xs text-foreground border border-danger-border overflow-x-auto">
                     {pitfall.bad_code}
                   </pre>
                 </div>
@@ -966,10 +966,10 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
 
               {pitfall.good_code && (
                 <div className="space-y-1">
-                  <span className="font-mono text-[11px] font-bold text-ctp-green">
+                  <span className="font-mono text-2xs font-bold text-success-text">
                     ✅ Idiomatic Solution:
                   </span>
-                  <pre className="rounded bg-ctp-green/10 p-2.5 font-mono text-[11px] text-foreground border border-ctp-green/30 overflow-x-auto">
+                  <pre className="rounded bg-success-subtle p-2.5 font-mono text-2xs text-foreground border border-success-border overflow-x-auto">
                     {pitfall.good_code}
                   </pre>
                 </div>
@@ -981,8 +981,8 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
 
       {/* 09: EDGE CASES & BOUNDARY CONDITIONS */}
       <section id="edge-cases" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <ShieldCheck className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <ShieldCheck className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             09 / Edge Cases: Empty Variadics, Non-String Kwargs &amp; Bare Asterisks
           </h2>
@@ -992,10 +992,10 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
           {edgeCases.map((ec: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
+              className="space-y-3 rounded-xl border border-border bg-card p-5 shadow-xs"
             >
               <div className="flex items-center gap-2">
-                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">
+                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary-subtle text-xs font-bold text-primary-text">
                   {idx + 1}
                 </div>
                 <h3 className="text-sm font-bold text-foreground">{ec.case}</h3>
@@ -1006,14 +1006,14 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
               </p>
 
               {ec.example && (
-                <pre className="rounded bg-bg-subtle p-3 font-mono text-[11px] text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 font-mono text-2xs text-foreground border border-border overflow-x-auto">
                   {ec.example}
                 </pre>
               )}
 
               {ec.output && (
-                <div className="rounded bg-card/60 p-2 font-mono text-[10px] text-muted-foreground border border-border/50">
-                  <span className="font-semibold text-primary">Output: </span>
+                <div className="rounded bg-card p-2 font-mono text-3xs text-muted-foreground border border-border-subtle">
+                  <span className="font-semibold text-primary-text">Output: </span>
                   {ec.output.trim()}
                 </div>
               )}
@@ -1024,8 +1024,8 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
 
       {/* 10: MEMORY & PERFORMANCE TRADE-OFFS */}
       <section id="performance" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Server className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Server className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             10 / Memory &amp; Performance Trade-Offs
           </h2>
@@ -1066,16 +1066,16 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
             return (
               <div
                 key={idx}
-                className="space-y-2 rounded-xl border border-border/80 bg-card p-4 shadow-xs"
+                className="space-y-2 rounded-xl border border-border bg-card p-4 shadow-xs"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Icon className="h-4 w-4 text-primary" />
+                    <Icon className="h-4 w-4 text-primary-text" />
                     <h3 className="font-mono text-xs font-bold text-foreground">
                       {item.title}
                     </h3>
                   </div>
-                  <span className="rounded bg-bg-subtle px-2 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
+                  <span className="rounded bg-muted px-2 py-0.5 font-mono text-3xs font-semibold text-muted-foreground">
                     {item.badge}
                   </span>
                 </div>
@@ -1090,15 +1090,15 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
 
       {/* 11: STEP-BY-STEP PROBLEM SOLVING WORKFLOW */}
       <section id="workflow" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <GitFork className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <GitFork className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             11 / Step-by-Step Problem Solving: Designing Clean Public APIs
           </h2>
         </div>
 
-        <div className="rounded-xl border border-border/80 bg-card p-5 shadow-xs">
-          <div className="flex flex-wrap gap-2 border-b border-border/70 pb-3">
+        <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
+          <div className="flex flex-wrap gap-2 border-b border-border pb-3">
             {[
               "1. Group Required First",
               "2. Apply Sentinel Defaults",
@@ -1111,7 +1111,7 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
                 className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition-all ${
                   workflowStep === idx
                     ? "bg-primary text-primary-foreground shadow-xs"
-                    : "border border-border/70 bg-bg-subtle text-muted-foreground hover:text-foreground"
+                    : "border border-border bg-muted text-muted-foreground hover:text-foreground"
                 } ${focusRing}`}
               >
                 {stepLabel}
@@ -1122,7 +1122,7 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
           <div className="pt-4 font-mono text-xs">
             {workflowStep === 0 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Step 1: Order Required Positional Arguments First
                 </span>
                 <p className="text-muted-foreground">
@@ -1132,7 +1132,7 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
                   <code className="text-foreground">query</code>) as leading
                   positional arguments.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`def fetch_resource(endpoint: str, key: str):
     pass`}
                 </pre>
@@ -1141,7 +1141,7 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
 
             {workflowStep === 1 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Step 2: Use None Sentinels for Mutable Defaults
                 </span>
                 <p className="text-muted-foreground">
@@ -1150,7 +1150,7 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
                   <code className="text-foreground">param=None</code> and
                   instantiate fresh instances inside the body.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`def fetch_resource(endpoint: str, headers: dict = None):
     if headers is None:
         headers = {}`}
@@ -1160,7 +1160,7 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
 
             {workflowStep === 2 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Step 3: Enforce Keyword-Only Delimiters for Boolean Flags
                 </span>
                 <p className="text-muted-foreground">
@@ -1170,7 +1170,7 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
                   callers are forced to write{" "}
                   <code className="text-foreground">cache=True, verify_tls=False</code>.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`def fetch_resource(endpoint: str, *, cache: bool = True, verify_tls: bool = True):
     pass`}
                 </pre>
@@ -1179,7 +1179,7 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
 
             {workflowStep === 3 && (
               <div className="space-y-2">
-                <span className="font-bold text-primary uppercase">
+                <span className="font-bold text-primary-text uppercase">
                   Step 4: Transparently Pass Forward with **kwargs
                 </span>
                 <p className="text-muted-foreground">
@@ -1188,7 +1188,7 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
                   forward unhandled options to downstream libraries without
                   brittle parameter copying.
                 </p>
-                <pre className="rounded bg-bg-subtle p-3 text-foreground border border-border/70 overflow-x-auto">
+                <pre className="rounded bg-muted p-3 text-foreground border border-border overflow-x-auto">
 {`def fetch_resource(endpoint: str, *, timeout: int = 30, **engine_kwargs):
     return session.get(endpoint, timeout=timeout, **engine_kwargs)`}
                 </pre>
@@ -1200,8 +1200,8 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
 
       {/* 12: REAL-WORLD APPLICATIONS & INDUSTRY ARCHITECTURE */}
       <section id="real-world" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Database className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Database className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             12 / Real-World Applications &amp; Production Architecture
           </h2>
@@ -1211,10 +1211,10 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
           {realWorld.map((rw: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-2 rounded-xl border border-border/80 bg-card p-4 shadow-xs"
+              className="space-y-2 rounded-xl border border-border bg-card p-4 shadow-xs"
             >
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/20 font-mono text-xs font-bold text-primary">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary-subtle font-mono text-xs font-bold text-primary-text">
                   0{idx + 1}
                 </span>
                 <h3 className="font-mono text-xs font-bold text-foreground">
@@ -1231,9 +1231,9 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
 
       {/* 13: INTERACTIVE QUIZ BOOSTER */}
       <section id="quiz-booster" className="space-y-6 pt-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-2">
           <div className="flex items-center gap-2">
-            <ListChecks className="h-5 w-5 text-primary" />
+            <ListChecks className="h-5 w-5 text-primary-text" />
             <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
               13 / Interactive Quiz Booster ({additionalQuizzes.length} Questions)
             </h2>
@@ -1241,12 +1241,12 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
           <div className="flex items-center gap-3">
             <span className="font-mono text-xs font-bold text-muted-foreground">
               Score:{" "}
-              <strong className="text-primary font-extrabold">{quizScore}</strong>{" "}
+              <strong className="text-primary-text font-extrabold">{quizScore}</strong>{" "}
               / {additionalQuizzes.length}
             </span>
             <button
               onClick={resetQuiz}
-              className={`rounded-md border border-border/80 bg-bg-subtle px-3 py-1 font-mono text-xs font-semibold text-foreground hover:bg-card ${focusRing}`}
+              className={`rounded-md border border-border bg-muted px-3 py-1 font-mono text-xs font-semibold text-foreground hover:bg-card ${focusRing}`}
             >
               Reset Quiz
             </button>
@@ -1262,20 +1262,20 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
             return (
               <div
                 key={quizItem.id || qIdx}
-                className="space-y-3 rounded-xl border border-border/80 bg-card p-4 shadow-xs sm:p-5"
+                className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-xs sm:p-5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1">
-                    <span className="font-mono text-xs font-bold text-primary">
+                    <span className="font-mono text-xs font-bold text-primary-text">
                       Question {qIdx + 1} of {additionalQuizzes.length}
                     </span>
                     <div
-                      className="text-sm font-semibold text-foreground [&_pre]:mt-1.5 [&_pre]:rounded [&_pre]:bg-bg-subtle [&_pre]:p-2.5 [&_pre]:font-mono [&_pre]:text-xs [&_pre]:border [&_pre]:border-border/70"
+                      className="text-sm font-semibold text-foreground [&_pre]:mt-1.5 [&_pre]:rounded [&_pre]:bg-muted [&_pre]:p-2.5 [&_pre]:font-mono [&_pre]:text-xs [&_pre]:border [&_pre]:border-border"
                       dangerouslySetInnerHTML={{ __html: quizItem.q }}
                     />
                   </div>
                   {quizItem.difficulty && (
-                    <span className="rounded bg-bg-subtle px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+                    <span className="rounded bg-muted px-2 py-0.5 font-mono text-3xs text-muted-foreground">
                       {quizItem.difficulty}
                     </span>
                   )}
@@ -1284,16 +1284,16 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
                 <div className="grid gap-2 pt-1 sm:grid-cols-2">
                   {quizItem.options.map((opt: string, optIdx: number) => {
                     let optStyle =
-                      "border-border/70 bg-bg-subtle/50 text-foreground hover:bg-bg-subtle";
+                      "border-border bg-muted text-foreground hover:bg-muted";
                     if (isAnswered) {
                       if (optIdx === quizItem.answer) {
                         optStyle =
-                          "border-ctp-green bg-ctp-green/10 text-ctp-green font-semibold";
+                          "border-success bg-success-subtle text-success-text font-semibold";
                       } else if (optIdx === userChoice) {
                         optStyle =
-                          "border-ctp-red bg-ctp-red/10 text-ctp-red font-semibold";
+                          "border-danger bg-danger-subtle text-danger-text font-semibold";
                       } else {
-                        optStyle = "opacity-40 border-border/50";
+                        optStyle = "opacity-40 border-border-subtle";
                       }
                     }
 
@@ -1306,12 +1306,12 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
                       >
                         <span>{opt}</span>
                         {isAnswered && optIdx === quizItem.answer && (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-ctp-green" />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-success-text" />
                         )}
                         {isAnswered &&
                           optIdx === userChoice &&
                           optIdx !== quizItem.answer && (
-                            <AlertTriangle className="h-4 w-4 shrink-0 text-ctp-red" />
+                            <AlertTriangle className="h-4 w-4 shrink-0 text-danger-text" />
                           )}
                       </button>
                     );
@@ -1322,8 +1322,8 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
                   <div
                     className={`mt-2 rounded-lg p-3 text-xs leading-relaxed border ${
                       isCorrect
-                        ? "border-ctp-green/30 bg-ctp-green/10 text-ctp-green"
-                        : "border-ctp-yellow/30 bg-ctp-yellow/10 text-ctp-yellow"
+                        ? "border-success-border bg-success-subtle text-success-text"
+                        : "border-warning-border bg-warning-subtle text-warning-text"
                     }`}
                   >
                     <strong>{isCorrect ? "Correct!" : "Explanation:"}</strong>{" "}
@@ -1338,8 +1338,8 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
 
       {/* 14: GUIDED PRACTICE LABS */}
       <section id="guided-exercises" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Sparkles className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Sparkles className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             14 / Guided Practice Labs &amp; Test Suites
           </h2>
@@ -1351,18 +1351,18 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
             return (
               <div
                 key={exercise.id || idx}
-                className="space-y-4 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
+                className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-xs"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/20 font-mono text-xs font-bold text-primary">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary-subtle font-mono text-xs font-bold text-primary-text">
                       Lab {idx + 1}
                     </span>
                     <h3 className="font-bold text-foreground">
                       {exercise.title}
                     </h3>
                   </div>
-                  <span className="rounded bg-bg-subtle px-2.5 py-0.5 font-mono text-xs font-semibold text-muted-foreground">
+                  <span className="rounded bg-muted px-2.5 py-0.5 font-mono text-xs font-semibold text-muted-foreground">
                     {exercise.difficulty || "Practice"}
                   </span>
                 </div>
@@ -1372,8 +1372,8 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
                 </p>
 
                 {exercise.hint && (
-                  <div className="flex items-start gap-2 rounded-lg bg-bg-subtle/80 p-3 text-xs text-muted-foreground border border-border/70">
-                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-ctp-yellow" />
+                  <div className="flex items-start gap-2 rounded-lg bg-muted p-3 text-xs text-muted-foreground border border-border">
+                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-warning-text" />
                     <span>
                       <strong>Hint: </strong>
                       {exercise.hint}
@@ -1388,7 +1388,7 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
                     </span>
                     <button
                       onClick={() => toggleSolution(idx)}
-                      className={`flex items-center gap-1.5 rounded-md border border-border/80 bg-bg-subtle px-3 py-1 font-mono text-xs font-semibold text-foreground hover:bg-card ${focusRing}`}
+                      className={`flex items-center gap-1.5 rounded-md border border-border bg-muted px-3 py-1 font-mono text-xs font-semibold text-foreground hover:bg-card ${focusRing}`}
                     >
                       {isRevealed ? (
                         <>
@@ -1422,10 +1422,10 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
 
                 {exercise.tests && (
                   <div className="space-y-1">
-                    <span className="font-mono text-[11px] font-bold text-muted-foreground">
+                    <span className="font-mono text-2xs font-bold text-muted-foreground">
                       Verification Test Assertions:
                     </span>
-                    <pre className="rounded bg-bg-subtle p-2.5 font-mono text-[11px] text-foreground border border-border/70 overflow-x-auto">
+                    <pre className="rounded bg-muted p-2.5 font-mono text-2xs text-foreground border border-border overflow-x-auto">
                       {exercise.tests}
                     </pre>
                   </div>
@@ -1438,8 +1438,8 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
 
       {/* 15: DEBUGGING SCENARIOS */}
       <section id="debugging-lab" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <Bug className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Bug className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             15 / Debugging Scenarios: Production Post-Mortems
           </h2>
@@ -1449,10 +1449,10 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
           {debugScenarios.map((scenario: any, idx: number) => (
             <div
               key={idx}
-              className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
+              className="space-y-3 rounded-xl border border-border bg-card p-5 shadow-xs"
             >
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-ctp-red/20 font-mono text-xs font-bold text-ctp-red">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-danger-subtle font-mono text-xs font-bold text-danger-text">
                   Case 0{idx + 1}
                 </span>
                 <h3 className="font-mono text-xs font-bold text-foreground">
@@ -1461,17 +1461,17 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-ctp-red">Symptom:</span>
+                <span className="font-bold text-danger-text">Symptom:</span>
                 <p className="text-muted-foreground">{scenario.symptom}</p>
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-ctp-yellow">Root Cause:</span>
+                <span className="font-bold text-warning-text">Root Cause:</span>
                 <p className="text-muted-foreground">{scenario.cause}</p>
               </div>
 
               <div className="space-y-1 text-xs">
-                <span className="font-bold text-ctp-green">Resolution:</span>
+                <span className="font-bold text-success-text">Resolution:</span>
                 <p className="text-muted-foreground">{scenario.resolution}</p>
               </div>
             </div>
@@ -1481,22 +1481,22 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
 
       {/* 16: BEST PRACTICES, KEY TAKEAWAYS, CHEATSHEET & FAQ */}
       <section id="takeaways-cheatsheet" className="space-y-6 pt-4">
-        <div className="flex items-center gap-2 border-b border-border/80 pb-2">
-          <ListChecks className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <ListChecks className="h-5 w-5 text-primary-text" />
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             16 / Best Practices, Key Takeaways &amp; Quick Cheatsheet
           </h2>
         </div>
 
         {/* Best Practices Checklist */}
-        <div className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-primary">
+        <div className="space-y-3 rounded-xl border border-border bg-card p-5 shadow-xs">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-primary-text">
             Engineering Best Practices
           </h3>
           <div className="grid gap-2 sm:grid-cols-2">
             {bestPractices.map((bp: string, idx: number) => (
               <div key={idx} className="flex items-start gap-2 text-xs">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ctp-green" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success-text" />
                 <span className="text-muted-foreground">{bp}</span>
               </div>
             ))}
@@ -1504,15 +1504,15 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
         </div>
 
         {/* Key Takeaways */}
-        <div className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-primary">
+        <div className="space-y-3 rounded-xl border border-border bg-card p-5 shadow-xs">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-primary-text">
             Core Mental Pillars
           </h3>
           <div className="grid gap-2 sm:grid-cols-2">
             {keyTakeaways.map((kt: string, idx: number) => (
               <div
                 key={idx}
-                className="rounded-lg border border-border/70 bg-bg-subtle/50 p-3 text-xs text-muted-foreground"
+                className="rounded-lg border border-border bg-muted p-3 text-xs text-muted-foreground"
               >
                 <span className="font-bold text-foreground">Pillar {idx + 1}: </span>
                 {kt}
@@ -1551,12 +1551,12 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
             ].map((card, idx) => (
               <div
                 key={idx}
-                className="space-y-1 rounded-lg border border-border/80 bg-card p-3 shadow-2xs"
+                className="space-y-1 rounded-lg border border-border bg-card p-3 shadow-2xs"
               >
-                <span className="font-mono text-xs font-bold text-primary">
+                <span className="font-mono text-xs font-bold text-primary-text">
                   {card.name}
                 </span>
-                <code className="block font-mono text-[10px] text-muted-foreground">
+                <code className="block font-mono text-3xs text-muted-foreground">
                   {card.syntax}
                 </code>
                 <p className="text-xs text-muted-foreground">{card.desc}</p>
@@ -1568,10 +1568,10 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
         {/* FAQ Accordion */}
         <div className="space-y-3 pt-4">
           <h3 className="text-sm font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-            <HelpCircle className="h-4 w-4 text-primary" />
+            <HelpCircle className="h-4 w-4 text-primary-text" />
             Frequently Asked Questions
           </h3>
-          <div className="divide-y divide-border/60 rounded-xl border border-border/80 bg-card shadow-xs">
+          <div className="divide-y divide-border-subtle rounded-xl border border-border bg-card shadow-xs">
             {[
               {
                 q: "Why does Python disallow positional arguments after keyword arguments?",
@@ -1615,17 +1615,17 @@ Notification payload: {'to': 'alice@py.io', 'body': 'Server down', 'priority': '
       </section>
 
       {/* FOOTER NAVIGATION */}
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border/80 pt-6">
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
         <Link
           href="/lesson/functions"
-          className={`inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-card px-4 py-2 font-mono text-xs font-semibold text-foreground hover:bg-bg-subtle ${focusRing}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-4 py-2 font-mono text-xs font-semibold text-foreground hover:bg-muted ${focusRing}`}
         >
           <ChevronLeft className="h-4 w-4" />
           <span>Previous: Functions &amp; Modular Code</span>
         </Link>
         <Link
           href="/lesson/variable-arguments"
-          className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary/90 ${focusRing}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground hover:bg-primary ${focusRing}`}
         >
           <span>Next: Variadic Arguments (*args &amp; **kwargs)</span>
           <ArrowRight className="h-4 w-4" />

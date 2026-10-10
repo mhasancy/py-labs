@@ -206,7 +206,7 @@ export function LessonClient({
   return (
     <>
       {note ? (
-        <p className="mt-4 rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-sm">
+        <p className="mt-4 rounded-lg border border-warning-border bg-warning-subtle px-3 py-2 text-sm">
           {note}
           {!signedIn ? (
             <>
@@ -236,7 +236,7 @@ export function LessonClient({
               href={`/practice/${moduleId}`}
               variant="outline"
               size="sm"
-              className="border-primary/40 bg-primary/5 text-primary hover:bg-primary/10"
+              className="border-primary-border bg-primary-subtle text-primary-text hover:bg-primary-subtle"
             >
               <Code2 size={15} /> More coding practice
             </ButtonLink>
@@ -245,11 +245,11 @@ export function LessonClient({
       ) : null}
 
       <section className="my-8 scroll-mt-20" id="quiz" aria-label="Lesson practice quiz">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary-text">
           Practice quiz
         </p>
         <h2 className="mt-2 text-xl font-semibold">Check yourself</h2>
-        <p className="mt-1 text-sm text-muted-fg">
+        <p className="mt-1 text-sm text-muted-foreground">
           {questions.length} questions with explanations after submission, so you can
           correct course as you go.
         </p>
@@ -271,8 +271,8 @@ export function LessonClient({
       <div
         className={`mt-8 rounded-xl border p-4 transition-colors sm:p-5 ${
           done
-            ? "border-good/35 bg-good/5"
-            : "border-border bg-bg-subtle/30"
+            ? "border-success-border bg-success-subtle"
+            : "border-border bg-muted"
         }`}
         data-testid="lesson-completion-panel"
         aria-live="polite"
@@ -280,15 +280,15 @@ export function LessonClient({
         {!done && signedIn && !timerOff && (
           <div className="mb-4">
             <XpTimerBanner isPaused={isPaused} reason={pauseReason} />
-            <div className="mt-3 rounded-lg border border-border/80 bg-bg-subtle/50 p-3 text-xs">
+            <div className="mt-3 rounded-lg border border-border bg-muted p-3 text-xs">
               <div className="flex items-center justify-between font-medium">
                 <span>Active study timer (required to complete)</span>
-                <span className="tabular-nums font-semibold text-primary">
+                <span className="tabular-nums font-semibold text-primary-text">
                   {formattedActive} / {formattedRequired}
                 </span>
               </div>
               <Progress value={progressPercent} label="Lesson study timer" className="mt-2" />
-              <p className="mt-1.5 text-2xs text-muted-fg">
+              <p className="mt-1.5 text-2xs text-muted-foreground">
                 Timer pauses if inactive, multiple tabs are open, or 2+ devices are active. Resets on reload.
               </p>
             </div>
@@ -299,9 +299,9 @@ export function LessonClient({
           <div>
             <div className="flex items-center gap-2">
               {done ? (
-                <CircleCheck size={18} className="text-good" />
+                <CircleCheck size={18} className="text-success-text" />
               ) : (
-                <Circle size={18} className="text-muted-fg" />
+                <Circle size={18} className="text-muted-foreground" />
               )}
               <h2 className="text-base font-semibold">
                 {done ? "Lesson complete" : "Lesson incomplete"}
@@ -310,7 +310,7 @@ export function LessonClient({
                 {done ? "Completed" : "Not completed"}
               </Badge>
             </div>
-            <p className="mt-1 text-sm text-muted-fg">
+            <p className="mt-1 text-sm text-muted-foreground">
               {done
                 ? `Saved to your progress.${timerOff ? "" : ` You earned ${lessonXp} XP for this lesson.`}`
                 : signedIn
@@ -349,7 +349,7 @@ export function LessonClient({
         </div>
 
         <div className="mt-4">
-          <div className="mb-1.5 flex items-center justify-between text-xs text-muted-fg">
+          <div className="mb-1.5 flex items-center justify-between text-xs text-muted-foreground">
             <span>Module lesson progress</span>
             <span className="tabular-nums">
               {moduleCompleted}/{moduleLessonIds.length} complete
@@ -366,7 +366,7 @@ export function LessonClient({
             href={`/cheatsheet/${moduleId}`}
             variant="outline"
             size="sm"
-            className="mt-3 border-primary/40 bg-primary/5 text-primary hover:bg-primary/10"
+            className="mt-3 border-primary-border bg-primary-subtle text-primary-text hover:bg-primary-subtle"
           >
             <ScrollText size={16} /> Module cheat sheet
           </ButtonLink>

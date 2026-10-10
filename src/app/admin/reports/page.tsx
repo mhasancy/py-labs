@@ -26,11 +26,11 @@ export default async function FileReportsPage() {
     return (
       <div className="mx-auto max-w-xl">
         <Card className="p-6 text-center">
-          <ShieldAlert size={30} className="mx-auto text-warn" />
+          <ShieldAlert size={30} className="mx-auto text-warning-text" />
           <h1 className="mt-4 text-2xl font-semibold">
             You need an admin account
           </h1>
-          <p className="mt-2 text-sm text-muted-fg">
+          <p className="mt-2 text-sm text-muted-foreground">
             This console is only available to administrators.
           </p>
         </Card>
@@ -90,7 +90,7 @@ export default async function FileReportsPage() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="truncate text-base font-semibold text-fg">
+                    <h2 className="truncate text-base font-semibold text-foreground">
                       {report.fileName}
                     </h2>
                     <Badge>{report.fileKind}</Badge>
@@ -103,7 +103,7 @@ export default async function FileReportsPage() {
                       <Badge tone="bad">Quarantined</Badge>
                     ) : null}
                   </div>
-                  <p className="mt-1 text-xs text-muted-fg">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     File #{report.fileId} · {formatBytes(report.fileSize)}
                   </p>
                 </div>
@@ -115,8 +115,8 @@ export default async function FileReportsPage() {
 
               <div className="grid gap-3 border-t border-border pt-3 text-xs sm:grid-cols-3">
                 <div className="min-w-0">
-                  <span className="text-muted-fg">Owner</span>
-                  <p className="mt-0.5 truncate font-medium text-fg">
+                  <span className="text-muted-foreground">Owner</span>
+                  <p className="mt-0.5 truncate font-medium text-foreground">
                     {report.ownerName}
                   </p>
                   <UserHandle
@@ -126,26 +126,26 @@ export default async function FileReportsPage() {
                   />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-muted-fg">Reported by</span>
-                  <p className="mt-0.5 truncate font-medium text-fg">
+                  <span className="text-muted-foreground">Reported by</span>
+                  <p className="mt-0.5 truncate font-medium text-foreground">
                     {report.reporterName ?? "Unknown reporter"}
                   </p>
                   <UserHandle username={report.reporterUsername} size="xs" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-muted-fg">Reported</span>
-                  <p className="mt-0.5 font-medium tabular-nums text-fg">
+                  <span className="text-muted-foreground">Reported</span>
+                  <p className="mt-0.5 font-medium tabular-nums text-foreground">
                     {formatDateOnly(report.createdAt)}
                   </p>
                   {report.resolvedAt ? (
-                    <p className="text-muted-fg">
+                    <p className="text-muted-foreground">
                       Reviewed {formatDateOnly(report.resolvedAt)}
                     </p>
                   ) : null}
                 </div>
               </div>
 
-              <blockquote className="rounded-lg border border-border/70 bg-bg-subtle/40 p-3 text-sm leading-relaxed text-fg">
+              <blockquote className="rounded-lg border border-border bg-muted p-3 text-sm leading-relaxed text-foreground">
                 {report.reason}
               </blockquote>
             </Card>

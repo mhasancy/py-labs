@@ -68,7 +68,7 @@ export function ProfileNameForm({
         hint="Usernames are permanent and cannot be changed."
       >
         <p
-          className="flex h-10 items-center rounded-lg border border-border bg-bg-subtle/60 px-3 dark:bg-input-bg"
+          className="flex h-10 items-center rounded-lg border border-border bg-muted px-3"
           data-testid="text-profile-username"
         >
           <UserHandle username={username} size="sm" />
@@ -106,41 +106,41 @@ export function ProfileNameForm({
         </div>
         {nameValidation.isForbidden ? (
           <div
-            className="mt-2 rounded-lg border border-bad/40 bg-bad/10 p-3 text-xs text-bad space-y-2"
+            className="mt-2 rounded-lg border border-danger-border bg-danger-subtle p-3 text-xs text-danger-text space-y-2"
             data-testid="alert-forbidden-name"
           >
-            <div className="flex items-start gap-2 font-semibold text-bad">
+            <div className="flex items-start gap-2 font-semibold text-danger-text">
               <AlertCircle size={15} className="shrink-0 mt-0.5" />
               <span>Not a valid personal name</span>
             </div>
-            <p className="text-bad/90 leading-relaxed font-medium">
+            <p className="text-danger-text leading-relaxed font-medium">
               {nameValidation.reason}
             </p>
-            <p className="text-muted-fg leading-relaxed">
+            <p className="text-muted-foreground leading-relaxed">
               Names cannot be English dictionary words, Japanese cartoon/anime characters, animals, birds, places, programming keywords, numbers, or keyboard patterns. Words with prepended or appended letters (e.g. FrustratedFI) are also forbidden. Please enter your real personal first and last name.
             </p>
           </div>
         ) : isMeaningful ? (
-          <p className="mt-1.5 flex items-center gap-1.5 text-xs text-good font-medium">
+          <p className="mt-1.5 flex items-center gap-1.5 text-xs text-success-text font-medium">
             <Sparkles size={13} /> Meaningful first &amp; last name (+20 XP award on first set)
           </p>
         ) : fullName.length >= 4 ? (
-          <div className="mt-2 rounded-lg border border-warn/40 bg-warn/10 p-3 text-xs text-fg space-y-2">
-            <div className="flex items-start gap-2 font-semibold text-warn">
+          <div className="mt-2 rounded-lg border border-warning-border bg-warning-subtle p-3 text-xs text-foreground space-y-2">
+            <div className="flex items-start gap-2 font-semibold text-warning-text">
               <AlertTriangle size={15} className="shrink-0 mt-0.5" />
               <span>Non-meaningful name penalty warning</span>
             </div>
-            <p className="text-muted-fg leading-relaxed">
+            <p className="text-muted-foreground leading-relaxed">
               Meaningful names require a realistic first and last name (e.g. &quot;Ada Lovelace&quot;).
               Saving a non-meaningful or single-word handle will deduct <strong>20 XP immediately</strong>,
               plus an ongoing <strong>-5 XP per day</strong> penalty until a meaningful name is set.
             </p>
-            <label className="flex items-center gap-2 font-medium cursor-pointer pt-1 text-fg">
+            <label className="flex items-center gap-2 font-medium cursor-pointer pt-1 text-foreground">
               <input
                 type="checkbox"
                 checked={confirmedPenalty}
                 onChange={(e) => setConfirmedPenalty(e.target.checked)}
-                className="rounded border-border text-primary focus:ring-primary/20"
+                className="rounded border-border text-primary-text focus:ring-primary-border"
                 data-testid="checkbox-confirm-penalty"
               />
               <span>I understand and accept the 20 XP deduction and -5 XP/day penalty</span>
@@ -170,8 +170,8 @@ export function ProfileNameForm({
           role={state.ok ? "status" : "alert"}
           className={
             state.ok
-              ? "rounded-lg border border-good/30 bg-good/10 px-3 py-2 text-sm font-medium text-good"
-              : "rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-sm font-medium text-bad"
+              ? "rounded-lg border border-success-border bg-success-subtle px-3 py-2 text-sm font-medium text-success-text"
+              : "rounded-lg border border-danger-border bg-danger-subtle px-3 py-2 text-sm font-medium text-danger-text"
           }
           data-testid="text-profile-status"
         >

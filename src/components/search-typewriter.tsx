@@ -70,7 +70,7 @@ export function SearchTypewriter() {
       <div className="relative flex items-center">
         <Search
           size={14}
-          className="pointer-events-none absolute left-2.5 text-muted-fg/80 transition-colors"
+          className="pointer-events-none absolute left-2.5 text-muted-foreground transition-colors"
         />
         <input
           ref={inputRef}
@@ -86,14 +86,14 @@ export function SearchTypewriter() {
           className={cn(
             inputClass,
             "h-8.5 w-36 pl-8 pr-8 text-base md:text-xs rounded-xl lg:w-40 xl:w-48 2xl:w-56",
-            "bg-bg-subtle/70 border-border/70 placeholder:text-muted-fg/75",
+            "bg-muted border-border placeholder:text-muted-foreground",
             "",
-            "focus:bg-card focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all shadow-xs",
+            "focus:bg-card focus:border-primary focus:ring-2 focus:ring-primary-border transition-all shadow-xs",
           )}
           data-testid="input-search"
         />
         <kbd
-          className="pointer-events-none absolute right-2.5 hidden xl:inline-flex items-center px-1.5 py-0.5 text-3xs font-mono font-medium text-muted-fg/80 bg-code-bg rounded border border-border/80"
+          className="pointer-events-none absolute right-2.5 hidden xl:inline-flex items-center px-1.5 py-0.5 text-3xs font-mono font-medium text-muted-foreground bg-muted rounded border border-border"
           aria-hidden="true"
         >
           /

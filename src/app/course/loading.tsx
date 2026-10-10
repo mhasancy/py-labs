@@ -38,7 +38,7 @@ export default function CourseLoading() {
             className="rounded-xl border border-border bg-card overflow-hidden flex flex-col justify-between"
           >
             {/* Module Card Header */}
-            <div className="border-b border-border p-5 sm:p-6 bg-gradient-to-r from-card to-bg-subtle/30 space-y-3">
+            <div className="border-b border-border p-5 sm:p-6 bg-gradient-to-r from-card to-muted space-y-3">
               <div className="flex items-start gap-3">
                 <Skeleton className="h-11 w-11 rounded-xl shrink-0" />
                 <div className="flex-1 space-y-2">
@@ -55,7 +55,7 @@ export default function CourseLoading() {
             {/* Module Lessons List Skeleton */}
             <div className="p-5 sm:p-6 space-y-2.5 flex-1">
               {Array.from({ length: 4 }, (_, j) => (
-                <div key={j} className="flex items-center justify-between py-1.5 border-b border-border/40 last:border-0">
+                <div key={j} className="flex items-center justify-between py-1.5 border-b border-border-subtle last:border-0">
                   <div className="flex items-center gap-2.5">
                     <Skeleton className="h-4 w-4 rounded-full" />
                     <Skeleton className="h-4 w-48" />
@@ -66,7 +66,7 @@ export default function CourseLoading() {
             </div>
 
             {/* Module Card Footer */}
-            <div className="border-t border-border p-4 bg-bg-subtle/40 flex items-center justify-between">
+            <div className="border-t border-border p-4 bg-muted flex items-center justify-between">
               <Skeleton className="h-4 w-28" />
               <Skeleton className="h-8 w-24 rounded-md" />
             </div>

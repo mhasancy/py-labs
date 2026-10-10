@@ -47,7 +47,7 @@ export default function ReviewLoading() {
           {Array.from({ length: 4 }, (_, i) => (
             <div
               key={i}
-              className="rounded-lg border border-border/80 p-4 flex items-center gap-3"
+              className="rounded-lg border border-border p-4 flex items-center gap-3"
             >
               <Skeleton className="h-5 w-5 rounded-full shrink-0" />
               <Skeleton className="h-4 w-full max-w-md" />
@@ -56,7 +56,7 @@ export default function ReviewLoading() {
         </div>
 
         {/* Action Buttons */}
-        <div className="pt-4 flex items-center justify-between border-t border-border/60">
+        <div className="pt-4 flex items-center justify-between border-t border-border-subtle">
           <Skeleton className="h-9 w-24 rounded-lg" />
           <Skeleton className="h-9 w-32 rounded-lg" />
         </div>

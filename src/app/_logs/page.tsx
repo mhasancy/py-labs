@@ -24,11 +24,11 @@ export default function LogsPage() {
       <div className="flex items-center justify-between">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-fg transition-colors hover:text-fg"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft size={14} /> Back to course
         </Link>
-        <span className="flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+        <span className="flex items-center gap-1.5 rounded-full border border-primary-border bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary-text">
           <Layers size={13} /> Current: {APP_VERSION}
         </span>
       </div>
@@ -51,15 +51,15 @@ export default function LogsPage() {
               <Card
                 className={`overflow-hidden border p-6 transition-all sm:p-7 ${
                   isLatest
-                    ? "border-primary/40 bg-card/90 shadow-lg shadow-primary/5"
-                    : "border-border/80 bg-card/60"
+                    ? "border-primary-border bg-card shadow-lg shadow-primary-border"
+                    : "border-border bg-card"
                 }`}
               >
                 {/* Header row */}
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/80 pb-4">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <h2 className="text-2xl font-bold tracking-tight text-fg">
+                      <h2 className="text-2xl font-bold tracking-tight text-foreground">
                         {entry.version}
                       </h2>
                       <Badge
@@ -74,24 +74,24 @@ export default function LogsPage() {
                         {entry.type.toUpperCase()}
                       </Badge>
                       {isLatest ? (
-                        <span className="flex items-center gap-1 rounded-full border border-good/30 bg-good/10 px-2.5 py-0.5 text-xs font-medium text-good">
+                        <span className="flex items-center gap-1 rounded-full border border-success-border bg-success-subtle px-2.5 py-0.5 text-xs font-medium text-success-text">
                           Latest Release
                         </span>
                       ) : null}
                     </div>
-                    <p className="text-base font-semibold text-primary/95">
+                    <p className="text-base font-semibold text-primary-text">
                       {entry.title}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-1.5 text-xs text-muted-fg">
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Calendar size={13} />
                     <ClientDate stamp={entry.date} showTime={false} fallback={entry.releaseDate} />
                   </div>
                 </div>
 
                 {/* Summary */}
-                <p className="pt-2 text-sm leading-relaxed text-muted-fg sm:text-base">
+                <p className="pt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
                   {entry.summary}
                 </p>
 
@@ -99,14 +99,14 @@ export default function LogsPage() {
                 <div className="grid gap-5 pt-3 sm:grid-cols-1 md:grid-cols-2">
                   {/* Features */}
                   {entry.features && entry.features.length ? (
-                    <div className="space-y-2.5 rounded-xl border border-primary/20 bg-primary/5 p-4">
-                      <h3 className="flex items-center gap-1.5 text-sm font-semibold text-primary">
+                    <div className="space-y-2.5 rounded-xl border border-primary-border bg-primary-subtle p-4">
+                      <h3 className="flex items-center gap-1.5 text-sm font-semibold text-primary-text">
                         <Sparkles size={15} /> New Features & Capabilities
                       </h3>
-                      <ul className="space-y-2 text-xs leading-relaxed text-fg sm:text-sm">
+                      <ul className="space-y-2 text-xs leading-relaxed text-foreground sm:text-sm">
                         {entry.features.map((feat, i) => (
                           <li key={i} className="flex items-start gap-2">
-                            <span className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary/20 text-3xs font-bold text-primary">
+                            <span className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-3xs font-bold text-primary-text">
                               ✓
                             </span>
                             <span>{feat}</span>
@@ -119,14 +119,14 @@ export default function LogsPage() {
                   {/* Improvements & Fixes */}
                   <div className="space-y-4">
                     {entry.improvements && entry.improvements.length ? (
-                      <div className="space-y-2 rounded-xl border border-good/20 bg-good/5 p-4">
-                        <h3 className="flex items-center gap-1.5 text-sm font-semibold text-good">
+                      <div className="space-y-2 rounded-xl border border-success-border bg-success-subtle p-4">
+                        <h3 className="flex items-center gap-1.5 text-sm font-semibold text-success-text">
                           <CheckCircle2 size={15} /> Improvements
                         </h3>
-                        <ul className="space-y-1.5 text-xs text-fg sm:text-sm">
+                        <ul className="space-y-1.5 text-xs text-foreground sm:text-sm">
                           {entry.improvements.map((imp, i) => (
                             <li key={i} className="flex items-start gap-2">
-                              <span className="mt-1 text-good">•</span>
+                              <span className="mt-1 text-success-text">•</span>
                               <span>{imp}</span>
                             </li>
                           ))}
@@ -135,14 +135,14 @@ export default function LogsPage() {
                     ) : null}
 
                     {entry.fixes && entry.fixes.length ? (
-                      <div className="space-y-2 rounded-xl border border-warn/20 bg-warn/5 p-4">
-                        <h3 className="flex items-center gap-1.5 text-sm font-semibold text-warn">
+                      <div className="space-y-2 rounded-xl border border-warning-border bg-warning-subtle p-4">
+                        <h3 className="flex items-center gap-1.5 text-sm font-semibold text-warning-text">
                           <Bug size={15} /> Bug Fixes
                         </h3>
-                        <ul className="space-y-1.5 text-xs text-fg sm:text-sm">
+                        <ul className="space-y-1.5 text-xs text-foreground sm:text-sm">
                           {entry.fixes.map((fix, i) => (
                             <li key={i} className="flex items-start gap-2">
-                              <span className="mt-1 text-warn">•</span>
+                              <span className="mt-1 text-warning-text">•</span>
                               <span>{fix}</span>
                             </li>
                           ))}
@@ -157,10 +157,10 @@ export default function LogsPage() {
         })}
       </div>
 
-      <div className="rounded-2xl border border-border/80 bg-card/60 p-6 text-center">
-        <BellRing size={28} className="mx-auto text-primary" />
+      <div className="rounded-2xl border border-border bg-card p-6 text-center">
+        <BellRing size={28} className="mx-auto text-primary-text" />
         <h3 className="mt-3 text-base font-semibold">Stay in the loop</h3>
-        <p className="mt-1 text-xs text-muted-fg sm:text-sm">
+        <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
           Major feature releases and improvements are sent directly to your notification center.
         </p>
       </div>

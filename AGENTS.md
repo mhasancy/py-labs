@@ -95,10 +95,10 @@ This is the operating manual for the hardened source release. The implementation
 
 ## UI and design tokens
 
-- Read docs/DESIGN_SYSTEM.md ("Rules for agents") before changing any UI. It says which colour role, palette slot, spacing step, radius and text size to use where.
-- Never write a colour value or a Tailwind default-palette class (bg-slate-100, text-emerald-600, bg-white) in a component. Use role utilities (bg-card, text-muted-fg, text-good) first, ctp-* palette slots for decorative lesson hues, and opacity for tints. No dark: colour pairs. tests/theme-tokens.test.ts fails the build otherwise.
-- Colour values exist only as --ctp-* and --syn-* tokens in src/app/globals.css. A new colour is a new slot in both :root and .dark and needs owner approval; do not edit slot values to restyle one screen.
-- Spacing, radius and type use the documented scales; no arbitrary values such as p-[13px] or text-[11px].
+- Read docs/DESIGN_SYSTEM.md ("Rules for agents") before changing any UI. It lists the only colour tokens that exist and says which family, step, text size, spacing, radius and shadow to use where.
+- Colour: choose the family by meaning (primary, success, warning, danger, highlight, info), then the step by job (bg-X solid, text-X-foreground on it, text-X-text coloured text, bg-X-subtle tint, border-X-border). Neutrals are background, muted, card, popover, border, border-subtle, foreground, muted-foreground. Code text uses text-syn-*.
+- Never write a colour value, a Tailwind default-palette class (bg-slate-100, text-emerald-600, bg-white), an opacity modifier on a colour token (bg-primary/10; bg-scrim is the one exception), a dark: colour class, or a pixel text size (text-[11px]). tests/theme-tokens.test.ts fails on each.
+- Colour values exist only in src/app/globals.css. A new colour or a new strength is a new named token in both :root and .dark and needs owner approval; do not edit token values to restyle one screen.
 
 ## Branches
 

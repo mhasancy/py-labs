@@ -28,13 +28,13 @@ const toastVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-border/80 bg-card/95 text-fg",
+        default: "border-border bg-card text-foreground",
         destructive:
-          "destructive group border-destructive/30 bg-destructive/10 text-destructive dark:border-destructive/40",
+          "destructive group border-danger-border bg-danger-subtle text-danger-text",
         success:
-          "border-good/30 bg-good/10 text-good dark:border-good/40",
+          "border-success-border bg-success-subtle text-success-text",
         xp:
-          "border-primary/30 bg-card/95 text-fg shadow-primary/10",
+          "border-primary-border bg-card text-foreground shadow-primary-border",
       },
     },
     defaultVariants: {
@@ -65,7 +65,7 @@ const ToastAction = React.forwardRef<
   <ToastPrimitive.Action
     ref={ref}
     className={cn(
-      "inline-flex h-8 shrink-0 items-center justify-center rounded-md border bg-transparent px-3 text-xs font-medium transition-colors hover:bg-secondary focus:outline-none focus:ring-1 focus:ring-ring disabled:pointer-events-none disabled:opacity-50 group-[.destructive]:border-muted/40 group-[.destructive]:hover:border-destructive/30 group-[.destructive]:hover:bg-destructive group-[.destructive]:hover:text-destructive-foreground group-[.destructive]:focus:ring-destructive",
+      "inline-flex h-8 shrink-0 items-center justify-center rounded-md border bg-transparent px-3 text-xs font-medium transition-colors hover:bg-secondary focus:outline-none focus:ring-1 focus:ring-ring disabled:pointer-events-none disabled:opacity-50 group-[.destructive]:border-muted group-[.destructive]:hover:border-danger-border group-[.destructive]:hover:bg-danger group-[.destructive]:hover:text-destructive-foreground group-[.destructive]:focus:ring-danger",
       className
     )}
     {...props}
@@ -80,7 +80,7 @@ const ToastClose = React.forwardRef<
   <ToastPrimitive.Close
     ref={ref}
     className={cn(
-      "absolute right-1.5 top-1.5 rounded-md p-1 text-fg/50 opacity-0 transition-opacity hover:text-fg focus:opacity-100 focus:outline-none focus:ring-1 group-hover:opacity-100",
+      "absolute right-1.5 top-1.5 rounded-md p-1 text-foreground opacity-0 transition-opacity hover:text-foreground focus:opacity-100 focus:outline-none focus:ring-1 group-hover:opacity-100",
       className
     )}
     toast-close=""

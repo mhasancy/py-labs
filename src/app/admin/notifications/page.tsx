@@ -29,9 +29,9 @@ export default async function AdminNotificationsPage() {
     return (
       <div className="mx-auto max-w-xl">
         <Card className="p-6 text-center">
-          <ShieldAlert size={30} className="mx-auto text-warn" />
+          <ShieldAlert size={30} className="mx-auto text-warning-text" />
           <h1 className="mt-4 text-2xl font-semibold">You need an admin account</h1>
-          <p className="mt-2 text-sm text-muted-fg">
+          <p className="mt-2 text-sm text-muted-foreground">
             This console is only available to administrators.
           </p>
         </Card>
@@ -69,8 +69,8 @@ export default async function AdminNotificationsPage() {
         <Card className="p-5 sm:p-6">
           <div className="flex items-center justify-between border-b border-border pb-3">
             <div className="flex items-center gap-2">
-              <BellRing size={17} className="text-primary" />
-              <h3 className="text-base font-semibold text-fg">
+              <BellRing size={17} className="text-primary-text" />
+              <h3 className="text-base font-semibold text-foreground">
                 Dispatched Notifications ({notifications.length})
               </h3>
             </div>
@@ -79,7 +79,7 @@ export default async function AdminNotificationsPage() {
           {notifications.length ? (
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[500px] text-left text-xs sm:text-sm">
-                <thead className="bg-bg-subtle text-xs text-muted-fg">
+                <thead className="bg-muted text-xs text-muted-foreground">
                   <tr>
                     <th className="px-3 py-2.5 font-medium">Notification</th>
                     <th className="px-3 py-2.5 font-medium">Audience</th>
@@ -88,29 +88,29 @@ export default async function AdminNotificationsPage() {
                     <th className="px-3 py-2.5 font-medium">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/60">
+                <tbody className="divide-y divide-border-subtle">
                   {notifications.map((n) => (
-                    <tr key={n.id} className="hover:bg-bg-subtle/50 transition-colors">
+                    <tr key={n.id} className="hover:bg-muted transition-colors">
                       <td className="px-3 py-3 max-w-xs">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-semibold text-fg">{n.title}</span>
-                          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-3xs font-semibold text-primary">
+                          <span className="font-semibold text-foreground">{n.title}</span>
+                          <span className="rounded-full bg-primary-subtle px-2 py-0.5 text-3xs font-semibold text-primary-text">
                             {n.type}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-xs text-muted-fg line-clamp-2">{n.message}</p>
+                        <p className="mt-0.5 text-xs text-muted-foreground line-clamp-2">{n.message}</p>
                       </td>
 
                       <td className="px-3 py-3 whitespace-nowrap">
                         {n.userId ? (
-                          <span className="inline-flex items-center gap-1 text-xs text-fg">
-                            <User size={12} className="text-primary" />
+                          <span className="inline-flex items-center gap-1 text-xs text-foreground">
+                            <User size={12} className="text-primary-text" />
                             <span className="font-medium">
                               {n.targetUsername ? `@${n.targetUsername}` : (n.targetName ?? `User #${n.userId}`)}
                             </span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-xs text-good font-medium">
+                          <span className="inline-flex items-center gap-1 text-xs text-success-text font-medium">
                             <Users size={12} />
                             <span>All Learners</span>
                           </span>
@@ -118,12 +118,12 @@ export default async function AdminNotificationsPage() {
                       </td>
 
                       <td className="px-3 py-3 whitespace-nowrap">
-                        <span className="font-semibold text-fg tabular-nums">
+                        <span className="font-semibold text-foreground tabular-nums">
                           {n.readCount} read{n.readCount === 1 ? "" : "s"}
                         </span>
                       </td>
 
-                      <td className="px-3 py-3 whitespace-nowrap text-xs text-muted-fg">
+                      <td className="px-3 py-3 whitespace-nowrap text-xs text-muted-foreground">
                         <ClientDate stamp={n.createdAt} />
                       </td>
 
@@ -136,7 +136,7 @@ export default async function AdminNotificationsPage() {
               </table>
             </div>
           ) : (
-            <div className="p-8 text-center text-xs text-muted-fg">
+            <div className="p-8 text-center text-xs text-muted-foreground">
               No notifications dispatched yet. Use the form to send one!
             </div>
           )}

@@ -38,7 +38,7 @@ export function FileReportControl({fileId}:{fileId:number}) {
      aria-label="Report file"
      aria-haspopup="dialog"
      onClick={()=>{setOpen(true);setMessage(null);}}
-     className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-accent hover:text-fg cursor-pointer"
+     className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground cursor-pointer"
      data-testid={`button-report-${fileId}`}
     >
      <Flag size={18}/>
@@ -46,12 +46,12 @@ export function FileReportControl({fileId}:{fileId:number}) {
    </NavTooltip>
    <Dialog open={open} onOpenChange={setOpen}>
     <DialogContent
-     className="sm:max-w-md border border-border bg-card/95 backdrop-blur-xl shadow-2xl p-6"
+     className="sm:max-w-md border border-border bg-card backdrop-blur-xl shadow-2xl p-6"
      data-testid={`dialog-report-${fileId}`}
     >
      <DialogHeader className="gap-1 text-left">
-      <DialogTitle className="text-lg font-bold text-fg">Report this file</DialogTitle>
-      <DialogDescription className="text-xs text-muted-fg leading-relaxed">
+      <DialogTitle className="text-lg font-bold text-foreground">Report this file</DialogTitle>
+      <DialogDescription className="text-xs text-muted-foreground leading-relaxed">
        Describe the safety concern in 10–500 characters. An administrator will review your report.
       </DialogDescription>
      </DialogHeader>
@@ -59,7 +59,7 @@ export function FileReportControl({fileId}:{fileId:number}) {
       className="mt-3 space-y-3"
       onSubmit={event=>{event.preventDefault();submit();}}
      >
-      <label htmlFor={`file-report-${fileId}`} className="block text-xs font-semibold text-muted-fg">
+      <label htmlFor={`file-report-${fileId}`} className="block text-xs font-semibold text-muted-foreground">
        Safety concern
       </label>
       <textarea
@@ -73,12 +73,12 @@ export function FileReportControl({fileId}:{fileId:number}) {
        disabled={pending}
        placeholder="What feels unsafe about this file?"
        data-testid={`input-report-reason-${fileId}`}
-       className="w-full rounded-lg border border-border bg-bg p-3 text-sm text-fg placeholder:text-muted-fg/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+       className="w-full rounded-lg border border-border bg-background p-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
       />
       {message?(
        <p
         role={message.ok?"status":"alert"}
-        className={`text-xs ${message.ok?"text-good":"text-bad"}`}
+        className={`text-xs ${message.ok?"text-success-text":"text-danger-text"}`}
         data-testid="text-report-status"
        >
         {message.text}

@@ -23,7 +23,7 @@ export function UserHandle({
     handle = isPlaceholderEmail(email) ? "learner" : email;
   }
   if (!handle) {
-    return <span className="text-muted-fg">—</span>;
+    return <span className="text-muted-foreground">—</span>;
   }
 
   const sizeClasses = {
@@ -37,8 +37,8 @@ export function UserHandle({
     <span
       className={`inline-flex items-center font-sans tracking-normal ${sizeClasses} ${className}`}
     >
-      <span className="font-semibold text-primary select-none mr-1">@</span>
-      <span className="font-sans font-medium text-fg/90">{handle}</span>
+      <span className="font-semibold text-primary-text select-none mr-1">@</span>
+      <span className="font-sans font-medium text-foreground">{handle}</span>
     </span>
   );
 }

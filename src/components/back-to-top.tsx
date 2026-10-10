@@ -94,13 +94,13 @@ export function BackToTop() {
           stroke="currentColor"
           strokeWidth="3"
           strokeLinecap="round"
-          className="text-primary"
+          className="text-primary-text"
           strokeDasharray={RING_CIRCUMFERENCE}
           strokeDashoffset={RING_CIRCUMFERENCE}
           data-testid="back-to-top-progress"
         />
       </svg>
-      <ArrowUp size={15} className="text-muted-fg" />
+      <ArrowUp size={15} className="text-muted-foreground" />
     </button>
   );
 }
