@@ -65,6 +65,7 @@ Single-context layout (`GLOSSARY.md` at root, ADRs in `docs/adr/`). See `docs/ag
 - Preserve immutable migrations, durable storage ledgers/outboxes, linked-feedback erasure and account-summary cascades. Never restore exposed sessions or erase consumed quota counters.
 - Only public projected curriculum/static assets are publicly cached. Keep authenticated HTML, private files, mutations and errors private/no-store.
 - Report executed results and their scope honestly. Automated coverage, local workerd or axe results do not prove hosted capacity, regional replication, alert delivery, legal compliance or assistive-technology usability.
+- Any UI edit uses the design tokens: read `docs/DESIGN_SYSTEM.md` § Rules for agents first. Colour only from the token families and neutrals defined in `src/app/globals.css`; no hex values, Tailwind default-palette classes, opacity modifiers on colour tokens, `dark:` colour classes or pixel text sizes. `tests/theme-tokens.test.ts` fails otherwise.
 - Every session that changes files adds an entry to `docs/AGENT_LOG.md` (template inside) in the same change; results still go only to `docs/TESTING_EVIDENCE.md`.
 
 <!-- rtk-instructions v2 -->

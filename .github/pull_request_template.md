@@ -26,6 +26,7 @@ Not in CI; run when relevant:
 ## UI
 
 - [ ] No UI change, or before/after screenshots attached below
+- [ ] UI change uses only the design tokens and scales in `docs/DESIGN_SYSTEM.md` (no colour values, default-palette classes, opacity on colour tokens, `dark:` colour classes or pixel text sizes)
 
 ## Records
 
