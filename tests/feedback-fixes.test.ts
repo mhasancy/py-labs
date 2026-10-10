@@ -141,17 +141,17 @@ describe("feedback fixes regression test suite", () => {
     // Text tokens are measured in accessibility-tokens.test.ts. This legacy
     // check retains editor styling coverage without treating a hex value as proof.
     expect(css).toContain(".cm-s-PyLabs .CodeMirror-linenumber");
-    // Editor colours come from the Catppuccin palette (ADR 0001).
-    expect(css).toContain("color: var(--ctp-overlay1);");
-    expect(css).toContain("color: var(--ctp-overlay2);");
+    // Editor colours are --syn-* tokens declared with the palette.
+    expect(css).toContain("color: var(--syn-line-number);");
+    expect(css).toContain("--syn-comment: #2e6161;");
 
     const terminalFile = fs.readFileSync(
       path.resolve(__dirname, "../src/components/terminal-typing.tsx"),
       "utf-8",
     );
     // Terminal tokens use theme palette classes.
-    expect(terminalFile).toContain("text-ctp-overlay2 italic");
-    expect(terminalFile).toContain("text-ctp-green");
+    expect(terminalFile).toContain("text-muted-fg italic");
+    expect(terminalFile).toContain("text-ctp-yellow");
 
     const accountFile = fs.readFileSync(
       path.resolve(__dirname, "../src/app/account/page.tsx"),
@@ -170,6 +170,7 @@ describe("feedback fixes regression test suite", () => {
     // Borders are palette surfaces in both flavours; inputs get the stronger one.
     expect(css).toContain("--border: var(--ctp-surface0);");
     expect(css).toContain("--input: var(--ctp-surface1);");
+    expect(css).toContain("--ctp-surface0: #ffffff24;");
 
     const searchTypewriterFile = fs.readFileSync(
       path.resolve(__dirname, "../src/components/search-typewriter.tsx"),
@@ -185,7 +186,7 @@ describe("feedback fixes regression test suite", () => {
     // Recessed dark well and crisp borders on inputClass. The dark surface is
     // owned by the --input-bg token so it stays consistent across every input.
     expect(uiFile).toContain("bg-input-bg");
-    expect(css).toContain("--input-bg: var(--ctp-base);");
+    expect(css).toContain("--input-bg: var(--ctp-crust);");
 
     const searchPageFile = fs.readFileSync(
       path.resolve(__dirname, "../src/app/search/page.tsx"),

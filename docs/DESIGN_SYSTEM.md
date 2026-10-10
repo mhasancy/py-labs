@@ -6,8 +6,8 @@ How PyLabs looks, where each piece of styling lives, and how to change it withou
 
 | Layer | File | Owns |
 |---|---|---|
-| Tokens | `src/app/globals.css` (`:root`, `.dark`) | Every color, the card shadow, the radius |
-| Tailwind bridge | `src/app/globals.css` (`@theme inline`) | Exposes tokens as utilities: `bg-card`, `text-muted-fg`, `border-border` |
+| Tokens | `src/app/globals.css` (`:root`, `.dark`) | Palette slots (`--ctp-*`), editor tokens (`--syn-*`), roles, the card shadow, the radius |
+| Tailwind bridge | `src/app/globals.css` (`@theme inline`) | Exposes roles and slots as utilities (`bg-card`, `text-muted-fg`, `text-ctp-green`) and removes the Tailwind default palette |
 | Base | `@layer base` | Body, headings, focus ring, selection, the navigation font-size lock |
 | Components | `@layer components` | `.card`, `.prose-lesson` (lesson body text) |
 | Effects | unlayered, after the layers | Named animations and decorations (table below) |
@@ -17,32 +17,67 @@ How PyLabs looks, where each piece of styling lives, and how to change it withou
 
 Unlayered CSS beats every Tailwind utility regardless of specificity. Only put a rule outside `@layer` when it must win (editor theme, effects); otherwise use `@layer components`.
 
+## Rules for agents
+
+These are binding for any AI agent or person changing UI. `tests/theme-tokens.test.ts` enforces the colour rules in `pnpm test`.
+
+1. **Never write a colour value** in a component: no hex, `rgb()`, `hsl()`, `oklch()`, no arbitrary classes like `bg-[#fff]`, no inline `style` colours. Canvas code reads tokens with `getComputedStyle` (see `src/components/code-rain.tsx`).
+2. **Never use Tailwind's default palette** (`bg-slate-100`, `text-emerald-600`, `bg-white`, `bg-black/50`). It is removed from the build, so those classes produce no CSS.
+3. **Pick a role first, a palette slot second.** If the colour has a job (page, card, body text, action, success, error), use the role utility from the roles table. Use a `ctp-*` slot only to tell things apart inside a lesson or diagram.
+4. **No `dark:` colour pairs.** A token already changes with the theme. `dark:` is only for non-colour differences (an opacity, a shadow size).
+5. **Tints by opacity, not by new shades:** `bg-ctp-green/10`, `border-ctp-green/30`, `text-ctp-green`. Do not fade text (`text-muted-fg/60`); it breaks the contrast rule.
+6. **A new colour is a palette slot,** added to both `:root` and `.dark` in `globals.css` plus one `--color-*` line in `@theme inline`, and it needs the owner's approval. Do not change existing slot values to restyle one screen.
+7. **Spacing, radius and type come from the scales below.** No arbitrary values (`p-[13px]`, `text-[11px]`, `rounded-[10px]`).
+8. **Reuse before adding:** kit components in `src/components/ui.tsx`, then the effects catalog. Do not write a new keyframe or a one-off card style.
+9. **Do not restyle** the allowlisted literals: the Google and WhatsApp marks, `app/global-error.tsx`, the `theme-color` meta in `app/layout.tsx`.
+
 ## Color tokens
 
-Use the token, never a hex value. Dark mode swaps the variable, so a token class needs no `dark:` twin.
+Colour has two layers, both in `src/app/globals.css`. The structure and slot names are borrowed from the [Catppuccin style guide](https://github.com/catppuccin/catppuccin/blob/main/docs/style-guide.md); the values are PyLabs' own (slate and ocean cyan in light, cyber-dark and electric cyan in dark).
 
-| Token | Tailwind | Light | Dark | Use for |
-|---|---|---|---|---|
-| `--bg` | `bg-bg` | `#f8fafc` | `#05050a` | Page background |
-| `--bg-subtle` | `bg-bg-subtle` | `#f1f5f9` | `#0c0c16` | Inset areas, table heads, progress track |
-| `--fg` | `text-fg` | `#0f172a` | `#f4f4f5` | Body text |
-| `--muted-fg` | `text-muted-fg` | `#526174` | `#a1a1aa` | Secondary text, hints |
-| `--card` | `bg-card` | `#ffffff` | `rgba(18,18,28,.78)` | Cards, popovers |
-| `--border` | `border-border` | `#e2e8f0` | `rgba(255,255,255,.14)` | All borders (also the default border color) |
-| `--primary` | `bg-primary`, `text-primary` | `#0b6a83` | `#22d3ee` | Actions, links, focus ring |
-| `--primary-hover` | `bg-primary-hover` | `#155e75` | `#38bdf8` | Hovered primary buttons |
-| `--primary-fg` | `text-primary-fg` | `#ffffff` | `#05050a` | Text on primary |
-| `--accent` | `bg-accent` | `#ecfeff` | cyan 10% | Hovered menu items, callouts |
-| `--accent-violet` | (CSS only) | `#7c3aed` | `#a78bfa` | Secondary highlight |
-| `--good` / `--warn` / `--bad` | `text-good`, `bg-bad/10`… | `#05664a` / `#964307` / `#b3123a` | lighter tints | Grading outcomes and alerts only |
-| `--code-bg` | `bg-code-bg` | `#f1f5f9` | `#090912` | Inline and block code |
-| `--input-bg` / `--panel-bg` / `--terminal-bg` | `bg-input-bg`… | white | near-black | Opaque form fields, dialogs, the output terminal |
-| `--ring` | `ring-ring` | cyan 30% | cyan 35% | Focus glow on inputs |
+### Roles: use these first
 
-The shadcn names (`--background`, `--foreground`, `--muted`, `--destructive`, `--sidebar-*`, `--chart-1…5`) are aliases of the tokens above, so shadcn primitives follow the theme with no extra work. Add a new color as a token in both `:root` and `.dark` plus one `--color-*` line in `@theme inline`; never as a literal in a component.
+| Role | Tailwind | Slot (light / dark if different) | Use for |
+|---|---|---|---|
+| `--bg` | `bg-bg` | base | Page background |
+| `--bg-subtle` | `bg-bg-subtle` | mantle | Inset areas, table heads, progress track, secondary buttons |
+| `--card` | `bg-card` | paper | Cards, popovers, anything raised off the page |
+| `--code-bg` | `bg-code-bg` | mantle | Inline code, code wells, output blocks |
+| `--input-bg` / `--panel-bg` / `--terminal-bg` | `bg-input-bg`… | paper / crust, mantle, crust | Form fields, dialogs, the output terminal |
+| `--border` | `border-border` | surface0 | Every border and divider (also the default border colour) |
+| `--input` | `border-input` | surface0 / surface1 | Form-field outlines |
+| `--fg` | `text-fg` | text | Body text and headings |
+| `--muted-fg` | `text-muted-fg` | subtext0 | Secondary text, labels, hints, captions |
+| `--primary` | `bg-primary`, `text-primary` | sapphire | Actions, links, focus ring, selection, the brand colour |
+| `--primary-hover` | `bg-primary-hover` | sapphire mixed 15% toward text | Hovered primary buttons |
+| `--primary-fg` | `text-primary-fg` | paper / base | Text and icons on a solid colour fill |
+| `--accent` | `bg-accent` | sapphire at 10% | Hovered menu items, callouts |
+| `--good` / `--warn` / `--bad` | `text-good`, `bg-bad/10`… | good / warn / bad | Grading outcomes, validation and alerts only |
+| `--ring` | `ring-ring` | sapphire at 32% | Focus glow on inputs |
+| scrim | `bg-scrim/60` | text / crust | Dimmer behind a dialog; shadow tint |
 
-**Contrast rule.** Every text color reaches WCAG AA 4.5:1 on white, `--bg-subtle` and its own 10–15% tint (a `bg-good/10` badge with `text-good`), in both themes. Check a new shade against those three backgrounds before adding it. Fading text with an opacity modifier (`text-muted-fg/60`) usually breaks the rule; use the token at full strength.
+The shadcn names (`--background`, `--foreground`, `--muted`, `--destructive`, `--sidebar-*`, `--chart-1…5`) are aliases of these roles, so shadcn primitives follow the theme with no extra work.
 
+### Palette slots: for telling things apart
+
+Use these inside lessons, diagrams and data displays, as `text-ctp-<slot>`, `bg-ctp-<slot>/10`, `border-ctp-<slot>/30`. Keep one meaning per colour within a lesson.
+
+| Slot | Looks like | Convention |
+|---|---|---|
+| `green` | emerald | Correct, output, "do this", success examples |
+| `yellow` | amber | Caution, tips, strings and values worth noticing |
+| `red` | rose | Errors, "avoid this", exceptions |
+| `mauve` | violet | Concepts, keywords, a second highlight beside cyan |
+| `sapphire` | brand cyan | The primary idea; same colour as `--primary` |
+| `sky`, `blue`, `lavender` | sky, blue, indigo | Extra categories when a lesson needs more than four |
+| `teal`, `peach`, `pink` | teal, orange, pink | Rare accents; check that an existing category will not do first |
+| `overlay0…2`, `surface0…2` | greys | Subtle text and stronger borders when a role is not enough |
+
+Status roles (`good`/`warn`/`bad`) are darker than `green`/`yellow`/`red` in light mode so that small text passes contrast. Use the role for real feedback to the learner and the slot for illustration.
+
+Editor and syntax colours are separate `--syn-*` tokens (the Python documentation's Pygments palette). Only the CodeMirror theme uses them.
+
+**Contrast rule.** Every text role reaches WCAG AA 4.5:1 on `--bg` and `--bg-subtle` in both themes; `tests/accessibility-tokens.test.ts` measures it. Palette accents in light mode are for labels, icons, borders and tints; for a sentence of text use `text-fg` or `text-muted-fg`.
 ## Shape, type and elevation
 
 - **Radius:** `--radius` is `0.75rem`. `rounded-sm/md/lg/xl` derive from it; `.card` uses `--radius-card` (same value).
@@ -57,11 +92,23 @@ The shadcn names (`--background`, `--foreground`, `--muted`, `--destructive`, `-
   | `text-2xs` | 11px (0.6875rem) | Captions, metadata, table hints |
   | `text-code` | 13px (0.8125rem) | Code blocks and program output |
   | `text-md` | 15px (0.9375rem) | Lesson prose and quiz prompts |
-- **Font size control:** `html` font size is `100% × --font-scale` (the learner's A−/A+ setting, applied before first paint). The header, mobile drawer and dropdown menus divide it back out, so navigation stays at 16px while content scales. Anything positioned under the header uses `--nav-h` (`top-(--nav-h)`), not `top-14`, because the header does not grow with the setting.
+- **Spacing:** Tailwind's 4px scale only. The conventions already in the code:
+
+  | Where | Use |
+  |---|---|
+  | Between page sections | `space-y-6` |
+  | Inside a card or panel | `space-y-3` (dense: `space-y-2`) |
+  | Card padding | `p-5` (kit default); compact `p-4`; hero and feature panels `p-6`; nested boxes `p-3` |
+  | Icon beside text, chips in a row | `gap-1.5` or `gap-2` |
+  | Cards in a grid | `gap-3` or `gap-4` |
+  | Pills and badges | `px-2 py-0.5` |
+  | Buttons and inputs | From the kit; do not hand-set padding |
+- **Radius by element:** pills, dots and avatars `rounded-full`; buttons, inputs, code blocks `rounded-lg`; cards and nested boxes `rounded-xl`; page sections and hero panels `rounded-2xl`; small tags `rounded-md`.
+- **Which text size:** page title `text-2xl`/`text-3xl`; section heading `text-xl`; card heading `text-base` or `text-lg`; UI text `text-sm`; lesson prose `text-md`; metadata `text-xs`; captions `text-2xs`; counters `text-3xs`. Learner-facing sentences are never smaller than `text-sm`.- **Font size control:** `html` font size is `100% × --font-scale` (the learner's A−/A+ setting, applied before first paint). The header, mobile drawer and dropdown menus divide it back out, so navigation stays at 16px while content scales. Anything positioned under the header uses `--nav-h` (`top-(--nav-h)`), not `top-14`, because the header does not grow with the setting.
 
 ## Themes
 
-The theme is a cookie (`MahadiLabs_theme`, see `src/lib/theme.ts`), read on the server so `<html class="dark">` is correct in the first byte with no flash. Dark is the default. Tailwind's `dark:` variant is bound to `.dark` (`@custom-variant dark`). Prefer a token over `dark:` pairs; `dark:` is for the few places where a token cannot express the difference (for example a stronger input border in dark mode).
+The theme is a cookie (`MahadiLabs_theme`, see `src/lib/theme.ts`), read on the server so `<html class="dark">` is correct in the first byte with no flash. Dark is the default. Tailwind's `dark:` variant is bound to `.dark` (`@custom-variant dark`). Colour never needs a `dark:` pair: the palette slots change with the theme. `dark:` is for non-colour differences only.
 
 ## Components
 
@@ -116,6 +163,7 @@ Baselines live in `.visual-baseline/` (not committed): they depend on the machin
 
 ## Known debt
 
-- About 30 raw palette classes (`text-zinc-300`, `bg-slate-900`…) and 8 hex literals in components bypass the tokens. Replace them with tokens when touching those files, with a visual check.
+- `text-secondary-fg` (4 uses) and `bg-bg-subtle-foreground` (1 use) name colours that are not defined, so they do nothing. Replace them with a real role when touching those files.
+- The 2026-10-10 token migration converted lesson views mechanically. Tailwind hues that shared a slot (emerald/green/lime, rose/red, violet/purple, amber/yellow) and shade steps (500 vs 600) now render as one colour per theme; only the home page and one lesson were checked by eye.
 - On a 412px phone (Pixel 7 emulation) five pages are wider than the screen: dashboard 675px, quizzes 618px, practice 552px, lessons 509px, admin files 419px. `overflow-x: clip` on `html` hides the sideways scroll, so the extra width is cut off. Found by the first screenshot run; fixing it changes the layout, so it needs owner approval.
 - The header spacer in `src/components/nav.tsx` lost its `nav-spacer` class in an earlier change, so at a non-default text size (A−/A+) the spacer scales while the header does not, and content starts a few pixels too high or low. Restoring the class is identical at 100% and fixes other sizes; it needs owner approval because it changes layout at those sizes.

@@ -69,27 +69,26 @@ const BUILTINS = new Set([
   "abs",
 ]);
 
-// Token colours follow the Catppuccin style guide, as the CodeMirror theme does.
 function highlightPythonLine(line: string) {
   const tokens: { text: string; color: string }[] = [];
   let remaining = line;
 
   while (remaining.length > 0) {
     if (remaining.startsWith("#")) {
-      tokens.push({ text: remaining, color: "text-ctp-overlay2 italic" });
+      tokens.push({ text: remaining, color: "text-muted-fg italic" });
       break;
     }
 
     const strMatch = remaining.match(/^(?:f)?(["'])(?:(?=(\\?))\2.)*?\1/);
     if (strMatch) {
-      tokens.push({ text: strMatch[0], color: "text-ctp-green" });
+      tokens.push({ text: strMatch[0], color: "text-ctp-yellow" });
       remaining = remaining.slice(strMatch[0].length);
       continue;
     }
 
     const numMatch = remaining.match(/^\b\d+(?:\.\d+)?\b/);
     if (numMatch) {
-      tokens.push({ text: numMatch[0], color: "text-ctp-peach" });
+      tokens.push({ text: numMatch[0], color: "text-ctp-mauve" });
       remaining = remaining.slice(numMatch[0].length);
       continue;
     }
@@ -98,9 +97,9 @@ function highlightPythonLine(line: string) {
     if (wordMatch) {
       const word = wordMatch[0];
       if (KEYWORDS.has(word)) {
-        tokens.push({ text: word, color: "text-ctp-mauve font-semibold" });
+        tokens.push({ text: word, color: "text-ctp-red font-semibold" });
       } else if (BUILTINS.has(word)) {
-        tokens.push({ text: word, color: "text-ctp-red font-medium" });
+        tokens.push({ text: word, color: "text-ctp-sapphire font-medium" });
       } else {
         tokens.push({ text: word, color: "text-fg" });
       }
@@ -114,7 +113,7 @@ function highlightPythonLine(line: string) {
       const isOp = /^[=+\-*/%<>!&|^~:]+$/.test(char.trim());
       tokens.push({
         text: char,
-        color: isOp ? "text-ctp-sky" : "text-fg",
+        color: isOp ? "text-ctp-red" : "text-fg",
       });
       remaining = remaining.slice(char.length);
       continue;

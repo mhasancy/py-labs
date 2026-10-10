@@ -84,10 +84,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  // Catppuccin Base (Latte, Mocha). A meta tag cannot read CSS variables.
+  // --ctp-base, light and dark. A meta tag cannot read CSS variables.
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eff1f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#1e1e2e" },
+    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
+    { media: "(prefers-color-scheme: dark)", color: "#05050a" },
   ],
 };
 

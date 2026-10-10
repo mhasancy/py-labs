@@ -23,16 +23,15 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
-## 2026-10-10 — Catppuccin theme (Latte light, Mocha dark) through two-layer tokens
+## 2026-10-10 — Token-only colour system (PyLabs colours, Catppuccin-style slots) and agent UI rules
 
 - **Agent:** Claude Code (Opus 5.5), branch feat/catppuccin-theme
-- **Goal:** Retheme the whole site to Catppuccin colours only, following the Catppuccin style guide, with colour coming from one theme instead of hardcoded values.
-- **Files changed:** `src/app/globals.css` (palette, roles, Tailwind default palette removed, effects and CodeMirror theme on palette variables); 89 files under `src/` rewritten by a one-off codemod (6,176 default-palette classes, 1,420 `dark:` colour overrides dropped), mostly `src/app/lesson/[id]/*-view.tsx`; `src/components/code-rain.tsx`, `src/components/terminal-typing.tsx`, `src/app/layout.tsx`, `src/app/global-error.tsx`; `tests/theme-tokens.test.ts` (new), `tests/accessibility-tokens.test.ts`, `tests/feedback-fixes.test.ts`; `docs/adr/0001-catppuccin-theme-tokens.md`, `.10x/`.
-- **Rationale:** See [ADR 0001](adr/0001-catppuccin-theme-tokens.md). Rejected: remapping Tailwind palette names (class names would lie), the `@catppuccin/tailwindcss` package (a dependency for 52 lines of CSS), and darker derived text shades (not Catppuccin colours). The owner chose style-guide roles over WCAG AA for Latte text; the contrast test now records measured Latte floors rather than 4.5:1.
-- **Risks:** Latte Green/Yellow/Blue/Subtext 0 text is below AA; `pnpm test:a11y` was not run and is expected to report contrast findings. Lesson views were converted mechanically and only one was inspected; hues that Tailwind kept apart (emerald/green, rose/red, violet/purple) now share a swatch. Left alone: Google and WhatsApp brand marks, and the pre-existing undefined `text-secondary-fg` / `bg-bg-subtle-foreground` classes.
-- **Rollback:** `git revert` the commit on `feat/catppuccin-theme`, or do not merge the branch.
-- **Evidence:** [TESTING_EVIDENCE.md, addendum 2026-10-10 Catppuccin theme](TESTING_EVIDENCE.md).
-
+- **Goal:** Make colour come from one theme with nothing hardcoded, organised the way the Catppuccin style guide organises colour, and set rules for AI agents on which colour, spacing, radius and text size to use. First pass (commit fb73ab5) also swapped the values to Catppuccin Latte/Mocha; the owner then clarified that the site's own colours, gradient background and fonts must stay, so the second pass restored them inside the same token structure.
+- **Files changed:** `src/app/globals.css` (palette slots `--ctp-*`, editor tokens `--syn-*`, roles, Tailwind default palette removed, effects on tokens); 89 files under `src/` rewritten by a one-off codemod (6,176 default-palette classes, 1,420 `dark:` colour overrides dropped), mostly `src/app/lesson/[id]/*-view.tsx`; `src/components/code-rain.tsx`, `src/components/terminal-typing.tsx`, `src/app/layout.tsx`; `tests/theme-tokens.test.ts` (new), `tests/accessibility-tokens.test.ts`, `tests/feedback-fixes.test.ts`; `docs/DESIGN_SYSTEM.md` (Rules for agents, roles, slots, spacing/radius/type conventions), `AGENTS.md` (UI and design tokens), `CLAUDE.md`, `docs/adr/0001`, `docs/adr/0002`, `.10x/`.
+- **Rationale:** See [ADR 0002](adr/0002-own-colours-in-catppuccin-structure.md) and [ADR 0001](adr/0001-catppuccin-theme-tokens.md). Rejected: reverting the whole retheme (brings back the hardcoded classes), remapping Tailwind palette names (class names would lie), the `@catppuccin/tailwindcss` package, and renaming the `ctp-` prefix (a second 89-file rewrite).
+- **Risks:** Not pixel-identical to the pre-change site: each Tailwind hue is now one colour per theme, so shade steps and hues that shared a slot (emerald/green, rose/red, violet/purple, amber/yellow) render the same, and faint black code wells became `bg-code-bg`. Only the home page and one lesson were checked by eye. `ctp-` names hold PyLabs values, not Catppuccin ones. Left alone: Google and WhatsApp brand marks, and the pre-existing undefined `text-secondary-fg` / `bg-bg-subtle-foreground` classes.
+- **Rollback:** `git revert` the commits on `feat/catppuccin-theme`, or do not merge the branch.
+- **Evidence:** [TESTING_EVIDENCE.md, addendum 2026-10-10 Token-only colour system](TESTING_EVIDENCE.md).
 ---
 
 ## 2026-10-10 — Move Python definition sentence from lesson header to Meet Python section

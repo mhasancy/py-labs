@@ -1,6 +1,6 @@
 # ADR-0001: Catppuccin theme through two-layer tokens
 
-**Status:** Accepted
+**Status:** Superseded in part by [ADR-0002](0002-own-colours-in-catppuccin-structure.md): the token structure stands, the Catppuccin colour values and style-guide role assignments do not
 **Date:** 2026-10-10
 **Feature:** catppuccin-theme
 **Decided by:** project owner (flavours, role strictness, approach), with Claude Code (Opus 5.5)

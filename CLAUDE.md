@@ -35,6 +35,7 @@
 | New API route | `src/app/api/<path>/route.ts` |
 | New Server Action | the owning module in `src/app/actions/` (or `src/actions/`) |
 | Runner/Python sandbox change | `runner/` — remember it cannot import app code or hold app credentials |
+| Any UI or styling change | Tokens only: read `docs/DESIGN_SYSTEM.md` § Rules for agents first; colours live in `src/app/globals.css` |
 | Cloudflare env/bindings | `cloudflare-env.d.ts` (regenerate via `pnpm cf:types`, never hand-edit) |
 
 ## Agent skills

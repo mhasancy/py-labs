@@ -99,7 +99,7 @@ export function CodeRain({ className = "" }: { className?: string }) {
       lastTime = currentTime - (delta % interval);
 
       const green = palette("green");
-      const blue = palette("blue");
+      const cyan = palette("sapphire");
 
       // Translucent fade over previous frame
       ctx.globalAlpha = 0.18;
@@ -136,11 +136,11 @@ export function CodeRain({ className = "" }: { className?: string }) {
           // Regular stream rendering
           if (Math.random() > 0.85) {
             // Bright stream head
-            ctx.fillStyle = blue;
+            ctx.fillStyle = cyan;
           } else {
             // Fainter body
             ctx.globalAlpha = 0.5;
-            ctx.fillStyle = blue;
+            ctx.fillStyle = cyan;
           }
           ctx.fillText(char, x, y);
           ctx.globalAlpha = 1;
